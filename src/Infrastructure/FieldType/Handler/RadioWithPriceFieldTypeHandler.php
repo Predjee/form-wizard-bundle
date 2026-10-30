@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
@@ -23,6 +24,12 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     public function __construct(
         private readonly TranslatorInterface $translator
     ) {
+    }
+
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [...parent::getSupportedConditionOperators(), ConditionOperator::IsOneOf, ConditionOperator::IsNoneOf];
     }
 
     #[\Override]

@@ -366,3 +366,71 @@ for rendering, submission and receipt-preview requests. Publication is checked s
 before form processing. The new `published` property defaults to `true`, including existing
 forms when the host migration adds the column with a true default. Editors can unpublish a
 form without deleting its submissions.
+
+## Condition evaluation API
+
+FW-101 provides condition value objects and a shared evaluation API. Runtime enforcement in
+forms, prices, emails and exports, the editor rule builder and browser updates are separate
+roadmap tickets; storing a condition currently does not change those flows.
+
+Inject `Domain\Contract\ConditionEvaluatorInterface` to evaluate rules. Answers use the
+same shape as submission data: `[stepUuid => [fieldName => value]]`. Source references use
+stable field names and step UUIDs, not editable labels:
+
+```php
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+
+$conditions = new ConditionSet('all', [
+    new ConditionRule(
+        new ConditionFieldReference('step-membership', 'membership'),
+        ConditionOperator::Is,
+        'member',
+    ),
+]);
+$stepField->setConditions($conditions);
+$visible = $evaluator->visibleFields($wizard, $submittedData);
+$isVisible = $visible->isVisible('step-details', 'member_number');
+```
+
+Steps also expose `getConditions()` and `setConditions()`. Both step and step-field condition
+columns are nullable JSON; null keeps existing unconditional behavior. `ConditionSet`
+provides `toArray()` and `fromArray()` for persistence and integrations:
+
+```json
+{
+  "match": "all",
+  "rules": [
+    {
+      "field": {"step": "step-membership", "name": "membership"},
+      "operator": "is",
+      "value": "member"
+    }
+  ]
+}
+```
+
+Rules support `Is`, `IsNot`, `IsOneOf`, `IsNoneOf`, `IsFilled`, `IsEmpty`, `IsChecked`,
+`IsNotChecked`, `GreaterThan` and `LessThan`. Multi-select `Is` checks whether the answer
+contains the value; `IsOneOf` checks for overlap and `IsNoneOf` for no overlap. Numeric
+comparisons are strict greater/less comparisons on finite numeric values. Scalar choice
+IDs compare as strings, preserving leading zeros. Date objects compare as `Y-m-d`.
+
+Null, false, an empty list and blank/whitespace-only strings count as empty; zero is filled.
+Checked values are true, 1, `"1"`, `"true"` and `"on"`; unchecked values are null, false, 0,
+`"0"`, `""`, `"false"` and `"off"`. Other checkbox values match neither checkbox operator.
+
+A set uses `all` or `any`, without nesting. An empty `all` set is satisfied, while an empty
+`any` set is not. Missing sources fail the whole set closed, even for an `any` group. For
+standalone `isSatisfied()`, include null for a known unanswered field. `visibleFields()`
+does this automatically, resolves fields in position order and ignores answers from hidden
+or unknown sources. Later references and cycles remain invisible without throwing. Step
+conditions gate all of their fields, and absent visibility-map entries return false.
+
+Field handlers expose `getSupportedConditionOperators()`. The base handler offers equality
+and empty/filled operators; numeric handlers add comparisons, choice handlers add membership,
+checkbox handlers offer checked/unchecked and empty/filled, and repeatable groups offer only
+empty/filled. Custom handlers can override this list. See
+[ADR 008](docs/adr/008-shared-condition-evaluation.md) for the evaluation contract.

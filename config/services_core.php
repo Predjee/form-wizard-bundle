@@ -71,6 +71,8 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->autoconfigure();
 
+    $services->alias(\Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface::class, \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator::class);
+
     $services->alias(WizardCompletionInterface::class, WizardManager::class);
     $services->alias(EventBusInterface::class, SymfonyEventBus::class);
 

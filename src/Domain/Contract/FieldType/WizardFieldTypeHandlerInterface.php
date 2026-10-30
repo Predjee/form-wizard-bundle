@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Contract\FieldType;
 
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Support\PHPStan\Types;
 
 /**
@@ -11,6 +12,11 @@ use Yiggle\FormWizardBundle\Support\PHPStan\Types;
  */
 interface WizardFieldTypeHandlerInterface extends AdminComplexityAwareInterface
 {
+    /**
+     * @return list<ConditionOperator>
+     */
+    public function getSupportedConditionOperators(): array;
+
     public function getKey(): string;
 
     /**

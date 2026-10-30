@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -15,6 +16,12 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 #[AsWizardFieldType]
 final class CheckboxFieldTypeHandler extends AbstractWizardFieldTypeHandler
 {
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [ConditionOperator::IsChecked, ConditionOperator::IsNotChecked, ConditionOperator::IsFilled, ConditionOperator::IsEmpty];
+    }
+
     #[\Override]
     public function getKey(): string
     {

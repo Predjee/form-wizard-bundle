@@ -6,12 +6,19 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType;
 
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 
 /**
  * @internal Base implementation for wizard field type handlers.
  */
 abstract class AbstractWizardFieldTypeHandler implements WizardFieldTypeHandlerInterface
 {
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [ConditionOperator::Is, ConditionOperator::IsNot, ConditionOperator::IsFilled, ConditionOperator::IsEmpty];
+    }
+
     #[\Override]
     public function getConstraints(array $config): array
     {

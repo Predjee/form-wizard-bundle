@@ -11,6 +11,7 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_steps')]
@@ -42,10 +43,28 @@ class WizardStep implements WizardStepInterface
     #[ORM\Column(type: 'text')]
     private string $stepInstruction = '';
 
+    /**
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $conditions = null;
+
     public function __construct(?string $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->stepFields = new ArrayCollection();
+    }
+
+    public function getConditions(): ?ConditionSet
+    {
+        return $this->conditions !== null ? ConditionSet::fromArray($this->conditions) : null;
+    }
+
+    public function setConditions(?ConditionSet $conditions): self
+    {
+        $this->conditions = $conditions?->toArray();
+
+        return $this;
     }
 
     public function getUuid(): string

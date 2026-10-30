@@ -9,6 +9,7 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardStepFieldRepository;
 
 #[ORM\Entity(repositoryClass: WizardStepFieldRepository::class)]
@@ -43,6 +44,12 @@ class WizardStepField implements WizardStepFieldInterface
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
     private ?string $basePrice = null;
 
+    /**
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $conditions = null;
+
     public function __construct(
         #[ORM\ManyToOne(targetEntity: WizardStepInterface::class, inversedBy: 'stepFields')]
         #[ORM\JoinColumn(name: 'step_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
@@ -53,6 +60,18 @@ class WizardStepField implements WizardStepFieldInterface
         ?string $uuid = null
     ) {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
+    }
+
+    public function getConditions(): ?ConditionSet
+    {
+        return $this->conditions !== null ? ConditionSet::fromArray($this->conditions) : null;
+    }
+
+    public function setConditions(?ConditionSet $conditions): self
+    {
+        $this->conditions = $conditions?->toArray();
+
+        return $this;
     }
 
     public function getUuid(): string

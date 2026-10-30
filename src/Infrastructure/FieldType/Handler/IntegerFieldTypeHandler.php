@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -19,6 +20,12 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler
     public function __construct(
         private readonly TranslatorInterface $translator
     ) {
+    }
+
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [...parent::getSupportedConditionOperators(), ConditionOperator::GreaterThan, ConditionOperator::LessThan];
     }
 
     #[\Override]

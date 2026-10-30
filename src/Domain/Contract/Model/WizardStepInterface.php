@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
 
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+
 interface WizardStepInterface
 {
+    public function getConditions(): ?ConditionSet;
+
+    public function setConditions(?ConditionSet $conditions): self;
+
     public function getUuid(): string;
 
     public function getForm(): WizardFormInterface;

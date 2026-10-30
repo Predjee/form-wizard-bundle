@@ -1,5 +1,20 @@
 # Upgrading
 
+## Unreleased: FW-101 condition evaluation foundation
+
+- Generate a host Doctrine migration adding nullable JSON `conditions` columns to
+  `fw_steps` and `fw_step_fields`. Keep existing rows null for unconditional visibility.
+  The bundle does not ship migrations.
+- Custom `WizardStepInterface` and `WizardStepFieldInterface` implementations must add
+  `getConditions(): ?ConditionSet` and `setConditions(?ConditionSet): self`, using
+  `Domain\Model\Condition\ConditionSet`. The built-in entities handle JSON conversion.
+- Direct `WizardFieldTypeHandlerInterface` implementations must provide
+  `getSupportedConditionOperators(): array` returning a list of `ConditionOperator` cases.
+  Implementations extending `AbstractWizardFieldTypeHandler` inherit text-oriented defaults.
+- Use `Domain\Contract\ConditionEvaluatorInterface` for custom condition consumers.
+  References use step UUIDs and field names, and missing/hidden/later sources fail closed.
+  FW-101 does not yet enable condition enforcement in public forms, pricing or notifications.
+
 ## Unreleased: FW-007 remaining hardening
 
 - Generate a host Doctrine migration adding the non-null boolean `published` property to

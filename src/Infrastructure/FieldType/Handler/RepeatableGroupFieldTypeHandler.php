@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
@@ -24,6 +25,12 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
         #[Autowire(param: 'yiggle_form_wizard.limits.max_repeatable_rows')]
         private readonly int $maxRepeatableRows,
     ) {
+    }
+
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [ConditionOperator::IsFilled, ConditionOperator::IsEmpty];
     }
 
     #[\Override]

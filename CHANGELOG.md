@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-101: add immutable condition sets, rules, field references and operators, a shared `ConditionEvaluatorInterface` and visibility map, and operator capabilities on field handlers. Runtime/UI enforcement remains in the following roadmap tickets.
+- BC (FW-101): custom step and step-field models must implement `getConditions(): ?ConditionSet` and `setConditions(?ConditionSet): self`; direct `WizardFieldTypeHandlerInterface` implementations must add `getSupportedConditionOperators(): array`. Base-handler subclasses inherit a default.
+- Schema (FW-101): add nullable JSON `conditions` columns to `fw_steps` and `fw_step_fields`, leaving existing rows null. Generate the migration in the host application; the bundle ships no migrations.
 - FW-007: require `symfony/html-sanitizer` and `twig/intl-extra`; register safe editor-HTML sanitization and the currency filter used by receipt previews.
 - BC (FW-007): signed payment return URLs expire after 24 hours; legacy signatures without expiration are rejected. Custom `WizardFormInterface` implementations must add `isPublished(): bool` and `setPublished(bool): self`. Custom HTML templates must sanitize editor content before rendering.
 - Schema (FW-007): add a non-null boolean `published` wizard-form column with default `true`, preserving publication of existing forms. Generate the migration in the host application; the bundle ships no migrations.
