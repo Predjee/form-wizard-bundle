@@ -18,6 +18,8 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 
 final readonly class WizardFormAggregateUpdater
 {
@@ -65,6 +67,8 @@ final readonly class WizardFormAggregateUpdater
         $form->setIncludeReceiptInAdminMail($input->includeReceiptInAdminMail ?? $form->isIncludeReceiptInAdminMail());
         $form->setIncludeReceiptInCustomerMail($input->includeReceiptInCustomerMail ?? $form->isIncludeReceiptInCustomerMail());
         $form->setCustomerEmailToField($input->customerEmailToField);
+        $form->setStatusMail(StatusMailType::PaymentFailed, $this->statusMail($form, StatusMailType::PaymentFailed, $input->failedMailEnabled, $input->failedMailSubject, $input->failedMailText));
+        $form->setStatusMail(StatusMailType::PaymentReminder, $this->statusMail($form, StatusMailType::PaymentReminder, $input->reminderMailEnabled, $input->reminderMailSubject, $input->reminderMailText, $input->reminderMailAfterHours));
 
         $form->setPaymentProvider($input->paymentProvider);
         $form->setFixedAmount($input->fixedAmount);
@@ -182,6 +186,18 @@ final readonly class WizardFormAggregateUpdater
         }
 
         return $result;
+    }
+
+    private function statusMail(WizardFormInterface $form, StatusMailType $type, ?bool $enabled, ?string $subject, ?string $text, ?int $afterHours = null): StatusMail
+    {
+        $current = $form->getStatusMail($type);
+
+        return new StatusMail(
+            $enabled ?? $current->enabled,
+            trim((string) $subject) === '' ? null : $subject,
+            trim(strip_tags((string) $text)) === '' ? null : $text,
+            $afterHours ?? $current->afterHours,
+        );
     }
 
     private function ensureUuid(?string $id): string

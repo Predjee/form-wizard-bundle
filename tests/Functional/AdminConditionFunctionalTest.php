@@ -141,6 +141,40 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertSame(self::FIRST, $form['customerTextBlocks'][0]['conditions']['rules'][0]['field']['step']);
     }
 
+    public function testPaymentMailSettingsRoundTrip(): void
+    {
+        $payload = $this->payload(null);
+        $payload['failedMailEnabled'] = true;
+        $payload['failedMailSubject'] = 'Payment failed';
+        $payload['failedMailText'] = '<p></p>';
+        $payload['reminderMailEnabled'] = true;
+        $payload['reminderMailAfterHours'] = 48;
+
+        $this->post($payload);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $form = $this->json();
+
+        self::assertTrue($form['failedMailEnabled']);
+        self::assertSame('Payment failed', $form['failedMailSubject']);
+        self::assertNull($form['failedMailText']);
+        self::assertTrue($form['reminderMailEnabled']);
+        self::assertSame(48, $form['reminderMailAfterHours']);
+        self::assertNull($form['reminderMailSubject']);
+    }
+
+    public function testReminderDelayMustBeReasonable(): void
+    {
+        $payload = $this->payload(null);
+        $payload['reminderMailAfterHours'] = 0;
+        $this->expectOutputRegex('/between 1 and 720/');
+
+        $this->post($payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
     public function testIncompleteTextBlockRuleIsRejected(): void
     {
         $payload = $this->payload(null);

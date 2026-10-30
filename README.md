@@ -123,6 +123,20 @@ Rebuild the admin after every bundle update that touches `assets/admin`. If your
 
 Mail subjects and texts accept variables, inserted with the **Insert data** button below the field: `{{field_name}}` for any answer (hidden answers are empty), and `{{reference}}`, `{{date}}`, `{{total}}`, `{{payment_status}}`, `{{form}}`. Add a fallback with `{{nickname|friend}}`. Values are escaped before they are inserted.
 
+#### Payment mails
+
+The mail to the customer is the confirmation after a successful payment. Under **Payment mails to the customer** you can also switch on a mail when a payment fails or is cancelled, and a reminder when a payment is still open after a number of hours (24 by default). Both are off by default, can have their own subject and text (empty means a standard text) and contain a **Pay now** button. That button opens a signed page (`/_wizard/pay/{submission}`, valid for 14 days) where the customer starts a new payment for the same registration; opening the link alone never starts a payment, so mail link scanners are harmless. Override `@YiggleFormWizard/payment/retry.html.twig` to use your own layout.
+
+Each mail, including the confirmation, is sent at most once per registration, also when webhooks or workers run twice. Route the messages to an asynchronous transport; the reminder relies on a delayed message:
+
+```yaml
+framework:
+  messenger:
+    routing:
+      'Yiggle\FormWizardBundle\Message\ProcessSubmission': async
+      'Yiggle\FormWizardBundle\Message\SendStatusMail': async
+```
+
 #### Conditional receivers and texts
 
 Every receiver of the mail to us has a **When to send to this receiver?** section (*Always send* / *Only send if…*), for example to copy the route team only for the 25 km. The mail to the customer can have **Extra texts** below the main text, each with its own **When to show this text?** rule and the same **Insert data** button. Because mails go out after the form is finished, these rules may use every field of the form. A stored rule that can no longer be read never matches.

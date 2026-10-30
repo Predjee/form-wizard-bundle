@@ -1,0 +1,34 @@
+{# Standalone page; override it in templates/bundles/YiggleFormWizardBundle/payment/retry.html.twig to use your site layout. #}
+{% trans_default_domain 'yiggle_form_wizard' %}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>{{ wizard.title }}</title>
+</head>
+<body style="margin:0; padding:32px 16px; background:#f8fafc; font-family:sans-serif; color:#0f172a;">
+<main style="max-width:480px; margin:0 auto; background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:32px;">
+    <h1 style="margin:0 0 16px; font-size:22px;">{{ wizard.title }}</h1>
+
+    {% if failed %}
+        <p style="color:#b91c1c;">{{ 'yiggle_form_wizard.payment_retry.error'|trans }}</p>
+    {% endif %}
+
+    {% if payable %}
+        <p style="color:#475569; line-height:1.6;">{{ 'yiggle_form_wizard.payment_retry.intro'|trans }}</p>
+        {% if submission.totalAmountCents %}
+            <p style="font-size:18px; font-weight:700;">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency) }}</p>
+        {% endif %}
+        <form method="post" action="{{ action }}">
+            <button type="submit" style="background:#0f172a; color:#fff; border:0; border-radius:8px; padding:12px 20px; font-size:16px; cursor:pointer;">
+                {{ 'yiggle_form_wizard.payment_retry.button'|trans }}
+            </button>
+        </form>
+    {% else %}
+        <p style="color:#475569; line-height:1.6;">{{ ('yiggle_form_wizard.payment_retry.not_payable.' ~ (submission.status.value in ['completed', 'refunded'] ? 'paid' : 'other'))|trans }}</p>
+    {% endif %}
+</main>
+</body>
+</html>

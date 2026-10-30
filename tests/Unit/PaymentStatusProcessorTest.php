@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Unit;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -16,8 +17,11 @@ use Yiggle\FormWizardBundle\Application\Service\PaymentProviderMismatch;
 use Yiggle\FormWizardBundle\Application\Service\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Message\SendStatusMail;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 final class PaymentStatusProcessorTest extends TestCase
@@ -100,6 +104,47 @@ final class PaymentStatusProcessorTest extends TestCase
 
         $processor->processByTransactionId('test', 'tr_123');
         $processor->processByTransactionId('test', 'tr_123');
+    }
+
+    #[DataProvider('failedTransitions')]
+    public function testFailedPaymentQueuesTheFailedMailOnce(PaymentStatus $from, PaymentStatus $to, bool $enabled, bool $expectMail): void
+    {
+        $submission = $this->submission($from);
+        $submission->getForm()->setStatusMail(StatusMailType::PaymentFailed, new StatusMail($enabled));
+        $repo = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $repo->method('findOneByPaymentReference')->willReturn($submission);
+        $provider = new TestPaymentProvider();
+        $provider->status = $to;
+        $registry = $this->createStub(PaymentProviderRegistryInterface::class);
+        $registry->method('get')->willReturn($provider);
+        $sent = [];
+        $bus = $this->createStub(MessageBusInterface::class);
+        $bus->method('dispatch')->willReturnCallback(static function (object $message) use (&$sent): Envelope {
+            $sent[] = $message;
+
+            return Envelope::wrap($message);
+        });
+
+        new PaymentStatusProcessor($repo, $registry, $this->createStub(EventDispatcherInterface::class), $bus)->processByTransactionId('test', 'tr_123');
+
+        $mails = array_values(array_filter($sent, static fn (object $message): bool => $message instanceof SendStatusMail));
+        self::assertCount($expectMail ? 1 : 0, $mails);
+        if ($expectMail) {
+            self::assertSame('payment_failed', $mails[0]->type);
+            self::assertSame('sub-123', $mails[0]->submissionUuid);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{PaymentStatus, PaymentStatus, bool, bool}>
+     */
+    public static function failedTransitions(): iterable
+    {
+        yield 'cancelled' => [PaymentStatus::Open, PaymentStatus::Cancelled, true, true];
+        yield 'expired' => [PaymentStatus::Pending, PaymentStatus::Expired, true, true];
+        yield 'switched off' => [PaymentStatus::Open, PaymentStatus::Failed, false, false];
+        yield 'already failed' => [PaymentStatus::Failed, PaymentStatus::Cancelled, true, false];
+        yield 'paid' => [PaymentStatus::Open, PaymentStatus::Completed, true, false];
     }
 
     private function submission(PaymentStatus $status): WizardSubmission

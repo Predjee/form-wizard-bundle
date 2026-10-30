@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Presentation\Web\Controller;
+
+use Psr\Log\LoggerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
+
+/**
+ * Lets a customer pay again from a status mail. Opening the link only shows a button, so link scanners
+ * in mail clients cannot start payments.
+ *
+ * @internal
+ */
+final class PaymentRetryController extends AbstractController
+{
+    public function __construct(
+        private readonly WizardSubmissionRepositoryInterface $submissions,
+        private readonly WizardPaymentInitiatorInterface $paymentInitiator,
+        #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
+        private readonly UriSigner $uriSigner,
+        private readonly LoggerInterface $logger,
+    ) {
+    }
+
+    #[Route('/_wizard/pay/{submission}', name: 'fw_wizard_pay', methods: ['GET', 'POST'])]
+    public function __invoke(Request $request, string $submission): Response
+    {
+        $found = $this->uriSigner->checkRequest($request) ? $this->submissions->findByUuid($submission) : null;
+        if ($found === null) {
+            throw new NotFoundHttpException();
+        }
+
+        $wizard = $found->getForm();
+        $payable = $wizard->getPaymentProvider() !== null
+            && (StatusMailType::PaymentFailed->appliesTo($found->getStatus()) || StatusMailType::PaymentReminder->appliesTo($found->getStatus()));
+        $failed = false;
+
+        if ($payable && $request->isMethod('POST')) {
+            try {
+                return $this->redirect($this->paymentInitiator->startPayment($wizard, $found), Response::HTTP_SEE_OTHER);
+            } catch (\Throwable $exception) {
+                $this->logger->error('Could not restart the payment.', [
+                    'exception' => $exception,
+                ]);
+                $failed = true;
+            }
+        }
+
+        return $this->render('@YiggleFormWizard/payment/retry.html.twig', [
+            'wizard' => $wizard,
+            'submission' => $found,
+            'payable' => $payable,
+            'failed' => $failed,
+            'action' => $request->getUri(),
+        ]);
+    }
+}

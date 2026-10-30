@@ -25,3 +25,7 @@ wizard_controller:
 receipt_preview_controller:
     resource: ../../src/Presentation/Web/Controller/ReceiptPreviewController.php
     type: attribute
+
+payment_retry_controller:
+    resource: ../../src/Presentation/Web/Controller/PaymentRetryController.php
+    type: attribute

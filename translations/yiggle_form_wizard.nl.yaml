@@ -115,6 +115,14 @@ yiggle_form_wizard:
     summary_title: 'Ingevulde gegevens'
     'yes': 'Ja'
     'no': 'Nee'
+    pay_now: 'Nu betalen'
+    status_mail:
+      payment_failed:
+        subject: 'Je betaling is niet gelukt'
+        text: 'Je betaling voor %form% is niet gelukt of afgebroken. Je aanmelding is nog niet compleet. Met de knop hieronder kun je alsnog betalen.'
+      payment_reminder:
+        subject: 'Je betaling staat nog open'
+        text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'
     receipt_title: 'Overzicht van kosten'
     total: 'Totaal'
     reference: 'Referentie'
@@ -127,6 +135,13 @@ yiggle_form_wizard:
       failed: 'Mislukt'
       expired: 'Verlopen'
       refunded: 'Terugbetaald'
+  payment_retry:
+    intro: 'Je aanmelding is ontvangen, maar nog niet betaald. Klik op de knop om te betalen.'
+    button: 'Betalen'
+    error: 'Het starten van de betaling is niet gelukt. Probeer het later opnieuw.'
+    not_payable:
+      paid: 'Deze aanmelding is al betaald. Je hoeft niets meer te doen.'
+      other: 'Voor deze aanmelding kan nu niet betaald worden.'
   export:
     date: 'Indiendatum'
     reference_id: 'Referentie ID'

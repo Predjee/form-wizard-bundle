@@ -10,6 +10,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\PaymentRetryUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRenderer;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
@@ -19,10 +21,11 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
-final readonly class EmailNotifier implements WizardNotifierInterface
+final readonly class EmailNotifier implements WizardNotifierInterface, StatusMailerInterface
 {
     private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
 
@@ -37,6 +40,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface
         private ConditionEvaluatorInterface $conditionEvaluator,
         private PriceCalculatorInterface $priceCalculator,
         private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
+        private ?PaymentRetryUrlGeneratorInterface $retryUrls = null,
     ) {
     }
 
@@ -56,6 +60,32 @@ final readonly class EmailNotifier implements WizardNotifierInterface
         if (! $wizard->isDisableCustomerMails()) {
             $this->sendCustomerMail($wizard, $submission);
         }
+    }
+
+    public function sendStatusMail(WizardSubmissionInterface $submission, StatusMailType $type): bool
+    {
+        $wizard = $submission->getForm();
+        $customerEmail = $this->customerEmail($wizard, $submission);
+        if ($customerEmail === null) {
+            return false;
+        }
+
+        $settings = $wizard->getStatusMail($type);
+        $defaults = 'yiggle_form_wizard.email.status_mail.' . $type->value;
+        $email = $this->createBaseEmail($wizard, $submission, false, [
+            'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_form_wizard'),
+            'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [
+                '%form%' => $wizard->getTitle(),
+            ], 'yiggle_form_wizard')) . '</p>',
+        ]);
+        if (! $email) {
+            return false;
+        }
+
+        $email->to($customerEmail);
+        $this->mailer->send($email);
+
+        return true;
     }
 
     /**
@@ -134,7 +164,10 @@ final readonly class EmailNotifier implements WizardNotifierInterface
         $this->mailer->send($email);
     }
 
-    private function createBaseEmail(WizardFormInterface $wizard, WizardSubmissionInterface $submission, bool $isAdmin): ?TemplatedEmail
+    /**
+     * @param array{subject: string, text: string}|null $statusMail
+     */
+    private function createBaseEmail(WizardFormInterface $wizard, WizardSubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?TemplatedEmail
     {
         $fromEmail = $wizard->getFromEmail() ?: $this->defaultFromEmail;
         if (! filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
@@ -178,18 +211,20 @@ final readonly class EmailNotifier implements WizardNotifierInterface
 
         $receipt = $this->priceCalculator->getReceipt($wizard, $submissionData);
         $variables = $this->variables($wizard, $submission, $submissionData, $receipt);
-        $introText = $isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer();
+        $introText = $statusMail['text'] ?? ($isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer());
+        $subject = $statusMail['subject'] ?? $this->subjectFor($wizard, $isAdmin);
 
         return new TemplatedEmail()
             ->from(new Address($fromEmail, $wizard->getFromName() ?: $this->defaultFromName))
-            ->subject($this->templateRenderer->render($this->subjectFor($wizard, $isAdmin), $variables, false))
+            ->subject($this->templateRenderer->render($subject, $variables, false))
             ->htmlTemplate('@YiggleFormWizard/emails/wizard_mail.html.twig')
             ->context([
                 'wizard' => $wizard,
                 'fields' => $displayFields,
-                'introText' => $this->introText($wizard, $introText, $variables, $submissionData, $isAdmin),
-                'showData' => $isAdmin ? $wizard->isIncludeFormCopyInAdminMail() : ($wizard->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0),
-                'receipt' => $this->receiptFor($wizard, $receipt, $isAdmin),
+                'introText' => $this->introText($wizard, $introText, $variables, $submissionData, $isAdmin || $statusMail !== null),
+                'paymentUrl' => $statusMail === null ? null : $this->retryUrls?->generate($submission),
+                'showData' => $statusMail === null && ($isAdmin ? $wizard->isIncludeFormCopyInAdminMail() : ($wizard->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
+                'receipt' => $statusMail === null ? $this->receiptFor($wizard, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
                 'paymentStatus' => $wizard->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
@@ -200,10 +235,10 @@ final readonly class EmailNotifier implements WizardNotifierInterface
      * @param array<string, string> $variables
      * @param array<string, array<string, mixed>> $visibleData
      */
-    private function introText(WizardFormInterface $wizard, ?string $mainText, array $variables, array $visibleData, bool $isAdmin): string
+    private function introText(WizardFormInterface $wizard, ?string $mainText, array $variables, array $visibleData, bool $mainTextOnly): string
     {
         $parts = [$this->templateRenderer->render($mainText, $variables, true)];
-        if (! $isAdmin) {
+        if (! $mainTextOnly) {
             foreach ($wizard->getCustomerTextBlocks() as $block) {
                 if ($this->meets($block['conditions'] ?? null, $visibleData)) {
                     $parts[] = $this->templateRenderer->render($block['text'], $variables, true);

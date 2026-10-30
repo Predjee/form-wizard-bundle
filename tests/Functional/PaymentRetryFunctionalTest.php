@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional;
+
+use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
+use Yiggle\FormWizardBundle\Application\Contract\PaymentRetryUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
+
+final class PaymentRetryFunctionalTest extends FunctionalTestCase
+{
+    public function testLinkShowsAButtonAndOnlyPostingStartsThePayment(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Cancelled);
+        $url = $this->url($submission);
+
+        $crawler = $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main', '10.00');
+        self::assertSame([], $this->provider()->startedSubmissions);
+
+        $this->client->submit($crawler->selectButton('Pay')->form());
+        self::assertResponseRedirects('https://payments.example/checkout', 303);
+        self::assertSame([$submission->getUuid()], $this->provider()->startedSubmissions);
+    }
+
+    public function testLinkUsesTheHostOfTheFormPage(): void
+    {
+        self::assertStringStartsWith('http://localhost/_wizard/pay/retry-submission?', $this->url($this->createSubmission(PaymentStatus::Failed)));
+    }
+
+    public function testPaidSubmissionCannotBePaidAgain(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Completed);
+
+        $this->client->request('POST', $this->url($submission));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('button');
+        self::assertSelectorTextContains('main', 'already been paid');
+        self::assertSame([], $this->provider()->startedSubmissions);
+    }
+
+    public function testUnsignedOrTamperedLinksAreNotFound(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Failed);
+        $this->expectOutputRegex('/NotFoundHttpException/');
+
+        $this->client->request('GET', '/_wizard/pay/' . $submission->getUuid());
+        self::assertResponseStatusCodeSame(404);
+
+        $this->client->request('POST', str_replace('retry-submission', 'other-submission', $this->url($submission)));
+        self::assertResponseStatusCodeSame(404);
+        self::assertSame([], $this->provider()->startedSubmissions);
+    }
+
+    public function testRestartingThePaymentQueuesNoEarlyReminder(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Failed);
+        $submission->getForm()->setStatusMail(StatusMailType::PaymentReminder, new StatusMail(true, afterHours: 2));
+        $this->em->flush();
+
+        $this->client->request('POST', $this->url($submission));
+
+        self::assertResponseRedirects('https://payments.example/checkout', 303);
+        self::assertTrue($this->log()->claim($submission, StatusMailType::PaymentReminder->value));
+    }
+
+    public function testNotificationLogAllowsEachTypeOnce(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Failed);
+        $log = $this->log();
+
+        self::assertTrue($log->claim($submission, 'payment_failed'));
+        self::assertFalse($log->claim($submission, 'payment_failed'));
+        self::assertTrue($log->claim($submission, 'confirmation'));
+
+        $log->release($submission, 'payment_failed');
+        self::assertTrue($log->claim($submission, 'payment_failed'));
+    }
+
+    private function url(WizardSubmission $submission): string
+    {
+        $generator = self::getContainer()->get(PaymentRetryUrlGeneratorInterface::class);
+        self::assertInstanceOf(PaymentRetryUrlGeneratorInterface::class, $generator);
+        $url = $generator->generate($submission);
+        self::assertIsString($url);
+
+        return $url;
+    }
+
+    private function log(): NotificationLogInterface
+    {
+        $log = self::getContainer()->get(NotificationLogInterface::class);
+        self::assertInstanceOf(NotificationLogInterface::class, $log);
+
+        return $log;
+    }
+
+    private function provider(): TestPaymentProvider
+    {
+        $provider = self::getContainer()->get(TestPaymentProvider::class);
+        self::assertInstanceOf(TestPaymentProvider::class, $provider);
+
+        return $provider;
+    }
+
+    private function createSubmission(PaymentStatus $status): WizardSubmission
+    {
+        $this->client->disableReboot();
+        $wizard = new WizardForm('retry-wizard');
+        $wizard->setTitle('Retry wizard');
+        $wizard->setPaymentMode(PaymentMode::Required);
+        $wizard->setPaymentProvider('test');
+        $submission = new WizardSubmission('retry-submission');
+        $submission->setForm($wizard);
+        $submission->setProvider('test');
+        $submission->setPaymentReference('transaction-original');
+        $submission->setTotalAmountCents(1000);
+        $submission->setStatus($status);
+        $submission->setReturnUrlSigned('http://localhost/test-wizard/retry-wizard');
+        $this->em->persist($wizard);
+        $this->em->persist($submission);
+        $this->em->flush();
+
+        return $submission;
+    }
+}

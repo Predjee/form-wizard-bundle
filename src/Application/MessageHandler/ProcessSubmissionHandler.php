@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationDispatcherInterface;
+use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 
@@ -16,19 +17,27 @@ use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 #[AsMessageHandler]
 final readonly class ProcessSubmissionHandler
 {
+    public const string TYPE = 'confirmation';
+
     public function __construct(
         private WizardSubmissionRepositoryInterface $submissions,
         private NotificationDispatcherInterface $notifications,
+        private NotificationLogInterface $log,
     ) {
     }
 
     public function __invoke(ProcessSubmission $message): void
     {
         $submission = $this->submissions->findByUuid($message->submissionUuid);
-        if (! $submission) {
+        if (! $submission || ! $this->log->claim($submission, self::TYPE)) {
             return;
         }
 
-        $this->notifications->dispatchNotifications($submission->getForm(), $submission);
+        try {
+            $this->notifications->dispatchNotifications($submission->getForm(), $submission);
+        } catch (\Throwable $exception) {
+            $this->log->release($submission, self::TYPE);
+            throw $exception;
+        }
     }
 }

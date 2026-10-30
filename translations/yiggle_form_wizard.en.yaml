@@ -115,6 +115,14 @@ yiggle_form_wizard:
     summary_title: 'Submitted data'
     'yes': 'Yes'
     'no': 'No'
+    pay_now: 'Pay now'
+    status_mail:
+      payment_failed:
+        subject: 'Your payment did not go through'
+        text: 'Your payment for %form% failed or was cancelled, so your registration is not complete yet. Use the button below to pay.'
+      payment_reminder:
+        subject: 'Your payment is still open'
+        text: 'We have not received your payment for %form% yet. Use the button below to pay.'
     receipt_title: 'Cost overview'
     total: 'Total'
     reference: 'Reference'
@@ -127,6 +135,13 @@ yiggle_form_wizard:
       failed: 'Failed'
       expired: 'Expired'
       refunded: 'Refunded'
+  payment_retry:
+    intro: 'We received your registration, but it has not been paid yet. Click the button to pay.'
+    button: 'Pay'
+    error: 'The payment could not be started. Please try again later.'
+    not_payable:
+      paid: 'This registration has already been paid. There is nothing left to do.'
+      other: 'This registration cannot be paid right now.'
   export:
     date: 'Submission Date'
     reference_id: 'Reference ID'

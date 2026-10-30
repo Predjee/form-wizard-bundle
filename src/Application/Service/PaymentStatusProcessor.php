@@ -9,8 +9,10 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Message\SendStatusMail;
 
 /**
  * @internal Handles synchronization of payment status updates and triggers follow-up
@@ -59,6 +61,11 @@ final readonly class PaymentStatusProcessor
             $wizard = $submission->getForm();
             $this->events->dispatch(new WizardSubmissionCompletedEvent($wizard, $submission));
             $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
+        }
+
+        $failed = StatusMailType::PaymentFailed;
+        if (! $failed->appliesTo($oldStatus) && $failed->appliesTo($newStatus) && $submission->getForm()->getStatusMail($failed)->enabled) {
+            $this->bus->dispatch(new SendStatusMail($submission->getUuid(), $failed->value));
         }
 
         return $newStatus;

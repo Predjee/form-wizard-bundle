@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Resource;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Support\PHPStan\Types;
 
 /**
@@ -46,6 +47,13 @@ final readonly class WizardFormResource
          */
         public array $customerTextBlocks,
         public bool $includeReceiptInCustomerMail,
+        public bool $failedMailEnabled,
+        public ?string $failedMailSubject,
+        public ?string $paymentFailedText,
+        public bool $reminderMailEnabled,
+        public int $reminderMailAfterHours,
+        public ?string $reminderMailSubject,
+        public ?string $reminderMailText,
         public ?string $customerEmailToField,
         public array $receivers,
         public array $steps,
@@ -53,13 +61,15 @@ final readonly class WizardFormResource
         public ?string $paymentPendingTitle,
         public ?string $paymentPendingText,
         public ?string $paymentFailedTitle,
-        public ?string $paymentFailedText,
+        public ?string $failedMailText,
         public ?string $renderVariant
     ) {
     }
 
     public static function fromEntity(WizardFormInterface $form): self
     {
+        $failed = $form->getStatusMail(StatusMailType::PaymentFailed);
+        $reminder = $form->getStatusMail(StatusMailType::PaymentReminder);
         /** @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}> $rawReceivers */
         $rawReceivers = $form->getReceivers();
 
@@ -116,6 +126,13 @@ final readonly class WizardFormResource
                 'conditions' => $block['conditions'] ?? null,
             ], $form->getCustomerTextBlocks()),
             includeReceiptInCustomerMail: $form->isIncludeReceiptInCustomerMail(),
+            failedMailEnabled: $failed->enabled,
+            failedMailSubject: $failed->subject,
+            failedMailText: $failed->text,
+            reminderMailEnabled: $reminder->enabled,
+            reminderMailAfterHours: $reminder->afterHours,
+            reminderMailSubject: $reminder->subject,
+            reminderMailText: $reminder->text,
             customerEmailToField: $form->getCustomerEmailToField(),
             receivers: $receivers,
             steps: array_map(

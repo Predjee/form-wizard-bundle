@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 
@@ -111,6 +113,12 @@ class WizardForm implements WizardFormInterface
      */
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $customerTextBlocks = null;
+
+    /**
+     * @var array<string, array<string, mixed>>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $statusMails = null;
 
     #[ORM\Column(type: 'boolean', options: [
         'default' => false,
@@ -457,6 +465,20 @@ class WizardForm implements WizardFormInterface
     public function setCustomerTextBlocks(array $customerTextBlocks): self
     {
         $this->customerTextBlocks = $customerTextBlocks === [] ? null : $customerTextBlocks;
+        return $this;
+    }
+
+    public function getStatusMail(StatusMailType $type): StatusMail
+    {
+        return StatusMail::fromArray($this->statusMails[$type->value] ?? []);
+    }
+
+    public function setStatusMail(StatusMailType $type, StatusMail $mail): self
+    {
+        $this->statusMails = [
+            ...$this->statusMails ?? [],
+            $type->value => $mail->toArray(),
+        ];
         return $this;
     }
 

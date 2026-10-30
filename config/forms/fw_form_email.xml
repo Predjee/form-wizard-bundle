@@ -159,5 +159,52 @@
                 </property>
             </properties>
         </section>
+        <section name="payment_mails">
+            <meta>
+                <title>yiggle_form_wizard.admin.email.section_payment</title>
+                <info_text>yiggle_form_wizard.admin.email.section_payment_info</info_text>
+            </meta>
+            <properties>
+                <property name="failedMailEnabled" type="checkbox" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.payment_failed_mail</title>
+                    </meta>
+                </property>
+                <property name="failedMailSubject" type="fw_mail_subject" colspan="12" visibleCondition='failedMailEnabled == true'>
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.status_subject</title>
+                        <info_text>yiggle_form_wizard.admin.email.status_subject_info</info_text>
+                    </meta>
+                </property>
+                <property name="failedMailText" type="fw_mail_text" visibleCondition='failedMailEnabled == true'>
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.status_text</title>
+                        <info_text>yiggle_form_wizard.admin.email.status_text_info</info_text>
+                    </meta>
+                </property>
+                <property name="reminderMailEnabled" type="checkbox" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.payment_reminder_mail</title>
+                    </meta>
+                </property>
+                <property name="reminderMailAfterHours" type="number" colspan="4" visibleCondition='reminderMailEnabled == true'>
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.payment_reminder_after</title>
+                    </meta>
+                </property>
+                <property name="reminderMailSubject" type="fw_mail_subject" colspan="12" visibleCondition='reminderMailEnabled == true'>
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.status_subject</title>
+                        <info_text>yiggle_form_wizard.admin.email.status_subject_info</info_text>
+                    </meta>
+                </property>
+                <property name="reminderMailText" type="fw_mail_text" visibleCondition='reminderMailEnabled == true'>
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.status_text</title>
+                        <info_text>yiggle_form_wizard.admin.email.status_text_info</info_text>
+                    </meta>
+                </property>
+            </properties>
+        </section>
     </properties>
 </form>
