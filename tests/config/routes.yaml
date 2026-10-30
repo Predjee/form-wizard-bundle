@@ -5,3 +5,11 @@ test_export_controller:
 test_wizard_controller:
     resource: ../Controller/TestWizardController.php
     type: attribute
+
+admin_form_controller:
+    resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardFormAdminController.php
+    type: attribute
+
+admin_submission_export_controller:
+    resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardSubmissionExportController.php
+    type: attribute

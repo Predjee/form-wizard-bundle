@@ -8,6 +8,8 @@ final class FormWizardKeys
 {
     public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard';
 
+    public const string SUBMISSIONS_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_submissions';
+
     public const string RESOURCE_KEY_FORMS = 'fw_forms';
 
     public const string LIST_KEY_FORMS = 'fw_forms_list';

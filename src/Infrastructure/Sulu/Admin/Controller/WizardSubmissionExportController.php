@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller;
 
+use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 
 #[Route('/admin/api/fw/forms/{id}/submissions.csv', name: 'fw_admin_export_submissions_csv', methods: ['GET'])]
-final class WizardSubmissionExportController extends AbstractController
+final class WizardSubmissionExportController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
         private readonly WizardFormRepository $forms,
@@ -57,5 +60,17 @@ final class WizardSubmissionExportController extends AbstractController
         $response->headers->set('Content-Disposition', 'attachment; filename="' . $filename . '"');
 
         return $response;
+    }
+
+    #[\Override]
+    public function getSecurityContext(): string
+    {
+        return FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT;
+    }
+
+    #[\Override]
+    public function getLocale(Request $request): ?string
+    {
+        return null;
     }
 }

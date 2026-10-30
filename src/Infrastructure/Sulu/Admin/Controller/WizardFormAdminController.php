@@ -9,18 +9,21 @@ use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilderFactoryInterface
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
 use Sulu\Component\Rest\RestHelperInterface;
+use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Resource\WizardFormResource;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater;
 
 #[Route('/admin/api/fw/forms')]
-final class WizardFormAdminController extends AbstractController
+final class WizardFormAdminController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
@@ -53,8 +56,11 @@ final class WizardFormAdminController extends AbstractController
         return $this->json($representation->toArray());
     }
 
+    /**
+     * Named for SuluSecurityListener to map POST requests to the ADD permission.
+     */
     #[Route('', name: 'fw_forms_create', methods: ['POST'])]
-    public function create(#[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
+    public function postAction(#[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
         $form = new WizardForm();
         $this->updater->apply($form, $input);
@@ -104,5 +110,17 @@ final class WizardFormAdminController extends AbstractController
         }
 
         return $this->json(null, 204);
+    }
+
+    #[\Override]
+    public function getSecurityContext(): string
+    {
+        return FormWizardKeys::SECURITY_CONTEXT;
+    }
+
+    #[\Override]
+    public function getLocale(Request $request): ?string
+    {
+        return null;
     }
 }

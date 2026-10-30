@@ -138,6 +138,9 @@ final class FormWizardAdmin extends Admin
                         PermissionTypes::EDIT,
                         PermissionTypes::DELETE,
                     ],
+                    FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT => [
+                        PermissionTypes::VIEW,
+                    ],
                 ],
             ],
         ];
