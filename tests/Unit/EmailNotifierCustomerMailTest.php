@@ -24,13 +24,18 @@ final class EmailNotifierCustomerMailTest extends TestCase
             ->method('send')
             ->with(self::isInstanceOf(TemplatedEmail::class));
 
-        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply');
+        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $wizard->method('isDisableAdminMails')->willReturn(true);
         $wizard->method('isDisableCustomerMails')->willReturn(false);
         $wizard->method('getCustomerEmailToField')->willReturn('email');
-        $wizard->method('getSteps')->willReturn([]);
+        $field = new \Yiggle\FormWizardBundle\Domain\Entity\WizardField('email-field');
+        $field->setName('email');
+        $field->setType('email');
+        $step = new \Yiggle\FormWizardBundle\Domain\Entity\WizardStep('contact');
+        $step->addStepField(new \Yiggle\FormWizardBundle\Domain\Entity\WizardStepField($step, $field));
+        $wizard->method('getSteps')->willReturn([$step]);
         $wizard->method('getFromEmail')->willReturn(null);
         $wizard->method('getFromName')->willReturn(null);
         $wizard->method('getSubject')->willReturn(null);
@@ -40,7 +45,7 @@ final class EmailNotifierCustomerMailTest extends TestCase
 
         $submission = $this->createStub(WizardSubmissionInterface::class);
         $submission->method('getData')->willReturn([
-            [
+            'contact' => [
                 'email' => 'customer@example.com',
             ],
         ]);

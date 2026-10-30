@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Application\Export;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptGroup;
@@ -24,6 +25,7 @@ final readonly class SubmissionCsvExporter
         private PriceCalculatorInterface $priceCalculator,
         private FieldValueMapperInterface $fieldValueMapper,
         private TranslatorInterface $translator,
+        private ConditionEvaluatorInterface $conditionEvaluator,
         private string $translationDomain = self::TRANSLATION_DOMAIN,
     ) {
     }
@@ -81,6 +83,7 @@ final readonly class SubmissionCsvExporter
         }
 
         $data = $submission->getData();
+        $visibility = $this->conditionEvaluator->visibleFields($wizard, $data);
 
         /** @var ReceiptGroup[] $grouped */
         $grouped = [];
@@ -127,6 +130,20 @@ final readonly class SubmissionCsvExporter
                  */
                 $cfg = $field->getConfig();
 
+                if (! $visibility->isVisible($step->getUuid(), $name)) {
+                    $label = $field->getLabel() ?: $name;
+                    if ($field->getType() === 'wizard_repeatable_group') {
+                        foreach ($cfg['rowFields'] ?? [] as $rowField) {
+                            $staticRow[sprintf('%s - %s', $label, $rowField['label'] ?? $rowField['name'])] = '';
+                        }
+                        if ($hasPayment) {
+                            $staticRow[sprintf('%s - %s', $label, $this->trans('export.row_price'))] = '';
+                        }
+                    } else {
+                        $staticRow[$label] = '';
+                    }
+                    continue;
+                }
                 $val = $stepData[$name] ?? null;
                 $lbl = $field->getLabel() ?: $name;
 

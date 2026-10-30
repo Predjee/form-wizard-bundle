@@ -24,7 +24,7 @@ final class EmailNotifierAdminMailTest extends TestCase
             ->method('send')
             ->with(self::isInstanceOf(TemplatedEmail::class));
 
-        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply');
+        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $wizard->method('isDisableAdminMails')->willReturn(false);

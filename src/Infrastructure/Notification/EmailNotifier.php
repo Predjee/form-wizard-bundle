@@ -11,6 +11,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
@@ -28,6 +29,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface
         private string $defaultFromEmail,
         #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_name')]
         private string $defaultFromName,
+        private ConditionEvaluatorInterface $conditionEvaluator,
     ) {
     }
 
@@ -47,6 +49,16 @@ final readonly class EmailNotifier implements WizardNotifierInterface
         if (! $wizard->isDisableCustomerMails()) {
             $this->sendCustomerMail($wizard, $submission);
         }
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function visibleData(WizardFormInterface $wizard, WizardSubmissionInterface $submission): array
+    {
+        $data = $submission->getData();
+
+        return $this->conditionEvaluator->visibleFields($wizard, $data)->filter($data);
     }
 
     private function sendAdminMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
@@ -84,7 +96,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface
             return;
         }
 
-        $customerEmail = $this->findValueRecursive($submission->getData(), $toFieldKey);
+        $customerEmail = $this->findValueRecursive($this->visibleData($wizard, $submission), $toFieldKey);
         if (! is_string($customerEmail) || ! filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
             return;
         }
@@ -105,7 +117,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface
             return null;
         }
 
-        $submissionData = $submission->getData();
+        $submissionData = $this->visibleData($wizard, $submission);
         $displayFields = [];
 
         foreach ($wizard->getSteps() as $step) {

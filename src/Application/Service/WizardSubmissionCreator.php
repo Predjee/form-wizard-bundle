@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInter
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
@@ -31,6 +32,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         private WizardSubmissionRepositoryInterface $submissions,
         private WizardSubmissionFactoryInterface $factory,
         private EventBusInterface $eventBus,
+        private ConditionEvaluatorInterface $conditionEvaluator,
     ) {
     }
 
@@ -39,13 +41,14 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
      */
     public function create(WizardFormInterface $wizard, WizardFlowData $data, string $currency): array
     {
+        $submittedData = $this->conditionEvaluator->visibleFields($wizard, $data->steps)->filter($data->steps);
         $request = $this->requestStack->getCurrentRequest();
-        $receipt = $this->priceCalculator->getReceipt($wizard, $data->steps);
+        $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
 
         $submission = $this->factory->createNew();
 
         $submission->setForm($wizard);
-        $submission->setData($data->steps);
+        $submission->setData($submittedData);
         $submission->setTotalAmountCents($receipt->getTotalCents());
         $submission->setCurrency($currency);
         $submission->setProvider($wizard->getPaymentProvider());
@@ -61,7 +64,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         $submission->setStatus($noPaymentRequired ? PaymentStatus::Completed : PaymentStatus::Pending);
 
         $this->submissions->save($submission);
-        $this->eventBus->dispatch(new WizardSubmissionCreatedEvent($wizard, $submission, $data->steps));
+        $this->eventBus->dispatch(new WizardSubmissionCreatedEvent($wizard, $submission, $submittedData));
 
         return [
             'submission' => $submission,

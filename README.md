@@ -369,9 +369,9 @@ form without deleting its submissions.
 
 ## Condition evaluation API
 
-FW-101 provides condition value objects and a shared evaluation API. Runtime enforcement in
-forms, prices, emails and exports, the editor rule builder and browser updates are separate
-roadmap tickets; storing a condition currently does not change those flows.
+Condition value objects and the shared evaluation API are enforced server-side in form
+submission, storage, pricing, emails and exports. The editor rule builder, live browser
+updates and navigation step skipping remain separate roadmap tickets.
 
 Inject `Domain\Contract\ConditionEvaluatorInterface` to evaluate rules. Answers use the
 same shape as submission data: `[stepUuid => [fieldName => value]]`. Source references use
@@ -434,3 +434,23 @@ and empty/filled operators; numeric handlers add comparisons, choice handlers ad
 checkbox handlers offer checked/unchecked and empty/filled, and repeatable groups offer only
 empty/filled. Custom handlers can override this list. See
 [ADR 008](docs/adr/008-shared-condition-evaluation.md) for the evaluation contract.
+
+### Server-side enforcement
+
+Before a step is validated, the server combines saved answers with the current submitted
+step and evaluates visibility. Hidden fields do not run required or other field constraints,
+and their submitted values are discarded. Source answers use the form's model conversions,
+including text trimming and checkbox values. Visible required fields still validate normally.
+
+At completion the server filters all steps again, so changing an earlier answer cannot leave
+hidden values in the submission or submission-created event. Explicitly submitting an empty
+step clears its saved answers. Receipt previews replace the submitted step as well, including
+previously checked values that are now omitted.
+
+Hidden fields contribute neither field prices nor base prices to receipts or payments. The
+wizard's fixed amount remains payable. Email omits hidden answers and cannot use a hidden
+customer-email field as a recipient. CSV keeps every configured column but leaves hidden
+cells empty; hidden repeatable groups add no rows and have empty child/price cells. Historical
+submission exports and notifications use the current wizard conditions without changing the
+stored submission. Conditions remain off by default because existing condition columns are
+null. See [ADR 009](docs/adr/009-server-side-condition-enforcement.md) for the enforcement flow.

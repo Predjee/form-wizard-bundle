@@ -1,5 +1,19 @@
 # Upgrading
 
+## Unreleased: FW-102 server-side condition enforcement
+
+- Configured conditions now affect validation, stored submissions, pricing, mail and exports.
+  Hidden fields do not validate, their answers are removed at completion, and they contribute
+  no field or base prices. The wizard-level fixed amount remains unconditional.
+- Hidden customer-email fields are not eligible recipient addresses. CSV columns remain
+  present with empty hidden cells. Exports and notifications of historical submissions apply
+  the current wizard rules, without rewriting historical data.
+- Receipt previews replace the submitted step's answers, so omitted checkboxes no longer
+  retain saved checked values. Unvisited steps remain available during flow navigation.
+- No additional schema migration is required beyond FW-101's nullable condition columns.
+  Forms without conditions keep their existing behavior. Browser updates and navigation
+  step skipping are separate tickets.
+
 ## Unreleased: FW-101 condition evaluation foundation
 
 - Generate a host Doctrine migration adding nullable JSON `conditions` columns to

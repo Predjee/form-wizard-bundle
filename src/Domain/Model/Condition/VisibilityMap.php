@@ -20,6 +20,28 @@ final readonly class VisibilityMap
     }
 
     /**
+     * @param array<string, array<string, mixed>> $data
+     * @return array<string, array<string, mixed>>
+     */
+    public function filter(array $data): array
+    {
+        $filtered = [];
+        foreach ($data as $stepUuid => $fields) {
+            if (! \is_array($fields) || ! array_key_exists($stepUuid, $this->fields)) {
+                continue;
+            }
+            $filtered[$stepUuid] = [];
+            foreach ($fields as $name => $value) {
+                if ($this->fields[$stepUuid][$name] ?? false) {
+                    $filtered[$stepUuid][$name] = $value;
+                }
+            }
+        }
+
+        return $filtered;
+    }
+
+    /**
      * @return array<string, array<string, bool>>
      */
     public function toArray(): array

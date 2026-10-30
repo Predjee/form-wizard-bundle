@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Service;
 
+use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
@@ -25,12 +26,14 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     use ConvertsMoney;
 
     public function __construct(
-        private WizardFieldTypeRegistryInterface $registry
+        private WizardFieldTypeRegistryInterface $registry,
+        private ConditionEvaluatorInterface $conditionEvaluator,
     ) {
     }
 
     public function getReceipt(WizardFormInterface $form, array $submittedData): WizardReceiptInterface
     {
+        $visibility = $this->conditionEvaluator->visibleFields($form, $submittedData);
         $lines = [];
         $totalCents = $this->eurosToCents($form->getFixedAmount());
 
@@ -49,6 +52,9 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 $fieldName = $field->getName();
+                if (! $visibility->isVisible($stepUuid, $fieldName)) {
+                    continue;
+                }
                 $fallback = $field->getLabel();
                 $config = $field->getConfig();
                 $typeKey = $field->getType();

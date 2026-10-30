@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 - BC: custom `ReturnUrlServiceInterface` implementations must add `normalize(string): ?string`.
 
 ### Fixed
+- FW-102: enforce field visibility before validation, discard hidden answers across all steps at completion, and exclude hidden values from receipts, payments, emails and CSV cells. Clear explicitly submitted empty steps and omitted receipt-preview checkbox values instead of restoring stale session data.
 - Reuse the host application's tagged Twig Intl extension and register a fallback only when none exists, preventing duplicate extension registrations while preserving standalone receipt previews.
 - FW-007: remove signed-URL debug logging, sanitize success messages, step instructions and email introductions, and reject public rendering, submissions and receipt previews for unpublished forms. Document host security configuration.
 - FW-006: protect completed and refunded submissions from stale payment status updates, verify webhook provider ownership, and preserve status on provider errors. Full Mollie refunds are recorded explicitly and cannot be retried as failed payments.

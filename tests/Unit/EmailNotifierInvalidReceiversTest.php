@@ -21,7 +21,7 @@ final class EmailNotifierInvalidReceiversTest extends TestCase
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::never())->method('send');
 
-        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply');
+        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $wizard->method('isDisableAdminMails')->willReturn(false);

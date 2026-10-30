@@ -46,12 +46,8 @@ final class WizardFlowData
                 continue;
             }
 
-            if (isset($clone->steps[$key])) {
-                $clone->steps[$key] = array_replace($clone->steps[$key], $value);
-            } else {
-                /** @var array<string, mixed> $value */
-                $clone->steps[$key] = $value;
-            }
+            /** @var array<string, mixed> $value */
+            $clone->steps[$key] = $value;
         }
 
         return $clone;

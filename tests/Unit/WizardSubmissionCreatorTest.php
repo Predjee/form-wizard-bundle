@@ -76,6 +76,13 @@ final class WizardSubmissionCreatorTest extends TestCase
             submissions: $repo,
             factory: $factory,
             eventBus: $bus,
+            conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface::class, [
+                'visibleFields' => new \Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap([
+                    'step-1' => [
+                        'email' => true,
+                    ],
+                ]),
+            ]),
         );
 
         $result = $creator->create($wizard, $data, 'EUR');
@@ -128,6 +135,13 @@ final class WizardSubmissionCreatorTest extends TestCase
             submissions: $repo,
             factory: $factory,
             eventBus: $bus,
+            conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface::class, [
+                'visibleFields' => new \Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap([
+                    'step-1' => [
+                        'email' => true,
+                    ],
+                ]),
+            ]),
         );
 
         $result = $creator->create($wizard, $data, 'EUR');

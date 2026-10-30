@@ -25,6 +25,7 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
     public function save(object|array $data): void
     {
         $existing = $this->load();
+        $postedSteps = $this->requestStack->getCurrentRequest()?->request->all('wizard_flow') ?? [];
 
         if (is_array($existing) && is_array($data)) {
             /** @var array<string|int, mixed> $merged */
@@ -37,7 +38,7 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
                     continue;
                 }
 
-                if (! array_key_exists($key, $merged) || ! $this->isEmptyStepData($value)) {
+                if (! array_key_exists($key, $merged) || ! $this->isEmptyStepData($value) || array_key_exists($key, $postedSteps)) {
                     $merged[$key] = $value;
                 }
             }
