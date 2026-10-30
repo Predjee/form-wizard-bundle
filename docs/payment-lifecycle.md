@@ -64,6 +64,8 @@ The bundle supports the following response mechanisms:
 | Webhook | PSP sends a server-side notification |
 | Both | Most providers use a combination of both |
 
+Redirect return locations are restricted to root-relative paths and absolute `http(s)` URLs on the current host. External or unsafe `return_to` values are ignored.
+
 ---
 
 ## Step 4 — Payment Confirmation

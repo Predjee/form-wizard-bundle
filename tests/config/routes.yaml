@@ -1,3 +1,7 @@
-test_controllers:
-  resource: ../Controller/
-  type: attribute
+test_export_controller:
+    resource: ../Controller/TestExportController.php
+    type: attribute
+
+test_wizard_controller:
+    resource: ../Controller/TestWizardController.php
+    type: attribute

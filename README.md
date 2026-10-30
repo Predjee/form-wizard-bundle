@@ -155,6 +155,10 @@ Enable the controller in your `assets/controllers.json`:
 }
 ```
 
+### Return location
+
+Use the `return_to` query parameter to send a visitor back to a page after completing a wizard. It accepts a root-relative path such as `/contact/bedankt`, or an absolute `http(s)` URL on the current host. External hosts and unsafe schemes are ignored; the visitor then returns to the wizard page.
+
 ---
 
 ## Configuration

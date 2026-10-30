@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- BC: custom `ReturnUrlServiceInterface` implementations must add `normalize(string): ?string`.
+
+### Fixed
+
+- Prevented external `return_to` URLs from redirecting visitors away from the site after completing a wizard or payment.
+
 ## [0.2.0] - 2026-03-06
 
 ### Added

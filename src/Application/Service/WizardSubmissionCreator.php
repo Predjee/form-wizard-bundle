@@ -73,8 +73,14 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
     {
         try {
             $fromSession = $request->getSession()->get('fw_return_to_' . $wizardUuid);
-            if (\is_string($fromSession) && $fromSession !== '') {
-                return $fromSession;
+            if (\is_string($fromSession)) {
+                $fromSession = $this->returnUrlService->normalize($fromSession);
+                if (
+                    $fromSession !== null
+                    && (str_starts_with($fromSession, '/') || $this->returnUrlService->isSameHostAbsoluteUrl($fromSession, $request))
+                ) {
+                    return $fromSession;
+                }
             }
         } catch (\Throwable) {
         }

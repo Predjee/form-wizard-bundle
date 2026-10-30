@@ -123,7 +123,11 @@ final readonly class WizardRuntime
         $key = 'fw_return_to_' . $id;
 
         if ($request->query->has('return_to')) {
-            $session->set($key, (string) $request->query->get('return_to'));
+            $returnTo = $this->returnUrlService->resolveReturnTo($request);
+            if ($returnTo !== null) {
+                $session->set($key, $returnTo);
+            }
+
             return;
         }
 
@@ -137,8 +141,18 @@ final readonly class WizardRuntime
 
     private function resolveHostUrl(Request $request, string $id): string
     {
-        return $request->getSession()->get('fw_return_to_' . $id)
-            ?? $this->returnUrlService->resolveReturnTo($request)
+        $fromSession = $request->getSession()->get('fw_return_to_' . $id);
+        if (\is_string($fromSession)) {
+            $fromSession = $this->returnUrlService->normalize($fromSession);
+            if (
+                $fromSession !== null
+                && (str_starts_with($fromSession, '/') || $this->returnUrlService->isSameHostAbsoluteUrl($fromSession, $request))
+            ) {
+                return $fromSession;
+            }
+        }
+
+        return $this->returnUrlService->resolveReturnTo($request)
             ?? $request->getSchemeAndHttpHost() . $request->getPathInfo();
     }
 }

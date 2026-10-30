@@ -13,7 +13,7 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 
 ## Fase 1 · Veilig maken (release 0.4.x)
 
-- [ ] [FW-001 – Open redirect via return_to dichten](01-FW-001-open-redirect.md)
+- [x] [FW-001 – Open redirect via return_to dichten](01-FW-001-open-redirect.md)
 - [ ] [FW-002 – Permissiecheck op admin-API en export](02-FW-002-admin-permissions.md)
 - [ ] [FW-003 – Minimum en maximum aantal rijen server-side afdwingen](03-FW-003-repeatable-row-limits.md)
 - [ ] [FW-004 – CSV/formula-injectie in export voorkomen](04-FW-004-csv-injection.md)

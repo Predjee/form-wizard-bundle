@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
@@ -43,5 +47,33 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
 
         self::assertNotNull($saved);
         self::assertSame('EUR', $saved->getCurrency());
+    }
+
+    public function testItDoesNotUseAnExternalReturnUrlFromTheSession(): void
+    {
+        $wizard = new WizardForm('wizard-external-return');
+        $wizard->setTitle('Test');
+        $wizard->setPaymentMode(PaymentMode::None);
+        $this->em->persist($wizard);
+        $this->em->flush();
+
+        $session = new Session(new MockArraySessionStorage());
+        $session->set('fw_return_to_wizard-external-return', 'https://evil.tld/phishing');
+        $request = Request::create('https://example.com/_wizard/wizard-external-return', 'POST');
+        $request->setSession($session);
+
+        /** @var RequestStack $requestStack */
+        $requestStack = static::getContainer()->get(RequestStack::class);
+        $requestStack->push($request);
+
+        try {
+            /** @var WizardSubmissionCreator $creator */
+            $creator = static::getContainer()->get(WizardSubmissionCreator::class);
+            $result = $creator->create($wizard, new WizardFlowData(), 'EUR');
+        } finally {
+            $requestStack->pop();
+        }
+
+        self::assertNull($result['submission']->getReturnUrlSigned());
     }
 }

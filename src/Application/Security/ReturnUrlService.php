@@ -20,19 +20,53 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
     ) {
     }
 
+    public function normalize(string $url): ?string
+    {
+        $url = trim($url);
+
+        if ($url === '' || str_contains($url, '\\') || preg_match('/[\\x00-\\x1F\\x7F]/', $url) === 1) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        if ($parts === false) {
+            return null;
+        }
+
+        if (str_starts_with($url, '/')) {
+            if (str_starts_with($url, '//') || isset($parts['scheme'], $parts['host'])) {
+                return null;
+            }
+
+            return $url;
+        }
+
+        if (
+            ! isset($parts['scheme'], $parts['host'])
+            || ! \in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+        ) {
+            return null;
+        }
+
+        return $url;
+    }
+
     public function resolveReturnTo(Request $request): ?string
     {
         $candidate = $request->query->get('return_to') ?? $request->headers->get('referer');
 
-        if (! is_string($candidate) || $candidate === '') {
+        if (! \is_string($candidate)) {
             return null;
         }
 
-        if (! $this->isSameHostAbsoluteUrl($candidate, $request)) {
+        $candidate = $this->normalize($candidate);
+        if ($candidate === null) {
             return null;
         }
 
-        return $candidate;
+        return str_starts_with($candidate, '/') || $this->isSameHostAbsoluteUrl($candidate, $request)
+            ? $candidate
+            : null;
     }
 
     public function buildSignedFinalUrl(string $returnUrl, string $status, string $wizardId): string
@@ -69,11 +103,16 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
 
     public function isSameHostAbsoluteUrl(string $url, Request $request): bool
     {
+        $url = $this->normalize($url);
+        if ($url === null || str_starts_with($url, '/')) {
+            return false;
+        }
+
         $parts = parse_url($url);
 
         return $parts
             && isset($parts['scheme'], $parts['host'])
-            && in_array($parts['scheme'], ['http', 'https'], true)
-            && $parts['host'] === $request->getHost();
+            && \in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+            && strcasecmp($parts['host'], $request->getHost()) === 0;
     }
 }

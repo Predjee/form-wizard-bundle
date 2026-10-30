@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Controller;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardRuntime;
+
+final class TestWizardController extends AbstractController
+{
+    #[Route('/test-wizard/{id}', name: 'test_wizard', methods: ['GET', 'POST'])]
+    public function __invoke(Request $request, string $id, WizardRuntime $wizardRuntime): Response
+    {
+        $request->setSession(new Session(new MockArraySessionStorage()));
+        $result = $wizardRuntime->run($request, $id);
+
+        if ($result->response !== null) {
+            return $result->response;
+        }
+
+        return $this->render(
+            '@YiggleFormWizard/components/wizard/_widget_inner.html.twig',
+            $result->viewData,
+            new Response(null, $result->status)
+        );
+    }
+
+    #[Route('/test-wizard-preview/{id}', name: 'fw_wizard_preview', methods: ['POST'])]
+    public function preview(): Response
+    {
+        return new Response();
+    }
+}

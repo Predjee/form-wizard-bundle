@@ -8,6 +8,8 @@ use Symfony\Component\HttpFoundation\Request;
 
 interface ReturnUrlServiceInterface
 {
+    public function normalize(string $url): ?string;
+
     public function resolveReturnTo(Request $request): ?string;
 
     public function buildSignedFinalUrl(string $returnUrl, string $status, string $wizardId): string;
