@@ -37,7 +37,7 @@ class ConditionBuilder extends React.Component {
   }
 
   get groups() {
-    return earlierSources(toJS(this.props.formInspector.getValueByPath('/steps')) ?? [], locate(this.props.dataPath));
+    return earlierSources(toJS(this.props.formInspector.getValueByPath('/steps')) ?? [], locate(this.props.dataPath), this.fieldTypes);
   }
 
   get labels() {

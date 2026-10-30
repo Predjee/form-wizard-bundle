@@ -123,6 +123,10 @@ Rebuild the admin after every bundle update that touches `assets/admin`. If your
 
 Mail subjects and texts accept variables, inserted with the **Insert data** button below the field: `{{field_name}}` for any answer (hidden answers are empty), and `{{reference}}`, `{{date}}`, `{{total}}`, `{{payment_status}}`, `{{form}}`. Add a fallback with `{{nickname|friend}}`. Values are escaped before they are inserted.
 
+#### Text and image blocks
+
+The **Text / image** field shows editor text and an optional image from the media library between the fields, for example an explanation or the terms. It takes no input and leaves nothing in submissions, mails or the export; it is also not offered in rules or as a mail variable. It supports *When to show?* like any field, and its HTML is sanitized. Tick *Show the label as a heading* to use the label as a heading.
+
 #### File uploads
 
 The **File upload** field lets visitors attach files. Editors choose the allowed kinds (*Images*, *PDF*, *Word/Excel*), the maximum size per file in MB, the maximum number of files, and whether the mail to us gets the files as attachments or as download links. The customer mail only lists the file names. File uploads cannot be used inside a repeatable group.

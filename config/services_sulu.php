@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Yiggle\FormWizardBundle\Application\Contract\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Upload\SuluFileDownloadUrlGenerator;
 use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
@@ -38,6 +39,7 @@ return static function (ContainerConfigurator $container): void {
     // Interfaces live in the core service set, so they are not aliased automatically.
     $services->alias(AdminMailRecipientInterface::class, SuluAdminMailRecipient::class);
     $services->alias(MailLogoUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
+    $services->alias(MediaUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
     $services->alias(FileDownloadUrlGeneratorInterface::class, SuluFileDownloadUrlGenerator::class);
 
     $services->get(WizardSelectionPropertyResolver::class)

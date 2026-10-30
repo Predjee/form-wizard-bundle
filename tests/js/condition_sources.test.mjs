@@ -25,6 +25,16 @@ test('mail rules may use every field of every step', () => {
   assert.equal(locate('/receivers/0/name'), null);
 });
 
+test('display-only fields cannot be used in rules', () => {
+  const steps = [{ id: 'a', fields: [{ name: 'intro', type: 'content_block' }, { name: 'x', type: 'text' }] }];
+  const fieldTypes = { content_block: { operators: [] }, text: { operators: ['is'] } };
+
+  assert.deepEqual(
+    earlierSources(steps, { step: 1, field: null }, fieldTypes).flatMap((group) => group.sources.map((source) => source.key)),
+    ['a::x'],
+  );
+});
+
 test('locates field and step condition paths', () => {
   assert.deepEqual(locate('/steps/1/fields/2/conditions'), { step: 1, field: 2, row: null, option: false });
   assert.deepEqual(locate('/steps/3/conditions'), { step: 3, field: null, row: null, option: false });

@@ -17,3 +17,9 @@ test('inserts at the cursor or replaces the selection', () => {
   assert.deepEqual(insertAt('Hello you', '{{x}}', 6, 9), { value: 'Hello {{x}}', cursor: 11 });
   assert.deepEqual(insertAt(null, '{{x}}'), { value: '{{x}}', cursor: 5 });
 });
+
+test('text blocks are not offered as variables', () => {
+  const variables = mailVariables([{ fields: [{ name: 'intro', type: 'content_block' }, { name: 'city', type: 'text' }] }], labels);
+
+  assert.deepEqual(variables.slice(5).map((variable) => variable.token), ['{{city}}']);
+});

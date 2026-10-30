@@ -51,25 +51,29 @@ const toSource = (stepId, field) => ({
 
 const isNamed = (field) => field && typeof field.name === 'string' && field.name.trim() !== '';
 
+// Display-only types (text blocks) have no operators, so they cannot be used in a rule.
+const usableIn = (fieldTypes) => (field) =>
+  isNamed(field) && (!fieldTypes || !fieldTypes[field.type] || fieldTypes[field.type].operators.length > 0);
+
 // Conditions may only point at fields that come earlier: earlier top-level fields and, inside a
 // repeatable group row, earlier fields of the same row.
-export function earlierSources(steps, location) {
+export function earlierSources(steps, location, fieldTypes = null) {
   if (!Array.isArray(steps) || !location) {
     return [];
   }
 
-  const groups = outerSources(steps, location);
+  const groups = outerSources(steps, location, fieldTypes);
   if (location.row === null || location.row === undefined) {
     return groups;
   }
 
   const rowFields = steps[location.step]?.fields?.[location.field]?.rowFields;
-  const sources = (Array.isArray(rowFields) ? rowFields : []).slice(0, location.row).filter(isNamed).map((field) => toSource(CURRENT_ROW, field));
+  const sources = (Array.isArray(rowFields) ? rowFields : []).slice(0, location.row).filter(usableIn(fieldTypes)).map((field) => toSource(CURRENT_ROW, field));
 
   return sources.length > 0 ? [...groups, { stepIndex: location.step, title: '', row: true, sources }] : groups;
 }
 
-function outerSources(steps, location) {
+function outerSources(steps, location, fieldTypes) {
   return steps.slice(0, location.step + 1).flatMap((step, stepIndex) => {
     if (!step?.id) {
       return [];
@@ -77,7 +81,7 @@ function outerSources(steps, location) {
 
     const fields = Array.isArray(step.fields) ? step.fields : [];
     const limit = stepIndex < location.step ? fields.length : (location.field ?? 0);
-    const sources = fields.slice(0, limit).filter(isNamed).map((field) => toSource(step.id, field));
+    const sources = fields.slice(0, limit).filter(usableIn(fieldTypes)).map((field) => toSource(step.id, field));
 
     return sources.length > 0 ? [{ stepIndex, title: step.title || '', sources }] : [];
   });

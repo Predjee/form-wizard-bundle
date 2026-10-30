@@ -23,6 +23,8 @@ final readonly class SubmissionCsvExporter
 {
     private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
 
+    private const string CONTENT_BLOCK = 'content_block';
+
     public function __construct(
         private PriceCalculatorInterface $priceCalculator,
         private FieldValueMapperInterface $fieldValueMapper,
@@ -52,6 +54,9 @@ final readonly class SubmissionCsvExporter
         foreach ($wizard->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
+                if ($field->getType() === self::CONTENT_BLOCK) {
+                    continue;
+                }
                 $label = $field->getLabel() ?: $field->getName();
 
                 /** @var array{rowFields?: array<int, array{name: string, label?: string}>} $config */
@@ -121,6 +126,9 @@ final readonly class SubmissionCsvExporter
 
             foreach ($step->getStepFields() as $sf) {
                 $field = $sf->getField();
+                if ($field->getType() === self::CONTENT_BLOCK) {
+                    continue;
+                }
                 $name = $field->getName();
 
                 /** @var array{

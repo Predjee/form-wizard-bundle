@@ -180,6 +180,7 @@ yiggle_form_wizard:
         radio_with_price: "Radio (with price)"
         wizard_repeatable_group: "Repeatable group"
         file_upload: "File upload"
+        content_block: "Text / image"
 
       text:
         placeholder: "Placeholder"
@@ -193,6 +194,12 @@ yiggle_form_wizard:
       email:
         placeholder: "Placeholder"
         help: "Help text"
+
+      content_block:
+        content: "Text"
+        image: "Image (optional)"
+        image_alt: "Image description"
+        show_label: "Show the label as a heading above the block"
 
       file_upload:
         kinds: "Allowed files"

@@ -180,6 +180,7 @@ yiggle_form_wizard:
         radio_with_price: "Radio (met prijs)"
         wizard_repeatable_group: "Herhaalbare groep"
         file_upload: "Bestand uploaden"
+        content_block: "Tekst / afbeelding"
 
       text:
         placeholder: "Placeholder"
@@ -193,6 +194,12 @@ yiggle_form_wizard:
       email:
         placeholder: "Placeholder"
         help: "Helptekst"
+
+      content_block:
+        content: "Tekst"
+        image: "Afbeelding (optioneel)"
+        image_alt: "Omschrijving van de afbeelding"
+        show_label: "Label als kop boven het blok tonen"
 
       file_upload:
         kinds: "Toegestane bestanden"

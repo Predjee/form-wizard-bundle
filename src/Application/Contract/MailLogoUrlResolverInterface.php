@@ -7,7 +7,6 @@ namespace Yiggle\FormWizardBundle\Application\Contract;
 /**
  * Turns the logo an editor picked (a media id) into a URL; relative URLs are made absolute by the caller.
  */
-interface MailLogoUrlResolverInterface
+interface MailLogoUrlResolverInterface extends MediaUrlResolverInterface
 {
-    public function resolve(int $mediaId, string $locale): ?string;
 }

@@ -8,6 +8,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Support\PHPStan\Types;
@@ -37,7 +38,7 @@ final readonly class FieldMetadataFactory
             $locale
         );
 
-        $this->addCommonFields($fieldType, $locale);
+        $this->addCommonFields($fieldType, $locale, ! $handler instanceof DisplayOnlyFieldTypeInterface);
 
         foreach ($handler->getSuluProperties() as $propertyConfig) {
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
@@ -100,7 +101,7 @@ final readonly class FieldMetadataFactory
         $parent->addItem($field);
     }
 
-    private function addCommonFields(FormMetadata $typeForm, string $locale): void
+    private function addCommonFields(FormMetadata $typeForm, string $locale, bool $takesInput = true): void
     {
         $width = new FieldMetadata('width');
         $width->setType('single_select');
@@ -122,6 +123,10 @@ final readonly class FieldMetadataFactory
         $labelField->setRequired(true);
         $labelField->setColSpan(6);
         $typeForm->addItem($labelField);
+
+        if (! $takesInput) {
+            return;
+        }
 
         $checkboxes = [
             'required' => 'yiggle_form_wizard.admin.field.required',

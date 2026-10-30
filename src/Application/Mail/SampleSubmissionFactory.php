@@ -29,6 +29,9 @@ final readonly class SampleSubmissionFactory
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
+                if ($field->getType() === 'content_block') {
+                    continue;
+                }
                 $data[$step->getUuid()][$field->getName()] = $this->sample($field->getType(), $field->getConfig(), $field->getLabel(), $email);
             }
         }

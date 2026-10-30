@@ -288,6 +288,21 @@
     {% endif %}
 {% endblock %}
 
+{% block wizard_content_block_row %}
+    {% set col = form.vars.row_attr['data-yw-width'] ?? 12 %}
+    <div class="yw-field yw-content-block" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
+        {% if show_label and label %}
+            <p class="yw-content-block-title">{{ label }}</p>
+        {% endif %}
+        {% if image_url %}
+            <img class="yw-content-block-image" src="{{ image_url }}" alt="{{ image_alt }}" loading="lazy">
+        {% endif %}
+        {% if content %}
+            <div class="yw-content-block-text">{{ content|sanitize_html('yiggle_form_wizard.admin_html') }}</div>
+        {% endif %}
+    </div>
+{% endblock %}
+
 {% block wizard_file_upload_row %}
     {% set col = form.vars.row_attr['data-yw-width'] ?? 12 %}
     <div class="yw-field yw-file-upload" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
