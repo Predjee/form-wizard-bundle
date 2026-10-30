@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Symfony\Component\HttpFoundation\Response;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 
 final class ExportControllerFunctionalTest extends FunctionalTestCase
 {
@@ -32,5 +36,45 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
         $this->assertStringStartsWith("\xEF\xBB\xBF", $content, 'De CSV moet beginnen met een UTF-8 BOM.');
 
         $this->assertStringContainsString('"Submission Date"', $content);
+    }
+
+    public function testExportSanitizesFormulaPrefixesInHeadersAndValues(): void
+    {
+        $form = new WizardForm('formula-export-form');
+        $form->setTitle('Formula export');
+
+        $step = new WizardStep('formula-step');
+        $step->setTitle('Formula step');
+        $form->addStep($step);
+
+        $field = new WizardField('formula-field');
+        $field->setName('formula');
+        $field->setLabel('=Dangerous header');
+        $field->setType('text');
+        $step->addStepField(new WizardStepField($step, $field, 'formula-step-field'));
+
+        $submission = new WizardSubmission('formula-submission');
+        $submission->setForm($form);
+        $submission->setData([
+            'formula-step' => [
+                'formula' => '=HYPERLINK("https://evil.tld")',
+            ],
+        ]);
+
+        $this->em->persist($field);
+        $this->em->persist($form);
+        $this->em->persist($submission);
+        $this->em->flush();
+
+        $this->client->request('GET', '/_test/fw/forms/formula-export-form/submissions.csv');
+
+        self::assertResponseIsSuccessful();
+        $content = (string) $this->client->getResponse()->getContent();
+        $lines = explode("\n", ltrim($content, "\xEF\xBB\xBF"));
+        $headers = str_getcsv($lines[0], escape: '\\');
+        $values = str_getcsv($lines[1], escape: '\\');
+
+        self::assertSame("'=Dangerous header", $headers[2]);
+        self::assertSame("'=HYPERLINK(\"https://evil.tld\")", $values[2]);
     }
 }

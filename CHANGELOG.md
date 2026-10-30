@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - Prevented external `return_to` URLs from redirecting visitors away from the site after completing a wizard or payment.
 - Enforced Sulu permissions on form administration and protected CSV exports with the separate `yiggle.dynamic_form_wizard_submissions` context.
 - Enforced repeatable-group row limits server-side, with a configurable global maximum of 50 rows by default.
+- Prevented spreadsheet formula injection through submitted values and column headers in CSV exports.
 
 ## [0.2.0] - 2026-03-06
 

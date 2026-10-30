@@ -94,6 +94,8 @@ The bundle provides a Sulu admin module to manage:
 
 Sulu roles use separate permissions for form management and submission exports. Grant `VIEW`, `ADD`, `EDIT`, and `DELETE` on `yiggle.dynamic_form_wizard` as needed. Grant `VIEW` on `yiggle.dynamic_form_wizard_submissions` only to roles that may access submitted personal data and CSV exports.
 
+CSV exports neutralize formula-like headers and submitted values before they are opened in spreadsheet applications. Bundle-generated dates and amounts retain their original formatting.
+
 Import the bundle's admin JavaScript in `assets/admin/app.js`:
 
 ```javascript

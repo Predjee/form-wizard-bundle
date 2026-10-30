@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Tests\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
@@ -21,6 +22,7 @@ final readonly class TestExportController
     public function __construct(
         private EntityManagerInterface $em,
         private SubmissionCsvExporter $exporter,
+        private CsvCellSanitizer $cellSanitizer,
     ) {
     }
 
@@ -53,13 +55,13 @@ final readonly class TestExportController
 
         fwrite($fh, "\xEF\xBB\xBF");
 
-        fputcsv($fh, $headers, escape: '');
+        fputcsv($fh, array_map($this->cellSanitizer->sanitize(...), $headers), escape: '');
 
         foreach ($submissions as $submission) {
             foreach ($this->exporter->rowsForSubmission($form, $submission) as $row) {
                 $line = [];
                 foreach ($headers as $h) {
-                    $line[] = $row[$h] ?? '';
+                    $line[] = $this->cellSanitizer->sanitize($row[$h] ?? '');
                 }
                 fputcsv($fh, $line, escape: '\\');
             }

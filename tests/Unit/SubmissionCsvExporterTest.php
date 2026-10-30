@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Export;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
@@ -21,6 +23,41 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 final class SubmissionCsvExporterTest extends TestCase
 {
+    #[DataProvider('dangerousCellProvider')]
+    public function testItSanitizesFormulaPrefixes(string $value): void
+    {
+        self::assertSame("'" . $value, new CsvCellSanitizer()->sanitize($value));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function dangerousCellProvider(): iterable
+    {
+        yield 'equals' => ['=HYPERLINK("https://evil.tld")'];
+        yield 'plus' => ['+SUM(1, 1)'];
+        yield 'minus' => ['-SUM(1, 1)'];
+        yield 'at sign' => ['@SUM(1, 1)'];
+        yield 'tab' => ["\t=SUM(1, 1)"];
+        yield 'carriage return' => ["\r=SUM(1, 1)"];
+    }
+
+    #[DataProvider('safeGeneratedCellProvider')]
+    public function testItLeavesGeneratedAmountsAndDatesUnchanged(string $value): void
+    {
+        self::assertSame($value, new CsvCellSanitizer()->sanitize($value));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function safeGeneratedCellProvider(): iterable
+    {
+        yield 'amount' => ['12,50'];
+        yield 'date' => ['01-04-2026 10:00'];
+        yield 'plain header' => ['Submission Date'];
+    }
+
     public function testItBuildsHeadersAndRowsWithoutPaymentColumnsWhenPaymentModeIsNone(): void
     {
         $translator = $this->createTranslatorStub();

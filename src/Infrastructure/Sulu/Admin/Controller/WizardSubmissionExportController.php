@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
@@ -22,6 +23,7 @@ final class WizardSubmissionExportController extends AbstractController implemen
         private readonly WizardFormRepository $forms,
         private readonly WizardSubmissionRepository $submissions,
         private readonly SubmissionCsvExporter $exporter,
+        private readonly CsvCellSanitizer $cellSanitizer,
     ) {
     }
 
@@ -40,14 +42,19 @@ final class WizardSubmissionExportController extends AbstractController implemen
             fwrite($handle, "\xEF\xBB\xBF");
 
             $delimiter = ';';
-            fputcsv($handle, $headers, $delimiter, escape: '\\');
+            fputcsv(
+                $handle,
+                array_map($this->cellSanitizer->sanitize(...), $headers),
+                $delimiter,
+                escape: '\\'
+            );
 
             foreach ($submissions as $submission) {
                 $rows = $this->exporter->rowsForSubmission($form, $submission);
                 foreach ($rows as $row) {
                     $line = [];
                     foreach ($headers as $header) {
-                        $line[] = $row[$header] ?? '';
+                        $line[] = $this->cellSanitizer->sanitize($row[$header] ?? '');
                     }
                     fputcsv($handle, $line, $delimiter, escape: '\\');
                 }
