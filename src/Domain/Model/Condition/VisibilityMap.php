@@ -8,10 +8,17 @@ final readonly class VisibilityMap
 {
     /**
      * @param array<string, array<string, bool>> $fields
+     * @param array<string, bool> $steps
      */
     public function __construct(
-        private array $fields
+        private array $fields,
+        private array $steps = [],
     ) {
+    }
+
+    public function isStepVisible(string $stepUuid): bool
+    {
+        return $this->steps[$stepUuid] ?? false;
     }
 
     public function isVisible(string $stepUuid, string $fieldName): bool

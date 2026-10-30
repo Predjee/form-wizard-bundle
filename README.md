@@ -191,7 +191,7 @@ import ConditionController from '@yiggle-form-wizard/controllers/condition_contr
 app.register('yiggle--form-wizard-bundle--condition', ConditionController);
 ```
 
-Hidden fields are disabled, so their values are never posted, and the receipt refreshes when
+Steps with a rule are skipped while it is not met; the progress bar only counts visible steps. Hidden fields are disabled, so their values are never posted, and the receipt refreshes when
 a priced field appears or disappears. The server re-evaluates every rule on submit, so the
 controller is a convenience, not a security boundary.
 

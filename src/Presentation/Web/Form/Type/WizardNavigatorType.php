@@ -29,17 +29,17 @@ final class WizardNavigatorType extends AbstractType
         $builder->add('back', PreviousFlowType::class, [
             'validate' => false,
             'label' => $options['label_back'],
-            'include_if' => static fn (FormFlowCursor $cursor): bool => ! $cursor->isFirstStep(),
+            'include_if' => $options['can_move_back'],
         ]);
 
         $builder->add('next', NextFlowType::class, [
             'label' => $options['label_next'],
-            'include_if' => static fn (FormFlowCursor $cursor): bool => ! $cursor->isLastStep(),
+            'include_if' => static fn (FormFlowCursor $cursor): bool => ! $options['is_last_step']($cursor),
         ]);
 
         $builder->add('finish', FinishFlowType::class, [
             'label' => $options['label_finish'],
-            'include_if' => static fn (FormFlowCursor $cursor): bool => $cursor->isLastStep(),
+            'include_if' => $options['is_last_step'],
             'attr' => [
                 'data-turbo' => 'false',
             ],
@@ -58,11 +58,15 @@ final class WizardNavigatorType extends AbstractType
             'label_back' => 'yiggle_form_wizard.wizard.prev',
             'label_next' => 'yiggle_form_wizard.wizard.next',
             'label_finish' => 'yiggle_form_wizard.wizard.finish',
+            'is_last_step' => static fn (FormFlowCursor $cursor): bool => $cursor->isLastStep(),
+            'can_move_back' => static fn (FormFlowCursor $cursor): bool => ! $cursor->isFirstStep(),
         ]);
 
         $resolver->setAllowedTypes('label_reset', 'string');
         $resolver->setAllowedTypes('label_back', 'string');
         $resolver->setAllowedTypes('label_next', 'string');
         $resolver->setAllowedTypes('label_finish', 'string');
+        $resolver->setAllowedTypes('is_last_step', 'callable');
+        $resolver->setAllowedTypes('can_move_back', 'callable');
     }
 }

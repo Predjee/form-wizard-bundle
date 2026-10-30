@@ -33,10 +33,12 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
         $steps = iterator_to_array($wizard->getSteps(), false);
         usort($steps, static fn (WizardStepInterface $a, WizardStepInterface $b): int => $a->getPosition() <=> $b->getPosition());
         $visibility = [];
+        $stepVisibility = [];
         $visibleAnswers = [];
         foreach ($steps as $step) {
             $stepUuid = $step->getUuid();
             $stepVisible = $step->getConditions() === null || $this->isSatisfied($step->getConditions(), $visibleAnswers);
+            $stepVisibility[$stepUuid] = $stepVisible;
             $fields = $step->getStepFields();
             usort($fields, static fn (WizardStepFieldInterface $a, WizardStepFieldInterface $b): int => $a->getPosition() <=> $b->getPosition());
             foreach ($fields as $stepField) {
@@ -50,7 +52,7 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
             }
         }
 
-        return new VisibilityMap($visibility);
+        return new VisibilityMap($visibility, $stepVisibility);
     }
 
     private function matches(ConditionRule $rule, mixed $answer): bool

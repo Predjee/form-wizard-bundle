@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-105: skip steps whose visibility rule is not met, forwards and backwards. The progress bar and stepper count visible steps only, "Back" is hidden without a visible previous step, and "Finish" replaces "Next" once no later step can appear. When "Next" only finds skipped steps the wizard completes instead of restarting. Answers in skipped steps are discarded on completion.
+- BC (FW-105): `VisibilityMap` gains `isStepVisible()`; `WizardNavigatorType` gains the `is_last_step` and `can_move_back` options. Custom templates should use `form.vars.visible_steps` and the current step UUID instead of absolute step indexes.
 - FW-103: add the visibility rule builder to the Sulu admin for fields and steps (`fw_condition` field type), store conditions through the admin API, and reject incomplete or invalid rules with HTTP 422. New steps get a client-generated id (`fw_uuid`) so rules can refer to them before the first save; ids already used by another wizard are rejected.
 - BC (FW-103): `WizardStepInput` and `WizardStepFieldInput` gain a `conditions` argument and step ids must be UUIDs. Rebuild the Sulu admin after updating.
 - FW-104: render hidden conditional fields with their rules and reveal them live with the new `condition` Stimulus controller. Hidden inputs are disabled so they are not posted, and the receipt refreshes when visibility changes. Fields are now ordered by position on the website.

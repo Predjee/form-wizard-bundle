@@ -17,7 +17,7 @@
             {% set stepLoopIndex = loop.index0 %}
             {% set isCurrent = stepLoopIndex == stepIndex %}
             {% set isDone = stepLoopIndex < stepIndex %}
-            {% set currentStep = wizard.steps[loop.index0]|default(null) %}
+            {% set currentStep = wizard.steps|filter(step => step.uuid == name)|first|default(null) %}
 
             <li class="yw-stepper-item {{ isCurrent ? 'is-current' : '' }} {{ isDone ? 'is-done' : '' }}">
                 <span class="yw-stepper-dot">

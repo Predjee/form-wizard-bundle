@@ -6,12 +6,17 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Flow;
 
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Flow\AbstractFlowType;
+use Symfony\Component\Form\Flow\DataStorage\DataStorageInterface;
 use Symfony\Component\Form\Flow\FormFlowBuilderInterface;
+use Symfony\Component\Form\Flow\FormFlowCursor;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
+use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap;
 use Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardNavigatorType;
@@ -19,7 +24,8 @@ use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardNavigatorType;
 final class WizardFlowType extends AbstractFlowType
 {
     public function __construct(
-        private readonly RequestStack $requestStack
+        private readonly RequestStack $requestStack,
+        private readonly ConditionEvaluatorInterface $conditionEvaluator,
     ) {
     }
 
@@ -61,7 +67,7 @@ final class WizardFlowType extends AbstractFlowType
                 'translation_domain' => 'yiggle_form_wizard',
                 'wizard_step' => $stepEntity,
                 'property_path' => '[' . $uuid . ']',
-            ]);
+            ], skip: fn (mixed $data): bool => ! $this->visibility($wizard, $data)->isStepVisible($uuid));
         }
 
         $builder->add('_wizard_id', HiddenType::class, [
@@ -71,6 +77,53 @@ final class WizardFlowType extends AbstractFlowType
 
         $builder->add('navigator', WizardNavigatorType::class, [
             'label_finish' => $wizard->getSubmitLabel() ?: 'yiggle_form_wizard.wizard.finish',
+            'is_last_step' => fn (FormFlowCursor $cursor): bool => $this->isLastVisibleStep($cursor, $steps, $options['data_storage']),
+            'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $wizard, $options['data_storage']),
         ]);
+    }
+
+    private function visibility(WizardFormInterface $wizard, mixed $data): VisibilityMap
+    {
+        return $this->conditionEvaluator->visibleFields($wizard, WizardFlowData::fromArray(\is_array($data) ? $data : [])->steps);
+    }
+
+    /**
+     * "Finish" may only replace "Next" when no later step can still appear. A later step whose rules
+     * look at the current step (or beyond) could appear after this step's answers, so it keeps "Next";
+     * moving next then finishes automatically if every remaining step turns out to be skipped.
+     *
+     * @param list<WizardStepInterface> $steps
+     */
+    private function isLastVisibleStep(FormFlowCursor $cursor, array $steps, DataStorageInterface $storage): bool
+    {
+        $current = $cursor->getStepIndex();
+        $later = \array_slice($steps, $current + 1);
+        if ($later === []) {
+            return true;
+        }
+
+        $earlierStepUuids = array_map(static fn (WizardStepInterface $step): string => $step->getUuid(), \array_slice($steps, 0, $current));
+        $visibility = $this->visibility($steps[0]->getForm(), $storage->load());
+
+        foreach ($later as $step) {
+            $conditions = $step->getConditions();
+            if ($conditions === null || $visibility->isStepVisible($step->getUuid())) {
+                return false;
+            }
+
+            foreach ($conditions->rules as $rule) {
+                if (! \in_array($rule->field->stepUuid, $earlierStepUuids, true)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private function hasVisiblePreviousStep(FormFlowCursor $cursor, WizardFormInterface $wizard, DataStorageInterface $storage): bool
+    {
+        $visibility = $this->visibility($wizard, $storage->load());
+        return array_any(\array_slice($cursor->getSteps(), 0, $cursor->getStepIndex()), fn ($stepUuid): bool => $visibility->isStepVisible($stepUuid));
     }
 }

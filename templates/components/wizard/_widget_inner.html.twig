@@ -15,10 +15,11 @@
         {% form_theme form '@YiggleFormWizard/form/wizard_theme.html.twig' %}
 
         {% set cursor     = form.vars.cursor|default(null) %}
-        {% set stepIndex  = cursor ? cursor.stepIndex : 0 %}
         {% set stepsView  = form.vars.visible_steps|default({}) %}
+        {% set currentStepName = cursor ? cursor.currentStep : null %}
+        {% set stepIndex  = currentStepName and stepsView[currentStepName] is defined ? stepsView[currentStepName].position - 1 : 0 %}
         {% set stepCount  = stepsView|length ?: 1 %}
-        {% set currentStepEntity = wizard.steps[stepIndex]|default(null) %}
+        {% set currentStepEntity = wizard.steps|filter(step => step.uuid == currentStepName)|first|default(null) %}
         {% set variantTemplate = variantTemplate|default('@YiggleFormWizard/components/wizard/variants/minimal.html.twig') %}
         {% set showReceipt = showReceipt|default(false) %}
 

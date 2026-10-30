@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
 
+use Symfony\Component\Form\Flow\ButtonFlowInterface;
 use Symfony\Component\Form\Flow\FormFlowInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -22,6 +23,7 @@ use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
 use Yiggle\FormWizardBundle\Application\Service\WizardCompletionState;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizardRequest;
+use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType;
@@ -38,6 +40,7 @@ final readonly class WizardRuntime
         private CompleteWizard $completeWizard,
         private WizardCompletionState $completionState,
         private ReturnUrlServiceInterface $returnUrlService,
+        private ConditionEvaluatorInterface $conditionEvaluator,
         private PaymentStatusProcessor $paymentStatusProcessor,
         private WizardSubmissionRepositoryInterface $submissions,
         private WizardPaymentInitiatorInterface $paymentInitiator,
@@ -77,12 +80,14 @@ final readonly class WizardRuntime
         /** @var FormFlowInterface $flow */
         $flow = $this->formFactory->create(WizardFlowType::class, [], [
             'wizard' => $wizard,
-        ])->handleRequest($request);
+        ]);
+        $submittedStep = $flow->getCursor()->getCurrentStep();
+        $flow->handleRequest($request);
 
         $receipt = $this->receiptResolver->fromFlow($flow, $wizard);
         $showReceipt = \count($receipt->getLines()) > 0;
 
-        if ($flow->isSubmitted() && $flow->isValid() && $flow->isFinished()) {
+        if ($flow->isSubmitted() && $flow->isValid() && ($flow->isFinished() || $this->movedPastLastVisibleStep($flow, $wizard, $submittedStep))) {
             $finalArray = $flow->getConfig()->getDataStorage()->load() ?? $flow->getData() ?? [];
             $finalData = WizardFlowData::fromArray(\is_array($finalArray) ? $finalArray : []);
 
@@ -235,5 +240,25 @@ final readonly class WizardRuntime
 
         return $this->returnUrlService->resolveReturnTo($request)
             ?? $request->getSchemeAndHttpHost() . $request->getPathInfo();
+    }
+
+    /**
+     * Symfony's flow resets itself when "Next" only finds skipped steps, but does not report that as finished.
+     *
+     * @param FormFlowInterface<mixed> $flow
+     */
+    private function movedPastLastVisibleStep(FormFlowInterface $flow, WizardFormInterface $wizard, string $submittedStep): bool
+    {
+        $button = $flow->getClickedButton();
+        if (! $button instanceof ButtonFlowInterface || $button->getName() !== 'next') {
+            return false;
+        }
+
+        $data = $flow->getData();
+        $visibility = $this->conditionEvaluator->visibleFields($wizard, WizardFlowData::fromArray(\is_array($data) ? $data : [])->steps);
+        $steps = $flow->getCursor()->getSteps();
+        $later = \array_slice($steps, (int) array_search($submittedStep, $steps, true) + 1);
+
+        return $later !== [] && array_all($later, static fn (string $step): bool => ! $visibility->isStepVisible($step));
     }
 }
