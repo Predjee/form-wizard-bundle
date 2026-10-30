@@ -25,9 +25,10 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 
 - [x] [FW-101 – Regel-engine (domein)](08-FW-101-condition-engine.md)
 - [x] [FW-102 – Server-side afdwingen in formulier, prijs, mail en export](09-FW-102-condition-enforcement.md)
-- [ ] [FW-104 – Live tonen en verbergen in de frontend](10-FW-104-condition-frontend.md)
+- [x] [FW-104 – Live tonen en verbergen in de frontend](10-FW-104-condition-frontend.md)
 - [ ] [FW-103 – Regelbouwer in de Sulu-admin (leek-vriendelijk)](11-FW-103-condition-builder-admin.md)
 - [ ] [FW-105 – Stappen overslaan](12-FW-105-skip-steps.md)
+- [ ] [FW-107 – Voorwaarden binnen een herhaalgroep-rij](12a-FW-107-repeatable-row-conditions.md)
 
 ## Fase 3 · Dynamische mails (release 0.5.0)
 

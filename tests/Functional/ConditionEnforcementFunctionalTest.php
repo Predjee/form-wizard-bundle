@@ -132,6 +132,87 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         self::assertSame(0, $this->em->getRepository(WizardSubmission::class)->count([]));
     }
 
+    public function testHiddenFieldsAreRenderedHiddenWithTheirConditions(): void
+    {
+        $wizard = $this->wizard();
+        $step = new WizardStep('contact');
+        $wizard->addStep($step);
+        $this->field($step, 'gate', 'checkbox', 0);
+        $this->conditionalFields($step, 'contact');
+        $this->save($wizard);
+
+        $crawler = $this->client->request('GET', '/_wizard/conditional');
+
+        $gate = $crawler->filter('[data-yw-condition-name="gate"]');
+        self::assertNull($gate->attr('hidden'));
+        self::assertNull($gate->attr('data-yw-condition'));
+        self::assertSame('contact', $gate->attr('data-yw-condition-step'));
+
+        $details = $crawler->filter('[data-yw-condition-name="details"]');
+        self::assertNotNull($details->attr('hidden'));
+        self::assertCount(1, $details->filter('input[name="wizard_flow[contact][details]"]'));
+        self::assertSame([
+            'match' => 'all',
+            'rules' => [[
+                'field' => [
+                    'step' => 'contact',
+                    'name' => 'gate',
+                ],
+                'operator' => 'is_checked',
+                'value' => null,
+            ]],
+            'external' => [],
+        ], json_decode((string) $details->attr('data-yw-condition'), true));
+    }
+
+    public function testHiddenFieldStaysRenderedAfterAValidationError(): void
+    {
+        $wizard = $this->wizard();
+        $step = new WizardStep('contact');
+        $wizard->addStep($step);
+        $this->field($step, 'gate', 'checkbox', 0);
+        $this->conditionalFields($step, 'contact');
+        $this->field($step, 'email', 'text', 3)->setRequired(true);
+        $this->save($wizard);
+
+        $crawler = $this->client->request('GET', '/_wizard/conditional');
+        $crawler = $this->client->submit($crawler->filter('button[name$="[finish]"]')->form());
+
+        self::assertResponseStatusCodeSame(422);
+        $details = $crawler->filter('[data-yw-condition-name="details"]');
+        self::assertNotNull($details->attr('hidden'));
+        self::assertCount(1, $details->filter('input[name="wizard_flow[contact][details]"]'));
+        self::assertCount(0, $details->filter('.yw-errors'));
+    }
+
+    public function testAnswersFromEarlierStepsAreEmbeddedForTheController(): void
+    {
+        $wizard = $this->wizard();
+        $first = new WizardStep('first');
+        $wizard->addStep($first);
+        $this->field($first, 'gate', 'checkbox', 0);
+        $second = new WizardStep('second');
+        $second->setPosition(1);
+        $wizard->addStep($second);
+        $this->conditionalFields($second, 'first');
+        $this->save($wizard);
+
+        $crawler = $this->client->request('GET', '/_wizard/conditional');
+        $crawler = $this->client->submit($crawler->filter('button[name$="[next]"]')->form([
+            'wizard_flow[first][gate]' => '1',
+        ]));
+
+        $details = $crawler->filter('[data-yw-condition-name="details"]');
+        self::assertNull($details->attr('hidden'));
+        $conditions = json_decode((string) $details->attr('data-yw-condition'), true);
+        self::assertIsArray($conditions);
+        self::assertSame([
+            'first' => [
+                'gate' => true,
+            ],
+        ], $conditions['external']);
+    }
+
     private function wizard(): WizardForm
     {
         $this->client->disableReboot();

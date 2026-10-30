@@ -1,0 +1,968 @@
+[
+  {
+    "name": "is matches string",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "x"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is compares int and string",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "3"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": 3
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is compares float without fraction",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "3"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": 3.0
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is matches bool true as 1",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "1"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": true
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is matches inside multi-select",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "b"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": [
+          "a",
+          "b"
+        ]
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is does not match null",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": null
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "is_not on different value",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_not",
+          "value": "x"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "y"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_not on null",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_not",
+          "value": "x"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": null
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_one_of matches",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_one_of",
+          "value": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "b"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_one_of misses",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_one_of",
+          "value": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "c"
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "is_none_of matches",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_none_of",
+          "value": [
+            "a",
+            "b"
+          ]
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "c"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_none_of with multi-select overlap",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_none_of",
+          "value": [
+            "a"
+          ]
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": [
+          "a",
+          "c"
+        ]
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "is_filled on text",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_filled"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "hi"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_filled on whitespace",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_filled"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "   "
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "is_filled on false",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_filled"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": false
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "is_filled on empty list",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_filled"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": []
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "is_filled on zero",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_filled"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": 0
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_empty on null",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_empty"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": null
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_filled on repeatable rows",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_filled"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": [
+          {
+            "x": "1"
+          }
+        ]
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is on repeatable rows never matches",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "1"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": [
+          {
+            "x": "1"
+          }
+        ]
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "is_checked on true",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_checked"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": true
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_checked on string 1",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_checked"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "1"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_checked on false",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_checked"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": false
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "is_not_checked on false",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_not_checked"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": false
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_not_checked on null",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_not_checked"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": null
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "is_not_checked on true",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_not_checked"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": true
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "greater_than with number",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "greater_than",
+          "value": 10
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": 11
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "greater_than with numeric string",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "greater_than",
+          "value": "10"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "9.5"
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "greater_than with text",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "greater_than",
+          "value": 1
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "abc"
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "less_than with float",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "less_than",
+          "value": 2.5
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": 2
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "less_than on null",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "less_than",
+          "value": 5
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": null
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "date compares as string",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "2026-10-30"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "2026-10-30"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "unsupported object never matches",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is_filled"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": {
+          "unsupported": true
+        }
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "unsupported item in list never equals",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": [
+          {
+            "unsupported": true
+          }
+        ]
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "missing source is false",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        }
+      ]
+    },
+    "answers": {
+      "s": {}
+    },
+    "expected": false
+  },
+  {
+    "name": "missing step is false",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        }
+      ]
+    },
+    "answers": {},
+    "expected": false
+  },
+  {
+    "name": "missing source fails any",
+    "conditions": {
+      "match": "any",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        },
+        {
+          "field": {
+            "step": "s",
+            "name": "b"
+          },
+          "operator": "is",
+          "value": "y"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "b": "y"
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "all requires every rule",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        },
+        {
+          "field": {
+            "step": "s",
+            "name": "b"
+          },
+          "operator": "is",
+          "value": "y"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "x",
+        "b": "z"
+      }
+    },
+    "expected": false
+  },
+  {
+    "name": "all with every rule",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        },
+        {
+          "field": {
+            "step": "s",
+            "name": "b"
+          },
+          "operator": "is",
+          "value": "y"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "x",
+        "b": "y"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "any with one rule",
+    "conditions": {
+      "match": "any",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        },
+        {
+          "field": {
+            "step": "s",
+            "name": "b"
+          },
+          "operator": "is",
+          "value": "y"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "q",
+        "b": "y"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "no rules with all",
+    "conditions": {
+      "match": "all",
+      "rules": []
+    },
+    "answers": {},
+    "expected": true
+  },
+  {
+    "name": "no rules with any",
+    "conditions": {
+      "match": "any",
+      "rules": []
+    },
+    "answers": {},
+    "expected": false
+  },
+  {
+    "name": "rule on other step",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "first",
+            "name": "a"
+          },
+          "operator": "is",
+          "value": "x"
+        }
+      ]
+    },
+    "answers": {
+      "first": {
+        "a": "x"
+      }
+    },
+    "expected": true
+  }
+]

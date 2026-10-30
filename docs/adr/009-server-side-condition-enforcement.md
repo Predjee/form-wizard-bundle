@@ -20,8 +20,8 @@ visible values are left unchanged.
 `DynamicWizardStepType` evaluates visibility in `PRE_SUBMIT` using saved wizard answers plus
 the entire current submitted step. It applies the child fields' reverse transformers and
 trimming to source answers before evaluation, so conditions see the model values Symfony
-will validate. Hidden children are removed before binding and validation, and their raw
-values are discarded. A `SUBMIT` listener also removes corresponding model values left over
+will validate. Hidden children are re-added unmapped and without constraints, and their raw
+values are discarded, so they stay rendered for the browser (see ADR 010). A `SUBMIT` listener also removes corresponding model values left over
 from the initial form data.
 
 Session storage replaces explicitly submitted steps even when empty, while continuing to

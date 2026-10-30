@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-104: render hidden conditional fields with their rules and reveal them live with the new `condition` Stimulus controller. Hidden inputs are disabled so they are not posted, and the receipt refreshes when visibility changes. Fields are now ordered by position on the website.
+- BC (FW-104): forms with conditional fields need the `condition` controller registered (see README); otherwise fields hidden on page load cannot appear. Custom form themes must render the `data-yw-condition*` and `hidden` row attributes, for example with `block('yw_condition_row_attributes')`.
 - FW-101: add immutable condition sets, rules, field references and operators, a shared `ConditionEvaluatorInterface` and visibility map, and operator capabilities on field handlers. Runtime/UI enforcement remains in the following roadmap tickets.
 - BC (FW-101): custom step and step-field models must implement `getConditions(): ?ConditionSet` and `setConditions(?ConditionSet): self`; direct `WizardFieldTypeHandlerInterface` implementations must add `getSupportedConditionOperators(): array`. Base-handler subclasses inherit a default.
 - Schema (FW-101): add nullable JSON `conditions` columns to `fw_steps` and `fw_step_fields`, leaving existing rows null. Generate the migration in the host application; the bundle ships no migrations.

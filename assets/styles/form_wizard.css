@@ -218,6 +218,10 @@
     width: 100%;
 }
 
+.yw-shell .yw-field[hidden] {
+    display: none;
+}
+
 .yw-shell .yw-field {
     width: 100%;
     max-width: 100%;

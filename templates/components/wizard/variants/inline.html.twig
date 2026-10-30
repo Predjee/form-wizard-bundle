@@ -1,5 +1,6 @@
 <div class="yw-inline"
-     data-controller="yiggle--form-wizard-bundle--field-validation"
+     data-controller="yiggle--form-wizard-bundle--field-validation yiggle--form-wizard-bundle--condition"
+     data-action="input->yiggle--form-wizard-bundle--condition#refresh change->yiggle--form-wizard-bundle--condition#refresh"
 >
     {{ form_start(form) }}
     {% if stepCount > 1 %}

@@ -69,10 +69,12 @@
       "@cs",
       "@rector-check",
       "@analyse",
-      "@test"
+      "@test",
+      "@test-js"
     ],
     "rector": "vendor/bin/rector process",
-    "test": "vendor/bin/phpunit -c phpunit.xml.dist"
+    "test": "vendor/bin/phpunit -c phpunit.xml.dist",
+    "test-js": "node --test 'tests/js/*.test.mjs'"
   },
   "config": {
     "allow-plugins": {

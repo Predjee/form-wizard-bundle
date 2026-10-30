@@ -3,8 +3,8 @@
         attr: {
             'data-yiggle--form-wizard-bundle--receipt-trigger-url-value': path('fw_wizard_preview', { id: wizardId }),
             'data-yiggle--form-wizard-bundle--receipt-trigger-target': 'form',
-            'data-action': 'turbo:submit-end->yiggle--form-wizard-bundle--receipt-trigger#submitEnd',
-            'data-controller': 'yiggle--form-wizard-bundle--receipt-trigger yiggle--form-wizard-bundle--field-validation',
+            'data-action': 'turbo:submit-end->yiggle--form-wizard-bundle--receipt-trigger#submitEnd input->yiggle--form-wizard-bundle--condition#refresh change->yiggle--form-wizard-bundle--condition#refresh yiggle--form-wizard-bundle--condition:change->yiggle--form-wizard-bundle--receipt-trigger#update',
+            'data-controller': 'yiggle--form-wizard-bundle--receipt-trigger yiggle--form-wizard-bundle--field-validation yiggle--form-wizard-bundle--condition',
         }
     }) }}
 

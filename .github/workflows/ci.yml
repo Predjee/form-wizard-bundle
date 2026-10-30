@@ -49,6 +49,14 @@ jobs:
       - name: Static Analysis
         run: composer analyse
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: JavaScript tests
+        run: composer test-js
+
       - name: Tests
         env:
           APP_ENV: test

@@ -15,8 +15,10 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Receipt\ReceiptTriggerDecider;
 
 /**
@@ -29,6 +31,7 @@ final class DynamicWizardStepType extends AbstractType
         private readonly ReceiptTriggerDecider $receiptTriggerDecider,
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
+        private readonly ConditionRowAttributes $conditionRowAttributes,
     ) {
     }
 
@@ -37,8 +40,14 @@ final class DynamicWizardStepType extends AbstractType
     {
         /** @var WizardStepInterface $step */
         $step = $options['wizard_step'];
+        $stepFields = $this->orderedStepFields($step);
+        $definitions = [];
 
-        foreach ($step->getStepFields() as $stepField) {
+        $savedAnswers = $this->savedAnswers($step);
+        $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $savedAnswers);
+        $visibleAnswers = $visibility->filter($savedAnswers);
+
+        foreach ($stepFields as $stepField) {
             $wizardField = $stepField->getField();
             $name = $wizardField->getName();
             $config = $wizardField->getConfig();
@@ -64,32 +73,42 @@ final class DynamicWizardStepType extends AbstractType
 
             /** @var class-string<FormTypeInterface<mixed>> $type */
             $type = $handler->getSymfonyType();
-            $builder->add($name, $type, $fieldOptions);
+            $definitions[$name] = [$type, $fieldOptions, $stepField];
+
+            $hidden = ! $visibility->isVisible($step->getUuid(), $name);
+            $builder->add($name, $type, $this->fieldOptions($step, $stepField, $fieldOptions, $visibleAnswers, $hidden));
         }
-        $hidden = [];
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($step, &$hidden): void {
+
+        $hiddenOnSubmit = [];
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($step, $definitions, &$hiddenOnSubmit): void {
             $data = $event->getData();
             if (! \is_array($data)) {
                 $data = [];
             }
-            $saved = $this->requestStack->getSession()->get('wizard_' . $step->getForm()->getUuid(), []);
-            $answers = WizardFlowData::fromArray(\is_array($saved) ? $saved : [])->steps;
-            $answers[$step->getUuid()] = $this->normalizedAnswers($event->getForm(), $data);
+
+            $form = $event->getForm();
+            $answers = $this->savedAnswers($step);
+            $answers[$step->getUuid()] = $this->normalizedAnswers($form, $data);
             $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $answers);
-            foreach ($step->getStepFields() as $stepField) {
-                $name = $stepField->getField()->getName();
-                if (! $visibility->isVisible($step->getUuid(), $name)) {
-                    $hidden[] = $name;
-                    $event->getForm()->remove($name);
+            $visibleAnswers = $visibility->filter($answers);
+
+            foreach ($definitions as $name => [$type, $fieldOptions, $stepField]) {
+                $hidden = ! $visibility->isVisible($step->getUuid(), $name);
+                if ($hidden) {
+                    $hiddenOnSubmit[] = $name;
                     unset($data[$name]);
                 }
+
+                $form->remove($name);
+                $form->add($name, $type, $this->fieldOptions($step, $stepField, $fieldOptions, $visibleAnswers, $hidden));
             }
+
             $event->setData($data);
         });
-        $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) use (&$hidden): void {
+        $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) use (&$hiddenOnSubmit): void {
             $data = $event->getData();
             if (\is_array($data)) {
-                foreach ($hidden as $name) {
+                foreach ($hiddenOnSubmit as $name) {
                     unset($data[$name]);
                 }
                 $event->setData($data);
@@ -104,6 +123,57 @@ final class DynamicWizardStepType extends AbstractType
         $resolver->setDefaults([
             'data_class' => null,
         ]);
+    }
+
+    /**
+     * Hidden fields stay rendered so the condition controller can reveal them, but are unmapped and unvalidated.
+     *
+     * @param array<string, mixed> $fieldOptions
+     * @param array<string, array<string, mixed>> $visibleAnswers
+     * @return array<string, mixed>
+     */
+    private function fieldOptions(WizardStepInterface $step, WizardStepFieldInterface $stepField, array $fieldOptions, array $visibleAnswers, bool $hidden): array
+    {
+        /** @var array<string, mixed> $rowAttr */
+        $rowAttr = $fieldOptions['row_attr'] ?? [];
+        $fieldOptions['row_attr'] = array_replace($rowAttr, $this->conditionRowAttributes->build($step->getUuid(), $stepField, $visibleAnswers, $hidden));
+
+        if (! $hidden) {
+            return $fieldOptions;
+        }
+
+        return [
+            ...$fieldOptions,
+            'mapped' => false,
+            'required' => false,
+            'constraints' => [],
+        ];
+    }
+
+    /**
+     * @return list<WizardStepFieldInterface>
+     */
+    private function orderedStepFields(WizardStepInterface $step): array
+    {
+        $stepFields = $step->getStepFields();
+        usort($stepFields, static fn (WizardStepFieldInterface $a, WizardStepFieldInterface $b): int => $a->getPosition() <=> $b->getPosition());
+
+        return $stepFields;
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function savedAnswers(WizardStepInterface $step): array
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request === null || ! $request->hasSession()) {
+            return [];
+        }
+
+        $saved = $request->getSession()->get('wizard_' . $step->getForm()->getUuid(), []);
+
+        return WizardFlowData::fromArray(\is_array($saved) ? $saved : [])->steps;
     }
 
     /**

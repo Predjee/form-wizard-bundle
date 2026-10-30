@@ -33,6 +33,7 @@ PHP 8.4, Symfony 7.4/8 (Form Flow, Messenger, Mailer, UX Turbo, Stimulus), Sulu 
 - Translations in `translations/*.nl.yaml` and `*.en.yaml` (domains `admin` and `yiggle_form_wizard`).
 - The bundle ships no migrations: describe required schema changes in the commit message and final summary.
 - Never trust JavaScript or the admin UI alone: every rule is validated server-side.
+- Condition logic exists twice (`ConditionEvaluator` and `assets/controllers/condition_rules.js`): change both and add a case to `tests/Fixtures/condition-cases.json`.
 
 ## Checks (must pass before finishing)
 ```bash
@@ -40,6 +41,7 @@ vendor/bin/phpunit
 vendor/bin/phpstan analyse
 vendor/bin/ecs check
 vendor/bin/rector process --dry-run
+node --test 'tests/js/*.test.mjs'
 ```
 Or all at once: `composer qa`.
 

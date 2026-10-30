@@ -32,7 +32,7 @@
             {% set widget_attr = widget_attr|merge({'aria-invalid': 'true'}) %}
         {% endif %}
 
-        <div class="yw-field" style="--yw-col: {{ col }};">
+        <div class="yw-field" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
             {{ form_label(form) }}
 
             <div class="yw-control">
@@ -108,7 +108,7 @@
     {% set addLabel = config.addLabel|default('Add') %}
     {% set removeLabel = config.removeLabel|default('Delete') %}
 
-    <div class="yw-field yw-repeatable-field" style="--yw-col: {{ col }};">
+    <div class="yw-field yw-repeatable-field" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
         {% if form.vars.label %}
             <div class="yw-label">
                 {{ form.vars.label|trans({}, form.vars.translation_domain ?? 'yiggle_form_wizard') }}
@@ -214,6 +214,7 @@
             style="--yw-col: {{ col }};"
             {% if describedby|length > 0 %}aria-describedby="{{ describedby|join(' ') }}"{% endif %}
             {% if required %}data-required-group="1"{% endif %}
+            {{ block('yw_condition_row_attributes') }}
         >
             {{ form_label(form) }}
 
@@ -225,7 +226,7 @@
             {{ form_help(form) }}
         </fieldset>
     {% else %}
-        <div class="yw-field" style="--yw-col: {{ col }};">
+        <div class="yw-field" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
             {{ form_label(form) }}
 
             <div class="yw-control">
@@ -252,7 +253,7 @@
 
 {% block checkbox_row %}
     {% set col = form.vars.row_attr['data-yw-width'] ?? form.vars.attr['data-yw-width'] ?? 12 %}
-    <div class="yw-field" style="--yw-col: {{ col }};">
+    <div class="yw-field" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
         <div class="yw-control">
             <label class="yw-selection-card">
                 {{ form_widget(form, { attr: { class: 'yw-selection-input' } }) }}
@@ -287,3 +288,7 @@
     {% endif %}
 {% endblock %}
 
+{% block yw_condition_row_attributes %}
+    {%- set condition_attr = form.vars.row_attr|filter((value, key) => key starts with 'data-yw-condition' or key == 'hidden') -%}
+    {%- if condition_attr is not empty %}{% with { attr: condition_attr } %}{{ block('attributes') }}{% endwith %}{% endif -%}
+{% endblock %}

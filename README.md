@@ -159,6 +159,36 @@ Enable the controller in your `assets/controllers.json`:
 }
 ```
 
+### Conditional fields
+
+Fields with a "Show only if…" rule are rendered hidden and revealed in the browser by the
+`condition` controller. Register it next to the other controllers. With AssetMapper or the
+Stimulus bridge, enable it in `assets/controllers.json`:
+
+```json
+{
+    "controllers": {
+        "@yiggle/form-wizard-bundle": {
+            "condition": {
+                "enabled": true
+            }
+        }
+    }
+}
+```
+
+When registering controllers manually:
+
+```javascript
+import ConditionController from '@yiggle-form-wizard/controllers/condition_controller';
+
+app.register('yiggle--form-wizard-bundle--condition', ConditionController);
+```
+
+Hidden fields are disabled, so their values are never posted, and the receipt refreshes when
+a priced field appears or disappears. The server re-evaluates every rule on submit, so the
+controller is a convenience, not a security boundary.
+
 ### Return location
 
 Use the `return_to` query parameter to send a visitor back to a page after completing a wizard. It accepts a root-relative path such as `/contact/bedankt`, or an absolute `http(s)` URL on the current host. External hosts and unsafe schemes are ignored; the visitor then returns to the wizard page.
