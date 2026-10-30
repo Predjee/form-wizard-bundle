@@ -24,6 +24,10 @@ final readonly class WizardStepFieldInput
         public ?bool $includeInAdminMail = null,
         public ?bool $includeInCustomerMail = null,
         public array $rawConfig = [],
+        /**
+         * @var array<string, mixed>|null
+         */
+        public ?array $conditions = null,
     ) {
     }
 

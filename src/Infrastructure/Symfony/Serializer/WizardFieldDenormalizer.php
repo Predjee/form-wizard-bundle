@@ -27,7 +27,7 @@ final class WizardFieldDenormalizer implements DenormalizerInterface, Denormaliz
             throw new \InvalidArgumentException('Wizard field data must be an array.');
         }
 
-        $baseKeys = ['id', 'type', 'name', 'label', 'width', 'required', 'includeInAdminMail', 'includeInCustomerMail'];
+        $baseKeys = ['id', 'type', 'name', 'label', 'width', 'required', 'includeInAdminMail', 'includeInCustomerMail', 'conditions'];
 
         $normalizedData = array_intersect_key($data, array_flip($baseKeys));
         $normalizedData['rawConfig'] = array_diff_key($data, array_flip($baseKeys));

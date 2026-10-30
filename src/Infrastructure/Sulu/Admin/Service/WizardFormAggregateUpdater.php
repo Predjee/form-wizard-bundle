@@ -9,6 +9,7 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardStepFieldInput;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardStepInput;
+use Yiggle\FormWizardBundle\Application\Exception\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
@@ -16,6 +17,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 
 final readonly class WizardFormAggregateUpdater
 {
@@ -84,6 +86,34 @@ final readonly class WizardFormAggregateUpdater
         }
     }
 
+    /**
+     * Step ids may come from the admin so conditions can reference steps that are not saved yet.
+     */
+    private function createStep(string $uuid): WizardStepInterface
+    {
+        if ($this->em->getRepository(WizardStepInterface::class)->find($uuid) !== null) {
+            throw new InvalidWizardDefinition(sprintf('Step id "%s" is already used by another wizard.', $uuid));
+        }
+
+        return $this->stepFactory->create($uuid);
+    }
+
+    /**
+     * @param array<string, mixed>|null $data
+     */
+    private function conditions(?array $data, string $owner): ?ConditionSet
+    {
+        if ($data === null || ($data['rules'] ?? []) === []) {
+            return null;
+        }
+
+        try {
+            return ConditionSet::fromArray($data);
+        } catch (\InvalidArgumentException $exception) {
+            throw new InvalidWizardDefinition(sprintf('The visibility rule of "%s" is incomplete or invalid.', $owner), previous: $exception);
+        }
+    }
+
     private function ensureUuid(?string $id): string
     {
         return ($id !== null && $id !== '') ? $id : Uuid::v7()->toRfc4122();
@@ -106,11 +136,12 @@ final readonly class WizardFormAggregateUpdater
         foreach ($stepInputs as $index => $stepInput) {
             $stepUuid = $this->ensureUuid($stepInput->id);
 
-            $step = $existingByUuid[$stepUuid] ?? $this->stepFactory->create($stepUuid);
+            $step = $existingByUuid[$stepUuid] ?? $this->createStep($stepUuid);
 
             $step->setTitle($stepInput->title);
             $step->setPosition($index);
             $step->setStepInstruction($stepInput->stepInstruction);
+            $step->setConditions($this->conditions($stepInput->conditions, $stepInput->title));
 
             $this->syncFields($step, array_values($stepInput->fields));
 
@@ -166,6 +197,7 @@ final readonly class WizardFormAggregateUpdater
             $sf->setRequired($fieldInput->required);
             $sf->setIncludeInAdminMail($fieldInput->includeInAdminMail ?? false);
             $sf->setIncludeInCustomerMail($fieldInput->includeInCustomerMail ?? false);
+            $sf->setConditions($this->conditions($fieldInput->conditions, $fieldInput->label ?: $fieldInput->name));
 
             $this->em->persist($sf);
             $keep[$sfUuid] = true;

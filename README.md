@@ -117,6 +117,12 @@ Rebuild the Sulu admin interface:
 php bin/console sulu:admin:update-build
 ```
 
+Rebuild the admin after every bundle update that touches `assets/admin`. If your admin `package.json` installs the bundle as a `file:` dependency, run `npm install` in `assets/admin` first so the copy in `node_modules` is refreshed. The admin code is plain JavaScript (no JSX), because Sulu's webpack config only transpiles `sulu-*-bundle` packages from `node_modules`.
+
+#### Visibility rules
+
+Every field and every step has a **When to show?** section. Editors choose *Always show* or *Only show if…* and build the rule as a sentence: *[field] [is] [value]*. Only fields that come earlier in the form are offered, by label and grouped per step; operators and values follow the chosen field (its options for choice fields, nothing for checkboxes). With two or more rules they choose whether *all* or *any* must match. The builder warns when a rule points to a deleted field or option, or can never match, and collapsed blocks show an *Only visible under conditions* badge. Incomplete rules are rejected on save with HTTP 422.
+
 > **Note:** The admin build output (`public/build/admin`) should be committed to your repository. Answer `n` when prompted to overwrite `webpack.config.js` and `package.json` during the build.
 
 ---

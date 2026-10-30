@@ -15,7 +15,8 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
     public function __construct(
         private WizardFieldTypeRegistry $registry,
         private FieldMetadataFactory $fieldFactory,
-        private TranslatorInterface $translator
+        private TranslatorInterface $translator,
+        private ConditionFieldMetadataFactory $conditionFields,
     ) {
     }
 
@@ -48,7 +49,9 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
             $fieldsBlock->setDefaultType((string) $firstHandlerKey);
         }
         foreach ($handlers as $handler) {
-            $fieldsBlock->addType($this->fieldFactory->createFromHandler($handler, $locale));
+            $fieldType = $this->fieldFactory->createFromHandler($handler, $locale);
+            $fieldType->addItem($this->conditionFields->createConditionField('field', $locale));
+            $fieldsBlock->addType($fieldType);
         }
 
         $stepType->addItem($fieldsBlock);
@@ -68,5 +71,8 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         $instructionField->setType('text_area');
         $instructionField->setLabel($this->translator->trans('yiggle_form_wizard.admin.step_instruction', [], 'admin', $locale), $locale);
         $stepType->addItem($instructionField);
+
+        $stepType->addItem($this->conditionFields->createConditionField('step', $locale));
+        $stepType->addItem($this->conditionFields->createIdField());
     }
 }

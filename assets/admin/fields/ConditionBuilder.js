@@ -1,0 +1,212 @@
+import React from 'react';
+import { observer } from 'mobx-react';
+import { toJS } from 'mobx';
+import { Button, Input, MultiSelect, SingleSelect } from 'sulu-admin-bundle/components';
+import { translate } from 'sulu-admin-bundle/utils';
+import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
+
+const h = React.createElement;
+const t = (key) => translate(`yiggle_form_wizard.admin.condition.${key}`);
+
+const styles = {
+  choice: { display: 'flex', gap: 24, marginBottom: 12 },
+  rule: { display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 2fr) auto', gap: 8, alignItems: 'center', marginBottom: 4 },
+  match: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 },
+  issue: { color: '#c0392b', fontSize: 12, margin: '0 0 12px' },
+  hint: { color: '#666', fontSize: 12, margin: '0 0 12px' },
+};
+
+class ConditionBuilder extends React.Component {
+  get conditions() {
+    const value = toJS(this.props.value);
+
+    return value && Array.isArray(value.rules) ? value : null;
+  }
+
+  get fieldTypes() {
+    try {
+      return JSON.parse(this.props.schemaOptions?.field_types?.value ?? '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  get groups() {
+    return earlierSources(toJS(this.props.formInspector.getValueByPath('/steps')) ?? [], locate(this.props.dataPath));
+  }
+
+  get labels() {
+    return { yes: t('yes'), no: t('no') };
+  }
+
+  change(conditions) {
+    this.props.onChange(conditions);
+    this.props.onFinish();
+  }
+
+  changeRule(index, changes) {
+    const conditions = this.conditions;
+    conditions.rules[index] = { ...conditions.rules[index], ...changes };
+    this.change(conditions);
+  }
+
+  handleMode = (onlyIf) => {
+    this.change(onlyIf ? { match: 'all', rules: [emptyRule()] } : null);
+  };
+
+  handleMatch = (match) => {
+    this.change({ ...this.conditions, match });
+  };
+
+  handleAddRule = () => {
+    const conditions = this.conditions;
+    conditions.rules.push(emptyRule());
+    this.change(conditions);
+  };
+
+  handleRemoveRule(index) {
+    const conditions = this.conditions;
+    conditions.rules.splice(index, 1);
+    this.change(conditions.rules.length > 0 ? conditions : null);
+  }
+
+  handleSource(index, key, sourcesByKey) {
+    const source = sourcesByKey.get(key);
+    const operators = this.fieldTypes[source?.type]?.operators ?? [];
+
+    this.changeRule(index, { field: source ? source.reference : null, operator: operators[0] ?? null, value: null });
+  }
+
+  handleOperator(index, operator) {
+    const rule = this.conditions.rules[index];
+    const keepValue = VALUE_INPUT[operator] && VALUE_INPUT[operator] === VALUE_INPUT[rule.operator];
+
+    this.changeRule(index, { operator, value: keepValue ? rule.value : null });
+  }
+
+  renderModeChoice(onlyIf) {
+    const name = `${this.props.dataPath}-mode`;
+    const radio = (checked, mode, label) =>
+      h('label', null, h('input', { checked, name, onChange: () => this.handleMode(mode), type: 'radio' }), ' ', label);
+
+    return h('div', { style: styles.choice }, radio(!onlyIf, false, t('always')), radio(onlyIf, true, t('only_if')));
+  }
+
+  renderSourceSelect(index, rule, groups, sourcesByKey) {
+    const selected = sourceKey(rule.field);
+
+    return h(
+      SingleSelect,
+      { onChange: (key) => this.handleSource(index, key, sourcesByKey), value: sourcesByKey.has(selected) ? selected : undefined },
+      groups.flatMap((group) => [
+        h(
+          SingleSelect.Option,
+          { disabled: true, key: `step-${group.stepIndex}`, value: `step-${group.stepIndex}` },
+          `${t('step')} ${group.stepIndex + 1}${group.title ? `: ${group.title}` : ''}`,
+        ),
+        ...group.sources.map((source) => h(SingleSelect.Option, { key: source.key, value: source.key }, `  ${source.label}`)),
+      ]),
+    );
+  }
+
+  renderOperatorSelect(index, rule, source) {
+    const operators = this.fieldTypes[source?.type]?.operators ?? [];
+
+    return h(
+      SingleSelect,
+      { disabled: !source, onChange: (operator) => this.handleOperator(index, operator), value: rule.operator ?? undefined },
+      operators.map((operator) => h(SingleSelect.Option, { key: operator, value: operator }, t(`operator.${operator}`))),
+    );
+  }
+
+  renderValueInput(index, rule, source) {
+    const input = VALUE_INPUT[rule.operator];
+    if (!source || !input) {
+      return h('span');
+    }
+
+    const valueKind = this.fieldTypes[source.type]?.values;
+    const options = optionsOf(source, valueKind, this.labels);
+    const onChange = (value) => this.changeRule(index, { value });
+
+    if (options.length > 0 && input === 'multiple') {
+      return h(
+        MultiSelect,
+        { noneSelectedText: t('choose_values'), onChange, values: Array.isArray(rule.value) ? rule.value : [] },
+        options.map((option) => h(MultiSelect.Option, { key: option.value, value: option.value }, option.label)),
+      );
+    }
+
+    if (options.length > 0) {
+      return h(
+        SingleSelect,
+        { onChange, value: rule.value ?? undefined },
+        options.map((option) => h(SingleSelect.Option, { key: option.value, value: option.value }, option.label)),
+      );
+    }
+
+    const type = valueKind === 'number' ? 'number' : valueKind === 'date' ? 'date' : 'text';
+    const toValue = (value) =>
+      input === 'multiple' ? String(value ?? '').split(',').map((part) => part.trim()).filter(Boolean) : value ?? null;
+
+    return h(Input, {
+      onChange: (value) => onChange(toValue(value)),
+      placeholder: t('choose_value'),
+      type,
+      value: Array.isArray(rule.value) ? rule.value.join(', ') : rule.value ?? '',
+    });
+  }
+
+  renderRule(rule, index, groups, sourcesByKey, issue) {
+    const source = sourcesByKey.get(sourceKey(rule.field));
+
+    return h(
+      'div',
+      { key: index },
+      h(
+        'div',
+        { style: styles.rule },
+        this.renderSourceSelect(index, rule, groups, sourcesByKey),
+        this.renderOperatorSelect(index, rule, source),
+        this.renderValueInput(index, rule, source),
+        h(Button, { icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' }),
+      ),
+      issue && h('p', { style: styles.issue }, t(issue)),
+    );
+  }
+
+  render() {
+    const conditions = this.conditions;
+    if (!conditions) {
+      return this.renderModeChoice(false);
+    }
+
+    const groups = this.groups;
+    const sourcesByKey = new Map(groups.flatMap((group) => group.sources.map((source) => [source.key, source])));
+    const issues = conditions.rules.map((rule) => ruleIssue(rule, sourcesByKey, this.fieldTypes, this.labels));
+
+    return h(
+      'div',
+      null,
+      this.renderModeChoice(true),
+      groups.length === 0 && h('p', { style: styles.hint }, t('no_sources')),
+      conditions.rules.length > 1 &&
+        h(
+          'div',
+          { style: styles.match },
+          h('span', null, t('match_prefix')),
+          h(
+            SingleSelect,
+            { onChange: this.handleMatch, value: conditions.match },
+            h(SingleSelect.Option, { value: 'all' }, t('match_all')),
+            h(SingleSelect.Option, { value: 'any' }, t('match_any')),
+          ),
+        ),
+      ...conditions.rules.map((rule, index) => this.renderRule(rule, index, groups, sourcesByKey, issues[index])),
+      canNeverMatch(conditions, issues) && h('p', { style: styles.issue }, t('never_visible')),
+      h(Button, { icon: 'su-plus', onClick: this.handleAddRule, skin: 'link' }, t('add_rule')),
+    );
+  }
+}
+
+export default observer(ConditionBuilder);

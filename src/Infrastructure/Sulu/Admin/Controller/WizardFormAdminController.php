@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardFormAggregateInput;
+use Yiggle\FormWizardBundle\Application\Exception\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
@@ -63,7 +64,13 @@ final class WizardFormAdminController extends AbstractController implements Secu
     public function postAction(#[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
         $form = new WizardForm();
-        $this->updater->apply($form, $input);
+        try {
+            $this->updater->apply($form, $input);
+        } catch (InvalidWizardDefinition $exception) {
+            return $this->json([
+                'message' => $exception->getMessage(),
+            ], 422);
+        }
 
         $this->em->persist($form);
         $this->em->flush();
@@ -94,7 +101,13 @@ final class WizardFormAdminController extends AbstractController implements Secu
             ], 404);
         }
 
-        $this->updater->apply($form, $input);
+        try {
+            $this->updater->apply($form, $input);
+        } catch (InvalidWizardDefinition $exception) {
+            return $this->json([
+                'message' => $exception->getMessage(),
+            ], 422);
+        }
         $this->em->flush();
 
         return $this->json(WizardFormResource::fromEntity($form));

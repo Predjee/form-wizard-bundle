@@ -1,4 +1,11 @@
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
+import { blockPreviewTransformerRegistry, fieldRegistry } from 'sulu-admin-bundle/containers';
 import ExportToolbarAction from './toolbarActions/ExportToolbarAction';
+import ConditionBuilder from './fields/ConditionBuilder';
+import UuidField from './fields/UuidField';
+import ConditionBlockPreviewTransformer from './blockPreviewTransformers/ConditionBlockPreviewTransformer';
 
 formToolbarActionRegistry.add('yiggle_form_wizard.export', ExportToolbarAction);
+fieldRegistry.add('fw_condition', ConditionBuilder);
+fieldRegistry.add('fw_uuid', UuidField);
+blockPreviewTransformerRegistry.add('fw_condition', new ConditionBlockPreviewTransformer(), 2048);

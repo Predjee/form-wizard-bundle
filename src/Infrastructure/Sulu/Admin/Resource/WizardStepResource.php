@@ -17,6 +17,10 @@ final readonly class WizardStepResource
         public string $title,
         public array $fields,
         public string $stepInstruction = '',
+        /**
+         * @var array<string, mixed>|null
+         */
+        public ?array $conditions = null,
     ) {
     }
 
@@ -30,7 +34,8 @@ final readonly class WizardStepResource
                 WizardStepFieldResource::fromEntity(...),
                 $step->getStepFields()
             ),
-            stepInstruction: $step->getStepInstruction()
+            stepInstruction: $step->getStepInstruction(),
+            conditions: $step->getConditions()?->toArray(),
         );
     }
 }

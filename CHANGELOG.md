@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-103: add the visibility rule builder to the Sulu admin for fields and steps (`fw_condition` field type), store conditions through the admin API, and reject incomplete or invalid rules with HTTP 422. New steps get a client-generated id (`fw_uuid`) so rules can refer to them before the first save; ids already used by another wizard are rejected.
+- BC (FW-103): `WizardStepInput` and `WizardStepFieldInput` gain a `conditions` argument and step ids must be UUIDs. Rebuild the Sulu admin after updating.
 - FW-104: render hidden conditional fields with their rules and reveal them live with the new `condition` Stimulus controller. Hidden inputs are disabled so they are not posted, and the receipt refreshes when visibility changes. Fields are now ordered by position on the website.
 - BC (FW-104): forms with conditional fields need the `condition` controller registered (see README); otherwise fields hidden on page load cannot appear. Custom form themes must render the `data-yw-condition*` and `hidden` row attributes, for example with `block('yw_condition_row_attributes')`.
 - FW-101: add immutable condition sets, rules, field references and operators, a shared `ConditionEvaluatorInterface` and visibility map, and operator capabilities on field handlers. Runtime/UI enforcement remains in the following roadmap tickets.

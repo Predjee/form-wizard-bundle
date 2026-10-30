@@ -10,9 +10,11 @@ use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardSubmissionExportController;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Tests\Controller\TestAdminControllerFactory;
 use Yiggle\FormWizardBundle\Tests\Controller\TestExportController;
 use Yiggle\FormWizardBundle\Tests\Controller\TestWizardController;
+use Yiggle\FormWizardBundle\Tests\Controller\UnavailableListServices;
 use Yiggle\FormWizardBundle\Tests\Security\TestAccessDeniedListener;
 use Yiggle\FormWizardBundle\Tests\Security\TestSecurityChecker;
 
@@ -49,8 +51,16 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$securityChecker', service(TestSecurityChecker::class))
         ->tag('kernel.event_subscriber');
 
+    $services->set(UnavailableListServices::class);
+
+    $services->set(WizardFormAggregateUpdater::class)
+        ->autowire();
+
     $services->set(WizardFormAdminController::class)
-        ->factory(TestAdminControllerFactory::createFormController(...))
+        ->autowire()
+        ->arg('$fieldDescriptorFactory', service(UnavailableListServices::class))
+        ->arg('$listBuilderFactory', service(UnavailableListServices::class))
+        ->arg('$restHelper', service(UnavailableListServices::class))
         ->public()
         ->tag('controller.service_arguments');
 

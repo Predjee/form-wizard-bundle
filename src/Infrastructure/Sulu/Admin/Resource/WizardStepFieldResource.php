@@ -13,6 +13,9 @@ final readonly class WizardStepFieldResource implements \JsonSerializable
      */
     private array $dynamicData;
 
+    /**
+     * @param array<string, mixed>|null $conditions
+     */
     public function __construct(
         public string $id,
         public string $type,
@@ -22,6 +25,7 @@ final readonly class WizardStepFieldResource implements \JsonSerializable
         public bool $required,
         public bool $includeInAdminMail,
         public bool $includeInCustomerMail,
+        public ?array $conditions = null,
         mixed ...$extra,
     ) {
         $this->dynamicData = $extra;
@@ -41,6 +45,7 @@ final readonly class WizardStepFieldResource implements \JsonSerializable
             $stepField->isRequired(),
             $stepField->isIncludeInAdminMail(),
             $stepField->isIncludeInCustomerMail(),
+            $stepField->getConditions()?->toArray(),
             ...$config
         );
     }
@@ -61,6 +66,7 @@ final readonly class WizardStepFieldResource implements \JsonSerializable
             'includeInAdminMail' => $this->includeInAdminMail,
             'includeInCustomerMail' => $this->includeInCustomerMail,
             ...$this->dynamicData,
+            'conditions' => $this->conditions,
         ];
     }
 }
