@@ -74,6 +74,11 @@ final readonly class EmailNotifier implements WizardNotifierInterface
             return;
         }
 
+        $customerEmail = $this->customerEmail($wizard, $submission);
+        if ($customerEmail !== null) {
+            $email->replyTo($customerEmail);
+        }
+
         $hasReceiver = false;
         foreach ($wizard->getReceivers() as $receiver) {
             $emailAddress = $receiver['email'] ?? null;
@@ -95,15 +100,22 @@ final readonly class EmailNotifier implements WizardNotifierInterface
         }
     }
 
-    private function sendCustomerMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    private function customerEmail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): ?string
     {
         $toFieldKey = $wizard->getCustomerEmailToField();
         if (! $toFieldKey) {
-            return;
+            return null;
         }
 
         $customerEmail = $this->findValueRecursive($this->visibleData($wizard, $submission), $toFieldKey);
-        if (! is_string($customerEmail) || ! filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+
+        return \is_string($customerEmail) && filter_var($customerEmail, \FILTER_VALIDATE_EMAIL) ? $customerEmail : null;
+    }
+
+    private function sendCustomerMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    {
+        $customerEmail = $this->customerEmail($wizard, $submission);
+        if ($customerEmail === null) {
             return;
         }
 
@@ -164,18 +176,25 @@ final readonly class EmailNotifier implements WizardNotifierInterface
 
         return new TemplatedEmail()
             ->from(new Address($fromEmail, $wizard->getFromName() ?: $this->defaultFromName))
-            ->subject($this->templateRenderer->render($wizard->getSubject() ?: $wizard->getTitle(), $variables, false))
+            ->subject($this->templateRenderer->render($this->subjectFor($wizard, $isAdmin), $variables, false))
             ->htmlTemplate('@YiggleFormWizard/emails/wizard_mail.html.twig')
             ->context([
                 'wizard' => $wizard,
                 'fields' => $displayFields,
                 'introText' => $this->templateRenderer->render($introText, $variables, true),
-                'showData' => $isAdmin || $wizard->isIncludeFormCopyInCustomerMail() || count($displayFields) > 0,
+                'showData' => $isAdmin ? $wizard->isIncludeFormCopyInAdminMail() : ($wizard->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0),
                 'receipt' => $this->receiptFor($wizard, $receipt, $isAdmin),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
                 'paymentStatus' => $wizard->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
             ]);
+    }
+
+    private function subjectFor(WizardFormInterface $wizard, bool $isAdmin): string
+    {
+        $customerSubject = $isAdmin ? null : $wizard->getCustomerSubject();
+
+        return ($customerSubject ?: $wizard->getSubject()) ?: $wizard->getTitle();
     }
 
     private function receiptFor(WizardFormInterface $wizard, WizardReceiptInterface $receipt, bool $isAdmin): ?WizardReceiptInterface

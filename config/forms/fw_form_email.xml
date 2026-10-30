@@ -4,13 +4,11 @@
       xsi:schemaLocation="http://schemas.sulu.io/template/template http://schemas.sulu.io/template/form-1.0.xsd">
     <key>fw_form_email</key>
     <properties>
-        <section name="settings">
+        <section name="sender">
+            <meta>
+                <title>yiggle_form_wizard.admin.email.section_sender</title>
+            </meta>
             <properties>
-                <property name="subject" type="fw_mail_subject" colspan="12">
-                    <meta>
-                        <title>yiggle_form_wizard.admin.email.subject</title>
-                    </meta>
-                </property>
                 <property name="fromEmail" type="email" colspan="6">
                     <meta>
                         <title>yiggle_form_wizard.admin.email.from_email</title>
@@ -21,7 +19,96 @@
                         <title>yiggle_form_wizard.admin.email.from_name</title>
                     </meta>
                 </property>
-                <property name="customerEmailToField" type="single_select" colspan="6">
+            </properties>
+        </section>
+        <section name="admin_mail">
+            <meta>
+                <title>yiggle_form_wizard.admin.email.section_admin</title>
+            </meta>
+            <properties>
+                <property name="disableAdminMails" type="checkbox" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.disable_admin</title>
+                    </meta>
+                </property>
+                <property name="subject" type="fw_mail_subject" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.subject_admin</title>
+                    </meta>
+                </property>
+                <property name="mailTextAdmin" type="fw_mail_text">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.admin_email_text</title>
+                    </meta>
+                </property>
+                <property name="includeFormCopyInAdminMail" type="checkbox" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.include_copy_admin</title>
+                    </meta>
+                </property>
+                <property name="includeReceiptInAdminMail" type="checkbox" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.include_receipt</title>
+                    </meta>
+                </property>
+            <property name="receivers" type="block" default-type="receiver">
+                <meta>
+                    <title>yiggle_form_wizard.admin.email.receivers</title>
+                </meta>
+                <types>
+                    <type name="receiver">
+                        <properties>
+                            <property name="receiverType" type="single_select" mandatory="true" colspan="4">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.email.receiver_type</title>
+                                </meta>
+                                <params>
+                                    <param name="values" type="collection">
+                                        <param name="to">
+                                            <meta>
+                                                <title>yiggle_form_wizard.admin.choices.to</title>
+                                            </meta>
+                                        </param>
+                                        <param name="cc">
+                                            <meta>
+                                                <title>yiggle_form_wizard.admin.choices.cc</title>
+                                            </meta>
+                                        </param>
+                                        <param name="bcc">
+                                            <meta>
+                                                <title>yiggle_form_wizard.admin.choices.bcc</title>
+                                            </meta>
+                                        </param>
+                                    </param>
+                                </params>
+                            </property>
+                            <property name="email" type="email" mandatory="true" colspan="4">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.email.receiver_email</title>
+                                </meta>
+                            </property>
+                            <property name="name" type="text_line" colspan="4">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.email.receiver_name</title>
+                                </meta>
+                            </property>
+                        </properties>
+                    </type>
+                </types>
+            </property>
+            </properties>
+        </section>
+        <section name="customer_mail">
+            <meta>
+                <title>yiggle_form_wizard.admin.email.section_customer</title>
+            </meta>
+            <properties>
+                <property name="disableCustomerMails" type="checkbox" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.disable_customer</title>
+                    </meta>
+                </property>
+                <property name="customerEmailToField" type="single_select" colspan="12">
                     <meta>
                         <title>yiggle_form_wizard.admin.email.customer_email_field</title>
                     </meta>
@@ -30,13 +117,9 @@
                                value="service('Yiggle\\FormWizardBundle\\Infrastructure\\Sulu\\Admin\\Provider\\EmailFieldProvider').getValues()"/>
                     </params>
                 </property>
-            </properties>
-        </section>
-        <section name="mail">
-            <properties>
-                <property name="mailTextAdmin" type="fw_mail_text">
+                <property name="customerSubject" type="fw_mail_subject" colspan="12">
                     <meta>
-                        <title>yiggle_form_wizard.admin.email.admin_email_text</title>
+                        <title>yiggle_form_wizard.admin.email.subject_customer</title>
                     </meta>
                 </property>
                 <property name="mailTextCustomer" type="fw_mail_text">
@@ -44,83 +127,17 @@
                         <title>yiggle_form_wizard.admin.email.customer_email_text</title>
                     </meta>
                 </property>
-            </properties>
-        </section>
-
-        <section name="notifications">
-            <properties>
-                <property name="disableAdminMails" type="checkbox" colspan="4">
-                    <meta>
-                        <title>yiggle_form_wizard.admin.email.disable_admin</title>
-                    </meta>
-                </property>
-                <property name="disableCustomerMails" type="checkbox" colspan="4">
-                    <meta>
-                        <title>yiggle_form_wizard.admin.email.disable_customer</title>
-                    </meta>
-                </property>
-                <property name="includeFormCopyInCustomerMail" type="checkbox" colspan="4">
+                <property name="includeFormCopyInCustomerMail" type="checkbox" colspan="6">
                     <meta>
                         <title>yiggle_form_wizard.admin.email.include_copy</title>
                     </meta>
                 </property>
-                <property name="includeReceiptInAdminMail" type="checkbox" colspan="6">
-                    <meta>
-                        <title>yiggle_form_wizard.admin.email.include_receipt_admin</title>
-                    </meta>
-                </property>
                 <property name="includeReceiptInCustomerMail" type="checkbox" colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.email.include_receipt_customer</title>
+                        <title>yiggle_form_wizard.admin.email.include_receipt</title>
                     </meta>
                 </property>
             </properties>
         </section>
-
-        <property name="receivers" type="block" default-type="receiver">
-            <meta>
-                <title>yiggle_form_wizard.admin.email.receivers</title>
-            </meta>
-            <types>
-                <type name="receiver">
-                    <properties>
-                        <property name="receiverType" type="single_select" mandatory="true" colspan="4">
-                            <meta>
-                                <title>yiggle_form_wizard.admin.email.receiver_type</title>
-                            </meta>
-                            <params>
-                                <param name="values" type="collection">
-                                    <param name="to">
-                                        <meta>
-                                            <title>yiggle_form_wizard.admin.choices.to</title>
-                                        </meta>
-                                    </param>
-                                    <param name="cc">
-                                        <meta>
-                                            <title>yiggle_form_wizard.admin.choices.cc</title>
-                                        </meta>
-                                    </param>
-                                    <param name="bcc">
-                                        <meta>
-                                            <title>yiggle_form_wizard.admin.choices.bcc</title>
-                                        </meta>
-                                    </param>
-                                </param>
-                            </params>
-                        </property>
-                        <property name="email" type="email" mandatory="true" colspan="4">
-                            <meta>
-                                <title>yiggle_form_wizard.admin.email.receiver_email</title>
-                            </meta>
-                        </property>
-                        <property name="name" type="text_line" colspan="4">
-                            <meta>
-                                <title>yiggle_form_wizard.admin.email.receiver_name</title>
-                            </meta>
-                        </property>
-                    </properties>
-                </type>
-            </types>
-        </property>
     </properties>
 </form>

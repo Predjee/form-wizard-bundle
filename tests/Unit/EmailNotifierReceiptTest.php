@@ -110,6 +110,65 @@ final class EmailNotifierReceiptTest extends TestCase
         self::assertSame('<p>Hello &lt;b&gt;Ann&lt;/b&gt;, friend</p>', $sent[0]->getContext()['introText']);
     }
 
+    #[DataProvider('customerSubjects')]
+    public function testMailsHaveTheirOwnSubjectAndAdminMailRepliesToTheCustomer(?string $customerSubject, string $expected): void
+    {
+        $sent = [];
+        $mailer = $this->createStub(MailerInterface::class);
+        $mailer->method('send')->willReturnCallback(static function (RawMessage $message) use (&$sent): void {
+            $sent[] = $message;
+        });
+
+        $wizard = new WizardForm('form');
+        $wizard->setTitle('Registration');
+        $wizard->setSubject('New registration');
+        $wizard->setCustomerSubject($customerSubject);
+        $wizard->setCustomerEmailToField('email');
+        $wizard->setReceivers([[
+            'type' => 'receiver',
+            'email' => 'office@example.test',
+        ]]);
+        $step = new WizardStep('contact');
+        $wizard->addStep($step);
+        $field = new WizardField('email-field');
+        $field->setName('email');
+        $field->setType('email');
+        $step->addStepField(new WizardStepField($step, $field));
+
+        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission->method('getData')->willReturn([
+            'contact' => [
+                'email' => 'ann@example.test',
+            ],
+        ]);
+        $submission->method('getCurrency')->willReturn('EUR');
+
+        $calculator = $this->createStub(PriceCalculatorInterface::class);
+        $calculator->method('getReceipt')->willReturn(new WizardReceipt([], 0));
+
+        new EmailNotifier($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
+            ->notify($wizard, $submission);
+
+        self::assertCount(2, $sent);
+        [$admin, $customer] = $sent;
+        self::assertInstanceOf(TemplatedEmail::class, $admin);
+        self::assertInstanceOf(TemplatedEmail::class, $customer);
+        self::assertSame('New registration', $admin->getSubject());
+        self::assertSame('ann@example.test', $admin->getReplyTo()[0]->getAddress());
+        self::assertTrue($admin->getContext()['showData']);
+        self::assertSame($expected, $customer->getSubject());
+        self::assertSame([], $customer->getReplyTo());
+    }
+
+    /**
+     * @return iterable<string, array{?string, string}>
+     */
+    public static function customerSubjects(): iterable
+    {
+        yield 'own subject' => ['Thanks for registering', 'Thanks for registering'];
+        yield 'falls back to the shared subject' => [null, 'New registration'];
+    }
+
     /**
      * @return iterable<string, array{bool, bool}>
      */

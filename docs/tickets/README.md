@@ -34,7 +34,7 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 
 - [x] [FW-203 – Bon en betaalgegevens in de mail](13-FW-203-receipt-in-mail.md)
 - [x] [FW-201 – Gegevens invoegen in onderwerp en tekst](14-FW-201-mail-variables.md)
-- [ ] [FW-202 – Aparte instellingen voor beheerder- en klantmail](15-FW-202-separate-mails.md)
+- [x] [FW-202 – Aparte instellingen voor beheerder- en klantmail](15-FW-202-separate-mails.md)
 - [ ] [FW-204 – Extra ontvangers en teksten op basis van antwoorden](16-FW-204-conditional-mail.md)
 - [ ] [FW-205 – Mails per betaalstatus](17-FW-205-status-mails.md)
 - [ ] [FW-206 – Mailtemplate en branding](18-FW-206-mail-branding.md)

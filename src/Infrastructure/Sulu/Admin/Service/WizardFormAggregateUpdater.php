@@ -60,6 +60,8 @@ final readonly class WizardFormAggregateUpdater
             $input->includeFormCopyInCustomerMail ?? $form->isIncludeFormCopyInCustomerMail()
         );
 
+        $form->setIncludeFormCopyInAdminMail($input->includeFormCopyInAdminMail ?? $form->isIncludeFormCopyInAdminMail());
+        $form->setCustomerSubject($input->customerSubject);
         $form->setIncludeReceiptInAdminMail($input->includeReceiptInAdminMail ?? $form->isIncludeReceiptInAdminMail());
         $form->setIncludeReceiptInCustomerMail($input->includeReceiptInCustomerMail ?? $form->isIncludeReceiptInCustomerMail());
         $form->setCustomerEmailToField($input->customerEmailToField);

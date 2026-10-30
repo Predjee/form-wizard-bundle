@@ -105,6 +105,14 @@ interface WizardFormInterface
 
     public function setIncludeFormCopyInCustomerMail(bool $includeFormCopyInCustomerMail): self;
 
+    public function isIncludeFormCopyInAdminMail(): bool;
+
+    public function setIncludeFormCopyInAdminMail(bool $includeFormCopyInAdminMail): self;
+
+    public function getCustomerSubject(): ?string;
+
+    public function setCustomerSubject(?string $customerSubject): self;
+
     public function isIncludeReceiptInAdminMail(): bool;
 
     public function setIncludeReceiptInAdminMail(bool $includeReceiptInAdminMail): self;
