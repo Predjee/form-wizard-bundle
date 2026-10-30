@@ -6,10 +6,10 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 
 1. Pak het **eerste ticket zonder vinkje** in de lijst hieronder. Sla nooit een ticket over.
 2. Lees `AGENTS.md` en het ticketbestand. Lees daarna alleen de code die voor dit ticket nodig is.
-3. Maak een branch `fw-xxx-<slug>` (zoals in de bestandsnaam), implementeer, en draai alle checks uit `AGENTS.md`.
-4. Pas pas bij groene checks de checklist aan: zet `[x]` voor het ticket en commit dat in dezelfde branch.
+3. Werk op de huidige branch (maak geen nieuwe branches, push nooit). Implementeer en draai alle checks uit `AGENTS.md` (`composer qa`).
+4. Pas pas bij groene checks de checklist aan: zet `[x]` voor het ticket en maak **één commit per ticket** met de wijziging én de checklist, bericht: `feat(FW-xxx): <titel>` (of `fix(...)`).
 5. Lukt een acceptatiecriterium niet, of is iets onduidelijk: stop, zet `[!]` met één regel uitleg achter het ticket en ga **niet** door naar het volgende.
-6. Eén ticket per taak/PR, tenzij expliciet anders gevraagd.
+6. Eén ticket per opdracht, tenzij expliciet om meer gevraagd wordt. Noem in je samenvatting een eventueel nodige Doctrine-migratie.
 
 ## Fase 1 · Veilig maken (release 0.4.x)
 

@@ -41,7 +41,7 @@ Or all at once: `composer qa`.
 - New behaviour is off by default and works without extra configuration.
 
 ## Working on a ticket
-- Tickets are named `FW-xxx`. Use `fw-xxx-short-name` as branch name and the ticket id in commit messages.
+- Tickets are named `FW-xxx`. Work locally on the current branch: one commit per ticket (`feat(FW-xxx): ...`), no new branches, never push.
 - Read only the files relevant to the ticket; propose a short plan, then implement.
 - Definition of done: all acceptance criteria met, unit tests for logic, a functional test for HTTP flows, README/docs updated, a CHANGELOG line added, BC breaks listed in CHANGELOG/UPGRADE.md.
 - Keep the final summary short: what changed, which files, required migration (if any).
