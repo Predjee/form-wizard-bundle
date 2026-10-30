@@ -5,6 +5,10 @@ yiggle_form_wizard:
     min_number: "De waarde moet minimaal {{ value }} zijn."
     max_number: "De waarde mag maximaal {{ value }} zijn."
     must_accept: "U moet akkoord gaan met de voorwaarden."
+    repeatable_group:
+        exact_rows: "Voeg precies {{ limit }} rijen toe."
+        min_rows: "Voeg minimaal {{ limit }} rijen toe."
+        max_rows: "Voeg maximaal {{ limit }} rijen toe."
   choice:
     placeholder: "Maak een keuze..."
   navigation:

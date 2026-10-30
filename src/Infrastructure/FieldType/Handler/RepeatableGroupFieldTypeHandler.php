@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
@@ -17,6 +20,9 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
 {
     public function __construct(
         private readonly WizardFieldTypeRegistry $registry,
+        private readonly TranslatorInterface $translator,
+        #[Autowire(param: 'yiggle_form_wizard.limits.max_repeatable_rows')]
+        private readonly int $maxRepeatableRows,
     ) {
     }
 
@@ -125,7 +131,42 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
             'required' => (bool) ($config['required'] ?? false),
             'translation_domain' => 'yiggle_form_wizard',
             'data_class' => null,
+            'error_bubbling' => false,
         ];
+    }
+
+    #[\Override]
+    public function getConstraints(array $config): array
+    {
+        $constraints = parent::getConstraints($config);
+        $minimum = max(0, (int) ($config['minRows'] ?? 0));
+        $configuredMaximum = (int) ($config['maxRows'] ?? 0);
+        $globalMaximum = max(1, $this->maxRepeatableRows);
+        $maximum = $configuredMaximum > 0
+            ? min($configuredMaximum, $globalMaximum)
+            : $globalMaximum;
+
+        $constraints[] = new Assert\Count(
+            min: $minimum,
+            max: $maximum,
+            exactMessage: $this->translator->trans(
+                'yiggle_form_wizard.validation.repeatable_group.exact_rows',
+                [],
+                'yiggle_form_wizard'
+            ),
+            minMessage: $this->translator->trans(
+                'yiggle_form_wizard.validation.repeatable_group.min_rows',
+                [],
+                'yiggle_form_wizard'
+            ),
+            maxMessage: $this->translator->trans(
+                'yiggle_form_wizard.validation.repeatable_group.max_rows',
+                [],
+                'yiggle_form_wizard'
+            ),
+        );
+
+        return $constraints;
     }
 
     #[\Override]

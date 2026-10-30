@@ -169,6 +169,10 @@ Use the `return_to` query parameter to send a visitor back to a page after compl
 # config/packages/yiggle_form_wizard.yaml
 
 yiggle_form_wizard:
+    limits:
+        # Hard server-side ceiling for repeatable groups; defaults to 50.
+        max_repeatable_rows: 50
+
     notifiers:
         email:
             default_from_email: '%env(default::YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL)%'
@@ -180,6 +184,8 @@ yiggle_form_wizard:
             api_key: '%env(default::YIGGLE_FORM_WIZARD_MOLLIE_API_KEY)%'
             webhook_url_base: '%env(default::YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE)%'
 ```
+
+Repeatable groups enforce their configured `minRows` and `maxRows` values on the server. If `maxRows` is omitted, `limits.max_repeatable_rows` applies; configured maxima cannot exceed this global safety limit.
 
 Optional environment variables:
 

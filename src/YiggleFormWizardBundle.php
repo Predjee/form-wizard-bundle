@@ -50,6 +50,15 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('limits')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('max_repeatable_rows')
+                            ->defaultValue(50)
+                            ->min(1)
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('payment')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -79,6 +88,10 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $builder->setParameter(
             'yiggle_form_wizard.notifiers.email.default_from_name',
             $config['notifiers']['email']['default_from_name']
+        );
+        $builder->setParameter(
+            'yiggle_form_wizard.limits.max_repeatable_rows',
+            $config['limits']['max_repeatable_rows']
         );
         $builder->setParameter('yiggle_form_wizard.payment.mollie.enabled', $config['payment']['mollie']['enabled']);
         $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $config['payment']['mollie']['api_key']);

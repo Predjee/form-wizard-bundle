@@ -5,6 +5,10 @@ yiggle_form_wizard:
     min_number: "The value must be at least {{ value }}."
     max_number: "The value must be at most {{ value }}."
     must_accept: "You must agree to the terms and conditions."
+    repeatable_group:
+        exact_rows: "Add exactly {{ limit }} rows."
+        min_rows: "Add at least {{ limit }} rows."
+        max_rows: "Add no more than {{ limit }} rows."
   choice:
     placeholder: "Make a choice..."
   navigation:
