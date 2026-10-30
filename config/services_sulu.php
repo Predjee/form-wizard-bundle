@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
+use Yiggle\FormWizardBundle\Application\Contract\MailLogoUrlResolverInterface;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluAdminMailRecipient;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluMailLogoUrlResolver;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Provider\EmailFieldProvider;
@@ -28,6 +32,10 @@ return static function (ContainerConfigurator $container): void {
 
     $services->get(FormWizardAdmin::class)
         ->tag('sulu.admin');
+
+    // Interfaces live in the core service set, so they are not aliased automatically.
+    $services->alias(AdminMailRecipientInterface::class, SuluAdminMailRecipient::class);
+    $services->alias(MailLogoUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
 
     $services->get(WizardSelectionPropertyResolver::class)
         ->tag('sulu.property_resolver', ['type' => 'single_wizard_selection']);

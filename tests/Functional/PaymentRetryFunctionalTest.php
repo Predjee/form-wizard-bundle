@@ -23,6 +23,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
 
         $crawler = $this->client->request('GET', $url);
         self::assertResponseIsSuccessful();
+        self::assertStringContainsString('<!-- project override -->', (string) $this->client->getResponse()->getContent(), 'A project template under bundles/YiggleFormWizardBundle wins.');
         self::assertSelectorTextContains('main', '10.00');
         self::assertSame([], $this->provider()->startedSubmissions);
 

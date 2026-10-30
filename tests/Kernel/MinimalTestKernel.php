@@ -29,7 +29,7 @@ final class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v7';
+        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v8';
     }
 
     #[\Override]
@@ -58,7 +58,7 @@ final class MinimalTestKernel extends Kernel
         ]);
 
         $container->loadFromExtension('twig', [
-            'default_path' => '%kernel.project_dir%/templates',
+            'default_path' => dirname(__DIR__) . '/Fixtures/templates',
         ]);
 
         $container->loadFromExtension('yiggle_form_wizard', [

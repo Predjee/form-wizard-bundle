@@ -184,12 +184,6 @@ final class YiggleFormWizardBundle extends AbstractBundle
     #[\Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        $builder->prependExtensionConfig('twig', [
-            'paths' => [
-                \dirname(__DIR__) . '/templates' => 'YiggleFormWizard',
-            ],
-        ]);
-
         $builder->prependExtensionConfig('framework', [
             'html_sanitizer' => [
                 'sanitizers' => [
