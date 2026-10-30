@@ -14,7 +14,7 @@ final readonly class WizardFormResource
 {
     /**
      * @param SuccessLink|null $successLink
-     * @param array<int, array{email: string, name: string|null, receiverType: string, type: string}> $receivers
+     * @param array<int, array{email: string, name: string|null, receiverType: string, type: string, conditions: array<string, mixed>|null}> $receivers
      * @param array<int, WizardStepResource> $steps
      */
     public function __construct(
@@ -41,6 +41,10 @@ final readonly class WizardFormResource
         public bool $includeReceiptInAdminMail,
         public bool $includeFormCopyInAdminMail,
         public ?string $customerSubject,
+        /**
+         * @var list<array{type: string, text: string, conditions: array<string, mixed>|null}>
+         */
+        public array $customerTextBlocks,
         public bool $includeReceiptInCustomerMail,
         public ?string $customerEmailToField,
         public array $receivers,
@@ -56,13 +60,13 @@ final readonly class WizardFormResource
 
     public static function fromEntity(WizardFormInterface $form): self
     {
-        /** @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string}> $rawReceivers */
+        /** @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}> $rawReceivers */
         $rawReceivers = $form->getReceivers();
 
         $receivers = array_values(array_map(
             /**
-             * @param array{type: string, email: string, name?: string|null, receiverType?: string} $r
-             * @return array{type: string, email: string, name: string|null, receiverType: string}
+             * @param array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>} $r
+             * @return array{type: string, email: string, name: string|null, receiverType: string, conditions: array<string, mixed>|null}
              */
             static function (array $r): array {
                 $type = $r['type'];
@@ -72,6 +76,7 @@ final readonly class WizardFormResource
                     'email' => $r['email'],
                     'name' => $r['name'] ?? null,
                     'receiverType' => (string) ($r['receiverType'] ?? $type),
+                    'conditions' => $r['conditions'] ?? null,
                 ];
             },
             $rawReceivers
@@ -105,6 +110,11 @@ final readonly class WizardFormResource
             includeReceiptInAdminMail: $form->isIncludeReceiptInAdminMail(),
             includeFormCopyInAdminMail: $form->isIncludeFormCopyInAdminMail(),
             customerSubject: $form->getCustomerSubject(),
+            customerTextBlocks: array_map(static fn (array $block): array => [
+                'type' => 'text_block',
+                'text' => $block['text'],
+                'conditions' => $block['conditions'] ?? null,
+            ], $form->getCustomerTextBlocks()),
             includeReceiptInCustomerMail: $form->isIncludeReceiptInCustomerMail(),
             customerEmailToField: $form->getCustomerEmailToField(),
             receivers: $receivers,

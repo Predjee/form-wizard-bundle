@@ -10,6 +10,21 @@ const fieldTypes = { choice_with_price: { operators: ['is'], values: 'options' }
 const labels = { yes: 'Yes', no: 'No' };
 const byKey = (groups) => new Map(groups.flatMap((group) => group.sources.map((source) => [source.key, source])));
 
+test('mail rules may use every field of every step', () => {
+  const location = locate('/receivers/0/conditions');
+  assert.deepEqual(location, locate('/customerTextBlocks/2/conditions'));
+
+  const steps = [
+    { id: 'a', title: 'One', fields: [{ name: 'x', type: 'text' }] },
+    { id: 'b', title: 'Two', fields: [{ name: 'y', type: 'text' }, { name: 'z', type: 'checkbox' }] },
+  ];
+  assert.deepEqual(
+    earlierSources(steps, location).map((group) => group.sources.map((source) => source.key)),
+    [['a::x'], ['b::y', 'b::z']],
+  );
+  assert.equal(locate('/receivers/0/name'), null);
+});
+
 test('locates field and step condition paths', () => {
   assert.deepEqual(locate('/steps/1/fields/2/conditions'), { step: 1, field: 2, row: null, option: false });
   assert.deepEqual(locate('/steps/3/conditions'), { step: 3, field: null, row: null, option: false });

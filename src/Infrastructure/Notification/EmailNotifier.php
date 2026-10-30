@@ -18,6 +18,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
@@ -79,10 +80,15 @@ final readonly class EmailNotifier implements WizardNotifierInterface
             $email->replyTo($customerEmail);
         }
 
+        $visibleData = $this->visibleData($wizard, $submission);
         $hasReceiver = false;
         foreach ($wizard->getReceivers() as $receiver) {
             $emailAddress = $receiver['email'] ?? null;
             if (! is_string($emailAddress) || ! filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
+                continue;
+            }
+
+            if (! $this->meets($receiver['conditions'] ?? null, $visibleData)) {
                 continue;
             }
 
@@ -181,13 +187,50 @@ final readonly class EmailNotifier implements WizardNotifierInterface
             ->context([
                 'wizard' => $wizard,
                 'fields' => $displayFields,
-                'introText' => $this->templateRenderer->render($introText, $variables, true),
+                'introText' => $this->introText($wizard, $introText, $variables, $submissionData, $isAdmin),
                 'showData' => $isAdmin ? $wizard->isIncludeFormCopyInAdminMail() : ($wizard->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0),
                 'receipt' => $this->receiptFor($wizard, $receipt, $isAdmin),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
                 'paymentStatus' => $wizard->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
             ]);
+    }
+
+    /**
+     * @param array<string, string> $variables
+     * @param array<string, array<string, mixed>> $visibleData
+     */
+    private function introText(WizardFormInterface $wizard, ?string $mainText, array $variables, array $visibleData, bool $isAdmin): string
+    {
+        $parts = [$this->templateRenderer->render($mainText, $variables, true)];
+        if (! $isAdmin) {
+            foreach ($wizard->getCustomerTextBlocks() as $block) {
+                if ($this->meets($block['conditions'] ?? null, $visibleData)) {
+                    $parts[] = $this->templateRenderer->render($block['text'], $variables, true);
+                }
+            }
+        }
+
+        return implode("\n", array_filter($parts, static fn (string $part): bool => trim($part) !== ''));
+    }
+
+    /**
+     * A stored rule that can no longer be read never matches, so nothing is sent or shown by accident.
+     *
+     * @param array<string, mixed>|null $conditions
+     * @param array<string, array<string, mixed>> $visibleData
+     */
+    private function meets(?array $conditions, array $visibleData): bool
+    {
+        if ($conditions === null || ($conditions['rules'] ?? []) === []) {
+            return true;
+        }
+
+        try {
+            return $this->conditionEvaluator->isSatisfied(ConditionSet::fromArray($conditions), $visibleData);
+        } catch (\InvalidArgumentException) {
+            return false;
+        }
     }
 
     private function subjectFor(WizardFormInterface $wizard, bool $isAdmin): string

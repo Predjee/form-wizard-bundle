@@ -39,6 +39,12 @@ final readonly class ConditionFieldMetadataFactory
         $option->setValue(json_encode($this->fieldTypes(), \JSON_THROW_ON_ERROR));
         $field->addOption($option);
 
+        $scopeOption = new OptionMetadata();
+        $scopeOption->setName('scope');
+        $scopeOption->setType('string');
+        $scopeOption->setValue($scope);
+        $field->addOption($scopeOption);
+
         return $field;
     }
 

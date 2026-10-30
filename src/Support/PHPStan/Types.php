@@ -16,7 +16,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
  *
  * @phpstan-type Config array<string, mixed>
  *
- * @phpstan-type Receiver array{type: string, email: string, name?: string|null, receiverType?: string}
+ * @phpstan-type Receiver array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}
  * @phpstan-type Receivers array<int, Receiver>
  *
  * @phpstan-type SuccessLink array{route?: string, url?: string, label?: string, target?: string}

@@ -127,6 +127,26 @@
                         <title>yiggle_form_wizard.admin.email.customer_email_text</title>
                     </meta>
                 </property>
+                <property name="customerTextBlocks" type="block" default-type="text_block">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.text_blocks</title>
+                        <info_text>yiggle_form_wizard.admin.email.text_blocks_info</info_text>
+                    </meta>
+                    <types>
+                        <type name="text_block">
+                            <meta>
+                                <title>yiggle_form_wizard.admin.email.text_block</title>
+                            </meta>
+                            <properties>
+                                <property name="text" type="fw_mail_text">
+                                    <meta>
+                                        <title>yiggle_form_wizard.admin.email.text_block_text</title>
+                                    </meta>
+                                </property>
+                            </properties>
+                        </type>
+                    </types>
+                </property>
                 <property name="includeFormCopyInCustomerMail" type="checkbox" colspan="6">
                     <meta>
                         <title>yiggle_form_wizard.admin.email.include_copy</title>

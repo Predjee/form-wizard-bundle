@@ -16,7 +16,14 @@ export function emptyRule() {
   return { field: null, operator: null, value: null };
 }
 
+// Mail rules are evaluated after the form is finished, so they may use every field.
+const MAIL_CONDITIONS_PATH = /^\/(receivers|customerTextBlocks)\/\d+\/conditions$/;
+
 export function locate(dataPath) {
+  if (MAIL_CONDITIONS_PATH.test(dataPath ?? '')) {
+    return { step: Number.MAX_SAFE_INTEGER, field: null, row: null, option: false };
+  }
+
   const match = CONDITIONS_PATH.exec(dataPath ?? '');
   if (!match) {
     return null;

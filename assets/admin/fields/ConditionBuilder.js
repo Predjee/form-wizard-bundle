@@ -23,6 +23,11 @@ class ConditionBuilder extends React.Component {
     return value && Array.isArray(value.rules) ? value : null;
   }
 
+  // Receivers are sent, not shown, so they get their own wording.
+  label(key) {
+    return this.props.schemaOptions?.scope?.value === 'receiver' ? t(`send_${key}`) : t(key);
+  }
+
   get fieldTypes() {
     try {
       return JSON.parse(this.props.schemaOptions?.field_types?.value ?? '{}');
@@ -89,7 +94,7 @@ class ConditionBuilder extends React.Component {
     const radio = (checked, mode, label) =>
       h('label', null, h('input', { checked, name, onChange: () => this.handleMode(mode), type: 'radio' }), ' ', label);
 
-    return h('div', { style: styles.choice }, radio(!onlyIf, false, t('always')), radio(onlyIf, true, t('only_if')));
+    return h('div', { style: styles.choice }, radio(!onlyIf, false, this.label('always')), radio(onlyIf, true, this.label('only_if')));
   }
 
   renderSourceSelect(index, rule, groups, sourcesByKey) {
@@ -194,7 +199,7 @@ class ConditionBuilder extends React.Component {
         h(
           'div',
           { style: styles.match },
-          h('span', null, t('match_prefix')),
+          h('span', null, this.label('match_prefix')),
           h(
             SingleSelect,
             { onChange: this.handleMatch, value: conditions.match },
@@ -203,7 +208,7 @@ class ConditionBuilder extends React.Component {
           ),
         ),
       ...conditions.rules.map((rule, index) => this.renderRule(rule, index, groups, sourcesByKey, issues[index])),
-      canNeverMatch(conditions, issues) && h('p', { style: styles.issue }, t('never_visible')),
+      canNeverMatch(conditions, issues) && h('p', { style: styles.issue }, this.label('never_visible')),
       h(Button, { icon: 'su-plus', onClick: this.handleAddRule, skin: 'link' }, t('add_rule')),
     );
   }

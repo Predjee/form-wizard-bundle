@@ -77,12 +77,17 @@ final readonly class WizardFormAggregateUpdater
         }
 
         if ($input->receivers !== null) {
-            $form->setReceivers(array_map(static fn ($r): array => [
+            $form->setReceivers(array_map(fn ($r): array => array_filter([
                 'email' => $r->email,
                 'name' => $r->name,
                 'receiverType' => $r->receiverType,
                 'type' => $r->type,
-            ], $input->receivers));
+                'conditions' => $this->conditions($r->conditions, $r->email)?->toArray(),
+            ], static fn (mixed $value, string $key): bool => $key !== 'conditions' || $value !== null, \ARRAY_FILTER_USE_BOTH), $input->receivers));
+        }
+
+        if ($input->customerTextBlocks !== null) {
+            $form->setCustomerTextBlocks($this->textBlocks($input->customerTextBlocks));
         }
 
         if ($input->steps !== null) {
@@ -152,6 +157,31 @@ final readonly class WizardFormAggregateUpdater
         }
 
         return $config;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $blocks
+     * @return list<array{text: string, conditions?: array<string, mixed>}>
+     */
+    private function textBlocks(array $blocks): array
+    {
+        $result = [];
+        foreach ($blocks as $index => $block) {
+            $text = \is_string($block['text'] ?? null) ? $block['text'] : '';
+            if (trim(strip_tags($text)) === '') {
+                continue;
+            }
+
+            $conditions = $this->conditions(\is_array($block['conditions'] ?? null) ? $block['conditions'] : null, sprintf('text block %d', $index + 1));
+            $result[] = $conditions === null ? [
+                'text' => $text,
+            ] : [
+                'text' => $text,
+                'conditions' => $conditions->toArray(),
+            ];
+        }
+
+        return $result;
     }
 
     private function ensureUuid(?string $id): string

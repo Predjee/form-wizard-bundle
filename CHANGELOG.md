@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-204: receivers of the mail to us can have a rule (*Only send if…*), and the mail to the customer can have extra text blocks below the main text, each shown only when its rule is met. Rules use the existing rule builder and may refer to any field; they are validated on save (HTTP 422) and evaluated server-side on the visible answers.
+- Schema (FW-204): add a nullable JSON `customerTextBlocks` wizard-form column. Receiver rules are stored inside the existing `receivers` JSON. Generate the migration in the host application; the bundle ships no migrations.
+- BC (FW-204): custom `WizardFormInterface` implementations must add `getCustomerTextBlocks()` and `setCustomerTextBlocks()`. Rebuild the Sulu admin after updating.
 - FW-202: the mail settings are split into "Sender", "Mail to us" and "Mail to the customer", each with its own subject, text, on/off and "Show submitted data" switch. The customer subject falls back to the shared subject, so existing wizards keep their subject for both mails. The mail to us gets `Reply-To` set to the customer's email address when known.
 - Schema (FW-202): add a nullable `customerSubject` string column and a non-null boolean `includeFormCopyInAdminMail` column with default `true` (existing admin mails keep showing the data). Generate the migration in the host application; the bundle ships no migrations.
 - BC (FW-202): custom `WizardFormInterface` implementations must add the matching getters and setters.

@@ -113,6 +113,18 @@ interface WizardFormInterface
 
     public function setCustomerSubject(?string $customerSubject): self;
 
+    /**
+     * Extra text blocks for the customer mail, each shown when its rule is met.
+     *
+     * @return list<array{text: string, conditions?: array<string, mixed>}>
+     */
+    public function getCustomerTextBlocks(): array;
+
+    /**
+     * @param list<array{text: string, conditions?: array<string, mixed>}> $customerTextBlocks
+     */
+    public function setCustomerTextBlocks(array $customerTextBlocks): self;
+
     public function isIncludeReceiptInAdminMail(): bool;
 
     public function setIncludeReceiptInAdminMail(bool $includeReceiptInAdminMail): self;
@@ -122,12 +134,12 @@ interface WizardFormInterface
     public function setIncludeReceiptInCustomerMail(bool $includeReceiptInCustomerMail): self;
 
     /**
-     * @return array<int, array{type: string, email: string, name?: string|null, receiverType?: string}>
+     * @return array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}>
      */
     public function getReceivers(): array;
 
     /**
-     * @param array<int, array{type: string, email: string, name?: string|null, receiverType?: string}>|null $receivers
+     * @param array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}>|null $receivers
      */
     public function setReceivers(?array $receivers): self;
 

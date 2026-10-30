@@ -15,6 +15,10 @@ final readonly class WizardReceiverInput
         #[Assert\NotBlank, Assert\Email]
         public string $email = '',
         public ?string $name = null,
+        /**
+         * @var array<string, mixed>|null
+         */
+        public ?array $conditions = null,
     ) {
     }
 }

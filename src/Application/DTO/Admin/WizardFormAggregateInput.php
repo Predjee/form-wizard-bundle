@@ -42,6 +42,10 @@ final readonly class WizardFormAggregateInput
         public ?bool $includeReceiptInAdminMail = null,
         public ?bool $includeFormCopyInAdminMail = null,
         public ?string $customerSubject = null,
+        /**
+         * @var list<array<string, mixed>>|null
+         */
+        public ?array $customerTextBlocks = null,
         public ?bool $includeReceiptInCustomerMail = null,
         public ?string $customerEmailToField = null,
         #[Assert\Valid]

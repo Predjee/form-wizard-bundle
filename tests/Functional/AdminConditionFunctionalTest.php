@@ -85,6 +85,83 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
+    public function testMailReceiversAndTextBlocksKeepTheirRules(): void
+    {
+        $rule = [
+            'match' => 'all',
+            'rules' => [[
+                'field' => [
+                    'step' => self::FIRST,
+                    'name' => 'gate',
+                ],
+                'operator' => 'is_checked',
+                'value' => null,
+            ]],
+        ];
+        $payload = $this->payload(null);
+        $payload['receivers'] = [
+            [
+                'type' => 'receiver',
+                'receiverType' => 'to',
+                'email' => 'office@example.test',
+                'conditions' => [
+                    'match' => 'all',
+                    'rules' => [],
+                ],
+            ],
+            [
+                'type' => 'receiver',
+                'receiverType' => 'cc',
+                'email' => 'team@example.test',
+                'conditions' => $rule,
+            ],
+        ];
+        $payload['customerTextBlocks'] = [
+            [
+                'type' => 'text_block',
+                'text' => '<p>Gate is open</p>',
+                'conditions' => $rule,
+            ],
+            [
+                'type' => 'text_block',
+                'text' => '<p></p>',
+            ],
+        ];
+
+        $this->post($payload);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $form = $this->json();
+
+        self::assertNull($form['receivers'][0]['conditions']);
+        self::assertSame('is_checked', $form['receivers'][1]['conditions']['rules'][0]['operator']);
+        self::assertCount(1, $form['customerTextBlocks']);
+        self::assertSame('<p>Gate is open</p>', $form['customerTextBlocks'][0]['text']);
+        self::assertSame(self::FIRST, $form['customerTextBlocks'][0]['conditions']['rules'][0]['field']['step']);
+    }
+
+    public function testIncompleteTextBlockRuleIsRejected(): void
+    {
+        $payload = $this->payload(null);
+        $payload['customerTextBlocks'] = [[
+            'type' => 'text_block',
+            'text' => '<p>Hi</p>',
+            'conditions' => [
+                'match' => 'all',
+                'rules' => [[
+                    'field' => null,
+                    'operator' => 'is',
+                    'value' => null,
+                ]],
+            ],
+        ]];
+
+        $this->post($payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+    }
+
     public function testRowFieldAndOptionRulesAreValidatedAndStored(): void
     {
         $payload = $this->payload(null);

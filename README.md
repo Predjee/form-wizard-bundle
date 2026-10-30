@@ -123,6 +123,10 @@ Rebuild the admin after every bundle update that touches `assets/admin`. If your
 
 Mail subjects and texts accept variables, inserted with the **Insert data** button below the field: `{{field_name}}` for any answer (hidden answers are empty), and `{{reference}}`, `{{date}}`, `{{total}}`, `{{payment_status}}`, `{{form}}`. Add a fallback with `{{nickname|friend}}`. Values are escaped before they are inserted.
 
+#### Conditional receivers and texts
+
+Every receiver of the mail to us has a **When to send to this receiver?** section (*Always send* / *Only send if…*), for example to copy the route team only for the 25 km. The mail to the customer can have **Extra texts** below the main text, each with its own **When to show this text?** rule and the same **Insert data** button. Because mails go out after the form is finished, these rules may use every field of the form. A stored rule that can no longer be read never matches.
+
 #### Visibility rules
 
 Every field and every step has a **When to show?** section. Editors choose *Always show* or *Only show if…* and build the rule as a sentence: *[field] [is] [value]*. Only fields that come earlier in the form are offered, by label and grouped per step; operators and values follow the chosen field (its options for choice fields, nothing for checkboxes). With two or more rules they choose whether *all* or *any* must match. Fields inside a repeatable group and individual options of a choice field have the same section, so a participant's *Class* can depend on the *School* chosen in the same row (*In this row*). The builder warns when a rule points to a deleted field or option, or can never match, and collapsed blocks show an *Only visible under conditions* badge. Incomplete rules are rejected on save with HTTP 422.

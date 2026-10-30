@@ -106,13 +106,19 @@ class WizardForm implements WizardFormInterface
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $customerSubject = null;
 
+    /**
+     * @var list<array{text: string, conditions?: array<string, mixed>}>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $customerTextBlocks = null;
+
     #[ORM\Column(type: 'boolean', options: [
         'default' => false,
     ])]
     private bool $includeReceiptInCustomerMail = false;
 
     /**
-     * @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string}>|null
+     * @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}>|null
      */
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $receivers = null;
@@ -443,6 +449,17 @@ class WizardForm implements WizardFormInterface
         return $this;
     }
 
+    public function getCustomerTextBlocks(): array
+    {
+        return $this->customerTextBlocks ?? [];
+    }
+
+    public function setCustomerTextBlocks(array $customerTextBlocks): self
+    {
+        $this->customerTextBlocks = $customerTextBlocks === [] ? null : $customerTextBlocks;
+        return $this;
+    }
+
     public function isIncludeReceiptInAdminMail(): bool
     {
         return $this->includeReceiptInAdminMail;
@@ -466,7 +483,7 @@ class WizardForm implements WizardFormInterface
     }
 
     /**
-     * @return array<int, array{type: string, email: string, name?: string|null, receiverType?: string}>
+     * @return array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}>
      */
     public function getReceivers(): array
     {
@@ -474,7 +491,7 @@ class WizardForm implements WizardFormInterface
     }
 
     /**
-     * @param array<int, array{type: string, email: string, name?: string|null, receiverType?: string}>|null $receivers
+     * @param array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}>|null $receivers
      */
     public function setReceivers(?array $receivers): self
     {
