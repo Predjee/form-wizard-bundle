@@ -47,6 +47,10 @@ final readonly class WizardFormAggregateInput
         public ?string $paymentProvider = null,
         public ?string $fixedAmount = null,
         public ?WizardRenderVariant $renderVariant = null,
+        public ?string $paymentPendingTitle = null,
+        public ?string $paymentPendingText = null,
+        public ?string $paymentFailedTitle = null,
+        public ?string $paymentFailedText = null,
     ) {
     }
 }

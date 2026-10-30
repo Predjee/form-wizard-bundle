@@ -41,6 +41,10 @@ final readonly class WizardFormResource
         public array $receivers,
         public array $steps,
         public ?string $fixedAmount,
+        public ?string $paymentPendingTitle,
+        public ?string $paymentPendingText,
+        public ?string $paymentFailedTitle,
+        public ?string $paymentFailedText,
         public ?string $renderVariant
     ) {
     }
@@ -77,6 +81,10 @@ final readonly class WizardFormResource
             paymentMode: $form->getPaymentMode()->value,
             paymentProvider: $form->getPaymentProvider(),
             submitLabel: $form->getSubmitLabel(),
+            paymentPendingTitle: $form->getPaymentPendingTitle(),
+            paymentPendingText: $form->getPaymentPendingText(),
+            paymentFailedTitle: $form->getPaymentFailedTitle(),
+            paymentFailedText: $form->getPaymentFailedText(),
             successTitle: $form->getSuccessTitle(),
             successText: $form->getSuccessText(),
             successLink: $form->getSuccessLink(),

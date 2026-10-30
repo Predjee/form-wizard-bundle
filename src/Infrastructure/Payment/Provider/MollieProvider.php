@@ -118,8 +118,8 @@ final readonly class MollieProvider implements PaymentProviderInterface
                 $payment->isPending() => PaymentStatus::Pending,
                 default => PaymentStatus::Pending,
             };
-        } catch (ApiException) {
-            return PaymentStatus::Failed;
+        } catch (ApiException $exception) {
+            throw new \RuntimeException('Could not refresh payment status.', 0, $exception);
         }
     }
 
@@ -132,7 +132,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
 
         return $this->returnUrlService->buildSignedFinalUrl(
             $returnUrl,
-            'success',
+            $submission->getUuid(),
             $submission->getForm()->getUuid(),
         );
     }

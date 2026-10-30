@@ -35,6 +35,22 @@ interface WizardFormInterface
 
     public function setSubmitLabel(?string $submitLabel): self;
 
+    public function getPaymentPendingTitle(): ?string;
+
+    public function setPaymentPendingTitle(?string $paymentPendingTitle): self;
+
+    public function getPaymentPendingText(): ?string;
+
+    public function setPaymentPendingText(?string $paymentPendingText): self;
+
+    public function getPaymentFailedTitle(): ?string;
+
+    public function setPaymentFailedTitle(?string $paymentFailedTitle): self;
+
+    public function getPaymentFailedText(): ?string;
+
+    public function setPaymentFailedText(?string $paymentFailedText): self;
+
     public function getSuccessTitle(): ?string;
 
     public function setSuccessTitle(?string $successTitle): self;

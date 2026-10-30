@@ -24,6 +24,10 @@ return static function (ContainerConfigurator $container): void {
         ->autoconfigure()
         ->public();
 
+    $services->set(\Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider::class)
+        ->tag('yiggle_form_wizard.payment_provider', [
+            'alias' => 'test',
+        ]);
     $services->set(SubmissionCsvExporter::class);
 
     $services->set(WizardSubmissionCreator::class);

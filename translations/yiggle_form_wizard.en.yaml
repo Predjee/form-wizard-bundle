@@ -119,3 +119,11 @@ yiggle_form_wizard:
     row_price: 'Row Price'
     yes: 'Yes'
     no: 'No'
+
+yiggle_form_wizard.payment.success_title: "Thank you"
+yiggle_form_wizard.payment.success_text: "Your submission has been completed."
+yiggle_form_wizard.payment.pending_title: "Your payment is being processed"
+yiggle_form_wizard.payment.pending_text: "Your payment has not been confirmed yet. Refresh this page to check its status."
+yiggle_form_wizard.payment.failed_title: "Payment unsuccessful"
+yiggle_form_wizard.payment.failed_text: "Your payment could not be completed. Please try again."
+yiggle_form_wizard.payment.retry: "Retry payment"

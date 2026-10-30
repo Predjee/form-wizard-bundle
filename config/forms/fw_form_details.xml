@@ -107,6 +107,26 @@
                         <param name="enable_all" value="true"/>
                     </params>
                 </property>
+                <property name="paymentPendingTitle" type="text_line">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.payment_pending_title</title>
+                    </meta>
+                </property>
+                <property name="paymentPendingText" type="text_area">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.payment_pending_text</title>
+                    </meta>
+                </property>
+                <property name="paymentFailedTitle" type="text_line">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.payment_failed_title</title>
+                    </meta>
+                </property>
+                <property name="paymentFailedText" type="text_area">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.payment_failed_text</title>
+                    </meta>
+                </property>
                 <property name="successLink" type="link">
                     <meta>
                         <title>yiggle_form_wizard.admin.success_link</title>

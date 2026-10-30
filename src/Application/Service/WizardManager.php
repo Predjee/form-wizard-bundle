@@ -59,7 +59,7 @@ final readonly class WizardManager implements WizardCompletionInterface
 
             $this->eventDispatcher->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $e));
 
-            return null;
+            throw new PaymentInitiationFailed($submission->getUuid(), $e);
         }
     }
 }

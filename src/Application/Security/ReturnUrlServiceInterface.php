@@ -12,7 +12,7 @@ interface ReturnUrlServiceInterface
 
     public function resolveReturnTo(Request $request): ?string;
 
-    public function buildSignedFinalUrl(string $returnUrl, string $status, string $wizardId): string;
+    public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $wizardId): string;
 
     public function isValidSignedReturnUrl(string $signedUrl, Request $request): bool;
 

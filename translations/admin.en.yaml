@@ -149,3 +149,8 @@ yiggle_form_wizard:
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"
         row_fields: "Fields per row"
+
+yiggle_form_wizard.admin.payment_pending_title: "Payment processing title"
+yiggle_form_wizard.admin.payment_pending_text: "Payment processing message"
+yiggle_form_wizard.admin.payment_failed_title: "Payment failure title"
+yiggle_form_wizard.admin.payment_failed_text: "Payment failure message"

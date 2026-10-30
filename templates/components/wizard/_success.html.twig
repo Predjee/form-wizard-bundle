@@ -2,15 +2,10 @@
 
 <div class="yw-success">
     <div class="yw-success-card">
-        {% if wizard.successText %}
-        <h2 class="yw-success-title">{{ wizard.successTitle }}</h2>
-        {% endif %}
-
-        {% if wizard.successText %}
+        <h2 class="yw-success-title">{{ wizard.successTitle ?: 'yiggle_form_wizard.payment.success_title'|trans }}</h2>
         <div class="yw-success-text">
-            {{ wizard.successText|raw }}
+            {{ wizard.successText ? wizard.successText|raw : 'yiggle_form_wizard.payment.success_text'|trans }}
         </div>
-        {% endif %}
 
         {% if wizard.showSummary and receipt is defined and receipt is not null and receipt.getTotalCents > 0 %}
             <div class="yw-success-summary">

@@ -299,3 +299,23 @@ QA tools include:
 ## License
 
 MIT
+
+### Payment return screens
+
+Payment return URLs contain a signed submission reference (`fw_submission`) and wizard ID.
+The bundle checks the provider's current status before displaying the result:
+
+- Completed payments show the success screen.
+- Open or pending payments show a processing message. Refreshing the page checks again.
+- Cancelled, failed or expired payments show an error and a **Retry payment** button.
+
+Retries use the existing submission and start a new payment only after checking that the
+previous payment has not completed. Retry requests require a token tied to the visitor's
+session. Payment initiation failures show the error screen as well; they never show success.
+If the provider cannot be reached to check the status, the processing screen is shown and
+retrying payment remains unavailable until the status can be confirmed.
+
+Editors can set the processing and failure titles and messages in each wizard's details.
+Empty settings use the English or Dutch translation defaults. These messages are plain text
+and are HTML-escaped when displayed. Existing success title, message and link settings
+continue to control the success screen, with translated defaults for an empty title/message.

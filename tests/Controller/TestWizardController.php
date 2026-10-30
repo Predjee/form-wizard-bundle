@@ -17,7 +17,9 @@ final class TestWizardController extends AbstractController
     #[Route('/test-wizard/{id}', name: 'test_wizard', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $id, WizardRuntime $wizardRuntime): Response
     {
-        $request->setSession(new Session(new MockArraySessionStorage()));
+        if (! $request->hasSession()) {
+            $request->setSession(new Session(new MockArraySessionStorage()));
+        }
         $result = $wizardRuntime->run($request, $id);
 
         if ($result->response !== null) {

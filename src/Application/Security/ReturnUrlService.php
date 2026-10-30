@@ -69,12 +69,12 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
             : null;
     }
 
-    public function buildSignedFinalUrl(string $returnUrl, string $status, string $wizardId): string
+    public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $wizardId): string
     {
         $url = $returnUrl
             . (str_contains($returnUrl, '?') ? '&' : '?')
             . http_build_query([
-                'fw_status' => $status,
+                'fw_submission' => $submissionUuid,
                 'fw_wizard_id' => $wizardId,
             ]);
 

@@ -117,3 +117,20 @@ This means the system guarantees:
 | Duplicate webhook calls | Only processed once |
 | User returning via redirect multiple times | No duplicate submissions |
 | Retry after failure | No duplicate notifications |
+
+## Payment return screens
+
+Return URLs sign `fw_submission` and `fw_wizard_id`; URL parameters never declare payment
+success. `WizardReturnListener` validates the signature and wizard/submission association,
+then calls `PaymentStatusProcessor::processBySubmissionUuid()`. The runtime renders success
+for completed payments, a processing screen for open/pending payments, or a failure screen
+for cancelled/failed/expired payments. Provider status lookup errors show processing.
+
+A session-bound retry token protects the failure screen's POST action. The action checks
+the latest provider status and starts another payment for the same submission only when
+the previous payment is cancelled, failed or expired. Both initial payment initiation
+errors and retry errors display the failure screen. Retries do not recreate the submission
+or dispatch another submission-created event.
+
+Processing/failure titles and plain-text messages are configurable per wizard, with EN/NL
+translation defaults. Successful returns keep using the wizard's success settings.

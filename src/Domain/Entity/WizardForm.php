@@ -46,6 +46,18 @@ class WizardForm implements WizardFormInterface
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $successText = null;
 
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $paymentPendingTitle = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $paymentPendingText = null;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $paymentFailedTitle = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $paymentFailedText = null;
+
     /**
      * @var array<string, mixed>|null
      */
@@ -196,6 +208,54 @@ class WizardForm implements WizardFormInterface
     public function setSubmitLabel(?string $submitLabel): self
     {
         $this->submitLabel = $submitLabel;
+        return $this;
+    }
+
+    public function getPaymentPendingTitle(): ?string
+    {
+        return $this->paymentPendingTitle;
+    }
+
+    public function setPaymentPendingTitle(?string $paymentPendingTitle): self
+    {
+        $this->paymentPendingTitle = $paymentPendingTitle;
+
+        return $this;
+    }
+
+    public function getPaymentPendingText(): ?string
+    {
+        return $this->paymentPendingText;
+    }
+
+    public function setPaymentPendingText(?string $paymentPendingText): self
+    {
+        $this->paymentPendingText = $paymentPendingText;
+
+        return $this;
+    }
+
+    public function getPaymentFailedTitle(): ?string
+    {
+        return $this->paymentFailedTitle;
+    }
+
+    public function setPaymentFailedTitle(?string $paymentFailedTitle): self
+    {
+        $this->paymentFailedTitle = $paymentFailedTitle;
+
+        return $this;
+    }
+
+    public function getPaymentFailedText(): ?string
+    {
+        return $this->paymentFailedText;
+    }
+
+    public function setPaymentFailedText(?string $paymentFailedText): self
+    {
+        $this->paymentFailedText = $paymentFailedText;
+
         return $this;
     }
 

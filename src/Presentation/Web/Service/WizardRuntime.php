@@ -9,13 +9,21 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
+use Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Application\Service\PaymentInitiationFailed;
+use Yiggle\FormWizardBundle\Application\Service\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
 use Yiggle\FormWizardBundle\Application\Service\WizardCompletionState;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizardRequest;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType;
 
 /**
@@ -30,6 +38,10 @@ final readonly class WizardRuntime
         private CompleteWizard $completeWizard,
         private WizardCompletionState $completionState,
         private ReturnUrlServiceInterface $returnUrlService,
+        private PaymentStatusProcessor $paymentStatusProcessor,
+        private WizardSubmissionRepositoryInterface $submissions,
+        private WizardPaymentInitiatorInterface $paymentInitiator,
+        private EventBusInterface $events,
     ) {
     }
 
@@ -43,6 +55,10 @@ final readonly class WizardRuntime
         $variantTemplate = $wizard->getRenderVariant()->template();
 
         $this->persistReturnUrl($request, $id);
+
+        if ($this->completionState->getSubmissionUuid($id) !== null) {
+            return $this->renderPaymentResult($request, $wizard);
+        }
 
         if ($this->completionState->consume($id)) {
             $summary = $this->completionState->getSummary($id) ?? null;
@@ -70,14 +86,21 @@ final readonly class WizardRuntime
             $finalArray = $flow->getConfig()->getDataStorage()->load() ?? $flow->getData() ?? [];
             $finalData = WizardFlowData::fromArray(\is_array($finalArray) ? $finalArray : []);
 
-            $result = ($this->completeWizard)(new CompleteWizardRequest(
-                wizard: $wizard,
-                data: $finalData,
-                currency: $currency,
-            ));
+            try {
+                $result = ($this->completeWizard)(new CompleteWizardRequest(
+                    wizard: $wizard,
+                    data: $finalData,
+                    currency: $currency,
+                ));
+            } catch (PaymentInitiationFailed $exception) {
+                $this->completionState->markPaymentResult($id, $exception->submissionUuid, PaymentStatus::Failed);
+                $flow->getConfig()->getDataStorage()->clear();
+
+                return $this->renderPaymentResult($request, $wizard);
+            }
 
             if ($wizard->getShowSummary()) {
-                $this->completionState->markCompleted($id, $receipt);
+                $this->completionState->storeSummary($id, $receipt);
             }
 
             $flow->getConfig()->getDataStorage()->clear();
@@ -114,6 +137,64 @@ final readonly class WizardRuntime
             variantTemplate: $variantTemplate,
             showReceipt: $showReceipt,
             status: $status,
+        );
+    }
+
+    private function renderPaymentResult(Request $request, WizardFormInterface $wizard): WizardRuntimeResult
+    {
+        $id = $wizard->getUuid();
+        $uuid = $this->completionState->getSubmissionUuid($id);
+        $submission = $uuid !== null ? $this->submissions->findByUuid($uuid) : null;
+        if ($submission === null || $submission->getForm()->getUuid() !== $id) {
+            return WizardRuntimeResult::notFound();
+        }
+
+        try {
+            $status = $this->completionState->consumePaymentStatus($id);
+            if ($status === null || $request->isMethod('POST')) {
+                $status = $this->paymentStatusProcessor->processBySubmissionUuid($submission->getUuid())
+                    ?? PaymentStatus::Pending;
+            }
+        } catch (\Throwable) {
+            $status = PaymentStatus::Pending;
+        }
+
+        $retryToken = $this->completionState->getRetryToken($id);
+        if ($request->isMethod('POST') && $request->request->has('fw_retry')) {
+            if (! hash_equals($retryToken, $request->request->getString('_token'))) {
+                return WizardRuntimeResult::response(new Response('', Response::HTTP_FORBIDDEN));
+            }
+
+            if ($status->isFinal() && $status !== PaymentStatus::Completed) {
+                try {
+                    $paymentUrl = $this->paymentInitiator->startPayment($wizard, $submission);
+                    $this->completionState->markPaymentResult($id, $submission->getUuid(), PaymentStatus::Pending);
+                    $response = new RedirectResponse($paymentUrl, Response::HTTP_SEE_OTHER);
+                    if ($request->headers->has('Turbo-Frame')) {
+                        $response->headers->set('Turbo-Location', $paymentUrl);
+                    }
+
+                    return WizardRuntimeResult::response($response);
+                } catch (\Throwable $exception) {
+                    $status = PaymentStatus::Failed;
+                    $submission->setStatus($status);
+                    $this->submissions->save($submission);
+                    $this->events->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $exception));
+                }
+            }
+        }
+
+        return WizardRuntimeResult::render(
+            wizard: $wizard,
+            wizardId: $id,
+            form: null,
+            receipt: $this->completionState->getSummary($id),
+            isCompleted: true,
+            variantTemplate: $wizard->getRenderVariant()->template(),
+            showReceipt: $wizard->getShowSummary(),
+            completionStatus: $status,
+            retryToken: $status->isFinal() && $status !== PaymentStatus::Completed
+                ? $retryToken : null,
         );
     }
 

@@ -43,6 +43,12 @@ final class MinimalTestKernel extends Kernel
         $container->loadFromExtension('framework', [
             'secret' => 'test',
             'test' => true,
+            'session' => [
+                'storage_factory_id' => 'session.storage.factory.mock_file',
+            ],
+            'translator' => [
+                'fallbacks' => ['en'],
+            ],
             'router' => [
                 'utf8' => true,
             ],

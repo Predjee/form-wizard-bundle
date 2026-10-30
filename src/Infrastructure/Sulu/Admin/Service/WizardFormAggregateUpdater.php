@@ -37,6 +37,10 @@ final readonly class WizardFormAggregateUpdater
         $form->setShowReceipt($input->showReceipt ?? $form->getShowReceipt());
 
         $form->setSubmitLabel($input->submitLabel);
+        $form->setPaymentPendingTitle($input->paymentPendingTitle);
+        $form->setPaymentPendingText($input->paymentPendingText);
+        $form->setPaymentFailedTitle($input->paymentFailedTitle);
+        $form->setPaymentFailedText($input->paymentFailedText);
         $form->setSuccessTitle($input->successTitle);
         $form->setSuccessText($input->successText);
         $form->setSuccessLink($input->successLink);

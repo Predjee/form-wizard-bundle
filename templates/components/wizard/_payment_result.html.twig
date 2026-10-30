@@ -1,0 +1,15 @@
+{% trans_default_domain 'yiggle_form_wizard' %}
+
+{% set pending = completionStatus in ['open', 'pending'] %}
+<div class="yw-success" role="status">
+    <div class="yw-success-card">
+        <h2 class="yw-success-title">{{ pending ? (wizard.paymentPendingTitle ?: 'yiggle_form_wizard.payment.pending_title'|trans) : (wizard.paymentFailedTitle ?: 'yiggle_form_wizard.payment.failed_title'|trans) }}</h2>
+        <p class="yw-success-text">{{ pending ? (wizard.paymentPendingText ?: 'yiggle_form_wizard.payment.pending_text'|trans) : (wizard.paymentFailedText ?: 'yiggle_form_wizard.payment.failed_text'|trans) }}</p>
+        {% if retryToken %}
+            <form method="post">
+                <input type="hidden" name="_token" value="{{ retryToken }}">
+                <button class="yw-btn yw-btn-primary" type="submit" name="fw_retry" value="1">{{ 'yiggle_form_wizard.payment.retry'|trans }}</button>
+            </form>
+        {% endif %}
+    </div>
+</div>

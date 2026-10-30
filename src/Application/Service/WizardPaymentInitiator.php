@@ -11,6 +11,7 @@ use Yiggle\FormWizardBundle\Application\Event\WizardPaymentInitiatedEvent;
 use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 /**
  * @internal Responsible for initiating payment flows. This class is an internal
@@ -42,6 +43,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
             throw new \RuntimeException(sprintf('Payment provider "%s" returned an empty paymentUrl.', $alias));
         }
 
+        $submission->setStatus(PaymentStatus::Pending);
         $this->submissions->save($submission);
         $this->eventBus->dispatch(new WizardPaymentInitiatedEvent($wizard, $submission, $paymentUrl));
 

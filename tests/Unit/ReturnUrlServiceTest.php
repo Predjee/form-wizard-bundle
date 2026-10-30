@@ -68,6 +68,17 @@ final class ReturnUrlServiceTest extends TestCase
         self::assertSame('/pagina', $service->resolveReturnTo($relativeRequest));
     }
 
+    public function testSignedReturnUrlCarriesSubmissionReferenceAndRejectsTampering(): void
+    {
+        $service = $this->createService();
+        $url = $service->buildSignedFinalUrl('https://example.test/form?source=checkout', 'submission-123', 'wizard-123');
+        self::assertStringContainsString('fw_submission=submission-123', $url);
+        self::assertStringNotContainsString('fw_status', $url);
+        self::assertTrue($service->isValidSignedReturnUrl($url, Request::create($url)));
+        $tampered = str_replace('submission-123', 'submission-456', $url);
+        self::assertFalse($service->isValidSignedReturnUrl($tampered, Request::create($tampered)));
+    }
+
     private function createService(): ReturnUrlService
     {
         return new ReturnUrlService(new UriSigner('secret', 'fw_sig'), new NullLogger());

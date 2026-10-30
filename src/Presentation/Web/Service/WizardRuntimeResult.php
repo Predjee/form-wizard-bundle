@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 /**
  * @internal Data container returned by the wizard runtime.
@@ -38,11 +39,13 @@ final readonly class WizardRuntimeResult
         mixed $wizard,
         string $wizardId,
         ?FormView $form,
-        WizardReceiptInterface $receipt,
+        ?WizardReceiptInterface $receipt,
         bool $isCompleted,
         string $variantTemplate,
         bool $showReceipt,
         int $status = Response::HTTP_OK,
+        ?PaymentStatus $completionStatus = null,
+        ?string $retryToken = null,
     ): self {
         return new self(false, null, [
             'wizard' => $wizard,
@@ -50,6 +53,8 @@ final readonly class WizardRuntimeResult
             'form' => $form,
             'receipt' => $receipt,
             'isCompleted' => $isCompleted,
+            'completionStatus' => $completionStatus?->value,
+            'retryToken' => $retryToken,
             'variantTemplate' => $variantTemplate,
             'showReceipt' => $showReceipt,
         ], $status);

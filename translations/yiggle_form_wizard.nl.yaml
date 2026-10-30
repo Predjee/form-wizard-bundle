@@ -119,3 +119,11 @@ yiggle_form_wizard:
     row_price: 'Regel Prijs'
     yes: 'Ja'
     no: 'Nee'
+
+yiggle_form_wizard.payment.success_title: "Bedankt"
+yiggle_form_wizard.payment.success_text: "Je inzending is afgerond."
+yiggle_form_wizard.payment.pending_title: "Betaling wordt verwerkt"
+yiggle_form_wizard.payment.pending_text: "Je betaling is nog niet bevestigd. Vernieuw deze pagina om de status te bekijken."
+yiggle_form_wizard.payment.failed_title: "Betaling niet gelukt"
+yiggle_form_wizard.payment.failed_text: "Je betaling kon niet worden afgerond. Probeer het opnieuw."
+yiggle_form_wizard.payment.retry: "Opnieuw betalen"

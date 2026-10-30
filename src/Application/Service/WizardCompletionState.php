@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 /**
  * @internal Stores temporary completion state between request transitions.
@@ -28,8 +29,47 @@ final readonly class WizardCompletionState
         $session->set($this->key($wizardId), true);
 
         if ($receipt !== null) {
-            $session->set($this->key($wizardId) . self::DATA_SUFFIX, $receipt);
+            $this->storeSummary($wizardId, $receipt);
         }
+    }
+
+    public function storeSummary(string $wizardId, WizardReceiptInterface $receipt): void
+    {
+        $this->requestStack->getSession()->set($this->key($wizardId) . self::DATA_SUFFIX, $receipt);
+    }
+
+    public function markPaymentResult(string $wizardId, string $submissionUuid, PaymentStatus $status): void
+    {
+        $session = $this->requestStack->getSession();
+        $session->set($this->key($wizardId) . '_submission', $submissionUuid);
+        $session->set($this->key($wizardId) . '_status', $status->value);
+    }
+
+    public function getSubmissionUuid(string $wizardId): ?string
+    {
+        $uuid = $this->requestStack->getSession()->get($this->key($wizardId) . '_submission');
+
+        return \is_string($uuid) ? $uuid : null;
+    }
+
+    public function getRetryToken(string $wizardId): string
+    {
+        $session = $this->requestStack->getSession();
+        $key = $this->key($wizardId) . '_retry_token';
+        $token = $session->get($key);
+        if (! \is_string($token)) {
+            $token = bin2hex(random_bytes(32));
+            $session->set($key, $token);
+        }
+
+        return $token;
+    }
+
+    public function consumePaymentStatus(string $wizardId): ?PaymentStatus
+    {
+        $status = $this->requestStack->getSession()->remove($this->key($wizardId) . '_status');
+
+        return \is_string($status) ? PaymentStatus::tryFrom($status) : null;
     }
 
     public function getSummary(string $wizardId): ?WizardReceiptInterface
@@ -56,6 +96,9 @@ final readonly class WizardCompletionState
     public function clear(string $wizardId): void
     {
         $session = $this->requestStack->getSession();
+        $session->remove($this->key($wizardId) . '_submission');
+        $session->remove($this->key($wizardId) . '_retry_token');
+        $session->remove($this->key($wizardId) . '_status');
         $session->remove($this->key($wizardId));
         $session->remove($this->key($wizardId) . self::DATA_SUFFIX);
     }

@@ -22,6 +22,37 @@ use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 #[CoversClass(WizardManager::class)]
 final class WizardManagerTest extends TestCase
 {
+    public function testPaymentFailureSavesFailedSubmissionAndPropagatesItsReference(): void
+    {
+        $creator = $this->createStub(WizardSubmissionCreatorInterface::class);
+        $initiator = $this->createStub(WizardPaymentInitiatorInterface::class);
+        $repository = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $events = $this->createMock(EventBusInterface::class);
+        $bus = $this->createMock(MessageBusInterface::class);
+        $wizard = new \Yiggle\FormWizardBundle\Domain\Entity\WizardForm('wizard');
+        $submission = new \Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission('submission');
+        $submission->setForm($wizard);
+        $creator->method('create')->willReturn([
+            'submission' => $submission,
+            'noPaymentRequired' => false,
+        ]);
+        $failure = new \RuntimeException('Provider unavailable.');
+        $initiator->method('startPayment')->willThrowException($failure);
+        $repository->expects(self::once())->method('save')->with($submission);
+        $bus->expects(self::never())->method('dispatch');
+        $events->expects(self::once())->method('dispatch')->with(self::isInstanceOf(\Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent::class));
+        $manager = new WizardManager($creator, $initiator, $repository, $bus, $events);
+
+        try {
+            $manager->complete($wizard, new WizardFlowData(), 'EUR');
+            self::fail('Expected payment initiation to fail.');
+        } catch (\Yiggle\FormWizardBundle\Application\Service\PaymentInitiationFailed $exception) {
+            self::assertSame('submission', $exception->submissionUuid);
+            self::assertSame($failure, $exception->getPrevious());
+            self::assertSame(\Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus::Failed, $submission->getStatus());
+        }
+    }
+
     public function testCompletionWithoutPaymentDispatchesEventAndMessage(): void
     {
         $submissionCreator = $this->createMock(WizardSubmissionCreatorInterface::class);
