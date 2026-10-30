@@ -1,0 +1,63 @@
+# Tickets
+
+Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam is de volgorde.
+
+## Werkwijze voor de agent
+
+1. Pak het **eerste ticket zonder vinkje** in de lijst hieronder. Sla nooit een ticket over.
+2. Lees `AGENTS.md` en het ticketbestand. Lees daarna alleen de code die voor dit ticket nodig is.
+3. Maak een branch `fw-xxx-<slug>` (zoals in de bestandsnaam), implementeer, en draai alle checks uit `AGENTS.md`.
+4. Pas pas bij groene checks de checklist aan: zet `[x]` voor het ticket en commit dat in dezelfde branch.
+5. Lukt een acceptatiecriterium niet, of is iets onduidelijk: stop, zet `[!]` met één regel uitleg achter het ticket en ga **niet** door naar het volgende.
+6. Eén ticket per taak/PR, tenzij expliciet anders gevraagd.
+
+## Fase 1 · Veilig maken (release 0.4.x)
+
+- [ ] [FW-001 – Open redirect via return_to dichten](01-FW-001-open-redirect.md)
+- [ ] [FW-002 – Permissiecheck op admin-API en export](02-FW-002-admin-permissions.md)
+- [ ] [FW-003 – Minimum en maximum aantal rijen server-side afdwingen](03-FW-003-repeatable-row-limits.md)
+- [ ] [FW-004 – CSV/formula-injectie in export voorkomen](04-FW-004-csv-injection.md)
+- [ ] [FW-005 – Juiste eindstatus tonen na betaling](05-FW-005-payment-return-status.md)
+- [ ] [FW-006 – Webhook robuust maken](06-FW-006-webhook-robustness.md)
+- [ ] [FW-007 – Overige hardening](07-FW-007-hardening.md)
+
+## Fase 2 · Regel-engine (release 0.5.0)
+
+- [ ] [FW-101 – Regel-engine (domein)](08-FW-101-condition-engine.md)
+- [ ] [FW-102 – Server-side afdwingen in formulier, prijs, mail en export](09-FW-102-condition-enforcement.md)
+- [ ] [FW-104 – Live tonen en verbergen in de frontend](10-FW-104-condition-frontend.md)
+- [ ] [FW-103 – Regelbouwer in de Sulu-admin (leek-vriendelijk)](11-FW-103-condition-builder-admin.md)
+- [ ] [FW-105 – Stappen overslaan](12-FW-105-skip-steps.md)
+
+## Fase 3 · Dynamische mails (release 0.5.0)
+
+- [ ] [FW-203 – Bon en betaalgegevens in de mail](13-FW-203-receipt-in-mail.md)
+- [ ] [FW-201 – Gegevens invoegen in onderwerp en tekst](14-FW-201-mail-variables.md)
+- [ ] [FW-202 – Aparte instellingen voor beheerder- en klantmail](15-FW-202-separate-mails.md)
+- [ ] [FW-204 – Extra ontvangers en teksten op basis van antwoorden](16-FW-204-conditional-mail.md)
+- [ ] [FW-205 – Mails per betaalstatus](17-FW-205-status-mails.md)
+- [ ] [FW-206 – Mailtemplate en branding](18-FW-206-mail-branding.md)
+
+## Fase 4 · Velden en DX (release 0.6.0)
+
+- [ ] [FW-301 – Bestand uploaden](19-FW-301-file-upload.md)
+- [ ] [FW-302 – Tekst- of afbeeldingsblok](20-FW-302-content-block.md)
+- [ ] [FW-303 – Verborgen veld en vooraf invullen via link](21-FW-303-hidden-prefill.md)
+- [ ] [FW-304 – Aantal × prijs](22-FW-304-quantity-price.md)
+- [ ] [FW-602 – Testbetaalprovider voor lokaal en CI](23-FW-602-fake-payment-provider.md)
+- [ ] [FW-603 – Maker- en debug-commands](24-FW-603-maker-commands.md)
+
+## Fase 5 · Beheer (release 0.6.0)
+
+- [ ] [FW-503 – Spambescherming en rate limiting](25-FW-503-spam-protection.md)
+- [ ] [FW-501 – Inzendingen bekijken in Sulu](26-FW-501-submissions-admin.md)
+- [ ] [FW-502 – AVG: bewaartermijn en verwijderen](27-FW-502-gdpr-retention.md)
+
+## Fase 6 · Commerce en integratie (richting 1.0.0)
+
+- [ ] [FW-401 – Kortingscodes](28-FW-401-discount-codes.md)
+- [ ] [FW-402 – Capaciteit en sluitdatum](29-FW-402-capacity-deadline.md)
+- [ ] [FW-403 – BTW en valuta](30-FW-403-vat-currency.md)
+- [ ] [FW-106 – Afhankelijke opties](31-FW-106-dependent-options.md)
+- [ ] [FW-601 – Uitgaande webhooks](32-FW-601-outgoing-webhooks.md)
+- [ ] [FW-604 – Twig-helper, publieke API en recipe](33-FW-604-twig-api-recipe.md)

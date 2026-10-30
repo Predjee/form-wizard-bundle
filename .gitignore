@@ -27,3 +27,6 @@ __MACOSX/
 .cache/
 /tests/Kernel/var/
 composer.lock
+
+# AI tooling
+/.serena/

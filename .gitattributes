@@ -7,3 +7,13 @@
 /.phpunit.result.cache export-ignore
 /.DS_Store export-ignore
 /__MACOSX export-ignore
+/AGENTS.md export-ignore
+/docs export-ignore
+/tests export-ignore
+/.github export-ignore
+/.serena export-ignore
+/phpstan.neon export-ignore
+/phpunit.xml.dist export-ignore
+/ecs.php export-ignore
+/rector.php export-ignore
+/CONTRIBUTING.md export-ignore
