@@ -154,3 +154,6 @@ yiggle_form_wizard.admin.payment_pending_title: "Titel bij betaling in verwerkin
 yiggle_form_wizard.admin.payment_pending_text: "Bericht bij betaling in verwerking"
 yiggle_form_wizard.admin.payment_failed_title: "Titel bij mislukte betaling"
 yiggle_form_wizard.admin.payment_failed_text: "Bericht bij mislukte betaling"
+
+yiggle_form_wizard.admin.published: "Gepubliceerd"
+yiggle_form_wizard.admin.published_info: "Bezoekers mogen dit formulier bekijken en invullen."

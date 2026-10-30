@@ -246,6 +246,6 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         return new UriSigner('test', 'fw_sig')->sign('http://localhost/test-wizard/payment-wizard?' . http_build_query([
             'fw_submission' => $submission->getUuid(),
             'fw_wizard_id' => $submission->getForm()->getUuid(),
-        ]));
+        ]), new \DateInterval('PT24H'));
     }
 }

@@ -48,7 +48,7 @@ final readonly class WizardRuntime
     public function run(Request $request, string $id, string $currency = 'EUR'): WizardRuntimeResult
     {
         $wizard = $this->wizardFormRepository->findByUuid($id);
-        if (! $wizard) {
+        if (! $wizard || ! $wizard->isPublished()) {
             return WizardRuntimeResult::notFound();
         }
 

@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-007: require `symfony/html-sanitizer` and `twig/intl-extra`; register safe editor-HTML sanitization and the currency filter used by receipt previews.
+- BC (FW-007): signed payment return URLs expire after 24 hours; legacy signatures without expiration are rejected. Custom `WizardFormInterface` implementations must add `isPublished(): bool` and `setPublished(bool): self`. Custom HTML templates must sanitize editor content before rendering.
+- Schema (FW-007): add a non-null boolean `published` wizard-form column with default `true`, preserving publication of existing forms. Generate the migration in the host application; the bundle ships no migrations.
 - FW-006: added `PaymentStatus::Refunded` and `canTransitionTo()`. Custom status matches must handle the new case. Webhooks now acknowledge known and unknown transactions with an empty HTTP 200 body; provider mismatches return HTTP 404.
 - BC (FW-005): `ReturnUrlServiceInterface::buildSignedFinalUrl()` now accepts a submission UUID as its second argument (`$submissionUuid`) and signs `fw_submission` instead of `fw_status`. Custom providers must pass the submission UUID. Previously issued status-only return URLs no longer complete a wizard.
 - BC (FW-005): custom `WizardFormInterface` implementations must add getters and setters for `paymentPendingTitle`, `paymentPendingText`, `paymentFailedTitle` and `paymentFailedText`.
@@ -15,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - BC: custom `ReturnUrlServiceInterface` implementations must add `normalize(string): ?string`.
 
 ### Fixed
+- FW-007: remove signed-URL debug logging, sanitize success messages, step instructions and email introductions, and reject public rendering, submissions and receipt previews for unpublished forms. Document host security configuration.
 - FW-006: protect completed and refunded submissions from stale payment status updates, verify webhook provider ownership, and preserve status on provider errors. Full Mollie refunds are recorded explicitly and cannot be retried as failed payments.
 - FW-005: resolve payment return screens from the provider status; show processing or failure messages and allow secure retries on the existing submission. Payment initiation failures no longer show success. Editors can customize payment result messages per wizard.
 

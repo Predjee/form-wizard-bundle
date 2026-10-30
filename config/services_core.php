@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
+use Twig\Extra\Intl\IntlExtension;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
@@ -45,6 +46,8 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/Presentation/Web/Form/EventListener/',
             __DIR__ . '/../src/Presentation/Web/Controller/WizardContentController.php'
         ]);
+
+    $services->set(IntlExtension::class);
 
     $services->set('yiggle_form_wizard.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), 'fw_sig']);

@@ -32,6 +32,7 @@ final readonly class WizardFormAggregateUpdater
         $form->setTitle($input->title);
 
         // null = keep existing
+        $form->setPublished($input->published ?? $form->isPublished());
         $form->setEnabled($input->enabled ?? $form->isEnabled());
         $form->setShowSummary($input->showSummary ?? $form->getShowSummary());
         $form->setShowReceipt($input->showReceipt ?? $form->getShowReceipt());

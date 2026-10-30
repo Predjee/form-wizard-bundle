@@ -330,3 +330,39 @@ A completed payment can only remain completed or become `Refunded`. A refunded p
 remains refunded. Other statuses follow the provider's current status, allowing delayed
 confirmation and new payment attempts on the same submission. Full Mollie refunds (including
 amounts above the original payment) become `Refunded`; partial refunds remain `Completed`.
+
+## Security
+
+Configure Symfony's `framework.trusted_hosts` in the host application. Use anchored patterns
+for the domains that actually serve the forms; do not accept arbitrary hostnames. Return
+URLs are validated against the current request host, so the trusted-host configuration is
+part of that protection. For example:
+
+```yaml
+framework:
+  trusted_hosts: ['^www\.example\.com$', '^example\.com$']
+```
+
+Configure rate limiting in the host application or reverse proxy for public wizard GET/POST
+requests and receipt previews (`/_wizard/{id}` and `/_wizard/preview/{id}`). Include embedded
+form submission routes as well. Choose limits that fit normal form use and configure trusted
+proxies before relying on client IPs. Keep provider webhooks reachable and allow their retry
+traffic; provider failures deliberately return HTTP 500.
+
+Only trusted editors with the form administration edit permission should be allowed to write
+success messages, step instructions and email introductions. The bundle sanitizes these
+values at rendering with `symfony/html-sanitizer`, using the named sanitizer
+`yiggle_form_wizard.admin_html`. Safe formatting and links are retained; scripts, embedded
+content, event handlers and unsafe link schemes are removed. Submitted field values remain
+HTML-escaped. Custom templates must use `sanitize_html('yiggle_form_wizard.admin_html')`
+for editor HTML and must never apply `raw` to stored or submitted values directly.
+
+Signed payment return URLs expire after 24 hours. Expired links and legacy signatures without
+an expiration are ignored; payment webhooks can still reconcile the submission. Full signed
+URLs are not written to the bundle's debug logs.
+
+The **Published** setting controls public form access. Unpublished forms return HTTP 404
+for rendering, submission and receipt-preview requests. Publication is checked server-side
+before form processing. The new `published` property defaults to `true`, including existing
+forms when the host migration adds the column with a true default. Editors can unpublish a
+form without deleting its submissions.

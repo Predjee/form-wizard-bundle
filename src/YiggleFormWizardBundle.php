@@ -137,6 +137,18 @@ final class YiggleFormWizardBundle extends AbstractBundle
         ]);
 
         $builder->prependExtensionConfig('framework', [
+            'html_sanitizer' => [
+                'sanitizers' => [
+                    'yiggle_form_wizard.admin_html' => [
+                        'allow_safe_elements' => true,
+                        'allowed_link_schemes' => ['http', 'https', 'mailto', 'tel'],
+                        'drop_elements' => ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'form'],
+                    ],
+                ],
+            ],
+        ]);
+
+        $builder->prependExtensionConfig('framework', [
             'translator' => [
                 'paths' => [\dirname(__DIR__) . '/translations'],
             ],

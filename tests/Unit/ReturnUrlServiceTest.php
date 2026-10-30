@@ -6,7 +6,6 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlService;
@@ -79,8 +78,32 @@ final class ReturnUrlServiceTest extends TestCase
         self::assertFalse($service->isValidSignedReturnUrl($tampered, Request::create($tampered)));
     }
 
+    public function testSignedReturnUrlExpiresAfterTwentyFourHours(): void
+    {
+        $now = new \DateTimeImmutable('2026-10-30T10:00:00+00:00');
+        $clock = $this->createStub(\Psr\Clock\ClockInterface::class);
+        $clock->method('now')->willReturnCallback(static function () use (&$now): \DateTimeImmutable {
+            return $now;
+        });
+        $service = new ReturnUrlService(new UriSigner('secret', 'fw_sig', clock: $clock));
+        $url = $service->buildSignedFinalUrl('https://example.test/form', 'submission', 'wizard');
+        $request = Request::create($url);
+        self::assertSame($now->getTimestamp() + 86400, $request->query->getInt('_expiration'));
+        self::assertTrue($service->isValidSignedReturnUrl($url, $request));
+        $now = $now->modify('+23 hours 59 minutes 59 seconds');
+        self::assertTrue($service->isValidSignedReturnUrl($url, $request));
+        $now = $now->modify('+2 seconds');
+        self::assertFalse($service->isValidSignedReturnUrl($url, $request));
+    }
+
+    public function testLegacySignatureWithoutExpiryIsRejected(): void
+    {
+        $url = new UriSigner('secret', 'fw_sig')->sign('https://example.test/form?fw_submission=submission&fw_wizard_id=wizard');
+        self::assertFalse($this->createService()->isValidSignedReturnUrl($url, Request::create($url)));
+    }
+
     private function createService(): ReturnUrlService
     {
-        return new ReturnUrlService(new UriSigner('secret', 'fw_sig'), new NullLogger());
+        return new ReturnUrlService(new UriSigner('secret', 'fw_sig'));
     }
 }

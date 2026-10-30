@@ -45,12 +45,6 @@ final readonly class WizardReturnListener
         $uri = $request->getUri();
         $isValid = $this->returnUrlService->isValidSignedReturnUrl($uri, $request);
 
-        $this->logger->debug('WizardReturnListener', [
-            'uri' => $uri,
-            'wizardId' => $wizardId,
-            'isValid' => $isValid,
-        ]);
-
         if (! $isValid) {
             return;
         }
@@ -77,7 +71,7 @@ final readonly class WizardReturnListener
         );
 
         $params = $request->query->all();
-        unset($params['fw_submission'], $params['fw_status'], $params['fw_wizard_id'], $params['fw_sig']);
+        unset($params['fw_submission'], $params['fw_status'], $params['fw_wizard_id'], $params['fw_sig'], $params['_expiration']);
 
         $cleanUrl = $request->getSchemeAndHttpHost()
             . $request->getBaseUrl()

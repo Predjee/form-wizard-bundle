@@ -4,7 +4,7 @@
     <div class="yw-success-card">
         <h2 class="yw-success-title">{{ wizard.successTitle ?: 'yiggle_form_wizard.payment.success_title'|trans }}</h2>
         <div class="yw-success-text">
-            {{ wizard.successText ? wizard.successText|raw : 'yiggle_form_wizard.payment.success_text'|trans }}
+            {{ wizard.successText ? wizard.successText|sanitize_html('yiggle_form_wizard.admin_html') : 'yiggle_form_wizard.payment.success_text'|trans }}
         </div>
 
         {% if wizard.showSummary and receipt is defined and receipt is not null and receipt.getTotalCents > 0 %}

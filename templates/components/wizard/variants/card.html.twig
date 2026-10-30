@@ -22,7 +22,7 @@
         <main class="yw-main">
             {% if currentStepEntity %}
                 <h1 class="yw-title">{{ currentStepEntity.title }}</h1>
-                <p class="yw-lead">{{ currentStepEntity.stepInstruction|raw }}</p>
+                <p class="yw-lead">{{ currentStepEntity.stepInstruction|sanitize_html('yiggle_form_wizard.admin_html') }}</p>
             {% endif %}
 
             {% include '@YiggleFormWizard/components/wizard/_fields.html.twig' with { form: form } only %}

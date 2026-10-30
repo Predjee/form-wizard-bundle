@@ -28,6 +28,10 @@ final class ReceiptPreviewController extends AbstractController
     {
         $wizard = $this->wizardFormRepository->find($id) ?? throw $this->createNotFoundException();
 
+        if (! $wizard->isPublished()) {
+            throw $this->createNotFoundException();
+        }
+
         $savedArray = $request->getSession()->get('wizard_' . $wizard->getUuid());
         $postData = $request->request->all('wizard_flow');
 

@@ -154,3 +154,6 @@ yiggle_form_wizard.admin.payment_pending_title: "Payment processing title"
 yiggle_form_wizard.admin.payment_pending_text: "Payment processing message"
 yiggle_form_wizard.admin.payment_failed_title: "Payment failure title"
 yiggle_form_wizard.admin.payment_failed_text: "Payment failure message"
+
+yiggle_form_wizard.admin.published: "Published"
+yiggle_form_wizard.admin.published_info: "Allow visitors to view and submit this form."

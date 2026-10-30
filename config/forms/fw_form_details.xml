@@ -11,6 +11,12 @@
                         <title>yiggle_form_wizard.admin.title</title>
                     </meta>
                 </property>
+                <property name="published" type="checkbox" colspan="4">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.published</title>
+                        <info_text>yiggle_form_wizard.admin.published_info</info_text>
+                    </meta>
+                </property>
                 <property name="enabled" type="checkbox" colspan="4">
                     <meta>
                         <title>yiggle_form_wizard.admin.enabled</title>

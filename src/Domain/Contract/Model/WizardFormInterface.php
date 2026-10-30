@@ -19,6 +19,10 @@ interface WizardFormInterface
 
     public function setTitle(string $title): self;
 
+    public function isPublished(): bool;
+
+    public function setPublished(bool $published): self;
+
     public function isEnabled(): bool;
 
     public function setEnabled(bool $enabled): self;

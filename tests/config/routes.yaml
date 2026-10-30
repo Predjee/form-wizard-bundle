@@ -17,3 +17,11 @@ admin_submission_export_controller:
 payment_webhook_controller:
     resource: ../../src/Presentation/Web/Controller/PaymentWebhookController.php
     type: attribute
+
+wizard_controller:
+    resource: ../../src/Presentation/Web/Controller/WizardController.php
+    type: attribute
+
+receipt_preview_controller:
+    resource: ../../src/Presentation/Web/Controller/ReceiptPreviewController.php
+    type: attribute

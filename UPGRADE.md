@@ -1,5 +1,23 @@
 # Upgrading
 
+## Unreleased: FW-007 remaining hardening
+
+- Generate a host Doctrine migration adding the non-null boolean `published` property to
+  the wizard-form table with a database default of true. Backfill existing rows as true.
+  The bundle ships no migrations. The **Published** admin setting now gates public forms,
+  submissions and receipt previews, including runtime use by embedded forms.
+- Custom `WizardFormInterface` implementations must add `isPublished(): bool` and
+  `setPublished(bool): self`, with existing forms remaining published after upgrade.
+- Payment return URLs now expire 24 hours after signing. Previously issued signatures
+  without expiration are ignored. Provider webhooks continue to synchronize payment status.
+  Custom signers must include Symfony UriSigner's `_expiration` parameter in the signature.
+- Run Composer to install the new direct `symfony/html-sanitizer` and `twig/intl-extra`
+  dependencies. The latter supplies the currency filter already used by receipt templates.
+- Editor HTML is sanitized at rendering. Unsafe markup and attributes, including scripts,
+  embedded content and event handlers, no longer render. Custom templates should use
+  `sanitize_html('yiggle_form_wizard.admin_html')` rather than applying `raw` to stored HTML.
+  Review the host's trusted hosts, rate limits and editor permissions as described in README.
+
 ## Unreleased: FW-006 webhook robustness
 
 - Handle the new `PaymentStatus::Refunded` enum case in custom exhaustive matches and

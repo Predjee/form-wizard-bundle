@@ -16,7 +16,7 @@
                         <h1 style="margin:0 0 20px; font-size:22px; color:#0f172a;">{{ wizard.title }}</h1>
 
                         {% if introText %}
-                            <p style="font-size:15px; color:#475569; line-height:1.7; white-space:pre-wrap;">{{ introText|raw }}</p>
+                            <p style="font-size:15px; color:#475569; line-height:1.7; white-space:pre-wrap;">{{ introText|sanitize_html('yiggle_form_wizard.admin_html') }}</p>
                         {% endif %}
 
                         {% if showData and fields|length > 0 %}

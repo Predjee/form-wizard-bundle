@@ -31,6 +31,11 @@ class WizardForm implements WizardFormInterface
     #[ORM\Column(type: 'boolean')]
     private bool $enabled = true;
 
+    #[ORM\Column(type: 'boolean', options: [
+        'default' => true,
+    ])]
+    private bool $published = true;
+
     #[ORM\Column(type: 'boolean')]
     private bool $showSummary = false;
 
@@ -164,6 +169,18 @@ class WizardForm implements WizardFormInterface
             throw new \InvalidArgumentException('Title cannot be empty.');
         }
         $this->title = $title;
+        return $this;
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->published;
+    }
+
+    public function setPublished(bool $published): self
+    {
+        $this->published = $published;
+
         return $this;
     }
 

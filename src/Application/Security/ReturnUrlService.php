@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Security;
 
-use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
 
@@ -16,7 +15,6 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
 {
     public function __construct(
         private UriSigner $uriSigner,
-        private LoggerInterface $logger,
     ) {
     }
 
@@ -78,26 +76,13 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
                 'fw_wizard_id' => $wizardId,
             ]);
 
-        $signed = $this->uriSigner->sign($url);
-
-        $this->logger->debug('buildSignedFinalUrl', [
-            'input' => $url,
-            'signed' => $signed,
-        ]);
-
-        return $signed;
+        return $this->uriSigner->sign($url, new \DateInterval('PT24H'));
     }
 
     public function isValidSignedReturnUrl(string $signedUrl, Request $request): bool
     {
-        $this->logger->debug('isValidSignedReturnUrl', [
-            'signedUrl' => $signedUrl,
-            'checkRequest' => $this->uriSigner->checkRequest($request),
-            'check' => $this->uriSigner->check($signedUrl),
-            'sameHost' => $this->isSameHostAbsoluteUrl($signedUrl, $request),
-        ]);
-
-        return $this->isSameHostAbsoluteUrl($signedUrl, $request)
+        return $request->query->has('_expiration')
+            && $this->isSameHostAbsoluteUrl($signedUrl, $request)
             && $this->uriSigner->checkRequest($request);
     }
 
