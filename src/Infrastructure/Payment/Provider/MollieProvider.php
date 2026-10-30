@@ -130,13 +130,11 @@ final readonly class MollieProvider implements PaymentProviderInterface
             return null;
         }
 
-        $signed = $this->returnUrlService->buildSignedFinalUrl(
+        return $this->returnUrlService->buildSignedFinalUrl(
             $returnUrl,
             'success',
             $submission->getForm()->getUuid(),
         );
-
-        return $signed;
     }
 
     private function buildWebhookUrl(): ?string

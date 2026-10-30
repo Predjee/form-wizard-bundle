@@ -27,7 +27,7 @@ final readonly class WizardStepResource
             type: 'step',
             title: $step->getTitle(),
             fields: array_map(
-                fn ($sf): WizardStepFieldResource => WizardStepFieldResource::fromEntity($sf),
+                WizardStepFieldResource::fromEntity(...),
                 $step->getStepFields()
             ),
             stepInstruction: $step->getStepInstruction()

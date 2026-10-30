@@ -24,6 +24,7 @@ final class WizardContentController extends ContentController
     ) {
     }
 
+    #[\Override]
     public function indexAction(
         Request $request,
         DimensionContentInterface $object,
@@ -60,6 +61,7 @@ final class WizardContentController extends ContentController
     /**
      * @return array<string, mixed>
      */
+    #[\Override]
     protected function resolveSuluParameters(DimensionContentInterface $object, string $webspaceKey, bool $normalize): array
     {
         $params = parent::resolveSuluParameters($object, $webspaceKey, $normalize);

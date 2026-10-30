@@ -75,13 +75,6 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
         if ($value === []) {
             return true;
         }
-
-        foreach ($value as $v) {
-            if ($v !== null && $v !== '') {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($value, fn ($v): bool => ! ($v !== null && $v !== ''));
     }
 }

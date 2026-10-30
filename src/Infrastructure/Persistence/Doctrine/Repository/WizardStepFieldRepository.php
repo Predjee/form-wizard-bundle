@@ -20,12 +20,8 @@ final class WizardStepFieldRepository extends ServiceEntityRepository
         parent::__construct($registry, WizardStepField::class);
     }
 
-    /**
-     * @param mixed $id
-     * @param \Doctrine\DBAL\LockMode|int|null $lockMode
-     * @param int|null $lockVersion
-     */
-    public function find($id, $lockMode = null, $lockVersion = null): ?WizardStepFieldInterface
+    #[\Override]
+    public function find(mixed $id, \Doctrine\DBAL\LockMode|int|null $lockMode = null, int|null $lockVersion = null): ?WizardStepFieldInterface
     {
         /** @var WizardStepField|null $entity */
         $entity = parent::find($id, $lockMode, $lockVersion);

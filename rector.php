@@ -20,6 +20,8 @@ return static function (RectorConfig $rectorConfig): void {
     ]);
 
     $rectorConfig->skip([
+        // Keep defensive casts on values coming from JSON config / database.
+        \Rector\DeadCode\Rector\Cast\RecastingRemovalRector::class,
         __DIR__ . '/vendor',
         __DIR__ . '/var',
     ]);

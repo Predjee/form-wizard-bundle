@@ -13,9 +13,9 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
  */
 final readonly class WizardCompletionState
 {
-    private const SESSION_PREFIX = 'fw_completed_';
+    private const string SESSION_PREFIX = 'fw_completed_';
 
-    private const DATA_SUFFIX = '_data';
+    private const string DATA_SUFFIX = '_data';
 
     public function __construct(
         private RequestStack $requestStack,

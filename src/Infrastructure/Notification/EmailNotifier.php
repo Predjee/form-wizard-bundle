@@ -140,7 +140,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface
             }
         }
 
-        return (new TemplatedEmail())
+        return new TemplatedEmail()
             ->from(new Address($fromEmail, $wizard->getFromName() ?: $this->defaultFromName))
             ->subject($wizard->getSubject() ?: $wizard->getTitle())
             ->htmlTemplate('@YiggleFormWizard/emails/wizard_mail.html.twig')

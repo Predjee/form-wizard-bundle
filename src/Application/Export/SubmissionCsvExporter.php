@@ -18,7 +18,7 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
  */
 final readonly class SubmissionCsvExporter
 {
-    private const TRANSLATION_DOMAIN = 'yiggle_form_wizard';
+    private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
 
     public function __construct(
         private PriceCalculatorInterface $priceCalculator,
@@ -199,7 +199,7 @@ final readonly class SubmissionCsvExporter
         }
 
         if (is_array($value)) {
-            return implode(', ', array_map(fn ($v) => $this->translateValue($v), $value));
+            return implode(', ', array_map($this->translateValue(...), $value));
         }
 
         return (string) $value;

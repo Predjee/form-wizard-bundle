@@ -67,14 +67,7 @@ final readonly class WizardReceipt implements WizardReceiptInterface
 
             $it = $line->itemTitle ?? '-';
             $existingItems = $groups[$gk]->items;
-            $itemIndex = null;
-
-            foreach ($existingItems as $i => $item) {
-                if ($item->title === $it) {
-                    $itemIndex = $i;
-                    break;
-                }
-            }
+            $itemIndex = array_find_key($existingItems, fn ($item): bool => $item->title === $it);
 
             if ($itemIndex === null) {
                 $existingItems[] = new ReceiptGroupItem(title: $it, lines: [$line]);

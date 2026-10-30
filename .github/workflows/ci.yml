@@ -43,6 +43,9 @@ jobs:
       - name: Coding Standard
         run: composer cs
 
+      - name: Rector
+        run: composer rector-check
+
       - name: Static Analysis
         run: composer analyse
 

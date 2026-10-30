@@ -36,7 +36,7 @@ final class WizardRepeatableGroupType extends AbstractType
             'by_reference' => false,
             'data_class' => null,
             'compound' => true,
-            'empty_data' => static fn () => [[]],
+            'empty_data' => static fn (): array => [[]],
             'entry_options' => static fn (Options $options): array => [
                 'row_fields_config' => $options['fields_config']['rowFields'] ?? [],
             ],

@@ -16,9 +16,9 @@ use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\Wizar
 final class WizardSubmissionExportController extends AbstractController
 {
     public function __construct(
-        private WizardFormRepository $forms,
-        private WizardSubmissionRepository $submissions,
-        private SubmissionCsvExporter $exporter,
+        private readonly WizardFormRepository $forms,
+        private readonly WizardSubmissionRepository $submissions,
+        private readonly SubmissionCsvExporter $exporter,
     ) {
     }
 
@@ -37,7 +37,7 @@ final class WizardSubmissionExportController extends AbstractController
             fwrite($handle, "\xEF\xBB\xBF");
 
             $delimiter = ';';
-            fputcsv($handle, $headers, $delimiter);
+            fputcsv($handle, $headers, $delimiter, escape: '\\');
 
             foreach ($submissions as $submission) {
                 $rows = $this->exporter->rowsForSubmission($form, $submission);
@@ -46,7 +46,7 @@ final class WizardSubmissionExportController extends AbstractController
                     foreach ($headers as $header) {
                         $line[] = $row[$header] ?? '';
                     }
-                    fputcsv($handle, $line, $delimiter);
+                    fputcsv($handle, $line, $delimiter, escape: '\\');
                 }
             }
             fclose($handle);

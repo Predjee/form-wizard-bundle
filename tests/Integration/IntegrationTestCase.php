@@ -34,6 +34,7 @@ abstract class IntegrationTestCase extends KernelTestCase
         restore_exception_handler();
     }
 
+    #[\Override]
     protected static function getKernelClass(): string
     {
         return MinimalTestKernel::class;

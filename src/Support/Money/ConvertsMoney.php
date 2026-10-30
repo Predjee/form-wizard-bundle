@@ -22,6 +22,6 @@ trait ConvertsMoney
 
         $f = (float) $v;
 
-        return (int) round($f * 100, 0, PHP_ROUND_HALF_UP);
+        return (int) round($f * 100, 0, \RoundingMode::HalfAwayFromZero);
     }
 }

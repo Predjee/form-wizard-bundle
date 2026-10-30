@@ -26,11 +26,13 @@ final class MinimalTestKernel extends Kernel
         yield new YiggleFormWizardBundle();
     }
 
+    #[\Override]
     public function getCacheDir(): string
     {
         return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal';
     }
 
+    #[\Override]
     public function getLogDir(): string
     {
         return sys_get_temp_dir() . '/fw_bundle/logs_minimal';

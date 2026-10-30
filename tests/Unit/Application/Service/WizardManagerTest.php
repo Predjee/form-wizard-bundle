@@ -55,7 +55,7 @@ final class WizardManagerTest extends TestCase
             ->expects(self::once())
             ->method('dispatch')
             ->with(self::callback(
-                static fn ($event) =>
+                static fn ($event): bool =>
                     $event instanceof WizardSubmissionCompletedEvent
                     && $event->wizard === $wizard
                     && $event->submission === $submission
@@ -65,7 +65,7 @@ final class WizardManagerTest extends TestCase
             ->expects(self::once())
             ->method('dispatch')
             ->with(self::callback(
-                static fn ($message) =>
+                static fn ($message): bool =>
                     $message instanceof ProcessSubmission
                     && $message->submissionUuid === 'sub-123'
             ))

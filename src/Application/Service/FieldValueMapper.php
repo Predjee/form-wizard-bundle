@@ -101,7 +101,7 @@ final class FieldValueMapper implements FieldValueMapperInterface
     private function mapList(array $value, array $options): string
     {
         if (empty($options)) {
-            return implode(', ', array_filter($value, 'is_scalar'));
+            return implode(', ', array_filter($value, is_scalar(...)));
         }
 
         $optionMap = [];
@@ -170,7 +170,7 @@ final class FieldValueMapper implements FieldValueMapperInterface
             return (string) $value;
         }
 
-        $scalars = array_filter($value, 'is_scalar');
+        $scalars = array_filter($value, is_scalar(...));
         if (count($scalars) === count($value)) {
             return implode(', ', $scalars);
         }

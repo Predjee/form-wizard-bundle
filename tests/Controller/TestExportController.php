@@ -16,11 +16,11 @@ use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
     name: 'test_fw_export_submissions_csv',
     methods: ['GET']
 )]
-final class TestExportController
+final readonly class TestExportController
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly SubmissionCsvExporter $exporter,
+        private EntityManagerInterface $em,
+        private SubmissionCsvExporter $exporter,
     ) {
     }
 
@@ -61,7 +61,7 @@ final class TestExportController
                 foreach ($headers as $h) {
                     $line[] = $row[$h] ?? '';
                 }
-                fputcsv($fh, $line);
+                fputcsv($fh, $line, escape: '\\');
             }
         }
 

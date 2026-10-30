@@ -46,6 +46,7 @@ abstract class FunctionalTestCase extends WebTestCase
         }
     }
 
+    #[\Override]
     protected static function getKernelClass(): string
     {
         return MinimalTestKernel::class;

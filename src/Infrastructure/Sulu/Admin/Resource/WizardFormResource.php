@@ -91,7 +91,7 @@ final readonly class WizardFormResource
             customerEmailToField: $form->getCustomerEmailToField(),
             receivers: $receivers,
             steps: array_map(
-                static fn (mixed $step): WizardStepResource => WizardStepResource::fromEntity($step),
+                WizardStepResource::fromEntity(...),
                 $form->getOrderedSteps()
             ),
             fixedAmount: $form->getFixedAmount(),

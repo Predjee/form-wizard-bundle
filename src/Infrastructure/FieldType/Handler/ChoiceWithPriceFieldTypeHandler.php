@@ -175,7 +175,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 continue;
             }
 
-            if (in_array((string) $opt['value'], array_map('strval', $selected), true)) {
+            if (in_array((string) $opt['value'], array_map(strval(...), $selected), true)) {
                 $sum += $this->eurosToCents($opt['price'] ?? 0);
             }
         }
@@ -191,7 +191,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
             return null;
         }
 
-        $selected = is_array($value) ? array_map('strval', $value) : [(string) $value];
+        $selected = is_array($value) ? array_map(strval(...), $value) : [(string) $value];
 
         $labels = [];
         foreach ($options as $opt) {

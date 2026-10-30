@@ -48,7 +48,7 @@ final class HybridWizardMountResolver implements WizardMountResolverInterface
         }
 
         foreach ($node as $key => $value) {
-            $nextPath = $path === '' ? (string) $key : ($path . '.' . (string) $key);
+            $nextPath = $path === '' ? (string) $key : ($path . '.' . $key);
             $mountKey = $currentBlockId ?? $nextPath;
 
             if ($value instanceof ContentView) {
