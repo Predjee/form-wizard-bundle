@@ -13,3 +13,7 @@ admin_form_controller:
 admin_submission_export_controller:
     resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardSubmissionExportController.php
     type: attribute
+
+payment_webhook_controller:
+    resource: ../../src/Presentation/Web/Controller/PaymentWebhookController.php
+    type: attribute

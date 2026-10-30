@@ -165,7 +165,7 @@ final readonly class WizardRuntime
                 return WizardRuntimeResult::response(new Response('', Response::HTTP_FORBIDDEN));
             }
 
-            if ($status->isFinal() && $status !== PaymentStatus::Completed) {
+            if (\in_array($status, [PaymentStatus::Cancelled, PaymentStatus::Failed, PaymentStatus::Expired], true)) {
                 try {
                     $paymentUrl = $this->paymentInitiator->startPayment($wizard, $submission);
                     $this->completionState->markPaymentResult($id, $submission->getUuid(), PaymentStatus::Pending);
@@ -193,7 +193,7 @@ final readonly class WizardRuntime
             variantTemplate: $wizard->getRenderVariant()->template(),
             showReceipt: $wizard->getShowSummary(),
             completionStatus: $status,
-            retryToken: $status->isFinal() && $status !== PaymentStatus::Completed
+            retryToken: \in_array($status, [PaymentStatus::Cancelled, PaymentStatus::Failed, PaymentStatus::Expired], true)
                 ? $retryToken : null,
         );
     }

@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Application\Service\PaymentStatusProcessor;
+use Yiggle\FormWizardBundle\Presentation\Web\Controller\PaymentWebhookController;
+
+final class PaymentWebhookControllerTest extends TestCase
+{
+    public function testUnknownTransactionIsLoggedAndAcknowledgedWithoutDetails(): void
+    {
+        $repo = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $repo->method('findOneByPaymentReference')->willReturn(null);
+        $registry = $this->createMock(PaymentProviderRegistryInterface::class);
+        $registry->expects(self::never())->method('get');
+        $processor = new PaymentStatusProcessor(
+            $repo,
+            $registry,
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(MessageBusInterface::class),
+        );
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('notice')->with(
+            'Payment webhook: Transaction ID not found in database (yet)',
+            [
+                'provider' => 'test',
+                'id' => 'unknown',
+            ],
+        );
+        $controller = new PaymentWebhookController($processor, $logger);
+        $response = $controller(Request::create('/wizard/webhook/test', 'POST', [
+            'id' => 'unknown',
+        ]), 'test');
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame('', $response->getContent());
+    }
+}

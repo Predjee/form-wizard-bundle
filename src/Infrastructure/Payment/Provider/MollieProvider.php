@@ -103,13 +103,14 @@ final readonly class MollieProvider implements PaymentProviderInterface
     {
         $transactionId = trim($transactionId);
         if ($transactionId === '') {
-            return PaymentStatus::Failed;
+            throw new \InvalidArgumentException('A payment transaction ID is required.');
         }
 
         try {
             $payment = $this->mollie->send(new GetPaymentRequest($transactionId));
 
             return match (true) {
+                $this->isFullyRefunded($payment) => PaymentStatus::Refunded,
                 $payment->isPaid() => PaymentStatus::Completed,
                 $payment->isCanceled() => PaymentStatus::Cancelled,
                 $payment->isFailed() => PaymentStatus::Failed,
@@ -121,6 +122,27 @@ final readonly class MollieProvider implements PaymentProviderInterface
         } catch (ApiException $exception) {
             throw new \RuntimeException('Could not refresh payment status.', 0, $exception);
         }
+    }
+
+    private function isFullyRefunded(Payment $payment): bool
+    {
+        $refunded = $payment->amountRefunded;
+        if ($refunded === null || $refunded->currency !== $payment->amount->currency) {
+            return false;
+        }
+
+        $refundedCents = $this->toCents($refunded->value);
+
+        return $refundedCents > 0 && $refundedCents >= $this->toCents($payment->amount->value);
+    }
+
+    private function toCents(string $value): int
+    {
+        if (preg_match('/^(\d+)\.(\d{2})$/D', $value, $matches) !== 1) {
+            throw new \UnexpectedValueException('The provider returned an invalid payment amount.');
+        }
+
+        return (int) $matches[1] * 100 + (int) $matches[2];
     }
 
     private function buildRedirectUrl(WizardSubmissionInterface $submission): ?string

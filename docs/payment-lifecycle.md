@@ -134,3 +134,24 @@ or dispatch another submission-created event.
 
 Processing/failure titles and plain-text messages are configurable per wizard, with EN/NL
 translation defaults. Successful returns keep using the wizard's success settings.
+
+## Webhook status guarantees
+
+`PaymentStatus::canTransitionTo()` defines the permitted updates:
+
+| Stored status | Accepted provider statuses |
+| --- | --- |
+| Completed | Completed, Refunded |
+| Refunded | Refunded |
+| Open, Pending, Cancelled, Failed, Expired | Any status |
+
+Rejected updates leave the stored status unchanged. Repeated completion notifications do
+not dispatch another completion event or processing message. The provider's paid flag is
+not sufficient to clear a refund: Mollie refund amounts are checked before the paid flag,
+using integer cents. Only a full refund changes the status to `Refunded`; partial refunds
+leave it completed. Refunded returns show a refund message and cannot start a retry.
+
+Webhook provider aliases must match the submission's provider before any provider API call.
+A mismatch returns an empty HTTP 404. Known and unknown transaction references both receive
+an empty HTTP 200, and unknown references are logged at notice level. Provider exceptions
+return HTTP 500 without updating the submission, allowing Mollie to retry the notification.

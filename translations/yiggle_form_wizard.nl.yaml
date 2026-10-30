@@ -127,3 +127,6 @@ yiggle_form_wizard.payment.pending_text: "Je betaling is nog niet bevestigd. Ver
 yiggle_form_wizard.payment.failed_title: "Betaling niet gelukt"
 yiggle_form_wizard.payment.failed_text: "Je betaling kon niet worden afgerond. Probeer het opnieuw."
 yiggle_form_wizard.payment.retry: "Opnieuw betalen"
+
+yiggle_form_wizard.payment.refunded_title: "Betaling terugbetaald"
+yiggle_form_wizard.payment.refunded_text: "Je betaling is terugbetaald."

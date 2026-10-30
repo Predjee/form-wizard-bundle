@@ -308,6 +308,7 @@ The bundle checks the provider's current status before displaying the result:
 - Completed payments show the success screen.
 - Open or pending payments show a processing message. Refreshing the page checks again.
 - Cancelled, failed or expired payments show an error and a **Retry payment** button.
+- Fully refunded payments show a refund confirmation without a retry button.
 
 Retries use the existing submission and start a new payment only after checking that the
 previous payment has not completed. Retry requests require a token tied to the visitor's
@@ -319,3 +320,13 @@ Editors can set the processing and failure titles and messages in each wizard's 
 Empty settings use the English or Dutch translation defaults. These messages are plain text
 and are HTML-escaped when displayed. Existing success title, message and link settings
 continue to control the success screen, with translated defaults for an empty title/message.
+
+Payment webhooks must use the provider stored on the submission. A provider mismatch returns
+HTTP 404. Unknown transaction references receive the same empty HTTP 200 response as known
+transactions and are logged. Provider API errors return HTTP 500 so the provider can retry;
+they do not change the stored payment status.
+
+A completed payment can only remain completed or become `Refunded`. A refunded payment
+remains refunded. Other statuses follow the provider's current status, allowing delayed
+confirmation and new payment attempts on the same submission. Full Mollie refunds (including
+amounts above the original payment) become `Refunded`; partial refunds remain `Completed`.

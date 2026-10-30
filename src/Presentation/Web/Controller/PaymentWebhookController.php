@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Application\Service\PaymentProviderMismatch;
 use Yiggle\FormWizardBundle\Application\Service\PaymentStatusProcessor;
 
 /**
@@ -51,7 +52,7 @@ final class PaymentWebhookController extends AbstractController
                     'id' => $transactionId,
                 ]);
 
-                return new Response('Transaction not found', Response::HTTP_NOT_FOUND);
+                return new Response('', Response::HTTP_OK);
             }
 
             $this->logger->info('Payment webhook: Successfully processed', [
@@ -59,8 +60,15 @@ final class PaymentWebhookController extends AbstractController
                 'id' => $transactionId,
             ]);
 
-            return new Response('OK', Response::HTTP_OK);
+            return new Response('', Response::HTTP_OK);
 
+        } catch (PaymentProviderMismatch) {
+            $this->logger->warning('Payment webhook: Provider mismatch', [
+                'provider' => $provider,
+                'id' => $transactionId,
+            ]);
+
+            return new Response('', Response::HTTP_NOT_FOUND);
         } catch (\Throwable $e) {
             $this->logger->error('Payment webhook: Processing failed', [
                 'provider' => $provider,

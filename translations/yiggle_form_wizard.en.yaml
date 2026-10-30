@@ -127,3 +127,6 @@ yiggle_form_wizard.payment.pending_text: "Your payment has not been confirmed ye
 yiggle_form_wizard.payment.failed_title: "Payment unsuccessful"
 yiggle_form_wizard.payment.failed_text: "Your payment could not be completed. Please try again."
 yiggle_form_wizard.payment.retry: "Retry payment"
+
+yiggle_form_wizard.payment.refunded_title: "Payment refunded"
+yiggle_form_wizard.payment.refunded_text: "Your payment has been refunded."

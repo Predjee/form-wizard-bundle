@@ -18,7 +18,7 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 - [x] [FW-003 – Minimum en maximum aantal rijen server-side afdwingen](03-FW-003-repeatable-row-limits.md)
 - [x] [FW-004 – CSV/formula-injectie in export voorkomen](04-FW-004-csv-injection.md)
 - [x] [FW-005 – Juiste eindstatus tonen na betaling](05-FW-005-payment-return-status.md)
-- [ ] [FW-006 – Webhook robuust maken](06-FW-006-webhook-robustness.md)
+- [x] [FW-006 – Webhook robuust maken](06-FW-006-webhook-robustness.md)
 - [ ] [FW-007 – Overige hardening](07-FW-007-hardening.md)
 
 ## Fase 2 · Regel-engine (release 0.5.0)

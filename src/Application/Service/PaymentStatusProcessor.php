@@ -37,10 +37,18 @@ final readonly class PaymentStatusProcessor
             return null;
         }
 
+        if ($submission->getProvider() !== $providerAlias) {
+            throw new PaymentProviderMismatch('The webhook provider does not match the submission provider.');
+        }
+
         $provider = $this->registry->get($providerAlias);
         $newStatus = $provider->fetchStatus($transactionId);
 
         $oldStatus = $submission->getStatus();
+
+        if (! $oldStatus->canTransitionTo($newStatus)) {
+            return $oldStatus;
+        }
 
         if ($oldStatus !== $newStatus) {
             $submission->setStatus($newStatus);

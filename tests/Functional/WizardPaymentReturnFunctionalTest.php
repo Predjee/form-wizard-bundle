@@ -45,6 +45,7 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         yield 'cancelled' => [PaymentStatus::Cancelled, 'Payment unsuccessful', true];
         yield 'failed' => [PaymentStatus::Failed, 'Payment unsuccessful', true];
         yield 'expired' => [PaymentStatus::Expired, 'Payment unsuccessful', true];
+        yield 'refunded' => [PaymentStatus::Refunded, 'Payment refunded', false];
     }
 
     public function testRetryStartsAnotherPaymentForTheSameSubmission(): void

@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit;
+
+use Mollie\Api\Exceptions\ApiException;
+use Mollie\Api\MollieApiClient;
+use Mollie\Api\Resources\Payment;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Infrastructure\Payment\Provider\MollieProvider;
+
+final class MollieProviderTest extends TestCase
+{
+    #[DataProvider('statuses')]
+    public function testProviderStatusMapping(string $status, ?string $refunded, bool $paid, PaymentStatus $expected): void
+    {
+        $client = $this->createStub(MollieApiClient::class);
+        $payment = new Payment($client);
+        $payment->status = $status;
+        $payment->paidAt = $paid ? '2026-10-30T10:00:00+00:00' : null;
+        $payment->amount = (object) [
+            'currency' => 'EUR',
+            'value' => '10.00',
+        ];
+        $payment->amountRefunded = $refunded !== null ? (object) [
+            'currency' => 'EUR',
+            'value' => $refunded,
+        ] : null;
+        $client->method('send')->willReturn($payment);
+
+        self::assertSame($expected, $this->provider($client)->fetchStatus('tr_123'));
+    }
+
+    /**
+     * @return iterable<string, array{string, ?string, bool, PaymentStatus}>
+     */
+    public static function statuses(): iterable
+    {
+        yield 'paid' => ['paid', null, true, PaymentStatus::Completed];
+        yield 'full refund takes priority over paid' => ['paid', '10.00', true, PaymentStatus::Refunded];
+        yield 'refund above original amount' => ['paid', '12.00', true, PaymentStatus::Refunded];
+        yield 'partial refund' => ['paid', '2.00', true, PaymentStatus::Completed];
+        yield 'no refunded amount' => ['paid', '0.00', true, PaymentStatus::Completed];
+        yield 'open' => ['open', null, false, PaymentStatus::Open];
+        yield 'pending' => ['pending', null, false, PaymentStatus::Pending];
+        yield 'cancelled' => ['canceled', null, false, PaymentStatus::Cancelled];
+        yield 'failed' => ['failed', null, false, PaymentStatus::Failed];
+        yield 'expired' => ['expired', null, false, PaymentStatus::Expired];
+        yield 'unrecognized' => ['authorized', null, false, PaymentStatus::Pending];
+    }
+
+    public function testApiFailureIsPropagatedInsteadOfReturningFailed(): void
+    {
+        $client = $this->createStub(MollieApiClient::class);
+        $failure = $this->createStub(ApiException::class);
+        $client->method('send')->willThrowException($failure);
+
+        try {
+            $this->provider($client)->fetchStatus('tr_123');
+            self::fail('Expected an exception for an API failure.');
+        } catch (\RuntimeException $exception) {
+            self::assertSame($failure, $exception->getPrevious());
+        }
+    }
+
+    private function provider(MollieApiClient $client): MollieProvider
+    {
+        return new MollieProvider(
+            $client,
+            $this->createStub(UrlGeneratorInterface::class),
+            $this->createStub(ReturnUrlServiceInterface::class),
+        );
+    }
+}

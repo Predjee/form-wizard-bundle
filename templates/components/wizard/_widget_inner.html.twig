@@ -1,7 +1,7 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
 
 <div class="yw-shell">
-    {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired'] %}
+    {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
         {% include '@YiggleFormWizard/components/wizard/_payment_result.html.twig' with { wizard: wizard, completionStatus: completionStatus, retryToken: retryToken } only %}
     {% elseif isCompleted %}
         {% include '@YiggleFormWizard/components/wizard/_success.html.twig' with {
