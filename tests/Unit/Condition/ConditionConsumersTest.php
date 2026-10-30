@@ -98,7 +98,7 @@ final class ConditionConsumersTest extends TestCase
 
             return true;
         }));
-        $notifier = new EmailNotifier($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator());
+        $notifier = new EmailNotifier($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface::class));
         $notifier->notify($wizard, $submission);
     }
 

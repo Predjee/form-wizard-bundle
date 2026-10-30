@@ -113,6 +113,18 @@ yiggle_form_wizard:
     link_label: 'Bedankt'
   email:
     summary_title: 'Ingevulde gegevens'
+    receipt_title: 'Overzicht van kosten'
+    total: 'Totaal'
+    reference: 'Referentie'
+    payment_status: 'Betaalstatus'
+    status:
+      open: 'Nog niet betaald'
+      pending: 'In behandeling'
+      completed: 'Betaald'
+      cancelled: 'Geannuleerd'
+      failed: 'Mislukt'
+      expired: 'Verlopen'
+      refunded: 'Terugbetaald'
   export:
     date: 'Indiendatum'
     reference_id: 'Referentie ID'

@@ -38,6 +38,8 @@ final readonly class WizardFormResource
         public bool $disableAdminMails,
         public bool $disableCustomerMails,
         public bool $includeFormCopyInCustomerMail,
+        public bool $includeReceiptInAdminMail,
+        public bool $includeReceiptInCustomerMail,
         public ?string $customerEmailToField,
         public array $receivers,
         public array $steps,
@@ -98,6 +100,8 @@ final readonly class WizardFormResource
             disableAdminMails: $form->isDisableAdminMails(),
             disableCustomerMails: $form->isDisableCustomerMails(),
             includeFormCopyInCustomerMail: $form->isIncludeFormCopyInCustomerMail(),
+            includeReceiptInAdminMail: $form->isIncludeReceiptInAdminMail(),
+            includeReceiptInCustomerMail: $form->isIncludeReceiptInCustomerMail(),
             customerEmailToField: $form->getCustomerEmailToField(),
             receivers: $receivers,
             steps: array_map(

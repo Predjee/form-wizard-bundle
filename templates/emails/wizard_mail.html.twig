@@ -61,6 +61,54 @@
                                 {% endif %}
                             {% endfor %}
                         {% endif %}
+
+                        {% if receipt or paymentStatus %}
+                            <p style="margin:32px 0 16px; font-size:11px; font-weight:700; text-transform:uppercase; color:#64748b; letter-spacing:0.08em;">
+                                {{ 'yiggle_form_wizard.email.receipt_title'|trans({}, 'yiggle_form_wizard') }}
+                            </p>
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e2e8f0; border-radius:10px; border-collapse:separate; font-size:14px; color:#0f172a;">
+                                {% if receipt %}
+                                    {% for line in receipt.ungroupedLines %}
+                                        <tr>
+                                            <td style="padding:10px 16px; border-bottom:1px solid #e2e8f0;">
+                                                {{ line.label }}
+                                                {% if line.description %}<br><span style="font-size:12px; color:#64748b;">{{ line.description }}</span>{% endif %}
+                                            </td>
+                                            <td align="right" style="padding:10px 16px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                    {% for group in receipt.groupedLines %}
+                                        <tr>
+                                            <td colspan="2" style="padding:12px 16px 4px; font-weight:700;">{{ group.title }}</td>
+                                        </tr>
+                                        {% for item in group.items %}
+                                            {% for line in item.lines %}
+                                                <tr>
+                                                    <td style="padding:6px 16px 6px 28px; border-bottom:1px solid #e2e8f0;">
+                                                        {% if loop.first %}<span style="font-size:12px; color:#64748b;">{{ item.title }}</span><br>{% endif %}
+                                                        {{ line.label }}
+                                                        {% if line.description %}<span style="font-size:12px; color:#64748b;"> – {{ line.description }}</span>{% endif %}
+                                                    </td>
+                                                    <td align="right" style="padding:6px 16px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% endfor %}
+                                    {% endfor %}
+                                    <tr>
+                                        <td style="padding:12px 16px; font-weight:700;">{{ 'yiggle_form_wizard.email.total'|trans({}, 'yiggle_form_wizard') }}</td>
+                                        <td align="right" style="padding:12px 16px; font-weight:700; white-space:nowrap;">{{ (receipt.totalCents / 100)|format_currency(currency|default('EUR')) }}</td>
+                                    </tr>
+                                {% endif %}
+                                <tr>
+                                    <td colspan="2" style="padding:12px 16px; background:#f8fafc; font-size:12px; color:#475569; border-top:1px solid #e2e8f0;">
+                                        {{ 'yiggle_form_wizard.email.reference'|trans({}, 'yiggle_form_wizard') }}: {{ reference }}
+                                        {% if paymentStatus %}
+                                            <br>{{ 'yiggle_form_wizard.email.payment_status'|trans({}, 'yiggle_form_wizard') }}: {{ ('yiggle_form_wizard.email.status.' ~ paymentStatus)|trans({}, 'yiggle_form_wizard') }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        {% endif %}
                     </td>
                 </tr>
                 <tr>

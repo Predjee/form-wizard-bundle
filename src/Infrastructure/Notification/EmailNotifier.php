@@ -11,10 +11,13 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
 final readonly class EmailNotifier implements WizardNotifierInterface
@@ -30,6 +33,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface
         #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_name')]
         private string $defaultFromName,
         private ConditionEvaluatorInterface $conditionEvaluator,
+        private PriceCalculatorInterface $priceCalculator,
     ) {
     }
 
@@ -161,7 +165,26 @@ final readonly class EmailNotifier implements WizardNotifierInterface
                 'fields' => $displayFields,
                 'introText' => $isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer(),
                 'showData' => $isAdmin || $wizard->isIncludeFormCopyInCustomerMail() || count($displayFields) > 0,
+                'receipt' => $this->receiptFor($wizard, $submissionData, $isAdmin),
+                'currency' => $submission->getCurrency(),
+                'reference' => $submission->getUuid(),
+                'paymentStatus' => $wizard->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
             ]);
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $visibleData
+     */
+    private function receiptFor(WizardFormInterface $wizard, array $visibleData, bool $isAdmin): ?WizardReceiptInterface
+    {
+        $enabled = $isAdmin ? $wizard->isIncludeReceiptInAdminMail() : $wizard->isIncludeReceiptInCustomerMail();
+        if (! $enabled) {
+            return null;
+        }
+
+        $receipt = $this->priceCalculator->getReceipt($wizard, $visibleData);
+
+        return $receipt->isEmpty() ? null : $receipt;
     }
 
     private function translateValue(mixed $value): mixed

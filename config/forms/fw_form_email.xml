@@ -64,6 +64,16 @@
                         <title>yiggle_form_wizard.admin.email.include_copy</title>
                     </meta>
                 </property>
+                <property name="includeReceiptInAdminMail" type="checkbox" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.include_receipt_admin</title>
+                    </meta>
+                </property>
+                <property name="includeReceiptInCustomerMail" type="checkbox" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.include_receipt_customer</title>
+                    </meta>
+                </property>
             </properties>
         </section>
 

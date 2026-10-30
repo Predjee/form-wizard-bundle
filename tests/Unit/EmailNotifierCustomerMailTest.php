@@ -24,9 +24,10 @@ final class EmailNotifierCustomerMailTest extends TestCase
             ->method('send')
             ->with(self::isInstanceOf(TemplatedEmail::class));
 
-        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
+        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface::class));
 
         $wizard = $this->createStub(WizardFormInterface::class);
+        $wizard->method('getPaymentMode')->willReturn(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None);
         $wizard->method('isDisableAdminMails')->willReturn(true);
         $wizard->method('isDisableCustomerMails')->willReturn(false);
         $wizard->method('getCustomerEmailToField')->willReturn('email');

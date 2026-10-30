@@ -7,6 +7,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-203: emails can show the cost overview (lines, repeatable groups, total), the reference and the payment status. Switch it on per mail with "Show cost overview in mail to us / to the customer"; both are off by default.
+- Schema (FW-203): add two non-null boolean wizard-form columns `includeReceiptInAdminMail` and `includeReceiptInCustomerMail` with default `false`. Generate the migration in the host application; the bundle ships no migrations.
+- BC (FW-203): custom `WizardFormInterface` implementations must add the matching getters and setters. `EmailNotifier` requires `PriceCalculatorInterface`.
 - FW-107 / FW-106: fields inside a repeatable group row and options of choice fields can have their own visibility rule, using earlier fields of the same row (`@row`) or earlier top-level fields. Hidden row fields and options are hidden live per row, cleared when no longer valid, rejected on submit ("This choice is not available"), and left out of storage, prices, emails and exports.
 - BC (FW-107 / FW-106): `ConditionEvaluatorInterface` gains `visibleRowFields()` and `hiddenOptionValues()`; `VisibilityMap::filter()` now returns values without hidden row fields and options. `WizardRepeatableGroupType` and `WizardRepeatableRowType` gain `condition_context` and `condition_step` options.
 - FW-105: skip steps whose visibility rule is not met, forwards and backwards. The progress bar and stepper count visible steps only, "Back" is hidden without a visible previous step, and "Finish" replaces "Next" once no later step can appear. When "Next" only finds skipped steps the wizard completes instead of restarting. Answers in skipped steps are discarded on completion.

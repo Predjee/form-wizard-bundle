@@ -88,6 +88,8 @@ yiggle_form_wizard:
       disable_admin: "Disable admin emails"
       disable_customer: "Disable customer emails"
       include_copy: "Include form copy"
+      include_receipt_admin: "Show cost overview in mail to us"
+      include_receipt_customer: "Show cost overview in mail to the customer"
       receivers: "Receivers"
       receiver_type: "Receiver type"
       receiver_email: "Receiver email address"

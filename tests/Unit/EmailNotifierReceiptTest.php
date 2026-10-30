@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\RawMessage;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
+use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
+use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+
+final class EmailNotifierReceiptTest extends TestCase
+{
+    #[DataProvider('switches')]
+    public function testReceiptFollowsTheMailSwitch(bool $enabled, bool $expectReceipt): void
+    {
+        $sent = [];
+        $mailer = $this->createStub(MailerInterface::class);
+        $mailer->method('send')->willReturnCallback(static function (RawMessage $message) use (&$sent): void {
+            $sent[] = $message;
+        });
+
+        $calculator = $this->createStub(PriceCalculatorInterface::class);
+        $calculator->method('getReceipt')->willReturn(new WizardReceipt([new ReceiptLine('Fee', 1000)], 1000));
+
+        $wizard = new WizardForm('form');
+        $wizard->setTitle('Registration');
+        $wizard->setPaymentMode(PaymentMode::Required);
+        $wizard->setDisableCustomerMails(true);
+        $wizard->setIncludeReceiptInAdminMail($enabled);
+        $wizard->setReceivers([[
+            'type' => 'receiver',
+            'email' => 'office@example.test',
+        ]]);
+
+        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission->method('getData')->willReturn([]);
+        $submission->method('getUuid')->willReturn('ref-1');
+        $submission->method('getCurrency')->willReturn('EUR');
+        $submission->method('getStatus')->willReturn(PaymentStatus::Completed);
+
+        new EmailNotifier($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
+            ->notify($wizard, $submission);
+
+        self::assertCount(1, $sent);
+        self::assertInstanceOf(TemplatedEmail::class, $sent[0]);
+        $context = $sent[0]->getContext();
+        self::assertSame($expectReceipt, $context['receipt'] !== null);
+        self::assertSame('ref-1', $context['reference']);
+        self::assertSame('completed', $context['paymentStatus']);
+    }
+
+    /**
+     * @return iterable<string, array{bool, bool}>
+     */
+    public static function switches(): iterable
+    {
+        yield 'enabled' => [true, true];
+        yield 'disabled' => [false, false];
+    }
+}

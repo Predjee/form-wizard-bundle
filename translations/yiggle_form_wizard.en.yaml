@@ -113,6 +113,18 @@ yiggle_form_wizard:
     link_label: 'Thank you'
   email:
     summary_title: 'Submitted data'
+    receipt_title: 'Cost overview'
+    total: 'Total'
+    reference: 'Reference'
+    payment_status: 'Payment status'
+    status:
+      open: 'Not paid yet'
+      pending: 'Pending'
+      completed: 'Paid'
+      cancelled: 'Cancelled'
+      failed: 'Failed'
+      expired: 'Expired'
+      refunded: 'Refunded'
   export:
     date: 'Submission Date'
     reference_id: 'Reference ID'

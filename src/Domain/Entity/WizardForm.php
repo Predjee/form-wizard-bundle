@@ -93,6 +93,16 @@ class WizardForm implements WizardFormInterface
     #[ORM\Column(type: 'boolean')]
     private bool $includeFormCopyInCustomerMail = false;
 
+    #[ORM\Column(type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $includeReceiptInAdminMail = false;
+
+    #[ORM\Column(type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $includeReceiptInCustomerMail = false;
+
     /**
      * @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string}>|null
      */
@@ -400,6 +410,28 @@ class WizardForm implements WizardFormInterface
     public function setIncludeFormCopyInCustomerMail(bool $includeFormCopyInCustomerMail): self
     {
         $this->includeFormCopyInCustomerMail = $includeFormCopyInCustomerMail;
+        return $this;
+    }
+
+    public function isIncludeReceiptInAdminMail(): bool
+    {
+        return $this->includeReceiptInAdminMail;
+    }
+
+    public function setIncludeReceiptInAdminMail(bool $includeReceiptInAdminMail): self
+    {
+        $this->includeReceiptInAdminMail = $includeReceiptInAdminMail;
+        return $this;
+    }
+
+    public function isIncludeReceiptInCustomerMail(): bool
+    {
+        return $this->includeReceiptInCustomerMail;
+    }
+
+    public function setIncludeReceiptInCustomerMail(bool $includeReceiptInCustomerMail): self
+    {
+        $this->includeReceiptInCustomerMail = $includeReceiptInCustomerMail;
         return $this;
     }
 

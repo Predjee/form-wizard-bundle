@@ -88,6 +88,8 @@ yiggle_form_wizard:
       disable_admin: "Admin e-mails uitschakelen"
       disable_customer: "Klant e-mails uitschakelen"
       include_copy: "Kopie formulier meesturen"
+      include_receipt_admin: "Overzicht van kosten tonen in mail naar ons"
+      include_receipt_customer: "Overzicht van kosten tonen in mail naar de klant"
       receivers: "Ontvangers"
       receiver_type: "Type ontvanger"
       receiver_email: "E-mailadres ontvanger"
