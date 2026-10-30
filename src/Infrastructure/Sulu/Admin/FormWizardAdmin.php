@@ -119,7 +119,7 @@ final class FormWizardAdmin extends Admin
                 ->setResourceKey(FormWizardKeys::RESOURCE_KEY_FORMS)
                 ->setFormKey(FormWizardKeys::FORM_EMAIL)
                 ->setTabTitle('yiggle_form_wizard.tabs.email')
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.test_mail')])
                 ->setParent(FormWizardKeys::EDIT_VIEW)
                 ->setOption('routerAttributesToFormRequest', ['id'])
                 ->setOption('routerAttributesToFormMetadata', ['id'])

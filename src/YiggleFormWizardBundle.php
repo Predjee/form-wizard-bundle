@@ -60,6 +60,38 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('mail')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('brand_color')
+                            ->defaultValue('#0f172a')
+                            ->validate()
+                                ->ifTrue(static fn (mixed $value): bool => ! \is_string($value) || preg_match('/^#[0-9a-fA-F]{6}$/D', $value) !== 1)
+                                ->thenInvalid('The brand color must be a hex color like "#0f172a".')
+                            ->end()
+                        ->end()
+                        ->scalarNode('logo_url')->defaultNull()->end()
+                        ->scalarNode('footer_text')->defaultNull()->end()
+                        ->arrayNode('templates')
+                            ->info('Extra mail templates editors can choose per form, keyed by name.')
+                            ->useAttributeAsKey('name')
+                            ->normalizeKeys(false)
+                            ->arrayPrototype()
+                                ->beforeNormalization()
+                                    ->ifString()
+                                    ->then(static fn (string $html): array => [
+                                        'html' => $html,
+                                    ])
+                                ->end()
+                                ->children()
+                                    ->scalarNode('label')->defaultNull()->end()
+                                    ->scalarNode('html')->isRequired()->cannotBeEmpty()->end()
+                                    ->scalarNode('text')->defaultNull()->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('limits')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -99,6 +131,18 @@ final class YiggleFormWizardBundle extends AbstractBundle
             'yiggle_form_wizard.notifiers.email.default_from_name',
             $config['notifiers']['email']['default_from_name']
         );
+        $builder->setParameter('yiggle_form_wizard.mail.brand_color', $config['mail']['brand_color']);
+        $builder->setParameter('yiggle_form_wizard.mail.logo_url', $config['mail']['logo_url']);
+        $builder->setParameter('yiggle_form_wizard.mail.footer_text', $config['mail']['footer_text']);
+        $templates = [];
+        foreach ($config['mail']['templates'] as $name => $template) {
+            $templates[(string) $name] = [
+                'label' => $template['label'] ?? (string) $name,
+                'html' => $template['html'],
+                'text' => $template['text'],
+            ];
+        }
+        $builder->setParameter('yiggle_form_wizard.mail.templates', $templates);
         $builder->setParameter(
             'yiggle_form_wizard.limits.max_repeatable_rows',
             $config['limits']['max_repeatable_rows']

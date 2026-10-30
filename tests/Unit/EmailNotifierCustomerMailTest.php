@@ -11,6 +11,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 
 final class EmailNotifierCustomerMailTest extends TestCase
@@ -27,6 +28,8 @@ final class EmailNotifierCustomerMailTest extends TestCase
         $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface::class));
 
         $wizard = $this->createStub(WizardFormInterface::class);
+
+        $wizard->method('getMailBranding')->willReturn(new MailBranding());
         $wizard->method('getPaymentMode')->willReturn(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None);
         $wizard->method('isDisableAdminMails')->willReturn(true);
         $wizard->method('isDisableCustomerMails')->willReturn(false);

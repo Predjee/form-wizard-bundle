@@ -29,3 +29,7 @@ receipt_preview_controller:
 payment_retry_controller:
     resource: ../../src/Presentation/Web/Controller/PaymentRetryController.php
     type: attribute
+
+admin_test_mail_controller:
+    resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardTestMailController.php
+    type: attribute

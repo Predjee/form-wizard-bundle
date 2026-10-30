@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
 
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
+use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
@@ -126,6 +127,10 @@ interface WizardFormInterface
      * @param list<array{text: string, conditions?: array<string, mixed>}> $customerTextBlocks
      */
     public function setCustomerTextBlocks(array $customerTextBlocks): self;
+
+    public function getMailBranding(): MailBranding;
+
+    public function setMailBranding(MailBranding $branding): self;
 
     /**
      * Settings of a customer mail sent for a payment status, such as a failed payment or a reminder.

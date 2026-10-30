@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PaymentRetryUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 
 /**
@@ -26,12 +27,11 @@ final readonly class PaymentRetryUrlGenerator implements PaymentRetryUrlGenerato
 
     public function generate(WizardSubmissionInterface $submission): ?string
     {
-        $parts = parse_url((string) $submission->getReturnUrlSigned());
-        if (! \is_array($parts) || ! isset($parts['scheme'], $parts['host']) || ! \in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+        $origin = UrlOrigin::of($submission->getReturnUrlSigned());
+        if ($origin === null) {
             return null;
         }
 
-        $origin = $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
         $path = $this->urlGenerator->generate('fw_wizard_pay', [
             'submission' => $submission->getUuid(),
         ]);

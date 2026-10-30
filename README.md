@@ -123,6 +123,29 @@ Rebuild the admin after every bundle update that touches `assets/admin`. If your
 
 Mail subjects and texts accept variables, inserted with the **Insert data** button below the field: `{{field_name}}` for any answer (hidden answers are empty), and `{{reference}}`, `{{date}}`, `{{total}}`, `{{payment_status}}`, `{{form}}`. Add a fallback with `{{nickname|friend}}`. Values are escaped before they are inserted.
 
+#### Mail look and templates
+
+Set the default look of all mails in the bundle configuration:
+
+```yaml
+yiggle_form_wizard:
+  mail:
+    brand_color: '#a3c644'          # top bar and buttons
+    logo_url: '/build/images/logo.png' # absolute, or relative to the site the form was filled in on
+    footer_text: "Avond4daagse Utrecht\ninfo@example.com"
+    templates:                       # optional, editors pick one by name per form
+      event:
+        label: 'Event mail'
+        html: 'emails/event.html.twig'
+        text: 'emails/event.txt.twig' # optional, defaults to the bundle's plain-text template
+```
+
+Editors can override color, logo (from the media library) and footer per form under **Look of the mails** on the email tab, and choose a registered template there; the choice only appears when templates are registered. Every mail is sent with an HTML and a plain-text part.
+
+To change the bundle template for the whole site, use the standard Symfony bundle override: copy `templates/emails/wizard_mail.html.twig` (and `wizard_mail.txt.twig`) to `templates/bundles/YiggleFormWizardBundle/emails/` in your project. Templates receive `wizard`, `branding` (`brandColor`, `logoUrl`, `footerText`), `senderName`, `introText`, `introPlain`, `fields`, `showData`, `receipt`, `currency`, `reference`, `paymentStatus` and `paymentUrl`.
+
+**Send test mail to me** in the toolbar of the email tab sends the mail to us and the mail to the customer, filled with example answers, to the email address of the logged-in admin. It uses the saved settings.
+
 #### Payment mails
 
 The mail to the customer is the confirmation after a successful payment. Under **Payment mails to the customer** you can also switch on a mail when a payment fails or is cancelled, and a reminder when a payment is still open after a number of hours (24 by default). Both are off by default, can have their own subject and text (empty means a standard text) and contain a **Pay now** button. That button opens a signed page (`/_wizard/pay/{submission}`, valid for 14 days) where the customer starts a new payment for the same registration; opening the link alone never starts a payment, so mail link scanners are harmless. Override `@YiggleFormWizard/payment/retry.html.twig` to use your own layout.

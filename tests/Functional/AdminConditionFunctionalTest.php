@@ -164,6 +164,30 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertNull($form['reminderMailSubject']);
     }
 
+    public function testMailBrandingRoundTrip(): void
+    {
+        $payload = $this->payload(null);
+        $payload['mailBrandColor'] = '#FF6600';
+        $payload['mailLogo'] = [
+            'id' => 12,
+        ];
+        $payload['mailFooterText'] = 'Walking club';
+        $payload['mailTemplate'] = 'not-registered';
+
+        $this->post($payload);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+
+        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $form = $this->json();
+
+        self::assertSame('#ff6600', $form['mailBrandColor']);
+        self::assertSame([
+            'id' => 12,
+        ], $form['mailLogo']);
+        self::assertSame('Walking club', $form['mailFooterText']);
+        self::assertNull($form['mailTemplate']);
+    }
+
     public function testReminderDelayMustBeReasonable(): void
     {
         $payload = $this->payload(null);

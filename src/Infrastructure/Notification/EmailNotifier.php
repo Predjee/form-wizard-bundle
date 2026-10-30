@@ -12,7 +12,10 @@ use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PaymentRetryUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
+use Yiggle\FormWizardBundle\Application\Mail\MailBrandingResolver;
+use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRenderer;
+use Yiggle\FormWizardBundle\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
@@ -41,6 +44,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         private PriceCalculatorInterface $priceCalculator,
         private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
         private ?PaymentRetryUrlGeneratorInterface $retryUrls = null,
+        private MailBrandingResolver $branding = new MailBrandingResolver(new MailTemplateRegistry()),
     ) {
     }
 
@@ -86,6 +90,29 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         $this->mailer->send($email);
 
         return true;
+    }
+
+    /**
+     * Sends the mail to us and the mail to the customer for the given sample submission to one address.
+     *
+     * @return int the number of mails sent
+     */
+    public function sendTestMails(WizardSubmissionInterface $sample, string $to): int
+    {
+        $wizard = $sample->getForm();
+        $sent = 0;
+        foreach ([true, false] as $isAdmin) {
+            $email = $this->createBaseEmail($wizard, $sample, $isAdmin);
+            if ($email === null) {
+                continue;
+            }
+
+            $email->to($to)->subject('[Test] ' . $email->getSubject());
+            $this->mailer->send($email);
+            ++$sent;
+        }
+
+        return $sent;
     }
 
     /**
@@ -214,14 +241,20 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         $introText = $statusMail['text'] ?? ($isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer());
         $subject = $statusMail['subject'] ?? $this->subjectFor($wizard, $isAdmin);
 
+        $branding = $this->branding->resolve($wizard, UrlOrigin::of($submission->getReturnUrlSigned()), $this->translator->getLocale());
+
         return new TemplatedEmail()
             ->from(new Address($fromEmail, $wizard->getFromName() ?: $this->defaultFromName))
             ->subject($this->templateRenderer->render($subject, $variables, false))
-            ->htmlTemplate('@YiggleFormWizard/emails/wizard_mail.html.twig')
+            ->htmlTemplate($branding->htmlTemplate)
+            ->textTemplate($branding->textTemplate)
             ->context([
                 'wizard' => $wizard,
+                'branding' => $branding,
+                'senderName' => $wizard->getFromName() ?: $this->defaultFromName,
                 'fields' => $displayFields,
-                'introText' => $this->introText($wizard, $introText, $variables, $submissionData, $isAdmin || $statusMail !== null),
+                'introText' => $intro = $this->introText($wizard, $introText, $variables, $submissionData, $isAdmin || $statusMail !== null),
+                'introPlain' => self::plain($intro),
                 'paymentUrl' => $statusMail === null ? null : $this->retryUrls?->generate($submission),
                 'showData' => $statusMail === null && ($isAdmin ? $wizard->isIncludeFormCopyInAdminMail() : ($wizard->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
                 'receipt' => $statusMail === null ? $this->receiptFor($wizard, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
@@ -266,6 +299,14 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         } catch (\InvalidArgumentException) {
             return false;
         }
+    }
+
+    private static function plain(string $html): string
+    {
+        $text = preg_replace(['#<br\s*/?>#i', '#</(p|div|li|h[1-6])>#i'], ["\n", "\n\n"], $html) ?? $html;
+        $text = html_entity_decode(strip_tags($text), \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace("/\n{3,}/", "\n\n", $text) ?? $text);
     }
 
     private function subjectFor(WizardFormInterface $wizard, bool $isAdmin): string

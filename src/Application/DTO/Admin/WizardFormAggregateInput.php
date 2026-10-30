@@ -48,6 +48,13 @@ final readonly class WizardFormAggregateInput
          */
         public ?array $customerTextBlocks = null,
         public ?bool $includeReceiptInCustomerMail = null,
+        public ?string $mailBrandColor = null,
+        /**
+         * @var array<string, mixed>|null
+         */
+        public ?array $mailLogo = null,
+        public ?string $mailFooterText = null,
+        public ?string $mailTemplate = null,
         public ?bool $failedMailEnabled = null,
         public ?string $failedMailSubject = null,
         public ?string $paymentFailedText = null,

@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional;
+
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\HttpFoundation\Response;
+use Twig\Environment;
+use Yiggle\FormWizardBundle\Application\Mail\ResolvedMailBranding;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
+use Yiggle\FormWizardBundle\Tests\Mail\TestAdminMailRecipient;
+
+final class MailBrandingFunctionalTest extends FunctionalTestCase
+{
+    public function testHtmlMailUsesTheBranding(): void
+    {
+        $html = $this->render('html', new ResolvedMailBranding('#ff6600', 'https://example.test/logo.png', "Walking club\nUtrecht", '', ''));
+
+        self::assertStringContainsString('background-color:#ff6600', $html);
+        self::assertStringContainsString('<img src="https://example.test/logo.png"', $html);
+        self::assertStringContainsString("Walking club<br />\nUtrecht", $html);
+        self::assertStringNotContainsString('#a3c644', $html);
+        self::assertStringNotContainsString('Yiggle', $html);
+    }
+
+    public function testWithoutFooterTextTheSenderIsShown(): void
+    {
+        $html = $this->render('html', new ResolvedMailBranding('#0f172a', null, null, '', ''));
+
+        self::assertStringContainsString('&copy; ' . date('Y') . ' Walking club', $html);
+        self::assertStringNotContainsString('<img', $html);
+    }
+
+    public function testPlainTextVersion(): void
+    {
+        $text = $this->render('txt', new ResolvedMailBranding('#0f172a', null, 'Footer & more', '', ''));
+
+        self::assertStringContainsString("Registration\n\nHello Ann & Bob", $text);
+        self::assertStringContainsString('Name: Ann', $text);
+        self::assertStringContainsString('Reference: ref-1', $text);
+        self::assertStringContainsString('Footer & more', $text);
+        self::assertStringNotContainsString('<', $text);
+    }
+
+    public function testTestMailSendsBothMailsToTheEditor(): void
+    {
+        $this->client->disableReboot();
+        $form = new WizardForm('test-mail-form');
+        $form->setTitle('Walk');
+        $form->setFromEmail('office@example.test');
+        $form->setSubject('Registration of {{name}}');
+        $form->setMailBranding(new MailBranding('#ff6600'));
+        $step = new WizardStep('contact');
+        $form->addStep($step);
+        $field = new WizardField('name-field');
+        $field->setName('name');
+        $field->setLabel('Name');
+        $field->setType('text');
+        $step->addStepField(new WizardStepField($step, $field));
+        $this->em->persist($field);
+        $this->em->persist($form);
+        $this->em->flush();
+
+        $this->client->request('POST', '/admin/api/fw/forms/test-mail-form/test-mail');
+
+        self::assertResponseIsSuccessful();
+        self::assertEmailCount(2);
+        $mail = self::getMailerMessage();
+        self::assertInstanceOf(TemplatedEmail::class, $mail);
+        self::assertSame('editor@example.test', $mail->getTo()[0]->getAddress());
+        self::assertSame('[Test] Registration of Example Name', $mail->getSubject());
+        self::assertStringContainsString('#ff6600', (string) $mail->getHtmlBody());
+        self::assertNotEmpty($mail->getTextBody());
+    }
+
+    public function testTestMailNeedsAnAddress(): void
+    {
+        $this->client->disableReboot();
+        $form = new WizardForm('test-mail-form');
+        $form->setTitle('Walk');
+        $this->em->persist($form);
+        $this->em->flush();
+        $recipient = self::getContainer()->get(TestAdminMailRecipient::class);
+        self::assertInstanceOf(TestAdminMailRecipient::class, $recipient);
+        $recipient->email = null;
+
+        $this->client->request('POST', '/admin/api/fw/forms/test-mail-form/test-mail');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertEmailCount(0);
+    }
+
+    private function render(string $format, ResolvedMailBranding $branding): string
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $wizard = new WizardForm('branded');
+        $wizard->setTitle('Registration');
+
+        return $twig->render('@YiggleFormWizard/emails/wizard_mail.' . $format . '.twig', [
+            'wizard' => $wizard,
+            'branding' => $branding,
+            'senderName' => 'Walking club',
+            'fields' => [[
+                'label' => 'Name',
+                'value' => 'Ann',
+                'width' => 12,
+            ]],
+            'introText' => '<p>Hello Ann &amp; Bob</p>',
+            'introPlain' => 'Hello Ann & Bob',
+            'showData' => true,
+            'receipt' => null,
+            'currency' => 'EUR',
+            'reference' => 'ref-1',
+            'paymentStatus' => 'completed',
+        ]);
+    }
+}

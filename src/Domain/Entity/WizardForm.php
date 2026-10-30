@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
@@ -119,6 +120,12 @@ class WizardForm implements WizardFormInterface
      */
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $statusMails = null;
+
+    /**
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $mailBranding = null;
 
     #[ORM\Column(type: 'boolean', options: [
         'default' => false,
@@ -465,6 +472,18 @@ class WizardForm implements WizardFormInterface
     public function setCustomerTextBlocks(array $customerTextBlocks): self
     {
         $this->customerTextBlocks = $customerTextBlocks === [] ? null : $customerTextBlocks;
+        return $this;
+    }
+
+    public function getMailBranding(): MailBranding
+    {
+        return MailBranding::fromArray($this->mailBranding ?? []);
+    }
+
+    public function setMailBranding(MailBranding $branding): self
+    {
+        $data = array_filter($branding->toArray(), static fn (mixed $value): bool => $value !== null);
+        $this->mailBranding = $data === [] ? null : $data;
         return $this;
     }
 

@@ -10,6 +10,7 @@ use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardStepFieldInput;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardStepInput;
 use Yiggle\FormWizardBundle\Application\Exception\InvalidWizardDefinition;
+use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
@@ -18,6 +19,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 
@@ -28,6 +30,7 @@ final readonly class WizardFormAggregateUpdater
         private WizardStepFactoryInterface $stepFactory,
         private WizardFieldFactoryInterface $fieldFactory,
         private WizardStepFieldFactoryInterface $stepFieldFactory,
+        private MailTemplateRegistry $templates = new MailTemplateRegistry(),
     ) {
     }
 
@@ -67,6 +70,12 @@ final readonly class WizardFormAggregateUpdater
         $form->setIncludeReceiptInAdminMail($input->includeReceiptInAdminMail ?? $form->isIncludeReceiptInAdminMail());
         $form->setIncludeReceiptInCustomerMail($input->includeReceiptInCustomerMail ?? $form->isIncludeReceiptInCustomerMail());
         $form->setCustomerEmailToField($input->customerEmailToField);
+        $form->setMailBranding(new MailBranding(
+            $input->mailBrandColor,
+            \is_int($input->mailLogo['id'] ?? null) ? $input->mailLogo['id'] : null,
+            $input->mailFooterText,
+            $this->templates->has($input->mailTemplate) ? $input->mailTemplate : null,
+        ));
         $form->setStatusMail(StatusMailType::PaymentFailed, $this->statusMail($form, StatusMailType::PaymentFailed, $input->failedMailEnabled, $input->failedMailSubject, $input->failedMailText));
         $form->setStatusMail(StatusMailType::PaymentReminder, $this->statusMail($form, StatusMailType::PaymentReminder, $input->reminderMailEnabled, $input->reminderMailSubject, $input->reminderMailText, $input->reminderMailAfterHours));
 

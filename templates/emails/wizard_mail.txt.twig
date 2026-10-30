@@ -1,0 +1,41 @@
+{%- trans_default_domain 'yiggle_form_wizard' -%}
+{{ wizard.title }}
+
+{% if introPlain|default('') %}{{ introPlain }}
+
+{% endif %}
+{%- if paymentUrl|default(null) %}{{ 'yiggle_form_wizard.email.pay_now'|trans }}: {{ paymentUrl }}
+
+{% endif %}
+{%- if showData and fields|length > 0 %}{{ 'yiggle_form_wizard.email.summary_title'|trans }}
+{% for field in fields %}
+{%- if field.value is iterable and field.value is not empty and field.value|first is iterable %}
+{{ field.label }}:
+{% for row in field.value %}
+{% for subField in row %}  - {{ subField.label }}: {{ subField.value|default('-') }}
+{% endfor %}
+{% endfor %}
+{%- else %}
+{{ field.label }}: {{ field.value is empty ? '-' : field.value }}
+{% endif %}
+{%- endfor %}
+
+{% endif %}
+{%- if receipt or paymentStatus %}{{ 'yiggle_form_wizard.email.receipt_title'|trans }}
+{% if receipt %}
+{% for line in receipt.ungroupedLines %}{{ line.label }}: {{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}
+{% endfor %}
+{% for group in receipt.groupedLines %}{{ group.title }}
+{% for item in group.items %}{% for line in item.lines %}  {{ item.title }} {{ line.label }}: {{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}
+{% endfor %}{% endfor %}
+{% endfor %}
+{{ 'yiggle_form_wizard.email.total'|trans }}: {{ (receipt.totalCents / 100)|format_currency(currency|default('EUR')) }}
+{% endif %}
+{{ 'yiggle_form_wizard.email.reference'|trans }}: {{ reference }}
+{% if paymentStatus %}{{ 'yiggle_form_wizard.email.payment_status'|trans }}: {{ ('yiggle_form_wizard.email.status.' ~ paymentStatus)|trans }}
+{% endif %}
+
+{% endif %}
+--
+{% if branding.footerText|default(null) %}{{ branding.footerText }}{% else %}© {{ "now"|date("Y") }} {{ senderName|default(wizard.fromName) }}{% endif %}
+

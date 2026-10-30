@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Application\Mail;
+
+final readonly class ResolvedMailBranding
+{
+    public function __construct(
+        public string $brandColor,
+        public ?string $logoUrl,
+        public ?string $footerText,
+        public string $htmlTemplate,
+        public string $textTemplate,
+    ) {
+    }
+}

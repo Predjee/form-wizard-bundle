@@ -47,6 +47,13 @@ final readonly class WizardFormResource
          */
         public array $customerTextBlocks,
         public bool $includeReceiptInCustomerMail,
+        public ?string $mailBrandColor,
+        /**
+         * @var array{id: int}|null
+         */
+        public ?array $mailLogo,
+        public ?string $mailFooterText,
+        public ?string $mailTemplate,
         public bool $failedMailEnabled,
         public ?string $failedMailSubject,
         public ?string $paymentFailedText,
@@ -69,6 +76,7 @@ final readonly class WizardFormResource
     public static function fromEntity(WizardFormInterface $form): self
     {
         $failed = $form->getStatusMail(StatusMailType::PaymentFailed);
+        $branding = $form->getMailBranding();
         $reminder = $form->getStatusMail(StatusMailType::PaymentReminder);
         /** @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}> $rawReceivers */
         $rawReceivers = $form->getReceivers();
@@ -126,6 +134,12 @@ final readonly class WizardFormResource
                 'conditions' => $block['conditions'] ?? null,
             ], $form->getCustomerTextBlocks()),
             includeReceiptInCustomerMail: $form->isIncludeReceiptInCustomerMail(),
+            mailBrandColor: $branding->brandColor,
+            mailLogo: $branding->logoMediaId === null ? null : [
+                'id' => $branding->logoMediaId,
+            ],
+            mailFooterText: $branding->footerText,
+            mailTemplate: $branding->template,
             failedMailEnabled: $failed->enabled,
             failedMailSubject: $failed->subject,
             failedMailText: $failed->text,

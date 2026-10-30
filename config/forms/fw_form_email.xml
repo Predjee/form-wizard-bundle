@@ -21,6 +21,32 @@
                 </property>
             </properties>
         </section>
+        <section name="branding">
+            <meta>
+                <title>yiggle_form_wizard.admin.email.section_branding</title>
+                <info_text>yiggle_form_wizard.admin.email.section_branding_info</info_text>
+            </meta>
+            <properties>
+                <property name="mailBrandColor" type="color" colspan="4">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.brand_color</title>
+                    </meta>
+                </property>
+                <property name="mailLogo" type="single_media_selection" colspan="8">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.logo</title>
+                    </meta>
+                    <params>
+                        <param name="types" value="image"/>
+                    </params>
+                </property>
+                <property name="mailFooterText" type="text_area" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.email.footer_text</title>
+                    </meta>
+                </property>
+            </properties>
+        </section>
         <section name="admin_mail">
             <meta>
                 <title>yiggle_form_wizard.admin.email.section_admin</title>
