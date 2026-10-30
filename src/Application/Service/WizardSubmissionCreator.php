@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInter
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Application\Upload\UploadFinalizer;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
@@ -33,6 +34,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         private WizardSubmissionFactoryInterface $factory,
         private EventBusInterface $eventBus,
         private ConditionEvaluatorInterface $conditionEvaluator,
+        private ?UploadFinalizer $uploads = null,
     ) {
     }
 
@@ -48,7 +50,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         $submission = $this->factory->createNew();
 
         $submission->setForm($wizard);
-        $submission->setData($submittedData);
+        $submission->setData($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData);
         $submission->setTotalAmountCents($receipt->getTotalCents());
         $submission->setCurrency($currency);
         $submission->setProvider($wizard->getPaymentProvider());

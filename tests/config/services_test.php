@@ -9,6 +9,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardSubmissionExportController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardTestMailController;
@@ -76,6 +77,10 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(AdminMailRecipientInterface::class, TestAdminMailRecipient::class);
 
     $services->set(WizardTestMailController::class)
+        ->public()
+        ->tag('controller.service_arguments');
+
+    $services->set(SubmissionFileDownloadController::class)
         ->public()
         ->tag('controller.service_arguments');
 };

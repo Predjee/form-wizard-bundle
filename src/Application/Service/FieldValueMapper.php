@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 
 final class FieldValueMapper implements FieldValueMapperInterface
 {
@@ -33,6 +34,10 @@ final class FieldValueMapper implements FieldValueMapperInterface
     {
         if ($value === null || $value === '') {
             return $value;
+        }
+
+        if (FileReference::isList($value)) {
+            return array_map(static fn (FileReference $file): string => $file->name, FileReference::listFrom($value));
         }
 
         if (! empty($rowFields) && is_array($value)) {

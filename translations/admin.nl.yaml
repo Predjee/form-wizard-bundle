@@ -179,6 +179,7 @@ yiggle_form_wizard:
         choice_with_price: "Keuzeveld (met prijs)"
         radio_with_price: "Radio (met prijs)"
         wizard_repeatable_group: "Herhaalbare groep"
+        file_upload: "Bestand uploaden"
 
       text:
         placeholder: "Placeholder"
@@ -192,6 +193,19 @@ yiggle_form_wizard:
       email:
         placeholder: "Placeholder"
         help: "Helptekst"
+
+      file_upload:
+        kinds: "Toegestane bestanden"
+        kinds_info: "Laat leeg om alle soorten hieronder toe te staan."
+        kind:
+          images: "Afbeeldingen (JPG, PNG, GIF, WebP, HEIC)"
+          pdf: "PDF"
+          office: "Word/Excel"
+        max_size: "Maximale grootte per bestand (MB)"
+        max_files: "Maximaal aantal bestanden"
+        admin_mail: "In de mail aan ons"
+        admin_mail_link: "Als downloadlink (alleen voor beheerders)"
+        admin_mail_attachment: "Als bijlage"
 
       tel:
         placeholder: "Placeholder"

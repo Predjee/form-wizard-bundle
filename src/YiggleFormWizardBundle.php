@@ -92,6 +92,24 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('uploads')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('filesystem')
+                            ->info('Service id of a League\\Flysystem\\FilesystemOperator; defaults to a local directory.')
+                            ->defaultNull()
+                        ->end()
+                        ->scalarNode('directory')
+                            ->info('Local directory for uploads when no filesystem service is set; keep it outside the webroot.')
+                            ->defaultValue('%kernel.project_dir%/var/form_wizard_uploads')
+                        ->end()
+                        ->integerNode('max_file_size_mb')
+                            ->info('Upper limit per file; editors can only choose a lower limit.')
+                            ->defaultValue(10)
+                            ->min(1)
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('limits')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -131,6 +149,15 @@ final class YiggleFormWizardBundle extends AbstractBundle
             'yiggle_form_wizard.notifiers.email.default_from_name',
             $config['notifiers']['email']['default_from_name']
         );
+        $builder->setParameter('yiggle_form_wizard.uploads.max_file_size_mb', $config['uploads']['max_file_size_mb']);
+        if (\is_string($config['uploads']['filesystem']) && $config['uploads']['filesystem'] !== '') {
+            $builder->setAlias('yiggle_form_wizard.uploads.filesystem', $config['uploads']['filesystem']);
+        } else {
+            $builder->register('yiggle_form_wizard.uploads.filesystem.adapter', \League\Flysystem\Local\LocalFilesystemAdapter::class)
+                ->setArguments([$config['uploads']['directory']]);
+            $builder->register('yiggle_form_wizard.uploads.filesystem', \League\Flysystem\Filesystem::class)
+                ->setArguments([new \Symfony\Component\DependencyInjection\Reference('yiggle_form_wizard.uploads.filesystem.adapter')]);
+        }
         $builder->setParameter('yiggle_form_wizard.mail.brand_color', $config['mail']['brand_color']);
         $builder->setParameter('yiggle_form_wizard.mail.logo_url', $config['mail']['logo_url']);
         $builder->setParameter('yiggle_form_wizard.mail.footer_text', $config['mail']['footer_text']);

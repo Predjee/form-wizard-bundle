@@ -61,7 +61,13 @@
                                             {{ field.label }}
                                         </div>
                                         <div style="font-size:15px; color:#0f172a; line-height:1.5; font-weight:500;">
-                                            {% if field.value is empty %}
+                                            {% if field.files|default(null) is not null %}
+                                                {% for file in field.files %}
+                                                    {% if file.url %}<a href="{{ file.url }}" style="color:{{ brandColor }};">{{ file.name }}</a>{% else %}{{ file.name }}{% endif %}{% if not loop.last %}<br>{% endif %}
+                                                {% else %}
+                                                    <em style="color:#94a3b8;">-</em>
+                                                {% endfor %}
+                                            {% elseif field.value is empty %}
                                                 <em style="color:#94a3b8;">-</em>
                                             {% else %}
                                                 {{ field.value|nl2br }}

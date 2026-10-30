@@ -1,5 +1,10 @@
 yiggle_form_wizard:
   validation:
+    file:
+      type: "\"%name%\" is not an allowed file type."
+      size: "A file can be at most %size% MB."
+      count: "You can upload at most %count% file(s)."
+      failed: "The upload failed. Please try again."
     option_unavailable: "This choice is not available for your earlier answers."
     required: "This field is required."
     email_invalid: "Please enter a valid email address."
@@ -142,6 +147,9 @@ yiggle_form_wizard:
     not_payable:
       paid: 'This registration has already been paid. There is nothing left to do.'
       other: 'This registration cannot be paid right now.'
+  file_upload:
+    remove: "Remove"
+    limit_reached: "You have uploaded the maximum number of files."
   export:
     date: 'Submission Date'
     reference_id: 'Reference ID'

@@ -41,7 +41,7 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 
 ## Fase 4 · Velden en DX (release 0.6.0)
 
-- [ ] [FW-301 – Bestand uploaden](19-FW-301-file-upload.md)
+- [x] [FW-301 – Bestand uploaden](19-FW-301-file-upload.md)
 - [ ] [FW-302 – Tekst- of afbeeldingsblok](20-FW-302-content-block.md)
 - [ ] [FW-303 – Verborgen veld en vooraf invullen via link](21-FW-303-hidden-prefill.md)
 - [ ] [FW-304 – Aantal × prijs](22-FW-304-quantity-price.md)

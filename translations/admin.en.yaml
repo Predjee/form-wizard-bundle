@@ -179,6 +179,7 @@ yiggle_form_wizard:
         choice_with_price: "Choice field (with price)"
         radio_with_price: "Radio (with price)"
         wizard_repeatable_group: "Repeatable group"
+        file_upload: "File upload"
 
       text:
         placeholder: "Placeholder"
@@ -192,6 +193,19 @@ yiggle_form_wizard:
       email:
         placeholder: "Placeholder"
         help: "Help text"
+
+      file_upload:
+        kinds: "Allowed files"
+        kinds_info: "Leave empty to allow all kinds below."
+        kind:
+          images: "Images (JPG, PNG, GIF, WebP, HEIC)"
+          pdf: "PDF"
+          office: "Word/Excel"
+        max_size: "Maximum size per file (MB)"
+        max_files: "Maximum number of files"
+        admin_mail: "In the mail to us"
+        admin_mail_link: "As download link (admins only)"
+        admin_mail_attachment: "As attachment"
 
       tel:
         placeholder: "Placeholder"

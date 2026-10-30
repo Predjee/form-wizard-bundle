@@ -10,8 +10,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PaymentRetryUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Application\Mail\MailBrandingResolver;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRenderer;
@@ -24,8 +26,10 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
 final readonly class EmailNotifier implements WizardNotifierInterface, StatusMailerInterface
@@ -45,6 +49,8 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
         private ?PaymentRetryUrlGeneratorInterface $retryUrls = null,
         private MailBrandingResolver $branding = new MailBrandingResolver(new MailTemplateRegistry()),
+        private ?WizardFileStorageInterface $files = null,
+        private ?FileDownloadUrlGeneratorInterface $downloads = null,
     ) {
     }
 
@@ -232,6 +238,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
                     'label' => $field->getLabel() ?: $fieldName,
                     'value' => $this->translateValue($mappedValue),
                     'width' => $stepField->getWidth() ?: 12,
+                    'files' => $this->fileLinks($field->getType(), $field->getConfig(), $stepData[$fieldName], $submission, $isAdmin),
                 ];
             }
         }
@@ -241,9 +248,10 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         $introText = $statusMail['text'] ?? ($isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer());
         $subject = $statusMail['subject'] ?? $this->subjectFor($wizard, $isAdmin);
 
+        $attachments = $isAdmin && $statusMail === null ? $this->attachments($wizard, $submission, $submissionData) : [];
         $branding = $this->branding->resolve($wizard, UrlOrigin::of($submission->getReturnUrlSigned()), $this->translator->getLocale());
 
-        return new TemplatedEmail()
+        $email = new TemplatedEmail()
             ->from(new Address($fromEmail, $wizard->getFromName() ?: $this->defaultFromName))
             ->subject($this->templateRenderer->render($subject, $variables, false))
             ->htmlTemplate($branding->htmlTemplate)
@@ -262,6 +270,12 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
                 'reference' => $submission->getUuid(),
                 'paymentStatus' => $wizard->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
             ]);
+
+        foreach ($attachments as [$stream, $file]) {
+            $email->attach($stream, $file->name, $file->mimeType);
+        }
+
+        return $email;
     }
 
     /**
@@ -299,6 +313,56 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         } catch (\InvalidArgumentException) {
             return false;
         }
+    }
+
+    /**
+     * Admin mails link to the admin download; the customer only sees the file names.
+     *
+     * @param array<string, mixed> $config
+     * @return list<array{name: string, url: string|null}>|null
+     */
+    private function fileLinks(string $type, array $config, mixed $value, WizardSubmissionInterface $submission, bool $isAdmin): ?array
+    {
+        if ($type !== 'file_upload') {
+            return null;
+        }
+
+        $origin = UrlOrigin::of($submission->getReturnUrlSigned());
+
+        return array_map(fn (FileReference $file): array => [
+            'name' => $file->name,
+            'url' => $isAdmin && ! FileUploadFieldTypeHandler::sendsAttachments($config) ? $this->downloads?->generate($submission->getUuid(), $file->id, $origin) : null,
+        ], FileReference::listFrom($value));
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $visibleData
+     * @return list<array{resource, FileReference}>
+     */
+    private function attachments(WizardFormInterface $wizard, WizardSubmissionInterface $submission, array $visibleData): array
+    {
+        if ($this->files === null) {
+            return [];
+        }
+
+        $attachments = [];
+        foreach ($wizard->getSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if ($field->getType() !== 'file_upload' || ! FileUploadFieldTypeHandler::sendsAttachments($field->getConfig())) {
+                    continue;
+                }
+
+                foreach (FileReference::listFrom($visibleData[$step->getUuid()][$field->getName()] ?? null) as $file) {
+                    $stream = $this->files->readStream($submission->getUuid(), $file->id);
+                    if (\is_resource($stream)) {
+                        $attachments[] = [$stream, $file];
+                    }
+                }
+            }
+        }
+
+        return $attachments;
     }
 
     private static function plain(string $html): string

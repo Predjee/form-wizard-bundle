@@ -16,7 +16,7 @@
 {% endfor %}
 {% endfor %}
 {%- else %}
-{{ field.label }}: {{ field.value is empty ? '-' : field.value }}
+{% if field.files|default(null) is not null %}{{ field.label }}: {% for file in field.files %}{{ file.name }}{% if file.url %} ({{ file.url }}){% endif %}{% if not loop.last %}, {% endif %}{% else %}-{% endfor %}{% else %}{{ field.label }}: {{ field.value is empty ? '-' : field.value }}{% endif %}
 {% endif %}
 {%- endfor %}
 

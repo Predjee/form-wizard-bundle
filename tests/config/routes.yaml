@@ -33,3 +33,7 @@ payment_retry_controller:
 admin_test_mail_controller:
     resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardTestMailController.php
     type: attribute
+
+admin_submission_file_controller:
+    resource: ../../src/Infrastructure/Sulu/Admin/Controller/SubmissionFileDownloadController.php
+    type: attribute

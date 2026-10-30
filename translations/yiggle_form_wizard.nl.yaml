@@ -1,5 +1,10 @@
 yiggle_form_wizard:
   validation:
+    file:
+      type: "\"%name%\" is geen toegestaan bestandstype."
+      size: "Een bestand mag maximaal %size% MB zijn."
+      count: "Je kunt maximaal %count% bestand(en) uploaden."
+      failed: "Het uploaden is mislukt. Probeer het opnieuw."
     option_unavailable: "Deze keuze is niet beschikbaar bij je eerdere antwoorden."
     required: "Dit veld is verplicht."
     email_invalid: "Voer een geldig e-mailadres in."
@@ -142,6 +147,9 @@ yiggle_form_wizard:
     not_payable:
       paid: 'Deze aanmelding is al betaald. Je hoeft niets meer te doen.'
       other: 'Voor deze aanmelding kan nu niet betaald worden.'
+  file_upload:
+    remove: "Verwijderen"
+    limit_reached: "Je hebt het maximale aantal bestanden geüpload."
   export:
     date: 'Indiendatum'
     reference_id: 'Referentie ID'

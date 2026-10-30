@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller;
+
+use Sulu\Component\Security\SecuredControllerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\HeaderUtils;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+
+/**
+ * Serves an uploaded file to admins with access to submissions; the file must belong to the submission.
+ *
+ * @internal
+ */
+#[Route('/admin/api/fw/submissions/{submission}/files/{file}', name: 'fw_admin_submission_file', requirements: [
+    'file' => '[a-f0-9]{32}',
+], methods: ['GET'])]
+final class SubmissionFileDownloadController extends AbstractController implements SecuredControllerInterface
+{
+    public function __construct(
+        private readonly WizardSubmissionRepositoryInterface $submissions,
+        private readonly WizardFileStorageInterface $storage,
+    ) {
+    }
+
+    public function __invoke(string $submission, string $file): StreamedResponse
+    {
+        $found = $this->submissions->findByUuid($submission) ?? throw new NotFoundHttpException();
+        $reference = $this->find($found->getData(), $file) ?? throw new NotFoundHttpException();
+        $stream = $this->storage->readStream($found->getUuid(), $reference->id) ?? throw new NotFoundHttpException();
+
+        $response = new StreamedResponse(static function () use ($stream): void {
+            fpassthru($stream);
+            fclose($stream);
+        });
+        // Always a download with a neutral type, so an uploaded file is never rendered in the admin's browser.
+        $response->headers->set('Content-Type', 'application/octet-stream');
+        $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(
+            HeaderUtils::DISPOSITION_ATTACHMENT,
+            $reference->name,
+            preg_replace('/[^\x20-\x7E]/', '_', $reference->name) ?: 'file',
+        ));
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        return $response;
+    }
+
+    #[\Override]
+    public function getSecurityContext(): string
+    {
+        return FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT;
+    }
+
+    #[\Override]
+    public function getLocale(Request $request): ?string
+    {
+        return null;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function find(array $data, string $id): ?FileReference
+    {
+        foreach ($data as $answers) {
+            foreach (\is_array($answers) ? $answers : [] as $value) {
+                foreach (FileReference::listFrom($value) as $reference) {
+                    if ($reference->id === $id) {
+                        return $reference;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+}

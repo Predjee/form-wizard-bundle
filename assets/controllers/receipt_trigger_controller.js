@@ -17,7 +17,7 @@ export default class extends Controller {
     try {
       const response = await fetch(this.urlValue, {
         method: "POST",
-        body: new FormData(formElement),
+        body: this.previewData(formElement),
         headers: {
           "Accept": "text/vnd.turbo-stream.html",
           "X-Turbo-Preview": "true"
@@ -44,5 +44,13 @@ export default class extends Controller {
     }
 
     this.update();
+  }
+
+  // Prices never depend on uploads, so files are not sent along with every preview.
+  previewData(formElement) {
+    const data = new FormData(formElement);
+    formElement.querySelectorAll('input[type="file"][name]').forEach((input) => data.delete(input.name));
+
+    return data;
   }
 }

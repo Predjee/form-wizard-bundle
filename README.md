@@ -123,6 +123,30 @@ Rebuild the admin after every bundle update that touches `assets/admin`. If your
 
 Mail subjects and texts accept variables, inserted with the **Insert data** button below the field: `{{field_name}}` for any answer (hidden answers are empty), and `{{reference}}`, `{{date}}`, `{{total}}`, `{{payment_status}}`, `{{form}}`. Add a fallback with `{{nickname|friend}}`. Values are escaped before they are inserted.
 
+#### File uploads
+
+The **File upload** field lets visitors attach files. Editors choose the allowed kinds (*Images*, *PDF*, *Word/Excel*), the maximum size per file in MB, the maximum number of files, and whether the mail to us gets the files as attachments or as download links. The customer mail only lists the file names. File uploads cannot be used inside a repeatable group.
+
+- The type is checked on the file content, not on the extension or the type the browser sends. SVG is never accepted.
+- Files are stored right away under random names in a temporary folder, so they survive going back and forth between steps. Only files uploaded in the visitor's own session can be kept. When the form is finished they move to the submission; files of hidden fields and unfinished forms stay behind.
+- Admins with access to submissions download files from the link in the mail or the CSV export (`/admin/api/fw/submissions/{submission}/files/{file}`). Files are always served as a download.
+
+```yaml
+yiggle_form_wizard:
+  uploads:
+    directory: '%kernel.project_dir%/var/form_wizard_uploads' # default, outside the webroot
+    # filesystem: 'my.flysystem.storage'                     # or any League\Flysystem\FilesystemOperator service
+    max_file_size_mb: 10                                      # upper limit for every field
+```
+
+Delete uploads of unfinished forms regularly, for example hourly from cron:
+
+```bash
+php bin/console yiggle:form-wizard:purge-uploads --older-than=24
+```
+
+Make sure PHP's `upload_max_filesize` and `post_max_size` are at least as large as the limits you allow.
+
 #### Mail look and templates
 
 Set the default look of all mails in the bundle configuration:

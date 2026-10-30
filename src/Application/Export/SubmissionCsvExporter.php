@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptGroup;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
@@ -27,6 +29,7 @@ final readonly class SubmissionCsvExporter
         private TranslatorInterface $translator,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private string $translationDomain = self::TRANSLATION_DOMAIN,
+        private ?FileDownloadUrlGeneratorInterface $downloads = null,
     ) {
     }
 
@@ -192,6 +195,11 @@ final readonly class SubmissionCsvExporter
                                 number_format($rowPrice / 100, 2, ',', '.');
                         }
                     }
+                } elseif ($field->getType() === 'file_upload') {
+                    $staticRow[$lbl] = implode(', ', array_map(
+                        fn (FileReference $file): string => trim($file->name . ' ' . ($this->downloads?->generate($submission->getUuid(), $file->id) ?? '')),
+                        FileReference::listFrom($val),
+                    ));
                 } else {
                     $options = is_array($cfg['options'] ?? null) ? $cfg['options'] : [];
 
