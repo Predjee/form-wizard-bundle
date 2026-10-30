@@ -57,13 +57,11 @@ final readonly class WizardReceipt implements WizardReceiptInterface
                 continue;
             }
 
-            if (! isset($groups[$gk])) {
-                $groups[$gk] = new ReceiptGroup(
-                    key: $gk,
-                    title: $line->groupTitle ?? $gk,
-                    items: [],
-                );
-            }
+            $groups[$gk] ??= new ReceiptGroup(
+                key: $gk,
+                title: $line->groupTitle ?? $gk,
+                items: [],
+            );
 
             $it = $line->itemTitle ?? '-';
             $existingItems = $groups[$gk]->items;

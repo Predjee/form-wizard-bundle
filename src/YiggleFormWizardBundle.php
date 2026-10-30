@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle;
 
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
+use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
@@ -22,9 +23,18 @@ use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\Payment\Attribute\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 
 final class YiggleFormWizardBundle extends AbstractBundle
 {
+    #[\Override]
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+        // Run after autoconfiguration and before Twig collects extension services.
+        $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
+    }
+
     #[\Override]
     public function configure(DefinitionConfigurator $definition): void
     {

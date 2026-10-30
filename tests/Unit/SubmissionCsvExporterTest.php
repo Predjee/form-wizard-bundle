@@ -131,7 +131,6 @@ final class SubmissionCsvExporterTest extends TestCase
                 new ReceiptLine(
                     label: 'Registration',
                     amountCents: 1250,
-                    description: null,
                     groupKey: 'participants',
                     groupTitle: 'Participants',
                     itemTitle: '# 1',

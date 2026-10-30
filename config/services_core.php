@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Twig\Extra\Intl\IntlExtension;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistry;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlService;
+use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\NotificationService;
 use Yiggle\FormWizardBundle\Application\Service\WizardManager;
-use Yiggle\FormWizardBundle\Application\Service\WizardPaymentInitiator;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
+use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
@@ -47,8 +46,6 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/Presentation/Web/Controller/WizardContentController.php'
         ]);
 
-    $services->set(IntlExtension::class);
-
     $services->set('yiggle_form_wizard.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), 'fw_sig']);
 
@@ -71,7 +68,7 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->autoconfigure();
 
-    $services->alias(\Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface::class, \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator::class);
+    $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
 
     $services->alias(WizardCompletionInterface::class, WizardManager::class);
     $services->alias(EventBusInterface::class, SymfonyEventBus::class);

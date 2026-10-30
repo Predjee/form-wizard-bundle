@@ -50,12 +50,12 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_subscriber');
 
     $services->set(WizardFormAdminController::class)
-        ->factory([TestAdminControllerFactory::class, 'createFormController'])
+        ->factory(TestAdminControllerFactory::createFormController(...))
         ->public()
         ->tag('controller.service_arguments');
 
     $services->set(WizardSubmissionExportController::class)
-        ->factory([TestAdminControllerFactory::class, 'createExportController'])
+        ->factory(TestAdminControllerFactory::createExportController(...))
         ->public()
         ->tag('controller.service_arguments');
 };

@@ -11,17 +11,11 @@ final class TestAdminControllerFactory
 {
     public static function createFormController(): WizardFormAdminController
     {
-        $controller = new \ReflectionClass(WizardFormAdminController::class)->newInstanceWithoutConstructor();
-        \assert($controller instanceof WizardFormAdminController);
-
-        return $controller;
+        return new \ReflectionClass(WizardFormAdminController::class)->newInstanceWithoutConstructor();
     }
 
     public static function createExportController(): WizardSubmissionExportController
     {
-        $controller = new \ReflectionClass(WizardSubmissionExportController::class)->newInstanceWithoutConstructor();
-        \assert($controller instanceof WizardSubmissionExportController);
-
-        return $controller;
+        return new \ReflectionClass(WizardSubmissionExportController::class)->newInstanceWithoutConstructor();
     }
 }

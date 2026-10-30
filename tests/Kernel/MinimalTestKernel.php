@@ -68,6 +68,7 @@ final class MinimalTestKernel extends Kernel
             ],
             'orm' => [
                 'auto_generate_proxy_classes' => true,
+                'enable_native_lazy_objects' => version_compare(\Composer\InstalledVersions::getVersion('doctrine/orm') ?? '0', '3.4.0', '>='),
                 'mappings' => [
                     'YiggleFormWizardBundle' => [
                         'is_bundle' => false,

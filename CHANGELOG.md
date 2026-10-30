@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 - BC: custom `ReturnUrlServiceInterface` implementations must add `normalize(string): ?string`.
 
 ### Fixed
+- Reuse the host application's tagged Twig Intl extension and register a fallback only when none exists, preventing duplicate extension registrations while preserving standalone receipt previews.
 - FW-007: remove signed-URL debug logging, sanitize success messages, step instructions and email introductions, and reject public rendering, submissions and receipt previews for unpublished forms. Document host security configuration.
 - FW-006: protect completed and refunded submissions from stale payment status updates, verify webhook provider ownership, and preserve status on provider errors. Full Mollie refunds are recorded explicitly and cannot be retried as failed payments.
 - FW-005: resolve payment return screens from the provider status; show processing or failure messages and allow secure retries on the existing submission. Payment initiation failures no longer show success. Editors can customize payment result messages per wizard.
