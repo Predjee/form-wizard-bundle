@@ -11,9 +11,21 @@ const labels = { yes: 'Yes', no: 'No' };
 const byKey = (groups) => new Map(groups.flatMap((group) => group.sources.map((source) => [source.key, source])));
 
 test('locates field and step condition paths', () => {
-  assert.deepEqual(locate('/steps/1/fields/2/conditions'), { step: 1, field: 2 });
-  assert.deepEqual(locate('/steps/3/conditions'), { step: 3, field: null });
-  assert.equal(locate('/steps/1/fields/2/rowFields/0/conditions'), null);
+  assert.deepEqual(locate('/steps/1/fields/2/conditions'), { step: 1, field: 2, row: null, option: false });
+  assert.deepEqual(locate('/steps/3/conditions'), { step: 3, field: null, row: null, option: false });
+  assert.equal(locate('/steps/1/fields/2/rowFields/0/rowFields/1/conditions'), null);
+});
+
+test('locates row field and option paths', () => {
+  assert.deepEqual(locate('/steps/0/fields/2/rowFields/1/conditions'), { step: 0, field: 2, row: 1, option: false });
+  assert.deepEqual(locate('/steps/0/fields/2/rowFields/1/options/3/conditions'), { step: 0, field: 2, row: 1, option: true });
+  assert.deepEqual(locate('/steps/0/fields/2/options/0/conditions'), { step: 0, field: 2, row: null, option: true });
+});
+
+test('offers earlier fields of the same row inside a repeatable group', () => {
+  const form = [{ id: 'one', fields: [{ name: 'email', type: 'email' }, { name: 'participants', type: 'wizard_repeatable_group', rowFields: [{ name: 'school', label: 'School', type: 'choice_with_price' }, { name: 'class', type: 'choice_with_price' }] }] }];
+  const groups = earlierSources(form, locate('/steps/0/fields/1/rowFields/1/options/0/conditions'));
+  assert.deepEqual(groups.map((group) => [Boolean(group.row), group.sources.map((source) => source.key)]), [[false, ['one::email']], [true, ['@row::school']]]);
 });
 
 test('offers only earlier, named fields grouped by step', () => {

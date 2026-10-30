@@ -24,6 +24,9 @@ yiggle_form_wizard:
 
   admin:
     condition:
+      row_title: "Wanneer tonen in deze rij?"
+      option_title: "Wanneer deze optie tonen?"
+      this_row: "In deze rij"
       field_title: "Wanneer tonen?"
       step_title: "Wanneer deze stap tonen?"
       always: "Altijd tonen"

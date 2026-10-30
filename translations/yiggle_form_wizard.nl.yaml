@@ -1,5 +1,6 @@
 yiggle_form_wizard:
   validation:
+    option_unavailable: "Deze keuze is niet beschikbaar bij je eerdere antwoorden."
     required: "Dit veld is verplicht."
     email_invalid: "Voer een geldig e-mailadres in."
     min_number: "De waarde moet minimaal {{ value }} zijn."

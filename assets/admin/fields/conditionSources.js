@@ -1,6 +1,7 @@
 // Pure helpers for the condition builder; kept free of Sulu imports so they run under node --test.
 
-const CONDITIONS_PATH = /^\/steps\/(\d+)(?:\/fields\/(\d+))?\/conditions$/;
+const CONDITIONS_PATH = /^\/steps\/(\d+)(?:\/fields\/(\d+)(?:\/rowFields\/(\d+))?(\/options\/\d+)?)?\/conditions$/;
+const CURRENT_ROW = '@row';
 
 export const VALUE_INPUT = {
   is: 'single',
@@ -21,19 +22,47 @@ export function locate(dataPath) {
     return null;
   }
 
-  return { step: Number(match[1]), field: match[2] === undefined ? null : Number(match[2]) };
+  return {
+    step: Number(match[1]),
+    field: match[2] === undefined ? null : Number(match[2]),
+    row: match[3] === undefined ? null : Number(match[3]),
+    option: match[4] !== undefined,
+  };
 }
 
 export function sourceKey(reference) {
   return reference ? `${reference.step}::${reference.name}` : '';
 }
 
-// Conditions may only point at top-level fields that come earlier in the form.
+const toSource = (stepId, field) => ({
+  key: sourceKey({ step: stepId, name: field.name }),
+  reference: { step: stepId, name: field.name },
+  label: field.label || field.name,
+  type: field.type,
+  data: field,
+});
+
+const isNamed = (field) => field && typeof field.name === 'string' && field.name.trim() !== '';
+
+// Conditions may only point at fields that come earlier: earlier top-level fields and, inside a
+// repeatable group row, earlier fields of the same row.
 export function earlierSources(steps, location) {
   if (!Array.isArray(steps) || !location) {
     return [];
   }
 
+  const groups = outerSources(steps, location);
+  if (location.row === null || location.row === undefined) {
+    return groups;
+  }
+
+  const rowFields = steps[location.step]?.fields?.[location.field]?.rowFields;
+  const sources = (Array.isArray(rowFields) ? rowFields : []).slice(0, location.row).filter(isNamed).map((field) => toSource(CURRENT_ROW, field));
+
+  return sources.length > 0 ? [...groups, { stepIndex: location.step, title: '', row: true, sources }] : groups;
+}
+
+function outerSources(steps, location) {
   return steps.slice(0, location.step + 1).flatMap((step, stepIndex) => {
     if (!step?.id) {
       return [];
@@ -41,16 +70,7 @@ export function earlierSources(steps, location) {
 
     const fields = Array.isArray(step.fields) ? step.fields : [];
     const limit = stepIndex < location.step ? fields.length : (location.field ?? 0);
-    const sources = fields
-      .slice(0, limit)
-      .filter((field) => field && typeof field.name === 'string' && field.name.trim() !== '')
-      .map((field) => ({
-        key: sourceKey({ step: step.id, name: field.name }),
-        reference: { step: step.id, name: field.name },
-        label: field.label || field.name,
-        type: field.type,
-        data: field,
-      }));
+    const sources = fields.slice(0, limit).filter(isNamed).map((field) => toSource(step.id, field));
 
     return sources.length > 0 ? [{ stepIndex, title: step.title || '', sources }] : [];
   });

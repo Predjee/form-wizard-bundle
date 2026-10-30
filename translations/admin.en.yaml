@@ -24,6 +24,9 @@ yiggle_form_wizard:
 
   admin:
     condition:
+      row_title: "When to show in this row?"
+      option_title: "When to show this option?"
+      this_row: "In this row"
       field_title: "When to show?"
       step_title: "When to show this step?"
       always: "Always show"

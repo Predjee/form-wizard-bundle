@@ -964,5 +964,48 @@
       }
     },
     "expected": true
+  },
+  {
+    "name": "rule on the same row",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "@row",
+            "name": "school"
+          },
+          "operator": "is",
+          "value": "a"
+        }
+      ]
+    },
+    "answers": {
+      "@row": {
+        "school": "a"
+      }
+    },
+    "expected": true
+  },
+  {
+    "name": "row rule does not see other rows",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "@row",
+            "name": "school"
+          },
+          "operator": "is_filled"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "school": "a"
+      }
+    },
+    "expected": false
   }
 ]

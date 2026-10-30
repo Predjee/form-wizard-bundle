@@ -114,6 +114,42 @@ final readonly class WizardFormAggregateUpdater
         }
     }
 
+    /**
+     * Validates rules on repeatable row fields and choice options, and drops empty ones.
+     *
+     * @param array<string, mixed> $config
+     * @return array<string, mixed>
+     */
+    private function configWithConditions(array $config, string $owner): array
+    {
+        foreach (['rowFields', 'options'] as $key) {
+            if (! \is_array($config[$key] ?? null)) {
+                continue;
+            }
+
+            foreach ($config[$key] as $index => $item) {
+                if (! \is_array($item)) {
+                    continue;
+                }
+
+                /** @var array<string, mixed> $item */
+                $itemOwner = sprintf('%s / %s', $owner, (string) ($item['label'] ?? $item['name'] ?? $item['value'] ?? $index));
+                $item = $this->configWithConditions($item, $itemOwner);
+                $conditions = $this->conditions(\is_array($item['conditions'] ?? null) ? $item['conditions'] : null, $itemOwner);
+
+                if ($conditions === null) {
+                    unset($item['conditions']);
+                } else {
+                    $item['conditions'] = $conditions->toArray();
+                }
+
+                $config[$key][$index] = $item;
+            }
+        }
+
+        return $config;
+    }
+
     private function ensureUuid(?string $id): string
     {
         return ($id !== null && $id !== '') ? $id : Uuid::v7()->toRfc4122();
@@ -216,6 +252,6 @@ final readonly class WizardFormAggregateUpdater
         $field->setName($input->name);
         $field->setLabel($input->label);
         $field->setType($input->type);
-        $field->setConfig($input->getExtraData());
+        $field->setConfig($this->configWithConditions($input->getExtraData(), $input->label ?: $input->name));
     }
 }

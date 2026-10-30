@@ -84,6 +84,7 @@ final readonly class SubmissionCsvExporter
 
         $data = $submission->getData();
         $visibility = $this->conditionEvaluator->visibleFields($wizard, $data);
+        $data = $visibility->filter($data);
 
         /** @var ReceiptGroup[] $grouped */
         $grouped = [];

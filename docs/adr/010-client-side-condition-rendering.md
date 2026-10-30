@@ -24,5 +24,6 @@ but a field that is missing from the page cannot be revealed without a round tri
 ## Consequences
 - Pages using conditional fields need the `condition` controller registered; without it, fields that
   are hidden on page load stay hidden. The server remains authoritative either way.
-- Conditions on fields inside a repeatable group row are not supported yet; group fields themselves
-  can be conditional and can be used as "is filled" / "is empty" sources.
+- Row fields and choice options carry their own rules (`data-yw-condition-row`, `data-yw-option-condition`).
+  Rules on the same row use the step key `@row`; the controller evaluates each row separately and clears
+  selections whose option becomes hidden. The server applies the same rules in `ConditionEvaluator`.

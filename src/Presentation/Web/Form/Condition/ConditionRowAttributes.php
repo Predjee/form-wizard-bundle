@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Condition;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 
 /**
@@ -27,17 +28,65 @@ final readonly class ConditionRowAttributes
      */
     public function build(string $stepUuid, WizardStepFieldInterface $stepField, array $visibleAnswers, bool $hidden): array
     {
+        return $this->forField($stepUuid, $stepField->getField()->getName(), $stepField->getConditions(), $visibleAnswers, $hidden);
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $visibleAnswers
+     * @return array<string, string|bool>
+     */
+    public function forRowField(string $stepUuid, string $name, ?ConditionSet $conditions, array $visibleAnswers, bool $hidden): array
+    {
+        return [
+            ...$this->forField(ConditionFieldReference::CURRENT_ROW, $name, $conditions, $this->withoutStep($visibleAnswers, $stepUuid), $hidden),
+            'data-yw-condition-row' => true,
+        ];
+    }
+
+    /**
+     * Per-option attributes for `choice_attr`, keyed by option value.
+     *
+     * @param array<string, mixed> $config
+     * @param array<string, array<string, mixed>> $visibleAnswers
+     * @return array<string, array<string, string>>
+     */
+    public function forOptions(string $ownStep, array $config, array $visibleAnswers): array
+    {
+        $attributes = [];
+        foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
+            if (! \is_array($option) || ! isset($option['value']) || ! \is_scalar($option['value']) || ! \is_array($option['conditions'] ?? null) || ($option['conditions']['rules'] ?? []) === []) {
+                continue;
+            }
+
+            try {
+                /** @var array<string, mixed> $data */
+                $data = $option['conditions'];
+                $conditions = ConditionSet::fromArray($data);
+            } catch (\InvalidArgumentException) {
+                continue;
+            }
+
+            $attributes[(string) $option['value']] = [
+                'data-yw-option-condition' => $this->encode($ownStep, $conditions, $visibleAnswers),
+            ];
+        }
+
+        return $attributes;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $visibleAnswers
+     * @return array<string, string|bool>
+     */
+    private function forField(string $stepUuid, string $name, ?ConditionSet $conditions, array $visibleAnswers, bool $hidden): array
+    {
         $attributes = [
             'data-yw-condition-step' => $stepUuid,
-            'data-yw-condition-name' => $stepField->getField()->getName(),
+            'data-yw-condition-name' => $name,
         ];
 
-        $conditions = $stepField->getConditions();
         if ($conditions !== null) {
-            $attributes['data-yw-condition'] = json_encode([
-                ...$conditions->toArray(),
-                'external' => $this->externalAnswers($stepUuid, $conditions, $visibleAnswers),
-            ], \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION);
+            $attributes['data-yw-condition'] = $this->encode($stepUuid, $conditions, $visibleAnswers);
         }
 
         if ($hidden) {
@@ -49,6 +98,30 @@ final readonly class ConditionRowAttributes
 
     /**
      * @param array<string, array<string, mixed>> $visibleAnswers
+     */
+    private function encode(string $ownStep, ConditionSet $conditions, array $visibleAnswers): string
+    {
+        return json_encode([
+            ...$conditions->toArray(),
+            'external' => $this->externalAnswers($ownStep, $conditions, $visibleAnswers),
+        ], \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION);
+    }
+
+    /**
+     * Inside a row the current step's fields are read from the page, so only other steps are embedded.
+     *
+     * @param array<string, array<string, mixed>> $visibleAnswers
+     * @return array<string, array<string, mixed>>
+     */
+    private function withoutStep(array $visibleAnswers, string $stepUuid): array
+    {
+        unset($visibleAnswers[$stepUuid]);
+
+        return $visibleAnswers;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $visibleAnswers
      * @return array<string, array<string, mixed>>
      */
     private function externalAnswers(string $stepUuid, ConditionSet $conditions, array $visibleAnswers): array
@@ -56,7 +129,7 @@ final readonly class ConditionRowAttributes
         $external = [];
         foreach ($conditions->rules as $rule) {
             $source = $rule->field;
-            if ($source->stepUuid === $stepUuid || ! \array_key_exists($source->fieldName, $visibleAnswers[$source->stepUuid] ?? [])) {
+            if ($source->stepUuid === $stepUuid || $source->stepUuid === ConditionFieldReference::CURRENT_ROW || ! \array_key_exists($source->fieldName, $visibleAnswers[$source->stepUuid] ?? [])) {
                 continue;
             }
 

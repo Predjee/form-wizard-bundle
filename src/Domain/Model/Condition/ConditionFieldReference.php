@@ -6,6 +6,11 @@ namespace Yiggle\FormWizardBundle\Domain\Model\Condition;
 
 final readonly class ConditionFieldReference
 {
+    /**
+     * Step key for fields in the same repeatable group row as the field that owns the rule.
+     */
+    public const string CURRENT_ROW = '@row';
+
     public function __construct(
         public string $stepUuid,
         public string $fieldName

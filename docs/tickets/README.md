@@ -28,7 +28,7 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 - [x] [FW-104 – Live tonen en verbergen in de frontend](10-FW-104-condition-frontend.md)
 - [x] [FW-103 – Regelbouwer in de Sulu-admin (leek-vriendelijk)](11-FW-103-condition-builder-admin.md)
 - [x] [FW-105 – Stappen overslaan](12-FW-105-skip-steps.md)
-- [ ] [FW-107 – Voorwaarden binnen een herhaalgroep-rij](12a-FW-107-repeatable-row-conditions.md)
+- [x] [FW-107 – Voorwaarden binnen een herhaalgroep-rij](12a-FW-107-repeatable-row-conditions.md)
 
 ## Fase 3 · Dynamische mails (release 0.5.0)
 
@@ -59,6 +59,6 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 - [ ] [FW-401 – Kortingscodes](28-FW-401-discount-codes.md)
 - [ ] [FW-402 – Capaciteit en sluitdatum](29-FW-402-capacity-deadline.md)
 - [ ] [FW-403 – BTW en valuta](30-FW-403-vat-currency.md)
-- [ ] [FW-106 – Afhankelijke opties](31-FW-106-dependent-options.md)
+- [x] [FW-106 – Afhankelijke opties](31-FW-106-dependent-options.md)
 - [ ] [FW-601 – Uitgaande webhooks](32-FW-601-outgoing-webhooks.md)
 - [ ] [FW-604 – Twig-helper, publieke API en recipe](33-FW-604-twig-api-recipe.md)

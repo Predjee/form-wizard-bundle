@@ -101,8 +101,8 @@ class ConditionBuilder extends React.Component {
       groups.flatMap((group) => [
         h(
           SingleSelect.Option,
-          { disabled: true, key: `step-${group.stepIndex}`, value: `step-${group.stepIndex}` },
-          `${t('step')} ${group.stepIndex + 1}${group.title ? `: ${group.title}` : ''}`,
+          { disabled: true, key: `group-${group.row ? 'row' : group.stepIndex}`, value: `group-${group.row ? 'row' : group.stepIndex}` },
+          group.row ? t('this_row') : `${t('step')} ${group.stepIndex + 1}${group.title ? `: ${group.title}` : ''}`,
         ),
         ...group.sources.map((source) => h(SingleSelect.Option, { key: source.key, value: source.key }, `  ${source.label}`)),
       ]),

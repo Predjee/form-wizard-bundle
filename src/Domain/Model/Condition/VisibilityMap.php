@@ -9,10 +9,12 @@ final readonly class VisibilityMap
     /**
      * @param array<string, array<string, bool>> $fields
      * @param array<string, bool> $steps
+     * @param array<string, array<string, mixed>> $answers visible answers without hidden row fields or options
      */
     public function __construct(
         private array $fields,
         private array $steps = [],
+        private array $answers = [],
     ) {
     }
 
@@ -40,7 +42,7 @@ final readonly class VisibilityMap
             $filtered[$stepUuid] = [];
             foreach ($fields as $name => $value) {
                 if ($this->fields[$stepUuid][$name] ?? false) {
-                    $filtered[$stepUuid][$name] = $value;
+                    $filtered[$stepUuid][$name] = \array_key_exists($name, $this->answers[$stepUuid] ?? []) ? $this->answers[$stepUuid][$name] : $value;
                 }
             }
         }

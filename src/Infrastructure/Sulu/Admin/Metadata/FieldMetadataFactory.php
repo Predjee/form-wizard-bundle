@@ -21,7 +21,8 @@ final readonly class FieldMetadataFactory
 {
     public function __construct(
         private WizardFieldTypeRegistry $registry,
-        private TranslatorInterface $translator
+        private TranslatorInterface $translator,
+        private ConditionFieldMetadataFactory $conditionFields,
     ) {
     }
 
@@ -82,11 +83,17 @@ final readonly class FieldMetadataFactory
             }
             foreach ($config['types'] as $typeName => $typeConfig) {
                 if ($this->registry->has((string) $typeName)) {
-                    $handler = $this->registry->get((string) $typeName);
-                    $field->addType($this->createFromHandler($handler, $locale));
+                    $type = $this->createFromHandler($this->registry->get((string) $typeName), $locale);
+                    if ($name === 'rowFields') {
+                        $type->addItem($this->conditionFields->createConditionField('row', $locale));
+                    }
                 } else {
-                    $field->addType($this->createCustomType((string) $typeName, $typeConfig, $locale));
+                    $type = $this->createCustomType((string) $typeName, $typeConfig, $locale);
+                    if ($name === 'options') {
+                        $type->addItem($this->conditionFields->createConditionField('option', $locale));
+                    }
                 }
+                $field->addType($type);
             }
         }
 

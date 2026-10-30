@@ -34,6 +34,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     public function getReceipt(WizardFormInterface $form, array $submittedData): WizardReceiptInterface
     {
         $visibility = $this->conditionEvaluator->visibleFields($form, $submittedData);
+        $submittedData = $visibility->filter($submittedData);
         $lines = [];
         $totalCents = $this->eurosToCents($form->getFixedAmount());
 

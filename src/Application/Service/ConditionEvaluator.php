@@ -8,6 +8,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
@@ -47,12 +48,145 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
                 $visible = $stepVisible && ($conditions === null || $this->isSatisfied($conditions, $visibleAnswers));
                 $visibility[$stepUuid][$name] = $visible;
                 if ($visible) {
-                    $visibleAnswers[$stepUuid][$name] = $submittedData[$stepUuid][$name] ?? null;
+                    $visibleAnswers[$stepUuid][$name] = $this->sanitize($stepField->getField()->getConfig(), $submittedData[$stepUuid][$name] ?? null, $visibleAnswers);
                 }
             }
         }
 
-        return new VisibilityMap($visibility, $stepVisibility);
+        return new VisibilityMap($visibility, $stepVisibility, $visibleAnswers);
+    }
+
+    public function visibleRowFields(array $rowFields, array $row, array $answers): array
+    {
+        $visible = [];
+        $rowAnswers = [];
+        foreach ($rowFields as $rowField) {
+            if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null)) {
+                continue;
+            }
+
+            $name = $rowField['name'];
+            $context = $this->rowContext($answers, $rowAnswers);
+            $conditions = $this->conditionsFrom($rowField['conditions'] ?? null);
+            $visible[$name] = $conditions === null || $this->isSatisfied($conditions, $context);
+            if ($visible[$name]) {
+                $rowAnswers[$name] = $this->sanitize($rowField, $row[$name] ?? null, $context);
+            }
+        }
+
+        return $visible;
+    }
+
+    public function hiddenOptionValues(array $config, array $answers): array
+    {
+        $options = $config['options'] ?? null;
+        if (! \is_array($options)) {
+            return [];
+        }
+
+        $hidden = [];
+        foreach ($options as $option) {
+            if (! \is_array($option) || ! isset($option['value']) || ! \is_scalar($option['value'])) {
+                continue;
+            }
+
+            $conditions = $this->conditionsFrom($option['conditions'] ?? null);
+            if ($conditions !== null && ! $this->isSatisfied($conditions, $answers)) {
+                $hidden[] = (string) $option['value'];
+            }
+        }
+
+        return $hidden;
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param array<string, array<string, mixed>> $answers
+     */
+    private function sanitize(array $config, mixed $value, array $answers): mixed
+    {
+        if (\is_array($config['rowFields'] ?? null) && \is_array($value)) {
+            return $this->sanitizeRows($config['rowFields'], $value, $answers);
+        }
+
+        $hidden = $this->hiddenOptionValues($config, $answers);
+        if ($hidden === []) {
+            return $value;
+        }
+
+        $isHidden = static fn (mixed $item): bool => \is_scalar($item) && \in_array((string) $item, $hidden, true);
+        if (\is_array($value)) {
+            return array_values(array_filter($value, static fn (mixed $item): bool => ! $isHidden($item)));
+        }
+
+        return $isHidden($value) ? null : $value;
+    }
+
+    /**
+     * @param array<mixed> $rowFields
+     * @param array<mixed> $rows
+     * @param array<string, array<string, mixed>> $answers
+     * @return array<mixed>
+     */
+    private function sanitizeRows(array $rowFields, array $rows, array $answers): array
+    {
+        $result = [];
+        foreach ($rows as $key => $row) {
+            if (! \is_array($row)) {
+                continue;
+            }
+
+            $rowAnswers = [];
+            $clean = [];
+            foreach ($rowFields as $rowField) {
+                if (! \is_array($rowField) || ! \is_string($rowField['name'] ?? null)) {
+                    continue;
+                }
+
+                $name = $rowField['name'];
+                $context = $this->rowContext($answers, $rowAnswers);
+                $conditions = $this->conditionsFrom($rowField['conditions'] ?? null);
+                if ($conditions !== null && ! $this->isSatisfied($conditions, $context)) {
+                    continue;
+                }
+
+                $rowAnswers[$name] = $this->sanitize($rowField, $row[$name] ?? null, $context);
+                if (\array_key_exists($name, $row)) {
+                    $clean[$name] = $rowAnswers[$name];
+                }
+            }
+
+            $result[$key] = $clean;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $answers
+     * @param array<string, mixed> $rowAnswers
+     * @return array<string, array<string, mixed>>
+     */
+    private function rowContext(array $answers, array $rowAnswers): array
+    {
+        return [
+            ...$answers,
+            ConditionFieldReference::CURRENT_ROW => $rowAnswers,
+        ];
+    }
+
+    private function conditionsFrom(mixed $data): ?ConditionSet
+    {
+        if (! \is_array($data) || ($data['rules'] ?? []) === []) {
+            return null;
+        }
+
+        try {
+            /** @var array<string, mixed> $data */
+            return ConditionSet::fromArray($data);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
     }
 
     private function matches(ConditionRule $rule, mixed $answer): bool

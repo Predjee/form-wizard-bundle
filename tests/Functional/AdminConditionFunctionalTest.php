@@ -85,6 +85,62 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
+    public function testRowFieldAndOptionRulesAreValidatedAndStored(): void
+    {
+        $payload = $this->payload(null);
+        $payload['steps'][0]['fields'][] = [
+            'type' => 'wizard_repeatable_group',
+            'name' => 'participants',
+            'label' => 'Participants',
+            'rowFields' => [
+                [
+                    'type' => 'choice_with_price',
+                    'name' => 'school',
+                    'options' => [[
+                        'type' => 'option',
+                        'label' => 'A',
+                        'value' => 'a',
+                        'conditions' => [
+                            'match' => 'all',
+                            'rules' => [],
+                        ],
+                    ]],
+                ],
+                [
+                    'type' => 'choice_with_price',
+                    'name' => 'class',
+                    'conditions' => [
+                        'match' => 'all',
+                        'rules' => [[
+                            'field' => [
+                                'step' => '@row',
+                                'name' => 'school',
+                            ],
+                            'operator' => 'is_filled',
+                            'value' => null,
+                        ]],
+                    ],
+                ],
+            ],
+        ];
+
+        $this->post($payload);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $rowFields = $this->json()['steps'][0]['fields'][2]['rowFields'];
+
+        self::assertArrayNotHasKey('conditions', $rowFields[0]['options'][0]);
+        self::assertSame('@row', $rowFields[1]['conditions']['rules'][0]['field']['step']);
+
+        $payload['steps'][0]['id'] = '0192e7a0-0000-7000-8000-000000000003';
+        $payload['steps'][1]['id'] = '0192e7a0-0000-7000-8000-000000000004';
+        $payload['steps'][0]['fields'][2]['rowFields'][1]['conditions']['rules'][0]['operator'] = 'is';
+        $this->post($payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertStringContainsString('Participants / class', $this->json()['message']);
+    }
+
     /**
      * @param array<string, mixed>|null $conditions
      * @return array<string, mixed>

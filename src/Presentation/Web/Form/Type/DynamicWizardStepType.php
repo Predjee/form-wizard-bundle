@@ -18,6 +18,8 @@ use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
+use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Receipt\ReceiptTriggerDecider;
 
@@ -32,6 +34,7 @@ final class DynamicWizardStepType extends AbstractType
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
         private readonly ConditionRowAttributes $conditionRowAttributes,
+        private readonly ConditionalFieldOptions $conditionalFieldOptions,
     ) {
     }
 
@@ -46,6 +49,7 @@ final class DynamicWizardStepType extends AbstractType
         $savedAnswers = $this->savedAnswers($step);
         $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $savedAnswers);
         $visibleAnswers = $visibility->filter($savedAnswers);
+        $context = new ConditionContext($visibleAnswers);
 
         foreach ($stepFields as $stepField) {
             $wizardField = $stepField->getField();
@@ -76,11 +80,11 @@ final class DynamicWizardStepType extends AbstractType
             $definitions[$name] = [$type, $fieldOptions, $stepField];
 
             $hidden = ! $visibility->isVisible($step->getUuid(), $name);
-            $builder->add($name, $type, $this->fieldOptions($step, $stepField, $fieldOptions, $visibleAnswers, $hidden));
+            $builder->add($name, $type, $this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden));
         }
 
         $hiddenOnSubmit = [];
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($step, $definitions, &$hiddenOnSubmit): void {
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($step, $definitions, $context, &$hiddenOnSubmit): void {
             $data = $event->getData();
             if (! \is_array($data)) {
                 $data = [];
@@ -90,7 +94,7 @@ final class DynamicWizardStepType extends AbstractType
             $answers = $this->savedAnswers($step);
             $answers[$step->getUuid()] = $this->normalizedAnswers($form, $data);
             $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $answers);
-            $visibleAnswers = $visibility->filter($answers);
+            $context->answers = $visibility->filter($answers);
 
             foreach ($definitions as $name => [$type, $fieldOptions, $stepField]) {
                 $hidden = ! $visibility->isVisible($step->getUuid(), $name);
@@ -100,7 +104,7 @@ final class DynamicWizardStepType extends AbstractType
                 }
 
                 $form->remove($name);
-                $form->add($name, $type, $this->fieldOptions($step, $stepField, $fieldOptions, $visibleAnswers, $hidden));
+                $form->add($name, $type, $this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden));
             }
 
             $event->setData($data);
@@ -126,28 +130,31 @@ final class DynamicWizardStepType extends AbstractType
     }
 
     /**
-     * Hidden fields stay rendered so the condition controller can reveal them, but are unmapped and unvalidated.
-     *
      * @param array<string, mixed> $fieldOptions
-     * @param array<string, array<string, mixed>> $visibleAnswers
      * @return array<string, mixed>
      */
-    private function fieldOptions(WizardStepInterface $step, WizardStepFieldInterface $stepField, array $fieldOptions, array $visibleAnswers, bool $hidden): array
+    private function fieldOptions(WizardStepInterface $step, WizardStepFieldInterface $stepField, string $type, array $fieldOptions, ConditionContext $context, bool $hidden): array
     {
         /** @var array<string, mixed> $rowAttr */
         $rowAttr = $fieldOptions['row_attr'] ?? [];
-        $fieldOptions['row_attr'] = array_replace($rowAttr, $this->conditionRowAttributes->build($step->getUuid(), $stepField, $visibleAnswers, $hidden));
+        $fieldOptions['row_attr'] = array_replace($rowAttr, $this->conditionRowAttributes->build($step->getUuid(), $stepField, $context->answers, $hidden));
 
-        if (! $hidden) {
-            return $fieldOptions;
+        if (is_a($type, WizardRepeatableGroupType::class, true)) {
+            $fieldOptions['condition_context'] = $context;
+            $fieldOptions['condition_step'] = $step->getUuid();
         }
 
-        return [
-            ...$fieldOptions,
-            'mapped' => false,
-            'required' => false,
-            'constraints' => [],
-        ];
+        if ($hidden) {
+            return $this->conditionalFieldOptions->hidden($fieldOptions, $stepField->getField()->getConfig(), $step->getUuid(), $context->answers);
+        }
+
+        return $this->conditionalFieldOptions->withOptionRules(
+            $fieldOptions,
+            $stepField->getField()->getConfig(),
+            $step->getUuid(),
+            $context->answers,
+            static fn (): array => $context->answers,
+        );
     }
 
     /**

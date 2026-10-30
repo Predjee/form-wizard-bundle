@@ -1,7 +1,10 @@
 import { Controller } from '@hotwired/stimulus';
 import { isSatisfied } from './condition_rules.js';
 
-const FIELD_SELECTOR = '[data-yw-condition-name]';
+const CURRENT_ROW = '@row';
+const TOP_LEVEL_SELECTOR = '[data-yw-condition-name]:not([data-yw-condition-row])';
+const ROW_FIELD_SELECTOR = '[data-yw-condition-row]';
+const REPEATABLE_ROW_SELECTOR = '[data-yw-repeatable-target="row"]';
 const INPUT_SELECTOR = 'input, select, textarea';
 
 export default class extends Controller {
@@ -16,23 +19,25 @@ export default class extends Controller {
   }
 
   refresh({ initial = false } = {}) {
-    const rows = [...this.element.querySelectorAll(FIELD_SELECTOR)];
     const answers = {};
+    this.element
+      .querySelectorAll('[data-yw-condition], [data-yw-option-condition]')
+      .forEach((element) => this.mergeExternal(answers, this.parse(element.dataset.ywCondition ?? element.dataset.ywOptionCondition)));
+
     let changed = false;
-
-    rows.forEach((row) => this.mergeExternal(answers, this.conditionsFor(row)));
-
-    rows.forEach((row) => {
-      const conditions = this.conditionsFor(row);
-      const visible = conditions === null || isSatisfied(conditions, answers);
-
-      if (visible) {
-        const step = row.dataset.ywConditionStep;
-        answers[step] ??= {};
-        answers[step][row.dataset.ywConditionName] = this.valueOf(row);
+    this.element.querySelectorAll(TOP_LEVEL_SELECTOR).forEach((row) => {
+      const visible = this.isVisible(row, answers);
+      changed = this.toggle(row, visible) || changed;
+      if (!visible) {
+        return;
       }
 
-      changed = this.toggle(row, visible) || changed;
+      changed = this.refreshRepeatableRows(row, answers) || changed;
+      changed = this.applyOptions(row, answers) || changed;
+
+      const step = row.dataset.ywConditionStep;
+      answers[step] ??= {};
+      answers[step][row.dataset.ywConditionName] = this.valueOf(row);
     });
 
     if (changed && !initial) {
@@ -40,13 +45,70 @@ export default class extends Controller {
     }
   }
 
+  refreshRepeatableRows(groupRow, answers) {
+    let changed = false;
+
+    groupRow.querySelectorAll(REPEATABLE_ROW_SELECTOR).forEach((repeatableRow) => {
+      const rowAnswers = {};
+
+      repeatableRow.querySelectorAll(ROW_FIELD_SELECTOR).forEach((field) => {
+        const context = { ...answers, [CURRENT_ROW]: rowAnswers };
+        const visible = this.isVisible(field, context);
+        changed = this.toggle(field, visible) || changed;
+
+        if (visible) {
+          changed = this.applyOptions(field, context) || changed;
+          rowAnswers[field.dataset.ywConditionName] = this.valueOf(field);
+        }
+      });
+    });
+
+    return changed;
+  }
+
+  isVisible(row, answers) {
+    const conditions = this.conditionsFor(row);
+
+    return conditions === null || isSatisfied(conditions, answers);
+  }
+
+  // Hides options whose rule is not met and clears them when they were selected.
+  applyOptions(row, answers) {
+    let changed = false;
+
+    row.querySelectorAll('[data-yw-option-condition]').forEach((option) => {
+      if (option.closest(ROW_FIELD_SELECTOR) !== row.closest(ROW_FIELD_SELECTOR)) {
+        return;
+      }
+
+      const conditions = this.parse(option.dataset.ywOptionCondition);
+      const visible = conditions === null || isSatisfied(conditions, answers);
+      const target = option.tagName === 'OPTION' ? option : option.closest('label') ?? option.parentElement;
+
+      target.hidden = !visible;
+      option.disabled = !visible;
+
+      if (!visible && (option.selected || option.checked)) {
+        option.selected = false;
+        option.checked = false;
+        changed = true;
+      }
+    });
+
+    return changed;
+  }
+
   conditionsFor(row) {
-    if (!row.dataset.ywCondition) {
+    return this.parse(row.dataset.ywCondition);
+  }
+
+  parse(json) {
+    if (!json) {
       return null;
     }
 
     try {
-      return JSON.parse(row.dataset.ywCondition);
+      return JSON.parse(json);
     } catch {
       return null;
     }
