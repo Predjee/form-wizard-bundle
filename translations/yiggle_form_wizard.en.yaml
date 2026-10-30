@@ -113,6 +113,8 @@ yiggle_form_wizard:
     link_label: 'Thank you'
   email:
     summary_title: 'Submitted data'
+    'yes': 'Yes'
+    'no': 'No'
     receipt_title: 'Cost overview'
     total: 'Total'
     reference: 'Reference'

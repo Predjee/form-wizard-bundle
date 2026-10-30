@@ -14,7 +14,10 @@ use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
@@ -60,6 +63,51 @@ final class EmailNotifierReceiptTest extends TestCase
         self::assertSame($expectReceipt, $context['receipt'] !== null);
         self::assertSame('ref-1', $context['reference']);
         self::assertSame('completed', $context['paymentStatus']);
+    }
+
+    public function testSubjectAndTextUseVariables(): void
+    {
+        $sent = [];
+        $mailer = $this->createStub(MailerInterface::class);
+        $mailer->method('send')->willReturnCallback(static function (RawMessage $message) use (&$sent): void {
+            $sent[] = $message;
+        });
+
+        $wizard = new WizardForm('form');
+        $wizard->setTitle('Registration');
+        $wizard->setDisableCustomerMails(true);
+        $wizard->setSubject('Thanks {{first_name}} ({{referentie}})');
+        $wizard->setMailTextAdmin('<p>Hello {{first_name}}, {{nickname|friend}}</p>');
+        $wizard->setReceivers([[
+            'type' => 'receiver',
+            'email' => 'office@example.test',
+        ]]);
+        $step = new WizardStep('contact');
+        $wizard->addStep($step);
+        $field = new WizardField('first-name');
+        $field->setName('first_name');
+        $field->setType('text');
+        $step->addStepField(new WizardStepField($step, $field));
+
+        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission->method('getData')->willReturn([
+            'contact' => [
+                'first_name' => '<b>Ann</b>',
+            ],
+        ]);
+        $submission->method('getUuid')->willReturn('ref-1');
+        $submission->method('getCurrency')->willReturn('EUR');
+        $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable('2026-10-30'));
+
+        $calculator = $this->createStub(PriceCalculatorInterface::class);
+        $calculator->method('getReceipt')->willReturn(new WizardReceipt([], 0));
+
+        new EmailNotifier($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
+            ->notify($wizard, $submission);
+
+        self::assertInstanceOf(TemplatedEmail::class, $sent[0]);
+        self::assertSame('Thanks <b>Ann</b> (ref-1)', $sent[0]->getSubject());
+        self::assertSame('<p>Hello &lt;b&gt;Ann&lt;/b&gt;, friend</p>', $sent[0]->getContext()['introText']);
     }
 
     /**

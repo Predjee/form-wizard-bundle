@@ -23,6 +23,13 @@ yiggle_form_wizard:
     error_no_id: "Geen record geselecteerd om te exporteren."
 
   admin:
+    mail_variables:
+      insert: "Gegevens invoegen"
+      reference: "Referentie"
+      date: "Datum van inzending"
+      total: "Totaalbedrag"
+      payment_status: "Betaalstatus"
+      form: "Formuliernaam"
     condition:
       row_title: "Wanneer tonen in deze rij?"
       option_title: "Wanneer deze optie tonen?"

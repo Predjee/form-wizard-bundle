@@ -113,6 +113,8 @@ yiggle_form_wizard:
     link_label: 'Bedankt'
   email:
     summary_title: 'Ingevulde gegevens'
+    'yes': 'Ja'
+    'no': 'Nee'
     receipt_title: 'Overzicht van kosten'
     total: 'Totaal'
     reference: 'Referentie'

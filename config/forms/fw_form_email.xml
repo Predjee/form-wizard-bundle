@@ -6,7 +6,7 @@
     <properties>
         <section name="settings">
             <properties>
-                <property name="subject" type="text_line" colspan="12">
+                <property name="subject" type="fw_mail_subject" colspan="12">
                     <meta>
                         <title>yiggle_form_wizard.admin.email.subject</title>
                     </meta>
@@ -34,12 +34,12 @@
         </section>
         <section name="mail">
             <properties>
-                <property name="mailTextAdmin" type="text_editor">
+                <property name="mailTextAdmin" type="fw_mail_text">
                     <meta>
                         <title>yiggle_form_wizard.admin.email.admin_email_text</title>
                     </meta>
                 </property>
-                <property name="mailTextCustomer" type="text_editor">
+                <property name="mailTextCustomer" type="fw_mail_text">
                     <meta>
                         <title>yiggle_form_wizard.admin.email.customer_email_text</title>
                     </meta>

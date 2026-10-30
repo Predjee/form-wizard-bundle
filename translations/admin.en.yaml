@@ -23,6 +23,13 @@ yiggle_form_wizard:
     error_no_id: "No record selected for export."
 
   admin:
+    mail_variables:
+      insert: "Insert data"
+      reference: "Reference"
+      date: "Submission date"
+      total: "Total amount"
+      payment_status: "Payment status"
+      form: "Form name"
     condition:
       row_title: "When to show in this row?"
       option_title: "When to show this option?"

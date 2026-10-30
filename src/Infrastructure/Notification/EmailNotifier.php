@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRenderer;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
@@ -34,6 +35,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface
         private string $defaultFromName,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private PriceCalculatorInterface $priceCalculator,
+        private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
     ) {
     }
 
@@ -156,35 +158,86 @@ final readonly class EmailNotifier implements WizardNotifierInterface
             }
         }
 
+        $receipt = $this->priceCalculator->getReceipt($wizard, $submissionData);
+        $variables = $this->variables($wizard, $submission, $submissionData, $receipt);
+        $introText = $isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer();
+
         return new TemplatedEmail()
             ->from(new Address($fromEmail, $wizard->getFromName() ?: $this->defaultFromName))
-            ->subject($wizard->getSubject() ?: $wizard->getTitle())
+            ->subject($this->templateRenderer->render($wizard->getSubject() ?: $wizard->getTitle(), $variables, false))
             ->htmlTemplate('@YiggleFormWizard/emails/wizard_mail.html.twig')
             ->context([
                 'wizard' => $wizard,
                 'fields' => $displayFields,
-                'introText' => $isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer(),
+                'introText' => $this->templateRenderer->render($introText, $variables, true),
                 'showData' => $isAdmin || $wizard->isIncludeFormCopyInCustomerMail() || count($displayFields) > 0,
-                'receipt' => $this->receiptFor($wizard, $submissionData, $isAdmin),
+                'receipt' => $this->receiptFor($wizard, $receipt, $isAdmin),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
                 'paymentStatus' => $wizard->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
             ]);
     }
 
-    /**
-     * @param array<string, array<string, mixed>> $visibleData
-     */
-    private function receiptFor(WizardFormInterface $wizard, array $visibleData, bool $isAdmin): ?WizardReceiptInterface
+    private function receiptFor(WizardFormInterface $wizard, WizardReceiptInterface $receipt, bool $isAdmin): ?WizardReceiptInterface
     {
         $enabled = $isAdmin ? $wizard->isIncludeReceiptInAdminMail() : $wizard->isIncludeReceiptInCustomerMail();
-        if (! $enabled) {
-            return null;
+
+        return $enabled && ! $receipt->isEmpty() ? $receipt : null;
+    }
+
+    /**
+     * Field variables use the field name; general variables also have Dutch aliases.
+     *
+     * @param array<string, array<string, mixed>> $visibleData
+     * @return array<string, string>
+     */
+    private function variables(WizardFormInterface $wizard, WizardSubmissionInterface $submission, array $visibleData, WizardReceiptInterface $receipt): array
+    {
+        $variables = [];
+        foreach ($wizard->getSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                $stepData = $visibleData[$step->getUuid()] ?? [];
+                if (! \is_array($stepData) || ! \array_key_exists($field->getName(), $stepData) || isset($variables[$field->getName()])) {
+                    continue;
+                }
+
+                $variables[$field->getName()] = $this->stringify($this->translateValue($this->fieldValueMapper->map($field, $stepData[$field->getName()])));
+            }
         }
 
-        $receipt = $this->priceCalculator->getReceipt($wizard, $visibleData);
+        $currency = $submission->getCurrency();
+        $general = [
+            'reference' => $submission->getUuid(),
+            'date' => $submission->getCreatedAt()->format('d-m-Y'),
+            'total' => sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.')),
+            'payment_status' => $wizard->getPaymentMode() === PaymentMode::None ? '' : $this->trans('email.status.' . $submission->getStatus()->value),
+            'form' => $wizard->getTitle(),
+        ];
+        $aliases = [
+            'referentie' => 'reference',
+            'datum' => 'date',
+            'totaal' => 'total',
+            'betaalstatus' => 'payment_status',
+            'formulier' => 'form',
+        ];
+        foreach ($aliases as $alias => $name) {
+            $general[$alias] = $general[$name];
+        }
 
-        return $receipt->isEmpty() ? null : $receipt;
+        return [...$variables, ...$general];
+    }
+
+    private function stringify(mixed $value): string
+    {
+        return match (true) {
+            \is_array($value) && \array_key_exists('value', $value) => $this->stringify($value['value']),
+            \is_array($value) => implode(', ', array_filter(array_map($this->stringify(...), $value), static fn (string $part): bool => $part !== '')),
+            \is_bool($value) => $value ? $this->trans('email.yes') : $this->trans('email.no'),
+            \is_scalar($value) => (string) $value,
+            $value instanceof \DateTimeInterface => $value->format('d-m-Y'),
+            default => '',
+        };
     }
 
     private function translateValue(mixed $value): mixed

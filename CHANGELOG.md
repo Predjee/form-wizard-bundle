@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-201: mail subjects and texts support variables: `{{field_name}}` for any visible answer and `{{reference}}`, `{{date}}`, `{{total}}`, `{{payment_status}}`, `{{form}}` (Dutch aliases `referentie`, `datum`, `totaal`, `betaalstatus`, `formulier`), with an optional fallback `{{name|friend}}`. Editors insert them with an "Insert data" button at the cursor. Values are HTML-escaped; admin text is never evaluated as a template.
 - FW-203: emails can show the cost overview (lines, repeatable groups, total), the reference and the payment status. Switch it on per mail with "Show cost overview in mail to us / to the customer"; both are off by default.
 - Schema (FW-203): add two non-null boolean wizard-form columns `includeReceiptInAdminMail` and `includeReceiptInCustomerMail` with default `false`. Generate the migration in the host application; the bundle ships no migrations.
 - BC (FW-203): custom `WizardFormInterface` implementations must add the matching getters and setters. `EmailNotifier` requires `PriceCalculatorInterface`.

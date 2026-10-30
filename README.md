@@ -119,6 +119,10 @@ php bin/console sulu:admin:update-build
 
 Rebuild the admin after every bundle update that touches `assets/admin`. If your admin `package.json` installs the bundle as a `file:` dependency, run `npm install` in `assets/admin` first so the copy in `node_modules` is refreshed. The admin code is plain JavaScript (no JSX), because Sulu's webpack config only transpiles `sulu-*-bundle` packages from `node_modules`.
 
+#### Mail variables
+
+Mail subjects and texts accept variables, inserted with the **Insert data** button below the field: `{{field_name}}` for any answer (hidden answers are empty), and `{{reference}}`, `{{date}}`, `{{total}}`, `{{payment_status}}`, `{{form}}`. Add a fallback with `{{nickname|friend}}`. Values are escaped before they are inserted.
+
 #### Visibility rules
 
 Every field and every step has a **When to show?** section. Editors choose *Always show* or *Only show if…* and build the rule as a sentence: *[field] [is] [value]*. Only fields that come earlier in the form are offered, by label and grouped per step; operators and values follow the chosen field (its options for choice fields, nothing for checkboxes). With two or more rules they choose whether *all* or *any* must match. Fields inside a repeatable group and individual options of a choice field have the same section, so a participant's *Class* can depend on the *School* chosen in the same row (*In this row*). The builder warns when a rule points to a deleted field or option, or can never match, and collapsed blocks show an *Only visible under conditions* badge. Incomplete rules are rejected on save with HTTP 422.
