@@ -193,6 +193,7 @@ yiggle_form_wizard:
         checkbox: "Checkbox"
         checkbox_with_price: "Checkbox (with price)"
         choice_with_price: "Choice field (with price)"
+        quantity_with_price: "Quantity (with price)"
         radio_with_price: "Radio (with price)"
         wizard_repeatable_group: "Repeatable group"
         file_upload: "File upload"
@@ -249,6 +250,13 @@ yiggle_form_wizard:
 
       checkbox:
         default_checked: "Checked by default"
+
+      quantity_with_price:
+        price: "Price per item"
+        min: "Minimum quantity"
+        max: "Maximum quantity"
+        step: "Step"
+        default: "Default quantity"
 
       checkbox_with_price:
         default_checked: "Checked by default"

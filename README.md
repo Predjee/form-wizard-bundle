@@ -323,6 +323,10 @@ The bundle is designed to be extensible without modifying core code. See [docs/e
 
 ### Field Types
 
+Built in: text, multi-line text, e-mail, phone, date, whole and decimal number, checkbox, checkbox with price, choice with price (select, radio or checkboxes), yes/no with price, **quantity with price** (unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00"), repeatable group, file upload and text / image block. Free-text fields are limited server-side to 255 (text), 254 (e-mail), 40 (phone) and 5000 (multi-line) characters.
+
+Register your own type:
+
 ```php
 #[AsWizardFieldType]
 final class MyFieldTypeHandler implements WizardFieldTypeHandlerInterface

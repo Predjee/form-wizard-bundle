@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
+
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
+use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
+
+/**
+ * "Quantity × price", e.g. three tickets at € 15. The price always comes from the configuration and is
+ * calculated in cents: quantity × unit price. The quantity is validated against minimum, maximum and step.
+ */
+#[AsWizardFieldType]
+final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface
+{
+    use ConvertsMoney;
+
+    /** Upper bound when the editor sets no maximum, so a typo can never order thousands of items. */
+    private const int DEFAULT_MAX = 100;
+
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
+    #[\Override]
+    public function getKey(): string
+    {
+        return 'quantity_with_price';
+    }
+
+    #[\Override]
+    public function getSymfonyType(): string
+    {
+        return IntegerType::class;
+    }
+
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [ConditionOperator::Is, ConditionOperator::IsNot, ConditionOperator::GreaterThan, ConditionOperator::LessThan, ConditionOperator::IsFilled, ConditionOperator::IsEmpty];
+    }
+
+    #[\Override]
+    public function getSuluProperties(): array
+    {
+        $number = static fn (string $name, string $title, string $min, string $step, int $colspan = 3): array => [
+            'name' => $name,
+            'type' => 'number',
+            'meta' => [
+                'title' => 'yiggle_form_wizard.admin.field.quantity_with_price.' . $title,
+            ],
+            'colspan' => $colspan,
+            'params' => [
+                [
+                    'name' => 'min',
+                    'value' => $min,
+                ],
+                [
+                    'name' => 'step',
+                    'value' => $step,
+                ],
+            ],
+        ];
+
+        return [
+            $number('price', 'price', '0', '0.01', 4),
+            [
+                'name' => 'receiptLabel',
+                'type' => 'text_line',
+                'meta' => [
+                    'title' => 'yiggle_form_wizard.admin.field.receipt.label',
+                ],
+                'colspan' => 8,
+            ],
+            $number('minQuantity', 'min', '0', '1'),
+            $number('maxQuantity', 'max', '1', '1'),
+            $number('step', 'step', '1', '1'),
+            $number('defaultQuantity', 'default', '0', '1'),
+        ];
+    }
+
+    #[\Override]
+    public function getConstraints(array $config): array
+    {
+        $constraints = parent::getConstraints($config);
+        [$min, $max, $step] = $this->bounds($config);
+
+        $constraints[] = new Assert\Range(
+            minMessage: $this->translator->trans('yiggle_form_wizard.admin.field.range.min', [], 'yiggle_form_wizard') . ' {{ limit }}',
+            maxMessage: $this->translator->trans('yiggle_form_wizard.admin.field.range.max', [], 'yiggle_form_wizard') . ' {{ limit }}',
+            min: $min,
+            max: $max,
+        );
+        if ($step > 1) {
+            $constraints[] = new Assert\Callback(static function (mixed $value, $context) use ($min, $step): void {
+                if (\is_int($value) && ($value - $min) % $step !== 0) {
+                    $context->buildViolation('This value is not valid.')->addViolation();
+                }
+            });
+        }
+
+        return $constraints;
+    }
+
+    #[\Override]
+    public function buildSymfonyOptions(array $config): array
+    {
+        [$min, $max, $step] = $this->bounds($config);
+        $default = isset($config['defaultQuantity']) && is_numeric($config['defaultQuantity']) ? (int) $config['defaultQuantity'] : null;
+
+        return [
+            'required' => (bool) ($config['required'] ?? false),
+            'data' => $default !== null ? max($min, min($max, $default)) : null,
+            'attr' => [
+                'inputmode' => 'numeric',
+                'min' => $min,
+                'max' => $max,
+                'step' => $step,
+            ],
+            'help' => $config['help'] ?? null,
+        ];
+    }
+
+    #[\Override]
+    public function calculatePriceInCents(array $config, mixed $value): int
+    {
+        $quantity = $this->quantity($value);
+        [, $max] = $this->bounds($config);
+        if ($quantity <= 0 || $quantity > $max) {
+            return 0;
+        }
+
+        return $quantity * max(0, $this->eurosToCents($config['price'] ?? 0));
+    }
+
+    #[\Override]
+    public function getReceiptDescription(array $config, mixed $value): ?string
+    {
+        $quantity = $this->quantity($value);
+        if ($quantity <= 0) {
+            return null;
+        }
+
+        // The receipt shows the label itself; the description adds "3 × € 15,00".
+        return \sprintf('%d × € %s', $quantity, number_format(max(0, $this->eurosToCents($config['price'] ?? 0)) / 100, 2, ',', '.'));
+    }
+
+    #[\Override]
+    public function shouldTriggerReceiptUpdate(array $config): bool
+    {
+        return $this->eurosToCents($config['price'] ?? 0) > 0;
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @return array{int, int, int}
+     */
+    private function bounds(array $config): array
+    {
+        $min = isset($config['minQuantity']) && is_numeric($config['minQuantity']) ? max(0, (int) $config['minQuantity']) : 0;
+        $max = isset($config['maxQuantity']) && is_numeric($config['maxQuantity']) ? max(1, (int) $config['maxQuantity']) : self::DEFAULT_MAX;
+        $step = isset($config['step']) && is_numeric($config['step']) ? max(1, (int) $config['step']) : 1;
+
+        return [$min, max($min, $max), $step];
+    }
+
+    private function quantity(mixed $value): int
+    {
+        return \is_int($value) || (\is_string($value) && ctype_digit($value)) ? (int) $value : 0;
+    }
+}

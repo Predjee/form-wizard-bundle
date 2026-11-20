@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-304: new **Quantity (with price)** field: unit price, minimum, maximum (default 100), step and default quantity. The price is quantity × unit price in cents and always comes from the configuration; the receipt shows "3 × € 15,00". Works inside repeatable groups and in rules (is, greater than, less than…). Rebuild the Sulu admin after updating.
 - Security: text, e-mail, phone and multi-line text fields now have a server-side maximum length (255, 254, 40 and 5000 characters), so unbounded input can no longer fill the session or the database.
 - Admin: saving a form is refused (HTTP 422 with a clear message) when a field or repeatable row field has an unusable name (key) or the same name as another field in the same step or row. Such names used to break the public form or let one answer overwrite another.
 - Security (FW-503, part 1): public wizards get spam protection without a captcha or extra package: a hidden honeypot field, a minimum of 3 seconds between opening and finishing, and at most 20 finished wizards per IP address per hour (application cache). Blocked submissions see the normal success page but are logged and neither stored nor mailed; over the limit the step shows an error with HTTP 429. Configure under `yiggle_form_wizard.spam_protection` (`honeypot`, `min_seconds`, `max_completions`, `interval`; 0 disables a check). Templates that render `form_rest(form)` need no change.

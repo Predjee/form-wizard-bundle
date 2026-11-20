@@ -193,6 +193,7 @@ yiggle_form_wizard:
         checkbox: "Checkbox"
         checkbox_with_price: "Checkbox (met prijs)"
         choice_with_price: "Keuzeveld (met prijs)"
+        quantity_with_price: "Aantal (met prijs)"
         radio_with_price: "Radio (met prijs)"
         wizard_repeatable_group: "Herhaalbare groep"
         file_upload: "Bestand uploaden"
@@ -249,6 +250,13 @@ yiggle_form_wizard:
 
       checkbox:
         default_checked: "Standaard aangevinkt"
+
+      quantity_with_price:
+        price: "Prijs per stuk"
+        min: "Minimum aantal"
+        max: "Maximum aantal"
+        step: "Stapgrootte"
+        default: "Standaard aantal"
 
       checkbox_with_price:
         default_checked: "Standaard aangevinkt"

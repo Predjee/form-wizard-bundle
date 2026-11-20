@@ -44,7 +44,7 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 - [x] [FW-301 – Bestand uploaden](19-FW-301-file-upload.md)
 - [x] [FW-302 – Tekst- of afbeeldingsblok](20-FW-302-content-block.md)
 - [ ] [FW-303 – Verborgen veld en vooraf invullen via link](21-FW-303-hidden-prefill.md)
-- [ ] [FW-304 – Aantal × prijs](22-FW-304-quantity-price.md)
+- [x] [FW-304 – Aantal × prijs](22-FW-304-quantity-price.md)
 - [ ] [FW-602 – Testbetaalprovider voor lokaal en CI](23-FW-602-fake-payment-provider.md)
 - [ ] [FW-603 – Maker- en debug-commands](24-FW-603-maker-commands.md)
 
