@@ -68,4 +68,10 @@ final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler
             'help' => $config['help'] ?? null,
         ];
     }
+
+    #[\Override]
+    protected function maxLength(): ?int
+    {
+        return 40;
+    }
 }

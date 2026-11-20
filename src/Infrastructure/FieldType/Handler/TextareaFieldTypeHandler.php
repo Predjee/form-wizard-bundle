@@ -64,4 +64,10 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler
             'help' => $config['help'] ?? null,
         ];
     }
+
+    #[\Override]
+    protected function maxLength(): ?int
+    {
+        return 5000;
+    }
 }

@@ -28,6 +28,11 @@ abstract class AbstractWizardFieldTypeHandler implements WizardFieldTypeHandlerI
             $constraints[] = new Assert\NotBlank();
         }
 
+        // Free text is stored in the session and the submission: never accept unbounded input.
+        if ($this->maxLength() !== null) {
+            $constraints[] = new Assert\Length(max: $this->maxLength());
+        }
+
         return $constraints;
     }
 
@@ -35,6 +40,14 @@ abstract class AbstractWizardFieldTypeHandler implements WizardFieldTypeHandlerI
     public function isAllowedInsideRepeatableGroup(): bool
     {
         return true;
+    }
+
+    /**
+     * Maximum number of characters for free-text fields; null for other fields.
+     */
+    protected function maxLength(): ?int
+    {
+        return null;
     }
 
     protected function shouldUseNotBlankForRequired(): bool
