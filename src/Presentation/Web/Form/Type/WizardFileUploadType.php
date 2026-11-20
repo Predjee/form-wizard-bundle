@@ -70,6 +70,13 @@ final class WizardFileUploadType extends AbstractType
                 if (! $upload instanceof UploadedFile) {
                     continue;
                 }
+                // Never store more than allowed: extra files would only fill the temporary storage.
+                if (\count($files) >= $maxFiles) {
+                    $errors[] = $this->message('count', [
+                        '%count%' => $maxFiles,
+                    ]);
+                    break;
+                }
 
                 $error = $this->check($upload, $kinds, $maxBytes);
                 if ($error !== null) {

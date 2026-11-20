@@ -119,6 +119,27 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('spam_protection')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->booleanNode('honeypot')->defaultTrue()->end()
+                        ->integerNode('min_seconds')
+                            ->info('Minimum seconds between opening and finishing a wizard; 0 disables the check.')
+                            ->defaultValue(3)
+                            ->min(0)
+                        ->end()
+                        ->integerNode('max_completions')
+                            ->info('Finished wizards per IP address per interval; 0 disables the limit.')
+                            ->defaultValue(20)
+                            ->min(0)
+                        ->end()
+                        ->integerNode('interval')
+                            ->info('Length of the rate limit window in seconds.')
+                            ->defaultValue(3600)
+                            ->min(60)
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('payment')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -174,6 +195,9 @@ final class YiggleFormWizardBundle extends AbstractBundle
             'yiggle_form_wizard.limits.max_repeatable_rows',
             $config['limits']['max_repeatable_rows']
         );
+        foreach (['honeypot', 'min_seconds', 'max_completions', 'interval'] as $option) {
+            $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
+        }
         $builder->setParameter('yiggle_form_wizard.payment.mollie.enabled', $config['payment']['mollie']['enabled']);
         $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $config['payment']['mollie']['api_key']);
         $builder->setParameter(

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
 
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Component\Form\Flow\ButtonFlowInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Form\Flow\FormFlowInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -27,6 +31,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType;
+use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
 
 /**
  * @internal Runtime helper responsible for resolving wizard state during rendering.
@@ -45,6 +50,9 @@ final readonly class WizardRuntime
         private WizardSubmissionRepositoryInterface $submissions,
         private WizardPaymentInitiatorInterface $paymentInitiator,
         private EventBusInterface $events,
+        private ?SpamGuard $spamGuard = null,
+        private ?TranslatorInterface $translator = null,
+        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -81,6 +89,24 @@ final readonly class WizardRuntime
         $flow = $this->formFactory->create(WizardFlowType::class, [], [
             'wizard' => $wizard,
         ]);
+
+        $this->spamGuard?->observe($request, $id);
+        if ($request->isMethod('POST') && $this->spamGuard?->isLimited($request) === true) {
+            $this->logger->warning('Form wizard: rate limit reached, request not processed.', ['wizard' => $id, 'ip' => $request->getClientIp()]);
+            $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.validation.rate_limited', [], 'yiggle_form_wizard') ?? 'Too many submissions, please try again later.'));
+
+            return WizardRuntimeResult::render(
+                wizard: $wizard,
+                wizardId: $id,
+                form: $flow->createView(),
+                receipt: $this->receiptResolver->fromFlow($flow, $wizard),
+                isCompleted: false,
+                variantTemplate: $variantTemplate,
+                showReceipt: false,
+                status: Response::HTTP_TOO_MANY_REQUESTS,
+            );
+        }
+
         $submittedStep = $flow->getCursor()->getCurrentStep();
         $flow->handleRequest($request);
 
@@ -94,6 +120,18 @@ final readonly class WizardRuntime
             $current = $flow->getData();
             $finalArray = array_replace(\is_array($stored) ? $stored : [], \is_array($current) ? $current : []);
             $finalData = WizardFlowData::fromArray($finalArray);
+
+            $suspicion = $this->spamGuard?->suspicion($request, $id);
+            $this->spamGuard?->forget($request, $id);
+            if ($suspicion !== null) {
+                // Looks like the normal success to the sender, but nothing is stored or mailed.
+                $this->logger->warning('Form wizard: submission blocked as spam.', ['wizard' => $id, 'reason' => $suspicion, 'ip' => $request->getClientIp()]);
+                $flow->getConfig()->getDataStorage()->clear();
+                $this->completionState->markCompleted($id);
+
+                return WizardRuntimeResult::response(new RedirectResponse($this->resolveHostUrl($request, $id), Response::HTTP_SEE_OTHER));
+            }
+            $this->spamGuard?->countCompletion($request);
 
             try {
                 $result = ($this->completeWizard)(new CompleteWizardRequest(

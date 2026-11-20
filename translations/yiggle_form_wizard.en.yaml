@@ -1,5 +1,6 @@
 yiggle_form_wizard:
   validation:
+    rate_limited: "Too many submissions were sent from this connection. Please try again later."
     file:
       type: "\"%name%\" is not an allowed file type."
       size: "A file can be at most %size% MB."

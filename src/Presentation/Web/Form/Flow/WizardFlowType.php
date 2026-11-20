@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Flow;
 
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Flow\AbstractFlowType;
 use Symfony\Component\Form\Flow\DataStorage\DataStorageInterface;
 use Symfony\Component\Form\Flow\FormFlowBuilderInterface;
@@ -20,12 +21,14 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap;
 use Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardNavigatorType;
+use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
 
 final class WizardFlowType extends AbstractFlowType
 {
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
+        private readonly ?SpamGuard $spamGuard = null,
     ) {
     }
 
@@ -68,6 +71,23 @@ final class WizardFlowType extends AbstractFlowType
                 'wizard_step' => $stepEntity,
                 'property_path' => '[' . $uuid . ']',
             ], skip: fn (mixed $data): bool => ! $this->visibility($wizard, $data)->isStepVisible($uuid));
+        }
+
+        if ($this->spamGuard?->usesHoneypot() === true) {
+            // Hidden from people (and screen readers); bots that fill every field reveal themselves.
+            $builder->add(SpamGuard::HONEYPOT, TextType::class, [
+                'mapped' => false,
+                'required' => false,
+                'label' => false,
+                'row_attr' => [
+                    'hidden' => 'hidden',
+                    'aria-hidden' => 'true',
+                ],
+                'attr' => [
+                    'tabindex' => '-1',
+                    'autocomplete' => 'off',
+                ],
+            ]);
         }
 
         $builder->add('_wizard_id', HiddenType::class, [

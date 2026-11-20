@@ -1,5 +1,6 @@
 yiggle_form_wizard:
   validation:
+    rate_limited: "Er zijn vanaf deze verbinding te veel inschrijvingen verstuurd. Probeer het later opnieuw."
     file:
       type: "\"%name%\" is geen toegestaan bestandstype."
       size: "Een bestand mag maximaal %size% MB zijn."
