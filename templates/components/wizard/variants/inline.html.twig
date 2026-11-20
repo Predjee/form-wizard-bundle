@@ -1,45 +1,19 @@
-<div class="yw-inline"
-     data-controller="yiggle--form-wizard-bundle--field-validation yiggle--form-wizard-bundle--condition"
-     data-action="input->yiggle--form-wizard-bundle--condition#refresh change->yiggle--form-wizard-bundle--condition#refresh"
->
-    {{ form_start(form) }}
+<div class="{{ yw_class('inline') }}">
+    {{ form_start(form, { attr: yw_form_attributes(wizardId) }) }}
+
     {% if stepCount > 1 %}
-        {% include '@YiggleFormWizard/components/wizard/_header.html.twig' with {
-            wizard: wizard,
-            stepIndex: stepIndex,
-            stepCount: stepCount,
-            stepsView: stepsView,
-            currentStepEntity: currentStepEntity
-        } only %}
+        {% include '@YiggleFormWizard/components/wizard/_header.html.twig' with { stepIndex: stepIndex, stepCount: stepCount, stepsView: stepsView, wizard: wizard } only %}
     {% endif %}
 
-    <div class="yw-inline__body">
-        {% if form is not null %}
-            {% include '@YiggleFormWizard/components/wizard/_fields.html.twig' with {
-                form: form,
-                wizard: wizard,
-                stepIndex: stepIndex
-            } only %}
-
-            {% if showReceipt %}
-                <div class="yw-inline__receipt">
-                    {% include '@YiggleFormWizard/components/wizard/_sidebar.html.twig' with {
-                        receipt: receipt,
-                        currency: wizard.currency ?? 'EUR'
-                    } only %}
-                </div>
-            {% endif %}
-
-            <div class="yw-inline__actions">
-                {% include '@YiggleFormWizard/components/wizard/_actions.html.twig' with {
-                    form: form,
-                    wizard: wizard,
-                    stepIndex: stepIndex,
-                    stepCount: stepCount
-                } only %}
-            </div>
+    <div class="{{ yw_class('main') }}">
+        {% include '@YiggleFormWizard/components/wizard/_step_intro.html.twig' with { step: currentStepEntity } only %}
+        {% include '@YiggleFormWizard/components/wizard/_fields.html.twig' with { form: form } only %}
+        {% if showReceipt %}
+            {% include '@YiggleFormWizard/components/wizard/_sidebar.html.twig' with { receipt: receipt } only %}
         {% endif %}
+        {% include '@YiggleFormWizard/components/wizard/_actions.html.twig' with { form: form } only %}
     </div>
-    <div style="display:none">{{ form_rest(form) }}</div>
+
+    <div hidden>{{ form_rest(form) }}</div>
     {{ form_end(form) }}
 </div>

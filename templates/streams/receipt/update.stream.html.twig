@@ -1,25 +1,15 @@
-<turbo-stream action="replace" target="wizard-receipt-container">
+<turbo-stream action="update" target="wizard-receipt-container">
     <template>
-        <div id="wizard-receipt-container" class="yw-receipt">
-            {% include '@YiggleFormWizard/components/wizard/_receipt.html.twig' with { receipt: receipt } only %}
-        </div>
+        {% include '@YiggleFormWizard/components/wizard/_receipt.html.twig' with { receipt: receipt } only %}
     </template>
 </turbo-stream>
 
-<turbo-stream action="replace" target="wizard-receipt-container-mobile">
-    <template>
-        <span class="yw-mobile-total-value" id="wizard-receipt-container-mobile">
-            {{ (receipt.totalInCents / 100)|format_currency('EUR', {rounding_mode: 'floor'}) }}
-        </span>
-    </template>
+<turbo-stream action="update" target="wizard-receipt-container-mobile">
+    <template>{{ (receipt.totalInCents / 100)|format_currency('EUR') }}</template>
 </turbo-stream>
 
-<turbo-stream action="replace" target="wizard-receipt-mobile-body">
+<turbo-stream action="update" target="wizard-receipt-mobile-body">
     <template>
-        <div class="yw-mobile-body" id="wizard-receipt-mobile-body">
-            <div>
-                {% include '@YiggleFormWizard/components/wizard/_receipt_mobile_body.html.twig' with { receipt: receipt } only %}
-            </div>
-        </div>
+        {% include '@YiggleFormWizard/components/wizard/_receipt.html.twig' with { receipt: receipt, compact: true } only %}
     </template>
 </turbo-stream>

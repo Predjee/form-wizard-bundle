@@ -85,7 +85,7 @@ export default class extends Controller {
   }
 
   clearRowErrors(row) {
-    row.querySelectorAll(".yw-errors").forEach((el) => el.remove())
+    row.querySelectorAll(".yw-errors").forEach((el) => el.replaceChildren())
   }
 
   refreshTitles() {

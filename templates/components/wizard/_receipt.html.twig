@@ -1,59 +1,46 @@
+{# The one receipt partial: sidebar, mobile overview and stream updates all render this. #}
 {% trans_default_domain 'yiggle_form_wizard' %}
+{% macro line(line) %}
+    <li class="{{ yw_class('receipt_line') }}">
+        <span>
+            {{- line.label -}}
+            {%- if line.description %} <small class="{{ yw_class('receipt_line_description') }}">{{ line.description }}</small>{% endif -%}
+        </span>
+        <span>{{ (line.amountCents / 100)|format_currency('EUR') }}</span>
+    </li>
+{% endmacro %}
 
-<div class="yw-receipt">
-    <div class="yw-receipt-head">
-        <div class="yw-receipt-title">{{ 'yiggle_form_wizard.wizard.receipt.title'|trans }}</div>
-    </div>
+<div class="{{ yw_class('receipt') }}">
+    {% if not compact|default(false) %}
+        <div class="{{ yw_class('receipt_title') }}">{{ 'yiggle_form_wizard.wizard.receipt.title'|trans }}</div>
+    {% endif %}
 
     {% if receipt.isEmpty() %}
-        <div class="yw-receipt-empty">{{ 'yiggle_form_wizard.wizard.receipt.empty'|trans }}</div>
+        <p class="{{ yw_class('receipt_empty') }}">{{ 'yiggle_form_wizard.wizard.receipt.empty'|trans }}</p>
     {% else %}
         {% if receipt.ungroupedLines|length > 0 %}
-            <div class="yw-receipt-group">
-                <ul class="yw-receipt-lines">
-                    {% for line in receipt.ungroupedLines %}
-                        <li class="yw-receipt-line">
-                            <div>
-                                {{ line.label }}
-                                {% if line.description %}<small>{{ line.description }}</small>{% endif %}
-                            </div>
-                            <div>{{ (line.amountCents / 100)|format_currency('EUR', {rounding_mode: 'floor'}) }}</div>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </div>
+            <ul class="{{ yw_class('receipt_lines') }}">
+                {% for line in receipt.ungroupedLines %}{{ _self.line(line) }}{% endfor %}
+            </ul>
         {% endif %}
 
         {% for group in receipt.groupedLines %}
-            <div class="yw-receipt-group">
-                <div class="yw-receipt-group-title">
-                    <strong>{{ group.title }}</strong>
-                </div>
-
+            <div class="{{ yw_class('receipt_group') }}">
+                <div class="{{ yw_class('receipt_group_title') }}">{{ group.title }}</div>
                 {% for item in group.items %}
-                    <div class="yw-receipt-group-item">
-                        <div class="yw-receipt-group-item-title">{{ item.title }}</div>
-                        <ul class="yw-receipt-lines">
-                            {% for line in item.lines %}
-                                <li class="yw-receipt-line">
-                                    <div>
-                                        {{ line.label }}
-                                        {% if line.description %}<small>{{ line.description }}</small>{% endif %}
-                                    </div>
-                                    <div>{{ (line.amountCents / 100)|format_currency('EUR', {rounding_mode: 'floor'}) }}</div>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
+                    <div class="{{ yw_class('receipt_item_title') }}">{{ item.title }}</div>
+                    <ul class="{{ yw_class('receipt_lines') }}">
+                        {% for line in item.lines %}{{ _self.line(line) }}{% endfor %}
+                    </ul>
                 {% endfor %}
             </div>
         {% endfor %}
     {% endif %}
 
-    <div class="yw-receipt-total">
-        <span>{{ 'yiggle_form_wizard.wizard.receipt.total'|trans }}</span>
-        <span class="yw-receipt-total-value">
-            {{ (receipt.totalInCents / 100)|format_currency('EUR', {rounding_mode: 'floor'}) }}
-        </span>
-    </div>
+    {% if not compact|default(false) %}
+        <div class="{{ yw_class('receipt_total') }}">
+            <span>{{ 'yiggle_form_wizard.wizard.receipt.total'|trans }}</span>
+            <span class="{{ yw_class('receipt_total_value') }}">{{ (receipt.totalInCents / 100)|format_currency('EUR') }}</span>
+        </div>
+    {% endif %}
 </div>

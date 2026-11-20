@@ -1,5 +1,14 @@
 # Upgrading
 
+
+## Unreleased: framework-agnostic templates (FW-403–405)
+
+- Templates render `yw-*` hook classes plus `yiggle_form_wizard.theme.classes`. If you copied templates only to change classes, delete the overrides and configure the classes instead (see `docs/extension-points.md`).
+- The step title is an `h2` by default; set `theme.heading_level: 1` for the old `h1`.
+- `_receipt_mobile_body.html.twig` and `_content.html.twig` were removed. Overrides that include `_receipt_mobile_body` keep working only if you also override that file.
+- Every field now renders an empty `.yw-errors#{id}_errors` container; CSS that styles `.yw-errors` should hide it when empty (`.yw-errors:empty { display: none }`).
+- Mail colors moved to `yiggle_form_wizard.mail.theme`; set it to keep your own palette.
+
 ## Unreleased: FW-102 server-side condition enforcement
 
 - Configured conditions now affect validation, stored submissions, pricing, mail and exports.

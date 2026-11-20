@@ -1,28 +1,21 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
-
-<div class="yw-success">
-    <div class="yw-success-card">
-        <h2 class="yw-success-title">{{ wizard.successTitle ?: 'yiggle_form_wizard.payment.success_title'|trans }}</h2>
-        <div class="yw-success-text">
+<div class="{{ yw_class('status') }}" role="status">
+    <div class="{{ yw_class('status_card') }}">
+        <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ wizard.successTitle ?: 'yiggle_form_wizard.payment.success_title'|trans }}</{{ yw_heading() }}>
+        <div class="{{ yw_class('status_text') }}">
             {{ wizard.successText ? wizard.successText|sanitize_html('yiggle_form_wizard.admin_html') : 'yiggle_form_wizard.payment.success_text'|trans }}
         </div>
 
         {% if wizard.showSummary and receipt is defined and receipt is not null and receipt.getTotalCents > 0 %}
-            <div class="yw-success-summary">
-                <h3 class="yw-summary-group-title">{{ 'yiggle_form_wizard.wizard.summary.details_title'|trans }}</h3>
-
-                {% include '@YiggleFormWizard/components/wizard/_summary_details.html.twig' with { receipt: receipt } %}
+            <div class="{{ yw_class('summary') }}">
+                <{{ yw_heading(1) }} class="{{ yw_class('summary_title') }}">{{ 'yiggle_form_wizard.wizard.summary.details_title'|trans }}</{{ yw_heading(1) }}>
+                {% include '@YiggleFormWizard/components/wizard/_summary_details.html.twig' with { receipt: receipt } only %}
             </div>
         {% endif %}
 
         {% if wizard.successLink.href|default(null) %}
-            <div class="yw-success-actions">
-                <sulu-link
-                    data-turbo-frame="_top"
-                    class="yw-btn yw-btn-primary"
-                    href="{{ wizard.successLink.href }}"
-                    type="button"
-                />
+            <div class="{{ yw_class('status_actions') }}">
+                <sulu-link data-turbo-frame="_top" class="{{ yw_class('button_primary') }}" href="{{ wizard.successLink.href }}" type="button" />
             </div>
         {% endif %}
     </div>

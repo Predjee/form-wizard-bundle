@@ -1,25 +1,22 @@
-{# @YiggleFormWizard/components/wizard/_actions.html.twig #}
-{% trans_default_domain 'yiggle_form_wizard' %}
-
-<footer class="yw-actions">
-    <div class="yw-actions-left">
-        {% if form.navigator.back is defined %}
-            {{ form_widget(form.navigator.back, { attr: { class: 'yw-btn yw-btn-secondary' } }) }}
+{% set nav = form.navigator ?? null %}
+<footer class="{{ yw_class('actions') }}">
+    <div class="{{ yw_class('actions_start') }}">
+        {% if nav.back is defined %}
+            {{ form_widget(nav.back, { attr: nav.back.vars.attr|merge({ class: yw_class('button_secondary') }) }) }}
         {% endif %}
     </div>
-
-    <div class="yw-actions-right">
-        {% if form.navigator.next is defined %}
-            {{ form_widget(form.navigator.next, { attr: { class: 'yw-btn yw-btn-primary' } }) }}
+    <div class="{{ yw_class('actions_end') }}">
+        {% if nav.next is defined %}
+            {{ form_widget(nav.next, { attr: nav.next.vars.attr|merge({ class: yw_class('button_primary') }) }) }}
         {% endif %}
-        {% if form.navigator.finish is defined %}
-            {{ form_widget(form.navigator.finish, { attr: { class: 'yw-btn yw-btn-primary' } }) }}
+        {% if nav.finish is defined %}
+            {{ form_widget(nav.finish, { attr: nav.finish.vars.attr|merge({ class: yw_class('button_primary') }) }) }}
         {% endif %}
     </div>
 </footer>
 
-{% if form.navigator.reset is defined %}
-    <div class="yw-reset-wrapper">
-        {{ form_widget(form.navigator.reset, { attr: { class: 'yw-btn-link-muted' } }) }}
+{% if nav.reset is defined %}
+    <div class="{{ yw_class('reset') }}">
+        {{ form_widget(nav.reset, { attr: nav.reset.vars.attr|merge({ class: yw_class('button_link') }) }) }}
     </div>
 {% endif %}

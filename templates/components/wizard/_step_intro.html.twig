@@ -1,0 +1,6 @@
+{%- if step -%}
+    <{{ yw_heading() }} class="{{ yw_class('title') }}">{{ step.title }}</{{ yw_heading() }}>
+    {%- if step.stepInstruction -%}
+        <div class="{{ yw_class('lead') }}">{{ step.stepInstruction|sanitize_html('yiggle_form_wizard.admin_html') }}</div>
+    {%- endif -%}
+{%- endif -%}

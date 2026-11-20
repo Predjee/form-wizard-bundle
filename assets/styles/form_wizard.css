@@ -107,16 +107,20 @@
 
 .yw-shell .yw-progress-track {
     flex-grow: 1;
+    display: flex;
+    gap: 4px;
+}
+
+.yw-shell .yw-progress-segment {
+    flex: 1;
     height: 8px;
     border-radius: 999px;
     background: var(--yw-border);
-    overflow: hidden;
+    transition: background 0.3s ease;
 }
 
-.yw-shell .yw-progress-fill {
-    height: 100%;
+.yw-shell .yw-progress-segment.is-done {
     background: var(--yw-primary);
-    transition: width 0.6s ease;
 }
 
 .yw-shell .yw-progress-meta {
@@ -422,18 +426,18 @@
    Error states op velden
    ========================================================================== */
 
-.yw-shell .yw-field:has(> .yw-errors) .yw-label,
-.yw-shell .yw-field:has(> .yw-control + .yw-errors) .yw-label,
-.yw-shell .yw-field:has(> .yw-control ~ .yw-errors) .yw-label {
+.yw-shell .yw-field:has(> .yw-errors:not(:empty)) .yw-label,
+.yw-shell .yw-field:has(> .yw-control + .yw-errors:not(:empty)) .yw-label,
+.yw-shell .yw-field:has(> .yw-control ~ .yw-errors:not(:empty)) .yw-label {
     color: var(--yw-danger);
 }
 
-.yw-shell .yw-field:has(> .yw-control + .yw-errors) .yw-input,
-.yw-shell .yw-field:has(> .yw-control ~ .yw-errors) .yw-input {
+.yw-shell .yw-field:has(> .yw-control + .yw-errors:not(:empty)) .yw-input,
+.yw-shell .yw-field:has(> .yw-control ~ .yw-errors:not(:empty)) .yw-input {
     border-color: var(--yw-danger) !important;
 }
 
-.yw-shell .yw-field:has(> .yw-errors) .yw-selection-card {
+.yw-shell .yw-field:has(> .yw-errors:not(:empty)) .yw-selection-card {
     border-color: var(--yw-danger) !important;
     background: var(--yw-danger-bg);
 }
@@ -472,20 +476,20 @@
 }
 
 .yw-shell turbo-frame[data-row-action="true"] .yw-input,
-.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(.yw-control + .yw-errors) .yw-input,
-.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(.yw-control ~ .yw-errors) .yw-input {
+.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(.yw-control + .yw-errors:not(:empty)) .yw-input,
+.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(.yw-control ~ .yw-errors:not(:empty)) .yw-input {
     border-color: var(--yw-border) !important;
 }
 
 .yw-shell turbo-frame[data-row-action="true"] .yw-label,
-.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-errors) .yw-label,
-.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-control + .yw-errors) .yw-label,
-.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-control ~ .yw-errors) .yw-label {
+.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-errors:not(:empty)) .yw-label,
+.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-control + .yw-errors:not(:empty)) .yw-label,
+.yw-shell turbo-frame[data-row-action="true"] .yw-field:has(> .yw-control ~ .yw-errors:not(:empty)) .yw-label {
     color: var(--yw-text) !important;
 }
 
 .yw-shell turbo-frame[data-row-action="true"] .yw-selection-card,
-.yw-shell turbo-frame[data-row-action="true"] .yw-field .yw-selection-card:has(.yw-errors) {
+.yw-shell turbo-frame[data-row-action="true"] .yw-field .yw-selection-card:has(.yw-errors:not(:empty)) {
     border-color: var(--yw-border) !important;
     background: var(--yw-card) !important;
     box-shadow: none !important;
@@ -716,10 +720,6 @@
     }
 }
 
-.yw-shell #yw-receipt-toggle {
-    display: none;
-}
-
 .yw-shell .yw-mobile-header {
     padding: 16px 20px;
     display: flex;
@@ -727,61 +727,31 @@
     align-items: center;
     cursor: pointer;
     user-select: none;
-    background: #ffffff;
-    position: relative;
-    z-index: 2;
-}
-
-.yw-shell .yw-mobile-total-label {
+    list-style: none;
     font-size: 13px;
     font-weight: 700;
     color: var(--yw-muted);
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
-.yw-shell .yw-mobile-total-label::after {
-    content: "▼";
-    font-size: 10px;
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    display: inline-block;
+.yw-shell .yw-mobile-header::-webkit-details-marker {
+    display: none;
 }
 
-.yw-shell .yw-mobile-total-value {
-    font-weight: 700;
+.yw-shell .yw-mobile-header .yw-receipt-total-value {
     font-size: 16px;
     color: var(--yw-primary);
 }
 
 .yw-shell .yw-mobile-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-    background: #ffffff;
-}
-
-.yw-shell .yw-mobile-body > div {
-    min-height: 0;
-    visibility: hidden;
-    transition: visibility 0.3s;
-    padding: 0 20px;
-}
-
-.yw-shell #yw-receipt-toggle:checked ~ .yw-mobile-body {
-    grid-template-rows: 1fr;
     max-height: 65vh;
     overflow-y: auto;
+    padding: 0 20px 24px;
 }
 
-.yw-shell #yw-receipt-toggle:checked ~ .yw-mobile-body > div {
-    visibility: visible;
-    padding-bottom: 24px;
-}
-
-.yw-shell #yw-receipt-toggle:checked ~ .yw-mobile-header .yw-mobile-total-label::after {
-    transform: rotate(180deg);
+.yw-shell .yw-mobile-body .yw-receipt {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
 }
 
 .yw-shell .yw-mobile-line {
@@ -1168,4 +1138,86 @@
 .yw-shell .yw-summary-badge .yw-summary-price {
     color: var(--yw-muted);
     font-weight: 800;
+}
+
+
+/* ==========================================================================
+   Markup contract helpers (framework-agnostic templates)
+   ========================================================================== */
+
+.yw-shell .yw-col-1 { --yw-col: 1; }
+.yw-shell .yw-col-2 { --yw-col: 2; }
+.yw-shell .yw-col-3 { --yw-col: 3; }
+.yw-shell .yw-col-4 { --yw-col: 4; }
+.yw-shell .yw-col-5 { --yw-col: 5; }
+.yw-shell .yw-col-6 { --yw-col: 6; }
+.yw-shell .yw-col-7 { --yw-col: 7; }
+.yw-shell .yw-col-8 { --yw-col: 8; }
+.yw-shell .yw-col-9 { --yw-col: 9; }
+.yw-shell .yw-col-10 { --yw-col: 10; }
+.yw-shell .yw-col-11 { --yw-col: 11; }
+.yw-shell .yw-col-12 { --yw-col: 12; }
+
+.yw-shell .yw-errors:empty {
+    display: none;
+}
+
+.yw-shell .yw-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.yw-shell .yw-legend {
+    float: none;
+    width: 100%;
+    padding: 0;
+}
+
+.yw-shell .yw-receipt-line-description {
+    display: block;
+    color: var(--yw-muted);
+}
+
+.yw-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.yw-page {
+    padding: 32px 16px;
+    background: var(--yw-bg);
+    color: var(--yw-text);
+    font-family: system-ui, sans-serif;
+}
+
+.yw-page-card {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 32px;
+    background: var(--yw-card);
+    border: 1px solid var(--yw-border);
+    border-radius: var(--yw-radius-lg);
+}
+
+.yw-page-title {
+    margin: 0 0 16px;
+    font-size: 22px;
+}
+
+.yw-page-amount {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.yw-alert-error {
+    color: var(--yw-danger);
 }

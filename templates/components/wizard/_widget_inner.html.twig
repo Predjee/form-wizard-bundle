@@ -1,29 +1,21 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
 
-<div class="yw-shell">
+<div class="{{ yw_class('shell') }}">
     {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
         {% include '@YiggleFormWizard/components/wizard/_payment_result.html.twig' with { wizard: wizard, completionStatus: completionStatus, retryToken: retryToken } only %}
     {% elseif isCompleted %}
-        {% include '@YiggleFormWizard/components/wizard/_success.html.twig' with {
-            wizard: wizard,
-            wizardId: wizardId,
-            receipt: receipt
-        } only %}
-
+        {% include '@YiggleFormWizard/components/wizard/_success.html.twig' with { wizard: wizard, wizardId: wizardId, receipt: receipt } only %}
     {% else %}
-
         {% form_theme form '@YiggleFormWizard/form/wizard_theme.html.twig' %}
 
-        {% set cursor     = form.vars.cursor|default(null) %}
-        {% set stepsView  = form.vars.visible_steps|default({}) %}
+        {% set cursor = form.vars.cursor|default(null) %}
+        {% set stepsView = form.vars.visible_steps|default({}) %}
         {% set currentStepName = cursor ? cursor.currentStep : null %}
-        {% set stepIndex  = currentStepName and stepsView[currentStepName] is defined ? stepsView[currentStepName].position - 1 : 0 %}
-        {% set stepCount  = stepsView|length ?: 1 %}
+        {% set stepIndex = currentStepName and stepsView[currentStepName] is defined ? stepsView[currentStepName].position - 1 : 0 %}
+        {% set stepCount = stepsView|length ?: 1 %}
         {% set currentStepEntity = wizard.steps|filter(step => step.uuid == currentStepName)|first|default(null) %}
-        {% set variantTemplate = variantTemplate|default('@YiggleFormWizard/components/wizard/variants/minimal.html.twig') %}
-        {% set showReceipt = showReceipt|default(false) %}
 
-        {% include variantTemplate with {
+        {% include variantTemplate|default('@YiggleFormWizard/components/wizard/variants/card.html.twig') with {
             wizard: wizard,
             wizardId: wizardId,
             form: form,
@@ -32,8 +24,7 @@
             stepCount: stepCount,
             stepsView: stepsView,
             currentStepEntity: currentStepEntity,
-            showReceipt: showReceipt
+            showReceipt: showReceipt|default(false)
         } only %}
-
     {% endif %}
 </div>

@@ -1,53 +1,62 @@
+{#- All colors, the font and radii come from branding.theme (yiggle_form_wizard.mail.theme); inline styles because mail clients ignore stylesheets. -#}
+{%- set t = branding.theme|default({}) -%}
+{%- set c = {
+    text: t.text|default('#0f172a'), body: t.body|default('#475569'), muted: t.muted|default('#64748b'), subtle: t.subtle|default('#94a3b8'),
+    border: t.border|default('#e2e8f0'), strong: t.border_strong|default('#cbd5e1'), bg: t.background|default('#f8fafc'),
+    surface: t.surface|default('#ffffff'), onBrand: t.on_brand|default('#ffffff'), font: t.font_family|default('sans-serif'),
+    lg: t.radius_lg|default(16), md: t.radius_md|default(10), sm: t.radius_sm|default(6)
+} -%}
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="margin:0; padding:0; background-color:#f8fafc; font-family:sans-serif;">
+{% set brandColor = branding.brandColor|default('#0f172a') %}
+<body style="margin:0; padding:0; background-color:{{ c.bg }}; font-family:{{ c.font }};">
 
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8fafc; padding:32px 0;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:{{ c.bg }}; padding:32px 0;">
     <tr>
         <td align="center">
-            <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:#ffffff; border-radius:16px; border:1px solid #e2e8f0; overflow:hidden;">
-                {% set brandColor = branding.brandColor|default('#0f172a') %}
+            <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; background-color:{{ c.surface }}; border-radius:{{ c.lg }}px; border:1px solid {{ c.border }}; overflow:hidden;">
+                
                 <tr><td style="background-color:{{ brandColor }}; padding:6px 0;">&nbsp;</td></tr>
                 <tr>
                     <td style="padding:32px 40px;">
                         {% if branding.logoUrl|default(null) %}
                             <p style="margin:0 0 24px;"><img src="{{ branding.logoUrl }}" alt="{{ senderName|default(wizard.title) }}" style="max-width:200px; max-height:80px; height:auto; border:0;"></p>
                         {% endif %}
-                        <h1 style="margin:0 0 20px; font-size:22px; color:#0f172a;">{{ wizard.title }}</h1>
+                        <h1 style="margin:0 0 20px; font-size:22px; color:{{ c.text }};">{{ wizard.title }}</h1>
 
                         {% if introText %}
-                            <p style="font-size:15px; color:#475569; line-height:1.7; white-space:pre-wrap;">{{ introText|sanitize_html('yiggle_form_wizard.admin_html') }}</p>
+                            <p style="font-size:15px; color:{{ c.body }}; line-height:1.7; white-space:pre-wrap;">{{ introText|sanitize_html('yiggle_form_wizard.admin_html') }}</p>
                         {% endif %}
 
                         {% if paymentUrl|default(null) %}
                             <p style="margin:24px 0;">
-                                <a href="{{ paymentUrl }}" style="display:inline-block; background:{{ brandColor }}; color:#ffffff; text-decoration:none; border-radius:8px; padding:12px 20px; font-weight:700;">{{ 'yiggle_form_wizard.email.pay_now'|trans({}, 'yiggle_form_wizard') }}</a>
+                                <a href="{{ paymentUrl }}" style="display:inline-block; background:{{ brandColor }}; color:{{ c.onBrand }}; text-decoration:none; border-radius:{{ c.sm }}px; padding:12px 20px; font-weight:700;">{{ 'yiggle_form_wizard.email.pay_now'|trans({}, 'yiggle_form_wizard') }}</a>
                             </p>
                         {% endif %}
 
                         {% if showData and fields|length > 0 %}
-                            <p style="margin:32px 0 16px; font-size:11px; font-weight:700; text-transform:uppercase; color:#64748b; letter-spacing:0.08em;">
+                            <p style="margin:32px 0 16px; font-size:11px; font-weight:700; text-transform:uppercase; color:{{ c.muted }}; letter-spacing:0.08em;">
                                 {{ 'yiggle_form_wizard.email.summary_title'|trans({}, 'yiggle_form_wizard') }}
                             </p>
 
                             {% for field in fields %}
                                 {% if field.value is iterable and field.value is not empty and field.value|first is iterable %}
-                                    <div style="margin-bottom:12px; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; background:#f8fafc;">
-                                        <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:10px; letter-spacing:0.05em;">
+                                    <div style="margin-bottom:12px; border:1px solid {{ c.border }}; border-radius:{{ c.md }}px; padding:14px 16px; background:{{ c.bg }};">
+                                        <div style="font-size:11px; font-weight:700; color:{{ c.muted }}; text-transform:uppercase; margin-bottom:10px; letter-spacing:0.05em;">
                                             {{ field.label }}
                                         </div>
                                         {% for row in field.value %}
-                                            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-bottom:8px;">
+                                            <div style="background:{{ c.surface }}; border:1px solid {{ c.strong }}; border-radius:{{ c.sm }}px; padding:12px; margin-bottom:8px;">
                                                 {% for subField in row %}
                                                     <div style="margin-bottom:8px;">
-                                                        <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase; margin-bottom:2px;">
+                                                        <div style="font-size:10px; font-weight:700; color:{{ c.subtle }}; text-transform:uppercase; margin-bottom:2px;">
                                                             {{ subField.label }}
                                                         </div>
-                                                        <div style="font-size:14px; color:#0f172a;">
+                                                        <div style="font-size:14px; color:{{ c.text }};">
                                                             {{ subField.value|default('-') }}
                                                         </div>
                                                     </div>
@@ -56,19 +65,19 @@
                                         {% endfor %}
                                     </div>
                                 {% else %}
-                                    <div style="margin-bottom:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px;">
-                                        <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.05em;">
+                                    <div style="margin-bottom:12px; background:{{ c.bg }}; border:1px solid {{ c.border }}; border-radius:{{ c.md }}px; padding:14px 16px;">
+                                        <div style="font-size:11px; font-weight:700; color:{{ c.muted }}; text-transform:uppercase; margin-bottom:6px; letter-spacing:0.05em;">
                                             {{ field.label }}
                                         </div>
-                                        <div style="font-size:15px; color:#0f172a; line-height:1.5; font-weight:500;">
+                                        <div style="font-size:15px; color:{{ c.text }}; line-height:1.5; font-weight:500;">
                                             {% if field.files|default(null) is not null %}
                                                 {% for file in field.files %}
                                                     {% if file.url %}<a href="{{ file.url }}" style="color:{{ brandColor }};">{{ file.name }}</a>{% else %}{{ file.name }}{% endif %}{% if not loop.last %}<br>{% endif %}
                                                 {% else %}
-                                                    <em style="color:#94a3b8;">-</em>
+                                                    <em style="color:{{ c.subtle }};">-</em>
                                                 {% endfor %}
                                             {% elseif field.value is empty %}
-                                                <em style="color:#94a3b8;">-</em>
+                                                <em style="color:{{ c.subtle }};">-</em>
                                             {% else %}
                                                 {{ field.value|nl2br }}
                                             {% endif %}
@@ -79,18 +88,18 @@
                         {% endif %}
 
                         {% if receipt or paymentStatus %}
-                            <p style="margin:32px 0 16px; font-size:11px; font-weight:700; text-transform:uppercase; color:#64748b; letter-spacing:0.08em;">
+                            <p style="margin:32px 0 16px; font-size:11px; font-weight:700; text-transform:uppercase; color:{{ c.muted }}; letter-spacing:0.08em;">
                                 {{ 'yiggle_form_wizard.email.receipt_title'|trans({}, 'yiggle_form_wizard') }}
                             </p>
-                            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e2e8f0; border-radius:10px; border-collapse:separate; font-size:14px; color:#0f172a;">
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid {{ c.border }}; border-radius:{{ c.md }}px; border-collapse:separate; font-size:14px; color:{{ c.text }};">
                                 {% if receipt %}
                                     {% for line in receipt.ungroupedLines %}
                                         <tr>
-                                            <td style="padding:10px 16px; border-bottom:1px solid #e2e8f0;">
+                                            <td style="padding:10px 16px; border-bottom:1px solid {{ c.border }};">
                                                 {{ line.label }}
-                                                {% if line.description %}<br><span style="font-size:12px; color:#64748b;">{{ line.description }}</span>{% endif %}
+                                                {% if line.description %}<br><span style="font-size:12px; color:{{ c.muted }};">{{ line.description }}</span>{% endif %}
                                             </td>
-                                            <td align="right" style="padding:10px 16px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}</td>
+                                            <td align="right" style="padding:10px 16px; border-bottom:1px solid {{ c.border }}; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}</td>
                                         </tr>
                                     {% endfor %}
                                     {% for group in receipt.groupedLines %}
@@ -100,12 +109,12 @@
                                         {% for item in group.items %}
                                             {% for line in item.lines %}
                                                 <tr>
-                                                    <td style="padding:6px 16px 6px 28px; border-bottom:1px solid #e2e8f0;">
-                                                        {% if loop.first %}<span style="font-size:12px; color:#64748b;">{{ item.title }}</span><br>{% endif %}
+                                                    <td style="padding:6px 16px 6px 28px; border-bottom:1px solid {{ c.border }};">
+                                                        {% if loop.first %}<span style="font-size:12px; color:{{ c.muted }};">{{ item.title }}</span><br>{% endif %}
                                                         {{ line.label }}
-                                                        {% if line.description %}<span style="font-size:12px; color:#64748b;"> – {{ line.description }}</span>{% endif %}
+                                                        {% if line.description %}<span style="font-size:12px; color:{{ c.muted }};"> – {{ line.description }}</span>{% endif %}
                                                     </td>
-                                                    <td align="right" style="padding:6px 16px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}</td>
+                                                    <td align="right" style="padding:6px 16px; border-bottom:1px solid {{ c.border }}; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}</td>
                                                 </tr>
                                             {% endfor %}
                                         {% endfor %}
@@ -116,7 +125,7 @@
                                     </tr>
                                 {% endif %}
                                 <tr>
-                                    <td colspan="2" style="padding:12px 16px; background:#f8fafc; font-size:12px; color:#475569; border-top:1px solid #e2e8f0;">
+                                    <td colspan="2" style="padding:12px 16px; background:{{ c.bg }}; font-size:12px; color:{{ c.body }}; border-top:1px solid {{ c.border }};">
                                         {{ 'yiggle_form_wizard.email.reference'|trans({}, 'yiggle_form_wizard') }}: {{ reference }}
                                         {% if paymentStatus %}
                                             <br>{{ 'yiggle_form_wizard.email.payment_status'|trans({}, 'yiggle_form_wizard') }}: {{ ('yiggle_form_wizard.email.status.' ~ paymentStatus)|trans({}, 'yiggle_form_wizard') }}
@@ -128,8 +137,8 @@
                     </td>
                 </tr>
                 <tr>
-                    <td style="padding:20px 40px; background-color:#f8fafc; border-top:1px solid #e2e8f0; text-align:center;">
-                        <p style="font-size:12px; color:#94a3b8;">
+                    <td style="padding:20px 40px; background-color:{{ c.bg }}; border-top:1px solid {{ c.border }}; text-align:center;">
+                        <p style="font-size:12px; color:{{ c.subtle }};">
                             {% if branding.footerText|default(null) %}
                                 {{ branding.footerText|nl2br }}
                             {% else %}

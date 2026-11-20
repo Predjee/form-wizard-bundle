@@ -3,20 +3,20 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   connect() {
     this.element.addEventListener("focusin", (e) => {
-      if (e.target.matches(".yw-input, .yw-selection-input")) {
+      if (this.isFieldInput(e.target)) {
         e.target.dataset.touched = "1"
       }
     })
 
     this.element.addEventListener("focusout", (e) => {
-      if (e.target.matches(".yw-input, .yw-selection-input")) {
+      if (this.isFieldInput(e.target)) {
         e.target.dataset.touched = "1"
         this.validate(e.target)
       }
     })
 
     this.element.addEventListener("input", (e) => {
-      if (e.target.matches(".yw-input")) {
+      if (this.isFieldInput(e.target) && !["checkbox", "radio", "file"].includes(e.target.type)) {
         e.target.dataset.dirty = "1"
         e.target.dataset.touched = "1"
 
@@ -28,7 +28,7 @@ export default class extends Controller {
     })
 
     this.element.addEventListener("change", (e) => {
-      if (e.target.matches(".yw-input, .yw-selection-input")) {
+      if (this.isFieldInput(e.target)) {
         e.target.dataset.dirty = "1"
         e.target.dataset.touched = "1"
         this.validate(e.target)
@@ -52,7 +52,7 @@ export default class extends Controller {
     const field = input.closest(".yw-field")
     if (!field || !this.element.contains(field)) return true
 
-    const hasExistingError = field.querySelector(".yw-errors") !== null
+    const hasExistingError = this.hasErrors(field)
     const isTouched = input.dataset.touched === "1"
     const isDirty = input.dataset.dirty === "1"
     const hasValue = (input.value ?? "").trim() !== ""
@@ -78,7 +78,7 @@ export default class extends Controller {
     const checkboxes = this.getGroupInputs(field, input, "checkbox")
     if (!checkboxes.length) return true
 
-    const hasExistingError = field.querySelector(".yw-errors") !== null
+    const hasExistingError = this.hasErrors(field)
     const isTouched = checkboxes.some((cb) => cb.dataset.touched === "1")
     const isDirty = checkboxes.some((cb) => cb.dataset.dirty === "1")
     const checkedCount = checkboxes.filter((cb) => cb.checked).length
@@ -109,7 +109,7 @@ export default class extends Controller {
     const radios = this.getGroupInputs(field, input, "radio")
     if (!radios.length) return true
 
-    const hasExistingError = field.querySelector(".yw-errors") !== null
+    const hasExistingError = this.hasErrors(field)
     const isTouched = radios.some((radio) => radio.dataset.touched === "1")
     const isDirty = radios.some((radio) => radio.dataset.dirty === "1")
     const checkedCount = radios.filter((radio) => radio.checked).length
@@ -150,8 +150,18 @@ export default class extends Controller {
     ).filter((el) => el.name === input.name)
   }
 
+  // Inputs of a wizard field, whatever classes the theme gives them.
+  isFieldInput(element) {
+    return element.matches("input, select, textarea") && element.closest(".yw-field") !== null
+  }
+
+  hasErrors(field) {
+    return Array.from(field.querySelectorAll(".yw-errors")).some((el) => el.children.length > 0 || el.textContent.trim() !== "")
+  }
+
+  // Empty the container instead of removing it, so server-side validation streams can fill it again.
   clearFieldErrors(field) {
-    field.querySelectorAll(".yw-errors").forEach((el) => el.remove())
+    field.querySelectorAll(".yw-errors").forEach((el) => el.replaceChildren())
   }
 
   isCheckboxGroup(input) {

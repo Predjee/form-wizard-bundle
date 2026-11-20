@@ -1,34 +1,29 @@
-{# Standalone page; override it in templates/bundles/YiggleFormWizardBundle/payment/retry.html.twig to use your site layout. #}
+{#- Rendered inside yiggle_form_wizard.theme.page_template (your site layout, with a "body" block) when set. -#}
+{% extends yw_page_template() ?? '@YiggleFormWizard/pages/_standalone.html.twig' %}
 {% trans_default_domain 'yiggle_form_wizard' %}
-<!DOCTYPE html>
-<html lang="{{ app.request.locale|default('en') }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex">
-    <title>{{ wizard.title }}</title>
-</head>
-<body style="margin:0; padding:32px 16px; background:#f8fafc; font-family:sans-serif; color:#0f172a;">
-<main style="max-width:480px; margin:0 auto; background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:32px;">
-    <h1 style="margin:0 0 16px; font-size:22px;">{{ wizard.title }}</h1>
 
-    {% if failed %}
-        <p style="color:#b91c1c;">{{ 'yiggle_form_wizard.payment_retry.error'|trans }}</p>
-    {% endif %}
+{% block title %}{{ wizard.title }}{% endblock %}
 
-    {% if payable %}
-        <p style="color:#475569; line-height:1.6;">{{ 'yiggle_form_wizard.payment_retry.intro'|trans }}</p>
-        {% if submission.totalAmountCents %}
-            <p style="font-size:18px; font-weight:700;">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency) }}</p>
+{% block body %}
+<main class="{{ yw_class('page') }}">
+    <div class="{{ yw_class('page_card') }}">
+        <h1 class="{{ yw_class('page_title') }}">{{ wizard.title }}</h1>
+
+        {% if failed %}
+            <p class="{{ yw_class('alert_error') }}" role="alert">{{ 'yiggle_form_wizard.payment_retry.error'|trans }}</p>
         {% endif %}
-        <form method="post" action="{{ action }}">
-            <button type="submit" style="background:#0f172a; color:#fff; border:0; border-radius:8px; padding:12px 20px; font-size:16px; cursor:pointer;">
-                {{ 'yiggle_form_wizard.payment_retry.button'|trans }}
-            </button>
-        </form>
-    {% else %}
-        <p style="color:#475569; line-height:1.6;">{{ ('yiggle_form_wizard.payment_retry.not_payable.' ~ (submission.status.value in ['completed', 'refunded'] ? 'paid' : 'other'))|trans }}</p>
-    {% endif %}
+
+        {% if payable %}
+            <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.payment_retry.intro'|trans }}</p>
+            {% if submission.totalAmountCents %}
+                <p class="{{ yw_class('page_amount') }}">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency) }}</p>
+            {% endif %}
+            <form method="post" action="{{ action }}">
+                <button type="submit" class="{{ yw_class('button_primary') }}">{{ 'yiggle_form_wizard.payment_retry.button'|trans }}</button>
+            </form>
+        {% else %}
+            <p class="{{ yw_class('status_text') }}">{{ ('yiggle_form_wizard.payment_retry.not_payable.' ~ (submission.status.value in ['completed', 'refunded'] ? 'paid' : 'other'))|trans }}</p>
+        {% endif %}
+    </div>
 </main>
-</body>
-</html>
+{% endblock %}

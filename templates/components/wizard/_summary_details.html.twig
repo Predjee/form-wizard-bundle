@@ -12,12 +12,12 @@
     {% set receiptGroups = receiptGroups|merge({ (gk): { title: group.title, items: items } }) %}
 {% endfor %}
 
-<div class="yw-summary-body">
+<div class="{{ yw_class('summary_body') }}">
     {% if ungrouped|length > 0 %}
-        <section class="yw-summary-section">
-            <dl class="yw-summary-list">
+        <section class="{{ yw_class('summary_section') }}">
+            <dl class="{{ yw_class('summary_list') }}">
                 {% for line in ungrouped %}
-                    <div class="yw-summary-row">
+                    <div class="{{ yw_class('summary_row') }}">
                         <dt>{{ line.label ?? '-' }}</dt>
                         <dd>{{ (line.amountCents / 100)|format_currency('EUR') }}</dd>
                     </div>
@@ -27,17 +27,17 @@
     {% endif %}
 
     {% for gk, group in receiptGroups %}
-        <section class="yw-summary-section">
-            <h3 class="yw-summary-group-title">{{ group.title }}</h3>
+        <section class="{{ yw_class('summary_section') }}">
+            <{{ yw_heading(2) }} class="{{ yw_class('summary_title') }}">{{ group.title }}</{{ yw_heading(2) }}>
             {% for itemTitle, lines in group.items %}
-                <div class="yw-summary-item">
-                    <h4 class="yw-summary-item-label">{{ itemTitle }}</h4>
-                    <div class="yw-summary-item-details">
+                <div class="{{ yw_class('summary_item') }}">
+                    <{{ yw_heading(3) }} class="{{ yw_class('summary_item_title') }}">{{ itemTitle }}</{{ yw_heading(3) }}>
+                    <div class="{{ yw_class('summary_item_details') }}">
                         {% for line in lines %}
-                            <span class="yw-summary-badge">
+                            <span class="{{ yw_class('summary_badge') }}">
                                  {{ line.label ?? line.name }}
                                 {% if line.amountCents > 0 %}
-                                    <span class="yw-summary-price">(+{{ (line.amountCents / 100)|format_currency('EUR') }})</span>
+                                    <span class="{{ yw_class('summary_price') }}">(+{{ (line.amountCents / 100)|format_currency('EUR') }})</span>
                                 {% endif %}
                             </span>
                         {% endfor %}

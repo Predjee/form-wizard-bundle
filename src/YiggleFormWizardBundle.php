@@ -71,6 +71,11 @@ final class YiggleFormWizardBundle extends AbstractBundle
                             ->end()
                         ->end()
                         ->scalarNode('logo_url')->defaultNull()->end()
+                        ->arrayNode('theme')
+                            ->info('Design tokens of the mail: text, body, muted, subtle, border, border_strong, background, surface, on_brand (hex colors), font_family, radius_lg, radius_md, radius_sm (px).')
+                            ->useAttributeAsKey('token')
+                            ->variablePrototype()->end()
+                        ->end()
                         ->scalarNode('footer_text')->defaultNull()->end()
                         ->arrayNode('templates')
                             ->info('Extra mail templates editors can choose per form, keyed by name.')
@@ -116,6 +121,27 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->integerNode('max_repeatable_rows')
                             ->defaultValue(50)
                             ->min(1)
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('theme')
+                    ->info('Framework-agnostic styling of the wizard templates; see docs/extension-points.md.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->arrayNode('classes')
+                            ->info('Extra CSS classes per element (yw_class keys, plus width_1 … width_12), e.g. button_primary: "btn btn-primary".')
+                            ->useAttributeAsKey('element')
+                            ->scalarPrototype()->end()
+                        ->end()
+                        ->integerNode('heading_level')
+                            ->info('Heading level of the step title; lower levels follow it.')
+                            ->defaultValue(2)
+                            ->min(1)
+                            ->max(5)
+                        ->end()
+                        ->scalarNode('page_template')
+                            ->info('Twig template the stand-alone pages (payment retry) extend; it must define a "body" block. Null renders a minimal page.')
+                            ->defaultNull()
                         ->end()
                     ->end()
                 ->end()
@@ -192,6 +218,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $builder->setParameter('yiggle_form_wizard.mail.brand_color', $config['mail']['brand_color']);
         $builder->setParameter('yiggle_form_wizard.mail.logo_url', $config['mail']['logo_url']);
         $builder->setParameter('yiggle_form_wizard.mail.footer_text', $config['mail']['footer_text']);
+        $builder->setParameter('yiggle_form_wizard.mail.theme', $config['mail']['theme']);
         $templates = [];
         foreach ($config['mail']['templates'] as $name => $template) {
             $templates[(string) $name] = [
@@ -206,6 +233,9 @@ final class YiggleFormWizardBundle extends AbstractBundle
             $config['limits']['max_repeatable_rows']
         );
         $builder->setParameter('yiggle_form_wizard.retention.months', $config['retention']['months']);
+        $builder->setParameter('yiggle_form_wizard.theme.classes', array_map(strval(...), $config['theme']['classes']));
+        $builder->setParameter('yiggle_form_wizard.theme.heading_level', $config['theme']['heading_level']);
+        $builder->setParameter('yiggle_form_wizard.theme.page_template', $config['theme']['page_template']);
         foreach (['honeypot', 'min_seconds', 'max_completions', 'interval'] as $option) {
             $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
         }

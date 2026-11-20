@@ -76,12 +76,16 @@ yiggle_form_wizard:
     default_title: "Inschrijven"
     current_step: "Huidige stap"
     reset: "Opnieuw beginnen"
-    row_label: "Rij toevoegen"
+    row_label: "Rij"
+    row_add: "Rij toevoegen"
+    progress: "Voortgang: stap %current% van %count%"
+    step_done: "Afgerond:"
     remove_row: "Verwijder rij"
     receipt:
       title: "Overzicht"
       total: "Totaal"
       empty: 'Nog niets toegevoegd.'
+      mobile_toggle: "Overzicht"
     success:
       title: "Gelukt!"
       text: "Bedankt voor je inschrijving."

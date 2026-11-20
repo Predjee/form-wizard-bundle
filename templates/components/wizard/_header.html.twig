@@ -1,38 +1,29 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
-
-<header class="yw-header">
-    <div class="yw-header-top">
-        <div class="yw-progress">
-            <div class="yw-progress-track">
-                <div class="yw-progress-fill" style="width: {{ (stepIndex + 1) / stepCount * 100 }}%"></div>
-            </div>
-            <span class="yw-progress-meta">
-                {{ stepIndex + 1 }} / {{ stepCount }}
-            </span>
+{% set current = stepIndex + 1 %}
+<header class="{{ yw_class('header') }}">
+    <div class="{{ yw_class('progress') }}">
+        <div class="{{ yw_class('progress_bar') }}" role="progressbar" aria-valuemin="1" aria-valuemax="{{ stepCount }}" aria-valuenow="{{ current }}" aria-valuetext="{{ 'yiggle_form_wizard.wizard.progress'|trans({ '%current%': current, '%count%': stepCount }) }}">
+            {%- for i in 1..stepCount -%}
+                <span class="{{ yw_class(i <= current ? 'progress_segment_done' : 'progress_segment') }}"></span>
+            {%- endfor -%}
         </div>
+        <span class="{{ yw_class('progress_label') }}" aria-hidden="true">{{ current }} / {{ stepCount }}</span>
     </div>
 
-    <ol class="yw-stepper">
+    <ol class="{{ yw_class('stepper') }}">
         {% for name, s in stepsView %}
-            {% set stepLoopIndex = loop.index0 %}
-            {% set isCurrent = stepLoopIndex == stepIndex %}
-            {% set isDone = stepLoopIndex < stepIndex %}
-            {% set currentStep = wizard.steps|filter(step => step.uuid == name)|first|default(null) %}
-
-            <li class="yw-stepper-item {{ isCurrent ? 'is-current' : '' }} {{ isDone ? 'is-done' : '' }}">
-                <span class="yw-stepper-dot">
-                    {% if isDone %}
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="20 6 9 17 4 12"></polyline>
-                        </svg>
-                    {% else %}
+            {% set isCurrent = loop.index0 == stepIndex %}
+            {% set isDone = loop.index0 < stepIndex %}
+            {% set step = wizard.steps|filter(st => st.uuid == name)|first|default(null) %}
+            <li class="{{ yw_class(isCurrent ? 'step_current' : (isDone ? 'step_done' : 'step')) }}"{% if isCurrent %} aria-current="step"{% endif %}>
+                <span class="{{ yw_class('step_marker') }}" aria-hidden="true">
+                    {%- if isDone -%}
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    {%- else -%}
                         {{ loop.index }}
-                    {% endif %}
+                    {%- endif -%}
                 </span>
-
-                <span class="yw-stepper-label">
-                    {{ currentStep.title|default }}
-                </span>
+                <span class="{{ yw_class('step_label') }}">{% if isDone %}<span class="yw-sr-only">{{ 'yiggle_form_wizard.wizard.step_done'|trans }} </span>{% endif %}{{ step.title|default }}</span>
             </li>
         {% endfor %}
     </ol>

@@ -1,341 +1,232 @@
+{#
+    Form theme of the wizard. Framework-agnostic: every element gets a stable yw-* hook class plus the classes
+    configured under yiggle_form_wizard.theme.classes (see yw_class()). Override single blocks instead of the file.
+    Contract used by the JavaScript: .yw-field rows, an always present .yw-errors#{id}_errors container,
+    fieldset.yw-field[data-required-group], data-yw-condition* / data-yw-repeatable-* attributes and
+    choice inputs inside their <label>.
+#}
 {% use "form_div_layout.html.twig" %}
 {% trans_default_domain 'yiggle_form_wizard' %}
 
-{% block form_row %}
-    {% if form.vars.compound %}
-        {% for child in form %}
-            {{ form_row(child) }}
-        {% endfor %}
+{%- block yw_width -%}
+    {{- yw_width_class(form.vars.row_attr['data-yw-width'] ?? form.vars.attr['data-yw-width'] ?? 12) -}}
+{%- endblock -%}
 
-        {{ form_errors(form) }}
-    {% else %}
-        {% set col = form.vars.row_attr['data-yw-width']
-            ?? form.vars.attr['data-yw-width']
-            ?? 12
-        %}
+{%- block yw_describedby -%}
+    {{- (help ? id ~ '_help ' : '') ~ (errors|length > 0 ? id ~ '_errors' : '') -}}
+{%- endblock -%}
 
-        {% set describedby = [] %}
-        {% if form.vars.help %}
-            {% set describedby = describedby|merge([form.vars.id ~ '_help']) %}
-        {% endif %}
-        {% if form.vars.errors|length > 0 %}
-            {% for e in form.vars.errors %}
-                {% set describedby = describedby|merge([form.vars.id ~ '_error' ~ loop.index]) %}
-            {% endfor %}
-        {% endif %}
+{%- block yw_condition_row_attributes -%}
+    {%- set condition_attr = form.vars.row_attr|filter((value, key) => key starts with 'data-yw-condition' or key == 'hidden') -%}
+    {%- if condition_attr is not empty %}{% with { attr: condition_attr } %}{{ block('attributes') }}{% endwith %}{% endif -%}
+{%- endblock -%}
 
-        {% set widget_attr = {} %}
-        {% if describedby|length > 0 %}
-            {% set widget_attr = widget_attr|merge({'aria-describedby': describedby|join(' ')}) %}
-        {% endif %}
-        {% if form.vars.errors|length > 0 %}
-            {% set widget_attr = widget_attr|merge({'aria-invalid': 'true'}) %}
-        {% endif %}
-
-        <div class="yw-field" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
-            {{ form_label(form) }}
-
-            <div class="yw-control">
-                {{ form_widget(form, { attr: widget_attr }) }}
+{%- block form_row -%}
+    {%- if compound -%}
+        {%- for child in form -%}
+            {{- form_row(child) -}}
+        {%- endfor -%}
+        {{- form_errors(form) -}}
+    {%- else -%}
+        {%- set describedby = block('yw_describedby')|trim -%}
+        <div class="{{ yw_class('field', block('yw_width')) }}"{{ block('yw_condition_row_attributes') }}>
+            {{- form_label(form) -}}
+            <div class="{{ yw_class('control') }}">
+                {{- form_widget(form, { attr: attr|merge(describedby ? {'aria-describedby': describedby} : {})|merge(errors|length > 0 ? {'aria-invalid': 'true'} : {}) }) -}}
             </div>
-
-            {{ form_errors(form) }}
-            {{ form_help(form) }}
+            {{- form_errors(form) -}}
+            {{- form_help(form) -}}
         </div>
-    {% endif %}
-{% endblock %}
+    {%- endif -%}
+{%- endblock -%}
 
-{% block form_label %}
-    {% if label is not same as(false) %}
-        {% set label_attr = label_attr|merge({
-            class: (label_attr.class|default('') ~ ' yw-label')|trim
-        }) %}
+{%- block form_label_content -%}
+    {{- label is not same as(false) ? (label is empty ? name|humanize : label)|trans(label_translation_parameters|default({}), translation_domain|default(null)) : '' -}}
+    {%- if required|default(false) %} <span class="{{ yw_class('required') }}" aria-hidden="true">*</span>{% endif -%}
+{%- endblock -%}
 
-        {% if compound and expanded is defined and expanded %}
-            <legend{% with {attr: label_attr} %}{{ block('attributes') }}{% endwith %}>
-                {{ label|trans(label_translation_parameters, translation_domain) }}
+{%- block form_label -%}
+    {%- if label is not same as(false) -%}
+        {%- if compound and expanded is defined and expanded -%}
+            <legend class="{{ yw_class('legend', label_attr.class|default('')) }}">{{ block('form_label_content') }}</legend>
+        {%- else -%}
+            <label class="{{ yw_class('label', label_attr.class|default('')) }}"{% if not compound %} for="{{ id }}"{% endif %}>{{ block('form_label_content') }}</label>
+        {%- endif -%}
+    {%- endif -%}
+{%- endblock -%}
 
-                {% if required %}
-                    <span class="yw-required" aria-hidden="true">*</span>
-                {% endif %}
-            </legend>
-        {% else %}
-            {% if not compound %}
-                {% set label_attr = label_attr|merge({ for: id }) %}
-            {% endif %}
+{%- block form_widget_simple -%}
+    {%- set attr = attr|merge({ class: yw_class('input', attr.class|default('')) }) -%}
+    {{- parent() -}}
+{%- endblock -%}
 
-            <label{% with {attr: label_attr} %}{{ block('attributes') }}{% endwith %}>
-                {{ label|trans(label_translation_parameters, translation_domain) }}
+{%- block textarea_widget -%}
+    {%- set attr = attr|merge({ class: yw_class('textarea', attr.class|default('')), rows: attr.rows|default(3) }) -%}
+    {{- parent() -}}
+{%- endblock -%}
 
-                {% if required %}
-                    <span class="yw-required" aria-hidden="true">*</span>
-                {% endif %}
-            </label>
-        {% endif %}
-    {% endif %}
-{% endblock %}
+{%- block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({ class: yw_class('select', attr.class|default('')) }) -%}
+    {{- parent() -}}
+{%- endblock -%}
 
-{% block form_widget_simple %}
-    {% set attr = attr|merge({
-        class: (attr.class|default('') ~ ' yw-input')|trim
-    }) %}
-    {{ parent() }}
-{% endblock %}
-
-{% block textarea_widget %}
-    {% set attr = attr|merge({
-        class: (attr.class|default('') ~ ' yw-input')|trim,
-        rows: attr.rows|default(3)
-    }) %}
-    {{ parent() }}
-{% endblock %}
-
-{% block choice_widget_collapsed %}
-    {% set attr = attr|merge({ class: (attr.class|default('') ~ ' yw-input')|trim }) %}
-    {{ parent() }}
-{% endblock %}
-
-{% block wizard_repeatable_group_row %}
-    {% trans_default_domain 'yiggle_form_wizard' %}
-    {% set config = form.vars.fields_config ?? {} %}
-
-    {% set col = form.vars.row_attr['data-yw-width']
-        ?? form.vars.attr['data-yw-width']
-        ?? 12
-    %}
-
-    {% set rowLabel = 'yiggle_form_wizard.wizard.row_label'|trans|default('Add row') %}
-    {% set addLabel = config.addLabel|default('Add') %}
-    {% set removeLabel = config.removeLabel|default('Delete') %}
-
-    <div class="yw-field yw-repeatable-field" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
-        {% if form.vars.label %}
-            <div class="yw-label">
-                {{ form.vars.label|trans({}, form.vars.translation_domain ?? 'yiggle_form_wizard') }}
-            </div>
-        {% endif %}
-
-        {{ form_help(form) }}
-
-        <div class="yw-control">
-            <div
-                class="yw-repeatable-group"
-                data-controller="yw-repeatable"
-                data-yw-repeatable-row-label-value="{{ rowLabel }}"
-                data-yw-repeatable-remove-label-value="{{ removeLabel }}"
-                data-yw-repeatable-target-name-value="{{ form.vars.full_name }}"
-            >
-                <div class="yw-repeatable-container" data-yw-repeatable-target="container">
-                    {% for child in form %}
-                        <div class="yw-repeatable-row" data-yw-repeatable-target="row">
-                            <header class="yw-repeatable-row-head">
-                                <div class="yw-repeatable-row-title" data-yw-repeatable-target="title">
-                                    {{ rowLabel }} {{ loop.index }}
-                                </div>
-
-                                <div class="yw-repeatable-row-actions">
-                                    <button
-                                        type="button"
-                                        class="yw-btn yw-btn-link yw-btn-remove"
-                                        data-action="click->yw-repeatable#removeRow"
-                                    >
-                                        {{ removeLabel }}
-                                    </button>
-                                </div>
-                            </header>
-
-                            <div class="yw-field-grid" role="group">
-                                {% for field in child %}
-                                    {{ form_row(field) }}
-                                {% endfor %}
-                            </div>
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <template data-yw-repeatable-target="prototype">
-                    <div class="yw-repeatable-row" data-yw-repeatable-target="row">
-                        <header class="yw-repeatable-row-head">
-                            <div class="yw-repeatable-row-title" data-yw-repeatable-target="title">
-                                {{ rowLabel }} __name__
-                            </div>
-
-                            <div class="yw-repeatable-row-actions">
-                                <button
-                                    type="button"
-                                    class="yw-btn yw-btn-link yw-btn-remove"
-                                    data-action="click->yw-repeatable#removeRow"
-                                >
-                                    {{ removeLabel }}
-                                </button>
-                            </div>
-                        </header>
-
-                        <div class="yw-field-grid" role="group">
-                            {% for field in form.vars.prototype %}
-                                {{ form_row(field) }}
-                            {% endfor %}
-                        </div>
-                    </div>
-                </template>
-
-                <div class="yw-repeatable-actions">
-                    <button
-                        type="button"
-                        class="yw-btn-add"
-                        data-action="click->yw-repeatable#addRow"
-                    >
-                        {{ addLabel }}
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        {{ form_errors(form) }}
-    </div>
-{% endblock %}
-
-{% block choice_row %}
-    {% set col = form.vars.row_attr['data-yw-width'] ?? form.vars.attr['data-yw-width'] ?? 12 %}
-
-    {% set describedby = [] %}
-    {% if form.vars.help %}
-        {% set describedby = describedby|merge([form.vars.id ~ '_help']) %}
-    {% endif %}
-    {% if form.vars.errors|length > 0 %}
-        {% for e in form.vars.errors %}
-            {% set describedby = describedby|merge([form.vars.id ~ '_error' ~ loop.index]) %}
-        {% endfor %}
-    {% endif %}
-
-    {% if expanded %}
-        <fieldset
-            class="yw-field"
-            style="--yw-col: {{ col }};"
-            {% if describedby|length > 0 %}aria-describedby="{{ describedby|join(' ') }}"{% endif %}
-            {% if required %}data-required-group="1"{% endif %}
-            {{ block('yw_condition_row_attributes') }}
-        >
-            {{ form_label(form) }}
-
-            <div class="yw-control">
-                {{ form_widget(form) }}
-            </div>
-
-            {{ form_errors(form) }}
-            {{ form_help(form) }}
+{%- block choice_row -%}
+    {%- set describedby = block('yw_describedby')|trim -%}
+    {%- if expanded -%}
+        <fieldset class="{{ yw_class('fieldset', block('yw_width')) }}"{% if describedby %} aria-describedby="{{ describedby }}"{% endif %}{% if required %} data-required-group="1"{% endif %}{{ block('yw_condition_row_attributes') }}>
+            {{- form_label(form) -}}
+            <div class="{{ yw_class('control') }}">{{ form_widget(form) }}</div>
+            {{- form_errors(form) -}}
+            {{- form_help(form) -}}
         </fieldset>
-    {% else %}
-        <div class="yw-field" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
-            {{ form_label(form) }}
+    {%- else -%}
+        {{- block('form_row') -}}
+    {%- endif -%}
+{%- endblock -%}
 
-            <div class="yw-control">
-                {{ form_widget(form) }}
-            </div>
-
-            {{ form_errors(form) }}
-            {{ form_help(form) }}
-        </div>
-    {% endif %}
-{% endblock %}
-
-{% block choice_widget_expanded %}
-    {% set container_attr = attr|merge({
-        class: (attr.class|default('') ~ ' yw-selection-cards-container')|trim
-    }) %}
-
-    <div {% with { attr: container_attr } %}{{ block('attributes') }}{% endwith %}>
-        {% for child in form %}
-            {{ form_row(child) }}
-        {% endfor %}
-    </div>
-{% endblock %}
-
-{% block checkbox_row %}
-    {% set col = form.vars.row_attr['data-yw-width'] ?? form.vars.attr['data-yw-width'] ?? 12 %}
-    <div class="yw-field" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
-        <div class="yw-control">
-            <label class="yw-selection-card">
-                {{ form_widget(form, { attr: { class: 'yw-selection-input' } }) }}
-                <span class="yw-selection-label">
-                    {{ form.vars.label|trans({}, translation_domain) }}
+{# Options of an expanded choice: the input sits inside its label (condition_controller hides that label). #}
+{%- block choice_widget_expanded -%}
+    <div class="{{ yw_class('choices', attr.class|default('')) }}">
+        {%- for child in form -%}
+            <label class="{{ yw_class('choice') }}">
+                {{- form_widget(child, { attr: child.vars.attr|merge({ class: yw_class('choice_input', child.vars.attr.class|default('')) }) }) -}}
+                <span class="{{ yw_class('choice_label') }}">
+                    {%- set option_label = child.vars.label ?? child.vars.name -%}
+                    {{- child.vars.translation_domain is same as(false) ? option_label : option_label|trans(child.vars.label_translation_parameters, child.vars.translation_domain) -}}
                 </span>
             </label>
-        </div>
-        {{ form_errors(form) }}
-        {{ form_help(form) }}
+        {%- endfor -%}
     </div>
-{% endblock %}
+{%- endblock -%}
 
-{% block form_help %}
-    {% if help %}
-        <div id="{{ id ~ '_help' }}" class="yw-help">
-            {{ help|trans({}, translation_domain) }}
+{%- block checkbox_row -%}
+    {%- set describedby = block('yw_describedby')|trim -%}
+    <div class="{{ yw_class('field', block('yw_width')) }}"{{ block('yw_condition_row_attributes') }}>
+        <div class="{{ yw_class('control') }}">
+            <label class="{{ yw_class('choice') }}">
+                {{- form_widget(form, { attr: attr|merge({ class: yw_class('choice_input', attr.class|default('')) })|merge(describedby ? {'aria-describedby': describedby} : {})|merge(errors|length > 0 ? {'aria-invalid': 'true'} : {}) }) -}}
+                <span class="{{ yw_class('choice_label') }}">{{ block('form_label_content') }}</span>
+            </label>
         </div>
-    {% endif %}
-{% endblock %}
-
-{% block form_errors %}
-    {% if errors|length > 0 %}
-        <div class="yw-errors" id="{{ id }}_errors">
-            {% for error in errors %}
-                <div id="{{ id ~ '_error' ~ loop.index }}" class="yw-error">
-                    <span class="yw-error-icon">!</span>
-                    {{ error.message }}
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
-{% endblock %}
-
-{% block wizard_content_block_row %}
-    {% set col = form.vars.row_attr['data-yw-width'] ?? 12 %}
-    <div class="yw-field yw-content-block" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
-        {% if show_label and label %}
-            <p class="yw-content-block-title">{{ label }}</p>
-        {% endif %}
-        {% if image_url %}
-            <img class="yw-content-block-image" src="{{ image_url }}" alt="{{ image_alt }}" loading="lazy">
-        {% endif %}
-        {% if content %}
-            <div class="yw-content-block-text">{{ content|sanitize_html('yiggle_form_wizard.admin_html') }}</div>
-        {% endif %}
+        {{- form_errors(form) -}}
+        {{- form_help(form) -}}
     </div>
-{% endblock %}
+{%- endblock -%}
 
-{% block wizard_file_upload_row %}
-    {% set col = form.vars.row_attr['data-yw-width'] ?? 12 %}
-    <div class="yw-field yw-file-upload" style="--yw-col: {{ col }};"{{ block('yw_condition_row_attributes') }}>
-        {{ form_label(form) }}
-        <div class="yw-control">
-            {% if files|length > 0 %}
-                <ul class="yw-file-list">
-                    {% for file in files %}
+{%- block form_help -%}
+    {%- if help -%}
+        <div id="{{ id }}_help" class="{{ yw_class('help', help_attr.class|default('')) }}">
+            {%- if help_html is defined and help_html -%}
+                {{- help|trans(help_translation_parameters, translation_domain)|raw -}}
+            {%- else -%}
+                {{- help|trans(help_translation_parameters, translation_domain) -}}
+            {%- endif -%}
+        </div>
+    {%- endif -%}
+{%- endblock -%}
+
+{# Always rendered (also when empty), so live validation streams can replace it. #}
+{%- block form_errors -%}
+    <div class="{{ yw_class('errors') }}" id="{{ id }}_errors">
+        {%- for error in errors -%}
+            <div class="{{ yw_class('error') }}">{{ error.message }}</div>
+        {%- endfor -%}
+    </div>
+{%- endblock -%}
+
+{%- block wizard_repeatable_group_row -%}
+    {%- set config = form.vars.fields_config ?? {} -%}
+    {%- set rowLabel = 'yiggle_form_wizard.wizard.row_label'|trans -%}
+    {%- set addLabel = config.addLabel|default('yiggle_form_wizard.wizard.row_add'|trans) -%}
+    {%- set removeLabel = config.removeLabel|default('yiggle_form_wizard.wizard.remove_row'|trans) -%}
+
+    <div class="{{ yw_class('field', yw_class('repeatable') ~ ' ' ~ block('yw_width')) }}"{{ block('yw_condition_row_attributes') }}>
+        {%- if form.vars.label -%}
+            <div class="{{ yw_class('label') }}">{{ form.vars.label|trans({}, form.vars.translation_domain ?? 'yiggle_form_wizard') }}</div>
+        {%- endif -%}
+        {{- form_help(form) -}}
+
+        <div class="{{ yw_class('repeatable_group') }}"
+             data-controller="yw-repeatable"
+             data-yw-repeatable-row-label-value="{{ rowLabel }}"
+             data-yw-repeatable-remove-label-value="{{ removeLabel }}"
+             data-yw-repeatable-target-name-value="{{ form.vars.full_name }}">
+            <div class="{{ yw_class('repeatable_rows') }}" data-yw-repeatable-target="container">
+                {%- for child in form -%}
+                    {{- block('yw_repeatable_row') -}}
+                {%- endfor -%}
+            </div>
+
+            <template data-yw-repeatable-target="prototype">
+                {%- set child = form.vars.prototype -%}
+                {%- set prototype = true -%}
+                {{- block('yw_repeatable_row') -}}
+            </template>
+
+            <div class="{{ yw_class('repeatable_actions') }}">
+                <button type="button" class="{{ yw_class('button_add') }}" data-action="click->yw-repeatable#addRow">{{ addLabel }}</button>
+            </div>
+        </div>
+
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock -%}
+
+{%- block yw_repeatable_row -%}
+    <div class="{{ yw_class('repeatable_row') }}" data-yw-repeatable-target="row">
+        <header class="{{ yw_class('repeatable_row_head') }}">
+            <div class="{{ yw_class('repeatable_row_title') }}" data-yw-repeatable-target="title">{{ rowLabel }} {{ prototype|default(false) ? '__name__' : loop.index }}</div>
+            <button type="button" class="{{ yw_class('button_remove') }}" data-action="click->yw-repeatable#removeRow">{{ removeLabel }}</button>
+        </header>
+        <div class="{{ yw_class('fields') }}" role="group">
+            {%- for field in child -%}
+                {{- form_row(field) -}}
+            {%- endfor -%}
+        </div>
+    </div>
+{%- endblock -%}
+
+{%- block wizard_content_block_row -%}
+    <div class="{{ yw_class('field', yw_class('content_block') ~ ' ' ~ block('yw_width')) }}"{{ block('yw_condition_row_attributes') }}>
+        {%- if show_label and label -%}
+            <p class="{{ yw_class('content_block_title') }}">{{ label }}</p>
+        {%- endif -%}
+        {%- if image_url -%}
+            <img class="{{ yw_class('content_block_image') }}" src="{{ image_url }}" alt="{{ image_alt }}" loading="lazy">
+        {%- endif -%}
+        {%- if content -%}
+            <div class="{{ yw_class('content_block_text') }}">{{ content|sanitize_html('yiggle_form_wizard.admin_html') }}</div>
+        {%- endif -%}
+    </div>
+{%- endblock -%}
+
+{%- block wizard_file_upload_row -%}
+    <div class="{{ yw_class('field', yw_class('upload') ~ ' ' ~ block('yw_width')) }}"{{ block('yw_condition_row_attributes') }}>
+        {{- form_label(form) -}}
+        <div class="{{ yw_class('control') }}">
+            {%- if files|length > 0 -%}
+                <ul class="{{ yw_class('file_list') }}">
+                    {%- for file in files -%}
                         <li>
                             <input type="hidden" name="{{ kept_name }}" value="{{ file.id }}"{% if disabled %} disabled{% endif %}>
-                            <span class="yw-file-name">{{ file.name }}</span>
-                            <span class="yw-file-size">({{ (file.size / 1024)|round(0, 'ceil') }} kB)</span>
-                            <label class="yw-file-remove">
+                            <span class="{{ yw_class('file_name') }}">{{ file.name }}</span>
+                            <span class="{{ yw_class('file_size') }}">({{ (file.size / 1024)|round(0, 'ceil') }} kB)</span>
+                            <label class="{{ yw_class('file_remove') }}">
                                 <input type="checkbox" name="{{ remove_name }}" value="{{ file.id }}"{% if disabled %} disabled{% endif %}>
                                 {{ 'yiggle_form_wizard.file_upload.remove'|trans }}
                             </label>
                         </li>
-                    {% endfor %}
+                    {%- endfor -%}
                 </ul>
-            {% endif %}
-            {% if files|length < max_files %}
-                {{ form_widget(form.upload) }}
-            {% else %}
-                {% do form.upload.setRendered() %}
-                <p class="yw-file-limit">{{ 'yiggle_form_wizard.file_upload.limit_reached'|trans }}</p>
-            {% endif %}
+            {%- endif -%}
+            {%- if files|length < max_files -%}
+                {{- form_widget(form.upload) -}}
+            {%- else -%}
+                {%- do form.upload.setRendered() -%}
+                <p class="{{ yw_class('file_limit') }}">{{ 'yiggle_form_wizard.file_upload.limit_reached'|trans }}</p>
+            {%- endif -%}
         </div>
-        {{ form_errors(form) }}
-        {{ form_help(form) }}
+        {{- form_errors(form) -}}
+        {{- form_help(form) -}}
     </div>
-{% endblock %}
-
-{% block yw_condition_row_attributes %}
-    {%- set condition_attr = form.vars.row_attr|filter((value, key) => key starts with 'data-yw-condition' or key == 'hidden') -%}
-    {%- if condition_attr is not empty %}{% with { attr: condition_attr } %}{{ block('attributes') }}{% endwith %}{% endif -%}
-{% endblock %}
+{%- endblock -%}

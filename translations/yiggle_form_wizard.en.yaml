@@ -76,12 +76,16 @@ yiggle_form_wizard:
     default_title: "Sign up"
     current_step: "Current step"
     reset: "Start over"
-    row_label: "Add row"
+    row_label: "Row"
+    row_add: "Add row"
+    progress: "Progress: step %current% of %count%"
+    step_done: "Done:"
     remove_row: "Remove row"
     receipt:
       title: "Overview"
       total: "Total"
       empty: 'Nothing added yet.'
+      mobile_toggle: "Overview"
     success:
       title: "Success!"
       text: "Thank you for your registration."
