@@ -25,6 +25,8 @@ use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 
 final readonly class WizardFormAggregateUpdater
 {
+    private const string FIELD_NAME = '/^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$/D';
+
     public function __construct(
         private EntityManagerInterface $em,
         private WizardStepFactoryInterface $stepFactory,
@@ -261,6 +263,20 @@ final readonly class WizardFormAggregateUpdater
      */
     private function syncFields(WizardStepInterface $step, array $fieldInputs): void
     {
+        $this->assertUniqueNames(
+            array_map(static fn (WizardStepFieldInput $input): string => $input->name, $fieldInputs),
+            $step->getTitle(),
+        );
+        foreach ($fieldInputs as $fieldInput) {
+            $rows = $fieldInput->getExtraData()['rowFields'] ?? null;
+            if (\is_array($rows)) {
+                $this->assertUniqueNames(
+                    array_map(static fn (mixed $row): string => \is_array($row) && \is_scalar($row['name'] ?? null) ? (string) $row['name'] : '', array_values($rows)),
+                    $fieldInput->label ?: $fieldInput->name,
+                );
+            }
+        }
+
         /** @var array<string, WizardStepFieldInterface> $existingByUuid */
         $existingByUuid = [];
         foreach ($step->getStepFields() as $existingSf) {
@@ -303,6 +319,26 @@ final readonly class WizardFormAggregateUpdater
                 $step->removeStepField($existingSf);
                 $this->em->remove($existingSf);
             }
+        }
+    }
+
+    /**
+     * Field names become form names and keys of the stored answers: they must be usable and unique,
+     * otherwise the public form breaks or one answer silently overwrites another.
+     *
+     * @param list<string> $names
+     */
+    private function assertUniqueNames(array $names, string $owner): void
+    {
+        $seen = [];
+        foreach ($names as $name) {
+            if (preg_match(self::FIELD_NAME, $name) !== 1) {
+                throw new InvalidWizardDefinition(\sprintf('"%s" in "%s" is not a valid name (key). Use letters, digits, - and _ only, without spaces.', $name, $owner));
+            }
+            if (isset($seen[$name])) {
+                throw new InvalidWizardDefinition(\sprintf('The name (key) "%s" is used more than once in "%s". Every field needs its own name.', $name, $owner));
+            }
+            $seen[$name] = true;
         }
     }
 
