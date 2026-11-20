@@ -23,3 +23,33 @@ test('text blocks are not offered as variables', () => {
 
   assert.deepEqual(variables.slice(5).map((variable) => variable.token), ['{{city}}']);
 });
+
+test('repeatable groups offer a repeat block, a list, the count and their row fields', () => {
+  const steps = [{ fields: [{ name: 'participants', label: 'Participants', type: 'wizard_repeatable_group', rowFields: [{ name: 'firstName', label: 'First name' }, { name: 'distance' }] }] }];
+  const groupLabels = { ...labels, group: { repeat: 'repeat', list: 'list', count: 'count', all: 'all', in_block: 'in block' } };
+
+  const texts = mailVariables(steps, groupLabels, true).slice(5).map((variable) => variable.token);
+  assert.deepEqual(texts, [
+    '{{#participants}}\n{{nr}}. {{firstName}} {{distance}}\n{{/participants}}',
+    '{{participants}}',
+    '{{participants.count}}',
+    '{{participants.firstName}}',
+    '{{participants.distance}}',
+    '{{firstName}}',
+    '{{distance}}',
+  ]);
+
+  const subjects = mailVariables(steps, groupLabels).slice(5).map((variable) => variable.token);
+  assert.deepEqual(subjects, ['{{participants}}', '{{participants.count}}', '{{participants.firstName}}', '{{participants.distance}}']);
+});
+
+test('a row field with the same name as a form field is still offered inside the repeat block', () => {
+  const steps = [
+    { fields: [{ name: 'lastName', label: 'Last name' }] },
+    { fields: [{ name: 'participants', type: 'wizard_repeatable_group', rowFields: [{ name: 'lastName', label: 'Last name' }] }] },
+  ];
+  const groupLabels = { ...labels, group: { repeat: 'repeat', list: 'list', count: 'count', all: 'all', in_block: 'in block' } };
+
+  const tokens = mailVariables(steps, groupLabels, true).slice(5);
+  assert.equal(tokens.filter((variable) => variable.token === '{{lastName}}').length, 2);
+});

@@ -45,6 +45,11 @@ yiggle_form_wizard:
       total: "Total amount"
       payment_status: "Payment status"
       form: "Form name"
+      group_repeat: "repeat per row (block)…"
+      group_list: "list (one line per row)"
+      group_count: "count"
+      group_all: "all rows"
+      group_in_block: "inside repeat block"
     test_mail:
       button: "Send test mail to me"
       sent: "Test mails sent to {email}."

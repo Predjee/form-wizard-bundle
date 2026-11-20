@@ -194,6 +194,15 @@ framework:
       'Yiggle\FormWizardBundle\Message\SendStatusMail': async
 ```
 
+#### Repeatable groups in mail texts
+
+For a repeatable group such as `participants`, *Insert data* offers:
+
+- **Repeat per row (block)** – inserts `{{#participants}}`, a line with `{{nr}}.` and every row field, and `{{/participants}}`. Everything between the markers is repeated once per row; inside it `{{firstName}}` means the first name of that row.
+- `{{participants}}` – one line per row (`1. Jan, Jansen, 5 km`), `{{participants.count}}` – the number of rows, `{{participants.firstName}}` – that field of all rows (`Jan, Piet`).
+
+There is deliberately no "row 1" variable: the number of rows differs per submission, the repeat block always fits.
+
 #### Conditional receivers and texts
 
 Every receiver of the mail to us has a **When to send to this receiver?** section (*Always send* / *Only send if…*), for example to copy the route team only for the 25 km. The mail to the customer can have **Extra texts** below the main text, each with its own **When to show this text?** rule and the same **Insert data** button. Because mails go out after the form is finished, these rules may use every field of the form. A stored rule that can no longer be read never matches.

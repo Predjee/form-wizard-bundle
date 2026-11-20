@@ -45,6 +45,11 @@ yiggle_form_wizard:
       total: "Totaalbedrag"
       payment_status: "Betaalstatus"
       form: "Formuliernaam"
+      group_repeat: "herhaal per rij (blok)…"
+      group_list: "lijst (1 regel per rij)"
+      group_count: "aantal"
+      group_all: "alle rijen"
+      group_in_block: "binnen herhaalblok"
     test_mail:
       button: "Testmail naar mij sturen"
       sent: "Testmails verstuurd naar {email}."

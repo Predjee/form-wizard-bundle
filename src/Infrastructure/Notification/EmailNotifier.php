@@ -34,6 +34,8 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\FileUploadFieldType
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
 final readonly class EmailNotifier implements WizardNotifierInterface, StatusMailerInterface
 {
+    private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
+
     private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
 
     public function __construct(
@@ -245,6 +247,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
         $receipt = $this->priceCalculator->getReceipt($wizard, $submissionData);
         $variables = $this->variables($wizard, $submission, $submissionData, $receipt);
+        $lists = $this->lists($wizard, $submissionData);
         $introText = $statusMail['text'] ?? ($isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer());
         $subject = $statusMail['subject'] ?? $this->subjectFor($wizard, $isAdmin);
 
@@ -253,7 +256,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
         $email = new TemplatedEmail()
             ->from(new Address($fromEmail, $wizard->getFromName() ?: $this->defaultFromName))
-            ->subject($this->templateRenderer->render($subject, $variables, false))
+            ->subject($this->templateRenderer->render($subject, $variables, false, $lists))
             ->htmlTemplate($branding->htmlTemplate)
             ->textTemplate($branding->textTemplate)
             ->context([
@@ -261,7 +264,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
                 'branding' => $branding,
                 'senderName' => $wizard->getFromName() ?: $this->defaultFromName,
                 'fields' => $displayFields,
-                'introText' => $intro = $this->introText($wizard, $introText, $variables, $submissionData, $isAdmin || $statusMail !== null),
+                'introText' => $intro = $this->introText($wizard, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null),
                 'introPlain' => self::plain($intro),
                 'paymentUrl' => $statusMail === null ? null : $this->retryUrls?->generate($submission),
                 'showData' => $statusMail === null && ($isAdmin ? $wizard->isIncludeFormCopyInAdminMail() : ($wizard->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
@@ -282,13 +285,13 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
      * @param array<string, string> $variables
      * @param array<string, array<string, mixed>> $visibleData
      */
-    private function introText(WizardFormInterface $wizard, ?string $mainText, array $variables, array $visibleData, bool $mainTextOnly): string
+    private function introText(WizardFormInterface $wizard, ?string $mainText, array $variables, array $lists, array $visibleData, bool $mainTextOnly): string
     {
-        $parts = [$this->templateRenderer->render($mainText, $variables, true)];
+        $parts = [$this->templateRenderer->render($mainText, $variables, true, $lists)];
         if (! $mainTextOnly) {
             foreach ($wizard->getCustomerTextBlocks() as $block) {
                 if ($this->meets($block['conditions'] ?? null, $visibleData)) {
-                    $parts[] = $this->templateRenderer->render($block['text'], $variables, true);
+                    $parts[] = $this->templateRenderer->render($block['text'], $variables, true, $lists);
                 }
             }
         }
@@ -404,6 +407,11 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
                     continue;
                 }
 
+                if ($field->getType() === self::REPEATABLE_GROUP) {
+                    $variables = [...$variables, ...$this->groupVariables($field->getName(), $this->rows($field->getConfig(), $stepData[$field->getName()]))];
+                    continue;
+                }
+
                 $variables[$field->getName()] = $this->stringify($this->translateValue($this->fieldValueMapper->map($field, $stepData[$field->getName()])));
             }
         }
@@ -428,6 +436,79 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         }
 
         return [...$variables, ...$general];
+    }
+
+    /**
+     * Rows of every repeatable group, for {{#group}} … {{/group}} blocks.
+     *
+     * @param array<string, array<string, mixed>> $visibleData
+     * @return array<string, list<array<string, string>>>
+     */
+    private function lists(WizardFormInterface $wizard, array $visibleData): array
+    {
+        $lists = [];
+        foreach ($wizard->getSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if ($field->getType() === self::REPEATABLE_GROUP && ! isset($lists[$field->getName()])) {
+                    $lists[$field->getName()] = $this->rows($field->getConfig(), $visibleData[$step->getUuid()][$field->getName()] ?? []);
+                }
+            }
+        }
+
+        return $lists;
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @return list<array<string, string>> per row: "nr" and every row field name => display text
+     */
+    private function rows(array $config, mixed $value): array
+    {
+        $rowFields = array_values(array_filter(
+            \is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [],
+            static fn (mixed $rowField): bool => \is_array($rowField) && \is_string($rowField['name'] ?? null),
+        ));
+        $rows = [];
+        foreach (\is_array($value) ? array_values($value) : [] as $index => $entry) {
+            $row = ['nr' => (string) ($index + 1)];
+            foreach ($rowFields as $rowField) {
+                $options = \is_array($rowField['options'] ?? null) ? $rowField['options'] : [];
+                $row[$rowField['name']] = $this->stringify($this->translateValue(
+                    $this->fieldValueMapper->mapFromConfig(\is_array($entry) ? ($entry[$rowField['name']] ?? null) : null, $rowField, $options),
+                ));
+            }
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * {{group}} = one line per row, {{group.count}} = number of rows, {{group.field}} = that field of all rows.
+     *
+     * @param list<array<string, string>> $rows
+     * @return array<string, string>
+     */
+    private function groupVariables(string $name, array $rows): array
+    {
+        $lines = array_map(static function (array $row): string {
+            $nr = $row['nr'];
+            unset($row['nr']);
+
+            return $nr . '. ' . implode(', ', array_filter($row, static fn (string $part): bool => trim($part) !== ''));
+        }, $rows);
+        $variables = [
+            $name => implode("\n", $lines),
+            $name . '.count' => (string) \count($rows),
+        ];
+        foreach (array_keys($rows[0] ?? []) as $rowField) {
+            if ($rowField !== 'nr') {
+                $variables[$name . '.' . $rowField] = implode(', ', array_filter(array_column($rows, $rowField), static fn (string $part): bool => trim($part) !== ''));
+            }
+        }
+
+        return $variables;
     }
 
     private function stringify(mixed $value): string
