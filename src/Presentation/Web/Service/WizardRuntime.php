@@ -88,8 +88,12 @@ final readonly class WizardRuntime
         $showReceipt = \count($receipt->getLines()) > 0;
 
         if ($flow->isSubmitted() && $flow->isValid() && ($flow->isFinished() || $this->movedPastLastVisibleStep($flow, $wizard, $submittedStep))) {
-            $finalArray = $flow->getConfig()->getDataStorage()->load() ?? $flow->getData() ?? [];
-            $finalData = WizardFlowData::fromArray(\is_array($finalArray) ? $finalArray : []);
+            // The storage only holds steps saved by an earlier move, so the answers of the step that was just
+            // submitted live in the flow data. Finishing through skipped steps leaves stale storage behind.
+            $stored = $flow->getConfig()->getDataStorage()->load();
+            $current = $flow->getData();
+            $finalArray = array_replace(\is_array($stored) ? $stored : [], \is_array($current) ? $current : []);
+            $finalData = WizardFlowData::fromArray($finalArray);
 
             try {
                 $result = ($this->completeWizard)(new CompleteWizardRequest(

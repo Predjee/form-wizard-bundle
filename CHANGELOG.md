@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Fixed: finishing a wizard through steps that are skipped by their visibility rule now keeps the answers of the last submitted step, so its prices count and the payment is no longer skipped.
 - FW-302: new **Text / image** field type with the Sulu text editor, an optional media-library image and an optional heading. It has no input and stores nothing; it supports visibility rules and is sanitized. Display-only field types implement the new `DisplayOnlyFieldTypeInterface`, which also hides the required and mail checkboxes in the admin; the rule builder only offers fields that support at least one operator.
 - BC (FW-302): `MailLogoUrlResolverInterface` now extends the new `MediaUrlResolverInterface`. Rebuild the Sulu admin after updating.
 - FW-301: new **File upload** field. Editors choose the allowed kinds (images, PDF, Word/Excel), the size and number of files, and attachment or download link for the mail to us. Uploads are checked on their content, stored outside the webroot through Flysystem (`yiggle_form_wizard.uploads`), kept between steps and moved to the submission on completion. Admins with access to submissions can download them; the CSV export shows the file name and the admin link. `yiggle:form-wizard:purge-uploads` deletes uploads of unfinished forms. The receipt preview no longer sends files along.
