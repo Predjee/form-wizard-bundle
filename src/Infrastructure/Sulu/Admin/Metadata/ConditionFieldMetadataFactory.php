@@ -60,7 +60,7 @@ final readonly class ConditionFieldMetadataFactory
     /**
      * @return array<string, array{operators: list<string>, values: string}>
      */
-    private function fieldTypes(): array
+    public function fieldTypes(): array
     {
         $types = [];
         foreach ($this->registry->all() as $handler) {

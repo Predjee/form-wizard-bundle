@@ -1,4 +1,6 @@
+import React from 'react';
 import {AbstractFormToolbarAction} from 'sulu-admin-bundle/views';
+import ExportDialog from './ExportDialog';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import {translate} from 'sulu-admin-bundle/utils';
 import {extendObservable, action} from 'mobx';
@@ -40,13 +42,32 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
 
     extendObservable(this, {
       loading: false,
+      dialogOpen: false,
     });
 
     this.setLoading = action((state) => {
       this.loading = state;
     });
 
+    this.setDialogOpen = action((state) => {
+      this.dialogOpen = state;
+    });
+
     this.handleClick = () => {
+      if (!this.resourceFormStore?.id) {
+        snackbarStore.add({
+          type: 'error',
+          text: translate('yiggle_form_wizard.export.error_no_id'),
+        }, 6000);
+        return;
+      }
+
+      this.setDialogOpen(true);
+    };
+
+    this.handleCancel = () => this.setDialogOpen(false);
+
+    this.handleExport = (format, query) => {
       const id = this.resourceFormStore?.id;
 
       if (!id) {
@@ -57,7 +78,7 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
         return;
       }
 
-      const url = `/admin/api/fw/forms/${id}/submissions.csv`;
+      const url = `/admin/api/fw/forms/${id}/submissions.${format}${query ? `?${query}` : ''}`;
 
       this.setLoading(true);
 
@@ -69,7 +90,7 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
       fetch(url, {
         method: 'GET',
         headers: {
-          Accept: 'text/csv',
+          Accept: format === 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv',
           'X-Requested-With': 'XMLHttpRequest',
         },
         credentials: 'same-origin',
@@ -90,13 +111,14 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
           const disposition = response.headers.get('Content-Disposition');
           const filename = parseFilenameFromContentDisposition(
             disposition,
-            `wizard_${id}_submissions.csv`
+            `wizard_${id}_submissions.${format}`
           );
 
           return response.blob().then((blob) => ({blob, filename}));
         })
         .then(({blob, filename}) => {
           triggerBrowserDownload(blob, filename);
+          this.setDialogOpen(false);
 
           snackbarStore.add({
             type: 'success',
@@ -113,6 +135,22 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
           this.setLoading(false);
         });
     };
+  }
+
+  getNode() {
+    const id = this.resourceFormStore?.id;
+    if (!id) {
+      return null;
+    }
+
+    return React.createElement(ExportDialog, {
+      formId: id,
+      key: 'yiggle_form_wizard.export',
+      loading: this.loading,
+      onCancel: this.handleCancel,
+      onConfirm: this.handleExport,
+      open: this.dialogOpen,
+    });
   }
 
   getToolbarItemConfig() {

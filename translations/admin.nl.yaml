@@ -21,6 +21,21 @@ yiggle_form_wizard:
     success: "Export is klaar en wordt gedownload."
     error: "Er is iets misgegaan bij de export. Probeer het opnieuw."
     error_no_id: "Geen record geselecteerd om te exporteren."
+    dialog_title: "Inzendingen exporteren"
+    download: "Downloaden"
+    format: "Bestandstype"
+    format_xlsx: "Excel (.xlsx) met filterknoppen"
+    format_csv: "CSV (.csv)"
+    status: "Betaalstatus"
+    all_statuses: "Alle statussen"
+    from: "Ingediend vanaf"
+    to: "Ingediend tot en met"
+    min_total: "Totaalbedrag vanaf (€)"
+    max_total: "Totaalbedrag tot en met (€)"
+    answers: "Filter op antwoorden"
+    answers_hint: "Alleen inzendingen waarbij alle filters kloppen. Een filter op een veld in een herhaalgroep (bijv. deelnemers) houdt alleen de rijen over die kloppen."
+    add_filter: "Filter op veld toevoegen"
+    options_error: "De exportopties konden niet worden geladen."
 
   admin:
     mail_variables:

@@ -96,6 +96,12 @@ Sulu roles use separate permissions for form management and submission exports. 
 
 CSV exports neutralize formula-like headers and submitted values before they are opened in spreadsheet applications. Bundle-generated dates and amounts retain their original formatting.
 
+**Export** on a form opens a dialog to choose the file type, payment statuses, period, total range and answer filters. Answer filters offer the fields of that form with the same operators as the rule builder; a filter on a field inside a repeatable group keeps only the rows that match. Forms with payments default to paid submissions.
+
+- **Excel (.xlsx)** has a bold, frozen header with filter buttons, fitted columns and real dates and amounts. It is written by the bundle itself and only needs PHP's `zip` extension; without it the dialog offers CSV only.
+- **CSV** stays available; both formats contain a *Payment status* column for forms with payments.
+- Developers can call `GET /admin/api/fw/forms/{id}/submissions.{xlsx|csv}` with `statuses[]`, `from`, `to` (`Y-m-d`), `minTotal`, `maxTotal` and `filters` (JSON list of `{key, operator, value}`; keys come from `GET /admin/api/fw/forms/{id}/export-options`). Invalid filters return HTTP 422. Without parameters the old behaviour applies.
+
 Import the bundle's admin JavaScript in `assets/admin/app.js`:
 
 ```javascript

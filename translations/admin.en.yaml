@@ -21,6 +21,21 @@ yiggle_form_wizard:
     success: "Export is finished and is being downloaded."
     error: "Something went wrong during export. Please try again."
     error_no_id: "No record selected for export."
+    dialog_title: "Export submissions"
+    download: "Download"
+    format: "File type"
+    format_xlsx: "Excel (.xlsx) with filter buttons"
+    format_csv: "CSV (.csv)"
+    status: "Payment status"
+    all_statuses: "All statuses"
+    from: "Submitted from"
+    to: "Submitted up to and including"
+    min_total: "Total from (€)"
+    max_total: "Total up to and including (€)"
+    answers: "Filter on answers"
+    answers_hint: "Only submissions where every filter matches. A filter on a field in a repeatable group (e.g. participants) keeps only the rows that match."
+    add_filter: "Add a field filter"
+    options_error: "The export options could not be loaded."
 
   admin:
     mail_variables:

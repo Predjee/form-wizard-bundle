@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptGroup;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
@@ -49,6 +51,7 @@ final readonly class SubmissionCsvExporter
 
         if ($hasPayment) {
             $headers[] = $this->trans('export.total_paid');
+            $headers[] = $this->trans('export.payment_status');
         }
 
         foreach ($wizard->getSteps() as $step) {
@@ -80,19 +83,40 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
+     * Rows as text, for paid (or payment-free) submissions only.
+     *
      * @return array<int, array<string, string>>
      */
     public function rowsForSubmission(WizardFormInterface $wizard, WizardSubmissionInterface $submission): array
     {
-        $hasPayment = $wizard->getPaymentMode() !== PaymentMode::None;
-
-        if ($hasPayment && $submission->getStatus() !== PaymentStatus::Completed) {
+        if ($wizard->getPaymentMode() !== PaymentMode::None && $submission->getStatus() !== PaymentStatus::Completed) {
             return [];
         }
+
+        return array_map(
+            static fn (array $row): array => array_map(self::formatCell(...), $row),
+            $this->exportRows($wizard, $submission, new SubmissionExportFilter()),
+        );
+    }
+
+    /**
+     * Rows with typed cells (dates and amounts stay values). Returns no rows when an answer filter does not
+     * match; filters on repeatable group fields keep only the matching rows of that group.
+     *
+     * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
+     */
+    public function exportRows(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter): array
+    {
+        $hasPayment = $wizard->getPaymentMode() !== PaymentMode::None;
 
         $data = $submission->getData();
         $visibility = $this->conditionEvaluator->visibleFields($wizard, $data);
         $data = $visibility->filter($data);
+
+        $allowedRows = $this->matchingRows($filter, $data);
+        if ($allowedRows === false) {
+            return [];
+        }
 
         /** @var ReceiptGroup[] $grouped */
         $grouped = [];
@@ -104,20 +128,16 @@ final readonly class SubmissionCsvExporter
         }
 
         $staticRow = [
-            $this->trans('export.date') => $submission->getCreatedAt()->format('d-m-Y H:i'),
+            $this->trans('export.date') => $submission->getCreatedAt(),
             $this->trans('export.reference_id') => $submission->getUuid(),
         ];
 
         if ($hasPayment && $receipt !== null) {
-            $staticRow[$this->trans('export.total_paid')] = number_format(
-                $receipt->getTotalCents() / 100,
-                2,
-                ',',
-                '.'
-            );
+            $staticRow[$this->trans('export.total_paid')] = new ExportAmount($receipt->getTotalCents());
+            $staticRow[$this->trans('export.payment_status')] = $this->trans('email.status.' . $submission->getStatus()->value);
         }
 
-        /** @var array<int, array<string, string>> $nestedRows */
+        /** @var array<int, array<string, string|ExportAmount>> $nestedRows */
         $nestedRows = [];
 
         foreach ($wizard->getSteps() as $step) {
@@ -199,8 +219,7 @@ final readonly class SubmissionCsvExporter
                                 }
                             }
 
-                            $nestedRows[$idx][sprintf('%s - %s', $lbl, $this->trans('export.row_price'))] =
-                                number_format($rowPrice / 100, 2, ',', '.');
+                            $nestedRows[$idx][sprintf('%s - %s', $lbl, $this->trans('export.row_price'))] = new ExportAmount($rowPrice);
                         }
                     }
                 } elseif ($field->getType() === 'file_upload') {
@@ -218,12 +237,68 @@ final readonly class SubmissionCsvExporter
             }
         }
 
+        if ($allowedRows !== null) {
+            $nestedRows = array_intersect_key($nestedRows, array_flip($allowedRows));
+            if ($nestedRows === []) {
+                return [];
+            }
+        }
+
         return empty($nestedRows)
             ? [$staticRow]
             : array_map(
                 static fn (array $row): array => array_merge($staticRow, $row),
                 $nestedRows
             );
+    }
+
+    public static function formatCell(string|\DateTimeImmutable|ExportAmount $value): string
+    {
+        return match (true) {
+            $value instanceof \DateTimeImmutable => $value->format('d-m-Y H:i'),
+            $value instanceof ExportAmount => $value->format(),
+            default => $value,
+        };
+    }
+
+    /**
+     * Applies the answer filters. Returns false when the submission does not match, null when every
+     * repeatable group row may stay, or the row indexes that match every row filter.
+     *
+     * @param array<string, mixed> $data visible answers per step
+     * @return list<int>|false|null
+     */
+    private function matchingRows(SubmissionExportFilter $filter, array $data): array|false|null
+    {
+        $allowed = null;
+        foreach ($filter->fields as $field) {
+            $set = new ConditionSet('all', [$field->rule]);
+
+            if (! $field->isRowFilter()) {
+                /** @var array<string, array<string, mixed>> $data */
+                if (! $this->conditionEvaluator->isSatisfied($set, $data)) {
+                    return false;
+                }
+                continue;
+            }
+
+            $rows = $data[$field->stepUuid][$field->group] ?? [];
+            $matching = [];
+            foreach (\is_array($rows) ? array_values($rows) : [] as $index => $row) {
+                /** @var array<string, array<string, mixed>> $context */
+                $context = [...$data, ConditionFieldReference::CURRENT_ROW => \is_array($row) ? $row : []];
+                if ($this->conditionEvaluator->isSatisfied($set, $context)) {
+                    $matching[] = $index;
+                }
+            }
+
+            $allowed = $allowed === null ? $matching : array_values(array_intersect($allowed, $matching));
+            if ($allowed === []) {
+                return false;
+            }
+        }
+
+        return $allowed;
     }
 
     private function translateValue(mixed $value): string

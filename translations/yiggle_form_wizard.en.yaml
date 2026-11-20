@@ -154,6 +154,7 @@ yiggle_form_wizard:
     date: 'Submission Date'
     reference_id: 'Reference ID'
     total_paid: 'Total Paid'
+    payment_status: 'Payment status'
     row_price: 'Row Price'
     yes: 'Yes'
     no: 'No'

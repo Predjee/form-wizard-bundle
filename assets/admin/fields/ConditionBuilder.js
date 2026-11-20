@@ -126,7 +126,7 @@ class ConditionBuilder extends React.Component {
           { disabled: true, key: `group-${group.row ? 'row' : group.stepIndex}`, value: `group-${group.row ? 'row' : group.stepIndex}` },
           group.row ? t('this_row') : `${t('step')} ${group.stepIndex + 1}${group.title ? `: ${group.title}` : ''}`,
         ),
-        ...group.sources.map((source) => h(SingleSelect.Option, { key: source.key, value: source.key }, `  ${source.label}`)),
+        ...group.sources.map((source) => h(SingleSelect.Option, { key: source.key, value: source.key }, `  ${source.label.length > 70 ? `${source.label.slice(0, 69)}…` : source.label}`)),
       ]),
     );
   }

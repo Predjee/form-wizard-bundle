@@ -154,6 +154,7 @@ yiggle_form_wizard:
     date: 'Indiendatum'
     reference_id: 'Referentie ID'
     total_paid: 'Totaal Betaald'
+    payment_status: 'Betaalstatus'
     row_price: 'Regel Prijs'
     yes: 'Ja'
     no: 'Nee'
