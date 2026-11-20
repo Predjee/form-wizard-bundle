@@ -54,7 +54,29 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
             }
         }
 
+        // Ages are counted on the day the form is filled in, e.g. a date of birth for children of 4 to 12.
+        $today = new \DateTimeImmutable('today');
+        $minAge = $this->years($config['minAge'] ?? null);
+        if ($minAge !== null) {
+            $constraints[] = new Assert\LessThanOrEqual(
+                value: $today->modify(\sprintf('-%d years', $minAge)),
+                message: $this->translator->trans('yiggle_form_wizard.validation.age.min', ['%age%' => $minAge], 'yiggle_form_wizard'),
+            );
+        }
+        $maxAge = $this->years($config['maxAge'] ?? null);
+        if ($maxAge !== null) {
+            $constraints[] = new Assert\GreaterThan(
+                value: $today->modify(\sprintf('-%d years', $maxAge + 1)),
+                message: $this->translator->trans('yiggle_form_wizard.validation.age.max', ['%age%' => $maxAge], 'yiggle_form_wizard'),
+            );
+        }
+
         return $constraints;
+    }
+
+    private function years(mixed $value): ?int
+    {
+        return is_numeric($value) && (int) $value >= 0 && (int) $value <= 150 ? (int) $value : null;
     }
 
     #[\Override]
@@ -76,6 +98,24 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                     'title' => 'yiggle_form_wizard.admin.field.date.max',
                 ],
                 'colspan' => 6,
+            ],
+            [
+                'name' => 'minAge',
+                'type' => 'number',
+                'meta' => [
+                    'title' => 'yiggle_form_wizard.admin.field.date.min_age',
+                ],
+                'colspan' => 6,
+                'params' => [['name' => 'min', 'value' => '0'], ['name' => 'step', 'value' => '1']],
+            ],
+            [
+                'name' => 'maxAge',
+                'type' => 'number',
+                'meta' => [
+                    'title' => 'yiggle_form_wizard.admin.field.date.max_age',
+                ],
+                'colspan' => 6,
+                'params' => [['name' => 'min', 'value' => '0'], ['name' => 'step', 'value' => '1']],
             ],
         ];
     }

@@ -7,6 +7,12 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-402: the bundle ships UX package metadata (`assets/package.json`) and maps its Stimulus controllers for AssetMapper itself (`yiggle/form-wizard-bundle/controllers`). A host only adds `"@yiggle/form-wizard-bundle"` to `assets/controllers.json` (see README); manual `asset_mapper.yaml` paths, importmap entries and `app.register()` calls can be removed. Existing manual setups keep working.
+- Rules and export filters: new operator **contains** (case-insensitive) for text, multi-line text, e-mail and phone fields, server-side and live in the browser. Rebuild the Sulu admin after updating.
+- Date field: optional **minimum and maximum age** in years (for a date of birth), counted on the day the form is filled in.
+- New field type **Consent (privacy/terms)**: never pre-ticked, optional link to the privacy statement or terms; the moment of consent is the submission date.
+- FW-502 (part 2): `yiggle:form-wizard:personal-data <email> [--export=file.json] [--delete]` finds every submission over all forms that contains an e-mail address, for access and erasure requests.
+- Security: the payment retry page only accepts a POST from its own site (Origin/Referer check), because its template has no form token.
 - FW-502 (part 1): `yiggle:form-wizard:purge-submissions --older-than=<months> [--form=<uuid>] [--anonymize-paid] [--dry-run]` deletes submissions and their uploads older than the retention period; with `--anonymize-paid` paid and refunded submissions keep amount, status, date and reference but lose their answers and files. Default period via `yiggle_form_wizard.retention.months` (unset = nothing is deleted without `--older-than`). Run it daily.
 - BC (FW-502): `WizardFileStorageInterface` gained `deleteSubmissionFiles()`.
 - FW-304: new **Quantity (with price)** field: unit price, minimum, maximum (default 100), step and default quantity. The price is quantity × unit price in cents and always comes from the configuration; the receipt shows "3 × € 15,00". Works inside repeatable groups and in rules (is, greater than, less than…). Rebuild the Sulu admin after updating.

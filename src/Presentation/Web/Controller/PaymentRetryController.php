@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
@@ -46,6 +47,11 @@ final class PaymentRetryController extends AbstractController
             && (StatusMailType::PaymentFailed->appliesTo($found->getStatus()) || StatusMailType::PaymentReminder->appliesTo($found->getStatus()));
         $failed = false;
 
+        // The page has no form token (hosts override its template), so a POST must come from this site.
+        if ($request->isMethod('POST') && ! $this->isSameOrigin($request)) {
+            throw new AccessDeniedHttpException();
+        }
+
         if ($payable && $request->isMethod('POST')) {
             try {
                 return $this->redirect($this->paymentInitiator->startPayment($wizard, $found), Response::HTTP_SEE_OTHER);
@@ -64,5 +70,18 @@ final class PaymentRetryController extends AbstractController
             'failed' => $failed,
             'action' => $request->getUri(),
         ]);
+    }
+
+    private function isSameOrigin(Request $request): bool
+    {
+        $source = $request->headers->get('Origin') ?? $request->headers->get('Referer');
+        if ($source === null || $source === '' || $source === 'null') {
+            return false;
+        }
+        $parts = parse_url($source);
+
+        return \is_array($parts)
+            // Host only: behind a TLS proxy without trusted_proxies the scheme seen here may differ.
+            && strcasecmp((string) ($parts['host'] ?? ''), $request->getHost()) === 0;
     }
 }

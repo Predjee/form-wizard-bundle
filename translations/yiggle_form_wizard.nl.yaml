@@ -1,5 +1,8 @@
 yiggle_form_wizard:
   validation:
+    age:
+      min: "De minimale leeftijd is %age% jaar."
+      max: "De maximale leeftijd is %age% jaar."
     rate_limited: "Er zijn vanaf deze verbinding te veel inschrijvingen verstuurd. Probeer het later opnieuw."
     file:
       type: "\"%name%\" is geen toegestaan bestandstype."

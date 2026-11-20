@@ -89,6 +89,7 @@ yiggle_form_wizard:
         is_not: "is not"
         is_one_of: "is one of"
         is_none_of: "is none of"
+        contains: "contains"
         is_filled: "is filled in"
         is_empty: "is empty"
         is_checked: "is checked"
@@ -192,6 +193,7 @@ yiggle_form_wizard:
         number: "Number (decimal)"
         checkbox: "Checkbox"
         checkbox_with_price: "Checkbox (with price)"
+        consent: "Consent (privacy/terms)"
         choice_with_price: "Choice field (with price)"
         quantity_with_price: "Quantity (with price)"
         radio_with_price: "Radio (with price)"
@@ -238,6 +240,8 @@ yiggle_form_wizard:
       date:
         min: "Min. date (YYYY-MM-DD)"
         max: "Max. date (YYYY-MM-DD)"
+        min_age: "Minimum age in years (for a date of birth)"
+        max_age: "Maximum age in years (for a date of birth)"
 
       integer:
         min: "Minimum"
@@ -257,6 +261,10 @@ yiggle_form_wizard:
         max: "Maximum quantity"
         step: "Step"
         default: "Default quantity"
+
+      consent:
+        link_url: "Link to the privacy statement or terms (https://… or /path)"
+        link_text: "Link text"
 
       checkbox_with_price:
         default_checked: "Checked by default"

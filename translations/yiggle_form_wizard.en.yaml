@@ -1,5 +1,8 @@
 yiggle_form_wizard:
   validation:
+    age:
+      min: "The minimum age is %age% years."
+      max: "The maximum age is %age% years."
     rate_limited: "Too many submissions were sent from this connection. Please try again later."
     file:
       type: "\"%name%\" is not an allowed file type."

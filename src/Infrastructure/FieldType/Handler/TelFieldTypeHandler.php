@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -73,5 +74,11 @@ final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler
     protected function maxLength(): ?int
     {
         return 40;
+    }
+
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [...parent::getSupportedConditionOperators(), ConditionOperator::Contains];
     }
 }

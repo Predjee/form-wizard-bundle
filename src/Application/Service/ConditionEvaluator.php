@@ -218,6 +218,7 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
             ConditionOperator::IsNotChecked => \in_array($answer, [null, false, 0, '0', '', 'false', 'off'], true),
             ConditionOperator::GreaterThan => $this->isNumeric($answer) && $answer > $rule->value,
             ConditionOperator::LessThan => $this->isNumeric($answer) && $answer < $rule->value,
+            ConditionOperator::Contains => \is_string($answer) && \is_string($rule->value) && mb_stripos($answer, trim($rule->value)) !== false,
         };
     }
 

@@ -16,4 +16,5 @@ enum ConditionOperator: string
     case IsNotChecked = 'is_not_checked';
     case GreaterThan = 'greater_than';
     case LessThan = 'less_than';
+    case Contains = 'contains';
 }

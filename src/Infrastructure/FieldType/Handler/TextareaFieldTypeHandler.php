@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -69,5 +70,11 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler
     protected function maxLength(): ?int
     {
         return 5000;
+    }
+
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [...parent::getSupportedConditionOperators(), ConditionOperator::Contains];
     }
 }

@@ -1,0 +1,38 @@
+{
+  "name": "@yiggle/form-wizard-bundle",
+  "description": "Stimulus controllers of the Yiggle Form Wizard bundle (AssetMapper, no build step)",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "symfony": {
+    "controllers": {
+      "condition": {
+        "main": "controllers/condition_controller.js",
+        "fetch": "eager",
+        "enabled": true
+      },
+      "field-validation": {
+        "main": "controllers/field_validation_controller.js",
+        "fetch": "eager",
+        "enabled": true
+      },
+      "receipt-trigger": {
+        "main": "controllers/receipt_trigger_controller.js",
+        "fetch": "eager",
+        "enabled": true
+      },
+      "repeatable": {
+        "main": "controllers/yw_repeatable_controller.js",
+        "name": "yw-repeatable",
+        "fetch": "eager",
+        "enabled": true
+      }
+    },
+    "importmap": {
+      "@hotwired/stimulus": "^3.0"
+    }
+  },
+  "peerDependencies": {
+    "@hotwired/stimulus": "^3.0"
+  }
+}

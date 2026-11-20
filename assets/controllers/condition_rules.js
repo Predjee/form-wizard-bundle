@@ -56,6 +56,9 @@ export function matches(rule, answer) {
       return isNumeric(answer) && Number(answer) > Number(rule.value);
     case 'less_than':
       return isNumeric(answer) && Number(answer) < Number(rule.value);
+    case 'contains':
+      return typeof answer === 'string' && typeof rule.value === 'string'
+        && answer.toLocaleLowerCase().includes(rule.value.trim().toLocaleLowerCase());
     default:
       return false;
   }

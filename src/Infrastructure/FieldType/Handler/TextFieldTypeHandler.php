@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -50,5 +51,11 @@ final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler
     protected function maxLength(): ?int
     {
         return 255;
+    }
+
+    #[\Override]
+    public function getSupportedConditionOperators(): array
+    {
+        return [...parent::getSupportedConditionOperators(), ConditionOperator::Contains];
     }
 }

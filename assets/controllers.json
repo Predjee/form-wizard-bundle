@@ -1,16 +1,20 @@
 {
   "controllers": {
     "@yiggle/form-wizard-bundle": {
-      "receipt-trigger": {
-        "enabled": false,
-        "fetch": "eager"
-      },
       "condition": {
-        "enabled": false,
+        "enabled": true,
         "fetch": "eager"
       },
-      "form-validation": {
-        "enabled": false,
+      "field-validation": {
+        "enabled": true,
+        "fetch": "eager"
+      },
+      "receipt-trigger": {
+        "enabled": true,
+        "fetch": "eager"
+      },
+      "repeatable": {
+        "enabled": true,
         "fetch": "eager"
       }
     }

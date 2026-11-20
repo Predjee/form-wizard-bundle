@@ -220,28 +220,35 @@ import '@yiggle-form-wizard/styles/form_wizard.css';
 
 Import it in your frontend build (Webpack, Vite, AssetMapper, etc.).
 
-### Stimulus controller (optional)
+### Stimulus controllers (AssetMapper, no build step)
 
-For AJAX-based wizard flows using Turbo.
-
-Requires:
-
-```bash
-composer require symfony/stimulus-bundle symfony/ux-turbo
-```
-
-Enable the controller in your `assets/controllers.json`:
+The bundle maps its controllers for AssetMapper and ships UX package metadata. With `symfony/stimulus-bundle` installed, enable them in `assets/controllers.json`:
 
 ```json
 {
     "controllers": {
         "@yiggle/form-wizard-bundle": {
-            "receipt-trigger": {
-                "enabled": true
-            }
+            "condition": { "enabled": true, "fetch": "eager" },
+            "field-validation": { "enabled": true, "fetch": "eager" },
+            "receipt-trigger": { "enabled": true, "fetch": "eager" },
+            "repeatable": { "enabled": true, "fetch": "eager" }
         }
-    }
+    },
+    "entrypoints": []
 }
+```
+
+No `asset_mapper.yaml` path, importmap entry or `app.register()` call is needed. The controller names in the markup are `yiggle--form-wizard-bundle--condition`, `--field-validation`, `--receipt-trigger` and `yw-repeatable`.
+
+### Spam protection and proxies
+
+The honeypot, minimum fill time and per-IP limit work out of the box (`yiggle_form_wizard.spam_protection`). Behind a load balancer or TLS proxy, configure `framework.trusted_proxies` and `trusted_headers`, otherwise every visitor has the proxy's IP address and they share one limit.
+
+### Personal data requests
+
+```bash
+bin/console yiggle:form-wizard:personal-data jan@example.com --export=jan.json
+bin/console yiggle:form-wizard:personal-data jan@example.com --delete
 ```
 
 ### Conditional fields

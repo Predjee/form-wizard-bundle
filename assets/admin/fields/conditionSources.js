@@ -10,6 +10,7 @@ export const VALUE_INPUT = {
   is_none_of: 'multiple',
   greater_than: 'single',
   less_than: 'single',
+  contains: 'single',
 };
 
 export function emptyRule() {

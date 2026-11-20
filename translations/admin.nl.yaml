@@ -89,6 +89,7 @@ yiggle_form_wizard:
         is_not: "is niet"
         is_one_of: "is een van"
         is_none_of: "is geen van"
+        contains: "bevat"
         is_filled: "is ingevuld"
         is_empty: "is leeg"
         is_checked: "is aangevinkt"
@@ -192,6 +193,7 @@ yiggle_form_wizard:
         number: "Getal (decimal)"
         checkbox: "Checkbox"
         checkbox_with_price: "Checkbox (met prijs)"
+        consent: "Toestemming (privacy/voorwaarden)"
         choice_with_price: "Keuzeveld (met prijs)"
         quantity_with_price: "Aantal (met prijs)"
         radio_with_price: "Radio (met prijs)"
@@ -238,6 +240,8 @@ yiggle_form_wizard:
       date:
         min: "Min. datum (YYYY-MM-DD)"
         max: "Max. datum (YYYY-MM-DD)"
+        min_age: "Minimale leeftijd in jaren (bij geboortedatum)"
+        max_age: "Maximale leeftijd in jaren (bij geboortedatum)"
 
       integer:
         min: "Minimum"
@@ -257,6 +261,10 @@ yiggle_form_wizard:
         max: "Maximum aantal"
         step: "Stapgrootte"
         default: "Standaard aantal"
+
+      consent:
+        link_url: "Link naar privacyverklaring of voorwaarden (https://… of /pad)"
+        link_text: "Linktekst"
 
       checkbox_with_price:
         default_checked: "Standaard aangevinkt"

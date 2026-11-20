@@ -16,6 +16,7 @@ final readonly class ConditionRule
             ConditionOperator::IsOneOf, ConditionOperator::IsNoneOf => \is_array($value) && array_is_list($value) && $value !== [] && array_all($value, self::isScalar(...)),
             ConditionOperator::GreaterThan, ConditionOperator::LessThan => (\is_int($value) || \is_float($value) || \is_string($value)) && is_numeric($value) && is_finite((float) $value),
             ConditionOperator::Is, ConditionOperator::IsNot => self::isScalar($value),
+            ConditionOperator::Contains => \is_string($value) && trim($value) !== '',
         };
         if (! $valid) {
             throw new \InvalidArgumentException('Invalid value for the condition operator.');

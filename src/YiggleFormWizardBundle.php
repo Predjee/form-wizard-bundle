@@ -269,6 +269,8 @@ final class YiggleFormWizardBundle extends AbstractBundle
                 'asset_mapper' => [
                     'paths' => [
                         \dirname(__DIR__) . '/assets/styles' => 'yiggle/form-wizard-bundle',
+                        // Same logical path a host used to map by hand, so both setups keep working.
+                        \dirname(__DIR__) . '/assets/controllers' => 'yiggle/form-wizard-bundle/controllers',
                     ],
                 ],
             ]);
