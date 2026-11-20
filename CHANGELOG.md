@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-20
+
 ### Changed
 - FW-403/404/405 framework-agnostic templates: every element renders a stable `yw-*` hook class plus the classes configured under `yiggle_form_wizard.theme.classes` (`yw_class()`), so a host styles the wizard with Tailwind, Bootstrap or its own CSS through config instead of copying templates. New options `theme.heading_level` (step title `h2` by default, was `h1`) and `theme.page_template` (payment retry page inside the site layout). No inline styles anymore: field widths are `yw-col-N` classes, progress is one segment per step, the mobile receipt is a `<details>` element, and one `_receipt` partial serves sidebar, mobile and streams. The markup contract is documented in `docs/extension-points.md`.
 - Mail: all colors, the font and radii come from design tokens under `yiggle_form_wizard.mail.theme`; the template has no hardcoded colors.
