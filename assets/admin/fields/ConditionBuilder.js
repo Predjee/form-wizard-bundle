@@ -10,7 +10,13 @@ const t = (key) => translate(`yiggle_form_wizard.admin.condition.${key}`);
 
 const styles = {
   choice: { display: 'flex', gap: 24, marginBottom: 12 },
-  rule: { display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 2fr) auto', gap: 8, alignItems: 'center', marginBottom: 4 },
+  // The field picker gets its own row; operator and value share a row and wrap below each other
+  // when a nested block is too narrow, so no select gets squeezed into a truncated label.
+  rule: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 4 },
+  ruleSource: { flex: '1 1 calc(100% - 56px)', minWidth: 0 },
+  ruleRemove: { flex: '0 0 auto' },
+  rulePart: { flex: '1 1 160px', minWidth: 0 },
+  disabled: { color: '#999' },
   match: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 },
   issue: { color: '#c0392b', fontSize: 12, margin: '0 0 12px' },
   hint: { color: '#666', fontSize: 12, margin: '0 0 12px' },
@@ -89,12 +95,23 @@ class ConditionBuilder extends React.Component {
     this.changeRule(index, { operator, value: keepValue ? rule.value : null });
   }
 
-  renderModeChoice(onlyIf) {
+  renderModeChoice(onlyIf, canUseRules = true) {
     const name = `${this.props.dataPath}-mode`;
-    const radio = (checked, mode, label) =>
-      h('label', null, h('input', { checked, name, onChange: () => this.handleMode(mode), type: 'radio' }), ' ', label);
+    const radio = (checked, mode, label, disabled = false) =>
+      h(
+        'label',
+        { style: disabled ? styles.disabled : undefined },
+        h('input', { checked, disabled, name, onChange: () => this.handleMode(mode), type: 'radio' }),
+        ' ',
+        label,
+      );
 
-    return h('div', { style: styles.choice }, radio(!onlyIf, false, this.label('always')), radio(onlyIf, true, this.label('only_if')));
+    return h(
+      'div',
+      { style: styles.choice },
+      radio(!onlyIf, false, this.label('always')),
+      radio(onlyIf, true, this.label('only_if'), !onlyIf && !canUseRules),
+    );
   }
 
   renderSourceSelect(index, rule, groups, sourcesByKey) {
@@ -171,10 +188,10 @@ class ConditionBuilder extends React.Component {
       h(
         'div',
         { style: styles.rule },
-        this.renderSourceSelect(index, rule, groups, sourcesByKey),
-        this.renderOperatorSelect(index, rule, source),
-        this.renderValueInput(index, rule, source),
-        h(Button, { icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' }),
+        h('div', { style: styles.ruleSource }, this.renderSourceSelect(index, rule, groups, sourcesByKey)),
+        h('div', { style: styles.ruleRemove }, h(Button, { icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' })),
+        h('div', { style: styles.rulePart }, this.renderOperatorSelect(index, rule, source)),
+        h('div', { style: styles.rulePart }, this.renderValueInput(index, rule, source)),
       ),
       issue && h('p', { style: styles.issue }, t(issue)),
     );
@@ -182,11 +199,14 @@ class ConditionBuilder extends React.Component {
 
   render() {
     const conditions = this.conditions;
+    const groups = this.groups;
     if (!conditions) {
-      return this.renderModeChoice(false);
+      // Nothing earlier to point at (e.g. the first field): offer the choice only once it can be used.
+      return groups.length > 0
+        ? this.renderModeChoice(false)
+        : h('div', null, this.renderModeChoice(false, false), h('p', { style: styles.hint }, t('no_sources')));
     }
 
-    const groups = this.groups;
     const sourcesByKey = new Map(groups.flatMap((group) => group.sources.map((source) => [source.key, source])));
     const issues = conditions.rules.map((rule) => ruleIssue(rule, sourcesByKey, this.fieldTypes, this.labels));
 

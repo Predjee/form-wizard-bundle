@@ -156,9 +156,10 @@ yiggle_form_wizard:
       width: "Breedte"
       name: "Naam (key)"
       label: "Label"
+      value: "Waarde"
       required: "Verplicht"
-      include_in_admin_mail: "Meenemen in admin e-mail"
-      include_in_customer_mail: "Meenemen in bevestigingsmail"
+      include_in_admin_mail: "In mail aan beheerder"
+      include_in_customer_mail: "In mail aan klant"
 
       receipt:
         label: "Kassabon label"

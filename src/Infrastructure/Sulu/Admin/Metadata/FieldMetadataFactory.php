@@ -62,10 +62,12 @@ final readonly class FieldMetadataFactory
         $field->setColSpan((int) ($config['colspan'] ?? 12));
 
         $labelKey = $config['meta']['title'] ?? ('yiggle_form_wizard.admin.field.' . $name);
-        $field->setLabel(
-            $this->translator->trans($labelKey, [], 'admin', $locale),
-            $locale
-        );
+        $label = $this->translator->trans($labelKey, [], 'admin', $locale);
+        if ($field->getType() === 'checkbox') {
+            $field->addOption($this->inlineLabel($label, $locale));
+        } else {
+            $field->setLabel($label, $locale);
+        }
 
         if (isset($config['visibleCondition'])) {
             $field->setVisibleCondition((string) $config['visibleCondition']);
@@ -137,7 +139,7 @@ final readonly class FieldMetadataFactory
         foreach ($checkboxes as $name => $translationKey) {
             $cb = new FieldMetadata($name);
             $cb->setType('checkbox');
-            $cb->setLabel($this->translator->trans($translationKey, [], 'admin', $locale), $locale);
+            $cb->addOption($this->inlineLabel($this->translator->trans($translationKey, [], 'admin', $locale), $locale));
             $cb->setColSpan(4);
             $typeForm->addItem($cb);
         }
@@ -193,6 +195,18 @@ final readonly class FieldMetadataFactory
             }
             $field->addOption($option);
         }
+    }
+
+    /**
+     * A checkbox label next to the box wraps inside its column; a field label above narrow columns overlaps the next one.
+     */
+    private function inlineLabel(string $label, string $locale): OptionMetadata
+    {
+        $option = new OptionMetadata();
+        $option->setName('label');
+        $option->setTitle($label, $locale);
+
+        return $option;
     }
 
     private function createWidthOptions(string $locale): OptionMetadata

@@ -156,6 +156,7 @@ yiggle_form_wizard:
       width: "Width"
       name: "Name (key)"
       label: "Label"
+      value: "Value"
       required: "Required"
       include_in_admin_mail: "Include in admin email"
       include_in_customer_mail: "Include in confirmation email"
