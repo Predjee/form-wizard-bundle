@@ -81,6 +81,15 @@ final readonly class FlysystemWizardFileStorage implements WizardFileStorageInte
         return $deleted;
     }
 
+    public function deleteSubmissionFiles(string $submissionUuid): void
+    {
+        if (preg_match('/^[A-Za-z0-9-]{1,64}$/D', $submissionUuid) !== 1) {
+            throw new \InvalidArgumentException('Invalid submission id.');
+        }
+
+        $this->filesystem->deleteDirectory(self::SUBMISSIONS . '/' . $submissionUuid);
+    }
+
     private function temporaryPath(string $id): string
     {
         return self::TEMPORARY . '/' . $this->checkedId($id);

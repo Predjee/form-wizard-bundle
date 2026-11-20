@@ -321,6 +321,16 @@ YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE
 
 The bundle is designed to be extensible without modifying core code. See [docs/extension-points.md](docs/extension-points.md) for full documentation.
 
+### Retention (GDPR)
+
+Delete old submissions, including uploads, from cron or the scheduler:
+
+```bash
+bin/console yiggle:form-wizard:purge-submissions --older-than=12 --anonymize-paid
+```
+
+`--anonymize-paid` keeps paid and refunded submissions for the bookkeeping (amount, status, date, reference) without answers or files. Use `--dry-run` to see the numbers first, `--form=<uuid>` for one form, or set a default with `yiggle_form_wizard.retention.months`.
+
 ### Field Types
 
 Built in: text, multi-line text, e-mail, phone, date, whole and decimal number, checkbox, checkbox with price, choice with price (select, radio or checkboxes), yes/no with price, **quantity with price** (unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00"), repeatable group, file upload and text / image block. Free-text fields are limited server-side to 255 (text), 254 (e-mail), 40 (phone) and 5000 (multi-line) characters.

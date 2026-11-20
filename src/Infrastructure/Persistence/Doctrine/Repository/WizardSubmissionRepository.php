@@ -93,4 +93,20 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
 
         return $qb->getQuery()->toIterable();
     }
+
+    /**
+     * @return iterable<WizardSubmission>
+     */
+    public function iterateCreatedBefore(\DateTimeImmutable $before, ?string $formUuid = null): iterable
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->andWhere('s.createdAt < :before')
+            ->setParameter('before', $before)
+            ->orderBy('s.createdAt', 'ASC');
+        if ($formUuid !== null) {
+            $qb->andWhere('IDENTITY(s.form) = :formUuid')->setParameter('formUuid', $formUuid);
+        }
+
+        return $qb->getQuery()->toIterable();
+    }
 }

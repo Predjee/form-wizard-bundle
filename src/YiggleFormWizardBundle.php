@@ -119,6 +119,16 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('retention')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('months')
+                            ->info('Default retention for yiggle:form-wizard:purge-submissions; null keeps submissions until you pass --older-than.')
+                            ->defaultNull()
+                            ->min(1)
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('spam_protection')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -195,6 +205,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
             'yiggle_form_wizard.limits.max_repeatable_rows',
             $config['limits']['max_repeatable_rows']
         );
+        $builder->setParameter('yiggle_form_wizard.retention.months', $config['retention']['months']);
         foreach (['honeypot', 'min_seconds', 'max_completions', 'interval'] as $option) {
             $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
         }

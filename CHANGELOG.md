@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
+- FW-502 (part 1): `yiggle:form-wizard:purge-submissions --older-than=<months> [--form=<uuid>] [--anonymize-paid] [--dry-run]` deletes submissions and their uploads older than the retention period; with `--anonymize-paid` paid and refunded submissions keep amount, status, date and reference but lose their answers and files. Default period via `yiggle_form_wizard.retention.months` (unset = nothing is deleted without `--older-than`). Run it daily.
+- BC (FW-502): `WizardFileStorageInterface` gained `deleteSubmissionFiles()`.
 - FW-304: new **Quantity (with price)** field: unit price, minimum, maximum (default 100), step and default quantity. The price is quantity × unit price in cents and always comes from the configuration; the receipt shows "3 × € 15,00". Works inside repeatable groups and in rules (is, greater than, less than…). Rebuild the Sulu admin after updating.
 - Security: text, e-mail, phone and multi-line text fields now have a server-side maximum length (255, 254, 40 and 5000 characters), so unbounded input can no longer fill the session or the database.
 - Admin: saving a form is refused (HTTP 422 with a clear message) when a field or repeatable row field has an unusable name (key) or the same name as another field in the same step or row. Such names used to break the public form or let one answer overwrite another.

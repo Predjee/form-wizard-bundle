@@ -28,4 +28,9 @@ interface WizardFileStorageInterface
      * Deletes temporary files last changed before the given moment; returns how many were deleted.
      */
     public function purgeTemporary(\DateTimeImmutable $before): int;
+
+    /**
+     * Deletes every stored file of a submission (retention or erasure request).
+     */
+    public function deleteSubmissionFiles(string $submissionUuid): void;
 }
