@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Changed
-- Admin: "Only show if…" is disabled, with an explanation, until there is an earlier field to refer to. The rule builder puts the field picker on its own row and wraps operator and value in narrow (nested) blocks. Checkboxes show their label next to the box so labels no longer overlap, and the option value field has a translated label. Rebuild the Sulu admin after updating.
+- Admin: the hidden step id field no longer leaves a large gap above "Fields". "Only show if…" is disabled, with an explanation, until there is an earlier field to refer to. The rule builder puts the field picker on its own row and wraps operator and value in narrow (nested) blocks. Checkboxes show their label next to the box so labels no longer overlap, and the option value field has a translated label. Rebuild the Sulu admin after updating.
 - Fixed: finishing a wizard through steps that are skipped by their visibility rule now keeps the answers of the last submitted step, so its prices count and the payment is no longer skipped.
 - FW-302: new **Text / image** field type with the Sulu text editor, an optional media-library image and an optional heading. It has no input and stores nothing; it supports visibility rules and is sanitized. Display-only field types implement the new `DisplayOnlyFieldTypeInterface`, which also hides the required and mail checkboxes in the admin; the rule builder only offers fields that support at least one operator.
 - BC (FW-302): `MailLogoUrlResolverInterface` now extends the new `MediaUrlResolverInterface`. Rebuild the Sulu admin after updating.

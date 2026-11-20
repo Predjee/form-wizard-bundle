@@ -10,9 +10,17 @@ const newUuid = () =>
     return (char === 'x' ? random : (random & 0x3) | 0x8).toString(16);
   });
 
-// Gives new steps an id before the first save, so conditions can refer to them. Renders nothing.
+// Gives new steps an id before the first save, so conditions can refer to them. Shows nothing.
 export default class UuidField extends React.Component {
+  marker = React.createRef();
+
   componentDidMount() {
+    // Sulu still renders a grid item (with label space and margins) around a field that shows nothing.
+    const item = this.marker.current?.closest('[class*="grid-item"]');
+    if (item) {
+      item.style.display = 'none';
+    }
+
     this.ensureUnique();
   }
 
@@ -33,6 +41,6 @@ export default class UuidField extends React.Component {
   }
 
   render() {
-    return null;
+    return React.createElement('span', { hidden: true, ref: this.marker });
   }
 }
