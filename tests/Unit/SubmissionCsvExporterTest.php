@@ -203,6 +203,7 @@ final class SubmissionCsvExporterTest extends TestCase
                 'Submission Date',
                 'Reference ID',
                 'Total Paid',
+                'Payment status',
                 'Participants - Name',
                 'Participants - Row Price',
             ],
@@ -272,7 +273,7 @@ final class SubmissionCsvExporterTest extends TestCase
         $rows = $exporter->rowsForSubmission($wizard, $submission);
 
         self::assertSame(
-            ['Submission Date', 'Reference ID', 'Total Paid'],
+            ['Submission Date', 'Reference ID', 'Total Paid', 'Payment status'],
             $headers
         );
 
@@ -292,6 +293,7 @@ final class SubmissionCsvExporterTest extends TestCase
                     'yiggle_form_wizard.export.reference_id' => 'Reference ID',
                     'yiggle_form_wizard.export.total_paid' => 'Total Paid',
                     'yiggle_form_wizard.export.row_price' => 'Row Price',
+                    'yiggle_form_wizard.export.payment_status' => 'Payment status',
                     default => $id,
                 }
             );

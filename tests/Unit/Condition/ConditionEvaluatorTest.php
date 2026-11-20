@@ -31,6 +31,10 @@ final class ConditionEvaluatorTest extends TestCase
     public static function operatorCases(): iterable
     {
         yield 'is equal' => [Operator::Is, 'yes', 'yes', true];
+        yield 'contains ignores case' => [Operator::Contains, 'Basisschool De Zon', 'zon', true];
+        yield 'contains trims the value' => [Operator::Contains, 'Klazienaveen', ' veen ', true];
+        yield 'contains misses' => [Operator::Contains, 'Klazienaveen', 'emmen', false];
+        yield 'contains on non-text' => [Operator::Contains, ['zon'], 'zon', false];
         yield 'is different' => [Operator::Is, 'no', 'yes', false];
         yield 'is not equal' => [Operator::IsNot, 'no', 'yes', true];
         yield 'is not same' => [Operator::IsNot, 'yes', 'yes', false];
