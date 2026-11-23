@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Export;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Export\ExportFieldFilter;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
+use Yiggle\FormWizardBundle\Application\Report\ReportField;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
@@ -22,7 +23,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\ConditionFieldMet
  *
  * @internal
  *
- * @phpstan-type FilterField array{key: string, step: string, field: string, group: ?string, stepTitle: string, label: string, type: string, operators: list<string>, values: string, options: list<array{value: string, label: string}>}
+ * @phpstan-type FilterField array{key: string, step: string, field: string, group: ?string, groupLabel: ?string, stepTitle: string, label: string, type: string, operators: list<string>, values: string, options: list<array{value: string, label: string}>}
  */
 final readonly class ExportFilterFactory
 {
@@ -51,6 +52,23 @@ final readonly class ExportFilterFactory
             'defaultStatuses' => $hasPayment ? [PaymentStatus::Completed->value] : [],
             'fields' => array_values($this->fields($form)),
         ];
+    }
+
+    /**
+     * Fields with fixed choices (options or yes/no), whose answers a report can count.
+     *
+     * @return list<ReportField>
+     */
+    public function choiceFields(WizardFormInterface $form): array
+    {
+        $result = [];
+        foreach ($this->fields($form) as $field) {
+            if ($field['options'] !== [] && \in_array($field['values'], ['options', 'yes_no'], true)) {
+                $result[] = new ReportField($field['key'], $field['step'], $field['field'], $field['group'], $field['label'], $field['groupLabel'] ?? '', $field['options']);
+            }
+        }
+
+        return $result;
     }
 
     /**
@@ -129,7 +147,7 @@ final readonly class ExportFilterFactory
                 $config = $field->getConfig();
 
                 if ($field->getType() !== self::REPEATABLE_GROUP) {
-                    $this->addField($fields, $types, $step->getUuid(), $step->getTitle(), null, $field->getName(), $label, $field->getType(), $config);
+                    $this->addField($fields, $types, $step->getUuid(), $step->getTitle(), null, null, $field->getName(), $label, $field->getType(), $config);
                     continue;
                 }
 
@@ -139,7 +157,7 @@ final readonly class ExportFilterFactory
                     }
                     $rowLabel = \is_string($rowField['label'] ?? null) && $rowField['label'] !== '' ? $rowField['label'] : $rowField['name'];
                     /** @var array<string, mixed> $rowField */
-                    $this->addField($fields, $types, $step->getUuid(), $step->getTitle(), $field->getName(), $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
+                    $this->addField($fields, $types, $step->getUuid(), $step->getTitle(), $field->getName(), $label, $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
                 }
             }
         }
@@ -152,7 +170,7 @@ final readonly class ExportFilterFactory
      * @param array<string, array{operators: list<string>, values: string}> $types
      * @param array<string, mixed> $config
      */
-    private function addField(array &$fields, array $types, string $step, string $stepTitle, ?string $group, string $name, string $label, string $type, array $config): void
+    private function addField(array &$fields, array $types, string $step, string $stepTitle, ?string $group, ?string $groupLabel, string $name, string $label, string $type, array $config): void
     {
         $operators = $types[$type]['operators'] ?? [];
         if ($operators === []) {
@@ -165,6 +183,7 @@ final readonly class ExportFilterFactory
             'step' => $step,
             'field' => $name,
             'group' => $group,
+            'groupLabel' => $groupLabel,
             'stepTitle' => $stepTitle,
             'label' => $label,
             'type' => $type,

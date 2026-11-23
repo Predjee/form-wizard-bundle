@@ -78,5 +78,17 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
+        yield 'report list requires report view' => [
+            'GET',
+            '/admin/api/fw/reports',
+            FormWizardKeys::REPORTS_SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'report rows require report view' => [
+            'GET',
+            '/admin/api/fw/reports/form-id/rows',
+            FormWizardKeys::REPORTS_SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
     }
 }

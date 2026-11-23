@@ -364,6 +364,17 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'detail' => 'fw_forms_detail',
                     ],
                 ],
+                FormWizardKeys::RESOURCE_KEY_REPORTS => [
+                    'routes' => [
+                        'list' => 'fw_reports_list',
+                        'detail' => 'fw_reports_detail',
+                    ],
+                ],
+                FormWizardKeys::RESOURCE_KEY_REPORT_ROWS => [
+                    'routes' => [
+                        'list' => 'fw_reports_rows',
+                    ],
+                ],
             ],
             'lists' => [
                 'directories' => [\dirname(__DIR__) . '/config/lists'],

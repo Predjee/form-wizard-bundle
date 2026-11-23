@@ -30,5 +30,9 @@ final class FormWizardAdminSecurityTest extends TestCase
             [PermissionTypes::VIEW],
             $contexts[FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT]
         );
+        self::assertSame(
+            [PermissionTypes::VIEW],
+            $contexts[FormWizardKeys::REPORTS_SECURITY_CONTEXT]
+        );
     }
 }

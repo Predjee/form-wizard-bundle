@@ -9,6 +9,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
@@ -92,6 +93,101 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         }
 
         return $qb->getQuery()->toIterable();
+    }
+
+    /**
+     * @return list<array{status: PaymentStatus, currency: string, count: int, cents: int}>
+     */
+    public function totalsByStatus(string $formUuid): array
+    {
+        /** @var list<array{status: PaymentStatus|string, currency: string, count: int|string, cents: int|string|null}> $rows */
+        $rows = $this->createQueryBuilder('s')
+            ->select('s.status AS status', 's.currency AS currency', 'COUNT(s.uuid) AS count', 'SUM(COALESCE(s.totalAmountCents, 0)) AS cents')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->setParameter('formUuid', $formUuid)
+            ->groupBy('s.status', 's.currency')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(static fn (array $row): array => [
+            'status' => $row['status'] instanceof PaymentStatus ? $row['status'] : PaymentStatus::from($row['status']),
+            'currency' => $row['currency'],
+            'count' => (int) $row['count'],
+            'cents' => (int) $row['cents'],
+        ], $rows);
+    }
+
+    /**
+     * Selects only the answers, so a report over many submissions does not hydrate entities.
+     *
+     * @param list<PaymentStatus> $statuses
+     * @return iterable<array<string, mixed>>
+     */
+    public function iterateDataByStatus(string $formUuid, array $statuses): iterable
+    {
+        $rows = $this->createQueryBuilder('s')
+            ->select('s.data AS data')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->andWhere('s.status IN (:statuses)')
+            ->setParameter('formUuid', $formUuid)
+            ->setParameter('statuses', array_map(static fn (PaymentStatus $status): string => $status->value, $statuses))
+            ->getQuery()
+            ->toIterable();
+
+        foreach ($rows as $row) {
+            $data = \is_array($row) ? ($row['data'] ?? null) : null;
+            if (\is_array($data)) {
+                /** @var array<string, mixed> $data */
+                yield $data;
+            }
+        }
+    }
+
+    /**
+     * @return array<string, int> sent mails per notification type
+     */
+    public function sentNotificationCounts(string $formUuid): array
+    {
+        /** @var list<array{type: string, count: int|string}> $rows */
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('n.type AS type', 'COUNT(n.id) AS count')
+            ->from(SentNotification::class, 'n')
+            ->join('n.submission', 's')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->setParameter('formUuid', $formUuid)
+            ->groupBy('n.type')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['type']] = (int) $row['count'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @param list<PaymentStatus> $statuses
+     * @return array<string, int> submissions per form uuid
+     */
+    public function countsPerForm(array $statuses): array
+    {
+        /** @var list<array{form: string, count: int|string}> $rows */
+        $rows = $this->createQueryBuilder('s')
+            ->select('IDENTITY(s.form) AS form', 'COUNT(s.uuid) AS count')
+            ->andWhere('s.status IN (:statuses)')
+            ->setParameter('statuses', array_map(static fn (PaymentStatus $status): string => $status->value, $statuses))
+            ->groupBy('s.form')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['form']] = (int) $row['count'];
+        }
+
+        return $counts;
     }
 
     /**

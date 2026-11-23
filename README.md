@@ -94,6 +94,14 @@ The bundle provides a Sulu admin module to manage:
 
 Sulu roles use separate permissions for form management and submission exports. Grant `VIEW`, `ADD`, `EDIT`, and `DELETE` on `yiggle.dynamic_form_wizard` as needed. Grant `VIEW` on `yiggle.dynamic_form_wizard_submissions` only to roles that may access submitted personal data and CSV exports.
 
+Grant `VIEW` on `yiggle.dynamic_form_wizard_reports` to roles that may see figures without managing forms or seeing personal data, for example an "Organisation" role. It adds a **Form reports** menu item with, per form:
+
+- registrations and amounts per payment status, plus the total;
+- per choice field (options and yes/no) how often each option was chosen, counted over finished registrations (paid, free or refunded). Fields inside a repeatable group count once per row, and the number of rows (e.g. participants) is shown per group;
+- confirmations sent and confirmations not sent yet. A count above zero that does not drop means mails are queued or failed: check the Messenger consumer and the failure transport. Payment failed and reminder mails are listed when they are switched on or were sent.
+
+The report never shows answers that identify a person. It reads existing data, so it needs no migration.
+
 CSV exports neutralize formula-like headers and submitted values before they are opened in spreadsheet applications. Bundle-generated dates and amounts retain their original formatting.
 
 **Export** on a form opens a dialog to choose the file type, payment statuses, period, total range and answer filters. Answer filters offer the fields of that form with the same operators as the rule builder; a filter on a field inside a repeatable group keeps only the rows that match. Forms with payments default to paid submissions.

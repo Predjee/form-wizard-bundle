@@ -26,21 +26,32 @@ final class FormWizardAdmin extends Admin
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
-        if (! $this->securityChecker->hasPermission(FormWizardKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
-            return;
+        if ($this->securityChecker->hasPermission(FormWizardKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $item = new NavigationItem('yiggle_form_wizard.navigation.forms');
+            $item->setIcon('su-list-check');
+            $item->setPosition(35);
+            $item->setView(FormWizardKeys::ROOT_VIEW);
+
+            $navigationItemCollection->add($item);
         }
 
-        $item = new NavigationItem('yiggle_form_wizard.navigation.forms');
-        $item->setIcon('su-list-check');
-        $item->setPosition(35);
-        $item->setView(FormWizardKeys::ROOT_VIEW);
+        if ($this->securityChecker->hasPermission(FormWizardKeys::REPORTS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $item = new NavigationItem('yiggle_form_wizard.navigation.reports');
+            $item->setIcon('su-chart');
+            $item->setPosition(36);
+            $item->setView(FormWizardKeys::REPORTS_LIST_VIEW);
 
-        $navigationItemCollection->add($item);
+            $navigationItemCollection->add($item);
+        }
     }
 
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
+        if ($this->securityChecker->hasPermission(FormWizardKeys::REPORTS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $this->configureReportViews($viewCollection);
+        }
+
         if (! $this->securityChecker->hasPermission(FormWizardKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return;
         }
@@ -141,6 +152,9 @@ final class FormWizardAdmin extends Admin
                     FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
                     ],
+                    FormWizardKeys::REPORTS_SECURITY_CONTEXT => [
+                        PermissionTypes::VIEW,
+                    ],
                 ],
             ],
         ];
@@ -150,5 +164,45 @@ final class FormWizardAdmin extends Admin
     public function getConfigKey(): string
     {
         return 'yiggle_form_wizard';
+    }
+
+    // Reports have their own resource, so a role with only the report permission never loads the form itself.
+    private function configureReportViews(ViewCollection $viewCollection): void
+    {
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(FormWizardKeys::REPORTS_LIST_VIEW, '/form-wizard-reports')
+                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_REPORTS)
+                ->setListKey(FormWizardKeys::LIST_KEY_REPORTS)
+                ->setTitle('yiggle_form_wizard.reports.title')
+                ->addListAdapters(['table'])
+                ->disableSelection()
+                ->disableSearching()
+                ->disablePagination()
+                ->setEditView(FormWizardKeys::REPORT_VIEW)
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(FormWizardKeys::REPORT_VIEW, '/form-wizard-reports/:id', 'sulu_admin.resource_tabs')
+                ->setOption('resourceKey', FormWizardKeys::RESOURCE_KEY_REPORTS)
+                ->setOption('backView', FormWizardKeys::REPORTS_LIST_VIEW)
+                ->setOption('titleProperty', 'title')
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(FormWizardKeys::REPORT_VIEW . '.overview', '/overview')
+                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_REPORT_ROWS)
+                ->setListKey(FormWizardKeys::LIST_KEY_REPORT_ROWS)
+                ->setTabTitle('yiggle_form_wizard.reports.overview')
+                ->addListAdapters(['table'])
+                ->addRouterAttributesToListRequest(['id'])
+                ->disableSelection()
+                ->disableSearching()
+                ->disablePagination()
+                ->disableColumnOptions()
+                ->setParent(FormWizardKeys::REPORT_VIEW)
+        );
     }
 }

@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<list xmlns="http://schemas.sulu.io/list-builder/list">
+    <key>fw_form_report_rows</key>
+
+    <properties>
+        <property name="id" translation="yiggle_form_wizard.admin.id" visibility="never" sortable="false"/>
+        <property name="section" translation="yiggle_form_wizard.reports.section" visibility="always" sortable="false"/>
+        <property name="label" translation="yiggle_form_wizard.reports.label" visibility="always" sortable="false"/>
+        <property name="count" translation="yiggle_form_wizard.reports.count" visibility="always" sortable="false" width="shrink"/>
+        <property name="amount" translation="yiggle_form_wizard.reports.amount" visibility="always" sortable="false" width="shrink"/>
+    </properties>
+</list>

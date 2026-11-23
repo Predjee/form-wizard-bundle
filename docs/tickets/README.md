@@ -53,6 +53,7 @@ Roadmap voor deze bundle, in uitvoervolgorde. Het nummer vooraan de bestandsnaam
 - [~] [FW-503 – Spambescherming en rate limiting](25-FW-503-spam-protection.md)
 - [ ] [FW-501 – Inzendingen bekijken in Sulu](26-FW-501-submissions-admin.md)
 - [~] [FW-502 – AVG: bewaartermijn en verwijderen](27-FW-502-gdpr-retention.md)
+- [x] [FW-504 – Rapportage met eigen recht](34-FW-504-reports.md)
 
 ## Fase 6 · Commerce en integratie (richting 1.0.0)
 
