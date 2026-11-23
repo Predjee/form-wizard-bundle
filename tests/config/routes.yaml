@@ -41,3 +41,7 @@ admin_submission_file_controller:
 admin_form_report_controller:
     resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardFormReportController.php
     type: attribute
+
+admin_submission_controller:
+    resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardSubmissionAdminController.php
+    type: attribute

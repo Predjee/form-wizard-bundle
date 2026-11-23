@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardFormReportController;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardSubmissionExportController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardTestMailController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Export\ExportFilterFactory;
@@ -92,5 +93,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ExportFilterFactory::class);
     $services->set(FormReportBuilder::class);
     $services->set(WizardFormReportController::class)
+        ->tag('controller.service_arguments');
+    $services->set(WizardSubmissionAdminController::class)
         ->tag('controller.service_arguments');
 };

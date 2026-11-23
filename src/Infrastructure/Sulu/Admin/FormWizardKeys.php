@@ -24,6 +24,10 @@ final class FormWizardKeys
 
     public const string LIST_KEY_REPORT_ROWS = 'fw_form_report_rows';
 
+    public const string RESOURCE_KEY_SUBMISSIONS = 'fw_submissions';
+
+    public const string LIST_KEY_SUBMISSIONS = 'fw_submissions_list';
+
     public const string REPORTS_LIST_VIEW = 'yiggle_form_wizard.reports_list';
 
     public const string REPORT_VIEW = 'yiggle_form_wizard.report';

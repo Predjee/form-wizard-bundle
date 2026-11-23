@@ -78,6 +78,18 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
+        yield 'submission list requires submission view' => [
+            'GET',
+            '/admin/api/fw/forms/form-id/submissions',
+            FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'resending a confirmation requires submission edit' => [
+            'POST',
+            '/admin/api/fw/submissions/submission-id/resend-confirmation',
+            FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
         yield 'report list requires report view' => [
             'GET',
             '/admin/api/fw/reports',

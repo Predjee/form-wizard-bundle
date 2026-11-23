@@ -102,6 +102,13 @@ Grant `VIEW` on `yiggle.dynamic_form_wizard_reports` to roles that may see figur
 
 The report never shows answers that identify a person. It reads existing data, so it needs no migration.
 
+With `VIEW` on `yiggle.dynamic_form_wizard_submissions`, a form and its report get a **Submissions** tab: newest first, with reference, date, the customer's email address, total, payment status and whether the confirmation was sent. Search matches the reference or any answer. With `EDIT` on the same permission, **Send confirmation again** sends the confirmation of the selected paid or free submissions right away:
+
+- never sent (still queued or failed): the mail to the customer and the mail to us go out and are logged, so the queue will not send them a second time;
+- sent before: only the customer gets it again.
+
+Rebuild the Sulu admin after updating the bundle.
+
 CSV exports neutralize formula-like headers and submitted values before they are opened in spreadsheet applications. Bundle-generated dates and amounts retain their original formatting.
 
 **Export** on a form opens a dialog to choose the file type, payment statuses, period, total range and answer filters. Answer filters offer the fields of that form with the same operators as the rule builder; a filter on a field inside a repeatable group keeps only the rows that match. Forms with payments default to paid submissions.

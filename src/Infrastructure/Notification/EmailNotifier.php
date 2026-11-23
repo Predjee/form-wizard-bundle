@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PaymentRetryUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
@@ -32,7 +33,7 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
-final readonly class EmailNotifier implements WizardNotifierInterface, StatusMailerInterface
+final readonly class EmailNotifier implements WizardNotifierInterface, StatusMailerInterface, CustomerMailerInterface
 {
     private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
 
@@ -70,8 +71,14 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         }
 
         if (! $wizard->isDisableCustomerMails()) {
-            $this->sendCustomerMail($wizard, $submission);
+            $this->mailCustomer($wizard, $submission);
         }
+    }
+
+    #[\Override]
+    public function customerAddress(WizardSubmissionInterface $submission): ?string
+    {
+        return $this->customerEmail($submission->getForm(), $submission);
     }
 
     public function sendStatusMail(WizardSubmissionInterface $submission, StatusMailType $type): bool
@@ -183,20 +190,28 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         return \is_string($customerEmail) && filter_var($customerEmail, \FILTER_VALIDATE_EMAIL) ? $customerEmail : null;
     }
 
-    private function sendCustomerMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    #[\Override]
+    public function sendCustomerMail(WizardSubmissionInterface $submission): bool
+    {
+        return $this->mailCustomer($submission->getForm(), $submission);
+    }
+
+    private function mailCustomer(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool
     {
         $customerEmail = $this->customerEmail($wizard, $submission);
         if ($customerEmail === null) {
-            return;
+            return false;
         }
 
         $email = $this->createBaseEmail($wizard, $submission, false);
         if (! $email) {
-            return;
+            return false;
         }
 
         $email->to($customerEmail);
         $this->mailer->send($email);
+
+        return true;
     }
 
     /**

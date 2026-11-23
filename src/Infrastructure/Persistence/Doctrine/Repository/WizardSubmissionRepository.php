@@ -168,6 +168,66 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     }
 
     /**
+     * Newest first. The search matches the reference or any answer, e.g. an email address or a name.
+     *
+     * @return array{items: list<WizardSubmission>, total: int}
+     */
+    public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search): array
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->setParameter('formUuid', $formUuid);
+
+        if ($search !== null && $search !== '') {
+            $qb->andWhere('s.uuid LIKE :search OR s.data LIKE :search')
+                ->setParameter('search', '%' . addcslashes($search, '%_\\') . '%');
+        }
+
+        $total = (int) (clone $qb)->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
+
+        /** @var list<WizardSubmission> $items */
+        $items = $qb->orderBy('s.createdAt', 'DESC')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return [
+            'items' => $items,
+            'total' => $total,
+        ];
+    }
+
+    /**
+     * @param list<string> $submissionUuids
+     * @return array<string, \DateTimeImmutable> when the notification type was sent, per submission uuid
+     */
+    public function sentAt(array $submissionUuids, string $type): array
+    {
+        if ($submissionUuids === []) {
+            return [];
+        }
+
+        /** @var list<array{uuid: string, sentAt: \DateTimeImmutable}> $rows */
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(n.submission) AS uuid', 'n.sentAt AS sentAt')
+            ->from(SentNotification::class, 'n')
+            ->andWhere('n.submission IN (:uuids)')
+            ->andWhere('n.type = :type')
+            ->setParameter('uuids', $submissionUuids)
+            ->setParameter('type', $type)
+            ->getQuery()
+            ->getArrayResult();
+
+        $sent = [];
+        foreach ($rows as $row) {
+            $sent[$row['uuid']] = $row['sentAt'];
+        }
+
+        return $sent;
+    }
+
+    /**
      * @param list<PaymentStatus> $statuses
      * @return array<string, int> submissions per form uuid
      */

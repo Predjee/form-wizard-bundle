@@ -135,6 +135,8 @@ final class FormWizardAdmin extends Admin
                 ->setOption('routerAttributesToFormRequest', ['id'])
                 ->setOption('routerAttributesToFormMetadata', ['id'])
         );
+
+        $this->addSubmissionsTab($viewCollection, FormWizardKeys::EDIT_VIEW);
     }
 
     #[\Override]
@@ -151,6 +153,7 @@ final class FormWizardAdmin extends Admin
                     ],
                     FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
+                        PermissionTypes::EDIT,
                     ],
                     FormWizardKeys::REPORTS_SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
@@ -203,6 +206,33 @@ final class FormWizardAdmin extends Admin
                 ->disablePagination()
                 ->disableColumnOptions()
                 ->setParent(FormWizardKeys::REPORT_VIEW)
+        );
+
+        $this->addSubmissionsTab($viewCollection, FormWizardKeys::REPORT_VIEW);
+    }
+
+    // The same list is a tab of a form and of its report, so a role without form management still reaches it.
+    private function addSubmissionsTab(ViewCollection $viewCollection, string $parent): void
+    {
+        if (! $this->securityChecker->hasPermission(FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            return;
+        }
+
+        $toolbarActions = $this->securityChecker->hasPermission(FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT, PermissionTypes::EDIT)
+            ? [new ToolbarAction('yiggle_form_wizard.resend_confirmation')]
+            : [];
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder($parent . '.submissions', '/submissions')
+                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_SUBMISSIONS)
+                ->setListKey(FormWizardKeys::LIST_KEY_SUBMISSIONS)
+                ->setTabTitle('yiggle_form_wizard.submissions.tab')
+                ->addListAdapters(['table'])
+                ->addRouterAttributesToListRequest(['id'])
+                ->addToolbarActions($toolbarActions)
+                ->disableColumnOptions()
+                ->setParent($parent)
         );
     }
 }

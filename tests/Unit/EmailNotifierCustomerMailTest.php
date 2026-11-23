@@ -56,4 +56,48 @@ final class EmailNotifierCustomerMailTest extends TestCase
 
         $notifier->notify($wizard, $submission);
     }
+
+    public function testItResendsTheCustomerMailOnRequest(): void
+    {
+        $fieldValueMapper = new FieldValueMapper();
+        $translationInterface = $this->createStub(TranslatorInterface::class);
+        $mailer = $this->createMock(MailerInterface::class);
+        $mailer->expects(self::once())
+            ->method('send')
+            ->with(self::isInstanceOf(TemplatedEmail::class));
+
+        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface::class));
+
+        $wizard = $this->createStub(WizardFormInterface::class);
+
+        $wizard->method('getMailBranding')->willReturn(new MailBranding());
+        $wizard->method('getPaymentMode')->willReturn(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None);
+        $wizard->method('isDisableAdminMails')->willReturn(true);
+        $wizard->method('isDisableCustomerMails')->willReturn(false);
+        $wizard->method('getCustomerEmailToField')->willReturn('email');
+        $field = new \Yiggle\FormWizardBundle\Domain\Entity\WizardField('email-field');
+        $field->setName('email');
+        $field->setType('email');
+        $step = new \Yiggle\FormWizardBundle\Domain\Entity\WizardStep('contact');
+        $step->addStepField(new \Yiggle\FormWizardBundle\Domain\Entity\WizardStepField($step, $field));
+        $wizard->method('getSteps')->willReturn([$step]);
+        $wizard->method('getFromEmail')->willReturn(null);
+        $wizard->method('getFromName')->willReturn(null);
+        $wizard->method('getSubject')->willReturn(null);
+        $wizard->method('getTitle')->willReturn('Test Wizard');
+        $wizard->method('getMailTextCustomer')->willReturn(null);
+        $wizard->method('isIncludeFormCopyInCustomerMail')->willReturn(false);
+
+        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission->method('getData')->willReturn([
+            'contact' => [
+                'email' => 'customer@example.com',
+            ],
+        ]);
+
+        $submission->method('getForm')->willReturn($wizard);
+
+        self::assertSame('customer@example.com', $notifier->customerAddress($submission));
+        self::assertTrue($notifier->sendCustomerMail($submission));
+    }
 }

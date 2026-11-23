@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional;
+
+use Symfony\Component\HttpFoundation\Response;
+use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+
+final class SubmissionAdminFunctionalTest extends FunctionalTestCase
+{
+    public function testListShowsNewestFirstWithEmailAndConfirmationStatus(): void
+    {
+        $this->client->disableReboot();
+        $this->createForm();
+
+        $this->client->request('GET', '/admin/api/fw/forms/walk/submissions?page=1&limit=2');
+
+        self::assertResponseIsSuccessful();
+        $data = $this->json();
+        self::assertSame(3, $data['total']);
+        self::assertSame(2, $data['pages']);
+        $rows = $data['_embedded']['fw_submissions'];
+        self::assertSame(['open', 'unsent'], array_column($rows, 'id'));
+        self::assertSame('open@example.test', $rows[0]['email']);
+        self::assertSame('€ 10,00', $rows[0]['total']);
+        self::assertSame('Not paid', $rows[0]['confirmation']);
+        self::assertSame('Not sent yet', $rows[1]['confirmation']);
+
+        $this->client->request('GET', '/admin/api/fw/forms/walk/submissions?page=2&limit=2');
+        $rows = $this->json()['_embedded']['fw_submissions'];
+        self::assertSame(['sent'], array_column($rows, 'id'));
+        self::assertStringStartsWith('Sent ', (string) $rows[0]['confirmation']);
+    }
+
+    public function testSearchMatchesAnAnswer(): void
+    {
+        $this->createForm();
+
+        $this->client->request('GET', '/admin/api/fw/forms/walk/submissions?search=unsent%40example');
+
+        self::assertSame(['unsent'], array_column($this->json()['_embedded']['fw_submissions'], 'id'));
+    }
+
+    public function testNeverSentConfirmationSendsAllMailsOnce(): void
+    {
+        $this->client->disableReboot();
+        $this->createForm();
+
+        $this->client->request('POST', '/admin/api/fw/submissions/unsent/resend-confirmation');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('sent_all', $this->json()['result']);
+        self::assertEmailCount(2);
+        self::assertCount(1, $this->em->getRepository(SentNotification::class)->findBy([
+            'submission' => 'unsent',
+            'type' => 'confirmation',
+        ]));
+    }
+
+    public function testSentConfirmationGoesToTheCustomerOnly(): void
+    {
+        $this->client->disableReboot();
+        $this->createForm();
+
+        $this->client->request('POST', '/admin/api/fw/submissions/sent/resend-confirmation');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('sent_to_customer', $this->json()['result']);
+        self::assertEmailCount(1);
+        self::assertEmailAddressContains(self::getMailerMessage(), 'To', 'sent@example.test');
+    }
+
+    public function testUnpaidSubmissionIsRefused(): void
+    {
+        $this->client->disableReboot();
+        $this->createForm();
+
+        $this->client->request('POST', '/admin/api/fw/submissions/open/resend-confirmation');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('not_finished', $this->json()['result']);
+        self::assertEmailCount(0);
+    }
+
+    private function createForm(): void
+    {
+        $form = new WizardForm('walk');
+        $form->setTitle('Walk');
+        $form->setFromEmail('office@example.test');
+        $form->setCustomerEmailToField('email');
+        $form->setReceivers([[
+            'type' => 'receiver',
+            'email' => 'team@example.test',
+        ]]);
+
+        $step = new WizardStep('contact');
+        $form->addStep($step);
+        $field = new WizardField('email-field');
+        $field->setName('email');
+        $field->setLabel('Email');
+        $field->setType('email');
+        $step->addStepField(new WizardStepField($step, $field));
+
+        $this->em->persist($field);
+        $this->em->persist($form);
+
+        $sent = $this->submission($form, 'sent', PaymentStatus::Completed, '-2 days');
+        $this->submission($form, 'unsent', PaymentStatus::Completed, '-1 day');
+        $this->submission($form, 'open', PaymentStatus::Open, 'now');
+        $this->em->persist(new SentNotification($sent, 'confirmation'));
+
+        $this->em->flush();
+    }
+
+    private function submission(WizardForm $form, string $uuid, PaymentStatus $status, string $created): WizardSubmission
+    {
+        $submission = new WizardSubmission($uuid);
+        $submission->setForm($form);
+        $submission->setStatus($status);
+        $submission->setTotalAmountCents(1000);
+        $submission->setData([
+            'contact' => [
+                'email' => $uuid . '@example.test',
+            ],
+        ]);
+        new \ReflectionProperty(WizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
+        $this->em->persist($submission);
+
+        return $submission;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function json(): array
+    {
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertIsArray($data);
+
+        return $data;
+    }
+}

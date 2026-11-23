@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- FW-501 (part) Submissions tab on a form and its report: paginated list with reference, date, customer email, total, payment status and confirmation status, searchable by reference or answer. **Send confirmation again** (new `EDIT` permission on `yiggle.dynamic_form_wizard_submissions`) sends a queued or failed confirmation right away, or the customer mail again. New contract `Application\Contract\CustomerMailerInterface`, implemented by `EmailNotifier`. Rebuild the Sulu admin after updating.
 - FW-504 Form reports: a separate Sulu permission `yiggle.dynamic_form_wizard_reports` and a **Form reports** menu item with, per form, registrations and amounts per payment status, answers per choice option (rows of repeatable groups counted per row) and sent versus not yet sent confirmations. A role with only this permission sees no forms, answers or exports. No migration needed.
 
 ## [0.5.0] - 2026-11-20

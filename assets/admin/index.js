@@ -1,7 +1,8 @@
-import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
+import { formToolbarActionRegistry, listToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import { blockPreviewTransformerRegistry, fieldRegistry } from 'sulu-admin-bundle/containers';
 import ExportToolbarAction from './toolbarActions/ExportToolbarAction';
 import TestMailToolbarAction from './toolbarActions/TestMailToolbarAction';
+import ResendConfirmationToolbarAction from './toolbarActions/ResendConfirmationToolbarAction';
 import ConditionBuilder from './fields/ConditionBuilder';
 import UuidField from './fields/UuidField';
 import MailSubjectField from './fields/MailSubjectField';
@@ -10,6 +11,7 @@ import ConditionBlockPreviewTransformer from './blockPreviewTransformers/Conditi
 
 formToolbarActionRegistry.add('yiggle_form_wizard.export', ExportToolbarAction);
 formToolbarActionRegistry.add('yiggle_form_wizard.test_mail', TestMailToolbarAction);
+listToolbarActionRegistry.add('yiggle_form_wizard.resend_confirmation', ResendConfirmationToolbarAction);
 fieldRegistry.add('fw_condition', ConditionBuilder);
 fieldRegistry.add('fw_uuid', UuidField);
 fieldRegistry.add('fw_mail_subject', MailSubjectField);
