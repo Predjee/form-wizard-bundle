@@ -555,8 +555,8 @@ form without deleting its submissions.
 ## Condition evaluation API
 
 Condition value objects and the shared evaluation API are enforced server-side in form
-submission, storage, pricing, emails and exports. The editor rule builder, live browser
-updates and navigation step skipping remain separate roadmap tickets.
+submission, storage, pricing, emails and exports. The same rules drive the admin rule
+builder, live browser updates and step skipping.
 
 Inject `Domain\Contract\ConditionEvaluatorInterface` to evaluate rules. Answers use the
 same shape as submission data: `[stepUuid => [fieldName => value]]`. Source references use

@@ -42,5 +42,5 @@ including repeatable-group columns; hidden groups cannot create extra CSV rows.
 Existing null conditions preserve existing behavior. Configured conditions now affect
 server validation, storage, pricing, mail and export without requiring JavaScript. Runtime
 field filtering does not implement live browser updates or navigation step skipping; these
-remain separate roadmap tickets. Historical submissions are evaluated against the current
+were added later on top of the same evaluator. Historical submissions are evaluated against the current
 wizard rules when exported or notified, and their stored data is not rewritten.

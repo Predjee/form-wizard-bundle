@@ -33,7 +33,7 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
 
         $content = (string) $response->getContent();
 
-        $this->assertStringStartsWith("\xEF\xBB\xBF", $content, 'De CSV moet beginnen met een UTF-8 BOM.');
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $content, 'The CSV must start with a UTF-8 BOM.');
 
         $this->assertStringContainsString('"Submission Date"', $content);
     }

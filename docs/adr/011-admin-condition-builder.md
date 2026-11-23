@@ -23,4 +23,4 @@ Rules reference fields by step id and field name, but new steps only received an
 
 ## Consequences
 - Renaming a field's technical name breaks rules that use it; the builder shows a warning on those rules.
-- Fields inside repeatable group rows have no condition builder yet (FW-107).
+- Fields inside repeatable group rows had no condition builder at first; it was added later.

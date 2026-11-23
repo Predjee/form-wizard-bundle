@@ -104,8 +104,8 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $yesLabel = (string) ($config['yesLabel'] ?? 'Ja');
-        $noLabel = (string) ($config['noLabel'] ?? 'Nee');
+        $yesLabel = (string) ($config['yesLabel'] ?? $this->translator->trans('yiggle_form_wizard.export.yes', [], 'yiggle_form_wizard'));
+        $noLabel = (string) ($config['noLabel'] ?? $this->translator->trans('yiggle_form_wizard.export.no', [], 'yiggle_form_wizard'));
 
         return [
             'required' => (bool) ($config['required'] ?? false),

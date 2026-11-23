@@ -423,7 +423,7 @@
 }
 
 /* ==========================================================================
-   Error states op velden
+   Field error states
    ========================================================================== */
 
 .yw-shell .yw-field:has(> .yw-errors:not(:empty)) .yw-label,
@@ -468,7 +468,7 @@
 }
 
 /* ==========================================================================
-   Row action — onderdruk errors bij add/remove
+   Row actions: suppress errors on add/remove
    ========================================================================== */
 
 .yw-shell turbo-frame[data-row-action="true"] .yw-errors {

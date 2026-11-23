@@ -68,8 +68,7 @@ class WizardField implements WizardFieldInterface
     {
         $label = $label === null ? null : trim($label);
 
-        // Als je label nullable wil toestaan: laat null door, maar weiger lege string
-        if ($label !== null && $label === '') {
+        if ($label === '') {
             throw new \InvalidArgumentException('Field label cannot be empty.');
         }
 

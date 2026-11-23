@@ -51,6 +51,7 @@ Host applications must add two nullable JSON columns and custom step/step-field 
 implement typed condition accessors. Custom field handlers that implement the interface
 directly must declare supported operators; subclasses inherit a default.
 
-FW-101 introduced the model, storage and evaluation API. FW-102 connects the server-side
-consumers as described in [ADR 009](009-server-side-condition-enforcement.md). Admin rule
-editing, browser updates and skipping steps remain in their following roadmap tickets.
+This decision introduced the model, storage and evaluation API. The server-side consumers
+are connected as described in [ADR 009](009-server-side-condition-enforcement.md); browser
+rendering and admin rule editing follow in [ADR 010](010-client-side-condition-rendering.md)
+and [ADR 011](011-admin-condition-builder.md).

@@ -1,7 +1,7 @@
 # Upgrading
 
 
-## Unreleased: framework-agnostic templates (FW-403–405)
+## Unreleased: framework-agnostic templates
 
 - Templates render `yw-*` hook classes plus `yiggle_form_wizard.theme.classes`. If you copied templates only to change classes, delete the overrides and configure the classes instead (see `docs/extension-points.md`).
 - The step title is an `h2` by default; set `theme.heading_level: 1` for the old `h1`.
@@ -9,7 +9,7 @@
 - Every field now renders an empty `.yw-errors#{id}_errors` container; CSS that styles `.yw-errors` should hide it when empty (`.yw-errors:empty { display: none }`).
 - Mail colors moved to `yiggle_form_wizard.mail.theme`; set it to keep your own palette.
 
-## Unreleased: FW-102 server-side condition enforcement
+## Unreleased: server-side condition enforcement
 
 - Configured conditions now affect validation, stored submissions, pricing, mail and exports.
   Hidden fields do not validate, their answers are removed at completion, and they contribute
@@ -19,11 +19,11 @@
   the current wizard rules, without rewriting historical data.
 - Receipt previews replace the submitted step's answers, so omitted checkboxes no longer
   retain saved checked values. Unvisited steps remain available during flow navigation.
-- No additional schema migration is required beyond FW-101's nullable condition columns.
+- No additional schema migration is required beyond the earlier nullable condition columns.
   Forms without conditions keep their existing behavior. Browser updates and navigation
   step skipping are separate tickets.
 
-## Unreleased: FW-101 condition evaluation foundation
+## Unreleased: condition evaluation foundation
 
 - Generate a host Doctrine migration adding nullable JSON `conditions` columns to
   `fw_steps` and `fw_step_fields`. Keep existing rows null for unconditional visibility.
@@ -36,9 +36,9 @@
   Implementations extending `AbstractWizardFieldTypeHandler` inherit text-oriented defaults.
 - Use `Domain\Contract\ConditionEvaluatorInterface` for custom condition consumers.
   References use step UUIDs and field names, and missing/hidden/later sources fail closed.
-  FW-101 does not yet enable condition enforcement in public forms, pricing or notifications.
+  This release does not yet enable condition enforcement in public forms, pricing or notifications.
 
-## Unreleased: FW-007 remaining hardening
+## Unreleased: remaining hardening
 
 - Generate a host Doctrine migration adding the non-null boolean `published` property to
   the wizard-form table with a database default of true. Backfill existing rows as true.
@@ -56,7 +56,7 @@
   `sanitize_html('yiggle_form_wizard.admin_html')` rather than applying `raw` to stored HTML.
   Review the host's trusted hosts, rate limits and editor permissions as described in README.
 
-## Unreleased: FW-006 webhook robustness
+## Unreleased: webhook robustness
 
 - Handle the new `PaymentStatus::Refunded` enum case in custom exhaustive matches and
   integrations. Existing string status columns already support its value; no schema
@@ -68,7 +68,7 @@
   references. Update clients that expected `OK` or an HTTP 404 for an unknown reference.
   A mismatched provider still returns HTTP 404, and processing errors return HTTP 500.
 
-## Unreleased: FW-005 payment return status
+## Unreleased: payment return status
 
 - Generate a Doctrine migration in the host application for four nullable wizard-form
   properties: `paymentPendingTitle` and `paymentFailedTitle` (string, length 255),
