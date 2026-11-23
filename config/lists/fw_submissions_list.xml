@@ -6,7 +6,7 @@
         <property name="id" translation="yiggle_form_wizard.submissions.reference" visibility="yes" searchability="yes" sortable="false"/>
         <property name="createdAt" translation="yiggle_form_wizard.submissions.date" visibility="always" sortable="false" type="datetime" width="shrink"/>
         <property name="email" translation="yiggle_form_wizard.submissions.email" visibility="always" searchability="yes" sortable="false"/>
-        <property name="total" translation="yiggle_form_wizard.reports.amount" visibility="yes" sortable="false" width="shrink"/>
+        <property name="total" translation="yiggle_form_wizard.submissions.total" visibility="yes" sortable="false" width="shrink"/>
         <property name="status" translation="yiggle_form_wizard.submissions.status" visibility="always" sortable="false" width="shrink"/>
         <property name="confirmation" translation="yiggle_form_wizard.submissions.confirmation.title" visibility="always" sortable="false"/>
     </properties>

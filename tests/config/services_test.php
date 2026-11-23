@@ -9,15 +9,15 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\ProcessingAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardFormAdminController;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardFormReportController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardSubmissionExportController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardTestMailController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Export\ExportFilterFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Report\FormReportBuilder;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Tests\Controller\TestAdminControllerFactory;
 use Yiggle\FormWizardBundle\Tests\Controller\TestExportController;
@@ -91,8 +91,8 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(ConditionFieldMetadataFactory::class);
     $services->set(ExportFilterFactory::class);
-    $services->set(FormReportBuilder::class);
-    $services->set(WizardFormReportController::class)
+    $services->set(ProcessingOverviewBuilder::class);
+    $services->set(ProcessingAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(WizardSubmissionAdminController::class)
         ->tag('controller.service_arguments');

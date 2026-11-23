@@ -7,7 +7,6 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Export;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Export\ExportFieldFilter;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
-use Yiggle\FormWizardBundle\Application\Report\ReportField;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
@@ -52,23 +51,6 @@ final readonly class ExportFilterFactory
             'defaultStatuses' => $hasPayment ? [PaymentStatus::Completed->value] : [],
             'fields' => array_values($this->fields($form)),
         ];
-    }
-
-    /**
-     * Fields with fixed choices (options or yes/no), whose answers a report can count.
-     *
-     * @return list<ReportField>
-     */
-    public function choiceFields(WizardFormInterface $form): array
-    {
-        $result = [];
-        foreach ($this->fields($form) as $field) {
-            if ($field['options'] !== [] && \in_array($field['values'], ['options', 'yes_no'], true)) {
-                $result[] = new ReportField($field['key'], $field['step'], $field['field'], $field['group'], $field['label'], $field['groupLabel'] ?? '', $field['options']);
-            }
-        }
-
-        return $result;
     }
 
     /**

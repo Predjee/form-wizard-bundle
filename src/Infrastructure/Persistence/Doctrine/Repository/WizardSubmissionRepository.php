@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
@@ -96,78 +97,6 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     }
 
     /**
-     * @return list<array{status: PaymentStatus, currency: string, count: int, cents: int}>
-     */
-    public function totalsByStatus(string $formUuid): array
-    {
-        /** @var list<array{status: PaymentStatus|string, currency: string, count: int|string, cents: int|string|null}> $rows */
-        $rows = $this->createQueryBuilder('s')
-            ->select('s.status AS status', 's.currency AS currency', 'COUNT(s.uuid) AS count', 'SUM(COALESCE(s.totalAmountCents, 0)) AS cents')
-            ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->setParameter('formUuid', $formUuid)
-            ->groupBy('s.status', 's.currency')
-            ->getQuery()
-            ->getArrayResult();
-
-        return array_map(static fn (array $row): array => [
-            'status' => $row['status'] instanceof PaymentStatus ? $row['status'] : PaymentStatus::from($row['status']),
-            'currency' => $row['currency'],
-            'count' => (int) $row['count'],
-            'cents' => (int) $row['cents'],
-        ], $rows);
-    }
-
-    /**
-     * Selects only the answers, so a report over many submissions does not hydrate entities.
-     *
-     * @param list<PaymentStatus> $statuses
-     * @return iterable<array<string, mixed>>
-     */
-    public function iterateDataByStatus(string $formUuid, array $statuses): iterable
-    {
-        $rows = $this->createQueryBuilder('s')
-            ->select('s.data AS data')
-            ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->andWhere('s.status IN (:statuses)')
-            ->setParameter('formUuid', $formUuid)
-            ->setParameter('statuses', array_map(static fn (PaymentStatus $status): string => $status->value, $statuses))
-            ->getQuery()
-            ->toIterable();
-
-        foreach ($rows as $row) {
-            $data = \is_array($row) ? ($row['data'] ?? null) : null;
-            if (\is_array($data)) {
-                /** @var array<string, mixed> $data */
-                yield $data;
-            }
-        }
-    }
-
-    /**
-     * @return array<string, int> sent mails per notification type
-     */
-    public function sentNotificationCounts(string $formUuid): array
-    {
-        /** @var list<array{type: string, count: int|string}> $rows */
-        $rows = $this->getEntityManager()->createQueryBuilder()
-            ->select('n.type AS type', 'COUNT(n.id) AS count')
-            ->from(SentNotification::class, 'n')
-            ->join('n.submission', 's')
-            ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->setParameter('formUuid', $formUuid)
-            ->groupBy('n.type')
-            ->getQuery()
-            ->getArrayResult();
-
-        $counts = [];
-        foreach ($rows as $row) {
-            $counts[$row['type']] = (int) $row['count'];
-        }
-
-        return $counts;
-    }
-
-    /**
      * Newest first. The search matches the reference or any answer, e.g. an email address or a name.
      *
      * @return array{items: list<WizardSubmission>, total: int}
@@ -228,23 +157,89 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     }
 
     /**
-     * @param list<PaymentStatus> $statuses
-     * @return array<string, int> submissions per form uuid
+     * Finished submissions whose confirmation was never logged: still queued, failed or lost. Oldest first.
+     *
+     * @return list<WizardSubmission>
      */
-    public function countsPerForm(array $statuses): array
+    public function findUnconfirmed(string $type, \DateTimeImmutable $createdBefore, int $limit): array
     {
-        /** @var list<array{form: string, count: int|string}> $rows */
-        $rows = $this->createQueryBuilder('s')
-            ->select('IDENTITY(s.form) AS form', 'COUNT(s.uuid) AS count')
+        /** @var list<WizardSubmission> $items */
+        $items = $this->unconfirmed($type, $createdBefore)
+            ->orderBy('s.createdAt', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $items;
+    }
+
+    public function countUnconfirmed(string $type, \DateTimeImmutable $createdBefore): int
+    {
+        return (int) $this->unconfirmed($type, $createdBefore)
+            ->select('COUNT(s.uuid)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Payments started in the window that never got a final status, which usually means a missed webhook.
+     */
+    public function countOpenPayments(\DateTimeImmutable $createdAfter, \DateTimeImmutable $createdBefore): int
+    {
+        return (int) $this->createQueryBuilder('s')
+            ->select('COUNT(s.uuid)')
             ->andWhere('s.status IN (:statuses)')
-            ->setParameter('statuses', array_map(static fn (PaymentStatus $status): string => $status->value, $statuses))
-            ->groupBy('s.form')
+            ->andWhere('s.paymentReference IS NOT NULL')
+            ->andWhere('s.createdAt >= :after')
+            ->andWhere('s.createdAt < :before')
+            ->setParameter('statuses', [PaymentStatus::Open->value, PaymentStatus::Pending->value])
+            ->setParameter('after', $createdAfter)
+            ->setParameter('before', $createdBefore)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @return array<string, int> submissions created since the date, per payment status value
+     */
+    public function countsByStatusSince(\DateTimeImmutable $since): array
+    {
+        /** @var list<array{status: PaymentStatus|string, count: int|string}> $rows */
+        $rows = $this->createQueryBuilder('s')
+            ->select('s.status AS status', 'COUNT(s.uuid) AS count')
+            ->andWhere('s.createdAt >= :since')
+            ->setParameter('since', $since)
+            ->groupBy('s.status')
             ->getQuery()
             ->getArrayResult();
 
         $counts = [];
         foreach ($rows as $row) {
-            $counts[$row['form']] = (int) $row['count'];
+            $status = $row['status'] instanceof PaymentStatus ? $row['status']->value : $row['status'];
+            $counts[$status] = (int) $row['count'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @return array<string, int> mails sent since the date, per notification type
+     */
+    public function sentNotificationCountsSince(\DateTimeImmutable $since): array
+    {
+        /** @var list<array{type: string, count: int|string}> $rows */
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('n.type AS type', 'COUNT(n.id) AS count')
+            ->from(SentNotification::class, 'n')
+            ->andWhere('n.sentAt >= :since')
+            ->setParameter('since', $since)
+            ->groupBy('n.type')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['type']] = (int) $row['count'];
         }
 
         return $counts;
@@ -264,5 +259,16 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         }
 
         return $qb->getQuery()->toIterable();
+    }
+
+    private function unconfirmed(string $type, \DateTimeImmutable $createdBefore): QueryBuilder
+    {
+        return $this->createQueryBuilder('s')
+            ->andWhere('s.status = :completed')
+            ->andWhere('s.createdAt < :before')
+            ->andWhere(\sprintf('NOT EXISTS (SELECT n.id FROM %s n WHERE n.submission = s AND n.type = :type)', SentNotification::class))
+            ->setParameter('completed', PaymentStatus::Completed->value)
+            ->setParameter('before', $createdBefore)
+            ->setParameter('type', $type);
     }
 }

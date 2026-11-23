@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<list xmlns="http://schemas.sulu.io/list-builder/list">
+    <key>fw_failed_messages_list</key>
+
+    <properties>
+        <property name="id" translation="yiggle_form_wizard.processing.columns.id" visibility="yes" sortable="false" width="shrink"/>
+        <property name="failedAt" translation="yiggle_form_wizard.processing.columns.failed_at" visibility="always" sortable="false" type="datetime" width="shrink"/>
+        <property name="message" translation="yiggle_form_wizard.processing.columns.message" visibility="always" sortable="false"/>
+        <property name="form" translation="yiggle_form_wizard.processing.columns.form" visibility="always" sortable="false"/>
+        <property name="reference" translation="yiggle_form_wizard.processing.columns.reference" visibility="yes" sortable="false"/>
+        <property name="retries" translation="yiggle_form_wizard.processing.columns.retries" visibility="yes" sortable="false" width="shrink"/>
+        <property name="error" translation="yiggle_form_wizard.processing.columns.error" visibility="always" sortable="false"/>
+        <property name="errorClass" translation="yiggle_form_wizard.processing.columns.error_class" visibility="yes" sortable="false"/>
+    </properties>
+</list>

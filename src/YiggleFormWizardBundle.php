@@ -145,6 +145,14 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('processing')
+                    ->info('Messenger transports shown on the processing dashboard.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('queue_transport')->defaultValue('async')->cannotBeEmpty()->end()
+                        ->scalarNode('failure_transport')->defaultValue('failed')->cannotBeEmpty()->end()
+                    ->end()
+                ->end()
                 ->arrayNode('retention')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -233,6 +241,8 @@ final class YiggleFormWizardBundle extends AbstractBundle
             $config['limits']['max_repeatable_rows']
         );
         $builder->setParameter('yiggle_form_wizard.retention.months', $config['retention']['months']);
+        $builder->setParameter('yiggle_form_wizard.processing.queue_transport', $config['processing']['queue_transport']);
+        $builder->setParameter('yiggle_form_wizard.processing.failure_transport', $config['processing']['failure_transport']);
         $builder->setParameter('yiggle_form_wizard.theme.classes', array_map(strval(...), $config['theme']['classes']));
         $builder->setParameter('yiggle_form_wizard.theme.heading_level', $config['theme']['heading_level']);
         $builder->setParameter('yiggle_form_wizard.theme.page_template', $config['theme']['page_template']);
@@ -364,15 +374,15 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'detail' => 'fw_forms_detail',
                     ],
                 ],
-                FormWizardKeys::RESOURCE_KEY_REPORTS => [
+                FormWizardKeys::RESOURCE_KEY_FAILED_MESSAGES => [
                     'routes' => [
-                        'list' => 'fw_reports_list',
-                        'detail' => 'fw_reports_detail',
+                        'list' => 'fw_processing_failed_messages',
+                        'detail' => 'fw_processing_failed_message',
                     ],
                 ],
-                FormWizardKeys::RESOURCE_KEY_REPORT_ROWS => [
+                FormWizardKeys::RESOURCE_KEY_UNCONFIRMED => [
                     'routes' => [
-                        'list' => 'fw_reports_rows',
+                        'list' => 'fw_processing_unconfirmed',
                     ],
                 ],
                 FormWizardKeys::RESOURCE_KEY_SUBMISSIONS => [

@@ -94,15 +94,40 @@ The bundle provides a Sulu admin module to manage:
 
 Sulu roles use separate permissions for form management and submission exports. Grant `VIEW`, `ADD`, `EDIT`, and `DELETE` on `yiggle.dynamic_form_wizard` as needed. Grant `VIEW` on `yiggle.dynamic_form_wizard_submissions` only to roles that may access submitted personal data and CSV exports.
 
-Grant `VIEW` on `yiggle.dynamic_form_wizard_reports` to roles that may see figures without managing forms or seeing personal data, for example an "Organisation" role. It adds a **Form reports** menu item with, per form:
+The menu has one **Yiggle Form Wizard** item with two sub items, **Forms** and **Processing**, each shown only with its own permission.
 
-- registrations and amounts per payment status, plus the total;
-- per choice field (options and yes/no) how often each option was chosen, counted over finished registrations (paid, free or refunded). Fields inside a repeatable group count once per row, and the number of rows (e.g. participants) is shown per group;
-- confirmations sent and confirmations not sent yet. A count above zero that does not drop means mails are queued or failed: check the Messenger consumer and the failure transport. Payment failed and reminder mails are listed when they are switched on or were sent.
+### Processing dashboard
 
-The report never shows answers that identify a person. It reads existing data, so it needs no migration.
+Grant `VIEW` on `yiggle.dynamic_form_wizard_processing` to technical roles that look after the background processing (Messenger). This screen is meant for developers and hosting support, so unlike the rest of the admin it uses technical terms. It shows no answers or email addresses.
 
-With `VIEW` on `yiggle.dynamic_form_wizard_submissions`, a form and its report get a **Submissions** tab: newest first, with reference, date, the customer's email address, total, payment status and whether the confirmation was sent. Search matches the reference or any answer. With `EDIT` on the same permission, **Send confirmation again** sends the confirmation of the selected paid or free submissions right away:
+**Overview** (refreshes every 30 seconds) shows one status per signal and an overall status:
+
+| Signal | Source | Needs attention when |
+|---|---|---|
+| Queue | message count of the queue transport (`MessageCountAwareInterface`); delayed messages count once due | messages wait while the consumer is silent (error) |
+| Consumer last active | heartbeat written to `cache.app` by `messenger:consume` on the queue transport | silent for more than 5 minutes (error with waiting messages, otherwise warning); empty after a deploy or `cache:clear` until the next run |
+| Failed messages | message count of the failure transport | above 0 (error) |
+| Missing confirmation | paid or free submissions older than 15 minutes without a logged confirmation | above 0 (warning) |
+| Open payments | payments of the last 7 days still open or pending after 60 minutes, usually a missed webhook | above 0 (warning) |
+
+Below the signals, **Throughput** compares the last 24 hours with the last 7 days: registrations started, paid or free, open, failed/cancelled/expired and mails sent per type.
+
+**Failed messages** lists the failure transport (`ListableReceiverInterface`, up to 100): when it failed, which mail, form and reference, the number of retries and the error. With `EDIT`, **Retry** dispatches the message again and removes it from the failure transport; with `DELETE` it can be removed. A mail that was already sent is never sent twice.
+
+**Missing confirmation** lists those submissions (up to 100, oldest first). With `EDIT` on `yiggle.dynamic_form_wizard_submissions`, **Send confirmation again** is available there too.
+
+The transports default to `async` and `failed`; change them when your Messenger config uses other names:
+
+```yaml
+yiggle_form_wizard:
+  processing:
+    queue_transport: async
+    failure_transport: failed
+```
+
+The dashboard reads Messenger through its interfaces, so it works with the Doctrine transport and others that support counting and listing. A figure that cannot be read shows as unknown. No migration needed.
+
+With `VIEW` on `yiggle.dynamic_form_wizard_submissions`, a form gets a **Submissions** tab: newest first, with reference, date, the customer's email address, total, payment status and whether the confirmation was sent. Search matches the reference or any answer. With `EDIT` on the same permission, **Send confirmation again** sends the confirmation of the selected paid or free submissions right away:
 
 - never sent (still queued or failed): the mail to the customer and the mail to us go out and are logged, so the queue will not send them a second time;
 - sent before: only the customer gets it again.

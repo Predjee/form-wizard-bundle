@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional;
+
+use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+
+final class ProcessingAdminFunctionalTest extends FunctionalTestCase
+{
+    public function testOverviewReportsSignalsAndThroughput(): void
+    {
+        $this->createSubmissions();
+
+        $this->client->request('GET', '/admin/api/fw/processing');
+
+        self::assertResponseIsSuccessful();
+        $data = $this->json();
+        $signals = [];
+        foreach ($data['signals'] as $signal) {
+            $signals[$signal['key']] = [$signal['status'], $signal['count']];
+        }
+
+        self::assertSame(['warning', 1], $signals['unconfirmed']);
+        self::assertSame(['warning', 1], $signals['open_payments']);
+        self::assertSame(['async', 'failed'], array_values($data['transports']));
+        self::assertSame('week', $data['throughput'][1]['period']);
+        self::assertSame(4, $data['throughput'][1]['registrations']);
+        self::assertSame(3, $data['throughput'][1]['paid']);
+        self::assertSame(1, $data['throughput'][1]['mails']['confirmation']);
+    }
+
+    public function testUnconfirmedListsOnlyOldFinishedSubmissionsWithoutConfirmation(): void
+    {
+        $this->createSubmissions();
+
+        $this->client->request('GET', '/admin/api/fw/processing/unconfirmed');
+
+        self::assertResponseIsSuccessful();
+        $data = $this->json();
+        self::assertSame(1, $data['total']);
+        self::assertSame('unconfirmed', $data['_embedded']['fw_unconfirmed_submissions'][0]['id']);
+        self::assertSame('Walk', $data['_embedded']['fw_unconfirmed_submissions'][0]['form']);
+        self::assertArrayNotHasKey('email', $data['_embedded']['fw_unconfirmed_submissions'][0]);
+    }
+
+    public function testUnknownFailedMessageIsNotFound(): void
+    {
+        $this->expectOutputRegex('/NotFoundHttpException/');
+        $this->client->request('POST', '/admin/api/fw/processing/failed-messages/unknown/retry');
+
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    private function createSubmissions(): void
+    {
+        $form = new WizardForm('processing-form');
+        $form->setTitle('Walk');
+        $this->em->persist($form);
+
+        $confirmed = $this->submission($form, 'confirmed', PaymentStatus::Completed, '-1 hour');
+        $this->em->persist(new SentNotification($confirmed, 'confirmation'));
+        $this->submission($form, 'unconfirmed', PaymentStatus::Completed, '-1 hour');
+        $this->submission($form, 'just-paid', PaymentStatus::Completed, '-2 minutes');
+        $this->submission($form, 'open', PaymentStatus::Open, '-3 hours', 'tr_open');
+
+        $this->em->flush();
+    }
+
+    private function submission(WizardForm $form, string $uuid, PaymentStatus $status, string $age, ?string $paymentReference = null): WizardSubmission
+    {
+        $submission = new WizardSubmission($uuid);
+        $submission->setForm($form);
+        $submission->setStatus($status);
+        $submission->setPaymentReference($paymentReference);
+        new \ReflectionProperty(WizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
+        $this->em->persist($submission);
+
+        return $submission;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function json(): array
+    {
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true);
+        self::assertIsArray($data);
+
+        return $data;
+    }
+}

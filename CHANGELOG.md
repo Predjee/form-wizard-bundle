@@ -7,8 +7,9 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- FW-501 (part) Submissions tab on a form and its report: paginated list with reference, date, customer email, total, payment status and confirmation status, searchable by reference or answer. **Send confirmation again** (new `EDIT` permission on `yiggle.dynamic_form_wizard_submissions`) sends a queued or failed confirmation right away, or the customer mail again. New contract `Application\Contract\CustomerMailerInterface`, implemented by `EmailNotifier`. Rebuild the Sulu admin after updating.
-- FW-504 Form reports: a separate Sulu permission `yiggle.dynamic_form_wizard_reports` and a **Form reports** menu item with, per form, registrations and amounts per payment status, answers per choice option (rows of repeatable groups counted per row) and sent versus not yet sent confirmations. A role with only this permission sees no forms, answers or exports. No migration needed.
+- FW-501 (part) Submissions tab on a form: paginated list with reference, date, customer email, total, payment status and confirmation status, searchable by reference or answer. **Send confirmation again** (new `EDIT` permission on `yiggle.dynamic_form_wizard_submissions`) sends a queued or failed confirmation right away, or the customer mail again. New contract `Application\Contract\CustomerMailerInterface`, implemented by `EmailNotifier`. Rebuild the Sulu admin after updating.
+- FW-505 Processing dashboard for technical roles, behind the new Sulu permission `yiggle.dynamic_form_wizard_processing` (`VIEW`, `EDIT` to retry and `DELETE` to remove failed messages). **Overview** with status per signal (queue, consumer heartbeat, failed messages, missing confirmations, open payments) and throughput over 24 hours and 7 days; **Failed messages** with error and retry count; **Missing confirmation** with Send confirmation again. New option `yiggle_form_wizard.processing` (`queue_transport`, `failure_transport`). Replaces the unreleased FW-504 form reports and their permission `yiggle.dynamic_form_wizard_reports`. No migration needed; rebuild the Sulu admin.
+- Menu: **Forms** and **Processing** are sub items of one **Yiggle Form Wizard** item, so only the active one is highlighted, also while adding or editing a form.
 
 ## [0.5.0] - 2026-11-20
 

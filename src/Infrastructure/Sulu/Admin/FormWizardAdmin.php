@@ -17,39 +17,59 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag('sulu.admin')]
 final class FormWizardAdmin extends Admin
 {
+    private const array FORM_DETAIL_VIEWS = [
+        FormWizardKeys::ADD_VIEW,
+        FormWizardKeys::ADD_VIEW . '.details',
+        FormWizardKeys::EDIT_VIEW,
+        FormWizardKeys::EDIT_VIEW . '.details',
+        FormWizardKeys::EDIT_VIEW . '.steps',
+        FormWizardKeys::EDIT_VIEW . '.email',
+        FormWizardKeys::EDIT_VIEW . '.submissions',
+    ];
+
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
     ) {
     }
 
+    // One parent item with sub items: Sulu marks an item active for every view path that starts with its own path.
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
+        $children = [];
         if ($this->securityChecker->hasPermission(FormWizardKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
-            $item = new NavigationItem('yiggle_form_wizard.navigation.forms');
-            $item->setIcon('su-list-check');
-            $item->setPosition(35);
-            $item->setView(FormWizardKeys::ROOT_VIEW);
-
-            $navigationItemCollection->add($item);
+            $manage = $this->navigationItem('yiggle_form_wizard.navigation.manage', FormWizardKeys::ROOT_VIEW, 10);
+            // Adding and editing a form live outside /form-wizard, so the path prefix does not cover them.
+            foreach (self::FORM_DETAIL_VIEWS as $view) {
+                $manage->addChildView($view);
+            }
+            $children[] = $manage;
         }
 
-        if ($this->securityChecker->hasPermission(FormWizardKeys::REPORTS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
-            $item = new NavigationItem('yiggle_form_wizard.navigation.reports');
-            $item->setIcon('su-chart');
-            $item->setPosition(36);
-            $item->setView(FormWizardKeys::REPORTS_LIST_VIEW);
-
-            $navigationItemCollection->add($item);
+        if ($this->securityChecker->hasPermission(FormWizardKeys::PROCESSING_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $children[] = $this->navigationItem('yiggle_form_wizard.navigation.processing', FormWizardKeys::PROCESSING_VIEW, 20);
         }
+
+        if ($children === []) {
+            return;
+        }
+
+        $parent = new NavigationItem('yiggle_form_wizard.navigation.forms');
+        $parent->setIcon('su-list-check');
+        $parent->setPosition(35);
+        foreach ($children as $child) {
+            $parent->addChild($child);
+        }
+
+        $navigationItemCollection->add($parent);
     }
 
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
-        if ($this->securityChecker->hasPermission(FormWizardKeys::REPORTS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
-            $this->configureReportViews($viewCollection);
+        if ($this->securityChecker->hasPermission(FormWizardKeys::PROCESSING_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            $this->configureProcessingViews($viewCollection);
         }
 
         if (! $this->securityChecker->hasPermission(FormWizardKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
@@ -155,8 +175,10 @@ final class FormWizardAdmin extends Admin
                         PermissionTypes::VIEW,
                         PermissionTypes::EDIT,
                     ],
-                    FormWizardKeys::REPORTS_SECURITY_CONTEXT => [
+                    FormWizardKeys::PROCESSING_SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
+                        PermissionTypes::EDIT,
+                        PermissionTypes::DELETE,
                     ],
                 ],
             ],
@@ -169,49 +191,72 @@ final class FormWizardAdmin extends Admin
         return 'yiggle_form_wizard';
     }
 
-    // Reports have their own resource, so a role with only the report permission never loads the form itself.
-    private function configureReportViews(ViewCollection $viewCollection): void
+    // Outside the /form-wizard path, so the "manage forms" item is not marked active on the dashboard.
+    private function configureProcessingViews(ViewCollection $viewCollection): void
     {
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createListViewBuilder(FormWizardKeys::REPORTS_LIST_VIEW, '/form-wizard-reports')
-                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_REPORTS)
-                ->setListKey(FormWizardKeys::LIST_KEY_REPORTS)
-                ->setTitle('yiggle_form_wizard.reports.title')
-                ->addListAdapters(['table'])
-                ->disableSelection()
-                ->disableSearching()
-                ->disablePagination()
-                ->setEditView(FormWizardKeys::REPORT_VIEW)
+                ->createViewBuilder(FormWizardKeys::PROCESSING_VIEW, '/form-processing', 'sulu_admin.tabs')
         );
 
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(FormWizardKeys::REPORT_VIEW, '/form-wizard-reports/:id', 'sulu_admin.resource_tabs')
-                ->setOption('resourceKey', FormWizardKeys::RESOURCE_KEY_REPORTS)
-                ->setOption('backView', FormWizardKeys::REPORTS_LIST_VIEW)
-                ->setOption('titleProperty', 'title')
+                ->createViewBuilder(FormWizardKeys::PROCESSING_VIEW . '.overview', '/overview', FormWizardKeys::PROCESSING_OVERVIEW_VIEW_TYPE)
+                ->setOption('tabTitle', 'yiggle_form_wizard.processing.tabs.overview')
+                ->setParent(FormWizardKeys::PROCESSING_VIEW)
         );
+
+        $failedActions = [];
+        if ($this->securityChecker->hasPermission(FormWizardKeys::PROCESSING_SECURITY_CONTEXT, PermissionTypes::EDIT)) {
+            $failedActions[] = new ToolbarAction('yiggle_form_wizard.retry_failed_message');
+        }
+        if ($this->securityChecker->hasPermission(FormWizardKeys::PROCESSING_SECURITY_CONTEXT, PermissionTypes::DELETE)) {
+            $failedActions[] = new ToolbarAction('sulu_admin.delete');
+        }
 
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createListViewBuilder(FormWizardKeys::REPORT_VIEW . '.overview', '/overview')
-                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_REPORT_ROWS)
-                ->setListKey(FormWizardKeys::LIST_KEY_REPORT_ROWS)
-                ->setTabTitle('yiggle_form_wizard.reports.overview')
+                ->createListViewBuilder(FormWizardKeys::PROCESSING_VIEW . '.failed', '/failed')
+                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_FAILED_MESSAGES)
+                ->setListKey(FormWizardKeys::LIST_KEY_FAILED_MESSAGES)
+                ->setTabTitle('yiggle_form_wizard.processing.tabs.failed')
                 ->addListAdapters(['table'])
-                ->addRouterAttributesToListRequest(['id'])
-                ->disableSelection()
+                ->addToolbarActions($failedActions)
                 ->disableSearching()
                 ->disablePagination()
                 ->disableColumnOptions()
-                ->setParent(FormWizardKeys::REPORT_VIEW)
+                ->setParent(FormWizardKeys::PROCESSING_VIEW)
         );
 
-        $this->addSubmissionsTab($viewCollection, FormWizardKeys::REPORT_VIEW);
+        $unconfirmedActions = $this->securityChecker->hasPermission(FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT, PermissionTypes::EDIT)
+            ? [new ToolbarAction('yiggle_form_wizard.resend_confirmation')]
+            : [];
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(FormWizardKeys::PROCESSING_VIEW . '.unconfirmed', '/unconfirmed')
+                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_UNCONFIRMED)
+                ->setListKey(FormWizardKeys::LIST_KEY_UNCONFIRMED)
+                ->setTabTitle('yiggle_form_wizard.processing.tabs.unconfirmed')
+                ->addListAdapters(['table'])
+                ->addToolbarActions($unconfirmedActions)
+                ->disableSearching()
+                ->disablePagination()
+                ->disableColumnOptions()
+                ->setParent(FormWizardKeys::PROCESSING_VIEW)
+        );
     }
 
-    // The same list is a tab of a form and of its report, so a role without form management still reaches it.
+    private function navigationItem(string $name, string $view, int $position): NavigationItem
+    {
+        $item = new NavigationItem($name);
+        $item->setPosition($position);
+        $item->setView($view);
+
+        return $item;
+    }
+
+    // The submissions list shows personal data, so it has its own permission next to managing forms.
     private function addSubmissionsTab(ViewCollection $viewCollection, string $parent): void
     {
         if (! $this->securityChecker->hasPermission(FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {

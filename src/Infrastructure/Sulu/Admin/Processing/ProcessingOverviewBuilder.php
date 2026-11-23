@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing;
+
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
+use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
+use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
+use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
+use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
+use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
+
+/**
+ * Collects the figures of the processing dashboard. Labels are translated by the admin, so this returns keys and numbers only.
+ *
+ * @internal
+ *
+ * @phpstan-type Throughput array{period: string, registrations: int, paid: int, unpaid: int, open: int, mails: array<string, int>}
+ */
+final readonly class ProcessingOverviewBuilder
+{
+    private const array UNPAID = [PaymentStatus::Failed, PaymentStatus::Cancelled, PaymentStatus::Expired];
+
+    private const array OPEN = [PaymentStatus::Open, PaymentStatus::Pending];
+
+    public function __construct(
+        private MessageQueueInspector $queue,
+        private WorkerHeartbeat $heartbeat,
+        private WizardSubmissionRepository $submissions,
+        private ProcessingHealth $health,
+        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        private string $queueTransport,
+        #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
+        private string $failureTransport,
+    ) {
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function build(\DateTimeImmutable $now): array
+    {
+        $signals = $this->health->evaluate($this->snapshot($now));
+
+        return [
+            'status' => $this->health->overall($signals)->value,
+            'checkedAt' => $now->format(\DATE_ATOM),
+            'transports' => [
+                'queue' => $this->queueTransport,
+                'failure' => $this->failureTransport,
+            ],
+            'thresholds' => [
+                'workerMinutes' => intdiv(ProcessingHealth::WORKER_STALE_AFTER_SECONDS, 60),
+                'unconfirmedMinutes' => ProcessingHealth::UNCONFIRMED_AFTER_MINUTES,
+                'openPaymentMinutes' => ProcessingHealth::OPEN_PAYMENT_AFTER_MINUTES,
+                'openPaymentDays' => ProcessingHealth::OPEN_PAYMENT_WINDOW_DAYS,
+            ],
+            'signals' => array_map(static fn (Signal $signal): array => [
+                'key' => $signal->key,
+                'status' => $signal->status->value,
+                'count' => $signal->count,
+                'at' => $signal->at?->format(\DATE_ATOM),
+            ], $signals),
+            'throughput' => [
+                $this->throughput('day', $now->modify('-1 day')),
+                $this->throughput('week', $now->modify('-7 days')),
+            ],
+        ];
+    }
+
+    public function snapshot(\DateTimeImmutable $now): ProcessingSnapshot
+    {
+        return new ProcessingSnapshot(
+            $now,
+            $this->queue->queuedCount(),
+            $this->queue->failedCount(),
+            $this->heartbeat->lastSeen(),
+            $this->submissions->countUnconfirmed(ProcessSubmissionHandler::TYPE, self::unconfirmedBefore($now)),
+            $this->submissions->countOpenPayments(
+                $now->modify(\sprintf('-%d days', ProcessingHealth::OPEN_PAYMENT_WINDOW_DAYS)),
+                $now->modify(\sprintf('-%d minutes', ProcessingHealth::OPEN_PAYMENT_AFTER_MINUTES)),
+            ),
+        );
+    }
+
+    public static function unconfirmedBefore(\DateTimeImmutable $now): \DateTimeImmutable
+    {
+        return $now->modify(\sprintf('-%d minutes', ProcessingHealth::UNCONFIRMED_AFTER_MINUTES));
+    }
+
+    /**
+     * @return Throughput
+     */
+    private function throughput(string $period, \DateTimeImmutable $since): array
+    {
+        $statuses = $this->submissions->countsByStatusSince($since);
+        $sent = $this->submissions->sentNotificationCountsSince($since);
+
+        $mails = [
+            ProcessSubmissionHandler::TYPE => $sent[ProcessSubmissionHandler::TYPE] ?? 0,
+        ];
+        foreach (StatusMailType::cases() as $type) {
+            $mails[$type->value] = $sent[$type->value] ?? 0;
+        }
+
+        return [
+            'period' => $period,
+            'registrations' => array_sum($statuses),
+            'paid' => $statuses[PaymentStatus::Completed->value] ?? 0,
+            'unpaid' => self::sum($statuses, self::UNPAID),
+            'open' => self::sum($statuses, self::OPEN),
+            'mails' => $mails,
+        ];
+    }
+
+    /**
+     * @param array<string, int> $counts
+     * @param list<PaymentStatus> $statuses
+     */
+    private static function sum(array $counts, array $statuses): int
+    {
+        return array_sum(array_map(static fn (PaymentStatus $status): int => $counts[$status->value] ?? 0, $statuses));
+    }
+}

@@ -46,7 +46,7 @@ node --test 'tests/js/*.test.mjs'
 Or all at once: `composer qa`.
 
 ## Admin UX rule: built for non-technical editors
-- No technical terms in the admin UI: no `eq`, `AND/OR`, JSON, Twig, MIME types or field machine names.
+- No technical terms in the admin UI: no `eq`, `AND/OR`, JSON, Twig, MIME types or field machine names. Exception: the **Processing** dashboard (FW-505) is for technical roles and may name transports, exceptions and commands.
 - Conditions read as a sentence: "Show this field if [field ▾] [is ▾] [value ▾]". Every part is a dropdown where possible.
 - Operator labels (translation keys, EN/NL): is / is, is not / is niet, is one of / is een van, is none of / is geen van, is filled in / is ingevuld, is empty / is leeg, is checked / is aangevinkt, is not checked / is niet aangevinkt, is more than / is meer dan, is less than / is minder dan. Grouping: "all" / "any" ("alle" / "een van"), one level only, no nesting.
 - Only offer valid choices: earlier fields only (by label, grouped per step), operators that fit the field type, option values from the source field.

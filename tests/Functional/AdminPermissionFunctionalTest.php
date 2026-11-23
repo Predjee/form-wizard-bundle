@@ -90,17 +90,35 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
-        yield 'report list requires report view' => [
+        yield 'processing overview requires processing view' => [
             'GET',
-            '/admin/api/fw/reports',
-            FormWizardKeys::REPORTS_SECURITY_CONTEXT,
+            '/admin/api/fw/processing',
+            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
-        yield 'report rows require report view' => [
+        yield 'failed messages require processing view' => [
             'GET',
-            '/admin/api/fw/reports/form-id/rows',
-            FormWizardKeys::REPORTS_SECURITY_CONTEXT,
+            '/admin/api/fw/processing/failed-messages',
+            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
             PermissionTypes::VIEW,
+        ];
+        yield 'missing confirmations require processing view' => [
+            'GET',
+            '/admin/api/fw/processing/unconfirmed',
+            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'retrying a failed message requires processing edit' => [
+            'POST',
+            '/admin/api/fw/processing/failed-messages/1/retry',
+            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
+        yield 'removing a failed message requires processing delete' => [
+            'DELETE',
+            '/admin/api/fw/processing/failed-messages/1',
+            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
+            PermissionTypes::DELETE,
         ];
     }
 }

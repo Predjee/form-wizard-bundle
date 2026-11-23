@@ -13,7 +13,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 
 final class FormWizardAdminSecurityTest extends TestCase
 {
-    public function testItRegistersFormAndSubmissionSecurityContexts(): void
+    public function testItRegistersFormSubmissionAndProcessingSecurityContexts(): void
     {
         $admin = new FormWizardAdmin(
             $this->createStub(ViewBuilderFactoryInterface::class),
@@ -31,8 +31,8 @@ final class FormWizardAdminSecurityTest extends TestCase
             $contexts[FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT]
         );
         self::assertSame(
-            [PermissionTypes::VIEW],
-            $contexts[FormWizardKeys::REPORTS_SECURITY_CONTEXT]
+            [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
+            $contexts[FormWizardKeys::PROCESSING_SECURITY_CONTEXT]
         );
     }
 }

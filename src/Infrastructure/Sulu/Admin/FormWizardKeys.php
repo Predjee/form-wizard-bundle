@@ -10,27 +10,27 @@ final class FormWizardKeys
 
     public const string SUBMISSIONS_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_submissions';
 
-    public const string REPORTS_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_reports';
+    public const string PROCESSING_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_processing';
 
     public const string RESOURCE_KEY_FORMS = 'fw_forms';
 
     public const string LIST_KEY_FORMS = 'fw_forms_list';
 
-    public const string RESOURCE_KEY_REPORTS = 'fw_form_reports';
+    public const string RESOURCE_KEY_FAILED_MESSAGES = 'fw_failed_messages';
 
-    public const string LIST_KEY_REPORTS = 'fw_form_reports_list';
+    public const string LIST_KEY_FAILED_MESSAGES = 'fw_failed_messages_list';
 
-    public const string RESOURCE_KEY_REPORT_ROWS = 'fw_form_report_rows';
+    public const string RESOURCE_KEY_UNCONFIRMED = 'fw_unconfirmed_submissions';
 
-    public const string LIST_KEY_REPORT_ROWS = 'fw_form_report_rows';
+    public const string LIST_KEY_UNCONFIRMED = 'fw_unconfirmed_submissions_list';
 
     public const string RESOURCE_KEY_SUBMISSIONS = 'fw_submissions';
 
     public const string LIST_KEY_SUBMISSIONS = 'fw_submissions_list';
 
-    public const string REPORTS_LIST_VIEW = 'yiggle_form_wizard.reports_list';
+    public const string PROCESSING_VIEW = 'yiggle_form_wizard.processing';
 
-    public const string REPORT_VIEW = 'yiggle_form_wizard.report';
+    public const string PROCESSING_OVERVIEW_VIEW_TYPE = 'yiggle_form_wizard.processing_overview';
 
     public const string ROOT_VIEW = 'yiggle_form_wizard.root';
 
