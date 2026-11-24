@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Webhook;
+namespace Yiggle\FormWizardBundle\Webhook\Application\Payload;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;

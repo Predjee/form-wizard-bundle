@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Application\Webhook\WebhookUrlPolicy;
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
@@ -20,6 +17,9 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
 
 /**
  * Applies the admin form editor to the aggregate. New steps, step fields and fields are persisted through the

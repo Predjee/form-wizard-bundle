@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Webhook;
+namespace Yiggle\FormWizardBundle\Webhook\Application\MessageHandler;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -11,13 +11,13 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\FormWizardBundle\Application\Webhook\WebhookPayloadBuilder;
-use Yiggle\FormWizardBundle\Application\Webhook\WebhookUrlPolicy;
-use Yiggle\FormWizardBundle\Domain\Entity\WebhookAttempt;
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WebhookAttemptRepository;
-use Yiggle\FormWizardBundle\Message\SendWebhook;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
+use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookPayloadBuilder;
+use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
  * Posts the payload with an HMAC signature. A failed delivery throws, so Messenger retries it with the
@@ -36,7 +36,7 @@ final readonly class SendWebhookHandler
         HttpClientInterface $httpClient,
         private WizardSubmissionRepositoryInterface $submissions,
         private WebhookPayloadBuilder $payloads,
-        private WebhookAttemptRepository $attempts,
+        private WebhookAttemptRepositoryInterface $attempts,
         private LoggerInterface $logger = new NullLogger(),
     ) {
         // Refuses private and reserved addresses after DNS resolution, also on redirects.

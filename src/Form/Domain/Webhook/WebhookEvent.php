@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Domain\Model\Webhook;
+namespace Yiggle\FormWizardBundle\Form\Domain\Webhook;
 
 enum WebhookEvent: string
 {

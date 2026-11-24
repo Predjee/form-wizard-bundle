@@ -398,7 +398,7 @@ to add the field to its last step.
 
 Forms can send every submission to another system: see [docs/webhooks.md](docs/webhooks.md) for the
 events, the JSON payload, the `X-Form-Wizard-Signature` HMAC signature and retries. Route
-`Yiggle\FormWizardBundle\Message\SendWebhook` to an asynchronous transport.
+`Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook` to an asynchronous transport.
 
 ### Outside Sulu content
 

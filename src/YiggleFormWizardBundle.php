@@ -434,13 +434,6 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $builder->prependExtensionConfig('doctrine', [
             'orm' => [
                 'mappings' => [
-                    'YiggleFormWizardBundle' => [
-                        'is_bundle' => false,
-                        'type' => 'attribute',
-                        'dir' => $this->getPath() . '/src/Domain/Entity',
-                        'prefix' => 'Yiggle\FormWizardBundle\Domain\Entity',
-                        'alias' => 'YiggleFormWizard',
-                    ],
                     'YiggleFormWizardBundleForm' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
@@ -458,6 +451,12 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'type' => 'attribute',
                         'dir' => $this->getPath() . '/src/Mail/Domain/Model',
                         'prefix' => 'Yiggle\FormWizardBundle\Mail\Domain\Model',
+                    ],
+                    'YiggleFormWizardBundleWebhook' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => $this->getPath() . '/src/Webhook/Domain/Model',
+                        'prefix' => 'Yiggle\FormWizardBundle\Webhook\Domain\Model',
                     ],
                     ...new CommerceConfigurator()->doctrineMappings(),
                 ],

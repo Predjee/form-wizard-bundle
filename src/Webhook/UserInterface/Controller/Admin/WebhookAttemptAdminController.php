@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller;
+namespace Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -11,10 +11,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WebhookAttempt;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WebhookAttemptRepository;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
+use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
  * @internal The most recent webhook deliveries of a form; no answers or personal data.
@@ -23,12 +24,12 @@ final class WebhookAttemptAdminController extends AbstractController implements 
 {
     public function __construct(
         private readonly WizardFormRepositoryInterface $forms,
-        private readonly WebhookAttemptRepository $attempts,
+        private readonly WebhookAttemptRepositoryInterface $attempts,
         private readonly TranslatorInterface $translator,
     ) {
     }
 
-    #[Route('/admin/api/fw/forms/{id}/webhook-attempts', name: 'fw_webhook_attempts_list', methods: ['GET'])]
+    #[Route('/admin/api/fw/forms/{id}/webhook-attempts', name: WebhookAdminKeys::LIST_KEY_ATTEMPTS, methods: ['GET'])]
     public function list(string $id, Request $request): JsonResponse
     {
         $form = $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
@@ -51,7 +52,7 @@ final class WebhookAttemptAdminController extends AbstractController implements 
 
         return new JsonResponse([
             '_embedded' => [
-                FormWizardKeys::RESOURCE_KEY_WEBHOOK_ATTEMPTS => $rows,
+                WebhookAdminKeys::RESOURCE_KEY_ATTEMPTS => $rows,
             ],
             'total' => \count($rows),
         ]);
@@ -60,7 +61,7 @@ final class WebhookAttemptAdminController extends AbstractController implements 
     #[\Override]
     public function getSecurityContext(): string
     {
-        return FormWizardKeys::SECURITY_CONTEXT;
+        return FormAdminPermissions::SECURITY_CONTEXT;
     }
 
     #[\Override]

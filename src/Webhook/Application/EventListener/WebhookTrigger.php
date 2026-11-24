@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Webhook;
+namespace Yiggle\FormWizardBundle\Webhook\Application\EventListener;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Message\SendWebhook;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
 
 /**
  * Queues one message per webhook, so a slow or failing receiver never delays the visitor or another webhook.

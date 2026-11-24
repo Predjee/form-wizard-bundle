@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Domain\Entity;
+namespace Yiggle\FormWizardBundle\Webhook\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 

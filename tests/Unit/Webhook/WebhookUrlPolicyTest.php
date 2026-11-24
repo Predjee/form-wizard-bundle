@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Webhook\WebhookUrlPolicy;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
 
 final class WebhookUrlPolicyTest extends TestCase
 {

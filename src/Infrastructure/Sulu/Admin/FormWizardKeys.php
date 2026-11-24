@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin;
 
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 final class FormWizardKeys
 {
@@ -49,9 +50,9 @@ final class FormWizardKeys
 
     public const string FORM_EMAIL = 'fw_form_email';
 
-    public const string RESOURCE_KEY_WEBHOOK_ATTEMPTS = 'fw_webhook_attempts';
+    public const string RESOURCE_KEY_WEBHOOK_ATTEMPTS = WebhookAdminKeys::RESOURCE_KEY_ATTEMPTS;
 
-    public const string LIST_KEY_WEBHOOK_ATTEMPTS = 'fw_webhook_attempts_list';
+    public const string LIST_KEY_WEBHOOK_ATTEMPTS = WebhookAdminKeys::LIST_KEY_ATTEMPTS;
 
     public const string RESOURCE_KEY_DISCOUNT_CODES = 'fw_discount_codes';
 

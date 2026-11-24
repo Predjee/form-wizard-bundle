@@ -12,7 +12,6 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMeta
 use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\ProcessingAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\SubmissionFileDownloadController;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WebhookAttemptAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\WizardTestMailController;
@@ -27,6 +26,7 @@ use Yiggle\FormWizardBundle\Tests\Controller\UnavailableListServices;
 use Yiggle\FormWizardBundle\Tests\Mail\TestAdminMailRecipient;
 use Yiggle\FormWizardBundle\Tests\Security\TestAccessDeniedListener;
 use Yiggle\FormWizardBundle\Tests\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookAttemptAdminController;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();

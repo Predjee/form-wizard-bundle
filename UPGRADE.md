@@ -133,6 +133,25 @@ old name no longer routes it. The alias only keeps already queued messages deliv
 Messenger routing must use `Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail`. `debug:form-wizard`
 no longer lists notifiers.
 
+### `Webhook` context (FW-703e2)
+
+The webhook settings of a form move to `Form` (the form owns them); delivery, payload and the attempt log move to
+`Webhook`. Tables and the `yiggle_form_wizard.webhook_submission_fields` tag do not change.
+
+| Before | Now |
+| --- | --- |
+| `Domain\Model\Webhook\Webhook`, `WebhookEvent`, `Application\Webhook\WebhookUrlPolicy` | `Form\Domain\Webhook\…` (form settings) |
+| `Domain\Entity\WebhookAttempt` | `Webhook\Domain\Model\WebhookAttempt` |
+| `Infrastructure\Persistence\Doctrine\Repository\WebhookAttemptRepository` | `Webhook\Infrastructure\Doctrine\WebhookAttemptRepository` (`@internal`, inject `Webhook\Domain\Repository\WebhookAttemptRepositoryInterface`) |
+| `Message\SendWebhook` | `Webhook\Application\Message\SendWebhook` (old name kept as `class_alias` until 0.8) |
+| `Infrastructure\Webhook\SendWebhookHandler` | `Webhook\Application\MessageHandler\SendWebhookHandler` |
+| `Application\Webhook\WebhookPayloadBuilder`, `WebhookSubmissionFieldsInterface` | `Webhook\Application\Payload\…` |
+| `Application\Webhook\WebhookTrigger` | `Webhook\Application\EventListener\WebhookTrigger` |
+| `Infrastructure\Sulu\Admin\Controller\WebhookAttemptAdminController` | `Webhook\UserInterface\Controller\Admin\WebhookAttemptAdminController` |
+
+The Doctrine mapping `YiggleFormWizardBundle` (alias `YiggleFormWizard`, `src/Domain/Entity`) is gone; every entity is
+mapped per context. Messenger routing must use `Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook`.
+
 ### Step, field and step field interfaces removed (FW-703c2)
 
 Step, field and step field are plain entities of the form aggregate (ADR 013 §5); type-hint the classes instead.
@@ -242,7 +261,7 @@ Core reads payment data only through tagged hooks; Commerce implements each of t
 | Hook | Commerce implementation |
 | --- | --- |
 | `Application\Export\SubmissionExportColumnsInterface` | `PaymentStatusExportColumns` (payment status column) |
-| `Application\Webhook\WebhookSubmissionFieldsInterface` | `PaymentStatusWebhookFields` (`submission.paymentStatus`) |
+| `Webhook\Application\Payload\WebhookSubmissionFieldsInterface` | `PaymentStatusWebhookFields` (`submission.paymentStatus`) |
 | `Infrastructure\Sulu\Admin\Service\SubmissionDetailContributorInterface` | `PaymentSubmissionDetailContributor` (overview status, payment timeline) |
 | `Application\Monitoring\ProcessingSignalProviderInterface` | `OpenPaymentsSignalProvider` (`open_payments` signal) |
 | `Application\Contract\MailContextProviderInterface` | `PaymentMailContextProvider` (`paymentUrl`, `paymentStatus`, `payment_status`) |

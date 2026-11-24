@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource;
 
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**

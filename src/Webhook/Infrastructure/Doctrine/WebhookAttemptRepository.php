@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository;
+namespace Yiggle\FormWizardBundle\Webhook\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\FormWizardBundle\Domain\Entity\WebhookAttempt;
+use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
  * @internal
  *
  * @extends ServiceEntityRepository<WebhookAttempt>
  */
-final class WebhookAttemptRepository extends ServiceEntityRepository
+final class WebhookAttemptRepository extends ServiceEntityRepository implements WebhookAttemptRepositoryInterface
 {
     public const int KEEP = 20;
 

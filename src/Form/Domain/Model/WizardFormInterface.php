@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Domain\Model;
 
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 interface WizardFormInterface

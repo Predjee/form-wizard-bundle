@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
 
 final class WebhookTest extends TestCase
 {

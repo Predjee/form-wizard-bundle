@@ -8,6 +8,7 @@ use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterfa
 use Yiggle\FormWizardBundle\Application\Contract\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\EmailFieldProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
@@ -16,7 +17,6 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardRes
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Upload\SuluFileDownloadUrlGenerator;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\EmailFieldProvider;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluAdminMailRecipient;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluMailLogoUrlResolver;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
@@ -38,6 +38,10 @@ return static function (ContainerConfigurator $container): void {
     $services->load(
         'Yiggle\\FormWizardBundle\\Mail\\UserInterface\\Controller\\Admin\\',
         '../src/Mail/UserInterface/Controller/Admin/'
+    );
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Webhook\\UserInterface\\Controller\\Admin\\',
+        '../src/Webhook/UserInterface/Controller/Admin/'
     );
     $services->load(
         'Yiggle\\FormWizardBundle\\Form\\UserInterface\\Controller\\Admin\\',

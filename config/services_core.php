@@ -22,6 +22,8 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFor
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxExportWriter;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
+use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
+use Yiggle\FormWizardBundle\Webhook\Infrastructure\Doctrine\WebhookAttemptRepository;
 
 return static function (ContainerConfigurator $container): void {
 
@@ -40,6 +42,7 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/Infrastructure/Sulu/',
             __DIR__ . '/../src/Mail/Infrastructure/Sulu/',
             __DIR__ . '/../src/Mail/UserInterface/Controller/Admin/',
+            __DIR__ . '/../src/Webhook/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Form/Infrastructure/Sulu/',
             __DIR__ . '/../src/Form/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Form/UserInterface/Admin/Resource/',
@@ -58,6 +61,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(SubmissionAdminQueryInterface::class, WizardSubmissionRepository::class);
     $services->alias(SubmissionExportSourceInterface::class, WizardSubmissionRepository::class);
     $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);
+    $services->alias(WebhookAttemptRepositoryInterface::class, WebhookAttemptRepository::class);
 
     $services->set('yiggle_form_wizard.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), 'fw_sig']);

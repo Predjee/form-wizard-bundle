@@ -75,7 +75,7 @@ if (! hash_equals($expected, (string) $v1) || abs(time() - $t) > 300) {
 
 ## Delivery and retries
 
-Deliveries are Messenger messages (`Yiggle\FormWizardBundle\Message\SendWebhook`). Route them to an
+Deliveries are Messenger messages (`Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook`). Route them to an
 asynchronous transport; a failed delivery (network error, timeout, non-2xx answer) throws, so the
 transport's retry strategy retries it with its backoff:
 
@@ -83,7 +83,7 @@ transport's retry strategy retries it with its backoff:
 framework:
     messenger:
         routing:
-            'Yiggle\FormWizardBundle\Message\SendWebhook': async
+            'Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook': async
 ```
 
 Only public `https` addresses are accepted, both when saving and when sending: the HTTP client refuses

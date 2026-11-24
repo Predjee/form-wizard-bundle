@@ -7,14 +7,14 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Application\Webhook\WebhookTrigger;
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Message\SendWebhook;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Webhook\Application\EventListener\WebhookTrigger;
+use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
 
 final class WebhookTriggerTest extends TestCase
 {

@@ -95,13 +95,6 @@ class MinimalTestKernel extends Kernel
                 'auto_generate_proxy_classes' => true,
                 'enable_native_lazy_objects' => version_compare(\Composer\InstalledVersions::getVersion('doctrine/orm') ?? '0', '3.4.0', '>='),
                 'mappings' => [
-                    'YiggleFormWizardBundle' => [
-                        'is_bundle' => false,
-                        'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/src/Domain/Entity',
-                        'prefix' => 'Yiggle\FormWizardBundle\Domain\Entity',
-                        'alias' => 'YiggleFormWizard',
-                    ],
                     'YiggleFormWizardBundleForm' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
@@ -119,6 +112,12 @@ class MinimalTestKernel extends Kernel
                         'type' => 'attribute',
                         'dir' => dirname(__DIR__, 2) . '/src/Mail/Domain/Model',
                         'prefix' => 'Yiggle\FormWizardBundle\Mail\Domain\Model',
+                    ],
+                    'YiggleFormWizardBundleWebhook' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => dirname(__DIR__, 2) . '/src/Webhook/Domain/Model',
+                        'prefix' => 'Yiggle\FormWizardBundle\Webhook\Domain\Model',
                     ],
                 ],
             ],
