@@ -50,8 +50,8 @@ final class SubmissionMailerStatusMailTest extends TestCase
     {
         [$sent] = $this->send(new StatusMail(true));
 
-        self::assertSame('yiggle_form_wizard.email.status_mail.payment_reminder.subject', $sent[0]->getSubject());
-        self::assertSame('<p>yiggle_form_wizard.email.status_mail.payment_reminder.text</p>', $sent[0]->getContext()['introText']);
+        self::assertSame('yiggle_form_wizard.commerce.status_mail.payment_reminder.subject', $sent[0]->getSubject());
+        self::assertSame('<p>yiggle_form_wizard.commerce.status_mail.payment_reminder.text</p>', $sent[0]->getContext()['introText']);
     }
 
     public function testWithoutCustomerAddressNothingIsSent(): void

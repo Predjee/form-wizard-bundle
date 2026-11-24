@@ -37,7 +37,7 @@ final class WebhookAttemptAdminController extends AbstractController implements 
         $rows = array_map(fn (WebhookAttempt $attempt): array => [
             'id' => (string) $attempt->getId(),
             'attemptedAt' => $attempt->getAttemptedAt()->format(\DATE_ATOM),
-            'event' => $this->translator->trans('yiggle_form_wizard.admin.webhooks.event_' . ($attempt->getEvent() === 'submission.created' ? 'created' : 'completed'), [], 'admin', $locale),
+            'event' => $this->translator->trans('yiggle_form_wizard.webhook.settings.event_' . ($attempt->getEvent() === 'submission.created' ? 'created' : 'completed'), [], 'admin', $locale),
             'url' => $attempt->getUrl(),
             'result' => $attempt->isSuccessful()
                 ? $this->translator->trans('yiggle_form_wizard.webhook.attempts.ok', [

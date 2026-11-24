@@ -41,14 +41,14 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
         if (FieldConfig::of($config)->has('min')) {
             $min = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('min')) ?: null;
             if ($min) {
-                $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_form_wizard.admin.field.date.min', [], 'yiggle_form_wizard'));
+                $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_form_wizard.form.validation.date.min', [], 'yiggle_form_wizard'));
             }
         }
 
         if (FieldConfig::of($config)->has('max')) {
             $max = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('max')) ?: null;
             if ($max) {
-                $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_form_wizard.admin.field.date.max', [], 'yiggle_form_wizard'));
+                $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_form_wizard.form.validation.date.max', [], 'yiggle_form_wizard'));
             }
         }
 
@@ -58,7 +58,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
         if ($minAge !== null) {
             $constraints[] = new Assert\LessThanOrEqual(
                 value: $today->modify(\sprintf('-%d years', $minAge)),
-                message: $this->translator->trans('yiggle_form_wizard.validation.age.min', [
+                message: $this->translator->trans('yiggle_form_wizard.form.validation.age.min', [
                     '%age%' => $minAge,
                 ], 'yiggle_form_wizard'),
             );
@@ -67,7 +67,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
         if ($maxAge !== null) {
             $constraints[] = new Assert\GreaterThan(
                 value: $today->modify(\sprintf('-%d years', $maxAge + 1)),
-                message: $this->translator->trans('yiggle_form_wizard.validation.age.max', [
+                message: $this->translator->trans('yiggle_form_wizard.form.validation.age.max', [
                     '%age%' => $maxAge,
                 ], 'yiggle_form_wizard'),
             );

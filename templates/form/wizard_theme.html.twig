@@ -136,9 +136,9 @@
 
 {%- block wizard_repeatable_group_row -%}
     {%- set config = form.vars.fields_config ?? {} -%}
-    {%- set rowLabel = 'yiggle_form_wizard.wizard.row_label'|trans -%}
-    {%- set addLabel = config.addLabel|default('yiggle_form_wizard.wizard.row_add'|trans) -%}
-    {%- set removeLabel = config.removeLabel|default('yiggle_form_wizard.wizard.remove_row'|trans) -%}
+    {%- set rowLabel = 'yiggle_form_wizard.submission.wizard.row_label'|trans -%}
+    {%- set addLabel = config.addLabel|default('yiggle_form_wizard.submission.wizard.row_add'|trans) -%}
+    {%- set removeLabel = config.removeLabel|default('yiggle_form_wizard.submission.wizard.remove_row'|trans) -%}
 
     <div class="{{ yw_class('field', yw_class('repeatable') ~ ' ' ~ block('yw_width')) }}"{{ block('yw_condition_row_attributes') }}>
         {%- if form.vars.label -%}
@@ -213,7 +213,7 @@
                             <span class="{{ yw_class('file_size') }}">({{ (file.size / 1024)|round(0, 'ceil') }} kB)</span>
                             <label class="{{ yw_class('file_remove') }}">
                                 <input type="checkbox" name="{{ remove_name }}" value="{{ file.id }}"{% if disabled %} disabled{% endif %}>
-                                {{ 'yiggle_form_wizard.file_upload.remove'|trans }}
+                                {{ 'yiggle_form_wizard.upload.remove'|trans }}
                             </label>
                         </li>
                     {%- endfor -%}
@@ -223,7 +223,7 @@
                 {{- form_widget(form.upload) -}}
             {%- else -%}
                 {%- do form.upload.setRendered() -%}
-                <p class="{{ yw_class('file_limit') }}">{{ 'yiggle_form_wizard.file_upload.limit_reached'|trans }}</p>
+                <p class="{{ yw_class('file_limit') }}">{{ 'yiggle_form_wizard.upload.limit_reached'|trans }}</p>
             {%- endif -%}
         </div>
         {{- form_errors(form) -}}

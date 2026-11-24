@@ -3,16 +3,16 @@
 <div class="{{ yw_class('status') }}" role="status">
     <div class="{{ yw_class('status_card') }}">
         {% if completionStatus == 'refunded' %}
-            <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ 'yiggle_form_wizard.payment.refunded_title'|trans }}</{{ yw_heading() }}>
-            <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.payment.refunded_text'|trans }}</p>
+            <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ 'yiggle_form_wizard.commerce.payment.refunded_title'|trans }}</{{ yw_heading() }}>
+            <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.commerce.payment.refunded_text'|trans }}</p>
         {% else %}
-            <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ pending ? (wizard.completionMessages.paymentPendingTitle ?: 'yiggle_form_wizard.payment.pending_title'|trans) : (wizard.completionMessages.paymentFailedTitle ?: 'yiggle_form_wizard.payment.failed_title'|trans) }}</{{ yw_heading() }}>
-            <p class="{{ yw_class('status_text') }}">{{ pending ? (wizard.completionMessages.paymentPendingText ?: 'yiggle_form_wizard.payment.pending_text'|trans) : (wizard.completionMessages.paymentFailedText ?: 'yiggle_form_wizard.payment.failed_text'|trans) }}</p>
+            <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ pending ? (wizard.completionMessages.paymentPendingTitle ?: 'yiggle_form_wizard.commerce.payment.pending_title'|trans) : (wizard.completionMessages.paymentFailedTitle ?: 'yiggle_form_wizard.commerce.payment.failed_title'|trans) }}</{{ yw_heading() }}>
+            <p class="{{ yw_class('status_text') }}">{{ pending ? (wizard.completionMessages.paymentPendingText ?: 'yiggle_form_wizard.commerce.payment.pending_text'|trans) : (wizard.completionMessages.paymentFailedText ?: 'yiggle_form_wizard.commerce.payment.failed_text'|trans) }}</p>
         {% endif %}
         {% if retryToken %}
             <form method="post" class="{{ yw_class('status_actions') }}">
                 <input type="hidden" name="_token" value="{{ retryToken }}">
-                <button class="{{ yw_class('button_primary') }}" type="submit" name="fw_retry" value="1">{{ 'yiggle_form_wizard.payment.retry'|trans }}</button>
+                <button class="{{ yw_class('button_primary') }}" type="submit" name="fw_retry" value="1">{{ 'yiggle_form_wizard.commerce.payment.retry'|trans }}</button>
             </form>
         {% endif %}
     </div>

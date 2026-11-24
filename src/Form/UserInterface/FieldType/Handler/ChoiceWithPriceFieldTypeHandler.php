@@ -172,7 +172,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
             'multiple' => $settings->bool('multiple'),
             'expanded' => $settings->string('presentation', 'select') === 'radio',
             'placeholder' => $this->translator->trans(
-                'yiggle_form_wizard.field.choice.select_option',
+                'yiggle_form_wizard.form.choice.select_option',
                 [],
                 'yiggle_form_wizard'
             ),

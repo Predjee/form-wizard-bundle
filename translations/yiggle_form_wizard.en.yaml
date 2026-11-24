@@ -1,143 +1,87 @@
 yiggle_form_wizard:
-  validation:
-    age:
-      min: "The minimum age is %age% years."
-      max: "The maximum age is %age% years."
-    rate_limited: "Too many submissions were sent from this connection. Please try again later."
-    discount_invalid: "This discount code is not valid."
-    discount_rate_limited: "Too many discount codes were tried. Please try again later."
-    captcha: "Please confirm that you are not a robot and try again."
-    file:
-      type: "\"%name%\" is not an allowed file type."
-      size: "A file can be at most %size% MB."
-      count: "You can upload at most %count% file(s)."
-      failed: "The upload failed. Please try again."
-    option_unavailable: "This choice is not available for your earlier answers."
-    required: "This field is required."
-    email_invalid: "Please enter a valid email address."
-    min_number: "The value must be at least {{ value }}."
-    max_number: "The value must be at most {{ value }}."
-    must_accept: "You must agree to the terms and conditions."
-    repeatable_group:
-        exact_rows: "Add exactly {{ limit }} rows."
-        min_rows: "Add at least {{ limit }} rows."
-        max_rows: "Add no more than {{ limit }} rows."
-  choice:
-    placeholder: "Make a choice..."
-  navigation:
-    forms: "Form Wizards"
-  title: "Title"
-  enabled: "Enabled"
-  webspace: "Webspace"
-  website_configuration: "Website Configuration"
-  submit_label: "Submit Button Text"
-  payment_mode: "Payment Method"
-  success_text: "Success Message"
-  steps: "Steps"
-  step: "Step"
-  step_title: "Step Title"
-  fields: "Fields"
-  field:
-    choice:
-      select_option: "Make your choice..."
-    type:
-      text: Text
-      email: E-mail
-      tel: Phone
-      integer: Number
-      checkbox: Checkbox
-      choice: Select list
-      textarea: Text area
-      date: Date
-    width: Width
-    placeholder: Placeholder
-    options: "Options (1 per line)"
-    min: Minimum
-    max: Maximum
-    multiple: Multiple choices
-    expanded: Show as radio/checkboxes
-    rows: Number of rows
-    checkbox:
-      receipt:
-        default_label: 'Yes'
-    radio:
-      receipt:
-        true_label: 'Yes'
-        false_label: 'No'
-  form_wizard:
-    success: "Thank you for filling out the form."
-    navigation: 'Navigation'
-  dynamic_form_wizard: "Form Wizards"
-  wizard:
-    step_instruction: "Please fill in the fields below to continue."
-    prev: "Previous"
-    next: "Next"
-    finish: "Submit"
-    success_title: "Thank you!"
-    success_default_text: "Your submission has been successfully received."
-    back_home: "Back to start"
-    default_title: "Sign up"
-    current_step: "Current step"
-    reset: "Start over"
-    row_label: "Row"
-    row_add: "Add row"
-    progress: "Progress: step %current% of %count%"
-    step_done: "Done:"
-    remove_row: "Remove row"
-    discount_code: "Discount code"
-    discount_code_help: "Have a discount code? Enter it here."
-    receipt:
-      title: "Overview"
-      total: "Total"
-      empty: 'Nothing added yet.'
-      mobile_toggle: "Overview"
-      discount: "Discount (%code%)"
-      subtotal: "Subtotal excl. VAT"
-      vat_rate: "VAT %rate%%"
-      vat_exempt: "Exempt from VAT"
-    success:
-      title: "Success!"
-      text: "Thank you for your registration."
-      cta: "Back"
-    payment:
-      redirecting: "You are being redirected to the payment page…"
-    step: 'Step'
-    steps: 'Steps'
-    summary:
-      title: 'Summary'
-      subtitle: 'Subtitle'
-      details_title: 'Details'
-  mail:
-    admin:
-      default_subject: "New registration on website"
-  payment:
-    redirecting: "You are being redirected to the payment page…"
-  current_step: 'Current step'
-  receipt:
-    title: 'Summary'
-    success:
-      cta: 'Thank you'
-    total: 'Total'
-    empty: 'Please make a selection'
-  admin:
-    field:
-      tel:
-        invalid_format: 'Invalid phone number format'
-      email:
-        invalid_format: 'Invalid email address format'
+  form:
+    validation:
+      age:
+        min: 'The minimum age is %age% years.'
+        max: 'The maximum age is %age% years.'
+      repeatable_group:
+        exact_rows: 'Add exactly {{ limit }} rows.'
+        min_rows: 'Add at least {{ limit }} rows.'
+        max_rows: 'Add no more than {{ limit }} rows.'
+      tel_format: 'Invalid phone number format'
+      email_format: 'Invalid email address format'
       date:
         min: 'Date must be after'
         max: 'Date must be before'
       range:
         min: 'Minimum must be greater than'
         max: 'Maximum must be less than'
-  success:
-    link_label: 'Thank you'
-  email:
-    summary_title: 'Submitted data'
-    'yes': 'Yes'
-    'no': 'No'
-    pay_now: 'Pay now'
+    choice:
+      select_option: 'Make your choice...'
+    receipt:
+      checkbox_label: 'Yes'
+      radio_yes: 'Yes'
+      radio_no: 'No'
+      title: Overview
+      total: Total
+      empty: 'Nothing added yet.'
+      mobile_toggle: Overview
+      subtotal: 'Subtotal excl. VAT'
+      vat_rate: 'VAT %rate%%'
+      vat_exempt: 'Exempt from VAT'
+    value:
+      'yes': 'Yes'
+      'no': 'No'
+  submission:
+    validation:
+      rate_limited: 'Too many submissions were sent from this connection. Please try again later.'
+      captcha: 'Please confirm that you are not a robot and try again.'
+      option_unavailable: 'This choice is not available for your earlier answers.'
+      required: 'This field is required.'
+    wizard:
+      prev: Previous
+      next: Next
+      finish: Submit
+      reset: 'Start over'
+      row_label: Row
+      row_add: 'Add row'
+      progress: 'Progress: step %current% of %count%'
+      step_done: 'Done:'
+      remove_row: 'Remove row'
+      summary:
+        details_title: Details
+    capacity:
+      closed_title: 'Registration is closed'
+      closed_text: 'You can no longer register for this.'
+      full_title: 'Fully booked'
+      full_text: 'All places have been taken.'
+      option_full: 'This option is full. Please choose another one.'
+      option_full_label: full
+    csv:
+      status: Status
+      date: 'Submission Date'
+      reference_id: 'Reference ID'
+      total_paid: 'Total Paid'
+      total_excl_vat: 'Total excl. VAT'
+      vat: VAT
+      row_price: 'Row Price'
+    status:
+      submitted: Submitted
+      awaiting_payment: 'Awaiting payment'
+      completed: Completed
+      cancelled: Cancelled
+  commerce:
+    validation:
+      discount_invalid: 'This discount code is not valid.'
+      discount_rate_limited: 'Too many discount codes were tried. Please try again later.'
+    discount_code:
+      label: 'Discount code'
+      help: 'Have a discount code? Enter it here.'
+    receipt:
+      discount: 'Discount (%code%)'
+    mail:
+      pay_now: 'Pay now'
+      payment_status: 'Payment status'
     status_mail:
       payment_failed:
         subject: 'Your payment did not go through'
@@ -145,64 +89,51 @@ yiggle_form_wizard:
       payment_reminder:
         subject: 'Your payment is still open'
         text: 'We have not received your payment for %form% yet. Use the button below to pay.'
-    receipt_title: 'Cost overview'
-    total: 'Total'
-    reference: 'Reference'
-    payment_status: 'Payment status'
-    status:
+    payment_status:
       open: 'Not paid yet'
-      pending: 'Pending'
-      completed: 'Paid'
-      cancelled: 'Cancelled'
-      failed: 'Failed'
-      expired: 'Expired'
-      refunded: 'Refunded'
-  capacity:
-    closed_title: 'Registration is closed'
-    closed_text: 'You can no longer register for this.'
-    full_title: 'Fully booked'
-    full_text: 'All places have been taken.'
-    option_full: 'This option is full. Please choose another one.'
-    option_full_label: 'full'
-  payment_fake:
-    title: 'Test payment'
-    intro: 'This is a test payment for %form%. No money is charged. Choose the outcome:'
-    paid: 'Paid'
-    cancelled: 'Cancelled'
-    failed: 'Failed'
-  payment_retry:
-    intro: 'We received your registration, but it has not been paid yet. Click the button to pay.'
-    button: 'Pay'
-    error: 'The payment could not be started. Please try again later.'
-    not_payable:
-      paid: 'This registration has already been paid. There is nothing left to do.'
-      other: 'This registration cannot be paid right now.'
-  file_upload:
-    remove: "Remove"
-    limit_reached: "You have uploaded the maximum number of files."
-  export:
-    status: 'Status'
-    date: 'Submission Date'
-    reference_id: 'Reference ID'
-    total_paid: 'Total Paid'
-    total_excl_vat: "Total excl. VAT"
-    vat: "VAT"
-    payment_status: 'Payment status'
-    row_price: 'Row Price'
-    yes: 'Yes'
-    no: 'No'
-
-yiggle_form_wizard.payment.success_title: "Thank you"
-yiggle_form_wizard.payment.success_text: "Your submission has been completed."
-yiggle_form_wizard.payment.pending_title: "Your payment is being processed"
-yiggle_form_wizard.payment.pending_text: "Your payment has not been confirmed yet. Refresh this page to check its status."
-yiggle_form_wizard.payment.failed_title: "Payment unsuccessful"
-yiggle_form_wizard.payment.failed_text: "Your payment could not be completed. Please try again."
-yiggle_form_wizard.payment.retry: "Retry payment"
-
-yiggle_form_wizard.payment.refunded_title: "Payment refunded"
-yiggle_form_wizard.payment.refunded_text: "Your payment has been refunded."
-yiggle_form_wizard.submission_status.submitted: "Submitted"
-yiggle_form_wizard.submission_status.awaiting_payment: "Awaiting payment"
-yiggle_form_wizard.submission_status.completed: "Completed"
-yiggle_form_wizard.submission_status.cancelled: "Cancelled"
+      pending: Pending
+      completed: Paid
+      cancelled: Cancelled
+      failed: Failed
+      expired: Expired
+      refunded: Refunded
+    payment_fake:
+      title: 'Test payment'
+      intro: 'This is a test payment for %form%. No money is charged. Choose the outcome:'
+      paid: Paid
+      cancelled: Cancelled
+      failed: Failed
+    payment_retry:
+      intro: 'We received your registration, but it has not been paid yet. Click the button to pay.'
+      button: Pay
+      error: 'The payment could not be started. Please try again later.'
+      not_payable:
+        paid: 'This registration has already been paid. There is nothing left to do.'
+        other: 'This registration cannot be paid right now.'
+    csv:
+      payment_status: 'Payment status'
+    payment:
+      success_title: 'Thank you'
+      success_text: 'Your submission has been completed.'
+      pending_title: 'Your payment is being processed'
+      pending_text: 'Your payment has not been confirmed yet. Refresh this page to check its status.'
+      failed_title: 'Payment unsuccessful'
+      failed_text: 'Your payment could not be completed. Please try again.'
+      retry: 'Retry payment'
+      refunded_title: 'Payment refunded'
+      refunded_text: 'Your payment has been refunded.'
+  upload:
+    validation:
+      type: '"%name%" is not an allowed file type.'
+      size: 'A file can be at most %size% MB.'
+      count: 'You can upload at most %count% file(s).'
+      failed: 'The upload failed. Please try again.'
+    remove: Remove
+    limit_reached: 'You have uploaded the maximum number of files.'
+  mail:
+    summary_title: 'Submitted data'
+    'yes': 'Yes'
+    'no': 'No'
+    receipt_title: 'Cost overview'
+    total: Total
+    reference: Reference

@@ -40,13 +40,13 @@ final readonly class PaymentStatusExportColumns implements SubmissionExportColum
         $payment = $this->payments->latestOf($submission);
 
         return [
-            $this->header() => $payment === null ? '' : $this->trans('email.status.' . $payment->getStatus()->value),
+            $this->header() => $payment === null ? '' : $this->trans('commerce.payment_status.' . $payment->getStatus()->value),
         ];
     }
 
     private function header(): string
     {
-        return $this->trans('export.payment_status');
+        return $this->trans('commerce.csv.payment_status');
     }
 
     private function trans(string $id): string

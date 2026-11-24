@@ -1,143 +1,87 @@
 yiggle_form_wizard:
-  validation:
-    age:
-      min: "De minimale leeftijd is %age% jaar."
-      max: "De maximale leeftijd is %age% jaar."
-    rate_limited: "Er zijn vanaf deze verbinding te veel inschrijvingen verstuurd. Probeer het later opnieuw."
-    discount_invalid: "Deze kortingscode is niet geldig."
-    discount_rate_limited: "Er zijn te veel kortingscodes geprobeerd. Probeer het later opnieuw."
-    captcha: "Bevestig dat je geen robot bent en probeer het opnieuw."
-    file:
-      type: "\"%name%\" is geen toegestaan bestandstype."
-      size: "Een bestand mag maximaal %size% MB zijn."
-      count: "Je kunt maximaal %count% bestand(en) uploaden."
-      failed: "Het uploaden is mislukt. Probeer het opnieuw."
-    option_unavailable: "Deze keuze is niet beschikbaar bij je eerdere antwoorden."
-    required: "Dit veld is verplicht."
-    email_invalid: "Voer een geldig e-mailadres in."
-    min_number: "De waarde moet minimaal {{ value }} zijn."
-    max_number: "De waarde mag maximaal {{ value }} zijn."
-    must_accept: "U moet akkoord gaan met de voorwaarden."
-    repeatable_group:
-        exact_rows: "Voeg precies {{ limit }} rijen toe."
-        min_rows: "Voeg minimaal {{ limit }} rijen toe."
-        max_rows: "Voeg maximaal {{ limit }} rijen toe."
-  choice:
-    placeholder: "Maak een keuze..."
-  navigation:
-    forms: "Formulier Wizards"
-  title: "Titel"
-  enabled: "Ingeschakeld"
-  webspace: "Webspace"
-  website_configuration: "Website Configuratie"
-  submit_label: "Verzendknop Tekst"
-  payment_mode: "Betaalmethode"
-  success_text: "Succesbericht"
-  steps: "Stappen"
-  step: "Stap"
-  step_title: "Stap Titel"
-  fields: "Velden"
-  field:
-    choice:
-      select_option: "Maak je keuze..."
-    type:
-      text: Tekst
-      email: E-mail
-      tel: Telefoon
-      integer: Getal
-      checkbox: Checkbox
-      choice: Keuzelijst
-      textarea: Tekstvak
-      date: Datum
-    width: Breedte
-    placeholder: Placeholder
-    options: "Opties (1 per regel)"
-    min: Minimum
-    max: Maximum
-    multiple: Meerdere keuzes
-    expanded: Toon als radio/checkboxes
-    rows: Aantal regels
-    checkbox:
-      receipt:
-        default_label: 'Ja'
-    radio:
-      receipt:
-        true_label: 'Ja'
-        false_label: 'Nee'
-  form_wizard:
-    success: "Bedankt voor het invullen van het formulier."
-    navigation: 'Navigatie'
-  dynamic_form_wizard: "Formulier Wizards"
-  wizard:
-    step_instruction: "Vul de onderstaande velden in om door te gaan."
-    prev: "Vorige"
-    next: "Volgende"
-    finish: "Verzenden"
-    success_title: "Bedankt!"
-    success_default_text: "Uw inzending is succesvol ontvangen."
-    back_home: "Terug naar start"
-    default_title: "Inschrijven"
-    current_step: "Huidige stap"
-    reset: "Opnieuw beginnen"
-    row_label: "Rij"
-    row_add: "Rij toevoegen"
-    progress: "Voortgang: stap %current% van %count%"
-    step_done: "Afgerond:"
-    remove_row: "Verwijder rij"
-    discount_code: "Kortingscode"
-    discount_code_help: "Heb je een kortingscode? Vul die hier in."
-    receipt:
-      title: "Overzicht"
-      total: "Totaal"
-      empty: 'Nog niets toegevoegd.'
-      mobile_toggle: "Overzicht"
-      discount: "Korting (%code%)"
-      subtotal: "Subtotaal excl. btw"
-      vat_rate: "Btw %rate%%"
-      vat_exempt: "Vrijgesteld van btw"
-    success:
-      title: "Gelukt!"
-      text: "Bedankt voor je inschrijving."
-      cta: "Terug"
-    payment:
-      redirecting: "Je wordt doorgestuurd naar de betaalpagina…"
-    step: 'Stap'
-    steps: 'Stappen'
-    summary:
-      title: 'Samenvatting'
-      subtitle: 'Subtitel'
-      details_title: 'Details'
-  mail:
-    admin:
-      default_subject: "Nieuwe inschrijving op website"
-  payment:
-    redirecting: "Je wordt doorgestuurd naar de betaalpagina…"
-  current_step: 'Huidige stap'
-  receipt:
-    title: 'Samenvatting'
-    success:
-      cta: 'Bedankt'
-    total: 'Totaal'
-    empty: 'Maak uw keuze'
-  admin:
-    field:
-      tel:
-        invalid_format: 'Ongeldige telefoonnummerformaat'
-      email:
-        invalid_format: 'Ongeldige e-mailadresformaat'
+  form:
+    validation:
+      age:
+        min: 'De minimale leeftijd is %age% jaar.'
+        max: 'De maximale leeftijd is %age% jaar.'
+      repeatable_group:
+        exact_rows: 'Voeg precies {{ limit }} rijen toe.'
+        min_rows: 'Voeg minimaal {{ limit }} rijen toe.'
+        max_rows: 'Voeg maximaal {{ limit }} rijen toe.'
+      tel_format: 'Ongeldige telefoonnummerformaat'
+      email_format: 'Ongeldige e-mailadresformaat'
       date:
         min: 'Datum moet na'
         max: 'Datum moet voor'
       range:
         min: 'Minimum moet groter zijn dan'
         max: 'Maximum moet kleiner zijn dan'
-  success:
-    link_label: 'Bedankt'
-  email:
-    summary_title: 'Ingevulde gegevens'
-    'yes': 'Ja'
-    'no': 'Nee'
-    pay_now: 'Nu betalen'
+    choice:
+      select_option: 'Maak je keuze...'
+    receipt:
+      checkbox_label: Ja
+      radio_yes: Ja
+      radio_no: Nee
+      title: Overzicht
+      total: Totaal
+      empty: 'Nog niets toegevoegd.'
+      mobile_toggle: Overzicht
+      subtotal: 'Subtotaal excl. btw'
+      vat_rate: 'Btw %rate%%'
+      vat_exempt: 'Vrijgesteld van btw'
+    value:
+      'yes': Ja
+      'no': Nee
+  submission:
+    validation:
+      rate_limited: 'Er zijn vanaf deze verbinding te veel inschrijvingen verstuurd. Probeer het later opnieuw.'
+      captcha: 'Bevestig dat je geen robot bent en probeer het opnieuw.'
+      option_unavailable: 'Deze keuze is niet beschikbaar bij je eerdere antwoorden.'
+      required: 'Dit veld is verplicht.'
+    wizard:
+      prev: Vorige
+      next: Volgende
+      finish: Verzenden
+      reset: 'Opnieuw beginnen'
+      row_label: Rij
+      row_add: 'Rij toevoegen'
+      progress: 'Voortgang: stap %current% van %count%'
+      step_done: 'Afgerond:'
+      remove_row: 'Verwijder rij'
+      summary:
+        details_title: Details
+    capacity:
+      closed_title: 'De inschrijving is gesloten'
+      closed_text: 'Je kunt je hiervoor niet meer inschrijven.'
+      full_title: Volgeboekt
+      full_text: 'Alle plekken zijn bezet.'
+      option_full: 'Deze keuze is vol. Kies een andere.'
+      option_full_label: vol
+    csv:
+      status: Status
+      date: Indiendatum
+      reference_id: 'Referentie ID'
+      total_paid: 'Totaal Betaald'
+      total_excl_vat: 'Totaal excl. btw'
+      vat: Btw
+      row_price: 'Regel Prijs'
+    status:
+      submitted: Ingediend
+      awaiting_payment: 'Wacht op betaling'
+      completed: Afgerond
+      cancelled: Geannuleerd
+  commerce:
+    validation:
+      discount_invalid: 'Deze kortingscode is niet geldig.'
+      discount_rate_limited: 'Er zijn te veel kortingscodes geprobeerd. Probeer het later opnieuw.'
+    discount_code:
+      label: Kortingscode
+      help: 'Heb je een kortingscode? Vul die hier in.'
+    receipt:
+      discount: 'Korting (%code%)'
+    mail:
+      pay_now: 'Nu betalen'
+      payment_status: Betaalstatus
     status_mail:
       payment_failed:
         subject: 'Je betaling is niet gelukt'
@@ -145,64 +89,51 @@ yiggle_form_wizard:
       payment_reminder:
         subject: 'Je betaling staat nog open'
         text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'
-    receipt_title: 'Overzicht van kosten'
-    total: 'Totaal'
-    reference: 'Referentie'
-    payment_status: 'Betaalstatus'
-    status:
+    payment_status:
       open: 'Nog niet betaald'
       pending: 'In behandeling'
-      completed: 'Betaald'
-      cancelled: 'Geannuleerd'
-      failed: 'Mislukt'
-      expired: 'Verlopen'
-      refunded: 'Terugbetaald'
-  capacity:
-    closed_title: 'De inschrijving is gesloten'
-    closed_text: 'Je kunt je hiervoor niet meer inschrijven.'
-    full_title: 'Volgeboekt'
-    full_text: 'Alle plekken zijn bezet.'
-    option_full: 'Deze keuze is vol. Kies een andere.'
-    option_full_label: 'vol'
-  payment_fake:
-    title: 'Testbetaling'
-    intro: 'Dit is een testbetaling voor %form%. Er wordt geen geld afgeschreven. Kies de uitkomst:'
-    paid: 'Betaald'
-    cancelled: 'Geannuleerd'
-    failed: 'Mislukt'
-  payment_retry:
-    intro: 'Je aanmelding is ontvangen, maar nog niet betaald. Klik op de knop om te betalen.'
-    button: 'Betalen'
-    error: 'Het starten van de betaling is niet gelukt. Probeer het later opnieuw.'
-    not_payable:
-      paid: 'Deze aanmelding is al betaald. Je hoeft niets meer te doen.'
-      other: 'Voor deze aanmelding kan nu niet betaald worden.'
-  file_upload:
-    remove: "Verwijderen"
-    limit_reached: "Je hebt het maximale aantal bestanden geüpload."
-  export:
-    status: 'Status'
-    date: 'Indiendatum'
-    reference_id: 'Referentie ID'
-    total_paid: 'Totaal Betaald'
-    total_excl_vat: "Totaal excl. btw"
-    vat: "Btw"
-    payment_status: 'Betaalstatus'
-    row_price: 'Regel Prijs'
-    yes: 'Ja'
-    no: 'Nee'
-
-yiggle_form_wizard.payment.success_title: "Bedankt"
-yiggle_form_wizard.payment.success_text: "Je inzending is afgerond."
-yiggle_form_wizard.payment.pending_title: "Betaling wordt verwerkt"
-yiggle_form_wizard.payment.pending_text: "Je betaling is nog niet bevestigd. Vernieuw deze pagina om de status te bekijken."
-yiggle_form_wizard.payment.failed_title: "Betaling niet gelukt"
-yiggle_form_wizard.payment.failed_text: "Je betaling kon niet worden afgerond. Probeer het opnieuw."
-yiggle_form_wizard.payment.retry: "Opnieuw betalen"
-
-yiggle_form_wizard.payment.refunded_title: "Betaling terugbetaald"
-yiggle_form_wizard.payment.refunded_text: "Je betaling is terugbetaald."
-yiggle_form_wizard.submission_status.submitted: "Ingediend"
-yiggle_form_wizard.submission_status.awaiting_payment: "Wacht op betaling"
-yiggle_form_wizard.submission_status.completed: "Afgerond"
-yiggle_form_wizard.submission_status.cancelled: "Geannuleerd"
+      completed: Betaald
+      cancelled: Geannuleerd
+      failed: Mislukt
+      expired: Verlopen
+      refunded: Terugbetaald
+    payment_fake:
+      title: Testbetaling
+      intro: 'Dit is een testbetaling voor %form%. Er wordt geen geld afgeschreven. Kies de uitkomst:'
+      paid: Betaald
+      cancelled: Geannuleerd
+      failed: Mislukt
+    payment_retry:
+      intro: 'Je aanmelding is ontvangen, maar nog niet betaald. Klik op de knop om te betalen.'
+      button: Betalen
+      error: 'Het starten van de betaling is niet gelukt. Probeer het later opnieuw.'
+      not_payable:
+        paid: 'Deze aanmelding is al betaald. Je hoeft niets meer te doen.'
+        other: 'Voor deze aanmelding kan nu niet betaald worden.'
+    csv:
+      payment_status: Betaalstatus
+    payment:
+      success_title: Bedankt
+      success_text: 'Je inzending is afgerond.'
+      pending_title: 'Betaling wordt verwerkt'
+      pending_text: 'Je betaling is nog niet bevestigd. Vernieuw deze pagina om de status te bekijken.'
+      failed_title: 'Betaling niet gelukt'
+      failed_text: 'Je betaling kon niet worden afgerond. Probeer het opnieuw.'
+      retry: 'Opnieuw betalen'
+      refunded_title: 'Betaling terugbetaald'
+      refunded_text: 'Je betaling is terugbetaald.'
+  upload:
+    validation:
+      type: '"%name%" is geen toegestaan bestandstype.'
+      size: 'Een bestand mag maximaal %size% MB zijn.'
+      count: 'Je kunt maximaal %count% bestand(en) uploaden.'
+      failed: 'Het uploaden is mislukt. Probeer het opnieuw.'
+    remove: Verwijderen
+    limit_reached: 'Je hebt het maximale aantal bestanden geüpload.'
+  mail:
+    summary_title: 'Ingevulde gegevens'
+    'yes': Ja
+    'no': Nee
+    receipt_title: 'Overzicht van kosten'
+    total: Totaal
+    reference: Referentie

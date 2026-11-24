@@ -103,7 +103,7 @@ final readonly class WizardRuntime
                 'wizard' => $id,
                 'ip' => $request->getClientIp(),
             ]);
-            $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.validation.rate_limited', [], 'yiggle_form_wizard') ?? 'Too many submissions, please try again later.'));
+            $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.submission.validation.rate_limited', [], 'yiggle_form_wizard') ?? 'Too many submissions, please try again later.'));
 
             return WizardRuntimeResult::render(
                 wizard: $wizard,
@@ -136,7 +136,7 @@ final readonly class WizardRuntime
                     'wizard' => $id,
                     'ip' => $request->getClientIp(),
                 ]);
-                $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.validation.captcha', [], 'yiggle_form_wizard') ?? 'Please confirm that you are not a robot.'));
+                $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.submission.validation.captcha', [], 'yiggle_form_wizard') ?? 'Please confirm that you are not a robot.'));
 
                 return WizardRuntimeResult::render(
                     wizard: $wizard,
@@ -178,7 +178,7 @@ final readonly class WizardRuntime
                 $this->logger->notice('Form wizard: submission refused, a chosen option is full.', [
                     'wizard' => $id,
                 ]);
-                $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.capacity.option_full', [], 'yiggle_form_wizard') ?? 'A chosen option is full.'));
+                $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.submission.capacity.option_full', [], 'yiggle_form_wizard') ?? 'A chosen option is full.'));
 
                 return WizardRuntimeResult::render(
                     wizard: $wizard,

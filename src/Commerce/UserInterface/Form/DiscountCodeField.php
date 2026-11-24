@@ -44,8 +44,8 @@ final readonly class DiscountCodeField
         }
 
         return [TextType::class, [
-            'label' => 'yiggle_form_wizard.wizard.discount_code',
-            'help' => 'yiggle_form_wizard.wizard.discount_code_help',
+            'label' => 'yiggle_form_wizard.commerce.discount_code.label',
+            'help' => 'yiggle_form_wizard.commerce.discount_code.help',
             'translation_domain' => 'yiggle_form_wizard',
             'required' => false,
             'row_attr' => [
@@ -72,14 +72,14 @@ final readonly class DiscountCodeField
 
         $ip = (string) $this->requestStack->getCurrentRequest()?->getClientIp();
         if ($this->limiter->isExhausted('discount', $ip, $this->maxAttempts)) {
-            $context->addViolation($this->translator->trans('yiggle_form_wizard.validation.discount_rate_limited', [], 'yiggle_form_wizard'));
+            $context->addViolation($this->translator->trans('yiggle_form_wizard.commerce.validation.discount_rate_limited', [], 'yiggle_form_wizard'));
 
             return;
         }
 
         if ($this->discounts->usable($wizard, $code) === null) {
             $this->limiter->hit('discount', $ip, $this->interval);
-            $context->addViolation($this->translator->trans('yiggle_form_wizard.validation.discount_invalid', [], 'yiggle_form_wizard'));
+            $context->addViolation($this->translator->trans('yiggle_form_wizard.commerce.validation.discount_invalid', [], 'yiggle_form_wizard'));
         }
     }
 }

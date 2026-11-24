@@ -84,8 +84,8 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
 
         if ($min !== null || $max !== null) {
             $constraints[] = new Assert\Range(
-                minMessage: $this->translator->trans('yiggle_form_wizard.admin.field.range.min', [], 'yiggle_form_wizard'),
-                maxMessage: $this->translator->trans('yiggle_form_wizard.admin.field.range.max', [], 'yiggle_form_wizard'),
+                minMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.min', [], 'yiggle_form_wizard'),
+                maxMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.max', [], 'yiggle_form_wizard'),
                 min: $min,
                 max: $max,
             );

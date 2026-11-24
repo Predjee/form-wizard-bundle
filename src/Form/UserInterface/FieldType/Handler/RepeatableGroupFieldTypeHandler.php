@@ -155,17 +155,17 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
             min: $minimum,
             max: $maximum,
             exactMessage: $this->translator->trans(
-                'yiggle_form_wizard.validation.repeatable_group.exact_rows',
+                'yiggle_form_wizard.form.validation.repeatable_group.exact_rows',
                 [],
                 'yiggle_form_wizard'
             ),
             minMessage: $this->translator->trans(
-                'yiggle_form_wizard.validation.repeatable_group.min_rows',
+                'yiggle_form_wizard.form.validation.repeatable_group.min_rows',
                 [],
                 'yiggle_form_wizard'
             ),
             maxMessage: $this->translator->trans(
-                'yiggle_form_wizard.validation.repeatable_group.max_rows',
+                'yiggle_form_wizard.form.validation.repeatable_group.max_rows',
                 [],
                 'yiggle_form_wizard'
             ),

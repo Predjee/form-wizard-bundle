@@ -103,8 +103,8 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $yesLabel = (FieldConfig::of($config)->nullableString('yesLabel') ?? $this->translator->trans('yiggle_form_wizard.export.yes', [], 'yiggle_form_wizard'));
-        $noLabel = (FieldConfig::of($config)->nullableString('noLabel') ?? $this->translator->trans('yiggle_form_wizard.export.no', [], 'yiggle_form_wizard'));
+        $yesLabel = (FieldConfig::of($config)->nullableString('yesLabel') ?? $this->translator->trans('yiggle_form_wizard.form.value.yes', [], 'yiggle_form_wizard'));
+        $noLabel = (FieldConfig::of($config)->nullableString('noLabel') ?? $this->translator->trans('yiggle_form_wizard.form.value.no', [], 'yiggle_form_wizard'));
 
         return [
             'required' => FieldConfig::of($config)->bool('required'),
@@ -133,10 +133,10 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     public function getReceiptDescription(array $config, mixed $value): ?string
     {
         if ((string) $value === '1') {
-            return FieldConfig::of($config)->nullableString('receiptLabelYes') ?? $this->translator->trans('yiggle_form_wizard.field.radio.receipt.true_label', [], 'yiggle_form_wizard');
+            return FieldConfig::of($config)->nullableString('receiptLabelYes') ?? $this->translator->trans('yiggle_form_wizard.form.receipt.radio_yes', [], 'yiggle_form_wizard');
         }
         if ((string) $value === '0') {
-            return FieldConfig::of($config)->nullableString('receiptLabelNo') ?? $this->translator->trans('yiggle_form_wizard.field.radio.receipt.false_label', [], 'yiggle_form_wizard');
+            return FieldConfig::of($config)->nullableString('receiptLabelNo') ?? $this->translator->trans('yiggle_form_wizard.form.receipt.radio_no', [], 'yiggle_form_wizard');
         }
         return null;
     }

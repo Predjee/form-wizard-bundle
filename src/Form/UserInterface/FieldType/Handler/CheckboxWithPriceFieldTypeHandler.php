@@ -115,7 +115,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     #[\Override]
     public function getReceiptDescription(array $config, mixed $value): ?string
     {
-        return $value ? FieldConfig::of($config)->nullableString('receiptLabel') ?? $this->translator->trans('yiggle_form_wizard.field.checkbox.receipt.default_label', [], 'yiggle_form_wizard') : null;
+        return $value ? FieldConfig::of($config)->nullableString('receiptLabel') ?? $this->translator->trans('yiggle_form_wizard.form.receipt.checkbox_label', [], 'yiggle_form_wizard') : null;
     }
 
     #[\Override]

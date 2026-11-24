@@ -12,11 +12,11 @@
 
 <div class="{{ yw_class('receipt') }}">
     {% if not compact|default(false) %}
-        <div class="{{ yw_class('receipt_title') }}">{{ 'yiggle_form_wizard.wizard.receipt.title'|trans }}</div>
+        <div class="{{ yw_class('receipt_title') }}">{{ 'yiggle_form_wizard.form.receipt.title'|trans }}</div>
     {% endif %}
 
     {% if receipt.isEmpty() %}
-        <p class="{{ yw_class('receipt_empty') }}">{{ 'yiggle_form_wizard.wizard.receipt.empty'|trans }}</p>
+        <p class="{{ yw_class('receipt_empty') }}">{{ 'yiggle_form_wizard.form.receipt.empty'|trans }}</p>
     {% else %}
         {% if receipt.ungroupedLines|length > 0 %}
             <ul class="{{ yw_class('receipt_lines') }}">
@@ -40,12 +40,12 @@
     {% if receipt.hasVat and not receipt.isEmpty() %}
         <dl class="{{ yw_class('receipt_vat') }}">
             <div class="{{ yw_class('receipt_line') }}">
-                <dt>{{ 'yiggle_form_wizard.wizard.receipt.subtotal'|trans }}</dt>
+                <dt>{{ 'yiggle_form_wizard.form.receipt.subtotal'|trans }}</dt>
                 <dd>{{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}</dd>
             </div>
             {% for vat in receipt.vatBreakdown %}
                 <div class="{{ yw_class('receipt_line') }}">
-                    <dt>{{ ('yiggle_form_wizard.wizard.receipt.vat_' ~ (vat.rate.value == 'exempt' ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.value}) }}</dt>
+                    <dt>{{ ('yiggle_form_wizard.form.receipt.vat_' ~ (vat.rate.value == 'exempt' ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.value}) }}</dt>
                     <dd>{{ (vat.vat / 100)|format_currency(receipt.currency) }}</dd>
                 </div>
             {% endfor %}
@@ -54,7 +54,7 @@
 
     {% if not compact|default(false) %}
         <div class="{{ yw_class('receipt_total') }}">
-            <span>{{ 'yiggle_form_wizard.wizard.receipt.total'|trans }}</span>
+            <span>{{ 'yiggle_form_wizard.form.receipt.total'|trans }}</span>
             <span class="{{ yw_class('receipt_total_value') }}">{{ (receipt.totalInCents / 100)|format_currency(receipt.currency) }}</span>
         </div>
     {% endif %}

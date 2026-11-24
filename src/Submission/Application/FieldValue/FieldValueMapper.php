@@ -97,7 +97,7 @@ final class FieldValueMapper
                 return (string) $noLabel;
             }
 
-            return new TranslatableMessage($isTruthy ? 'yiggle_form_wizard.export.yes' : 'yiggle_form_wizard.export.no', [], self::DOMAIN);
+            return new TranslatableMessage($isTruthy ? 'yiggle_form_wizard.form.value.yes' : 'yiggle_form_wizard.form.value.no', [], self::DOMAIN);
         }
 
         return $value;

@@ -185,12 +185,12 @@ final class DynamicWizardStepType extends AbstractType
      */
     private function withFullOptions(array $fieldOptions, array $full): array
     {
-        $suffix = $this->translator?->trans('yiggle_form_wizard.capacity.option_full_label', [], 'yiggle_form_wizard') ?? 'Full';
+        $suffix = $this->translator?->trans('yiggle_form_wizard.submission.capacity.option_full_label', [], 'yiggle_form_wizard') ?? 'Full';
         $fieldOptions['choice_label'] = static fn (mixed $choice, string $label, string $value): string => \in_array($value, $full, true) ? $label . ' – ' . $suffix : $label;
         $fieldOptions['constraints'][] = new Assert\Callback(function (mixed $value, ExecutionContextInterface $context) use ($full): void {
             foreach (\is_array($value) ? $value : [$value] as $chosen) {
                 if (\is_scalar($chosen) && \in_array((string) $chosen, $full, true)) {
-                    $context->addViolation($this->translator?->trans('yiggle_form_wizard.capacity.option_full', [], 'yiggle_form_wizard') ?? 'This option is full.');
+                    $context->addViolation($this->translator?->trans('yiggle_form_wizard.submission.capacity.option_full', [], 'yiggle_form_wizard') ?? 'This option is full.');
 
                     return;
                 }

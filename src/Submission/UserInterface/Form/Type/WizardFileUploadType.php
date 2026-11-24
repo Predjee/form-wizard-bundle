@@ -111,7 +111,7 @@ final class WizardFileUploadType extends AbstractType
             }
 
             if ($files === [] && $errors === [] && $form->isRequired()) {
-                $errors[] = $this->translator->trans('yiggle_form_wizard.validation.required', [], 'yiggle_form_wizard');
+                $errors[] = $this->translator->trans('yiggle_form_wizard.submission.validation.required', [], 'yiggle_form_wizard');
             }
 
             foreach ($errors as $error) {
@@ -224,6 +224,6 @@ final class WizardFileUploadType extends AbstractType
      */
     private function message(string $key, array $parameters = []): string
     {
-        return $this->translator->trans('yiggle_form_wizard.validation.file.' . $key, $parameters, 'yiggle_form_wizard');
+        return $this->translator->trans('yiggle_form_wizard.upload.validation.' . $key, $parameters, 'yiggle_form_wizard');
     }
 }

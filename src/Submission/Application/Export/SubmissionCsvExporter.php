@@ -53,15 +53,15 @@ final readonly class SubmissionCsvExporter
         $hasPayment = $this->commerce->collectsPayment($wizard);
 
         $headers = [
-            $this->trans('export.date'),
-            $this->trans('export.reference_id'),
+            $this->trans('submission.csv.date'),
+            $this->trans('submission.csv.reference_id'),
         ];
 
         if ($hasPayment) {
-            $headers[] = $this->trans('export.total_paid');
-            $headers[] = $this->trans('export.total_excl_vat');
-            $headers[] = $this->trans('export.vat');
-            $headers[] = $this->trans('export.status');
+            $headers[] = $this->trans('submission.csv.total_paid');
+            $headers[] = $this->trans('submission.csv.total_excl_vat');
+            $headers[] = $this->trans('submission.csv.vat');
+            $headers[] = $this->trans('submission.csv.status');
         }
         foreach ($this->columns as $columns) {
             array_push($headers, ...$columns->headers($wizard));
@@ -84,7 +84,7 @@ final readonly class SubmissionCsvExporter
                     }
 
                     if ($hasPayment) {
-                        $headers[] = sprintf('%s - %s', $label, $this->trans('export.row_price'));
+                        $headers[] = sprintf('%s - %s', $label, $this->trans('submission.csv.row_price'));
                     }
                 } else {
                     $headers[] = $label;
@@ -141,15 +141,15 @@ final readonly class SubmissionCsvExporter
         }
 
         $staticRow = [
-            $this->trans('export.date') => $submission->getCreatedAt(),
-            $this->trans('export.reference_id') => $submission->getUuid(),
+            $this->trans('submission.csv.date') => $submission->getCreatedAt(),
+            $this->trans('submission.csv.reference_id') => $submission->getUuid(),
         ];
 
         if ($hasPayment && $receipt !== null) {
-            $staticRow[$this->trans('export.total_paid')] = new ExportAmount($receipt->getTotalCents());
-            $staticRow[$this->trans('export.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
-            $staticRow[$this->trans('export.vat')] = new ExportAmount($receipt->getVatCents());
-            $staticRow[$this->trans('export.status')] = $this->trans('submission_status.' . $submission->getStatus()->value);
+            $staticRow[$this->trans('submission.csv.total_paid')] = new ExportAmount($receipt->getTotalCents());
+            $staticRow[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
+            $staticRow[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatCents());
+            $staticRow[$this->trans('submission.csv.status')] = $this->trans('submission.status.' . $submission->getStatus()->value);
         }
         foreach ($this->columns as $columns) {
             $staticRow = [...$staticRow, ...$columns->cells($wizard, $submission)];
@@ -187,7 +187,7 @@ final readonly class SubmissionCsvExporter
                             $staticRow[sprintf('%s - %s', $label, $rowField['label'] ?? $rowField['name'])] = '';
                         }
                         if ($hasPayment) {
-                            $staticRow[sprintf('%s - %s', $label, $this->trans('export.row_price'))] = '';
+                            $staticRow[sprintf('%s - %s', $label, $this->trans('submission.csv.row_price'))] = '';
                         }
                     } else {
                         $staticRow[$label] = '';
@@ -237,7 +237,7 @@ final readonly class SubmissionCsvExporter
                                 }
                             }
 
-                            $nestedRows[$idx][sprintf('%s - %s', $lbl, $this->trans('export.row_price'))] = new ExportAmount($rowPrice);
+                            $nestedRows[$idx][sprintf('%s - %s', $lbl, $this->trans('submission.csv.row_price'))] = new ExportAmount($rowPrice);
                         }
                     }
                 } elseif ($field->getType() === 'file_upload') {

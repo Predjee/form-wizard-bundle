@@ -98,7 +98,7 @@ final class WizardFlowType extends AbstractFlowType
         ]);
 
         $builder->add('navigator', WizardNavigatorType::class, [
-            'label_finish' => $wizard->getCompletionMessages()->getSubmitLabel() ?: 'yiggle_form_wizard.wizard.finish',
+            'label_finish' => $wizard->getCompletionMessages()->getSubmitLabel() ?: 'yiggle_form_wizard.submission.wizard.finish',
             'is_last_step' => fn (FormFlowCursor $cursor): bool => $this->isLastVisibleStep($cursor, $steps, $options['data_storage']),
             'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $wizard, $options['data_storage']),
             'finish_hint' => fn (FormFlowCursor $cursor): ?string => $this->finishHint($cursor, $steps, $options['data_storage']),

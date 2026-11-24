@@ -1,14 +1,14 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
 <div class="{{ yw_class('status') }}" role="status">
     <div class="{{ yw_class('status_card') }}">
-        <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ wizard.completionMessages.successTitle ?: 'yiggle_form_wizard.payment.success_title'|trans }}</{{ yw_heading() }}>
+        <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ wizard.completionMessages.successTitle ?: 'yiggle_form_wizard.commerce.payment.success_title'|trans }}</{{ yw_heading() }}>
         <div class="{{ yw_class('status_text') }}">
-            {{ wizard.completionMessages.successText ? wizard.completionMessages.successText|sanitize_html('yiggle_form_wizard.admin_html') : 'yiggle_form_wizard.payment.success_text'|trans }}
+            {{ wizard.completionMessages.successText ? wizard.completionMessages.successText|sanitize_html('yiggle_form_wizard.admin_html') : 'yiggle_form_wizard.commerce.payment.success_text'|trans }}
         </div>
 
         {% if wizard.showSummary and receipt is defined and receipt is not null and receipt.getTotalCents > 0 %}
             <div class="{{ yw_class('summary') }}">
-                <{{ yw_heading(1) }} class="{{ yw_class('summary_title') }}">{{ 'yiggle_form_wizard.wizard.summary.details_title'|trans }}</{{ yw_heading(1) }}>
+                <{{ yw_heading(1) }} class="{{ yw_class('summary_title') }}">{{ 'yiggle_form_wizard.submission.wizard.summary.details_title'|trans }}</{{ yw_heading(1) }}>
                 {% include '@YiggleFormWizard/components/wizard/_summary_details.html.twig' with { receipt: receipt } only %}
             </div>
         {% endif %}

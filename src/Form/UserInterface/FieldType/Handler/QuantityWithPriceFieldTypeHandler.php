@@ -96,8 +96,8 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
         [$min, $max, $step] = $this->bounds($config);
 
         $constraints[] = new Assert\Range(
-            minMessage: $this->translator->trans('yiggle_form_wizard.admin.field.range.min', [], 'yiggle_form_wizard') . ' {{ limit }}',
-            maxMessage: $this->translator->trans('yiggle_form_wizard.admin.field.range.max', [], 'yiggle_form_wizard') . ' {{ limit }}',
+            minMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.min', [], 'yiggle_form_wizard') . ' {{ limit }}',
+            maxMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.max', [], 'yiggle_form_wizard') . ' {{ limit }}',
             min: $min,
             max: $max,
         );

@@ -23,9 +23,9 @@ use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountCodeFieldTest extends TestCase
 {
-    private const string INVALID = 'yiggle_form_wizard.validation.discount_invalid';
+    private const string INVALID = 'yiggle_form_wizard.commerce.validation.discount_invalid';
 
-    private const string RATE_LIMITED = 'yiggle_form_wizard.validation.discount_rate_limited';
+    private const string RATE_LIMITED = 'yiggle_form_wizard.commerce.validation.discount_rate_limited';
 
     private AttemptLimiter $limiter;
 

@@ -77,7 +77,7 @@ final readonly class SubmissionDetailBuilder
             'internalNote' => $submission->getInternalNote(),
             'overview' => [
                 'reference' => $submission->getUuid(),
-                'status' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+                'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
                 ...$this->contributedOverview($submission, $locale),
                 'steps' => $steps,
                 'receipt' => $receipt->isEmpty() ? null : [
@@ -151,7 +151,7 @@ final readonly class SubmissionDetailBuilder
             return $value->trans($this->translator, $locale);
         }
         if (\is_bool($value)) {
-            return $this->translator->trans($value ? 'yiggle_form_wizard.export.yes' : 'yiggle_form_wizard.export.no', [], 'yiggle_form_wizard', $locale);
+            return $this->translator->trans($value ? 'yiggle_form_wizard.form.value.yes' : 'yiggle_form_wizard.form.value.no', [], 'yiggle_form_wizard', $locale);
         }
         if (\is_array($value)) {
             $parts = [];

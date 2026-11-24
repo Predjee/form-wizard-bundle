@@ -30,7 +30,7 @@ final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.admin.field.text'),
+            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.text'),
         ];
     }
 

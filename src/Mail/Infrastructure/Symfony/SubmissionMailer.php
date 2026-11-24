@@ -100,7 +100,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
         }
 
         $settings = $wizard->getMailSettings()->getStatusMail($type);
-        $defaults = 'yiggle_form_wizard.email.status_mail.' . $type->key();
+        $defaults = 'yiggle_form_wizard.commerce.status_mail.' . $type->key();
         $email = $this->createBaseEmail($wizard, $submission, false, [
             'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_form_wizard'),
             'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [
@@ -571,7 +571,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
         return match (true) {
             \is_array($value) && \array_key_exists('value', $value) => $this->stringify($value['value']),
             \is_array($value) => implode(', ', array_filter(array_map($this->stringify(...), $value), static fn (string $part): bool => $part !== '')),
-            \is_bool($value) => $value ? $this->trans('email.yes') : $this->trans('email.no'),
+            \is_bool($value) => $value ? $this->trans('mail.yes') : $this->trans('mail.no'),
             \is_scalar($value) => (string) $value,
             $value instanceof \DateTimeInterface => $value->format('d-m-Y'),
             default => '',

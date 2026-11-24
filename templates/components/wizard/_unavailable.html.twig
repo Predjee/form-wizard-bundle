@@ -1,11 +1,11 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
 <div class="{{ yw_class('status') }}" role="status">
     <div class="{{ yw_class('status_card') }}">
-        <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ ('yiggle_form_wizard.capacity.' ~ reason ~ '_title')|trans }}</{{ yw_heading() }}>
+        <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ ('yiggle_form_wizard.submission.capacity.' ~ reason ~ '_title')|trans }}</{{ yw_heading() }}>
         {% if wizard.availabilitySettings.closedMessage %}
             <div class="{{ yw_class('status_text') }}">{{ wizard.availabilitySettings.closedMessage|sanitize_html('yiggle_form_wizard.admin_html') }}</div>
         {% else %}
-            <p class="{{ yw_class('status_text') }}">{{ ('yiggle_form_wizard.capacity.' ~ reason ~ '_text')|trans }}</p>
+            <p class="{{ yw_class('status_text') }}">{{ ('yiggle_form_wizard.submission.capacity.' ~ reason ~ '_text')|trans }}</p>
         {% endif %}
     </div>
 </div>

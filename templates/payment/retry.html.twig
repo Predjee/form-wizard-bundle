@@ -10,19 +10,19 @@
         <h1 class="{{ yw_class('page_title') }}">{{ wizard.title }}</h1>
 
         {% if failed %}
-            <p class="{{ yw_class('alert_error') }}" role="alert">{{ 'yiggle_form_wizard.payment_retry.error'|trans }}</p>
+            <p class="{{ yw_class('alert_error') }}" role="alert">{{ 'yiggle_form_wizard.commerce.payment_retry.error'|trans }}</p>
         {% endif %}
 
         {% if payable %}
-            <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.payment_retry.intro'|trans }}</p>
+            <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.commerce.payment_retry.intro'|trans }}</p>
             {% if submission.totalAmountCents %}
                 <p class="{{ yw_class('page_amount') }}">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency) }}</p>
             {% endif %}
             <form method="post" action="{{ action }}">
-                <button type="submit" class="{{ yw_class('button_primary') }}">{{ 'yiggle_form_wizard.payment_retry.button'|trans }}</button>
+                <button type="submit" class="{{ yw_class('button_primary') }}">{{ 'yiggle_form_wizard.commerce.payment_retry.button'|trans }}</button>
             </form>
         {% else %}
-            <p class="{{ yw_class('status_text') }}">{{ ('yiggle_form_wizard.payment_retry.not_payable.' ~ (submission.status.value == 'completed' ? 'paid' : 'other'))|trans }}</p>
+            <p class="{{ yw_class('status_text') }}">{{ ('yiggle_form_wizard.commerce.payment_retry.not_payable.' ~ (submission.status.value == 'completed' ? 'paid' : 'other'))|trans }}</p>
         {% endif %}
     </div>
 </main>

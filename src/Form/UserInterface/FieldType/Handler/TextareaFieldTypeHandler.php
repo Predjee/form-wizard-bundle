@@ -30,7 +30,7 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.admin.field.textarea'),
+            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.textarea'),
             [
                 'name' => 'rows',
                 'type' => 'number',

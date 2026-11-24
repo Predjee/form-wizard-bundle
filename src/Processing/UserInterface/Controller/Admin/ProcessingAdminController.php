@@ -114,7 +114,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
                 'id' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'form' => $submission->getForm()->getTitle(),
-                'status' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+                'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
             ], $items),
             $this->processing->countUnconfirmed(SendConfirmationMailsHandler::TYPE, $before),
         );

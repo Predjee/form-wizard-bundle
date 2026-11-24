@@ -100,6 +100,38 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### Website translation keys prefixed per context (FW-703g3b)
+
+Every key in the `yiggle_form_wizard` translation domain now starts with its context:
+`yiggle_form_wizard.{form,submission,commerce,mail,upload}.*`. Hosts that override website translations, or use these
+keys in their own Twig, must rename them:
+
+| Old key (`yiggle_form_wizard.`) | New key (`yiggle_form_wizard.`) |
+|---|---|
+| `wizard.{prev,next,finish,reset,progress,step_done,row_add,row_label,remove_row}`, `wizard.summary.*` | `submission.wizard.*` |
+| `validation.{required,rate_limited,captcha,option_unavailable}` | `submission.validation.*` |
+| `capacity.*` | `submission.capacity.*` |
+| `submission_status.*` | `submission.status.*` |
+| `export.{date,reference_id,total_paid,total_excl_vat,vat,status,row_price}` | `submission.csv.*` |
+| `validation.age.*`, `validation.repeatable_group.*` | `form.validation.age.*`, `form.validation.repeatable_group.*` |
+| `admin.field.date.*`, `admin.field.range.*` | `form.validation.date.*`, `form.validation.range.*` |
+| `admin.field.tel.invalid_format`, `admin.field.email.invalid_format` | `form.validation.tel_format`, `form.validation.email_format` |
+| `wizard.receipt.*` (except `discount`) | `form.receipt.*` |
+| `field.checkbox.receipt.default_label`, `field.radio.receipt.{true,false}_label` | `form.receipt.checkbox_label`, `form.receipt.radio_{yes,no}` |
+| `field.choice.select_option` | `form.choice.select_option` |
+| `export.yes`, `export.no` | `form.value.yes`, `form.value.no` |
+| `validation.file.*`, `file_upload.*` | `upload.validation.*`, `upload.*` |
+| `email.{summary_title,receipt_title,total,reference,yes,no}` | `mail.*` |
+| `email.status.*`, `email.status_mail.*` | `commerce.payment_status.*`, `commerce.status_mail.*` |
+| `email.pay_now`, `email.payment_status` | `commerce.mail.pay_now`, `commerce.mail.payment_status` |
+| `export.payment_status` | `commerce.csv.payment_status` |
+| `wizard.discount_code`, `wizard.discount_code_help`, `wizard.receipt.discount` | `commerce.discount_code.label`, `commerce.discount_code.help`, `commerce.receipt.discount` |
+| `validation.discount_invalid`, `validation.discount_rate_limited` | `commerce.validation.*` |
+| `payment.*`, `payment_fake.*`, `payment_retry.*` | `commerce.payment.*`, `commerce.payment_fake.*`, `commerce.payment_retry.*` |
+
+58 keys that nothing used any more were removed (old form settings labels, `field.type.*`, `wizard.success.*`,
+top-level `receipt.*`, `validation.{email_invalid,min_number,max_number,must_accept}`, …).
+
 ### Admin translation keys prefixed per context (FW-703g3a)
 
 Every key in the `admin` translation domain now starts with its context:

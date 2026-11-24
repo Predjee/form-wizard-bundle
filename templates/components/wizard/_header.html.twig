@@ -2,7 +2,7 @@
 {% set current = stepIndex + 1 %}
 <header class="{{ yw_class('header') }}">
     <div class="{{ yw_class('progress') }}">
-        <div class="{{ yw_class('progress_bar') }}" role="progressbar" aria-valuemin="1" aria-valuemax="{{ stepCount }}" aria-valuenow="{{ current }}" aria-valuetext="{{ 'yiggle_form_wizard.wizard.progress'|trans({ '%current%': current, '%count%': stepCount }) }}">
+        <div class="{{ yw_class('progress_bar') }}" role="progressbar" aria-valuemin="1" aria-valuemax="{{ stepCount }}" aria-valuenow="{{ current }}" aria-valuetext="{{ 'yiggle_form_wizard.submission.wizard.progress'|trans({ '%current%': current, '%count%': stepCount }) }}">
             {%- for i in 1..stepCount -%}
                 <span class="{{ yw_class(i <= current ? 'progress_segment_done' : 'progress_segment') }}"></span>
             {%- endfor -%}
@@ -23,7 +23,7 @@
                         {{ loop.index }}
                     {%- endif -%}
                 </span>
-                <span class="{{ yw_class('step_label') }}">{% if isDone %}<span class="yw-sr-only">{{ 'yiggle_form_wizard.wizard.step_done'|trans }} </span>{% endif %}{{ step.title|default }}</span>
+                <span class="{{ yw_class('step_label') }}">{% if isDone %}<span class="yw-sr-only">{{ 'yiggle_form_wizard.submission.wizard.step_done'|trans }} </span>{% endif %}{{ step.title|default }}</span>
             </li>
         {% endfor %}
     </ol>
