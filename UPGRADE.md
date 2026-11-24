@@ -109,6 +109,21 @@ Step, field and step field are plain entities of the form aggregate (ADR 013 §5
 | `Domain\Contract\Model\WizardStepInterface`, `WizardFieldInterface`, `WizardStepFieldInterface` | `Form\Domain\Model\WizardStep`, `WizardField`, `WizardStepField` |
 | `Domain\Contract\Factory\WizardStepFactoryInterface`, `WizardFieldFactoryInterface`, `WizardStepFieldFactoryInterface` and `Infrastructure\Factory\WizardStepFactory`, `WizardFieldFactory`, `WizardStepFieldFactory` (and their service aliases) | `new WizardStep($uuid)`, `new WizardField($uuid)`, `new WizardStepField($step, $field, $uuid)` |
 
+### Single-implementation submission interfaces removed, completion as a message (FW-703d2)
+
+Interfaces without a second implementation, host extension point or test seam are removed (ADR 013 §4); type-hint
+the classes instead. `WizardSubmissionInterface` and `WizardSubmissionFactoryInterface` stay: they are the
+contracts for an extensible submission entity (ADR 013 §5).
+
+| Removed | Use |
+| --- | --- |
+| `Submission\Application\FieldValue\FieldValueMapperInterface` | `Submission\Application\FieldValue\FieldValueMapper` |
+| `Submission\UserInterface\WizardMount\WizardMountResolverInterface` (and its service alias) | `Submission\UserInterface\WizardMount\HybridWizardMountResolver` |
+| `Submission\Application\Completion\WizardCompletionInterface`, `WizardManager`, `CompleteWizard`, `CompleteWizardRequest` | dispatch `Submission\Application\Message\CompleteWizard` on the message bus; `Submission\Application\MessageHandler\CompleteWizardHandler` returns a `CompleteWizardResult` |
+
+`CompleteWizard` must be handled synchronously: do not route it to an async transport (also not through a `'*'`
+catch-all route).
+
 ### Form repository and field type keys (FW-703c3)
 
 Only the form aggregate has a repository. Inject `Form\Domain\Repository\WizardFormRepositoryInterface`

@@ -16,7 +16,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptGroup;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
@@ -34,7 +34,7 @@ final readonly class SubmissionCsvExporter
      */
     public function __construct(
         private PriceCalculatorInterface $priceCalculator,
-        private FieldValueMapperInterface $fieldValueMapper,
+        private FieldValueMapper $fieldValueMapper,
         private TranslatorInterface $translator,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private string $translationDomain = self::TRANSLATION_DOMAIN,

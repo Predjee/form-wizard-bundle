@@ -21,7 +21,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Submission\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
@@ -73,10 +73,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->expects(self::never())
             ->method('getReceipt');
 
-        $fieldValueMapper = $this->createStub(FieldValueMapperInterface::class);
-        $fieldValueMapper
-            ->method('mapFromConfig')
-            ->willReturnCallback(static fn (mixed $value): mixed => $value);
+        $fieldValueMapper = new FieldValueMapper();
 
         $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator());
 
@@ -150,10 +147,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('getReceipt')
             ->willReturn($receipt);
 
-        $fieldValueMapper = $this->createStub(FieldValueMapperInterface::class);
-        $fieldValueMapper
-            ->method('mapFromConfig')
-            ->willReturnCallback(static fn (mixed $value): mixed => $value);
+        $fieldValueMapper = new FieldValueMapper();
 
         $field = $this->createConfiguredStub(WizardField::class, [
             'getName' => 'participants',
@@ -235,7 +229,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->expects(self::never())
             ->method('getReceipt');
 
-        $fieldValueMapper = $this->createStub(FieldValueMapperInterface::class);
+        $fieldValueMapper = new FieldValueMapper();
 
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
             'getSteps' => [],
@@ -260,7 +254,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('getReceipt')
             ->willReturn(new WizardReceipt([], 500));
 
-        $fieldValueMapper = $this->createStub(FieldValueMapperInterface::class);
+        $fieldValueMapper = new FieldValueMapper();
 
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
             'getSteps' => [],
@@ -287,7 +281,7 @@ final class SubmissionCsvExporterTest extends TestCase
         self::assertSame('5,00', $rows[0]['Total Paid']);
     }
 
-    private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapperInterface $values, TranslatorInterface $translator, CommerceFeature $commerce): SubmissionCsvExporter
+    private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, CommerceFeature $commerce): SubmissionCsvExporter
     {
         return new SubmissionCsvExporter($prices, $values, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator(), commerce: $commerce, columns: [
             new PaymentStatusExportColumns(new InMemorySubmissionPayments(), $commerce, $translator),

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Service;
+namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\MessageHandler;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -11,15 +11,16 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardManager;
 use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreatorInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\CompleteWizardHandler;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
-#[CoversClass(WizardManager::class)]
-final class WizardManagerTest extends TestCase
+#[CoversClass(CompleteWizardHandler::class)]
+final class CompleteWizardHandlerTest extends TestCase
 {
     public function testHeldSubmissionIsStartedByTheGateWithoutCompleting(): void
     {
@@ -37,9 +38,12 @@ final class WizardManagerTest extends TestCase
         $gate->expects(self::once())->method('start')->with($wizard, $submission)->willReturn('https://pay.example/checkout');
         $bus->expects(self::never())->method('dispatch');
         $events->expects(self::never())->method('dispatch');
-        $manager = new WizardManager($creator, $gate, $bus, $events);
+        $handler = new CompleteWizardHandler($creator, $gate, $bus, $events);
 
-        self::assertSame('https://pay.example/checkout', $manager->complete($wizard, new WizardFlowData(), 'EUR'));
+        $result = $handler(new CompleteWizard($wizard, new WizardFlowData(), 'EUR'));
+
+        self::assertSame('https://pay.example/checkout', $result->redirectUrl);
+        self::assertTrue($result->requiresRedirect());
     }
 
     public function testSubmissionThatIsNotHeldCompletesDirectly(): void
@@ -89,15 +93,16 @@ final class WizardManagerTest extends TestCase
             ))
             ->willReturn(new Envelope(new ProcessSubmission('sub-123')));
 
-        $manager = new WizardManager(
+        $handler = new CompleteWizardHandler(
             $submissionCreator,
             $gate,
             $bus,
             $events
         );
 
-        $result = $manager->complete($wizard, $data, 'EUR');
+        $result = $handler(new CompleteWizard($wizard, $data, 'EUR'));
 
-        self::assertNull($result);
+        self::assertNull($result->redirectUrl);
+        self::assertFalse($result->requiresRedirect());
     }
 }

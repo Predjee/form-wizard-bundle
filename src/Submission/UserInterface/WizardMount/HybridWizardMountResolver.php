@@ -10,8 +10,13 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardRes
 /**
  * @internal Internal resolver used to determine wizard mount configuration.
  */
-final class HybridWizardMountResolver implements WizardMountResolverInterface
+final class HybridWizardMountResolver
 {
+    /**
+     * @param array<string, mixed> $suluParameters
+     *
+     * @return list<WizardMount>
+     */
     public function resolve(array $suluParameters): array
     {
         $content = $suluParameters['content'] ?? null;

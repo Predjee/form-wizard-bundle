@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
@@ -28,7 +28,7 @@ final readonly class SubmissionDetailBuilder
      * @param iterable<SubmissionDetailContributorInterface> $contributors
      */
     public function __construct(
-        private FieldValueMapperInterface $values,
+        private FieldValueMapper $values,
         private PriceCalculatorInterface $prices,
         private ConditionEvaluatorInterface $conditions,
         private WizardFieldTypeRegistryInterface $fieldTypes,

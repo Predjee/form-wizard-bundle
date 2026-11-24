@@ -15,7 +15,7 @@ use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
@@ -33,7 +33,7 @@ final readonly class WebhookPayloadBuilder
     public function __construct(
         private ConditionEvaluatorInterface $conditions,
         private PriceCalculatorInterface $prices,
-        private FieldValueMapperInterface $values,
+        private FieldValueMapper $values,
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
         private CommerceFeature $commerce,

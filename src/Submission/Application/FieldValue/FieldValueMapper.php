@@ -8,7 +8,7 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 
-final class FieldValueMapper implements FieldValueMapperInterface
+final class FieldValueMapper
 {
     private const string DOMAIN = 'yiggle_form_wizard';
 
@@ -21,6 +21,11 @@ final class FieldValueMapper implements FieldValueMapperInterface
         return $this->resolve($value, $config, $options, $rowFields);
     }
 
+    /**
+     * @param array<string, mixed> $config
+     * @param array<int, mixed> $options
+     * @param array<int, array<string, mixed>> $rowFields
+     */
     public function mapFromConfig(mixed $value, array $config, array $options = [], array $rowFields = []): mixed
     {
         return $this->resolve($value, $config, $options, $rowFields);

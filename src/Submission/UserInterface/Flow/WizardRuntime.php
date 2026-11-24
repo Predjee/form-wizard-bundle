@@ -13,6 +13,9 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
@@ -20,13 +23,13 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizard;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizardRequest;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizardResult;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStartFailed;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionState;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
 use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
@@ -43,7 +46,7 @@ final readonly class WizardRuntime
         private FormFactoryInterface $formFactory,
         private WizardFormRepositoryInterface $wizardFormRepository,
         private ReceiptResolver $receiptResolver,
-        private CompleteWizard $completeWizard,
+        private MessageBusInterface $bus,
         private WizardCompletionState $completionState,
         private ReturnUrlServiceInterface $returnUrlService,
         private ConditionEvaluatorInterface $conditionEvaluator,
@@ -173,7 +176,7 @@ final readonly class WizardRuntime
             $this->spamGuard?->countCompletion($request);
 
             try {
-                $result = ($this->completeWizard)(new CompleteWizardRequest(
+                $result = $this->complete(new CompleteWizard(
                     wizard: $wizard,
                     data: $finalData,
                     currency: $currency,
@@ -393,5 +396,25 @@ final readonly class WizardRuntime
         $later = \array_slice($steps, (int) array_search($submittedStep, $steps, true) + 1);
 
         return $later !== [] && array_all($later, static fn (string $step): bool => ! $visibility->isStepVisible($step));
+    }
+
+    /**
+     * Dispatches the completion message and returns the result of its synchronous handler. Exceptions
+     * from the handler are unwrapped so callers can react to them (e.g. {@see CapacityExceeded}).
+     */
+    private function complete(CompleteWizard $message): CompleteWizardResult
+    {
+        try {
+            $envelope = $this->bus->dispatch($message);
+        } catch (HandlerFailedException $exception) {
+            throw $exception->getPrevious() ?? $exception;
+        }
+
+        $result = $envelope->last(HandledStamp::class)?->getResult();
+        if (! $result instanceof CompleteWizardResult) {
+            throw new \LogicException(sprintf('"%s" must be handled synchronously by exactly one handler.', CompleteWizard::class));
+        }
+
+        return $result;
     }
 }

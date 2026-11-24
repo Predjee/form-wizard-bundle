@@ -33,7 +33,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Submission\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
@@ -50,7 +50,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
      */
     public function __construct(
         private MailerInterface $mailer,
-        private FieldValueMapperInterface $fieldValueMapper,
+        private FieldValueMapper $fieldValueMapper,
         private TranslatorInterface $translator,
         #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_email')]
         private string $defaultFromEmail,

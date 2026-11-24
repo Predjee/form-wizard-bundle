@@ -14,14 +14,9 @@ use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizard;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardManager;
 use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlService;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
-use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
-use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\WizardMountResolverInterface;
 
 return static function (ContainerConfigurator $container): void {
 
@@ -72,13 +67,5 @@ return static function (ContainerConfigurator $container): void {
     // Commerce replaces this alias with its price calculator.
     $services->alias(PriceCalculatorInterface::class, NullPriceCalculator::class);
 
-    $services->set(CompleteWizard::class)
-        ->autowire()
-        ->autoconfigure();
-
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
-
-    $services->alias(WizardCompletionInterface::class, WizardManager::class);
-
-    $services->alias(WizardMountResolverInterface::class, HybridWizardMountResolver::class);
 };

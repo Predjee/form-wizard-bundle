@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
-use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\WizardMountResolverInterface;
+use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
 
 /**
  * @internal Controller used by Sulu content rendering.
@@ -19,7 +19,7 @@ final class WizardContentController extends ContentController
 {
     public function __construct(
         private readonly WizardRuntime $wizardRuntime,
-        private readonly WizardMountResolverInterface $mountResolver,
+        private readonly HybridWizardMountResolver $mountResolver,
         private readonly RequestStack $requestStack,
     ) {
     }
