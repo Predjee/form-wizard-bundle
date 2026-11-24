@@ -3,7 +3,7 @@ import { toJS } from 'mobx';
 import { Checkbox, Dialog, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { earlierSources, sourceKey } from '../fields/conditionSources';
-import { isSatisfied } from '../../controllers/condition_rules.js';
+import { isSatisfied } from '../shared/condition_rules.js';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_form_wizard.admin.mail_preview.${key}`);
