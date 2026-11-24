@@ -6,10 +6,10 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Monitoring;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
-use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
-use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
-use Yiggle\FormWizardBundle\Application\Monitoring\SignalStatus;
+use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingHealth;
+use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingSnapshot;
+use Yiggle\FormWizardBundle\Processing\Application\Monitoring\Signal;
+use Yiggle\FormWizardBundle\Processing\Application\Monitoring\SignalStatus;
 
 final class ProcessingHealthTest extends TestCase
 {

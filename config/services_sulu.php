@@ -52,6 +52,10 @@ return static function (ContainerConfigurator $container): void {
         'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\Controller\\Admin\\',
         '../src/Submission/UserInterface/Controller/Admin/'
     );
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Processing\\UserInterface\\Controller\\Admin\\',
+        '../src/Processing/UserInterface/Controller/Admin/'
+    );
     // The admin use case lives with its input DTOs, which the core service set excludes.
     $services->set(WizardFormAdminSections::class);
     $services->set(WizardFormAggregateUpdater::class);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin;
 
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
@@ -14,19 +15,19 @@ final class FormWizardKeys
 
     public const string SUBMISSIONS_SECURITY_CONTEXT = SubmissionAdminKeys::SECURITY_CONTEXT;
 
-    public const string PROCESSING_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_processing';
+    public const string PROCESSING_SECURITY_CONTEXT = ProcessingAdminKeys::SECURITY_CONTEXT;
 
     public const string RESOURCE_KEY_FORMS = 'fw_forms';
 
     public const string LIST_KEY_FORMS = 'fw_forms_list';
 
-    public const string RESOURCE_KEY_FAILED_MESSAGES = 'fw_failed_messages';
+    public const string RESOURCE_KEY_FAILED_MESSAGES = ProcessingAdminKeys::RESOURCE_KEY_FAILED_MESSAGES;
 
-    public const string LIST_KEY_FAILED_MESSAGES = 'fw_failed_messages_list';
+    public const string LIST_KEY_FAILED_MESSAGES = ProcessingAdminKeys::LIST_KEY_FAILED_MESSAGES;
 
-    public const string RESOURCE_KEY_UNCONFIRMED = 'fw_unconfirmed_submissions';
+    public const string RESOURCE_KEY_UNCONFIRMED = ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED;
 
-    public const string LIST_KEY_UNCONFIRMED = 'fw_unconfirmed_submissions_list';
+    public const string LIST_KEY_UNCONFIRMED = ProcessingAdminKeys::LIST_KEY_UNCONFIRMED;
 
     public const string RESOURCE_KEY_SUBMISSIONS = SubmissionAdminKeys::RESOURCE_KEY;
 

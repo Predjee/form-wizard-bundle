@@ -9,7 +9,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\Event\WorkerStartedEvent;
 use Symfony\Component\Messenger\Worker;
-use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\WorkerHeartbeat;
 
 final class WorkerHeartbeatTest extends TestCase
 {

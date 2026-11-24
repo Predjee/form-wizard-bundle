@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Monitoring;
+namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 

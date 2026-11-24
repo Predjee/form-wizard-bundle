@@ -10,8 +10,8 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Stamp\ErrorDetailsStamp;
 use Symfony\Component\Messenger\Stamp\RedeliveryStamp;
 use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
-use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
 
 final class MessageQueueInspectorTest extends TestCase

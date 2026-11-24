@@ -27,7 +27,7 @@ admin_submission_file_controller:
     type: attribute
 
 admin_processing_controller:
-    resource: ../../src/Infrastructure/Sulu/Admin/Controller/ProcessingAdminController.php
+    resource: ../../src/Processing/UserInterface/Controller/Admin/ProcessingAdminController.php
     type: attribute
 
 admin_submission_controller:

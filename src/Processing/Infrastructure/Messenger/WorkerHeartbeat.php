@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Messenger;
+namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger;
 
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -10,13 +10,14 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\Event\WorkerStartedEvent;
 use Symfony\Component\Messenger\Worker;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
 
 /**
- * Remembers when a consumer of the queue transport last ran, so the admin can tell a stopped cron job from an empty queue.
+ * Records the heartbeat in the app cache on worker events, throttled to one write per interval.
  *
  * @internal
  */
-final class WorkerHeartbeat
+final class WorkerHeartbeat implements WorkerHeartbeatInterface
 {
     private const string CACHE_KEY = 'yiggle_form_wizard.worker_heartbeat';
 
@@ -44,6 +45,7 @@ final class WorkerHeartbeat
         $this->beat($event->getWorker());
     }
 
+    #[\Override]
     public function lastSeen(): ?\DateTimeImmutable
     {
         $value = $this->cache->getItem(self::CACHE_KEY)->get();

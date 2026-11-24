@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
@@ -187,77 +186,6 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     }
 
     /**
-     * Finished submissions whose confirmation was never logged: still queued, failed or lost. Oldest first.
-     *
-     * @return list<WizardSubmission>
-     */
-    public function findUnconfirmed(string $type, \DateTimeImmutable $createdBefore, int $limit): array
-    {
-        /** @var list<WizardSubmission> $items */
-        $items = $this->unconfirmed($type, $createdBefore)
-            ->orderBy('s.createdAt', 'ASC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
-
-        return $items;
-    }
-
-    public function countUnconfirmed(string $type, \DateTimeImmutable $createdBefore): int
-    {
-        return (int) $this->unconfirmed($type, $createdBefore)
-            ->select('COUNT(s.uuid)')
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
-
-    /**
-     * @return array<string, int> submissions created since the date, per submission status value
-     */
-    public function countsByStatusSince(\DateTimeImmutable $since): array
-    {
-        /** @var list<array{status: SubmissionStatus|string, count: int|string}> $rows */
-        $rows = $this->createQueryBuilder('s')
-            ->select('s.status AS status', 'COUNT(s.uuid) AS count')
-            ->andWhere('s.createdAt >= :since')
-            ->setParameter('since', $since)
-            ->groupBy('s.status')
-            ->getQuery()
-            ->getArrayResult();
-
-        $counts = [];
-        foreach ($rows as $row) {
-            $status = $row['status'] instanceof SubmissionStatus ? $row['status']->value : $row['status'];
-            $counts[$status] = (int) $row['count'];
-        }
-
-        return $counts;
-    }
-
-    /**
-     * @return array<string, int> mails sent since the date, per notification type
-     */
-    public function sentMailCountsSince(\DateTimeImmutable $since): array
-    {
-        /** @var list<array{type: string, count: int|string}> $rows */
-        $rows = $this->getEntityManager()->createQueryBuilder()
-            ->select('n.type AS type', 'COUNT(n.id) AS count')
-            ->from(SentMail::class, 'n')
-            ->andWhere('n.sentAt >= :since')
-            ->setParameter('since', $since)
-            ->groupBy('n.type')
-            ->getQuery()
-            ->getArrayResult();
-
-        $counts = [];
-        foreach ($rows as $row) {
-            $counts[$row['type']] = (int) $row['count'];
-        }
-
-        return $counts;
-    }
-
-    /**
      * @return iterable<WizardSubmission>
      */
     public function iterateCreatedBefore(\DateTimeImmutable $before, ?string $formUuid = null): iterable
@@ -271,16 +199,5 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         }
 
         return $qb->getQuery()->toIterable();
-    }
-
-    private function unconfirmed(string $type, \DateTimeImmutable $createdBefore): QueryBuilder
-    {
-        return $this->createQueryBuilder('s')
-            ->andWhere('s.status = :completed')
-            ->andWhere('s.createdAt < :before')
-            ->andWhere(\sprintf('NOT EXISTS (SELECT n.id FROM %s n WHERE n.submission = s AND n.type = :type)', SentMail::class))
-            ->setParameter('completed', SubmissionStatus::Completed->value)
-            ->setParameter('before', $createdBefore)
-            ->setParameter('type', $type);
     }
 }

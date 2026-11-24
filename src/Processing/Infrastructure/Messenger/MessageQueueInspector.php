@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Messenger;
+namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -17,15 +17,16 @@ use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\FailedMessage;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
 
 /**
  * Reads the queue and failure transports through the Messenger interfaces, so it works with any transport that supports them.
- * A figure that cannot be read is null rather than an error, because the dashboard must keep working when a transport is down.
  *
  * @internal
  */
-final readonly class MessageQueueInspector
+final readonly class MessageQueueInspector implements MessageQueueInterface
 {
     public function __construct(
         #[Autowire(service: 'messenger.receiver_locator')]
@@ -39,11 +40,13 @@ final readonly class MessageQueueInspector
     ) {
     }
 
+    #[\Override]
     public function queuedCount(): ?int
     {
         return $this->count($this->queueTransport);
     }
 
+    #[\Override]
     public function failedCount(): ?int
     {
         return $this->count($this->failureTransport);
@@ -52,6 +55,7 @@ final readonly class MessageQueueInspector
     /**
      * @return list<FailedMessage>|null null when the failure transport cannot be listed
      */
+    #[\Override]
     public function failedMessages(int $limit): ?array
     {
         $receiver = $this->receiver($this->failureTransport);
@@ -82,6 +86,7 @@ final readonly class MessageQueueInspector
      * Dispatches the message again as a new one and only then removes it, so it is never lost; a duplicate is harmless
      * because every mail is logged once per submission and type.
      */
+    #[\Override]
     public function retry(string $id): bool
     {
         [$receiver, $envelope] = $this->findFailed($id);
@@ -95,6 +100,7 @@ final readonly class MessageQueueInspector
         return true;
     }
 
+    #[\Override]
     public function remove(string $id): bool
     {
         [$receiver, $envelope] = $this->findFailed($id);

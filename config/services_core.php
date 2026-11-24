@@ -13,6 +13,12 @@ use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
+use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Doctrine\DoctrineProcessingQuery;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\MessageQueueInspector;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\WorkerHeartbeat;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
@@ -44,6 +50,7 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/Upload/Infrastructure/Sulu/',
             __DIR__ . '/../src/Mail/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Webhook/UserInterface/Controller/Admin/',
+            __DIR__ . '/../src/Processing/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Form/Infrastructure/Sulu/',
             __DIR__ . '/../src/Form/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Form/UserInterface/Admin/Resource/',
@@ -63,6 +70,9 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(SubmissionExportSourceInterface::class, WizardSubmissionRepository::class);
     $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);
     $services->alias(WebhookAttemptRepositoryInterface::class, WebhookAttemptRepository::class);
+    $services->alias(MessageQueueInterface::class, MessageQueueInspector::class);
+    $services->alias(WorkerHeartbeatInterface::class, WorkerHeartbeat::class);
+    $services->alias(ProcessingQueryInterface::class, DoctrineProcessingQuery::class);
 
     $services->set('yiggle_form_wizard.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), 'fw_sig']);

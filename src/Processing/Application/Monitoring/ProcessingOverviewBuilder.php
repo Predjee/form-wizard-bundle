@@ -2,21 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing;
+namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
-use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSignalProviderInterface;
-use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
-use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
-use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
 use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
+use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
 /**
  * Collects the figures of the processing dashboard. Labels are translated by the admin, so this returns keys and numbers only.
@@ -31,9 +27,9 @@ final readonly class ProcessingOverviewBuilder
      * @param iterable<ProcessingSignalProviderInterface> $signalProviders
      */
     public function __construct(
-        private MessageQueueInspector $queue,
-        private WorkerHeartbeat $heartbeat,
-        private WizardSubmissionRepository $submissions,
+        private MessageQueueInterface $queue,
+        private WorkerHeartbeatInterface $heartbeat,
+        private ProcessingQueryInterface $submissions,
         private ProcessingHealth $health,
         private LifecycleMailTypeRegistry $mailTypes,
         private CommerceFeature $commerce,

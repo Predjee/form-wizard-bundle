@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller;
+namespace Yiggle\FormWizardBundle\Processing\UserInterface\Controller\Admin;
 
 use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
@@ -14,15 +14,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Messenger\FailedMessage;
-use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
 use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
+use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
+use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\FailedMessage;
+use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Technical view on the background processing: queue, consumer, failed messages and confirmations that never went out.
@@ -39,8 +40,9 @@ final class ProcessingAdminController extends AbstractController implements Secu
 
     public function __construct(
         private readonly ProcessingOverviewBuilder $overview,
-        private readonly MessageQueueInspector $queue,
-        private readonly WizardSubmissionRepository $submissions,
+        private readonly MessageQueueInterface $queue,
+        private readonly ProcessingQueryInterface $processing,
+        private readonly WizardSubmissionRepositoryInterface $submissions,
         private readonly TranslatorInterface $translator,
         private readonly ClockInterface $clock = new NativeClock(),
     ) {
@@ -62,7 +64,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
         ))));
         $locale = $request->getLocale();
 
-        return $this->collection(FormWizardKeys::RESOURCE_KEY_FAILED_MESSAGES, array_map(
+        return $this->collection(ProcessingAdminKeys::RESOURCE_KEY_FAILED_MESSAGES, array_map(
             fn (FailedMessage $message): array => [
                 'id' => $message->id,
                 'failedAt' => $message->failedAt?->format(\DATE_ATOM),
@@ -103,25 +105,25 @@ final class ProcessingAdminController extends AbstractController implements Secu
     public function unconfirmed(Request $request): JsonResponse
     {
         $before = ProcessingOverviewBuilder::unconfirmedBefore($this->clock->now());
-        $items = $this->submissions->findUnconfirmed(SendConfirmationMailsHandler::TYPE, $before, self::LIST_LIMIT);
+        $items = $this->processing->findUnconfirmed(SendConfirmationMailsHandler::TYPE, $before, self::LIST_LIMIT);
         $locale = $request->getLocale();
 
         return $this->collection(
-            FormWizardKeys::RESOURCE_KEY_UNCONFIRMED,
-            array_map(fn (WizardSubmission $submission): array => [
+            ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED,
+            array_map(fn (WizardSubmissionInterface $submission): array => [
                 'id' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'form' => $submission->getForm()->getTitle(),
                 'status' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
             ], $items),
-            $this->submissions->countUnconfirmed(SendConfirmationMailsHandler::TYPE, $before),
+            $this->processing->countUnconfirmed(SendConfirmationMailsHandler::TYPE, $before),
         );
     }
 
     #[\Override]
     public function getSecurityContext(): string
     {
-        return FormWizardKeys::PROCESSING_SECURITY_CONTEXT;
+        return ProcessingAdminKeys::SECURITY_CONTEXT;
     }
 
     #[\Override]
