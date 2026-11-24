@@ -155,6 +155,14 @@ final class Version20261124000000 extends AbstractMigration
     private function createPaymentTable(Schema $schema): void
     {
         $table = $schema->createTable(self::PAYMENT);
+        // Same charset/collation as fw_submission: MySQL rejects a foreign key between string columns that differ,
+        // and the server default (e.g. utf8mb4_0900_ai_ci) need not match the host's existing tables.
+        $submission = $schema->getTable(self::SUBMISSION);
+        foreach (['charset', 'collation'] as $option) {
+            if ($submission->hasOption($option)) {
+                $table->addOption($option, $submission->getOption($option));
+            }
+        }
         $table->addColumn('id', Types::STRING, [
             'length' => 36,
         ]);
