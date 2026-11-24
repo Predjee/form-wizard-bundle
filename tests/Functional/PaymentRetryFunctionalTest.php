@@ -20,6 +20,8 @@ use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 final class PaymentRetryFunctionalTest extends FunctionalTestCase
 {
+    use PaymentLookup;
+
     public function testLinkShowsAButtonAndOnlyPostingStartsThePayment(): void
     {
         $submission = $this->createSubmission(PaymentStatus::Cancelled);
@@ -105,7 +107,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         self::assertNotNull($stored->getCompletedAt());
         self::assertSame(
             [['transaction-original', PaymentStatus::Failed], ['transaction-1', PaymentStatus::Completed]],
-            array_map(static fn (SubmissionPayment $payment): array => [$payment->getProviderReference(), $payment->getStatus()], $stored->getPayments()),
+            array_map(static fn (SubmissionPayment $payment): array => [$payment->getProviderReference(), $payment->getStatus()], $this->payments()->paymentsOf($stored)),
         );
     }
 
@@ -175,7 +177,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $submission->setReturnUrl('http://localhost/test-wizard/retry-wizard');
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original');
         $payment->transitionTo($status);
-        $submission->addPayment($payment);
+        $this->em->persist($payment);
         $this->em->persist($wizard);
         $this->em->persist($submission);
         $this->em->flush();

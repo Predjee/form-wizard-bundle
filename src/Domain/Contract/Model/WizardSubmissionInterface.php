@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 interface WizardSubmissionInterface
@@ -54,13 +53,15 @@ interface WizardSubmissionInterface
     public function setReturnUrl(?string $returnUrl): static;
 
     /**
-     * @return list<SubmissionPayment> oldest first
+     * Since when a submission awaiting an external step (such as a payment) holds its capacity place; null until
+     * that step starts, the creation moment counts then.
      */
-    public function getPayments(): array;
+    public function getHoldStartedAt(): ?\DateTimeImmutable;
 
-    public function getLatestPayment(): ?SubmissionPayment;
-
-    public function addPayment(SubmissionPayment $payment): static;
+    /**
+     * Restarts the capacity hold, e.g. when a new payment attempt starts.
+     */
+    public function startHold(\DateTimeImmutable $at): static;
 
     public function getHandledAt(): ?\DateTimeImmutable;
 

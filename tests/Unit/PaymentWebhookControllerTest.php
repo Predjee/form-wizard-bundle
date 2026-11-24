@@ -10,16 +10,17 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\PaymentWebhookController;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
 
 final class PaymentWebhookControllerTest extends TestCase
 {
     public function testUnknownTransactionIsLoggedAndAcknowledgedWithoutDetails(): void
     {
         $repo = $this->createStub(WizardSubmissionRepositoryInterface::class);
-        $repo->method('findPaymentByProviderReference')->willReturn(null);
         $registry = $this->createMock(PaymentProviderRegistryInterface::class);
         $registry->expects(self::never())->method('get');
         $processor = new PaymentStatusProcessor(
@@ -27,6 +28,8 @@ final class PaymentWebhookControllerTest extends TestCase
             $registry,
             $this->createStub(EventDispatcherInterface::class),
             $this->createStub(MessageBusInterface::class),
+            $payments = new InMemorySubmissionPayments(),
+            new PaymentMailTypes($payments),
         );
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('notice')->with(

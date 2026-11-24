@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Contract;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 
 /**
@@ -17,8 +16,6 @@ interface WizardSubmissionRepositoryInterface
     public function save(WizardSubmissionInterface $submission): void;
 
     public function findByUuid(string $uuid): ?WizardSubmissionInterface;
-
-    public function findPaymentByProviderReference(string $providerReference): ?SubmissionPayment;
 
     /**
      * @return iterable<int, WizardSubmissionInterface>

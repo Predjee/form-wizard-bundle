@@ -20,9 +20,18 @@ use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
 
 final class SendStatusMailHandlerTest extends TestCase
 {
+    private InMemorySubmissionPayments $payments;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->payments = new InMemorySubmissionPayments();
+    }
+
     #[DataProvider('cases')]
     public function testSendsOnlyWhenDue(StatusMailType $type, bool $enabled, PaymentStatus $status, string $age, bool $expectSent): void
     {
@@ -80,7 +89,7 @@ final class SendStatusMailHandlerTest extends TestCase
         $repository = $this->createStub(WizardSubmissionRepositoryInterface::class);
         $repository->method('findByUuid')->willReturn($submission);
 
-        return new SendStatusMailHandler($repository, $log, $mailer, new LifecycleMailTypeRegistry([new PaymentMailTypes()]));
+        return new SendStatusMailHandler($repository, $log, $mailer, new LifecycleMailTypeRegistry([new PaymentMailTypes($this->payments)]));
     }
 
     private function log(bool $claimed): NotificationLogInterface
@@ -100,7 +109,7 @@ final class SendStatusMailHandlerTest extends TestCase
         $payment->transitionTo($status);
         $submission->method('getForm')->willReturn($wizard);
         $submission->method('getStatus')->willReturn($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
-        $submission->method('getLatestPayment')->willReturn($payment);
+        $this->payments->add($payment);
         $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable($age));
 
         return $submission;

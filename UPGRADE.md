@@ -74,6 +74,24 @@ needs `yiggle_form_wizard.field_type_handler` with a `key` attribute. `WizardFie
 - The bundle requires `symfony/clock`; services read the time from `Psr\Clock\ClockInterface`, so tests can pass a
   `MockClock`.
 
+### Payments leave the submission (FW-703b2b)
+
+Run `doctrine:migrations:migrate`: `Version20261125000001` adds `fw_submission.hold_started_at` and fills it with
+the latest payment start of each submission. `fw_submission_payment` itself is unchanged.
+
+- `WizardSubmissionInterface::getPayments()`, `getLatestPayment()` and `addPayment()` are removed. Use
+  `Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface` (`paymentsOf()`, `latestOf()`, `add()`).
+- `WizardSubmissionRepositoryInterface::findPaymentByProviderReference()` moves to that repository as
+  `findByProviderReference()`; `WizardSubmissionRepository::countOpenPayments()` becomes `countOpen()` there.
+- Capacity: an awaiting submission holds its place from `getHoldStartedAt()` (set through `startHold()` when a
+  payment attempt starts), or from its creation. Counting is unchanged.
+- `LifecycleMailTypeInterface::appliesToSubmission()` moves to the provider:
+  `LifecycleMailTypeProviderInterface::appliesToSubmission($type, $submission)`; the registry asks the provider that
+  registered the type. `StatusMailType::appliesToSubmission()` is removed, `appliesTo(PaymentStatus)` stays.
+- `yiggle:form-wizard:personal-data` gets extra columns and JSON keys from
+  `Application\Privacy\PersonalDataSectionInterface` (tagged `yiggle_form_wizard.personal_data_section`); Commerce
+  adds `payments`, so the output is unchanged.
+
 ### Payment settings leave the form (FW-703b2a)
 
 Run `doctrine:migrations:migrate`: `Version20261125000000` creates `fw_form_payment_settings` (one row per form,
@@ -206,7 +224,7 @@ created. `down()` restores the old columns from the latest payment per submissio
 | `WizardSubmissionRepositoryInterface::findOneByPaymentReference()` | `findPaymentByProviderReference(): ?SubmissionPayment` |
 | `WizardPaymentInitiatedEvent($form, $submission, $paymentUrl)` | adds `$payment` |
 | `WizardPaymentFailedEvent($wizard, $submission, $error)` | adds `?SubmissionPayment $payment`; dispatched by the initiator |
-| `StatusMailType::appliesTo(PaymentStatus)` | still per payment status; `appliesToSubmission()` checks the submission and its latest attempt |
+| `StatusMailType::appliesTo(PaymentStatus)` | still per payment status; `PaymentMailTypes::appliesToSubmission()` checks the submission and its latest attempt (since FW-703b2b) |
 
 Also changed:
 

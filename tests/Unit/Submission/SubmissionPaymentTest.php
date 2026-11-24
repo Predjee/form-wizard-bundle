@@ -44,24 +44,14 @@ final class SubmissionPaymentTest extends TestCase
         self::assertFalse($payment->transitionTo(PaymentStatus::Completed));
     }
 
-    public function testLatestPaymentIsTheLastAttempt(): void
+    public function testStartingAHoldReplacesThePreviousOne(): void
     {
         $submission = new WizardSubmission('s');
-        self::assertNull($submission->getLatestPayment());
+        self::assertNull($submission->getHoldStartedAt());
 
-        $first = new SubmissionPayment($submission, 1000, 'EUR', 'test');
-        $retry = new SubmissionPayment($submission, 1000, 'EUR', 'test');
-        $submission->addPayment($first)->addPayment($retry)->addPayment($first);
+        $submission->startHold(new \DateTimeImmutable('2026-01-01 10:00'))->startHold(new \DateTimeImmutable('2026-01-01 11:00'));
 
-        self::assertSame([$first, $retry], $submission->getPayments());
-        self::assertSame($retry, $submission->getLatestPayment());
-    }
-
-    public function testPaymentOfAnotherSubmissionIsRefused(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-
-        new WizardSubmission('a')->addPayment(new SubmissionPayment(new WizardSubmission('b'), 1000, 'EUR', 'test'));
+        self::assertEquals(new \DateTimeImmutable('2026-01-01 11:00'), $submission->getHoldStartedAt());
     }
 
     public function testCompletingTheSubmissionStampsCompletedAtOnce(): void

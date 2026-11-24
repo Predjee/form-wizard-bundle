@@ -14,6 +14,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
@@ -33,6 +34,7 @@ final class PaymentRetryController extends AbstractController
         private readonly UriSigner $uriSigner,
         private readonly LoggerInterface $logger,
         private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private readonly PaymentMailTypes $mailTypes,
     ) {
     }
 
@@ -46,7 +48,7 @@ final class PaymentRetryController extends AbstractController
 
         $wizard = $found->getForm();
         $payable = $this->paymentSettings->settingsFor($wizard)->getPaymentProvider() !== null
-            && (StatusMailType::PaymentFailed->appliesToSubmission($found) || StatusMailType::PaymentReminder->appliesToSubmission($found));
+            && ($this->mailTypes->appliesToSubmission(StatusMailType::PaymentFailed, $found) || $this->mailTypes->appliesToSubmission(StatusMailType::PaymentReminder, $found));
         $failed = false;
 
         // The page has no form token (hosts override its template), so a POST must come from this site.

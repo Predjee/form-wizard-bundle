@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Mail;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
 
 /**
@@ -19,4 +20,9 @@ interface LifecycleMailTypeProviderInterface
      * @return iterable<LifecycleMailTypeInterface>
      */
     public function mailTypes(): iterable;
+
+    /**
+     * Whether one of this provider's mails still fits the submission when it is about to be sent.
+     */
+    public function appliesToSubmission(LifecycleMailTypeInterface $type, WizardSubmissionInterface $submission): bool;
 }

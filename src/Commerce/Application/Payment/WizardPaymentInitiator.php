@@ -14,6 +14,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentInitiatedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
@@ -32,6 +33,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         private EventDispatcherInterface $eventDispatcher,
         private MessageBusInterface $bus,
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private SubmissionPaymentRepositoryInterface $payments,
         private ?CapacityService $capacity = null,
     ) {
     }
@@ -87,7 +89,9 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
     {
         $payment = new SubmissionPayment($submission, $submission->getTotalAmountCents() ?? 0, $submission->getCurrency(), $alias);
         $payment->markStarted();
-        $submission->addPayment($payment);
+        $this->payments->add($payment);
+        // The new attempt restarts the capacity hold; see DoctrineCapacityCounter.
+        $submission->startHold($payment->getStartedAt() ?? new \DateTimeImmutable());
         $submission->setStatus(SubmissionStatus::AwaitingPayment);
         $this->submissions->save($submission);
 

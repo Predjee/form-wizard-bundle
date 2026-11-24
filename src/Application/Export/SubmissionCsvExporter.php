@@ -10,6 +10,7 @@ use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterfa
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
@@ -36,6 +37,7 @@ final readonly class SubmissionCsvExporter
         private string $translationDomain = self::TRANSLATION_DOMAIN,
         private ?FileDownloadUrlGeneratorInterface $downloads = null,
         private CommerceFeature $commerce = new CommerceFeature(true),
+        private ?SubmissionPaymentRepositoryInterface $payments = null,
     ) {
     }
 
@@ -142,7 +144,7 @@ final readonly class SubmissionCsvExporter
             $staticRow[$this->trans('export.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
             $staticRow[$this->trans('export.vat')] = new ExportAmount($receipt->getVatCents());
             $staticRow[$this->trans('export.status')] = $this->trans('submission_status.' . $submission->getStatus()->value);
-            $payment = $submission->getLatestPayment();
+            $payment = $this->payments?->latestOf($submission);
             $staticRow[$this->trans('export.payment_status')] = $payment !== null ? $this->trans('email.status.' . $payment->getStatus()->value) : '';
         }
 

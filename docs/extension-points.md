@@ -113,7 +113,11 @@ Replacing the alias replaces the payment gate too; decorate `PaymentCompletionGa
 
 ### Lifecycle mails
 
-Status mails come from `Application\Mail\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Domain\Notification\LifecycleMailTypeInterface` objects with `key()`, `appliesToSubmission()` and `isDelayed()`. The commerce module registers `payment_failed` and `payment_reminder`; implement a provider to add mails for your own lifecycle states.
+Status mails come from `Application\Mail\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Domain\Notification\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed` and `payment_reminder`; implement a provider to add mails for your own lifecycle states.
+
+### Personal data
+
+`yiggle:form-wizard:personal-data` shows and exports what other contexts store for a submission through `Application\Privacy\PersonalDataSectionInterface` (autoconfigured): `key()` for the JSON export, `label()` and `summarize()` for the overview table, `export()` for the data. The commerce module adds the payment attempts.
 
 
 ## Styling and markup contract

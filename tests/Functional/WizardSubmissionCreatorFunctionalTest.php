@@ -16,6 +16,8 @@ use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
 {
+    use PaymentLookup;
+
     public function testItCreatesAndPersistsSubmission(): void
     {
         $wizard = new WizardForm('wizard-1');
@@ -49,7 +51,7 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
         // A free form completes straight away, without any payment attempt.
         self::assertSame(SubmissionStatus::Completed, $saved->getStatus());
         self::assertNotNull($saved->getCompletedAt());
-        self::assertSame([], $saved->getPayments());
+        self::assertSame([], $this->payments()->paymentsOf($saved));
     }
 
     public function testItDoesNotUseAnExternalReturnUrlFromTheSession(): void

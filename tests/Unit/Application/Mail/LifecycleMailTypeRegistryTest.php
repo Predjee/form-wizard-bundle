@@ -11,6 +11,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
 
 #[CoversClass(LifecycleMailTypeRegistry::class)]
 #[CoversClass(PaymentMailTypes::class)]
@@ -18,7 +19,7 @@ final class LifecycleMailTypeRegistryTest extends TestCase
 {
     public function testCommerceRegistersThePaymentMails(): void
     {
-        $registry = new LifecycleMailTypeRegistry([new PaymentMailTypes()]);
+        $registry = new LifecycleMailTypeRegistry([new PaymentMailTypes(new InMemorySubmissionPayments())]);
 
         self::assertSame(['payment_failed', 'payment_reminder'], array_keys($registry->all()));
         self::assertSame(StatusMailType::PaymentReminder, $registry->get('payment_reminder'));
@@ -37,13 +38,13 @@ final class LifecycleMailTypeRegistryTest extends TestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('"payment_failed" is registered twice');
 
-        new LifecycleMailTypeRegistry([new PaymentMailTypes(), new PaymentMailTypes()])->all();
+        new LifecycleMailTypeRegistry([new PaymentMailTypes(new InMemorySubmissionPayments()), new PaymentMailTypes(new InMemorySubmissionPayments())])->all();
     }
 
     public function testStoredStatusMailsAreReadThroughTheRegisteredType(): void
     {
         $stored = new MailSettings()->withStatusMail(StatusMailType::PaymentReminder, new StatusMail(true, 'Reminder', null, 48));
-        $type = new LifecycleMailTypeRegistry([new PaymentMailTypes()])->get('payment_reminder');
+        $type = new LifecycleMailTypeRegistry([new PaymentMailTypes(new InMemorySubmissionPayments())])->get('payment_reminder');
         self::assertNotNull($type);
 
         $mail = $stored->getStatusMail($type);

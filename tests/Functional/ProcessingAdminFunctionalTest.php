@@ -81,7 +81,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
             $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
             $payment->setProviderReference($paymentReference);
             new \ReflectionProperty(SubmissionPayment::class, 'createdAt')->setValue($payment, new \DateTimeImmutable($age));
-            $submission->addPayment($payment);
+            $this->em->persist($payment);
         }
         $this->em->persist($submission);
 

@@ -8,7 +8,6 @@ use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\FormWizardBundle\Application\Contract\CapacityCounterInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
@@ -57,13 +56,8 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
         $qb = $this->em->createQueryBuilder()
             ->from(WizardSubmission::class, 's')
             ->andWhere('IDENTITY(s.form) = :form')
-            // An awaiting submission holds its place from its latest payment start, or from creation before any payment.
-            ->andWhere(\sprintf(
-                's.status = :completed OR (s.status = :awaiting AND ('
-                . 'EXISTS (SELECT p.id FROM %1$s p WHERE p.submission = s AND p.startedAt >= :since)'
-                . ' OR (s.createdAt >= :since AND NOT EXISTS (SELECT p2.id FROM %1$s p2 WHERE p2.submission = s AND p2.startedAt IS NOT NULL))))',
-                SubmissionPayment::class,
-            ))
+            // An awaiting submission holds its place from its latest hold start (a payment attempt), or from creation.
+            ->andWhere('s.status = :completed OR (s.status = :awaiting AND COALESCE(s.holdStartedAt, s.createdAt) >= :since)')
             ->setParameter('form', $formUuid)
             ->setParameter('completed', SubmissionStatus::Completed->value)
             ->setParameter('awaiting', SubmissionStatus::AwaitingPayment->value)

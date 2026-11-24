@@ -11,6 +11,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
@@ -34,6 +35,7 @@ final readonly class WebhookPayloadBuilder
         private TranslatorInterface $translator,
         private CommerceFeature $commerce,
         private ClockInterface $clock = new NativeClock(),
+        private ?SubmissionPaymentRepositoryInterface $payments = null,
     ) {
     }
 
@@ -81,7 +83,7 @@ final readonly class WebhookPayloadBuilder
                 'reference' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
-                'paymentStatus' => $commerce ? $submission->getLatestPayment()?->getStatus()->value : null,
+                'paymentStatus' => $commerce ? $this->payments?->latestOf($submission)?->getStatus()->value : null,
                 'currency' => $commerce ? $submission->getCurrency() : null,
                 'totalCents' => $commerce ? $submission->getTotalAmountCents() ?? $receipt->getTotalCents() : null,
             ],

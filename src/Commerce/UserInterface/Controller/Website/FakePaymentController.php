@@ -11,9 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 
 /**
@@ -22,7 +22,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 final class FakePaymentController extends AbstractController
 {
     public function __construct(
-        private readonly WizardSubmissionRepositoryInterface $submissions,
+        private readonly SubmissionPaymentRepositoryInterface $payments,
         private readonly PaymentStatusProcessor $processor,
         private readonly ReturnUrlServiceInterface $returnUrlService,
         #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
@@ -35,7 +35,7 @@ final class FakePaymentController extends AbstractController
     public function __invoke(Request $request, string $reference): Response
     {
         $payment = $this->provider !== null && $this->uriSigner->checkRequest($request)
-            ? $this->submissions->findPaymentByProviderReference($reference)
+            ? $this->payments->findByProviderReference($reference)
             : null;
         if ($payment === null || $payment->getProvider() !== FakePaymentProvider::ALIAS) {
             throw new NotFoundHttpException();

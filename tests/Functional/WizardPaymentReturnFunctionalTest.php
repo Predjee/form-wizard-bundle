@@ -21,6 +21,8 @@ use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
 {
+    use PaymentLookup;
+
     #[DataProvider('statuses')]
     public function testReturnUsesProviderStatus(PaymentStatus $status, string $title, bool $retry): void
     {
@@ -35,7 +37,7 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h2', $title);
         self::assertSelectorCount($retry ? 1 : 0, 'button[name="fw_retry"]');
-        self::assertSame($status, $submission->getLatestPayment()?->getStatus());
+        self::assertSame($status, $this->payments()->latestOf($submission)?->getStatus());
         // Only a completed payment completes the submission; a refund seen before "paid" sends no confirmation.
         self::assertSame($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment, $submission->getStatus());
     }
@@ -126,7 +128,7 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertSame(SubmissionStatus::AwaitingPayment, $submissions[0]->getStatus());
-        self::assertSame(PaymentStatus::Failed, $submissions[0]->getLatestPayment()?->getStatus());
+        self::assertSame(PaymentStatus::Failed, $this->payments()->latestOf($submissions[0])?->getStatus());
 
         $provider->failStart = false;
         $crawler = $this->client->getCrawler();
@@ -163,7 +165,7 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('.yw-success');
         self::assertSame(SubmissionStatus::AwaitingPayment, $submission->getStatus());
-        self::assertSame(PaymentStatus::Open, $submission->getLatestPayment()?->getStatus());
+        self::assertSame(PaymentStatus::Open, $this->payments()->latestOf($submission)?->getStatus());
     }
 
     public function testRetryChecksWhetherPaymentHasAlreadyCompleted(): void
@@ -194,7 +196,7 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         self::assertSame([$submission->getUuid()], $provider->startedSubmissions);
         $this->em->clear();
         $stored = $this->em->getRepository(WizardSubmission::class)->find($submission->getUuid());
-        self::assertSame([PaymentStatus::Expired, PaymentStatus::Failed], array_map(static fn (SubmissionPayment $payment): PaymentStatus => $payment->getStatus(), $stored?->getPayments() ?? []));
+        self::assertSame([PaymentStatus::Expired, PaymentStatus::Failed], array_map(static fn (SubmissionPayment $payment): PaymentStatus => $payment->getStatus(), $stored === null ? [] : $this->payments()->paymentsOf($stored)));
         self::assertSame(1, $this->em->getRepository(WizardSubmission::class)->count([]));
     }
 
@@ -240,7 +242,7 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         $submission->setForm($wizard);
         $submission->setTotalAmountCents(1000);
         $submission->setStatus(SubmissionStatus::AwaitingPayment);
-        $submission->addPayment(new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original'));
+        $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original'));
         $this->em->persist($field);
         $this->em->persist($wizard);
         $this->em->persist($submission);

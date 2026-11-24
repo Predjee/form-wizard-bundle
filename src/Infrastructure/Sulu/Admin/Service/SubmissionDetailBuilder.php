@@ -9,6 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
@@ -30,6 +31,7 @@ final readonly class SubmissionDetailBuilder
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
         private CommerceFeature $commerce,
+        private ?SubmissionPaymentRepositoryInterface $payments = null,
     ) {
     }
 
@@ -66,7 +68,7 @@ final readonly class SubmissionDetailBuilder
         }
 
         $receipt = $this->prices->getReceipt($form, $visible);
-        $payment = $this->commerce->isEnabled() ? $submission->getLatestPayment() : null;
+        $payment = $this->commerce->isEnabled() ? $this->payments?->latestOf($submission) : null;
 
         return [
             'id' => $submission->getUuid(),
@@ -96,7 +98,7 @@ final readonly class SubmissionDetailBuilder
     private function timeline(WizardSubmissionInterface $submission, array $notifications, string $locale): array
     {
         $events = [['created', $submission->getCreatedAt()]];
-        foreach ($this->commerce->isEnabled() ? $submission->getPayments() : [] as $payment) {
+        foreach ($this->commerce->isEnabled() ? $this->payments?->paymentsOf($submission) ?? [] : [] as $payment) {
             foreach ([
                 'payment_started' => $payment->getStartedAt(),
                 'paid' => $payment->getPaidAt(),

@@ -12,8 +12,9 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 
@@ -28,6 +29,11 @@ final class PersonalDataCommand extends Command
         private readonly WizardSubmissionRepository $submissions,
         private readonly WizardFileStorageInterface $storage,
         private readonly EntityManagerInterface $em,
+        /**
+         * @var iterable<PersonalDataSectionInterface>
+         */
+        #[AutowireIterator(PersonalDataSectionInterface::TAG)]
+        private readonly iterable $sections = [],
     ) {
         parent::__construct();
     }
@@ -61,13 +67,17 @@ final class PersonalDataCommand extends Command
             }
         }
 
-        $io->table(['Form', 'Submission', 'Date', 'Status', 'Payment'], array_map(static fn (WizardSubmissionInterface $submission): array => [
-            $submission->getForm()->getTitle(),
-            $submission->getUuid(),
-            $submission->getCreatedAt()->format('d-m-Y H:i'),
-            $submission->getStatus()->value,
-            $submission->getLatestPayment()?->getStatus()->value ?? '',
-        ], $found));
+        $sections = [...$this->sections];
+        $io->table(
+            ['Form', 'Submission', 'Date', 'Status', ...array_map(static fn (PersonalDataSectionInterface $section): string => $section->label(), $sections)],
+            array_map(static fn (WizardSubmissionInterface $submission): array => [
+                $submission->getForm()->getTitle(),
+                $submission->getUuid(),
+                $submission->getCreatedAt()->format('d-m-Y H:i'),
+                $submission->getStatus()->value,
+                ...array_map(static fn (PersonalDataSectionInterface $section): string => $section->summarize($submission), $sections),
+            ], $found),
+        );
 
         $export = $input->getOption('export');
         if (\is_string($export) && $export !== '') {
@@ -76,14 +86,10 @@ final class PersonalDataCommand extends Command
                 'submission' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
-                'payments' => array_map(static fn (SubmissionPayment $payment): array => [
-                    'provider' => $payment->getProvider(),
-                    'reference' => $payment->getProviderReference(),
-                    'status' => $payment->getStatus()->value,
-                    'amount' => $payment->getAmount(),
-                    'currency' => $payment->getCurrency(),
-                    'createdAt' => $payment->getCreatedAt()->format(\DATE_ATOM),
-                ], $submission->getPayments()),
+                ...array_combine(
+                    array_map(static fn (PersonalDataSectionInterface $section): string => $section->key(), $sections),
+                    array_map(static fn (PersonalDataSectionInterface $section): array => $section->export($submission), $sections),
+                ),
                 'total' => $submission->getTotalAmount(),
                 'answers' => $submission->getData(),
             ], $found), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);

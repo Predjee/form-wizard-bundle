@@ -26,6 +26,7 @@ use Yiggle\FormWizardBundle\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
@@ -65,6 +66,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         private int $interval = 3600,
         private LoggerInterface $logger = new NullLogger(),
         private CommerceFeature $commerce = new CommerceFeature(true),
+        private ?SubmissionPaymentRepositoryInterface $payments = null,
     ) {
     }
 
@@ -314,7 +316,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
                 'receipt' => $statusMail === null ? $this->receiptFor($wizard, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
-                'paymentStatus' => ! $this->commerce->collectsPayment($wizard) ? null : $submission->getLatestPayment()?->getStatus()->value,
+                'paymentStatus' => ! $this->commerce->collectsPayment($wizard) ? null : $this->payments?->latestOf($submission)?->getStatus()->value,
             ]);
 
         foreach ($attachments as [$stream, $file]) {
@@ -442,6 +444,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
      */
     private function variables(WizardFormInterface $wizard, WizardSubmissionInterface $submission, array $visibleData, WizardReceiptInterface $receipt): array
     {
+        $payment = $this->commerce->collectsPayment($wizard) ? $this->payments?->latestOf($submission) : null;
         $variables = [];
         foreach ($wizard->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
@@ -465,7 +468,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
             'reference' => $submission->getUuid(),
             'date' => $submission->getCreatedAt()->format('d-m-Y'),
             'total' => ! $this->commerce->isEnabled() ? '' : sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.')),
-            'payment_status' => ! $this->commerce->collectsPayment($wizard) || $submission->getLatestPayment() === null ? '' : $this->trans('email.status.' . $submission->getLatestPayment()->getStatus()->value),
+            'payment_status' => $payment === null ? '' : $this->trans('email.status.' . $payment->getStatus()->value),
             'form' => $wizard->getTitle(),
         ];
         $aliases = [

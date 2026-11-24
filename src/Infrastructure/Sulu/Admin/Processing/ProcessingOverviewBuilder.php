@@ -11,6 +11,7 @@ use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
 use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
@@ -36,6 +37,7 @@ final readonly class ProcessingOverviewBuilder
         private string $queueTransport,
         #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
         private string $failureTransport,
+        private ?SubmissionPaymentRepositoryInterface $payments = null,
     ) {
     }
 
@@ -83,7 +85,7 @@ final readonly class ProcessingOverviewBuilder
             $this->queue->failedCount(),
             $this->heartbeat->lastSeen(),
             $this->submissions->countUnconfirmed(ProcessSubmissionHandler::TYPE, self::unconfirmedBefore($now)),
-            ! $this->commerce->isEnabled() ? 0 : $this->submissions->countOpenPayments(
+            ! $this->commerce->isEnabled() || $this->payments === null ? 0 : $this->payments->countOpen(
                 $now->modify(\sprintf('-%d days', ProcessingHealth::OPEN_PAYMENT_WINDOW_DAYS)),
                 $now->modify(\sprintf('-%d minutes', ProcessingHealth::OPEN_PAYMENT_AFTER_MINUTES)),
             ),

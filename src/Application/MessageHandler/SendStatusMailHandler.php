@@ -58,7 +58,7 @@ final readonly class SendStatusMailHandler
     private function isDue(WizardSubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
         $settings = $submission->getForm()->getMailSettings()->getStatusMail($type);
-        if (! $settings->enabled || ! $type->appliesToSubmission($submission)) {
+        if (! $settings->enabled || ! $this->mailTypes->appliesToSubmission($type, $submission)) {
             return false;
         }
 

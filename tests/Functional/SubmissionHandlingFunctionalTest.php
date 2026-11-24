@@ -148,7 +148,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $new = $this->submission($form, 'paid-new', SubmissionStatus::Completed, '2026-02-10 10:00');
         $payment = new SubmissionPayment($new, 1250, 'EUR', 'test')->markStarted(new \DateTimeImmutable('2026-02-10 10:01'));
         $payment->transitionTo(PaymentStatus::Completed, new \DateTimeImmutable('2026-02-10 10:02'));
-        $new->addPayment($payment);
+        $this->em->persist($payment);
         new \ReflectionProperty(WizardSubmission::class, 'completedAt')->setValue($new, new \DateTimeImmutable('2026-02-10 10:02'));
         $notification = new SentNotification($new, 'confirmation');
         new \ReflectionProperty(SentNotification::class, 'sentAt')->setValue($notification, new \DateTimeImmutable('2026-02-10 10:03'));

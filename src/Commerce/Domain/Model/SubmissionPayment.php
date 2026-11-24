@@ -45,7 +45,7 @@ class SubmissionPayment
     private ?\DateTimeImmutable $refundedAt = null;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: WizardSubmissionInterface::class, inversedBy: 'payments')]
+        #[ORM\ManyToOne(targetEntity: WizardSubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
         private WizardSubmissionInterface $submission,
         #[ORM\Column(name: 'amount_cents', type: 'integer')]

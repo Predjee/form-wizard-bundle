@@ -8,7 +8,9 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
+use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Message\ProcessSubmission;
@@ -25,6 +27,8 @@ final readonly class PaymentStatusProcessor
         private PaymentProviderRegistryInterface $registry,
         private EventDispatcherInterface $events,
         private MessageBusInterface $bus,
+        private SubmissionPaymentRepositoryInterface $payments,
+        private PaymentMailTypes $mailTypes,
     ) {
     }
 
@@ -40,7 +44,7 @@ final readonly class PaymentStatusProcessor
             return null;
         }
 
-        $payment = $this->submissions->findPaymentByProviderReference($transactionId);
+        $payment = $this->payments->findByProviderReference($transactionId);
         if (! $payment) {
             return null;
         }
@@ -71,7 +75,7 @@ final readonly class PaymentStatusProcessor
         }
 
         $failed = StatusMailType::PaymentFailed;
-        if (! $failed->appliesTo($oldStatus) && $failed->appliesToSubmission($submission) && $submission->getLatestPayment() === $payment
+        if (! $failed->appliesTo($oldStatus) && $this->mailTypes->appliesToSubmission($failed, $submission) && $this->payments->latestOf($submission) === $payment
             && $submission->getForm()->getMailSettings()->getStatusMail($failed)->enabled) {
             $this->bus->dispatch(new SendStatusMail($submission->getUuid(), $failed->value));
         }
@@ -84,7 +88,8 @@ final readonly class PaymentStatusProcessor
      */
     public function processBySubmissionUuid(string $uuid): ?PaymentStatus
     {
-        $payment = $this->submissions->findByUuid($uuid)?->getLatestPayment();
+        $submission = $this->submissions->findByUuid($uuid);
+        $payment = $submission === null ? null : $this->payments->latestOf($submission);
         if ($payment === null) {
             return null;
         }

@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class FakePaymentFunctionalTest extends FunctionalTestCase
 {
+    use PaymentLookup;
+
     private const string REFERENCE = 'fake_0123456789abcdef01234567';
 
     public function testUnsignedUrlIsNotFound(): void
@@ -62,7 +64,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         self::assertSame('fake-wizard', $query['fw_wizard_id'] ?? null);
         self::assertTrue($this->signer()->check($location));
         $this->em->clear();
-        self::assertSame($expected, $this->em->find(WizardSubmission::class, 'fake-submission')?->getLatestPayment()?->getStatus());
+        self::assertSame($expected, $this->payments()->findByProviderReference(self::REFERENCE)?->getStatus());
     }
 
     /**
@@ -85,7 +87,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         $submission->setTotalAmountCents(1000);
         $submission->setStatus(SubmissionStatus::AwaitingPayment);
         $submission->setReturnUrl('http://localhost/test-wizard/fake-wizard');
-        $submission->addPayment(new SubmissionPayment($submission, 1000, 'EUR', $provider)->setProviderReference(self::REFERENCE));
+        $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', $provider)->setProviderReference(self::REFERENCE));
         $this->em->persist($wizard);
         $this->em->persist($submission);
         $this->em->flush();

@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Entity;
 
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
@@ -52,15 +49,8 @@ class WizardSubmission implements WizardSubmissionInterface
     #[ORM\Column(name: 'return_url', type: 'string', length: 2048, nullable: true)]
     private ?string $returnUrl = null;
 
-    /**
-     * @var Collection<int, SubmissionPayment>
-     */
-    #[ORM\OneToMany(targetEntity: SubmissionPayment::class, mappedBy: 'submission', cascade: ['persist'], orphanRemoval: true)]
-    #[ORM\OrderBy([
-        'createdAt' => 'ASC',
-        'id' => 'ASC',
-    ])]
-    private Collection $payments;
+    #[ORM\Column(name: 'hold_started_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $holdStartedAt = null;
 
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $handledAt = null;
@@ -73,7 +63,6 @@ class WizardSubmission implements WizardSubmissionInterface
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
         $this->status = SubmissionStatus::Submitted;
-        $this->payments = new ArrayCollection();
     }
 
     public function getUuid(): string
@@ -178,26 +167,14 @@ class WizardSubmission implements WizardSubmissionInterface
         return $this;
     }
 
-    public function getPayments(): array
+    public function getHoldStartedAt(): ?\DateTimeImmutable
     {
-        return array_values($this->payments->toArray());
+        return $this->holdStartedAt;
     }
 
-    public function getLatestPayment(): ?SubmissionPayment
+    public function startHold(\DateTimeImmutable $at): static
     {
-        $latest = $this->payments->last();
-
-        return $latest instanceof SubmissionPayment ? $latest : null;
-    }
-
-    public function addPayment(SubmissionPayment $payment): static
-    {
-        if ($payment->getSubmission() !== $this) {
-            throw new \InvalidArgumentException('The payment belongs to another submission.');
-        }
-        if (! $this->payments->contains($payment)) {
-            $this->payments->add($payment);
-        }
+        $this->holdStartedAt = $at;
 
         return $this;
     }

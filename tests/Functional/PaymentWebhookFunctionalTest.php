@@ -13,6 +13,8 @@ use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 final class PaymentWebhookFunctionalTest extends FunctionalTestCase
 {
+    use PaymentLookup;
+
     public function testUnknownTransactionIsAcknowledgedWithEmptyBody(): void
     {
         $this->client->request('POST', '/wizard/webhook/test', [
@@ -97,7 +99,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         $submission->setStatus(SubmissionStatus::Completed);
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('tr_123');
         $payment->transitionTo(PaymentStatus::Completed);
-        $submission->addPayment($payment);
+        $this->em->persist($payment);
         $this->em->persist($wizard);
         $this->em->persist($submission);
         $this->em->flush();
@@ -107,7 +109,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
 
     private function payment(WizardSubmission $submission): SubmissionPayment
     {
-        $payment = $submission->getLatestPayment();
+        $payment = $this->payments()->latestOf($submission);
         self::assertNotNull($payment);
 
         return $payment;

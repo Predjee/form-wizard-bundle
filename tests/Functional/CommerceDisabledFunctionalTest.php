@@ -16,6 +16,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
@@ -66,7 +67,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         self::assertCount(1, $submissions);
         self::assertSame(SubmissionStatus::Completed, $submissions[0]->getStatus());
         self::assertSame(0, $submissions[0]->getTotalAmountCents());
-        self::assertNull($submissions[0]->getLatestPayment());
+        self::assertSame(0, $this->em->getRepository(SubmissionPayment::class)->count());
     }
 
     #[\Override]

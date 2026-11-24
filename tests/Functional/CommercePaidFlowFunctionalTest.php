@@ -23,6 +23,8 @@ use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
  */
 final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
 {
+    use PaymentLookup;
+
     public function testPricedFormIsPaidThroughTheFakeProviderAndCompletes(): void
     {
         self::assertInstanceOf(PaymentCompletionGate::class, self::getContainer()->get(CompletionGateInterface::class));
@@ -38,7 +40,7 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
         $submission = $this->onlySubmission();
         self::assertSame(SubmissionStatus::AwaitingPayment, $submission->getStatus());
         self::assertSame(1250, $submission->getTotalAmountCents());
-        self::assertSame(PaymentStatus::Open, $submission->getLatestPayment()?->getStatus());
+        self::assertSame(PaymentStatus::Open, $this->payments()->latestOf($submission)?->getStatus());
 
         $checkoutUrl = (string) $this->client->getResponse()->headers->get('Location');
         self::assertStringContainsString('/_wizard/fake-payment/', $checkoutUrl);
@@ -55,8 +57,8 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
 
         $submission = $this->onlySubmission();
         self::assertSame(SubmissionStatus::Completed, $submission->getStatus());
-        self::assertSame(PaymentStatus::Completed, $submission->getLatestPayment()?->getStatus());
-        self::assertSame(1250, $submission->getLatestPayment()->getAmountCents());
+        self::assertSame(PaymentStatus::Completed, $this->payments()->latestOf($submission)?->getStatus());
+        self::assertSame(1250, $this->payments()->latestOf($submission)->getAmountCents());
     }
 
     private function onlySubmission(): WizardSubmission

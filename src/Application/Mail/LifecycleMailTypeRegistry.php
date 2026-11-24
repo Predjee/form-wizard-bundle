@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Mail;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
 
 final class LifecycleMailTypeRegistry
@@ -13,6 +14,11 @@ final class LifecycleMailTypeRegistry
      * @var array<string, LifecycleMailTypeInterface>|null
      */
     private ?array $types = null;
+
+    /**
+     * @var array<string, LifecycleMailTypeProviderInterface>
+     */
+    private array $owners = [];
 
     /**
      * @param iterable<LifecycleMailTypeProviderInterface> $providers
@@ -44,9 +50,21 @@ final class LifecycleMailTypeRegistry
                     throw new \LogicException(sprintf('Lifecycle mail type "%s" is registered twice.', $type->key()));
                 }
                 $types[$type->key()] = $type;
+                $this->owners[$type->key()] = $provider;
             }
         }
 
         return $this->types = $types;
+    }
+
+    /**
+     * Asks the provider that registered the type; an unregistered type never applies.
+     */
+    public function appliesToSubmission(LifecycleMailTypeInterface $type, WizardSubmissionInterface $submission): bool
+    {
+        $this->all();
+        $owner = $this->owners[$type->key()] ?? null;
+
+        return $owner !== null && $owner->appliesToSubmission($type, $submission);
     }
 }

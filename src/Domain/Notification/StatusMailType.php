@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Domain\Notification;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * Commerce lifecycle mails, sent for a payment status other than "paid"; the paid confirmation is the regular
@@ -33,17 +31,5 @@ enum StatusMailType: string implements LifecycleMailTypeInterface
             self::PaymentFailed => \in_array($status, [PaymentStatus::Failed, PaymentStatus::Cancelled, PaymentStatus::Expired], true),
             self::PaymentReminder => \in_array($status, [PaymentStatus::Open, PaymentStatus::Pending], true),
         };
-    }
-
-    /**
-     * Whether the mail fits the submission now: it still awaits payment and its latest attempt has a matching status.
-     */
-    public function appliesToSubmission(WizardSubmissionInterface $submission): bool
-    {
-        $payment = $submission->getLatestPayment();
-
-        return $submission->getStatus() === SubmissionStatus::AwaitingPayment
-            && $payment !== null
-            && $this->appliesTo($payment->getStatus());
     }
 }

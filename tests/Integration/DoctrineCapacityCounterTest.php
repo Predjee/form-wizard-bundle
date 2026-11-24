@@ -105,7 +105,8 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
         if ($paymentStartedAt !== null) {
             $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->markStarted($paymentStartedAt);
             $payment->transitionTo($paymentStatus);
-            $submission->addPayment($payment);
+            $this->em->persist($payment);
+            $submission->startHold($paymentStartedAt);
         }
         $this->em->persist($submission);
     }

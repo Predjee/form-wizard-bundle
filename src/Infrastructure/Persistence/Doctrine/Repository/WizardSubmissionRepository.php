@@ -9,8 +9,6 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
@@ -46,13 +44,6 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         $found = $this->find($uuid);
 
         return $found;
-    }
-
-    public function findPaymentByProviderReference(string $providerReference): ?SubmissionPayment
-    {
-        return $this->getEntityManager()->getRepository(SubmissionPayment::class)->findOneBy([
-            'providerReference' => $providerReference,
-        ]);
     }
 
     public function iterateByFormUuid(string $formUuid): iterable
@@ -207,25 +198,6 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     {
         return (int) $this->unconfirmed($type, $createdBefore)
             ->select('COUNT(s.uuid)')
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
-
-    /**
-     * Payments started in the window that never got a final status, which usually means a missed webhook.
-     */
-    public function countOpenPayments(\DateTimeImmutable $createdAfter, \DateTimeImmutable $createdBefore): int
-    {
-        return (int) $this->getEntityManager()->createQueryBuilder()
-            ->select('COUNT(p.id)')
-            ->from(SubmissionPayment::class, 'p')
-            ->andWhere('p.status IN (:statuses)')
-            ->andWhere('p.providerReference IS NOT NULL')
-            ->andWhere('p.createdAt >= :after')
-            ->andWhere('p.createdAt < :before')
-            ->setParameter('statuses', [PaymentStatus::Open->value, PaymentStatus::Pending->value])
-            ->setParameter('after', $createdAfter)
-            ->setParameter('before', $createdBefore)
             ->getQuery()
             ->getSingleScalarResult();
     }
