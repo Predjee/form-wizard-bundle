@@ -152,6 +152,25 @@ The webhook settings of a form move to `Form` (the form owns them); delivery, pa
 The Doctrine mapping `YiggleFormWizardBundle` (alias `YiggleFormWizard`, `src/Domain/Entity`) is gone; every entity is
 mapped per context. Messenger routing must use `Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook`.
 
+### `Upload` context (FW-703e3a)
+
+Storage, finalising and download URLs move to `Upload`. `Submission` may use `Upload`; `Upload` never uses
+`Submission` (ADR 013 §3). Storage paths, the session key and the admin download route do not change.
+
+| Before | Now |
+| --- | --- |
+| `Domain\Model\File\FileReference` | `Upload\Domain\Model\FileReference` |
+| `Domain\Model\File\FileKind` | `Form\Domain\Model\FileKind` (field setting) |
+| `Application\Contract\WizardFileStorageInterface` | `Upload\Application\Storage\WizardFileStorageInterface` |
+| `Application\Upload\UploadFinalizer` | `Upload\Application\Storage\UploadFinalizer` |
+| `Application\Contract\FileDownloadUrlGeneratorInterface` | `Upload\Application\Download\FileDownloadUrlGeneratorInterface` |
+| `Application\Contract\MediaUrlResolverInterface` | `Form\Application\Media\MediaUrlResolverInterface` |
+| `Infrastructure\Storage\FlysystemWizardFileStorage` | `Upload\Infrastructure\Flysystem\FlysystemWizardFileStorage` |
+| `Infrastructure\Sulu\Upload\SuluFileDownloadUrlGenerator` | `Upload\Infrastructure\Sulu\SuluFileDownloadUrlGenerator` |
+| `Infrastructure\Console\PurgeUploadsCommand` | `Upload\UserInterface\Command\PurgeUploadsCommand` |
+| `Presentation\Web\Upload\UploadSessionRegistry` | `Upload\Application\Storage\UploadOwnershipInterface`, implemented by `Upload\Infrastructure\Session\SessionUploadOwnership` |
+| `Infrastructure\Sulu\Admin\Controller\SubmissionFileDownloadController` | `Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController` |
+
 ### Step, field and step field interfaces removed (FW-703c2)
 
 Step, field and step field are plain entities of the form aggregate (ADR 013 §5); type-hint the classes instead.

@@ -6,7 +6,6 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Flow;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Application\Upload\UploadFinalizer;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -17,6 +16,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Upload\Application\Storage\UploadFinalizer;
 
 /**
  * @internal This service orchestrates creation of wizard submissions and is considered

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Storage;
+namespace Yiggle\FormWizardBundle\Upload\Infrastructure\Flysystem;
 
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\StorageAttributes;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
+use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 /**
  * @internal

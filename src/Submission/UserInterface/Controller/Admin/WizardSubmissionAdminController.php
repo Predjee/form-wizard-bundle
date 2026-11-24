@@ -14,7 +14,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationResender;
 use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
@@ -26,6 +25,7 @@ use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
  * Lists the submissions of a form with their confirmation status (VIEW) and sends a confirmation again (EDIT).

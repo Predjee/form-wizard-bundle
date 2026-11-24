@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Upload;
+namespace Yiggle\FormWizardBundle\Upload\Application\Storage;
 
-use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 /**
  * @internal Moves the uploads of a finished form from temporary storage to the submission.

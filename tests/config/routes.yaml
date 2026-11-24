@@ -23,7 +23,7 @@ admin_test_mail_controller:
     type: attribute
 
 admin_submission_file_controller:
-    resource: ../../src/Infrastructure/Sulu/Admin/Controller/SubmissionFileDownloadController.php
+    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionFileDownloadController.php
     type: attribute
 
 admin_processing_controller:

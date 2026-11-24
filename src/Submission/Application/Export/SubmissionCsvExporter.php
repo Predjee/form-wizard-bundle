@@ -7,9 +7,7 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Export;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
@@ -19,6 +17,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 /**
  * @internal Utility service used for exporting submission data.

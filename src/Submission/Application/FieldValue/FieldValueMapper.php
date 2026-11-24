@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\Application\FieldValue;
 
 use Symfony\Component\Translation\TranslatableMessage;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 final class FieldValueMapper
 {

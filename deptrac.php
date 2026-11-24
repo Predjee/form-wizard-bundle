@@ -41,7 +41,7 @@ return static function (DeptracConfig $config): void {
     $contextRules = [
         'Shared' => [],
         'Form' => ['Shared', 'Legacy'],
-        'Submission' => ['Form', 'Shared', 'Legacy'],
+        'Submission' => ['Form', 'Upload', 'Shared', 'Legacy'],
         'Upload' => ['Form', 'Shared', 'Legacy'],
         'Mail' => ['Submission', 'Form', 'Upload', 'Shared', 'Legacy'],
         'Webhook' => ['Submission', 'Form', 'Upload', 'Shared', 'Legacy'],

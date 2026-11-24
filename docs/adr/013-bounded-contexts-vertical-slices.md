@@ -94,7 +94,8 @@ are not used anywhere.
 Between contexts:
 
 - `Shared` depends on no context. `Form` depends on `Shared`.
-- `Submission` and `Upload` depend on `Form` and `Shared`.
+- `Upload` depends on `Form` and `Shared`. `Submission` depends on `Form`, `Upload` and `Shared`: the wizard runtime
+  stores, finalises, exports and purges uploads, while `Upload` never needs a submission (amended 2026-11-24).
 - `Mail` and `Webhook` depend on `Submission`, `Form`, `Upload` and `Shared`.
 - `Processing` may read any context, through its `Domain` and `Application` only.
 - `Commerce` may depend on every core context. **No core context depends on `Commerce`.** Commerce plugs into

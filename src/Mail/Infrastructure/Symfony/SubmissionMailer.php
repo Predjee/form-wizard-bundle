@@ -13,10 +13,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
@@ -36,6 +33,9 @@ use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Submission\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 final readonly class SubmissionMailer implements SubmissionMailerInterface, StatusMailerInterface, CustomerMailerInterface
 {

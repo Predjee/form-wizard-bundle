@@ -16,10 +16,10 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileKind;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
-use Yiggle\FormWizardBundle\Presentation\Web\Upload\UploadSessionRegistry;
+use Yiggle\FormWizardBundle\Form\Domain\Model\FileKind;
+use Yiggle\FormWizardBundle\Upload\Application\Storage\UploadOwnershipInterface;
+use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 /**
  * Uploads files right away and keeps only references in the wizard data, so files survive going back and forth
@@ -33,7 +33,7 @@ final class WizardFileUploadType extends AbstractType
 {
     public function __construct(
         private readonly WizardFileStorageInterface $storage,
-        private readonly UploadSessionRegistry $registry,
+        private readonly UploadOwnershipInterface $ownership,
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'yiggle_form_wizard.uploads.max_file_size_mb')]
         private readonly int $maxFileSizeMb = 10,
@@ -86,7 +86,7 @@ final class WizardFileUploadType extends AbstractType
 
                 $file = FileReference::create($upload->getClientOriginalName(), (int) $upload->getSize(), (string) $upload->getMimeType());
                 $this->storage->storeTemporary($file->id, $upload->getPathname());
-                $this->registry->own($file);
+                $this->ownership->own($file);
                 $files[] = $file;
             }
 
@@ -181,7 +181,7 @@ final class WizardFileUploadType extends AbstractType
                 continue;
             }
 
-            $file = $previous[$id] ?? $this->registry->get($id);
+            $file = $previous[$id] ?? $this->ownership->get($id);
             if ($file !== null && $this->storage->hasTemporary($id)) {
                 $kept[$id] = $file;
             }

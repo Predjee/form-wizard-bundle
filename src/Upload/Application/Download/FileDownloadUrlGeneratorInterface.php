@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Contract;
+namespace Yiggle\FormWizardBundle\Upload\Application\Download;
 
 interface FileDownloadUrlGeneratorInterface
 {

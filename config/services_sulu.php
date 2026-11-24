@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\EmailFieldProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\PropertyResolver\WizardSelectionPropertyResolver;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Upload\SuluFileDownloadUrlGenerator;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluAdminMailRecipient;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluMailLogoUrlResolver;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
+use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Upload\Infrastructure\Sulu\SuluFileDownloadUrlGenerator;
 
 return static function (ContainerConfigurator $container): void {
 
@@ -35,6 +35,7 @@ return static function (ContainerConfigurator $container): void {
     );
     $services->load('Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Sulu\\', '../src/Form/Infrastructure/Sulu/');
     $services->load('Yiggle\\FormWizardBundle\\Mail\\Infrastructure\\Sulu\\', '../src/Mail/Infrastructure/Sulu/');
+    $services->load('Yiggle\\FormWizardBundle\\Upload\\Infrastructure\\Sulu\\', '../src/Upload/Infrastructure/Sulu/');
     $services->load(
         'Yiggle\\FormWizardBundle\\Mail\\UserInterface\\Controller\\Admin\\',
         '../src/Mail/UserInterface/Controller/Admin/'

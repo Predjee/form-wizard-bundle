@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Contract;
+namespace Yiggle\FormWizardBundle\Upload\Application\Storage;
 
 /**
  * Stores uploads outside the webroot: first as temporary files while the form is being filled in,

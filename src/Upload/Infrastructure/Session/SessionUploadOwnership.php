@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Upload;
+namespace Yiggle\FormWizardBundle\Upload\Infrastructure\Session;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
+use Yiggle\FormWizardBundle\Upload\Application\Storage\UploadOwnershipInterface;
+use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 /**
- * Remembers which uploads belong to the visitor, so a posted file id can only refer to their own upload.
+ * Keeps the visitor's uploads in their session.
  *
  * @internal
  */
-final readonly class UploadSessionRegistry
+final readonly class SessionUploadOwnership implements UploadOwnershipInterface
 {
     private const string KEY = 'yiggle_form_wizard.uploads';
 
@@ -23,6 +24,7 @@ final readonly class UploadSessionRegistry
     ) {
     }
 
+    #[\Override]
     public function own(FileReference $file): void
     {
         $session = $this->requestStack->getSession();
@@ -32,6 +34,7 @@ final readonly class UploadSessionRegistry
         $session->set(self::KEY, \array_slice($owned, -self::LIMIT, null, true));
     }
 
+    #[\Override]
     public function get(string $id): ?FileReference
     {
         $request = $this->requestStack->getCurrentRequest();

@@ -41,6 +41,7 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/DependencyInjection/',
             __DIR__ . '/../src/Infrastructure/Sulu/',
             __DIR__ . '/../src/Mail/Infrastructure/Sulu/',
+            __DIR__ . '/../src/Upload/Infrastructure/Sulu/',
             __DIR__ . '/../src/Mail/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Webhook/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Form/Infrastructure/Sulu/',

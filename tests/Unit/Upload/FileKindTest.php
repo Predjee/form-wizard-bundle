@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Upload;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileKind;
-use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
+use Yiggle\FormWizardBundle\Form\Domain\Model\FileKind;
+use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 final class FileKindTest extends TestCase
 {
