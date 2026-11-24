@@ -13,8 +13,9 @@ deptrac:
     Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerTypeExtension:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableRowType
+    Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm:
+      - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
     Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm:
-      - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission
       - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
     Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface:
       - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface

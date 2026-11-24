@@ -10,6 +10,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -130,7 +131,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
                 'email' => $uuid . '@example.test',
             ],
         ]);
-        new \ReflectionProperty(WizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
+        new \ReflectionProperty(BaseWizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
         $this->em->persist($submission);
 
         return $submission;

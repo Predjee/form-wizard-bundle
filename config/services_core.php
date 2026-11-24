@@ -9,8 +9,6 @@ use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
@@ -23,7 +21,6 @@ use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInt
 use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxExportWriter;
@@ -64,8 +61,6 @@ return static function (ContainerConfigurator $container): void {
         ]);
 
     $services->alias(WizardFormProviderInterface::class, DoctrineWizardFormProvider::class)->public();
-    $services->alias(WizardFormRepositoryInterface::class, WizardFormRepository::class);
-    $services->alias(WizardSubmissionRepositoryInterface::class, WizardSubmissionRepository::class);
     $services->alias(SubmissionAdminQueryInterface::class, WizardSubmissionRepository::class);
     $services->alias(SubmissionExportSourceInterface::class, WizardSubmissionRepository::class);
     $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);

@@ -140,7 +140,7 @@ final class ConditionConsumersTest extends TestCase
         }));
         $events = $this->createMock(EventDispatcherInterface::class);
         $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (WizardSubmissionCreatedEvent $event): bool => $event->payload === $expected));
-        $creator = new WizardSubmissionCreator($this->calculator(), $repository, new WizardSubmissionFactory(), $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings));
+        $creator = new WizardSubmissionCreator($this->calculator(), $repository, new WizardSubmissionFactory(WizardSubmission::class), $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings));
         $result = $creator->create($wizard, $data, 'EUR');
         self::assertTrue($result['held']);
         self::assertArrayHasKey('paid', $data->steps['second']);

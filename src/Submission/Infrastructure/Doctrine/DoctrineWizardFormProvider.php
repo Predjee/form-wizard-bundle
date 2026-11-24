@@ -6,11 +6,9 @@ namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
@@ -28,13 +26,13 @@ final readonly class DoctrineWizardFormProvider implements WizardFormProviderInt
     #[\Override]
     public function getForm(string $uuid): ?WizardFormInterface
     {
-        return $this->em->find(WizardForm::class, $uuid);
+        return $this->em->find(WizardFormInterface::class, $uuid);
     }
 
     #[\Override]
     public function getForms(bool $publishedOnly = false): array
     {
-        $qb = $this->em->createQueryBuilder()->select('f')->from(WizardForm::class, 'f')->orderBy('f.title', 'ASC');
+        $qb = $this->em->createQueryBuilder()->select('f')->from(WizardFormInterface::class, 'f')->orderBy('f.title', 'ASC');
         if ($publishedOnly) {
             $qb->andWhere('f.published = true');
         }
@@ -46,7 +44,7 @@ final readonly class DoctrineWizardFormProvider implements WizardFormProviderInt
     #[\Override]
     public function getSubmission(string $reference): ?WizardSubmissionInterface
     {
-        return $this->em->find(WizardSubmission::class, $reference);
+        return $this->em->find(WizardSubmissionInterface::class, $reference);
     }
 
     #[\Override]
@@ -74,7 +72,7 @@ final readonly class DoctrineWizardFormProvider implements WizardFormProviderInt
     private function submissions(string $formUuid, array $statuses): QueryBuilder
     {
         $qb = $this->em->createQueryBuilder()
-            ->from(WizardSubmission::class, 's')
+            ->from(WizardSubmissionInterface::class, 's')
             ->andWhere('IDENTITY(s.form) = :form')
             ->setParameter('form', $formUuid);
         if ($statuses !== []) {

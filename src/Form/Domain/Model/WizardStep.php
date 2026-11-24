@@ -76,7 +76,6 @@ class WizardStep
 
     public function setForm(WizardFormInterface $form): self
     {
-        assert($form instanceof WizardForm);
         $this->form = $form;
 
         return $this;

@@ -10,6 +10,7 @@ use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
 use Sulu\Component\Rest\RestHelperInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
@@ -20,7 +21,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormFactoryInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
@@ -28,6 +30,9 @@ use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 #[Route('/admin/api/fw/forms')]
 final class WizardFormAdminController extends AbstractController implements SecuredControllerInterface
 {
+    /**
+     * @param class-string<WizardFormInterface> $formClass
+     */
     public function __construct(
         private readonly WizardFormRepositoryInterface $forms,
         private readonly WizardFormAggregateUpdater $updater,
@@ -37,6 +42,9 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly CapacityService $capacity,
         private readonly TranslatorInterface $translator,
         private readonly WizardFormAdminSections $sections,
+        private readonly WizardFormFactoryInterface $factory,
+        #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
+        private readonly string $formClass,
     ) {
     }
 
@@ -44,7 +52,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     public function list(): JsonResponse
     {
         $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('fw_forms_list');
-        $listBuilder = $this->listBuilderFactory->create(WizardForm::class);
+        $listBuilder = $this->listBuilderFactory->create($this->formClass);
         /** @phpstan-ignore-next-line */
         $listBuilder->setIdField($fieldDescriptors['id']);
 
@@ -68,7 +76,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     public function postAction(Request $request, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
         // Persisted first: sections of other contexts store entities that take the form's identity.
-        $form = new WizardForm();
+        $form = $this->factory->createNew();
         $this->forms->add($form);
         try {
             $this->updater->apply($form, $input, $request->toArray());

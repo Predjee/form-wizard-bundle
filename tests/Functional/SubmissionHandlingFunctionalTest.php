@@ -11,6 +11,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -149,7 +150,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $payment = new SubmissionPayment($new, 1250, 'EUR', 'test')->markStarted(new \DateTimeImmutable('2026-02-10 10:01'));
         $payment->transitionTo(PaymentStatus::Completed, new \DateTimeImmutable('2026-02-10 10:02'));
         $this->em->persist($payment);
-        new \ReflectionProperty(WizardSubmission::class, 'completedAt')->setValue($new, new \DateTimeImmutable('2026-02-10 10:02'));
+        new \ReflectionProperty(BaseWizardSubmission::class, 'completedAt')->setValue($new, new \DateTimeImmutable('2026-02-10 10:02'));
         $notification = new SentMail($new, 'confirmation');
         new \ReflectionProperty(SentMail::class, 'sentAt')->setValue($notification, new \DateTimeImmutable('2026-02-10 10:03'));
         $this->em->persist($notification);
@@ -170,7 +171,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
                 'email' => $uuid . '@example.test',
             ],
         ]);
-        new \ReflectionProperty(WizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
+        new \ReflectionProperty(BaseWizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
         $this->em->persist($submission);
 
         return $submission;

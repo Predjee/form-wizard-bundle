@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Integration;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -87,7 +88,7 @@ final class DoctrineWizardFormProviderTest extends IntegrationTestCase
         $submission = new WizardSubmission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
-        new \ReflectionProperty(WizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
+        new \ReflectionProperty(BaseWizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
         $this->em->persist($submission);
     }
 

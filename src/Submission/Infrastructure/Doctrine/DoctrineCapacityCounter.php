@@ -7,11 +7,10 @@ namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityCounterInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal
@@ -45,7 +44,7 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
     public function exclusively(WizardFormInterface $form, callable $operation): mixed
     {
         return $this->em->wrapInTransaction(function () use ($form, $operation): mixed {
-            $this->em->find(WizardForm::class, $form->getUuid(), LockMode::PESSIMISTIC_WRITE);
+            $this->em->find(WizardFormInterface::class, $form->getUuid(), LockMode::PESSIMISTIC_WRITE);
 
             return $operation();
         });
@@ -54,7 +53,7 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
     private function taken(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission): QueryBuilder
     {
         $qb = $this->em->createQueryBuilder()
-            ->from(WizardSubmission::class, 's')
+            ->from(WizardSubmissionInterface::class, 's')
             ->andWhere('IDENTITY(s.form) = :form')
             // An awaiting submission holds its place from its latest hold start (a payment attempt), or from creation.
             ->andWhere('s.status = :completed OR (s.status = :awaiting AND COALESCE(s.holdStartedAt, s.createdAt) >= :since)')

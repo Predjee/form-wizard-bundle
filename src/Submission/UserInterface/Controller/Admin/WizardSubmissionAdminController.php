@@ -23,7 +23,7 @@ use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInt
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
 
@@ -63,14 +63,14 @@ final class WizardSubmissionAdminController extends AbstractController implement
 
         $filter = SubmissionListFilter::fromQuery($request->query->all('filter'));
         $result = $this->queries->findPageForForm($form->getUuid(), $page, $limit, $search !== '' ? $search : null, $filter);
-        $uuids = array_map(static fn (WizardSubmission $submission): string => $submission->getUuid(), $result['items']);
+        $uuids = array_map(static fn (WizardSubmissionInterface $submission): string => $submission->getUuid(), $result['items']);
         $sentAt = $this->queries->sentAt($uuids, SendConfirmationMailsHandler::TYPE);
         $locale = $request->getLocale();
 
         return new JsonResponse([
             '_embedded' => [
                 SubmissionAdminKeys::RESOURCE_KEY => array_map(
-                    fn (WizardSubmission $submission): array => $this->row($submission, $sentAt[$submission->getUuid()] ?? null, $locale),
+                    fn (WizardSubmissionInterface $submission): array => $this->row($submission, $sentAt[$submission->getUuid()] ?? null, $locale),
                     $result['items'],
                 ),
             ],
@@ -143,7 +143,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     /**
      * @return array<string, string|bool|null>
      */
-    private function row(WizardSubmission $submission, ?\DateTimeImmutable $confirmedAt, string $locale): array
+    private function row(WizardSubmissionInterface $submission, ?\DateTimeImmutable $confirmedAt, string $locale): array
     {
         $cents = $submission->getTotalAmountCents();
 
@@ -158,7 +158,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         ];
     }
 
-    private function confirmation(WizardSubmission $submission, ?\DateTimeImmutable $confirmedAt, string $locale): string
+    private function confirmation(WizardSubmissionInterface $submission, ?\DateTimeImmutable $confirmedAt, string $locale): string
     {
         if ($confirmedAt !== null) {
             return $this->translator->trans('yiggle_form_wizard.submissions.confirmation.sent', [

@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Tests\Functional;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -76,7 +77,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         $submission = new WizardSubmission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
-        new \ReflectionProperty(WizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
+        new \ReflectionProperty(BaseWizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
         if ($paymentReference !== null) {
             $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
             $payment->setProviderReference($paymentReference);

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle;
 
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
+use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
@@ -12,33 +14,62 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\CommerceConfigurator;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
+use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\ResolveTargetEntitiesPass;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
+use Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGate;
 use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Twig\Component\FormWizard;
 
 final class YiggleFormWizardBundle extends AbstractBundle
 {
+    /**
+     * Aggregate roots hosts may extend with their own data (ADR 013 §5).
+     */
+    private const array OBJECTS = [
+        'form' => [
+            'interface' => WizardFormInterface::class,
+            'base' => BaseWizardForm::class,
+            'model' => WizardForm::class,
+            'repository_interface' => WizardFormRepositoryInterface::class,
+            'repository' => WizardFormRepository::class,
+        ],
+        'submission' => [
+            'interface' => WizardSubmissionInterface::class,
+            'base' => BaseWizardSubmission::class,
+            'model' => WizardSubmission::class,
+            'repository_interface' => WizardSubmissionRepositoryInterface::class,
+            'repository' => WizardSubmissionRepository::class,
+        ],
+    ];
+
     #[\Override]
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
         // Run after autoconfiguration and before Twig collects extension services.
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
+        $container->addCompilerPass(new ResolveTargetEntitiesPass());
         $container->addCompilerPass(new UniqueTaggedKeysPass([
             AsWizardFieldType::TAG => 'key',
             ...CommerceConfigurator::UNIQUE_TAGGED_KEYS,
@@ -64,6 +95,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
             ->end()
             ->children()
                 ->booleanNode('enable_sulu')->defaultTrue()->end()
+                ->append(self::objectsNode())
                 ->arrayNode('notifiers')
                     ->addDefaultsIfNotSet()
                     ->children()
@@ -362,6 +394,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         );
 
         $container->import('../config/services_core.php');
+        self::loadObjects($config['objects'], $container, $builder);
 
         $container->services()->alias(CompletionGateInterface::class, DirectCompletionGate::class);
 
@@ -461,11 +494,9 @@ final class YiggleFormWizardBundle extends AbstractBundle
                     ...new CommerceConfigurator()->doctrineMappings(),
                 ],
                 'resolve_target_entities' => [
-                    WizardFormInterface::class => WizardForm::class,
                     WizardStep::class => WizardStep::class,
                     WizardField::class => WizardField::class,
                     WizardStepField::class => WizardStepField::class,
-                    WizardSubmissionInterface::class => WizardSubmission::class,
                 ],
             ],
         ]);
@@ -565,5 +596,63 @@ final class YiggleFormWizardBundle extends AbstractBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
+    }
+
+    private static function objectsNode(): ArrayNodeDefinition
+    {
+        $objects = new TreeBuilder('objects')->getRootNode()
+            ->info('Entity and repository classes of the aggregate roots. Extend the base class to add data; do not implement the interface yourself.')
+            ->addDefaultsIfNotSet();
+        $children = $objects->children();
+        foreach (self::OBJECTS as $name => $object) {
+            $children
+                ->arrayNode($name)
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('model')
+                            ->defaultValue($object['model'])
+                            ->validate()
+                                ->ifTrue(static fn (mixed $class): bool => ! \is_string($class) || ! is_subclass_of($class, $object['base']))
+                                ->thenInvalid('%s must be a class extending ' . $object['base'] . '.')
+                            ->end()
+                        ->end()
+                        ->scalarNode('repository')
+                            ->info('Service id; must implement ' . $object['repository_interface'] . '.')
+                            ->defaultValue($object['repository'])
+                            ->cannotBeEmpty()
+                        ->end()
+                    ->end()
+                ->end();
+        }
+
+        return $objects;
+    }
+
+    /**
+     * @param array<string, array{model: class-string, repository: string}> $config
+     */
+    private static function loadObjects(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
+    {
+        $targets = [];
+        $replaced = [];
+        foreach (self::OBJECTS as $name => $object) {
+            $model = $config[$name]['model'];
+            $builder->setParameter(\sprintf('yiggle_form_wizard.model.%s.class', $name), $model);
+            $container->services()->alias($object['repository_interface'], $config[$name]['repository']);
+            $targets[$object['interface']] = $model;
+            if ($model !== $object['model']) {
+                $replaced[] = $object['model'];
+            }
+        }
+        $builder->setParameter(ResolveTargetEntitiesPass::PARAMETER, $targets);
+
+        if ($replaced !== []) {
+            $container->services()
+                ->set(ReplacedModelMetadataListener::class)
+                ->args([$replaced])
+                ->tag('doctrine.event_listener', [
+                    'event' => 'loadClassMetadata',
+                ]);
+        }
     }
 }

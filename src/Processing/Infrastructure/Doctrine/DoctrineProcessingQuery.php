@@ -9,7 +9,7 @@ use Doctrine\ORM\QueryBuilder;
 use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal
@@ -24,7 +24,7 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     #[\Override]
     public function findUnconfirmed(string $mailType, \DateTimeImmutable $createdBefore, int $limit): array
     {
-        /** @var list<WizardSubmission> $items */
+        /** @var list<WizardSubmissionInterface> $items */
         $items = $this->unconfirmed($mailType, $createdBefore)
             ->orderBy('s.createdAt', 'ASC')
             ->setMaxResults($limit)
@@ -49,7 +49,7 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
         /** @var list<array{status: SubmissionStatus|string, count: int|string}> $rows */
         $rows = $this->entityManager->createQueryBuilder()
             ->select('s.status AS status', 'COUNT(s.uuid) AS count')
-            ->from(WizardSubmission::class, 's')
+            ->from(WizardSubmissionInterface::class, 's')
             ->andWhere('s.createdAt >= :since')
             ->setParameter('since', $since)
             ->groupBy('s.status')
@@ -90,7 +90,7 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     {
         return $this->entityManager->createQueryBuilder()
             ->select('s')
-            ->from(WizardSubmission::class, 's')
+            ->from(WizardSubmissionInterface::class, 's')
             ->andWhere('s.status = :completed')
             ->andWhere('s.createdAt < :before')
             ->andWhere(\sprintf('NOT EXISTS (SELECT n.id FROM %s n WHERE n.submission = s AND n.type = :type)', SentMail::class))

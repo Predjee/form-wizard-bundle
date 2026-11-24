@@ -6,20 +6,28 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
- * @internal
- * @extends ServiceEntityRepository<WizardForm>
+ * Default repository of the configured form model (`yiggle_form_wizard.objects.form`).
+ *
+ * @extends ServiceEntityRepository<BaseWizardForm>
  */
-final class WizardFormRepository extends ServiceEntityRepository implements WizardFormRepositoryInterface
+class WizardFormRepository extends ServiceEntityRepository implements WizardFormRepositoryInterface
 {
-    public function __construct(ManagerRegistry $registry)
-    {
-        parent::__construct($registry, WizardForm::class);
+    /**
+     * @param class-string<BaseWizardForm> $entityClass
+     */
+    public function __construct(
+        ManagerRegistry $registry,
+        #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
+        string $entityClass,
+    ) {
+        parent::__construct($registry, $entityClass);
     }
 
     #[\Override]
@@ -30,7 +38,7 @@ final class WizardFormRepository extends ServiceEntityRepository implements Wiza
 
     /**
      * @param list<string> $uuids
-     * @return list<WizardForm>
+     * @return list<WizardFormInterface>
      */
     #[\Override]
     public function findByUuids(array $uuids): array
@@ -41,7 +49,7 @@ final class WizardFormRepository extends ServiceEntityRepository implements Wiza
     }
 
     /**
-     * @return list<WizardForm>
+     * @return list<WizardFormInterface>
      */
     #[\Override]
     public function findAll(): array
@@ -80,10 +88,10 @@ final class WizardFormRepository extends ServiceEntityRepository implements Wiza
     {
         $qb = $this->getEntityManager()->createQueryBuilder();
 
-        /** @var WizardForm|null $form */
+        /** @var WizardFormInterface|null $form */
         $form = $qb
             ->select('f', 's', 'sf', 'field')
-            ->from(WizardForm::class, 'f')
+            ->from($this->getEntityName(), 'f')
             ->leftJoin('f.steps', 's')
             ->leftJoin('s.stepFields', 'sf')
             ->leftJoin('sf.field', 'field')
@@ -95,10 +103,10 @@ final class WizardFormRepository extends ServiceEntityRepository implements Wiza
         return $form;
     }
 
-    private function entity(WizardFormInterface $wizardForm): WizardForm
+    private function entity(WizardFormInterface $wizardForm): BaseWizardForm
     {
-        if (! $wizardForm instanceof WizardForm) {
-            throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', WizardForm::class, $wizardForm::class));
+        if (! $wizardForm instanceof BaseWizardForm) {
+            throw new \InvalidArgumentException(sprintf('Expected a subclass of %s, got %s.', BaseWizardForm::class, $wizardForm::class));
         }
 
         return $wizardForm;

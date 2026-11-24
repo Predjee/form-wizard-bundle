@@ -6,31 +6,39 @@ namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportFilter;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
- * @internal
- * @extends ServiceEntityRepository<WizardSubmission>
+ * Default repository of the configured submission model (`yiggle_form_wizard.objects.submission`).
+ *
+ * @extends ServiceEntityRepository<BaseWizardSubmission>
  */
-final class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface
+class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface
 {
-    public function __construct(ManagerRegistry $registry)
-    {
-        parent::__construct($registry, WizardSubmission::class);
+    /**
+     * @param class-string<BaseWizardSubmission> $entityClass
+     */
+    public function __construct(
+        ManagerRegistry $registry,
+        #[Autowire(param: 'yiggle_form_wizard.model.submission.class')]
+        string $entityClass,
+    ) {
+        parent::__construct($registry, $entityClass);
     }
 
     public function save(WizardSubmissionInterface $submission, bool $flush = true): void
     {
-        if (! $submission instanceof WizardSubmission) {
-            throw new \InvalidArgumentException('Expected concrete WizardSubmission entity.');
+        if (! $submission instanceof BaseWizardSubmission) {
+            throw new \InvalidArgumentException(sprintf('Expected a subclass of %s, got %s.', BaseWizardSubmission::class, $submission::class));
         }
 
         $this->getEntityManager()->persist($submission);
@@ -48,7 +56,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
 
     public function findByUuid(string $uuid): ?WizardSubmissionInterface
     {
-        /** @var WizardSubmission|null $found */
+        /** @var WizardSubmissionInterface|null $found */
         $found = $this->find($uuid);
 
         return $found;
@@ -65,7 +73,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     }
 
     /**
-     * @return iterable<WizardSubmission>
+     * @return iterable<WizardSubmissionInterface>
      */
     public function iterateForExport(string $formUuid, SubmissionExportFilter $filter): iterable
     {
@@ -97,7 +105,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     /**
      * Newest first. The search matches the reference or any answer, e.g. an email address or a name.
      *
-     * @return array{items: list<WizardSubmission>, total: int}
+     * @return array{items: list<WizardSubmissionInterface>, total: int}
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array
     {
@@ -125,7 +133,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
 
         $total = (int) (clone $qb)->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
 
-        /** @var list<WizardSubmission> $items */
+        /** @var list<WizardSubmissionInterface> $items */
         $items = $qb->orderBy('s.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit)
@@ -186,7 +194,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     }
 
     /**
-     * @return iterable<WizardSubmission>
+     * @return iterable<WizardSubmissionInterface>
      */
     public function iterateCreatedBefore(\DateTimeImmutable $before, ?string $formUuid = null): iterable
     {
