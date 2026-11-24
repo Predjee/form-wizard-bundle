@@ -20,9 +20,18 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class WizardDefinitionValidatorTest extends TestCase
 {
+    private InMemoryFormPaymentSettings $paymentSettings;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->paymentSettings = new InMemoryFormPaymentSettings();
+    }
+
     public function testAValidFormHasNoProblems(): void
     {
         self::assertSame([], $this->validator()->validate($this->validForm()));
@@ -69,7 +78,7 @@ final class WizardDefinitionValidatorTest extends TestCase
     public function testPaymentWithoutProviderOrPricesIsReported(): void
     {
         $form = $this->validForm();
-        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
 
         self::assertSame([
             'Payment is enabled, but no payment provider is chosen.',
@@ -80,24 +89,24 @@ final class WizardDefinitionValidatorTest extends TestCase
     public function testPaymentProviderMustBeInstalledAndEnabled(): void
     {
         $form = $this->validForm();
-        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
-        $form->setPaymentSettings($form->getPaymentSettings()->withFixedAmount('10,00'));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withFixedAmount('10,00'));
 
-        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentProvider('unknown'));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('unknown'));
         self::assertSame(['The payment provider "unknown" is not installed.'], $this->validator()->validate($form));
 
-        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentProvider('disabled'));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('disabled'));
         self::assertSame(['The payment provider "disabled" is not enabled.'], $this->validator()->validate($form));
 
-        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentProvider('enabled'));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('enabled'));
         self::assertSame([], $this->validator()->validate($form));
     }
 
     public function testAPriceAwareFieldCountsAsPrice(): void
     {
         $form = $this->validForm();
-        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
-        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentProvider('enabled'));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('enabled'));
         $this->addField($form, 'tickets', 'priced');
 
         self::assertSame([], $this->validator()->validate($form));
@@ -206,7 +215,7 @@ final class WizardDefinitionValidatorTest extends TestCase
             ],
         ]);
 
-        return new WizardDefinitionValidator($fieldTypes, $providers);
+        return new WizardDefinitionValidator($fieldTypes, $providers, $this->paymentSettings);
     }
 
     private function pricedHandler(): WizardFieldTypeHandlerInterface

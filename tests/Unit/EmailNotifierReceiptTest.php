@@ -11,9 +11,11 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
@@ -25,6 +27,7 @@ use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class EmailNotifierReceiptTest extends TestCase
 {
@@ -42,7 +45,7 @@ final class EmailNotifierReceiptTest extends TestCase
 
         $wizard = new WizardForm('form');
         $wizard->setTitle('Registration');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withIncludeReceiptInAdminMail($enabled));
         $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
@@ -59,7 +62,7 @@ final class EmailNotifierReceiptTest extends TestCase
         $payment->transitionTo(PaymentStatus::Completed);
         $submission->method('getLatestPayment')->willReturn($payment);
 
-        new EmailNotifier($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
+        new EmailNotifier($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, commerce: new CommerceFeature(true, $paymentSettings))
             ->notify($wizard, $submission);
 
         self::assertCount(1, $sent);

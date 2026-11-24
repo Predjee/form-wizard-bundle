@@ -16,6 +16,7 @@ use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
@@ -23,6 +24,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
@@ -37,9 +39,18 @@ use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardSubmissionFactory;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class ConditionConsumersTest extends TestCase
 {
+    private InMemoryFormPaymentSettings $paymentSettings;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->paymentSettings = new InMemoryFormPaymentSettings();
+    }
+
     public function testPricingSkipsHiddenFieldAndBasePricesButIncludesVisiblePrices(): void
     {
         $wizard = $this->wizard();
@@ -67,7 +78,7 @@ final class ConditionConsumersTest extends TestCase
         $submission->setForm($wizard);
         $submission->setData($this->answers());
         $submission->setStatus(SubmissionStatus::Completed);
-        $exporter = new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $this->translator(), new ConditionEvaluator());
+        $exporter = new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), commerce: new CommerceFeature(true, $this->paymentSettings));
         $headers = $exporter->buildHeaders($wizard);
         $rows = $exporter->rowsForSubmission($wizard, $submission);
         self::assertContains('Extra', $headers);
@@ -128,7 +139,7 @@ final class ConditionConsumersTest extends TestCase
         }));
         $events = $this->createMock(EventDispatcherInterface::class);
         $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (WizardSubmissionCreatedEvent $event): bool => $event->payload === $expected));
-        $creator = new WizardSubmissionCreator(new RequestStack(), $this->createStub(ReturnUrlServiceInterface::class), $this->calculator(), $repository, new WizardSubmissionFactory(), $events, new ConditionEvaluator(), new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class)));
+        $creator = new WizardSubmissionCreator(new RequestStack(), $this->createStub(ReturnUrlServiceInterface::class), $this->calculator(), $repository, new WizardSubmissionFactory(), $events, new ConditionEvaluator(), new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings));
         $result = $creator->create($wizard, $data, 'EUR');
         self::assertTrue($result['held']);
         self::assertArrayHasKey('paid', $data->steps['second']);
@@ -138,7 +149,7 @@ final class ConditionConsumersTest extends TestCase
     {
         return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([
             CheckboxWithPriceFieldTypeHandler::KEY => fn (): CheckboxWithPriceFieldTypeHandler => new CheckboxWithPriceFieldTypeHandler($this->translator()),
-        ])), new ConditionEvaluator());
+        ])), new ConditionEvaluator(), paymentSettings: $this->paymentSettings);
     }
 
     private function translator(): TranslatorInterface
@@ -173,8 +184,7 @@ final class ConditionConsumersTest extends TestCase
     {
         $wizard = new WizardForm('wizard');
         $wizard->setTitle('Registration');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withFixedAmount('10.00'));
+        $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, fixedAmount: '10.00'));
         $first = new WizardStep('first');
         $wizard->addStep($first);
         $this->field($first, 'gate', 'Gate', 'checkbox', 0);

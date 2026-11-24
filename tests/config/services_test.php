@@ -20,6 +20,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Export\ExportFilterFactory
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\SubmissionDetailBuilder;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Tests\Controller\TestAdminControllerFactory;
 use Yiggle\FormWizardBundle\Tests\Controller\TestExportController;
@@ -59,6 +60,9 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_subscriber');
 
     $services->set(UnavailableListServices::class);
+
+    $services->set(WizardFormAdminSections::class)
+        ->autowire();
 
     $services->set(WizardFormAggregateUpdater::class)
         ->autowire();

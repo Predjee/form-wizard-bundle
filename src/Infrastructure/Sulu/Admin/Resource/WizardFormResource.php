@@ -12,12 +12,13 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 /**
  * @phpstan-import-type SuccessLink from Types
  */
-final readonly class WizardFormResource
+final readonly class WizardFormResource implements \JsonSerializable
 {
     /**
      * @param SuccessLink|null $successLink
      * @param array<int, array{email: string, name: string|null, receiverType: string, type: string, conditions: array<string, mixed>|null}> $receivers
      * @param array<int, WizardStepResource> $steps
+     * @param array<string, mixed> $sections fields of other contexts, see WizardFormAdminSectionInterface
      */
     public function __construct(
         public string $id,
@@ -28,17 +29,12 @@ final readonly class WizardFormResource
          * @var list<array{type: string, id: string, url: string, events: list<string>, secret: string}>
          */
         public array $webhooks,
-        public string $currency,
         public ?string $openUntil,
         public ?string $closedMessage,
         public ?int $maxRegistrations,
-        public bool $discountCodesEnabled,
         public string $retentionMonths,
         public bool $captchaEnabled,
         public bool $showSummary,
-        public bool $showReceipt,
-        public string $paymentMode,
-        public ?string $paymentProvider,
         public ?string $submitLabel,
         public ?string $successTitle,
         public ?string $successText,
@@ -76,16 +72,19 @@ final readonly class WizardFormResource
         public ?string $customerEmailToField,
         public array $receivers,
         public array $steps,
-        public ?string $fixedAmount,
         public ?string $paymentPendingTitle,
         public ?string $paymentPendingText,
         public ?string $paymentFailedTitle,
         public ?string $failedMailText,
-        public ?string $renderVariant
+        public ?string $renderVariant,
+        private array $sections = [],
     ) {
     }
 
-    public static function fromEntity(WizardFormInterface $form): self
+    /**
+     * @param array<string, mixed> $sections
+     */
+    public static function fromEntity(WizardFormInterface $form, array $sections = []): self
     {
         $failed = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentFailed);
         $branding = $form->getMailSettings()->getMailBranding();
@@ -121,17 +120,12 @@ final readonly class WizardFormResource
                 'type' => 'webhook',
                 ...$webhook->toArray(),
             ], $form->getWebhooks()),
-            currency: $form->getPaymentSettings()->getCurrency(),
             openUntil: $form->getAvailabilitySettings()->getOpenUntil()?->format('Y-m-d\\TH:i:s'),
             closedMessage: $form->getAvailabilitySettings()->getClosedMessage(),
             maxRegistrations: $form->getAvailabilitySettings()->getMaxRegistrations(),
-            discountCodesEnabled: $form->getPaymentSettings()->isDiscountCodesEnabled(),
             retentionMonths: $form->getRetentionMonths() === null ? 'default' : (string) $form->getRetentionMonths(),
             captchaEnabled: $form->isCaptchaEnabled(),
             showSummary: $form->getShowSummary(),
-            showReceipt: $form->getPaymentSettings()->getShowReceipt(),
-            paymentMode: $form->getPaymentSettings()->getPaymentMode()->value,
-            paymentProvider: $form->getPaymentSettings()->getPaymentProvider(),
             submitLabel: $form->getCompletionMessages()->getSubmitLabel(),
             paymentPendingTitle: $form->getCompletionMessages()->getPaymentPendingTitle(),
             paymentPendingText: $form->getCompletionMessages()->getPaymentPendingText(),
@@ -176,8 +170,20 @@ final readonly class WizardFormResource
                 WizardStepResource::fromEntity(...),
                 $form->getOrderedSteps()
             ),
-            fixedAmount: $form->getPaymentSettings()->getFixedAmount(),
             renderVariant: $form->getRenderVariant()->value,
+            sections: $sections,
         );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[\Override]
+    public function jsonSerialize(): array
+    {
+        $fields = get_object_vars($this);
+        unset($fields['sections']);
+
+        return [...$fields, ...$this->sections];
     }
 }

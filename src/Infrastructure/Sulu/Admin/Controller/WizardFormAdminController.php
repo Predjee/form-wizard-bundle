@@ -23,6 +23,7 @@ use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Resource\WizardFormResource;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater;
 
 #[Route('/admin/api/fw/forms')]
@@ -37,6 +38,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly RestHelperInterface $restHelper,
         private readonly CapacityService $capacity,
         private readonly TranslatorInterface $translator,
+        private readonly WizardFormAdminSections $sections,
     ) {
     }
 
@@ -65,21 +67,22 @@ final class WizardFormAdminController extends AbstractController implements Secu
      * Named for SuluSecurityListener to map POST requests to the ADD permission.
      */
     #[Route('', name: 'fw_forms_create', methods: ['POST'])]
-    public function postAction(#[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
+    public function postAction(Request $request, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
+        // Persisted first: sections of other contexts store entities that take the form's identity.
         $form = new WizardForm();
+        $this->em->persist($form);
         try {
-            $this->updater->apply($form, $input);
+            $this->updater->apply($form, $input, $request->toArray());
         } catch (InvalidWizardDefinition $exception) {
             return $this->json([
                 'message' => $exception->getMessage(),
             ], 422);
         }
 
-        $this->em->persist($form);
         $this->em->flush();
 
-        return $this->json(WizardFormResource::fromEntity($form), 201);
+        return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)), 201);
     }
 
     #[Route('/{id}', name: 'fw_forms_detail', methods: ['GET'])]
@@ -92,11 +95,11 @@ final class WizardFormAdminController extends AbstractController implements Secu
             ], 404);
         }
 
-        return $this->json(WizardFormResource::fromEntity($form));
+        return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)));
     }
 
     #[Route('/{id}', name: 'fw_forms_update', methods: ['PUT'])]
-    public function update(string $id, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
+    public function update(Request $request, string $id, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
         $form = $this->forms->findWithStructure($id);
         if (! $form) {
@@ -106,7 +109,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         }
 
         try {
-            $this->updater->apply($form, $input);
+            $this->updater->apply($form, $input, $request->toArray());
         } catch (InvalidWizardDefinition $exception) {
             return $this->json([
                 'message' => $exception->getMessage(),
@@ -114,7 +117,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         }
         $this->em->flush();
 
-        return $this->json(WizardFormResource::fromEntity($form));
+        return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)));
     }
 
     #[Route('/{id}', name: 'fw_forms_delete', methods: ['DELETE'])]

@@ -9,7 +9,6 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
@@ -41,8 +40,6 @@ final class EmailNotifierCustomerMailTest extends TestCase
             ->withSubject(null)
             ->withMailTextCustomer(null)
             ->withIncludeFormCopyInCustomerMail(false));
-        $wizard->method('getPaymentSettings')->willReturn(new PaymentSettings()
-            ->withPaymentMode(\Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode::None));
         $field = new \Yiggle\FormWizardBundle\Domain\Entity\WizardField('email-field');
         $field->setName('email');
         $field->setType('email');
@@ -84,8 +81,6 @@ final class EmailNotifierCustomerMailTest extends TestCase
             ->withSubject(null)
             ->withMailTextCustomer(null)
             ->withIncludeFormCopyInCustomerMail(false));
-        $wizard->method('getPaymentSettings')->willReturn(new PaymentSettings()
-            ->withPaymentMode(\Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode::None));
         $field = new \Yiggle\FormWizardBundle\Domain\Entity\WizardField('email-field');
         $field->setName('email');
         $field->setType('email');

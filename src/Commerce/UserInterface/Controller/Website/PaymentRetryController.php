@@ -15,6 +15,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 
 /**
@@ -31,6 +32,7 @@ final class PaymentRetryController extends AbstractController
         #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
         private readonly UriSigner $uriSigner,
         private readonly LoggerInterface $logger,
+        private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
     ) {
     }
 
@@ -43,7 +45,7 @@ final class PaymentRetryController extends AbstractController
         }
 
         $wizard = $found->getForm();
-        $payable = $wizard->getPaymentSettings()->getPaymentProvider() !== null
+        $payable = $this->paymentSettings->settingsFor($wizard)->getPaymentProvider() !== null
             && (StatusMailType::PaymentFailed->appliesToSubmission($found) || StatusMailType::PaymentReminder->appliesToSubmission($found));
         $failed = false;
 

@@ -9,7 +9,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
@@ -60,9 +59,6 @@ class WizardForm implements WizardFormInterface
     #[ORM\Embedded(class: MailSettings::class, columnPrefix: false)]
     private MailSettings $mailSettings;
 
-    #[ORM\Embedded(class: PaymentSettings::class, columnPrefix: false)]
-    private PaymentSettings $paymentSettings;
-
     #[ORM\Embedded(class: AvailabilitySettings::class, columnPrefix: false)]
     private AvailabilitySettings $availabilitySettings;
 
@@ -99,7 +95,6 @@ class WizardForm implements WizardFormInterface
         $this->steps = new ArrayCollection();
         $this->submissions = new ArrayCollection();
         $this->mailSettings = new MailSettings();
-        $this->paymentSettings = new PaymentSettings();
         $this->availabilitySettings = new AvailabilitySettings();
         $this->completionMessages = new CompletionMessages();
     }
@@ -218,18 +213,6 @@ class WizardForm implements WizardFormInterface
     public function setMailSettings(MailSettings $mailSettings): self
     {
         $this->mailSettings = $mailSettings;
-
-        return $this;
-    }
-
-    public function getPaymentSettings(): PaymentSettings
-    {
-        return $this->paymentSettings;
-    }
-
-    public function setPaymentSettings(PaymentSettings $paymentSettings): self
-    {
-        $this->paymentSettings = $paymentSettings;
 
         return $this;
     }

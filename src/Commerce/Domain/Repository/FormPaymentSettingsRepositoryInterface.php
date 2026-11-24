@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
+
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+
+interface FormPaymentSettingsRepositoryInterface
+{
+    /**
+     * The stored settings, or the defaults (no payment) when the form has none yet.
+     */
+    public function settingsFor(WizardFormInterface $form): PaymentSettings;
+
+    /**
+     * Persists the settings; the caller flushes.
+     */
+    public function save(WizardFormInterface $form, PaymentSettings $settings): void;
+}

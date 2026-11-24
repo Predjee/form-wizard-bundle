@@ -10,7 +10,6 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
@@ -21,7 +20,6 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
     {
         $wizard = new WizardForm('wizard-1');
         $wizard->setTitle('Test');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
 
         $this->em->persist($wizard);
         $this->em->flush();
@@ -58,7 +56,6 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
     {
         $wizard = new WizardForm('wizard-external-return');
         $wizard->setTitle('Test');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
         $this->em->persist($wizard);
         $this->em->flush();
 

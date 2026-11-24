@@ -12,18 +12,28 @@ use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentInitiationFailed;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 #[CoversClass(PaymentCompletionGate::class)]
 #[CoversClass(DirectCompletionGate::class)]
 final class PaymentCompletionGateTest extends TestCase
 {
+    private InMemoryFormPaymentSettings $paymentSettings;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->paymentSettings = new InMemoryFormPaymentSettings();
+    }
+
     #[DataProvider('holdCases')]
     public function testHoldsOnlyAPositiveTotalOnAFormThatTakesPayments(PaymentMode $mode, ?int $total, bool $expected): void
     {
         [$wizard, $submission] = $this->submission($mode, $total);
-        $gate = new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class));
+        $gate = new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings);
 
         self::assertSame($expected, $gate->holds($wizard, $submission));
         self::assertFalse(new DirectCompletionGate()->holds($wizard, $submission));
@@ -47,7 +57,7 @@ final class PaymentCompletionGateTest extends TestCase
         $initiator = $this->createMock(WizardPaymentInitiatorInterface::class);
         $initiator->expects(self::once())->method('startPayment')->with($wizard, $submission)->willReturn('https://pay.example');
 
-        self::assertSame('https://pay.example', new PaymentCompletionGate($initiator)->start($wizard, $submission));
+        self::assertSame('https://pay.example', new PaymentCompletionGate($initiator, $this->paymentSettings)->start($wizard, $submission));
     }
 
     public function testStartFailureIsWrappedWithTheSubmissionReference(): void
@@ -58,7 +68,7 @@ final class PaymentCompletionGateTest extends TestCase
         $initiator->method('startPayment')->willThrowException($failure);
 
         try {
-            new PaymentCompletionGate($initiator)->start($wizard, $submission);
+            new PaymentCompletionGate($initiator, $this->paymentSettings)->start($wizard, $submission);
             self::fail('Expected payment initiation to fail.');
         } catch (PaymentInitiationFailed $exception) {
             self::assertSame('submission', $exception->submissionUuid);
@@ -72,7 +82,7 @@ final class PaymentCompletionGateTest extends TestCase
     private function submission(PaymentMode $mode, ?int $total): array
     {
         $wizard = new WizardForm('wizard');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode($mode));
+        $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: $mode));
         $submission = new WizardSubmission('submission');
         $submission->setForm($wizard);
         $submission->setTotalAmountCents($total);

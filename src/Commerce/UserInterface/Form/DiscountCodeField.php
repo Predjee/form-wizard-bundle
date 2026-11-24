@@ -35,10 +35,14 @@ final readonly class DiscountCodeField
     }
 
     /**
-     * @return array{0: class-string<TextType>, 1: array<string, mixed>}
+     * @return array{0: class-string<TextType>, 1: array<string, mixed>}|null null when the form takes no codes
      */
-    public function definition(WizardFormInterface $wizard): array
+    public function definition(WizardFormInterface $wizard): ?array
     {
+        if (! $this->discounts->acceptsCodes($wizard)) {
+            return null;
+        }
+
         return [TextType::class, [
             'label' => 'yiggle_form_wizard.wizard.discount_code',
             'help' => 'yiggle_form_wizard.wizard.discount_code_help',

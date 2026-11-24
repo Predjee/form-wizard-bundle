@@ -13,7 +13,9 @@ use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
@@ -78,7 +80,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('priced');
         $wizard->setTitle('Priced');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required)));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         $step = new WizardStep('only');

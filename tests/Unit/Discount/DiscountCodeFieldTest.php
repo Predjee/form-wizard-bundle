@@ -15,9 +15,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\DiscountCodeField;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerDecider;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountCodeFieldTest extends TestCase
 {
@@ -76,13 +78,12 @@ final class DiscountCodeFieldTest extends TestCase
     private function violations(mixed $code, int $maxAttempts = 10, string $ip = '10.0.0.1'): array
     {
         $form = new WizardForm('form');
-        $form->setPaymentSettings($form->getPaymentSettings()->withDiscountCodesEnabled(true));
 
         $resolver = new DiscountResolver(new InMemoryDiscountCodes(
             new DiscountCode()->setCode('SPRING')->setValue(10),
             new DiscountCode()->setCode('EXPIRED')->setValue(10)->setValidUntil(new \DateTimeImmutable('2026-05-31')),
             new DiscountCode()->setCode('OTHERFORM')->setValue(10)->setForms(['other']),
-        ), new MockClock('2026-06-01 12:00:00'));
+        ), new MockClock('2026-06-01 12:00:00'), InMemoryFormPaymentSettings::with($form, new PaymentSettings(discountCodesEnabled: true)));
 
         $requests = new RequestStack();
         $requests->push(Request::create('/', server: [
@@ -93,7 +94,9 @@ final class DiscountCodeFieldTest extends TestCase
         $translator->method('trans')->willReturnArgument(0);
 
         $field = new DiscountCodeField($resolver, $this->limiter, $requests, new ReceiptTriggerDecider(), $translator, $maxAttempts, 3600);
-        $options = $field->definition($form)[1];
+        $definition = $field->definition($form);
+        self::assertNotNull($definition);
+        $options = $definition[1];
         self::assertIsArray($options['constraints']);
         /** @var list<Constraint> $constraints */
         $constraints = $options['constraints'];

@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
@@ -24,6 +25,7 @@ final readonly class WizardDefinitionValidator
     public function __construct(
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private ?PaymentProviderRegistryInterface $paymentProviders = null,
+        private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
     ) {
     }
 
@@ -111,16 +113,18 @@ final readonly class WizardDefinitionValidator
      */
     private function paymentProblems(WizardFormInterface $form, bool $hasPrices): array
     {
-        if ($form->getPaymentSettings()->getPaymentMode() === PaymentMode::None) {
+        // Without commerce a stored payment mode is ignored, see CommerceFeature::collectsPayment().
+        if ($this->paymentProviders === null || $this->paymentSettings === null) {
             return [];
         }
 
-        if ($this->paymentProviders === null) {
-            return ['Payment is enabled, but commerce is disabled (yiggle_form_wizard.commerce.enabled).'];
+        $settings = $this->paymentSettings->settingsFor($form);
+        if ($settings->getPaymentMode() === PaymentMode::None) {
+            return [];
         }
 
-        $problems = $this->priceProblems($form->getPaymentSettings()->getFixedAmount(), 'the fixed amount');
-        $provider = $form->getPaymentSettings()->getPaymentProvider();
+        $problems = $this->priceProblems($settings->getFixedAmount(), 'the fixed amount');
+        $provider = $settings->getPaymentProvider();
         if ($provider === null || $provider === '') {
             $problems[] = 'Payment is enabled, but no payment provider is chosen.';
         } elseif (! \array_key_exists($provider, $this->paymentProviders->all())) {
@@ -129,7 +133,7 @@ final readonly class WizardDefinitionValidator
             $problems[] = \sprintf('The payment provider "%s" is not enabled.', $provider);
         }
 
-        if (! $hasPrices && ($form->getPaymentSettings()->getFixedAmount() ?? '') === '') {
+        if (! $hasPrices && ($settings->getFixedAmount() ?? '') === '') {
             $problems[] = 'Payment is enabled, but the form has no prices or fixed amount.';
         }
 

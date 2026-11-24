@@ -108,9 +108,9 @@ final class DynamicWizardStepType extends AbstractType
         }
 
         $wizard = $step->getForm();
-        if ($this->discountCodeField !== null && $wizard->getPaymentSettings()->isDiscountCodesEnabled() && $this->isLastStep($step)) {
-            [$type, $options] = $this->discountCodeField->definition($wizard);
-            $builder->add(DiscountResolver::CODE_FIELD, $type, $options);
+        $discountCode = $this->isLastStep($step) ? $this->discountCodeField?->definition($wizard) : null;
+        if ($discountCode !== null) {
+            $builder->add(DiscountResolver::CODE_FIELD, ...$discountCode);
         }
 
         $hiddenOnSubmit = [];

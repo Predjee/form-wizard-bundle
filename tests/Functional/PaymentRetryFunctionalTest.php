@@ -6,7 +6,9 @@ namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
@@ -165,8 +167,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('retry-wizard');
         $wizard->setTitle('Retry wizard');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentProvider('test'));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: 'test')));
         $submission = new WizardSubmission('retry-submission');
         $submission->setForm($wizard);
         $submission->setTotalAmountCents(1000);

@@ -6,7 +6,6 @@ namespace Yiggle\FormWizardBundle\Application\DTO\Admin;
 
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
@@ -26,8 +25,6 @@ final readonly class WizardFormAggregateInput
         public string $title = '',
         public ?bool $enabled = null,
         public ?bool $showSummary = null,
-        public ?bool $showReceipt = null,
-        public ?PaymentMode $paymentMode = null,
         public ?string $submitLabel = null,
         public ?string $successTitle = null,
         public ?string $successText = null,
@@ -68,8 +65,6 @@ final readonly class WizardFormAggregateInput
         public ?array $receivers = null,
         #[Assert\Valid]
         public ?array $steps = null,
-        public ?string $paymentProvider = null,
-        public ?string $fixedAmount = null,
         public ?WizardRenderVariant $renderVariant = null,
         public ?string $paymentPendingTitle = null,
         public ?string $paymentPendingText = null,
@@ -80,11 +75,9 @@ final readonly class WizardFormAggregateInput
          * @var list<array<string, mixed>>|null
          */
         public ?array $webhooks = null,
-        public ?string $currency = null,
         public ?string $openUntil = null,
         public ?string $closedMessage = null,
         public ?int $maxRegistrations = null,
-        public ?bool $discountCodesEnabled = null,
         public ?string $retentionMonths = null,
         public ?bool $captchaEnabled = null,
     ) {

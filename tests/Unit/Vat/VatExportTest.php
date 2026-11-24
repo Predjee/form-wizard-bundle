@@ -7,12 +7,15 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class VatExportTest extends TestCase
 {
@@ -23,6 +26,14 @@ final class VatExportTest extends TestCase
     private const string EXCL_VAT = 'yiggle_form_wizard.export.total_excl_vat';
 
     private const string VAT = 'yiggle_form_wizard.export.vat';
+
+    private InMemoryFormPaymentSettings $paymentSettings;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->paymentSettings = new InMemoryFormPaymentSettings();
+    }
 
     public function testPaidFormExportsAmountsExcludingVatVatAndIncludingVat(): void
     {
@@ -59,7 +70,7 @@ final class VatExportTest extends TestCase
     private function paidForm(): WizardForm
     {
         $form = $this->form();
-        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, new PaymentSettings(PaymentMode::Required));
 
         return $form;
     }
@@ -79,6 +90,6 @@ final class VatExportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn (string $id): string => $id);
 
-        return new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $translator, new ConditionEvaluator());
+        return new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $translator, new ConditionEvaluator(), commerce: new CommerceFeature(true, $this->paymentSettings));
     }
 }

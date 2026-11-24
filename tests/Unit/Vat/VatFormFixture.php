@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
@@ -19,9 +20,9 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
  */
 trait VatFormFixture
 {
-    private function calculator(): PriceCalculator
+    private function calculator(?FormPaymentSettingsRepositoryInterface $paymentSettings = null): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator());
+        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings);
     }
 
     private function form(): WizardForm

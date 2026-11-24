@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Symfony\Component\DomCrawler\Crawler;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
@@ -164,10 +166,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
     public function testFinishingThroughASkippedStepStillTakesTheFixedAmount(): void
     {
         $wizard = $this->wizard();
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()
-            ->withPaymentMode(PaymentMode::Required)
-            ->withPaymentProvider(FakePaymentProvider::ALIAS)
-            ->withFixedAmount('12.50'));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: FakePaymentProvider::ALIAS, fixedAmount: '12.50')));
         $this->remarkGatedSteps($wizard);
 
         $this->next($this->client->request('GET', '/_wizard/skipping'), [
@@ -222,7 +221,6 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('skipping');
         $wizard->setTitle('Skipping');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
 
         return $wizard;
     }

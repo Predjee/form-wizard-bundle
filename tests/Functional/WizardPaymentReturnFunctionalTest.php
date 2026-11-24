@@ -6,7 +6,9 @@ namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
@@ -225,9 +227,7 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('payment-wizard');
         $wizard->setTitle('Payment wizard');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentProvider('test'));
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withFixedAmount('10.00'));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: 'test', fixedAmount: '10.00')));
         $step = new WizardStep('contact');
         $step->setTitle('Contact');
         $wizard->addStep($step);

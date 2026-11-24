@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Pricing;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptAwareFieldTypeHandlerInterface;
@@ -35,6 +37,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         private ConditionEvaluatorInterface $conditionEvaluator,
         private DiscountResolver $discounts = new DiscountResolver(),
         private ?TranslatorInterface $translator = null,
+        private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
     ) {
     }
 
@@ -43,7 +46,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $visibility = $this->conditionEvaluator->visibleFields($form, $submittedData);
         $submittedData = $visibility->filter($submittedData);
         $lines = [];
-        $totalCents = $this->eurosToCents($form->getPaymentSettings()->getFixedAmount());
+        $settings = $this->paymentSettings?->settingsFor($form) ?? new PaymentSettings();
+        $totalCents = $this->eurosToCents($settings->getFixedAmount());
 
         if ($totalCents > 0) {
             $lines[] = new ReceiptLine($form->getTitle(), $totalCents);
@@ -122,7 +126,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             $totalCents -= $discountCents;
         }
 
-        return new WizardReceipt($lines, $totalCents, $form->getPaymentSettings()->getCurrency());
+        return new WizardReceipt($lines, $totalCents, $settings->getCurrency());
     }
 
     /**

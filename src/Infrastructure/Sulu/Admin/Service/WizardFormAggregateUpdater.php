@@ -12,7 +12,6 @@ use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardStepInput;
 use Yiggle\FormWizardBundle\Application\Exception\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Application\Webhook\WebhookUrlPolicy;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
@@ -42,10 +41,14 @@ final readonly class WizardFormAggregateUpdater
         private WizardFieldFactoryInterface $fieldFactory,
         private WizardStepFieldFactoryInterface $stepFieldFactory,
         private MailTemplateRegistry $templates = new MailTemplateRegistry(),
+        private WizardFormAdminSections $sections = new WizardFormAdminSections(),
     ) {
     }
 
-    public function apply(WizardFormInterface $form, WizardFormAggregateInput $input): void
+    /**
+     * @param array<string, mixed> $payload the raw request, for the sections of other contexts
+     */
+    public function apply(WizardFormInterface $form, WizardFormAggregateInput $input, array $payload = []): void
     {
         $form->setTitle($input->title);
 
@@ -63,7 +66,6 @@ final readonly class WizardFormAggregateUpdater
         }
 
         $form->setMailSettings($this->mailSettings($form->getMailSettings(), $input));
-        $form->setPaymentSettings($this->paymentSettings($form->getPaymentSettings(), $input));
         $form->setAvailabilitySettings(new AvailabilitySettings(
             $input->maxRegistrations !== null && $input->maxRegistrations > 0 ? $input->maxRegistrations : null,
             $this->dateTime($input->openUntil),
@@ -83,6 +85,8 @@ final readonly class WizardFormAggregateUpdater
         if ($input->steps !== null) {
             $this->syncSteps($form, array_values($input->steps));
         }
+
+        $this->sections->write($form, $payload);
     }
 
     /**
@@ -214,22 +218,6 @@ final readonly class WizardFormAggregateUpdater
         }
 
         return $settings;
-    }
-
-    /**
-     * Null and invalid values keep what is stored, so a partial save does not reset the payment setup.
-     */
-    private function paymentSettings(PaymentSettings $current, WizardFormAggregateInput $input): PaymentSettings
-    {
-        $currency = $input->currency !== null && preg_match('/^[A-Z]{3}$/D', $input->currency) === 1 ? $input->currency : $current->getCurrency();
-
-        return $current
-            ->withPaymentMode($input->paymentMode ?? $current->getPaymentMode())
-            ->withPaymentProvider($input->paymentProvider)
-            ->withCurrency($currency)
-            ->withFixedAmount($input->fixedAmount)
-            ->withDiscountCodesEnabled($input->discountCodesEnabled ?? $current->isDiscountCodesEnabled())
-            ->withShowReceipt($input->showReceipt ?? $current->getShowReceipt());
     }
 
     private function statusMail(MailSettings $current, StatusMailType $type, ?bool $enabled, ?string $subject, ?string $text, ?int $afterHours = null): StatusMail

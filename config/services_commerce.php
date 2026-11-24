@@ -12,7 +12,9 @@ use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiator;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
 
 /*
@@ -44,4 +46,5 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(WizardPaymentInitiatorInterface::class, WizardPaymentInitiator::class);
     $services->alias(PaymentRetryUrlGeneratorInterface::class, PaymentRetryUrlGenerator::class);
     $services->alias(DiscountCodeRepositoryInterface::class, DiscountCodeRepository::class);
+    $services->alias(FormPaymentSettingsRepositoryInterface::class, FormPaymentSettingsRepository::class);
 };

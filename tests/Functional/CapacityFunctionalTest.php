@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 
 final class CapacityFunctionalTest extends FunctionalTestCase
@@ -35,7 +34,6 @@ final class CapacityFunctionalTest extends FunctionalTestCase
     {
         $wizard = new WizardForm($uuid);
         $wizard->setTitle('Registration');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
         $wizard->setAvailabilitySettings($wizard->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('-1 hour')));
         $wizard->setAvailabilitySettings($wizard->getAvailabilitySettings()->withClosedMessage($message));
 

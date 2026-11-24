@@ -8,6 +8,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 
 /**
@@ -25,7 +26,16 @@ final readonly class DiscountResolver
     public function __construct(
         private ?DiscountCodeRepositoryInterface $codes = null,
         private ClockInterface $clock = new NativeClock(),
+        private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
     ) {
+    }
+
+    /**
+     * True when the form lets visitors enter a discount code.
+     */
+    public function acceptsCodes(WizardFormInterface $form): bool
+    {
+        return $this->paymentSettings?->settingsFor($form)->isDiscountCodesEnabled() ?? false;
     }
 
     /**
@@ -33,7 +43,7 @@ final readonly class DiscountResolver
      */
     public function resolve(WizardFormInterface $form, array $submittedData): ?AppliedDiscount
     {
-        if (! $form->getPaymentSettings()->isDiscountCodesEnabled()) {
+        if (! $this->acceptsCodes($form)) {
             return null;
         }
 

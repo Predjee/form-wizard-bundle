@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
 
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\Form\AvailabilitySettings;
 use Yiggle\FormWizardBundle\Domain\Model\Form\CompletionMessages;
 use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
@@ -64,10 +63,6 @@ interface WizardFormInterface
     public function getMailSettings(): MailSettings;
 
     public function setMailSettings(MailSettings $mailSettings): self;
-
-    public function getPaymentSettings(): PaymentSettings;
-
-    public function setPaymentSettings(PaymentSettings $paymentSettings): self;
 
     public function getAvailabilitySettings(): AvailabilitySettings;
 

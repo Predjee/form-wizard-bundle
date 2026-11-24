@@ -10,7 +10,9 @@ use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountResolverTest extends TestCase
 {
@@ -18,20 +20,23 @@ final class DiscountResolverTest extends TestCase
 
     private WizardForm $form;
 
+    private InMemoryFormPaymentSettings $paymentSettings;
+
     protected function setUp(): void
     {
+        $this->paymentSettings = new InMemoryFormPaymentSettings();
         $this->resolver = new DiscountResolver(new InMemoryDiscountCodes(
             new DiscountCode()->setCode('SPRING')->setValue(10),
             new DiscountCode()->setCode('EXPIRED')->setValue(10)->setValidUntil(new \DateTimeImmutable('2026-05-31')),
-        ), new MockClock('2026-06-01 12:00:00'));
+        ), new MockClock('2026-06-01 12:00:00'), $this->paymentSettings);
 
         $this->form = new WizardForm('form');
-        $this->form->setPaymentSettings($this->form->getPaymentSettings()->withDiscountCodesEnabled(true));
+        $this->paymentSettings->save($this->form, new PaymentSettings(discountCodesEnabled: true));
     }
 
     public function testNothingWhenTheFormHasNoDiscountCodes(): void
     {
-        $this->form->setPaymentSettings($this->form->getPaymentSettings()->withDiscountCodesEnabled(false));
+        $this->paymentSettings->save($this->form, new PaymentSettings(discountCodesEnabled: false));
 
         self::assertNull($this->resolver->resolve($this->form, $this->typed('SPRING')));
     }

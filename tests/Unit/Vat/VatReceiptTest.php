@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class VatReceiptTest extends TestCase
 {
@@ -59,11 +60,11 @@ final class VatReceiptTest extends TestCase
 
     public function testCurrencyComesFromTheFormAndDefaultsToEuro(): void
     {
-        self::assertSame('EUR', new WizardForm('new')->getPaymentSettings()->getCurrency());
-
         $form = $this->form();
-        $form->setPaymentSettings($form->getPaymentSettings()->withCurrency('USD'));
+        self::assertSame('EUR', $this->calculator()->getReceipt($form, $this->data())->getCurrency());
 
-        self::assertSame('USD', $this->calculator()->getReceipt($form, $this->data())->getCurrency());
+        $paymentSettings = InMemoryFormPaymentSettings::with($form, new PaymentSettings(currency: 'USD'));
+
+        self::assertSame('USD', $this->calculator($paymentSettings)->getReceipt($form, $this->data())->getCurrency());
     }
 }

@@ -74,6 +74,23 @@ needs `yiggle_form_wizard.field_type_handler` with a `key` attribute. `WizardFie
 - The bundle requires `symfony/clock`; services read the time from `Psr\Clock\ClockInterface`, so tests can pass a
   `MockClock`.
 
+### Payment settings leave the form (FW-703b2a)
+
+Run `doctrine:migrations:migrate`: `Version20261125000000` creates `fw_form_payment_settings` (one row per form,
+primary key `form_uuid`), copies the payment columns of `fw_forms` and drops them there.
+
+- `WizardFormInterface::getPaymentSettings()` / `setPaymentSettings()` are removed. Read and store the settings
+  through `Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface` (`settingsFor($form)`,
+  `save($form, $settings)`); without a row the defaults (no payment) apply.
+- Templates: replace `form_wizard_commerce_enabled() and wizard.paymentSettings.showReceipt` with
+  `form_wizard_shows_receipt(wizard)`. Prices use `CommerceFeature::currency($form)`.
+- The payment fields leave `WizardFormAggregateInput` and `WizardFormResource`. Other contexts add fields to the
+  form admin API through `Infrastructure\Sulu\Admin\Service\WizardFormAdminSectionInterface` (tagged
+  `yiggle_form_wizard.admin.form_section`); the JSON shape is unchanged.
+- An invalid fixed amount in the admin now answers 422 instead of 500.
+- `WizardDefinitionValidator` no longer reports a payment mode stored while commerce is disabled; it is ignored, as
+  `CommerceFeature::collectsPayment()` already did.
+
 
 ## 0.7.0: commerce as an optional module (FW-702)
 

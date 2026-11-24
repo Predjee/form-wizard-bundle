@@ -2,8 +2,6 @@ deptrac:
   skip_violations:
     Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface:
       - Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment
-    Yiggle\FormWizardBundle\Application\DTO\Admin\WizardFormAggregateInput:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode
     Yiggle\FormWizardBundle\Application\Security\ReturnUrlService:
       - Symfony\Component\HttpFoundation\Request
       - Symfony\Component\HttpFoundation\UriSigner
@@ -11,12 +9,15 @@ deptrac:
       - Symfony\Component\HttpFoundation\Request
     Yiggle\FormWizardBundle\Application\Service\CommerceFeature:
       - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode
+      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings
+      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface
     Yiggle\FormWizardBundle\Application\Service\WizardCompletionState:
       - Symfony\Component\HttpFoundation\RequestStack
       - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus
     Yiggle\FormWizardBundle\Application\Service\WizardDefinitionValidator:
       - Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface
       - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode
+      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface
     Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator:
       - Symfony\Component\HttpFoundation\Request
       - Symfony\Component\HttpFoundation\RequestStack
@@ -30,14 +31,12 @@ deptrac:
       - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository
     Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface:
       - Yiggle\FormWizardBundle\Application\View\WizardRenderVariant
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings
     Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface:
       - Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment
     Yiggle\FormWizardBundle\Domain\Entity\WizardField:
       - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFieldRepository
     Yiggle\FormWizardBundle\Domain\Entity\WizardForm:
       - Yiggle\FormWizardBundle\Application\View\WizardRenderVariant
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings
       - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository
     Yiggle\FormWizardBundle\Domain\Entity\WizardStepField:
       - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardStepFieldRepository
@@ -63,8 +62,6 @@ deptrac:
     Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository:
       - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus
       - Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment
-    Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings
     Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType:
       - Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage
     Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType:

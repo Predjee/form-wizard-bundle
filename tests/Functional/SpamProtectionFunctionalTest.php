@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
@@ -65,7 +64,6 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
     {
         $wizard = new WizardForm('wizard-spam');
         $wizard->setTitle('Spam wizard');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
 
         $step = new WizardStep('step-contact');
         $step->setTitle('Contact');

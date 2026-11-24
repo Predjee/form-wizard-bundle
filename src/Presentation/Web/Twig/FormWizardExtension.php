@@ -9,7 +9,7 @@ use Twig\TwigFunction;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 
 /**
- * `{{ form_wizard('<uuid>') }}`, and `form_wizard_commerce_enabled()` for templates that show prices or receipts.
+ * `{{ form_wizard('<uuid>') }}`, plus `form_wizard_commerce_enabled()` and `form_wizard_shows_receipt(wizard)` for templates that show prices or receipts.
  *
  * @internal
  */
@@ -28,6 +28,7 @@ final class FormWizardExtension extends AbstractExtension
                 'is_safe' => ['html'],
             ]),
             new TwigFunction('form_wizard_commerce_enabled', $this->commerce->isEnabled(...)),
+            new TwigFunction('form_wizard_shows_receipt', $this->commerce->showsReceipt(...)),
         ];
     }
 }

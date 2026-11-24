@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 
 /**
@@ -17,6 +19,7 @@ final readonly class CommerceFeature
     public function __construct(
         #[Autowire(param: 'yiggle_form_wizard.commerce.enabled')]
         private bool $enabled,
+        private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
     ) {
     }
 
@@ -31,6 +34,27 @@ final readonly class CommerceFeature
      */
     public function collectsPayment(WizardFormInterface $form): bool
     {
-        return $this->enabled && $form->getPaymentSettings()->getPaymentMode() !== PaymentMode::None;
+        return ($this->settings($form)?->getPaymentMode() ?? PaymentMode::None) !== PaymentMode::None;
+    }
+
+    /**
+     * ISO 4217 code that prices of the form are shown in.
+     */
+    public function currency(WizardFormInterface $form): string
+    {
+        return ($this->settings($form) ?? new PaymentSettings())->getCurrency();
+    }
+
+    /**
+     * True when the form shows a live receipt next to its steps.
+     */
+    public function showsReceipt(WizardFormInterface $form): bool
+    {
+        return $this->settings($form)?->getShowReceipt() ?? false;
+    }
+
+    private function settings(WizardFormInterface $form): ?PaymentSettings
+    {
+        return $this->enabled ? $this->paymentSettings?->settingsFor($form) : null;
     }
 }

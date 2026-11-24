@@ -13,6 +13,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentFailedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentInitiatedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
@@ -30,6 +31,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         private WizardSubmissionRepositoryInterface $submissions,
         private EventDispatcherInterface $eventDispatcher,
         private MessageBusInterface $bus,
+        private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private ?CapacityService $capacity = null,
     ) {
     }
@@ -42,7 +44,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
      */
     public function startPayment(WizardFormInterface $wizard, WizardSubmissionInterface $submission): string
     {
-        $alias = $wizard->getPaymentSettings()->getPaymentProvider();
+        $alias = $this->paymentSettings->settingsFor($wizard)->getPaymentProvider();
         if (! $alias) {
             throw new \RuntimeException('Wizard has no payment provider configured.');
         }

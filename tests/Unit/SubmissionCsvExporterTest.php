@@ -10,6 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
@@ -21,6 +22,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class SubmissionCsvExporterTest extends TestCase
 {
@@ -92,7 +94,6 @@ final class SubmissionCsvExporterTest extends TestCase
         ]);
 
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
-            'getPaymentSettings' => new PaymentSettings(PaymentMode::None),
             'getSteps' => [$step],
         ]);
 
@@ -151,8 +152,6 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('mapFromConfig')
             ->willReturnCallback(static fn (mixed $value): mixed => $value);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
-
         $field = $this->createConfiguredStub(WizardFieldInterface::class, [
             'getName' => 'participants',
             'getLabel' => 'Participants',
@@ -177,9 +176,10 @@ final class SubmissionCsvExporterTest extends TestCase
         ]);
 
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
-            'getPaymentSettings' => new PaymentSettings(PaymentMode::Required),
             'getSteps' => [$step],
         ]);
+
+        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,
@@ -234,12 +234,11 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = $this->createStub(FieldValueMapperInterface::class);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
-
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
-            'getPaymentSettings' => new PaymentSettings(PaymentMode::Required),
             'getSteps' => [],
         ]);
+
+        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::AwaitingPayment,
@@ -260,12 +259,11 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = $this->createStub(FieldValueMapperInterface::class);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
-
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
-            'getPaymentSettings' => new PaymentSettings(PaymentMode::Afterward),
             'getSteps' => [],
         ]);
+
+        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Afterward))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,

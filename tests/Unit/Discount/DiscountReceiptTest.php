@@ -11,15 +11,25 @@ use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountReceiptTest extends TestCase
 {
+    private InMemoryFormPaymentSettings $paymentSettings;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->paymentSettings = new InMemoryFormPaymentSettings();
+    }
+
     public function testDiscountIsItsOwnLineAndSplitsVatPerRate(): void
     {
         $receipt = $this->calculator()->getReceipt($this->form(), $this->data(new AppliedDiscount('HALF', DiscountType::Percentage, 50)));
@@ -52,7 +62,7 @@ final class DiscountReceiptTest extends TestCase
     public function testNoDiscountLineWhenTheFormHasDiscountCodesOff(): void
     {
         $form = $this->form();
-        $form->setPaymentSettings($form->getPaymentSettings()->withDiscountCodesEnabled(false));
+        $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: false));
 
         $receipt = $this->calculator()->getReceipt($form, $this->data(new AppliedDiscount('HALF', DiscountType::Percentage, 50)));
 
@@ -62,14 +72,14 @@ final class DiscountReceiptTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), new DiscountResolver());
+        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), new DiscountResolver(paymentSettings: $this->paymentSettings));
     }
 
     // € 12,10 at 21% and € 10,90 at 9% VAT, both prices including VAT.
     private function form(): WizardForm
     {
         $form = new WizardForm('form');
-        $form->setPaymentSettings($form->getPaymentSettings()->withDiscountCodesEnabled(true));
+        $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: true));
         $step = new WizardStep('step');
         $form->addStep($step);
         foreach ([

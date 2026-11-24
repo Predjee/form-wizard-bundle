@@ -16,7 +16,6 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
@@ -95,7 +94,6 @@ final class UploadMailAndExportTest extends TestCase
     {
         $wizard = new WizardForm('form');
         $wizard->setTitle('Uploads');
-        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
         $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
         $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',

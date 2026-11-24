@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 
@@ -16,12 +17,13 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
 {
     public function __construct(
         private WizardPaymentInitiatorInterface $paymentInitiator,
+        private FormPaymentSettingsRepositoryInterface $paymentSettings,
     ) {
     }
 
     public function holds(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool
     {
-        return $wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None
+        return $this->paymentSettings->settingsFor($wizard)->getPaymentMode() !== PaymentMode::None
             && ($submission->getTotalAmountCents() ?? 0) > 0;
     }
 

@@ -21,6 +21,7 @@ use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
 use Yiggle\FormWizardBundle\Application\Service\WizardCompletionState;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
@@ -51,6 +52,7 @@ final readonly class WizardRuntime
         private WizardSubmissionRepositoryInterface $submissions,
         private ?WizardPaymentInitiatorInterface $paymentInitiator,
         private WizardPrefill $prefill,
+        private CommerceFeature $commerce,
         private ?SpamGuard $spamGuard = null,
         private ?TranslatorInterface $translator = null,
         private LoggerInterface $logger = new NullLogger(),
@@ -68,7 +70,7 @@ final readonly class WizardRuntime
         if (! $wizard || ! $wizard->isPublished()) {
             return WizardRuntimeResult::notFound();
         }
-        $currency ??= $wizard->getPaymentSettings()->getCurrency();
+        $currency ??= $this->commerce->currency($wizard);
 
         $variantTemplate = $wizard->getRenderVariant()->template();
 
