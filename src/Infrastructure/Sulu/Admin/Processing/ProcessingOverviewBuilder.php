@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
+use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSignalProviderInterface;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
 use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
@@ -26,6 +27,9 @@ use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\Wizar
  */
 final readonly class ProcessingOverviewBuilder
 {
+    /**
+     * @param iterable<ProcessingSignalProviderInterface> $signalProviders
+     */
     public function __construct(
         private MessageQueueInspector $queue,
         private WorkerHeartbeat $heartbeat,
@@ -37,7 +41,8 @@ final readonly class ProcessingOverviewBuilder
         private string $queueTransport,
         #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
         private string $failureTransport,
-        private ?SubmissionPaymentRepositoryInterface $payments = null,
+        #[AutowireIterator(ProcessingSignalProviderInterface::TAG)]
+        private iterable $signalProviders = [],
     ) {
     }
 
@@ -47,8 +52,13 @@ final readonly class ProcessingOverviewBuilder
     public function build(\DateTimeImmutable $now): array
     {
         $signals = $this->health->evaluate($this->snapshot($now));
-        if (! $this->commerce->isEnabled()) {
-            $signals = array_values(array_filter($signals, static fn (Signal $signal): bool => $signal->key !== ProcessingHealth::OPEN_PAYMENTS));
+        $thresholds = [
+            'workerMinutes' => intdiv(ProcessingHealth::WORKER_STALE_AFTER_SECONDS, 60),
+            'unconfirmedMinutes' => ProcessingHealth::UNCONFIRMED_AFTER_MINUTES,
+        ];
+        foreach ($this->signalProviders as $provider) {
+            array_push($signals, ...$provider->signals($now));
+            $thresholds = [...$thresholds, ...$provider->thresholds()];
         }
 
         return [
@@ -58,12 +68,7 @@ final readonly class ProcessingOverviewBuilder
                 'queue' => $this->queueTransport,
                 'failure' => $this->failureTransport,
             ],
-            'thresholds' => [
-                'workerMinutes' => intdiv(ProcessingHealth::WORKER_STALE_AFTER_SECONDS, 60),
-                'unconfirmedMinutes' => ProcessingHealth::UNCONFIRMED_AFTER_MINUTES,
-                'openPaymentMinutes' => ProcessingHealth::OPEN_PAYMENT_AFTER_MINUTES,
-                'openPaymentDays' => ProcessingHealth::OPEN_PAYMENT_WINDOW_DAYS,
-            ],
+            'thresholds' => $thresholds,
             'signals' => array_map(static fn (Signal $signal): array => [
                 'key' => $signal->key,
                 'status' => $signal->status->value,
@@ -85,10 +90,6 @@ final readonly class ProcessingOverviewBuilder
             $this->queue->failedCount(),
             $this->heartbeat->lastSeen(),
             $this->submissions->countUnconfirmed(ProcessSubmissionHandler::TYPE, self::unconfirmedBefore($now)),
-            ! $this->commerce->isEnabled() || $this->payments === null ? 0 : $this->payments->countOpen(
-                $now->modify(\sprintf('-%d days', ProcessingHealth::OPEN_PAYMENT_WINDOW_DAYS)),
-                $now->modify(\sprintf('-%d minutes', ProcessingHealth::OPEN_PAYMENT_AFTER_MINUTES)),
-            ),
         );
     }
 

@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Commerce\Application\Export;
+
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Export\SubmissionExportColumnsInterface;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+
+/**
+ * Status of the latest payment, for forms that collect a payment.
+ */
+final readonly class PaymentStatusExportColumns implements SubmissionExportColumnsInterface
+{
+    private const string DOMAIN = 'yiggle_form_wizard';
+
+    public function __construct(
+        private SubmissionPaymentRepositoryInterface $payments,
+        private CommerceFeature $commerce,
+        private TranslatorInterface $translator,
+    ) {
+    }
+
+    #[\Override]
+    public function headers(WizardFormInterface $form): array
+    {
+        return $this->commerce->collectsPayment($form) ? [$this->header()] : [];
+    }
+
+    #[\Override]
+    public function cells(WizardFormInterface $form, WizardSubmissionInterface $submission): array
+    {
+        if (! $this->commerce->collectsPayment($form)) {
+            return [];
+        }
+        $payment = $this->payments->latestOf($submission);
+
+        return [
+            $this->header() => $payment === null ? '' : $this->trans('email.status.' . $payment->getStatus()->value),
+        ];
+    }
+
+    private function header(): string
+    {
+        return $this->trans('export.payment_status');
+    }
+
+    private function trans(string $id): string
+    {
+        return $this->translator->trans(self::DOMAIN . '.' . $id, [], self::DOMAIN);
+    }
+}

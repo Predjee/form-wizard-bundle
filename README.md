@@ -213,7 +213,7 @@ yiggle_form_wizard:
 
 Editors can override color, logo (from the media library) and footer per form under **Look of the mails** on the email tab, and choose a registered template there; the choice only appears when templates are registered. Every mail is sent with an HTML and a plain-text part.
 
-To change the bundle template for the whole site, use the standard Symfony bundle override: copy `templates/emails/wizard_mail.html.twig` (and `wizard_mail.txt.twig`) to `templates/bundles/YiggleFormWizardBundle/emails/` in your project. Templates receive `wizard`, `branding` (`brandColor`, `logoUrl`, `footerText`), `senderName`, `introText`, `introPlain`, `fields`, `showData`, `receipt`, `currency`, `reference`, `paymentStatus` and `paymentUrl`.
+To change the bundle template for the whole site, use the standard Symfony bundle override: copy `templates/emails/wizard_mail.html.twig` (and `wizard_mail.txt.twig`) to `templates/bundles/YiggleFormWizardBundle/emails/` in your project. Templates receive `wizard`, `branding` (`brandColor`, `logoUrl`, `footerText`), `senderName`, `introText`, `introPlain`, `fields`, `showData`, `receipt`, `currency` and `reference`; with commerce enabled also `paymentStatus` and `paymentUrl` (absent otherwise, so use `|default(null)`).
 
 **Send test mail to me** in the toolbar of the email tab sends the mail to us and the mail to the customer, filled with example answers, to the email address of the logged-in admin. It uses the saved settings.
 

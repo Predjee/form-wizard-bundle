@@ -24,7 +24,6 @@ final class ProcessingHealthTest extends TestCase
             ProcessingHealth::WORKER => SignalStatus::Ok,
             ProcessingHealth::FAILED => SignalStatus::Ok,
             ProcessingHealth::UNCONFIRMED => SignalStatus::Ok,
-            ProcessingHealth::OPEN_PAYMENTS => SignalStatus::Ok,
         ], $this->statuses($signals));
         self::assertSame(SignalStatus::Ok, new ProcessingHealth()->overall($signals));
     }
@@ -63,14 +62,13 @@ final class ProcessingHealthTest extends TestCase
         self::assertSame(SignalStatus::Ok, $statuses[ProcessingHealth::QUEUE]);
     }
 
-    public function testFailedMessagesAreAnErrorAndMissingConfirmationsAndOpenPaymentsAWarning(): void
+    public function testFailedMessagesAreAnErrorAndMissingConfirmationsAWarning(): void
     {
-        $signals = $this->evaluate(queued: 0, failed: 2, workerSeenAt: '-1 minute', unconfirmed: 1, openPayments: 4);
+        $signals = $this->evaluate(queued: 0, failed: 2, workerSeenAt: '-1 minute', unconfirmed: 1);
         $statuses = $this->statuses($signals);
 
         self::assertSame(SignalStatus::Error, $statuses[ProcessingHealth::FAILED]);
         self::assertSame(SignalStatus::Warning, $statuses[ProcessingHealth::UNCONFIRMED]);
-        self::assertSame(SignalStatus::Warning, $statuses[ProcessingHealth::OPEN_PAYMENTS]);
         self::assertSame(SignalStatus::Error, new ProcessingHealth()->overall($signals));
     }
 
@@ -87,7 +85,7 @@ final class ProcessingHealthTest extends TestCase
     /**
      * @return list<Signal>
      */
-    private function evaluate(?int $queued, ?int $failed, ?string $workerSeenAt, int $unconfirmed = 0, int $openPayments = 0): array
+    private function evaluate(?int $queued, ?int $failed, ?string $workerSeenAt, int $unconfirmed = 0): array
     {
         $now = new \DateTimeImmutable(self::NOW);
 
@@ -97,7 +95,6 @@ final class ProcessingHealthTest extends TestCase
             $failed,
             $workerSeenAt !== null ? $now->modify($workerSeenAt) : null,
             $unconfirmed,
-            $openPayments,
         ));
     }
 

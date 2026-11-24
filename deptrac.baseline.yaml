@@ -1,7 +1,5 @@
 deptrac:
   skip_violations:
-    Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface
     Yiggle\FormWizardBundle\Application\Security\ReturnUrlService:
       - Symfony\Component\HttpFoundation\Request
       - Symfony\Component\HttpFoundation\UriSigner
@@ -12,8 +10,6 @@ deptrac:
     Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator:
       - Symfony\Component\HttpFoundation\Request
       - Symfony\Component\HttpFoundation\RequestStack
-    Yiggle\FormWizardBundle\Application\Webhook\WebhookPayloadBuilder:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface
     Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController:
       - Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository
       - Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys
@@ -38,13 +34,6 @@ deptrac:
       - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardFileUploadType
     Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\RepeatableGroupFieldTypeHandler:
       - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableGroupType
-    Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier:
-      - Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface
-      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface
-    Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface
-    Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\SubmissionDetailBuilder:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface
     Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType:
       - Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage
     Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType:

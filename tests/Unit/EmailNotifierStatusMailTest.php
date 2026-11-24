@@ -10,8 +10,10 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
+use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailContextProvider;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
@@ -24,6 +26,7 @@ use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
 
 final class EmailNotifierStatusMailTest extends TestCase
 {
@@ -108,7 +111,9 @@ final class EmailNotifierStatusMailTest extends TestCase
         $urls = $this->createStub(PaymentRetryUrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('https://example.test/_wizard/pay/sub?fw_sig=x');
 
-        $notifier = new EmailNotifier($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, retryUrls: $urls);
+        $notifier = new EmailNotifier($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
+            new PaymentMailContextProvider(new InMemorySubmissionPayments(), new CommerceFeature(true), new IdentityTranslator(), $urls),
+        ]);
         $result = $notifier->sendStatusMail($submission, StatusMailType::PaymentReminder);
 
         return [$sent, $result];

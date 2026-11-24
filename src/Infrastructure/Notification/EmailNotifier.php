@@ -9,12 +9,14 @@ use Psr\Log\NullLogger;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\MailContextProviderInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
@@ -25,8 +27,6 @@ use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
@@ -44,6 +44,9 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
     private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
 
+    /**
+     * @param iterable<MailContextProviderInterface> $contextProviders
+     */
     public function __construct(
         private MailerInterface $mailer,
         private FieldValueMapperInterface $fieldValueMapper,
@@ -55,7 +58,6 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         private ConditionEvaluatorInterface $conditionEvaluator,
         private PriceCalculatorInterface $priceCalculator,
         private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
-        private ?PaymentRetryUrlGeneratorInterface $retryUrls = null,
         private MailBrandingResolver $branding = new MailBrandingResolver(new MailTemplateRegistry()),
         private ?WizardFileStorageInterface $files = null,
         private ?FileDownloadUrlGeneratorInterface $downloads = null,
@@ -66,7 +68,8 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         private int $interval = 3600,
         private LoggerInterface $logger = new NullLogger(),
         private CommerceFeature $commerce = new CommerceFeature(true),
-        private ?SubmissionPaymentRepositoryInterface $payments = null,
+        #[AutowireIterator(MailContextProviderInterface::TAG)]
+        private iterable $contextProviders = [],
     ) {
     }
 
@@ -311,12 +314,11 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
                 'fields' => $displayFields,
                 'introText' => $intro = $this->introText($wizard, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null),
                 'introPlain' => self::plain($intro),
-                'paymentUrl' => $statusMail === null ? null : $this->retryUrls?->generate($submission),
                 'showData' => $statusMail === null && ($isAdmin ? $wizard->getMailSettings()->isIncludeFormCopyInAdminMail() : ($wizard->getMailSettings()->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
                 'receipt' => $statusMail === null ? $this->receiptFor($wizard, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
-                'paymentStatus' => ! $this->commerce->collectsPayment($wizard) ? null : $this->payments?->latestOf($submission)?->getStatus()->value,
+                ...$this->providedContext($wizard, $submission, $statusMail !== null),
             ]);
 
         foreach ($attachments as [$stream, $file]) {
@@ -444,7 +446,6 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
      */
     private function variables(WizardFormInterface $wizard, WizardSubmissionInterface $submission, array $visibleData, WizardReceiptInterface $receipt): array
     {
-        $payment = $this->commerce->collectsPayment($wizard) ? $this->payments?->latestOf($submission) : null;
         $variables = [];
         foreach ($wizard->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
@@ -468,21 +469,36 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
             'reference' => $submission->getUuid(),
             'date' => $submission->getCreatedAt()->format('d-m-Y'),
             'total' => ! $this->commerce->isEnabled() ? '' : sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.')),
-            'payment_status' => $payment === null ? '' : $this->trans('email.status.' . $payment->getStatus()->value),
             'form' => $wizard->getTitle(),
         ];
         $aliases = [
             'referentie' => 'reference',
             'datum' => 'date',
             'totaal' => 'total',
-            'betaalstatus' => 'payment_status',
             'formulier' => 'form',
         ];
         foreach ($aliases as $alias => $name) {
             $general[$alias] = $general[$name];
         }
 
+        foreach ($this->contextProviders as $provider) {
+            $general = [...$general, ...$provider->variables($wizard, $submission)];
+        }
+
         return [...$variables, ...$general];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function providedContext(WizardFormInterface $wizard, WizardSubmissionInterface $submission, bool $statusMail): array
+    {
+        $context = [];
+        foreach ($this->contextProviders as $provider) {
+            $context = [...$context, ...$provider->context($wizard, $submission, $statusMail)];
+        }
+
+        return $context;
     }
 
     /**

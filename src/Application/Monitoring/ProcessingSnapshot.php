@@ -15,7 +15,6 @@ final readonly class ProcessingSnapshot
         public ?int $failed,
         public ?\DateTimeImmutable $workerSeenAt,
         public int $unconfirmed,
-        public int $openPayments,
     ) {
     }
 }

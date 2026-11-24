@@ -6,12 +6,12 @@ namespace Yiggle\FormWizardBundle\Application\Webhook;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
@@ -27,6 +27,9 @@ final readonly class WebhookPayloadBuilder
 {
     public const int VERSION = 1;
 
+    /**
+     * @param iterable<WebhookSubmissionFieldsInterface> $submissionFields
+     */
     public function __construct(
         private ConditionEvaluatorInterface $conditions,
         private PriceCalculatorInterface $prices,
@@ -35,7 +38,8 @@ final readonly class WebhookPayloadBuilder
         private TranslatorInterface $translator,
         private CommerceFeature $commerce,
         private ClockInterface $clock = new NativeClock(),
-        private ?SubmissionPaymentRepositoryInterface $payments = null,
+        #[AutowireIterator(WebhookSubmissionFieldsInterface::TAG)]
+        private iterable $submissionFields = [],
     ) {
     }
 
@@ -83,7 +87,7 @@ final readonly class WebhookPayloadBuilder
                 'reference' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
-                'paymentStatus' => $commerce ? $this->payments?->latestOf($submission)?->getStatus()->value : null,
+                ...$this->extraFields($submission),
                 'currency' => $commerce ? $submission->getCurrency() : null,
                 'totalCents' => $commerce ? $submission->getTotalAmountCents() ?? $receipt->getTotalCents() : null,
             ],
@@ -106,6 +110,19 @@ final readonly class WebhookPayloadBuilder
                 'totalCents' => $receipt->getTotalCents(),
             ],
         ];
+    }
+
+    /**
+     * @return array<string, scalar|null>
+     */
+    private function extraFields(WizardSubmissionInterface $submission): array
+    {
+        $fields = [];
+        foreach ($this->submissionFields as $provider) {
+            $fields = [...$fields, ...$provider->fields($submission)];
+        }
+
+        return $fields;
     }
 
     private function scalarize(mixed $value): mixed

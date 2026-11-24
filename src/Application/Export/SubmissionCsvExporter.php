@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Export;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
@@ -29,6 +29,9 @@ final readonly class SubmissionCsvExporter
 
     private const string CONTENT_BLOCK = 'content_block';
 
+    /**
+     * @param iterable<SubmissionExportColumnsInterface> $columns
+     */
     public function __construct(
         private PriceCalculatorInterface $priceCalculator,
         private FieldValueMapperInterface $fieldValueMapper,
@@ -37,7 +40,8 @@ final readonly class SubmissionCsvExporter
         private string $translationDomain = self::TRANSLATION_DOMAIN,
         private ?FileDownloadUrlGeneratorInterface $downloads = null,
         private CommerceFeature $commerce = new CommerceFeature(true),
-        private ?SubmissionPaymentRepositoryInterface $payments = null,
+        #[AutowireIterator(SubmissionExportColumnsInterface::TAG)]
+        private iterable $columns = [],
     ) {
     }
 
@@ -58,7 +62,9 @@ final readonly class SubmissionCsvExporter
             $headers[] = $this->trans('export.total_excl_vat');
             $headers[] = $this->trans('export.vat');
             $headers[] = $this->trans('export.status');
-            $headers[] = $this->trans('export.payment_status');
+        }
+        foreach ($this->columns as $columns) {
+            array_push($headers, ...$columns->headers($wizard));
         }
 
         foreach ($wizard->getSteps() as $step) {
@@ -144,8 +150,9 @@ final readonly class SubmissionCsvExporter
             $staticRow[$this->trans('export.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
             $staticRow[$this->trans('export.vat')] = new ExportAmount($receipt->getVatCents());
             $staticRow[$this->trans('export.status')] = $this->trans('submission_status.' . $submission->getStatus()->value);
-            $payment = $this->payments?->latestOf($submission);
-            $staticRow[$this->trans('export.payment_status')] = $payment !== null ? $this->trans('email.status.' . $payment->getStatus()->value) : '';
+        }
+        foreach ($this->columns as $columns) {
+            $staticRow = [...$staticRow, ...$columns->cells($wizard, $submission)];
         }
 
         /** @var array<int, array<string, string|ExportAmount>> $nestedRows */

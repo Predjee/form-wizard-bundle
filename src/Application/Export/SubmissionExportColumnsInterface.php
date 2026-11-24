@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Application\Export;
+
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+
+/**
+ * Adds columns to the submission export, after the fixed columns and before the answers.
+ */
+#[AutoconfigureTag(self::TAG)]
+interface SubmissionExportColumnsInterface
+{
+    public const string TAG = 'yiggle_form_wizard.submission_export_columns';
+
+    /**
+     * @return list<string> translated column headers, empty when the form has none of these columns
+     */
+    public function headers(WizardFormInterface $form): array;
+
+    /**
+     * @return array<string, string> cell per header returned by headers()
+     */
+    public function cells(WizardFormInterface $form, WizardSubmissionInterface $submission): array;
+}

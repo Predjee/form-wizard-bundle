@@ -74,6 +74,26 @@ needs `yiggle_form_wizard.field_type_handler` with a `key` attribute. `WizardFie
 - The bundle requires `symfony/clock`; services read the time from `Psr\Clock\ClockInterface`, so tests can pass a
   `MockClock`.
 
+### Submission read hooks (FW-703b2d2a)
+
+Core reads payment data only through tagged hooks; Commerce implements each of them.
+
+| Hook | Commerce implementation |
+| --- | --- |
+| `Application\Export\SubmissionExportColumnsInterface` | `PaymentStatusExportColumns` (payment status column) |
+| `Application\Webhook\WebhookSubmissionFieldsInterface` | `PaymentStatusWebhookFields` (`submission.paymentStatus`) |
+| `Infrastructure\Sulu\Admin\Service\SubmissionDetailContributorInterface` | `PaymentSubmissionDetailContributor` (overview status, payment timeline) |
+| `Application\Monitoring\ProcessingSignalProviderInterface` | `OpenPaymentsSignalProvider` (`open_payments` signal) |
+| `Application\Contract\MailContextProviderInterface` | `PaymentMailContextProvider` (`paymentUrl`, `paymentStatus`, `payment_status`) |
+
+- The `$payments` and `$retryUrls` constructor arguments of `SubmissionCsvExporter`, `WebhookPayloadBuilder`,
+  `SubmissionDetailBuilder`, `ProcessingOverviewBuilder` and `EmailNotifier` are replaced by an iterable of the hook.
+- `ProcessingSnapshot::$openPayments` and `ProcessingHealth::OPEN_PAYMENTS`, `OPEN_PAYMENT_AFTER_MINUTES` and
+  `OPEN_PAYMENT_WINDOW_DAYS` move to `Commerce\Application\Monitoring\OpenPaymentsSignalProvider`.
+- With commerce disabled, webhook payloads and the admin submission detail no longer contain `paymentStatus: null`;
+  the key is absent. Mail templates no longer receive `paymentUrl` and `paymentStatus`: use `|default(null)` in
+  template overrides.
+
 ### Payments leave the submission (FW-703b2b)
 
 Run `doctrine:migrations:migrate`: `Version20261125000001` adds `fw_submission.hold_started_at` and fills it with

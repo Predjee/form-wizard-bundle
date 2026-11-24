@@ -21,7 +21,7 @@
 {%- endfor %}
 
 {% endif %}
-{%- if receipt or paymentStatus %}{{ 'yiggle_form_wizard.email.receipt_title'|trans }}
+{%- if receipt or paymentStatus|default(null) %}{{ 'yiggle_form_wizard.email.receipt_title'|trans }}
 {% if receipt %}
 {% for line in receipt.ungroupedLines %}{{ line.label }}: {{ (line.amountCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}
 {% endfor %}
@@ -35,7 +35,7 @@
 {{ 'yiggle_form_wizard.email.total'|trans }}: {{ (receipt.totalCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}
 {% endif %}
 {{ 'yiggle_form_wizard.email.reference'|trans }}: {{ reference }}
-{% if paymentStatus %}{{ 'yiggle_form_wizard.email.payment_status'|trans }}: {{ ('yiggle_form_wizard.email.status.' ~ paymentStatus)|trans }}
+{% if paymentStatus|default(null) %}{{ 'yiggle_form_wizard.email.payment_status'|trans }}: {{ ('yiggle_form_wizard.email.status.' ~ paymentStatus)|trans }}
 {% endif %}
 
 {% endif %}

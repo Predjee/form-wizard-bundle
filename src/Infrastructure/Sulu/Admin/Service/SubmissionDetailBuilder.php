@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
@@ -24,14 +23,17 @@ final readonly class SubmissionDetailBuilder
 {
     private const string DOMAIN = 'admin';
 
+    /**
+     * @param iterable<SubmissionDetailContributorInterface> $contributors
+     */
     public function __construct(
         private FieldValueMapperInterface $values,
         private PriceCalculatorInterface $prices,
         private ConditionEvaluatorInterface $conditions,
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
-        private CommerceFeature $commerce,
-        private ?SubmissionPaymentRepositoryInterface $payments = null,
+        #[AutowireIterator(SubmissionDetailContributorInterface::TAG)]
+        private iterable $contributors = [],
     ) {
     }
 
@@ -68,7 +70,6 @@ final readonly class SubmissionDetailBuilder
         }
 
         $receipt = $this->prices->getReceipt($form, $visible);
-        $payment = $this->commerce->isEnabled() ? $this->payments?->latestOf($submission) : null;
 
         return [
             'id' => $submission->getUuid(),
@@ -77,7 +78,7 @@ final readonly class SubmissionDetailBuilder
             'overview' => [
                 'reference' => $submission->getUuid(),
                 'status' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
-                'paymentStatus' => $payment !== null ? $this->translator->trans('yiggle_form_wizard.email.status.' . $payment->getStatus()->value, [], 'yiggle_form_wizard', $locale) : null,
+                ...$this->contributedOverview($submission, $locale),
                 'steps' => $steps,
                 'receipt' => $receipt->isEmpty() ? null : [
                     'lines' => array_map(fn (\Yiggle\FormWizardBundle\Domain\Model\ReceiptLine $line): array => [
@@ -98,16 +99,8 @@ final readonly class SubmissionDetailBuilder
     private function timeline(WizardSubmissionInterface $submission, array $notifications, string $locale): array
     {
         $events = [['created', $submission->getCreatedAt()]];
-        foreach ($this->commerce->isEnabled() ? $this->payments?->paymentsOf($submission) ?? [] : [] as $payment) {
-            foreach ([
-                'payment_started' => $payment->getStartedAt(),
-                'paid' => $payment->getPaidAt(),
-                'refunded' => $payment->getRefundedAt(),
-            ] as $label => $at) {
-                if ($at !== null) {
-                    $events[] = [$label, $at];
-                }
-            }
+        foreach ($this->contributors as $contributor) {
+            array_push($events, ...$contributor->timeline($submission));
         }
         if ($submission->getCompletedAt() !== null) {
             $events[] = ['completed', $submission->getCompletedAt()];
@@ -124,6 +117,19 @@ final readonly class SubmissionDetailBuilder
             'label' => $this->label('yiggle_form_wizard.submissions.timeline.' . $event[0], $locale),
             'at' => $event[1]->format(\DATE_ATOM),
         ], $events);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function contributedOverview(WizardSubmissionInterface $submission, string $locale): array
+    {
+        $overview = [];
+        foreach ($this->contributors as $contributor) {
+            $overview = [...$overview, ...$contributor->overview($submission, $locale)];
+        }
+
+        return $overview;
     }
 
     private function label(string $key, string $locale): string

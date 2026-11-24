@@ -17,21 +17,12 @@ final readonly class ProcessingHealth
 
     public const string UNCONFIRMED = 'unconfirmed';
 
-    public const string OPEN_PAYMENTS = 'open_payments';
-
     public const int WORKER_STALE_AFTER_SECONDS = 300;
 
     /**
      * Confirmations younger than this are still on their way through the queue.
      */
     public const int UNCONFIRMED_AFTER_MINUTES = 15;
-
-    /**
-     * Mollie expires most unpaid payments within an hour and reports it by webhook.
-     */
-    public const int OPEN_PAYMENT_AFTER_MINUTES = 60;
-
-    public const int OPEN_PAYMENT_WINDOW_DAYS = 7;
 
     /**
      * @return list<Signal>
@@ -43,9 +34,8 @@ final readonly class ProcessingHealth
         return [
             new Signal(self::QUEUE, $this->queueStatus($snapshot->queued, $workerStale), $snapshot->queued),
             new Signal(self::WORKER, $this->workerStatus($snapshot, $workerStale), null, $snapshot->workerSeenAt),
-            new Signal(self::FAILED, $this->countStatus($snapshot->failed, SignalStatus::Error), $snapshot->failed),
-            new Signal(self::UNCONFIRMED, $this->countStatus($snapshot->unconfirmed, SignalStatus::Warning), $snapshot->unconfirmed),
-            new Signal(self::OPEN_PAYMENTS, $this->countStatus($snapshot->openPayments, SignalStatus::Warning), $snapshot->openPayments),
+            new Signal(self::FAILED, self::countStatus($snapshot->failed, SignalStatus::Error), $snapshot->failed),
+            new Signal(self::UNCONFIRMED, self::countStatus($snapshot->unconfirmed, SignalStatus::Warning), $snapshot->unconfirmed),
         ];
     }
 
@@ -62,6 +52,15 @@ final readonly class ProcessingHealth
         }
 
         return $worst;
+    }
+
+    public static function countStatus(?int $count, SignalStatus $whenAboveZero): SignalStatus
+    {
+        return match (true) {
+            $count === null => SignalStatus::Unknown,
+            $count > 0 => $whenAboveZero,
+            default => SignalStatus::Ok,
+        };
     }
 
     private function isWorkerStale(ProcessingSnapshot $snapshot): bool
@@ -87,15 +86,6 @@ final readonly class ProcessingHealth
             ($snapshot->queued ?? 0) > 0 => SignalStatus::Error,
             $snapshot->workerSeenAt === null => SignalStatus::Unknown,
             default => SignalStatus::Warning,
-        };
-    }
-
-    private function countStatus(?int $count, SignalStatus $whenAboveZero): SignalStatus
-    {
-        return match (true) {
-            $count === null => SignalStatus::Unknown,
-            $count > 0 => $whenAboveZero,
-            default => SignalStatus::Ok,
         };
     }
 }

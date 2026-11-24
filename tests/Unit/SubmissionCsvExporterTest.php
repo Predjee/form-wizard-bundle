@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Export\PaymentStatusExportColumns;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
@@ -24,6 +25,7 @@ use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
 
 final class SubmissionCsvExporterTest extends TestCase
 {
@@ -180,7 +182,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [$step],
         ]);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,
@@ -239,7 +241,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [],
         ]);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::AwaitingPayment,
@@ -264,7 +266,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [],
         ]);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Afterward)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Afterward)))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,
@@ -283,6 +285,13 @@ final class SubmissionCsvExporterTest extends TestCase
 
         self::assertCount(1, $rows);
         self::assertSame('5,00', $rows[0]['Total Paid']);
+    }
+
+    private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapperInterface $values, TranslatorInterface $translator, CommerceFeature $commerce): SubmissionCsvExporter
+    {
+        return new SubmissionCsvExporter($prices, $values, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: $commerce, columns: [
+            new PaymentStatusExportColumns(new InMemorySubmissionPayments(), $commerce, $translator),
+        ]);
     }
 
     private function createTranslatorStub(): TranslatorInterface
