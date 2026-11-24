@@ -6,7 +6,6 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\SecurityBundle\EventListener\SuluSecurityListener;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
@@ -14,8 +13,9 @@ use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminC
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\ProcessingAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WebhookAttemptAdminController;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardTestMailController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder;
+use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
+use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\WizardTestMailController;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;

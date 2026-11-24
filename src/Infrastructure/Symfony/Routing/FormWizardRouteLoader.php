@@ -24,6 +24,7 @@ final class FormWizardRouteLoader extends Loader
             '@YiggleFormWizardBundle/src/Infrastructure/Sulu/Admin/Controller/',
             '@YiggleFormWizardBundle/src/Form/UserInterface/Controller/Admin/',
             '@YiggleFormWizardBundle/src/Submission/UserInterface/Controller/Admin/',
+            '@YiggleFormWizardBundle/src/Mail/UserInterface/Controller/Admin/',
         ],
     ];
 

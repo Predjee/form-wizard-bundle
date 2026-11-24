@@ -227,8 +227,8 @@ Each mail, including the confirmation, is sent at most once per registration, al
 framework:
   messenger:
     routing:
-      'Yiggle\FormWizardBundle\Message\ProcessSubmission': async
-      'Yiggle\FormWizardBundle\Message\SendStatusMail': async
+      'Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission': async
+      'Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail': async
 ```
 
 #### Repeatable groups in mail texts
@@ -572,14 +572,10 @@ clear error instead of silently. Two ways to test:
 Mollie is enabled when an API key is set. `enabled: true` without an `api_key` is rejected when
 the container is built.
 
-### Notifications
+### Reacting to finished submissions
 
-```php
-#[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
-final class MyNotifier implements WizardNotifierInterface
-{
-}
-```
+Listen to `WizardSubmissionCompletedEvent` (see [Events](#events)) or configure a webhook to push finished submissions
+to another system. The bundle's own mails are sent by `Mail\Application\Port\SubmissionMailerInterface`.
 
 ---
 

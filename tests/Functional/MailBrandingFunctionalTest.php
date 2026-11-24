@@ -7,12 +7,12 @@ namespace Yiggle\FormWizardBundle\Tests\Functional;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Application\Mail\ResolvedMailBranding;
-use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Mail\Application\Branding\ResolvedMailBranding;
 use Yiggle\FormWizardBundle\Tests\Mail\TestAdminMailRecipient;
 
 final class MailBrandingFunctionalTest extends FunctionalTestCase

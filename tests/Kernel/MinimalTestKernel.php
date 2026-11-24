@@ -114,6 +114,12 @@ class MinimalTestKernel extends Kernel
                         'dir' => dirname(__DIR__, 2) . '/src/Submission/Domain/Model',
                         'prefix' => 'Yiggle\FormWizardBundle\Submission\Domain\Model',
                     ],
+                    'YiggleFormWizardBundleMail' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => dirname(__DIR__, 2) . '/src/Mail/Domain/Model',
+                        'prefix' => 'Yiggle\FormWizardBundle\Mail\Domain\Model',
+                    ],
                 ],
             ],
         ]);

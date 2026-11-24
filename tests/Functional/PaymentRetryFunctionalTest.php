@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
-use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailLogInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
@@ -148,10 +148,10 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         return $url;
     }
 
-    private function log(): NotificationLogInterface
+    private function log(): SentMailLogInterface
     {
-        $log = self::getContainer()->get(NotificationLogInterface::class);
-        self::assertInstanceOf(NotificationLogInterface::class, $log);
+        $log = self::getContainer()->get(SentMailLogInterface::class);
+        self::assertInstanceOf(SentMailLogInterface::class, $log);
 
         return $log;
     }

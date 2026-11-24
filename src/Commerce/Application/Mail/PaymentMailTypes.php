@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Application\Mail;
 
-use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
+use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeProviderInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 

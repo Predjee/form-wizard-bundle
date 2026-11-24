@@ -26,3 +26,9 @@ deptrac:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardFileUploadType
     Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableGroupType
+    Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository:
+      - Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail
+    Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController:
+      - Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationResender
+      - Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler
+      - Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface

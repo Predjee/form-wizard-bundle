@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Mail;
 
-use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
+use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 
 final class TestAdminMailRecipient implements AdminMailRecipientInterface
 {

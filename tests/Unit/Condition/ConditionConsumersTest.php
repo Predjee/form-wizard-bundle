@@ -27,7 +27,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
@@ -113,8 +113,8 @@ final class ConditionConsumersTest extends TestCase
 
             return true;
         }));
-        $notifier = new EmailNotifier($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
-        $notifier->notify($wizard, $submission);
+        $notifier = new SubmissionMailer($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
+        $notifier->sendSubmissionMails($wizard, $submission);
     }
 
     public function testCompletionRemovesStaleHiddenAnswersFromAllStepsBeforeSavingAndEvents(): void

@@ -453,6 +453,12 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'dir' => $this->getPath() . '/src/Submission/Domain/Model',
                         'prefix' => 'Yiggle\FormWizardBundle\Submission\Domain\Model',
                     ],
+                    'YiggleFormWizardBundleMail' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => $this->getPath() . '/src/Mail/Domain/Model',
+                        'prefix' => 'Yiggle\FormWizardBundle\Mail\Domain\Model',
+                    ],
                     ...new CommerceConfigurator()->doctrineMappings(),
                 ],
                 'resolve_target_entities' => [

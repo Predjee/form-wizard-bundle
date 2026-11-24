@@ -14,15 +14,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Application\Service\ConfirmationResender;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationResender;
+use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
+use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
-use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
@@ -64,7 +64,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         $filter = SubmissionListFilter::fromQuery($request->query->all('filter'));
         $result = $this->queries->findPageForForm($form->getUuid(), $page, $limit, $search !== '' ? $search : null, $filter);
         $uuids = array_map(static fn (WizardSubmission $submission): string => $submission->getUuid(), $result['items']);
-        $sentAt = $this->queries->sentAt($uuids, ProcessSubmissionHandler::TYPE);
+        $sentAt = $this->queries->sentAt($uuids, SendConfirmationMailsHandler::TYPE);
         $locale = $request->getLocale();
 
         return new JsonResponse([

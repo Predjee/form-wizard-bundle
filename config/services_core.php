@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Application\Service\NotificationService;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
-use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
@@ -39,6 +38,8 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/YiggleFormWizardBundle.php',
             __DIR__ . '/../src/DependencyInjection/',
             __DIR__ . '/../src/Infrastructure/Sulu/',
+            __DIR__ . '/../src/Mail/Infrastructure/Sulu/',
+            __DIR__ . '/../src/Mail/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Form/Infrastructure/Sulu/',
             __DIR__ . '/../src/Form/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Form/UserInterface/Admin/Resource/',
@@ -64,10 +65,7 @@ return static function (ContainerConfigurator $container): void {
     $services->get(ReturnUrlService::class)
         ->arg('$uriSigner', service('yiggle_form_wizard.uri_signer'));
 
-    $services->get(NotificationService::class)
-        ->arg('$notifiers', tagged_iterator('yiggle_form_wizard.wizard_notifier'));
-
-    $services->get(EmailNotifier::class)
+    $services->get(SubmissionMailer::class)
         ->arg('$defaultFromEmail', param('yiggle_form_wizard.notifiers.email.default_from_email'))
         ->arg('$defaultFromName', param('yiggle_form_wizard.notifiers.email.default_from_name'));
 

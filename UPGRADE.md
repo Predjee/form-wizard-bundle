@@ -75,7 +75,7 @@
 | `Application\Privacy\PersonalDataSectionInterface` | `Submission\Application\Privacy\PersonalDataSectionInterface` |
 | `Infrastructure\Sulu\Admin\Service\SubmissionDetailContributorInterface` | `Submission\Application\Admin\SubmissionDetailContributorInterface` |
 | `Message\ProcessSubmission`, `PurgeExpiredSubmissions` | `Submission\Application\Message\…` (old names kept as `class_alias` until 0.8) |
-| `Application\MessageHandler\ProcessSubmissionHandler` | `Submission\Application\MessageHandler\ProcessSubmissionHandler` |
+| `Application\MessageHandler\ProcessSubmissionHandler` | `Mail\Application\MessageHandler\SendConfirmationMailsHandler` (FW-703e1) |
 | `Infrastructure\Scheduler\…` | `Submission\Infrastructure\Scheduler\…` |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository`, `SubmissionListFilter`, `Infrastructure\Persistence\Doctrine\DoctrineCapacityCounter`, `DoctrineWizardFormProvider`, `SubmissionPurger`, `Infrastructure\Factory\WizardSubmissionFactory` | `Submission\Infrastructure\Doctrine\…` |
 | `Infrastructure\Captcha\TurnstileCaptchaVerifier` | `Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier` |
@@ -99,6 +99,39 @@ Sulu page templates that use the wizard content controller must point `<controll
 `Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController::indexAction`.
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
+
+### `Mail` context (FW-703e1)
+
+"Notification" left the class names. Database tables do not change (`fw_sent_notifications` keeps its name), and the
+`yiggle_form_wizard.notifiers.email.*` configuration keys stay.
+
+| Before | Now |
+| --- | --- |
+| `Domain\Entity\SentNotification` | `Mail\Domain\Model\SentMail` |
+| `Domain\Notification\LifecycleMailTypeInterface`, `MailBranding`, `StatusMail` | `Form\Domain\Mail\…` (form settings) |
+| `Application\Mail\MailTemplateRegistry` | `Form\Application\Mail\MailTemplateRegistry` |
+| `Commerce\Domain\Notification\StatusMailType` | `Commerce\Domain\Mail\StatusMailType` |
+| `Application\Mail\LifecycleMailTypeProviderInterface`, `LifecycleMailTypeRegistry` | `Mail\Application\Type\…` |
+| `Application\Mail\MailBrandingResolver`, `ResolvedMailBranding` | `Mail\Application\Branding\…` |
+| `Application\Mail\MailTemplateRenderer` | `Mail\Application\Template\MailTemplateRenderer` |
+| `Application\Mail\SampleSubmissionFactory` | `Mail\Application\Preview\SampleSubmissionFactory` |
+| `Message\SendStatusMail` | `Mail\Application\Message\SendStatusMail` (old name kept as `class_alias` until 0.8) |
+| `Application\MessageHandler\SendStatusMailHandler` | `Mail\Application\MessageHandler\SendStatusMailHandler` |
+| `Application\Service\ConfirmationResender`, `ConfirmationResult` | `Mail\Application\Confirmation\…` |
+| `Application\Contract\AdminMailRecipientInterface`, `CustomerMailerInterface`, `MailContextProviderInterface`, `MailLogoUrlResolverInterface`, `StatusMailerInterface` | `Mail\Application\Port\…` |
+| `Application\Contract\NotificationLogInterface` | `Mail\Application\Port\SentMailLogInterface` |
+| `Application\Contract\NotificationDispatcherInterface::dispatchNotifications()` | `Mail\Application\Port\SubmissionMailerInterface::sendSubmissionMails()` |
+| `Domain\Contract\WizardNotifierInterface`, `Application\Service\NotificationService`, tag `yiggle_form_wizard.wizard_notifier` | removed: listen to `WizardSubmissionCompletedEvent` or add a webhook instead |
+| `Infrastructure\Notification\EmailNotifier` | `Mail\Infrastructure\Symfony\SubmissionMailer` (inject `SubmissionMailerInterface`) |
+| `Infrastructure\Persistence\Doctrine\Notification\DoctrineNotificationLog` | `Mail\Infrastructure\Doctrine\DoctrineSentMailLog` |
+| `Infrastructure\Sulu\Mail\SuluAdminMailRecipient`, `SuluMailLogoUrlResolver` | `Mail\Infrastructure\Sulu\…` |
+| `Infrastructure\Sulu\Admin\Metadata\MailConditionMetadataVisitor`, `MailTemplateMetadataVisitor` | `Form\Infrastructure\Sulu\Metadata\…` |
+| `Infrastructure\Sulu\Admin\Provider\EmailFieldProvider` | `Form\Infrastructure\Sulu\Admin\EmailFieldProvider` |
+| `Infrastructure\Sulu\Admin\Controller\WizardTestMailController` | `Mail\UserInterface\Controller\Admin\WizardTestMailController` |
+| `WizardSubmissionRepository::sentNotificationCountsSince()` | `sentMailCountsSince()` |
+
+Messenger routing must use `Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail`. `debug:form-wizard`
+no longer lists notifiers.
 
 ### Step, field and step field interfaces removed (FW-703c2)
 

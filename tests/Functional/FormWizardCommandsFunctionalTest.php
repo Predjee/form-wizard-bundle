@@ -70,7 +70,7 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         $display = $tester->getDisplay();
-        foreach (['Field types', 'Payment providers', 'Notifiers', 'Configuration (yiggle_form_wizard)'] as $section) {
+        foreach (['Field types', 'Payment providers', 'Configuration (yiggle_form_wizard)'] as $section) {
             self::assertStringContainsString($section, $display);
         }
         self::assertMatchesRegularExpression('/^\s*text\s/m', $display);
@@ -85,7 +85,7 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
         /** @var PaymentProviderRegistryInterface $providers */
         $providers = $container->get(PaymentProviderRegistryInterface::class);
 
-        $tester = new CommandTester(new DebugFormWizardCommand(fieldTypes: $fieldTypes, sections: [new PaymentProvidersDebugSection($providers)], notifiers: [], config: [
+        $tester = new CommandTester(new DebugFormWizardCommand(fieldTypes: $fieldTypes, sections: [new PaymentProvidersDebugSection($providers)], config: [
             'payment' => [
                 'mollie' => [
                     'api_key' => 'live_very_secret',

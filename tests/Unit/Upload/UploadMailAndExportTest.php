@@ -20,7 +20,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
@@ -82,8 +82,8 @@ final class UploadMailAndExportTest extends TestCase
         $storage = $this->createStub(WizardFileStorageInterface::class);
         $storage->method('readStream')->willReturnCallback(static fn () => fopen('php://memory', 'rb'));
 
-        new EmailNotifier($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->prices(), files: $storage, downloads: $this->downloads())
-            ->notify($this->wizard($delivery), $this->submission());
+        new SubmissionMailer($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->prices(), files: $storage, downloads: $this->downloads())
+            ->sendSubmissionMails($this->wizard($delivery), $this->submission());
 
         self::assertCount(2, $sent);
 

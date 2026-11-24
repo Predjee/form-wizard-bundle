@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Application\Webhook\WebhookUrlPolicy;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
+use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
 use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
 use Yiggle\FormWizardBundle\Form\Domain\Model\CompletionMessages;
 use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;

@@ -18,9 +18,9 @@ use Yiggle\FormWizardBundle\Infrastructure\Messenger\FailedMessage;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder;
-use Yiggle\FormWizardBundle\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
@@ -103,7 +103,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
     public function unconfirmed(Request $request): JsonResponse
     {
         $before = ProcessingOverviewBuilder::unconfirmedBefore($this->clock->now());
-        $items = $this->submissions->findUnconfirmed(ProcessSubmissionHandler::TYPE, $before, self::LIST_LIMIT);
+        $items = $this->submissions->findUnconfirmed(SendConfirmationMailsHandler::TYPE, $before, self::LIST_LIMIT);
         $locale = $request->getLocale();
 
         return $this->collection(
@@ -114,7 +114,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
                 'form' => $submission->getForm()->getTitle(),
                 'status' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
             ], $items),
-            $this->submissions->countUnconfirmed(ProcessSubmissionHandler::TYPE, $before),
+            $this->submissions->countUnconfirmed(SendConfirmationMailsHandler::TYPE, $before),
         );
     }
 

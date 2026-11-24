@@ -6,7 +6,6 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSignalProviderInterface;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
@@ -14,7 +13,8 @@ use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
-use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\ProcessSubmissionHandler;
+use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
+use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
@@ -89,7 +89,7 @@ final readonly class ProcessingOverviewBuilder
             $this->queue->queuedCount(),
             $this->queue->failedCount(),
             $this->heartbeat->lastSeen(),
-            $this->submissions->countUnconfirmed(ProcessSubmissionHandler::TYPE, self::unconfirmedBefore($now)),
+            $this->submissions->countUnconfirmed(SendConfirmationMailsHandler::TYPE, self::unconfirmedBefore($now)),
         );
     }
 
@@ -104,10 +104,10 @@ final readonly class ProcessingOverviewBuilder
     private function throughput(string $period, \DateTimeImmutable $since): array
     {
         $statuses = $this->submissions->countsByStatusSince($since);
-        $sent = $this->submissions->sentNotificationCountsSince($since);
+        $sent = $this->submissions->sentMailCountsSince($since);
 
         $mails = [
-            ProcessSubmissionHandler::TYPE => $sent[ProcessSubmissionHandler::TYPE] ?? 0,
+            SendConfirmationMailsHandler::TYPE => $sent[SendConfirmationMailsHandler::TYPE] ?? 0,
         ];
         foreach (array_keys($this->mailTypes->all()) as $key) {
             $mails[$key] = $sent[$key] ?? 0;

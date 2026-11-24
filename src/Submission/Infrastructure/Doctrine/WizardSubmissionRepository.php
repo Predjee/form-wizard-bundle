@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
+use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportFilter;
@@ -147,7 +147,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         /** @var list<array{type: string, sentAt: \DateTimeImmutable}> $rows */
         $rows = $this->getEntityManager()->createQueryBuilder()
             ->select('n.type AS type', 'n.sentAt AS sentAt')
-            ->from(SentNotification::class, 'n')
+            ->from(SentMail::class, 'n')
             ->andWhere('n.submission = :uuid')
             ->setParameter('uuid', $submissionUuid)
             ->orderBy('n.sentAt', 'ASC')
@@ -170,7 +170,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         /** @var list<array{uuid: string, sentAt: \DateTimeImmutable}> $rows */
         $rows = $this->getEntityManager()->createQueryBuilder()
             ->select('IDENTITY(n.submission) AS uuid', 'n.sentAt AS sentAt')
-            ->from(SentNotification::class, 'n')
+            ->from(SentMail::class, 'n')
             ->andWhere('n.submission IN (:uuids)')
             ->andWhere('n.type = :type')
             ->setParameter('uuids', $submissionUuids)
@@ -237,12 +237,12 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     /**
      * @return array<string, int> mails sent since the date, per notification type
      */
-    public function sentNotificationCountsSince(\DateTimeImmutable $since): array
+    public function sentMailCountsSince(\DateTimeImmutable $since): array
     {
         /** @var list<array{type: string, count: int|string}> $rows */
         $rows = $this->getEntityManager()->createQueryBuilder()
             ->select('n.type AS type', 'COUNT(n.id) AS count')
-            ->from(SentNotification::class, 'n')
+            ->from(SentMail::class, 'n')
             ->andWhere('n.sentAt >= :since')
             ->setParameter('since', $since)
             ->groupBy('n.type')
@@ -278,7 +278,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         return $this->createQueryBuilder('s')
             ->andWhere('s.status = :completed')
             ->andWhere('s.createdAt < :before')
-            ->andWhere(\sprintf('NOT EXISTS (SELECT n.id FROM %s n WHERE n.submission = s AND n.type = :type)', SentNotification::class))
+            ->andWhere(\sprintf('NOT EXISTS (SELECT n.id FROM %s n WHERE n.submission = s AND n.type = :type)', SentMail::class))
             ->setParameter('completed', SubmissionStatus::Completed->value)
             ->setParameter('before', $createdBefore)
             ->setParameter('type', $type);

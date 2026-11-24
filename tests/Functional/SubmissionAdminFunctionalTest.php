@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -58,7 +58,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame('sent_all', $this->json()['result']);
         self::assertEmailCount(2);
-        self::assertCount(1, $this->em->getRepository(SentNotification::class)->findBy([
+        self::assertCount(1, $this->em->getRepository(SentMail::class)->findBy([
             'submission' => 'unsent',
             'type' => 'confirmation',
         ]));
@@ -114,7 +114,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $sent = $this->submission($form, 'sent', SubmissionStatus::Completed, '-2 days');
         $this->submission($form, 'unsent', SubmissionStatus::Completed, '-1 day');
         $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, 'now');
-        $this->em->persist(new SentNotification($sent, 'confirmation'));
+        $this->em->persist(new SentMail($sent, 'confirmation'));
 
         $this->em->flush();
     }

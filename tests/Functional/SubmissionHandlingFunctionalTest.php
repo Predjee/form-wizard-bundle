@@ -6,11 +6,11 @@ namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -150,8 +150,8 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $payment->transitionTo(PaymentStatus::Completed, new \DateTimeImmutable('2026-02-10 10:02'));
         $this->em->persist($payment);
         new \ReflectionProperty(WizardSubmission::class, 'completedAt')->setValue($new, new \DateTimeImmutable('2026-02-10 10:02'));
-        $notification = new SentNotification($new, 'confirmation');
-        new \ReflectionProperty(SentNotification::class, 'sentAt')->setValue($notification, new \DateTimeImmutable('2026-02-10 10:03'));
+        $notification = new SentMail($new, 'confirmation');
+        new \ReflectionProperty(SentMail::class, 'sentAt')->setValue($notification, new \DateTimeImmutable('2026-02-10 10:03'));
         $this->em->persist($notification);
 
         $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, '2026-03-01 10:00');

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Mail;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRenderer;
+use Yiggle\FormWizardBundle\Mail\Application\Template\MailTemplateRenderer;
 
 final class MailTemplateRendererTest extends TestCase
 {

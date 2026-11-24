@@ -10,8 +10,8 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\MailTemplateMetadataVisitor;
+use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\MailTemplateMetadataVisitor;
 
 final class MailTemplateMetadataVisitorTest extends TestCase
 {

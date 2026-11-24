@@ -13,7 +13,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\MailConditionMetadataVisitor;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\MailConditionMetadataVisitor;
 
 final class MailConditionMetadataVisitorTest extends TestCase
 {

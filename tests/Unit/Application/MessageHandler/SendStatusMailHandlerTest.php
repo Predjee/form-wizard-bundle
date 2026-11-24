@@ -6,17 +6,17 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Application\MessageHandler;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
-use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
-use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
-use Yiggle\FormWizardBundle\Application\MessageHandler\SendStatusMailHandler;
 use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
+use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendStatusMailHandler;
+use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailLogInterface;
+use Yiggle\FormWizardBundle\Mail\Application\Port\StatusMailerInterface;
+use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
@@ -69,7 +69,7 @@ final class SendStatusMailHandlerTest extends TestCase
         $submission = $this->submission(StatusMailType::PaymentFailed, true, PaymentStatus::Failed, '-1 minute');
         $mailer = $this->createStub(StatusMailerInterface::class);
         $mailer->method('sendStatusMail')->willReturn(false);
-        $log = $this->createMock(NotificationLogInterface::class);
+        $log = $this->createMock(SentMailLogInterface::class);
         $log->method('claim')->willReturn(true);
         $log->expects(self::once())->method('release')->with($submission, 'payment_failed');
 
@@ -84,7 +84,7 @@ final class SendStatusMailHandlerTest extends TestCase
         $this->handler($this->submission(StatusMailType::PaymentFailed, true, PaymentStatus::Failed, '-1 minute'), $this->log(true), $mailer)(new SendStatusMail('sub', 'other'));
     }
 
-    private function handler(WizardSubmissionInterface $submission, NotificationLogInterface $log, StatusMailerInterface $mailer): SendStatusMailHandler
+    private function handler(WizardSubmissionInterface $submission, SentMailLogInterface $log, StatusMailerInterface $mailer): SendStatusMailHandler
     {
         $repository = $this->createStub(WizardSubmissionRepositoryInterface::class);
         $repository->method('findByUuid')->willReturn($submission);
@@ -92,9 +92,9 @@ final class SendStatusMailHandlerTest extends TestCase
         return new SendStatusMailHandler($repository, $log, $mailer, new LifecycleMailTypeRegistry([new PaymentMailTypes($this->payments)]));
     }
 
-    private function log(bool $claimed): NotificationLogInterface
+    private function log(bool $claimed): SentMailLogInterface
     {
-        $log = $this->createStub(NotificationLogInterface::class);
+        $log = $this->createStub(SentMailLogInterface::class);
         $log->method('claim')->willReturn($claimed);
 
         return $log;

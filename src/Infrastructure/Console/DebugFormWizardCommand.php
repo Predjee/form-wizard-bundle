@@ -12,7 +12,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Yaml\Yaml;
-use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
@@ -21,18 +20,15 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterfa
 /**
  * @internal
  */
-#[AsCommand(name: 'debug:form-wizard', description: 'Show the registered field types, notifiers, module sections (such as payment providers) and the current configuration.')]
+#[AsCommand(name: 'debug:form-wizard', description: 'Show the registered field types, module sections (such as payment providers) and the current configuration.')]
 final class DebugFormWizardCommand extends Command
 {
     /**
-     * @param iterable<WizardNotifierInterface> $notifiers
      * @param array<string, mixed> $config
      * @param iterable<DebugSectionInterface> $sections
      */
     public function __construct(
         private readonly WizardFieldTypeRegistryInterface $fieldTypes,
-        #[AutowireIterator('yiggle_form_wizard.wizard_notifier')]
-        private readonly iterable $notifiers,
         #[Autowire(param: 'yiggle_form_wizard.config')]
         private readonly array $config,
         #[AutowireIterator(DebugSectionInterface::TAG)]
@@ -64,9 +60,6 @@ final class DebugFormWizardCommand extends Command
         foreach ($this->sections as $section) {
             $section->render($io);
         }
-
-        $io->section('Notifiers');
-        $io->listing(array_map(static fn (WizardNotifierInterface $notifier): string => $notifier::class, [...$this->notifiers]));
 
         $io->section('Configuration (yiggle_form_wizard)');
         $io->writeln(Yaml::dump($this->masked($this->config), 6, 2));

@@ -52,14 +52,11 @@ final class AcmeProvider implements PaymentProviderInterface
 
 ---
 
-## Notifications
+## Reacting to finished submissions
 
-Notifications allow integrations with external systems. Register a notifier using the tag: `yiggle_form_wizard.wizard_notifier`.
-
-**Use cases:**
-- Email confirmations
-- CRM integrations
-- Webhook triggers
+The notifier tag is gone (FW-703e1). Listen to `WizardSubmissionCompletedEvent` for CRM integrations or other side
+effects, or configure a webhook per form. The organisation and confirmation mails are sent by
+`Mail\Application\Port\SubmissionMailerInterface`.
 
 ---
 
@@ -113,7 +110,7 @@ Replacing the alias replaces the payment gate too; decorate `PaymentCompletionGa
 
 ### Lifecycle mails
 
-Status mails come from `Application\Mail\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Domain\Notification\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed` and `payment_reminder`; implement a provider to add mails for your own lifecycle states.
+Status mails come from `Mail\Application\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed` and `payment_reminder`; implement a provider to add mails for your own lifecycle states.
 
 ### Personal data
 

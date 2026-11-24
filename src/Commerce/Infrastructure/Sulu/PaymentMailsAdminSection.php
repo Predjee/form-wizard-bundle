@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**

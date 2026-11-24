@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
-use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 
 /**
  * Everything about the mails a form sends: sender, receivers, subjects, texts, attachments, status mails and branding.

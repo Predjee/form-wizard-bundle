@@ -6,11 +6,11 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Mail;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
-use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;
+use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
 
 #[CoversClass(LifecycleMailTypeRegistry::class)]

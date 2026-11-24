@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -63,7 +63,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         $this->em->persist($form);
 
         $confirmed = $this->submission($form, 'confirmed', SubmissionStatus::Completed, '-1 hour');
-        $this->em->persist(new SentNotification($confirmed, 'confirmation'));
+        $this->em->persist(new SentMail($confirmed, 'confirmation'));
         $this->submission($form, 'unconfirmed', SubmissionStatus::Completed, '-1 hour');
         $this->submission($form, 'just-paid', SubmissionStatus::Completed, '-2 minutes');
         $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, '-3 hours', 'tr_open');

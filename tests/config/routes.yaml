@@ -19,7 +19,7 @@ form_wizard_website:
     type: yiggle_form_wizard
 
 admin_test_mail_controller:
-    resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardTestMailController.php
+    resource: ../../src/Mail/UserInterface/Controller/Admin/WizardTestMailController.php
     type: attribute
 
 admin_submission_file_controller:

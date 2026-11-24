@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Mail;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Contract\MailLogoUrlResolverInterface;
-use Yiggle\FormWizardBundle\Application\Mail\MailBrandingResolver;
-use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
+use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Mail\Application\Branding\MailBrandingResolver;
+use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
 
 final class MailBrandingResolverTest extends TestCase
 {
