@@ -14,15 +14,17 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
+use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
 {
     use ConvertsMoney;
+
+    public const string KEY = 'checkbox_with_price';
 
     public function __construct(
         private readonly TranslatorInterface $translator
@@ -33,12 +35,6 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     public function getSupportedConditionOperators(): array
     {
         return [ConditionOperator::IsChecked, ConditionOperator::IsNotChecked, ConditionOperator::IsFilled, ConditionOperator::IsEmpty];
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'checkbox_with_price';
     }
 
     #[\Override]

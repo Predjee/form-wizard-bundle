@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -56,7 +57,7 @@ final class RepeatableGroupFieldTypeHandlerTest extends TestCase
         );
 
         $handler = new RepeatableGroupFieldTypeHandler(
-            new WizardFieldTypeRegistry([]),
+            new WizardFieldTypeRegistry(new ServiceLocator([])),
             $translator,
             50
         );

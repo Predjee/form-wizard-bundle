@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Notificati
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
@@ -17,6 +19,7 @@ final readonly class DoctrineNotificationLog implements NotificationLogInterface
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -26,7 +29,7 @@ final readonly class DoctrineNotificationLog implements NotificationLogInterface
             $this->entityManager->getConnection()->insert($this->table(), [
                 'submission_uuid' => $submission->getUuid(),
                 'type' => $type,
-                'sent_at' => new \DateTimeImmutable()->format('Y-m-d H:i:s'),
+                'sent_at' => $this->clock->now()->format('Y-m-d H:i:s'),
             ]);
         } catch (UniqueConstraintViolationException) {
             return false;

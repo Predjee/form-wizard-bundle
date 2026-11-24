@@ -1,6 +1,54 @@
 # Upgrading
 
 
+## 0.7.0: bounded contexts (FW-703)
+
+`src/` moves to bounded contexts as vertical slices (ADR 013). Each step adds its classes to the mapping below.
+
+### Moved classes
+
+| Before | Now |
+| --- | --- |
+| `Support\Money\ConvertsMoney` | `Shared\Domain\Money\ConvertsMoney` |
+| `Support\PHPStan\Types` | removed from the package (dev tooling only) |
+
+### Field types and payment providers
+
+The key now lives on the attribute and is required. `getKey()` is removed from `WizardFieldTypeHandlerInterface`,
+`getAlias()` from `PaymentProviderInterface`. Handlers and providers are created on first use instead of all at
+once, and two services with the same key fail the container build instead of one silently replacing the other.
+
+```php
+// before
+#[AsWizardFieldType]
+final class RatingFieldTypeHandler implements WizardFieldTypeHandlerInterface
+{
+    public function getKey(): string
+    {
+        return 'rating';
+    }
+}
+
+// after
+#[AsWizardFieldType('rating')]
+final class RatingFieldTypeHandler implements WizardFieldTypeHandlerInterface
+{
+}
+```
+
+Payment providers: `#[AsPaymentProvider('acme')]` and remove `getAlias()`. A provider registered in service
+configuration needs the tag `yiggle_form_wizard.payment_provider` with an `alias` attribute; a field type handler
+needs `yiggle_form_wizard.field_type_handler` with a `key` attribute. `WizardFieldTypeRegistry` and
+`PaymentProviderRegistry` take a service locator instead of an iterable.
+
+### Removed
+
+- `Application\Contract\EventBusInterface` and `Infrastructure\Symfony\SymfonyEventBus`: inject
+  `Symfony\Contracts\EventDispatcher\EventDispatcherInterface`.
+- The bundle requires `symfony/clock`; services read the time from `Psr\Clock\ClockInterface`, so tests can pass a
+  `MockClock`.
+
+
 ## 0.7.0: commerce as an optional module (FW-702)
 
 Prices, payments, discount codes and VAT moved into an optional commerce module (see

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Mollie\Api\MollieApiClient;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Mollie\MollieClientFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Mollie\MollieProvider;
 
@@ -20,8 +21,8 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$mollie', service('yiggle_form_wizard.mollie_client'))
         ->arg('$enabled', param('yiggle_form_wizard.payment.mollie.enabled'))
         ->arg('$webhookUrlBase', param('yiggle_form_wizard.payment.mollie.webhook_url_base'))
-        ->tag('yiggle_form_wizard.payment_provider', [
-            'alias' => 'mollie',
+        ->tag(AsPaymentProvider::TAG, [
+            'alias' => MollieProvider::ALIAS,
             'label' => 'Mollie',
         ]);
 };

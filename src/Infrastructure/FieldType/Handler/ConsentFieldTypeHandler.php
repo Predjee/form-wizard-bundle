@@ -15,19 +15,15 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
  * Consent (GDPR, terms): a checkbox that is never ticked beforehand, with a link to the privacy statement
  * or terms. The moment of consent is the submission date; the answer is stored as "yes".
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler
 {
+    public const string KEY = 'consent';
+
     #[\Override]
     public function getSupportedConditionOperators(): array
     {
         return [ConditionOperator::IsChecked, ConditionOperator::IsNotChecked];
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'consent';
     }
 
     #[\Override]

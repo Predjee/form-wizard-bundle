@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
@@ -25,7 +25,7 @@ final readonly class WizardManager implements WizardCompletionInterface
         private WizardSubmissionCreatorInterface $submissionCreator,
         private CompletionGateInterface $completionGate,
         private MessageBusInterface $bus,
-        private EventBusInterface $eventDispatcher,
+        private EventDispatcherInterface $eventDispatcher,
     ) {
     }
 

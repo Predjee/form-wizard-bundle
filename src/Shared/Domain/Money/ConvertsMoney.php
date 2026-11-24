@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Support\Money;
+namespace Yiggle\FormWizardBundle\Shared\Domain\Money;
 
 trait ConvertsMoney
 {

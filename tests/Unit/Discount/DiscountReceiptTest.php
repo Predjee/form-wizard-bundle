@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
@@ -61,7 +62,7 @@ final class DiscountReceiptTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry([]), new ConditionEvaluator(), new DiscountResolver());
+        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), new DiscountResolver());
     }
 
     // € 12,10 at 21% and € 10,90 at 9% VAT, both prices including VAT.

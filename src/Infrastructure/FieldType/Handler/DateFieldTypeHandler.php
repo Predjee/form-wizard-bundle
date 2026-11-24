@@ -14,18 +14,14 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
 {
+    public const string KEY = 'date';
+
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'date';
     }
 
     #[\Override]

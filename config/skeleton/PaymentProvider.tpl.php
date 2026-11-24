@@ -9,13 +9,10 @@ use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
 
-#[AsPaymentProvider(alias: '<?= $alias ?>')]
+#[AsPaymentProvider(self::ALIAS)]
 final class <?= $class_name ?> implements PaymentProviderInterface
 {
-    public function getAlias(): string
-    {
-        return '<?= $alias ?>';
-    }
+    public const string ALIAS = '<?= $alias ?>';
 
     public function isEnabled(): bool
     {

@@ -6,9 +6,9 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
-use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
@@ -42,7 +42,7 @@ final class WizardSubmissionCreatorTest extends TestCase
         $factory = $this->createStub(WizardSubmissionFactoryInterface::class);
         $factory->method('createNew')->willReturn($submission);
 
-        $bus = $this->createMock(EventBusInterface::class);
+        $bus = $this->createMock(EventDispatcherInterface::class);
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $wizard->method('getUuid')->willReturn('w-1');
@@ -78,7 +78,7 @@ final class WizardSubmissionCreatorTest extends TestCase
             priceCalculator: $priceCalculator,
             submissions: $repo,
             factory: $factory,
-            eventBus: $bus,
+            eventDispatcher: $bus,
             conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface::class, [
                 'visibleFields' => new \Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap([
                     'step-1' => [
@@ -112,7 +112,7 @@ final class WizardSubmissionCreatorTest extends TestCase
         $factory = $this->createStub(WizardSubmissionFactoryInterface::class);
         $factory->method('createNew')->willReturn($submission);
 
-        $bus = $this->createStub(EventBusInterface::class);
+        $bus = $this->createStub(EventDispatcherInterface::class);
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $wizard->method('getUuid')->willReturn('w-2');
@@ -139,7 +139,7 @@ final class WizardSubmissionCreatorTest extends TestCase
             priceCalculator: $priceCalculator,
             submissions: $repo,
             factory: $factory,
-            eventBus: $bus,
+            eventDispatcher: $bus,
             conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface::class, [
                 'visibleFields' => new \Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap([
                     'step-1' => [

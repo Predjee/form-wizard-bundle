@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
-use Yiggle\FormWizardBundle\Support\PHPStan\Types;
+use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @phpstan-import-type SuccessLink from Types

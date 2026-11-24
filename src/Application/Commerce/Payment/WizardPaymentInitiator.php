@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Application\Commerce\Payment;
 
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent;
 use Yiggle\FormWizardBundle\Application\Event\WizardPaymentInitiatedEvent;
@@ -29,7 +29,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
     public function __construct(
         private PaymentProviderRegistryInterface $providers,
         private WizardSubmissionRepositoryInterface $submissions,
-        private EventBusInterface $eventBus,
+        private EventDispatcherInterface $eventDispatcher,
         private MessageBusInterface $bus,
         private ?CapacityService $capacity = null,
     ) {
@@ -68,14 +68,14 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
                 $payment->transitionTo(PaymentStatus::Failed);
                 $this->submissions->save($submission);
             }
-            $this->eventBus->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $exception, $payment instanceof SubmissionPayment ? $payment : null));
+            $this->eventDispatcher->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $exception, $payment instanceof SubmissionPayment ? $payment : null));
 
             throw $exception;
         }
 
         $this->submissions->save($submission);
 
-        $this->eventBus->dispatch(new WizardPaymentInitiatedEvent($wizard, $submission, $paymentUrl, $payment));
+        $this->eventDispatcher->dispatch(new WizardPaymentInitiatedEvent($wizard, $submission, $paymentUrl, $payment));
 
         $this->scheduleReminder($wizard, $submission);
 

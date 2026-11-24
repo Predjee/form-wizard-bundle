@@ -6,9 +6,9 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
@@ -34,7 +34,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         private PriceCalculatorInterface $priceCalculator,
         private WizardSubmissionRepositoryInterface $submissions,
         private WizardSubmissionFactoryInterface $factory,
-        private EventBusInterface $eventBus,
+        private EventDispatcherInterface $eventDispatcher,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private CompletionGateInterface $completionGate,
         private ?UploadFinalizer $uploads = null,
@@ -76,7 +76,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         } else {
             $save();
         }
-        $this->eventBus->dispatch(new WizardSubmissionCreatedEvent($wizard, $submission, $submittedData));
+        $this->eventDispatcher->dispatch(new WizardSubmissionCreatedEvent($wizard, $submission, $submittedData));
 
         return [
             'submission' => $submission,

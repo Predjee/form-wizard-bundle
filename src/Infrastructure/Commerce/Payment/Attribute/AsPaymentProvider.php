@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute;
 
-use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-
 /**
- * @internal
+ * Registers a payment provider under its alias, e.g. `#[AsPaymentProvider('stripe')]`. The alias is part of the
+ * webhook URL and stored with each payment, so it must not change once payments use it.
+ *
+ * @api
  */
-#[AutoconfigureTag('yiggle_form_wizard.payment_provider')]
 #[\Attribute(\Attribute::TARGET_CLASS)]
-final class AsPaymentProvider
+final readonly class AsPaymentProvider
 {
+    public const string TAG = 'yiggle_form_wizard.payment_provider';
+
     public function __construct(
-        public ?string $alias = null
+        public string $alias,
     ) {
     }
 }

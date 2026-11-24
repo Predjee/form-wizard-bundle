@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Condition;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
@@ -34,7 +35,7 @@ final class ConditionOperatorSupportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $handler = match ($class) {
             CheckboxFieldTypeHandler::class, TextFieldTypeHandler::class, TextareaFieldTypeHandler::class => new $class(),
-            RepeatableGroupFieldTypeHandler::class => new RepeatableGroupFieldTypeHandler(new WizardFieldTypeRegistry([]), $translator, 50),
+            RepeatableGroupFieldTypeHandler::class => new RepeatableGroupFieldTypeHandler(new WizardFieldTypeRegistry(new ServiceLocator([])), $translator, 50),
             default => new $class($translator),
         };
         self::assertSame($expected, array_map(static fn (ConditionOperator $operator): string => $operator->value, $handler->getSupportedConditionOperators()));

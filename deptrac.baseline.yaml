@@ -1,0 +1,93 @@
+deptrac:
+  skip_violations:
+    Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface:
+      - Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment
+    Yiggle\FormWizardBundle\Application\DTO\Admin\WizardFormAggregateInput:
+      - Yiggle\FormWizardBundle\Domain\Payment\PaymentMode
+    Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent:
+      - Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment
+    Yiggle\FormWizardBundle\Application\Event\WizardPaymentInitiatedEvent:
+      - Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment
+    Yiggle\FormWizardBundle\Application\Security\ReturnUrlService:
+      - Symfony\Component\HttpFoundation\Request
+      - Symfony\Component\HttpFoundation\UriSigner
+    Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface:
+      - Symfony\Component\HttpFoundation\Request
+    Yiggle\FormWizardBundle\Application\Service\CommerceFeature:
+      - Yiggle\FormWizardBundle\Domain\Payment\PaymentMode
+    Yiggle\FormWizardBundle\Application\Service\WizardCompletionState:
+      - Symfony\Component\HttpFoundation\RequestStack
+      - Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus
+    Yiggle\FormWizardBundle\Application\Service\WizardDefinitionValidator:
+      - Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface
+      - Yiggle\FormWizardBundle\Domain\Payment\PaymentMode
+    Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator:
+      - Symfony\Component\HttpFoundation\Request
+      - Symfony\Component\HttpFoundation\RequestStack
+      - Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver
+    Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface:
+      - Yiggle\FormWizardBundle\Application\View\WizardRenderVariant
+      - Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings
+    Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface:
+      - Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate
+    Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface:
+      - Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment
+    Yiggle\FormWizardBundle\Domain\Entity\WizardField:
+      - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFieldRepository
+    Yiggle\FormWizardBundle\Domain\Entity\WizardForm:
+      - Yiggle\FormWizardBundle\Application\View\WizardRenderVariant
+      - Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings
+      - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository
+    Yiggle\FormWizardBundle\Domain\Entity\WizardStepField:
+      - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardStepFieldRepository
+    Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission:
+      - Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment
+      - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository
+    Yiggle\FormWizardBundle\Domain\Model\WizardReceipt:
+      - Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate
+    Yiggle\FormWizardBundle\Domain\Notification\StatusMailType:
+      - Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus
+    Yiggle\FormWizardBundle\Infrastructure\Console\DebugFormWizardCommand:
+      - Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface
+    Yiggle\FormWizardBundle\Infrastructure\Console\PersonalDataCommand:
+      - Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment
+    Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\ContentBlockFieldTypeHandler:
+      - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardContentBlockType
+    Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler:
+      - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardFileUploadType
+    Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\RepeatableGroupFieldTypeHandler:
+      - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableGroupType
+    Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier:
+      - Yiggle\FormWizardBundle\Application\Commerce\Contract\PaymentRetryUrlGeneratorInterface
+    Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\DoctrineCapacityCounter:
+      - Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment
+    Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository:
+      - Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment
+      - Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus
+    Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater:
+      - Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings
+    Yiggle\FormWizardBundle\Presentation\Web\Commerce\Controller\FakePaymentController:
+      - Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider
+    Yiggle\FormWizardBundle\Presentation\Web\Commerce\Controller\ReceiptPreviewController:
+      - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository
+    Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType:
+      - Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage
+    Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType:
+      - Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver
+      - Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry
+      - Yiggle\FormWizardBundle\Presentation\Web\Commerce\Form\DiscountCodeField
+      - Yiggle\FormWizardBundle\Presentation\Web\Commerce\Form\ReceiptTriggerDecider
+    Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableRowType:
+      - Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry
+      - Yiggle\FormWizardBundle\Presentation\Web\Commerce\Form\ReceiptTriggerDecider
+    Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill:
+      - Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler
+    Yiggle\FormWizardBundle\Presentation\Web\Service\WizardRuntime:
+      - Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface
+      - Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentInitiationFailed
+      - Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentStatusProcessor
+      - Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus
+    Yiggle\FormWizardBundle\Presentation\Web\Service\WizardRuntimeResult:
+      - Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus
+    Yiggle\FormWizardBundle\Presentation\Web\WizardMount\HybridWizardMountResolver:
+      - Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader

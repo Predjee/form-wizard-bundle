@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Commerce\Sulu\Controller\DiscountCodeAdminController;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
@@ -16,7 +17,7 @@ return static function (ContainerConfigurator $container): void {
         ->public();
 
     $services->set(TestPaymentProvider::class)
-        ->tag('yiggle_form_wizard.payment_provider', [
+        ->tag(AsPaymentProvider::TAG, [
             'alias' => 'test',
         ]);
 

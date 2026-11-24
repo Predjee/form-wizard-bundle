@@ -9,8 +9,6 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 interface PaymentProviderInterface
 {
-    public function getAlias(): string;
-
     public function isEnabled(): bool;
 
     /**

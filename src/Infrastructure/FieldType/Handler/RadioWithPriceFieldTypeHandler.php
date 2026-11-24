@@ -13,15 +13,17 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
+use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
 {
     use ConvertsMoney;
+
+    public const string KEY = 'radio_with_price';
 
     public function __construct(
         private readonly TranslatorInterface $translator
@@ -32,12 +34,6 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     public function getSupportedConditionOperators(): array
     {
         return [...parent::getSupportedConditionOperators(), ConditionOperator::IsOneOf, ConditionOperator::IsNoneOf];
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'radio_with_price';
     }
 
     #[\Override]

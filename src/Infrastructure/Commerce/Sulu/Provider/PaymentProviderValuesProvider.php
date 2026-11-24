@@ -22,10 +22,10 @@ readonly class PaymentProviderValuesProvider
     {
         $providers = $this->registry->all();
         $values = [];
-        foreach ($providers as $provider) {
+        foreach (array_keys($providers) as $alias) {
             $values[] = [
-                'name' => $provider->getAlias(),
-                'title' => $this->title($provider->getAlias()),
+                'name' => $alias,
+                'title' => $this->title($alias),
             ];
         }
         return $values;

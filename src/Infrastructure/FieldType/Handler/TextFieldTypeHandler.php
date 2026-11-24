@@ -14,14 +14,10 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'text';
-    }
+    public const string KEY = 'text';
 
     #[\Override]
     public function getSymfonyType(): string

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Application\Contract\CapacityCounterInterface;
 use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
@@ -28,7 +29,7 @@ final readonly class CapacityService
         private CapacityCounterInterface $counter,
         #[Autowire(param: 'yiggle_form_wizard.capacity.reservation_minutes')]
         private int $reservationMinutes = 30,
-        private ?ClockInterface $clock = null,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -204,6 +205,6 @@ final readonly class CapacityService
 
     private function now(): \DateTimeImmutable
     {
-        return \DateTimeImmutable::createFromInterface($this->clock?->now() ?? new \DateTimeImmutable());
+        return $this->clock->now();
     }
 }

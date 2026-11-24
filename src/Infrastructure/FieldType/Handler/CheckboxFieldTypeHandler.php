@@ -15,19 +15,15 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class CheckboxFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
+    public const string KEY = 'checkbox';
+
     #[\Override]
     public function getSupportedConditionOperators(): array
     {
         return [ConditionOperator::IsChecked, ConditionOperator::IsNotChecked, ConditionOperator::IsFilled, ConditionOperator::IsEmpty];
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'checkbox';
     }
 
     #[\Override]

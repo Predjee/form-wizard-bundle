@@ -17,9 +17,11 @@ use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableGroupType
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandler
 {
+    public const string KEY = 'wizard_repeatable_group';
+
     public function __construct(
         private readonly WizardFieldTypeRegistry $registry,
         private readonly TranslatorInterface $translator,
@@ -35,12 +37,6 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
     }
 
     #[\Override]
-    public function getKey(): string
-    {
-        return 'wizard_repeatable_group';
-    }
-
-    #[\Override]
     public function getSymfonyType(): string
     {
         return WizardRepeatableGroupType::class;
@@ -50,17 +46,17 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
     public function getSuluProperties(): array
     {
         $types = [];
-        foreach ($this->registry->all() as $handler) {
-            if ($handler->getKey() === $this->getKey()) {
+        foreach ($this->registry->all() as $key => $handler) {
+            if ($key === self::KEY) {
                 continue;
             }
             if (! $handler->isAllowedInsideRepeatableGroup()) {
                 continue;
             }
 
-            $types[$handler->getKey()] = [
+            $types[$key] = [
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.type.' . $handler->getKey(),
+                    'title' => 'yiggle_form_wizard.admin.field.type.' . $key,
                 ],
                 'properties' => $handler->getSuluProperties(),
             ];

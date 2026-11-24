@@ -520,14 +520,9 @@ Built in: text, multi-line text, e-mail, phone, date, whole and decimal number, 
 Register your own type:
 
 ```php
-#[AsWizardFieldType]
+#[AsWizardFieldType('my_type')]
 final class MyFieldTypeHandler implements WizardFieldTypeHandlerInterface
 {
-    public function getKey(): string
-    {
-        return 'my_type';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         // Build Symfony form field
@@ -538,14 +533,9 @@ final class MyFieldTypeHandler implements WizardFieldTypeHandlerInterface
 ### Payment Providers
 
 ```php
-#[AsPaymentProvider(alias: 'acme')]
+#[AsPaymentProvider('acme')]
 final class AcmeProvider implements PaymentProviderInterface
 {
-    public function getAlias(): string
-    {
-        return 'acme';
-    }
-
     public function startPayment(WizardSubmission $submission): ?string
     {
         // return checkout URL

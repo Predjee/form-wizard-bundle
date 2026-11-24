@@ -48,8 +48,8 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
             $firstHandlerKey = array_key_first($handlers);
             $fieldsBlock->setDefaultType((string) $firstHandlerKey);
         }
-        foreach ($handlers as $handler) {
-            $fieldType = $this->fieldFactory->createFromHandler($handler, $locale);
+        foreach ($handlers as $key => $handler) {
+            $fieldType = $this->fieldFactory->createFromHandler($key, $handler, $locale);
             $fieldType->addItem($this->conditionFields->createConditionField('field', $locale));
             $fieldsBlock->addType($fieldType);
         }

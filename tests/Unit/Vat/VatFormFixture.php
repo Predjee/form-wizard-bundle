@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
 
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
@@ -20,7 +21,7 @@ trait VatFormFixture
 {
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry([]), new ConditionEvaluator());
+        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator());
     }
 
     private function form(): WizardForm

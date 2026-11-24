@@ -4,26 +4,22 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\FieldType;
 
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
- * @internal Registry resolving field type handlers.
+ * @internal Field type handlers by key, instantiated on first use.
  */
-final class WizardFieldTypeRegistry implements WizardFieldTypeRegistryInterface
+final readonly class WizardFieldTypeRegistry implements WizardFieldTypeRegistryInterface
 {
     /**
-     * @var array<string, WizardFieldTypeHandlerInterface>
+     * @param ServiceProviderInterface<WizardFieldTypeHandlerInterface> $handlers
      */
-    private array $handlers = [];
-
     public function __construct(
-        /**
-         * @var iterable<WizardFieldTypeHandlerInterface>
-         */
-        #[AutowireIterator('yiggle_form_wizard.field_type_handler')]
-        private readonly iterable $handlersIterator
+        #[AutowireLocator(AsWizardFieldType::TAG, indexAttribute: 'key')]
+        private ServiceProviderInterface $handlers,
     ) {
     }
 
@@ -33,36 +29,27 @@ final class WizardFieldTypeRegistry implements WizardFieldTypeRegistryInterface
     #[\Override]
     public function all(): array
     {
-        if (empty($this->handlers)) {
-            foreach ($this->handlersIterator as $handler) {
-                $key = $handler->getKey();
-
-                if (isset($this->handlers[$key])) {
-                    throw new \LogicException(sprintf('Duplicate wizard field type key "%s"', $key));
-                }
-
-                $this->handlers[$key] = $handler;
-            }
+        $handlers = [];
+        foreach (array_keys($this->handlers->getProvidedServices()) as $key) {
+            $handlers[$key] = $this->handlers->get($key);
         }
 
-        return $this->handlers;
+        return $handlers;
     }
 
     #[\Override]
     public function get(string $key): WizardFieldTypeHandlerInterface
     {
-        $handlers = $this->all();
-
-        if (! isset($handlers[$key])) {
-            throw new \InvalidArgumentException(sprintf('Unknown wizard field type key "%s"', $key));
+        if (! $this->handlers->has($key)) {
+            throw new \InvalidArgumentException(\sprintf('Unknown wizard field type key "%s"', $key));
         }
 
-        return $handlers[$key];
+        return $this->handlers->get($key);
     }
 
     #[\Override]
     public function has(string $key): bool
     {
-        return isset($this->all()[$key]);
+        return $this->handlers->has($key);
     }
 }

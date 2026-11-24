@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Webhook;
 
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
@@ -31,6 +33,7 @@ final readonly class WebhookPayloadBuilder
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
         private CommerceFeature $commerce,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -69,7 +72,7 @@ final readonly class WebhookPayloadBuilder
             'version' => self::VERSION,
             'id' => $deliveryId,
             'event' => $event->value,
-            'occurredAt' => new \DateTimeImmutable()->format(\DATE_ATOM),
+            'occurredAt' => $this->clock->now()->format(\DATE_ATOM),
             'form' => [
                 'id' => $form->getUuid(),
                 'title' => $form->getTitle(),

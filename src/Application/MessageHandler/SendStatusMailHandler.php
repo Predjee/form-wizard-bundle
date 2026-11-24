@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\MessageHandler;
 
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
@@ -24,6 +26,7 @@ final readonly class SendStatusMailHandler
         private NotificationLogInterface $log,
         private StatusMailerInterface $mailer,
         private LifecycleMailTypeRegistry $mailTypes,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -60,6 +63,6 @@ final readonly class SendStatusMailHandler
         }
 
         return ! $type->isDelayed()
-            || $submission->getCreatedAt()->modify(sprintf('+%d hours', $settings->afterHours)) <= new \DateTimeImmutable();
+            || $submission->getCreatedAt()->modify(sprintf('+%d hours', $settings->afterHours)) <= $this->clock->now();
     }
 }

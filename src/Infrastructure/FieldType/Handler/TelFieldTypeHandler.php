@@ -16,18 +16,14 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
+    public const string KEY = 'tel';
+
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'tel';
     }
 
     #[\Override]

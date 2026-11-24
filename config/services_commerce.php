@@ -34,9 +34,7 @@ return static function (ContainerConfigurator $container): void {
         ]);
     $services->load('Yiggle\\FormWizardBundle\\Presentation\\Web\\Commerce\\', '../src/Presentation/Web/Commerce/');
 
-    $services->set(PaymentProviderRegistry::class)
-        ->arg('$providers', tagged_iterator('yiggle_form_wizard.payment_provider'))
-        ->public();
+    $services->set(PaymentProviderRegistry::class)->public();
 
     $services->alias(PaymentProviderRegistryInterface::class, PaymentProviderRegistry::class);
     $services->alias(PriceCalculatorInterface::class, PriceCalculator::class);

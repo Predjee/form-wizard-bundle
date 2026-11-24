@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory;
@@ -34,7 +35,7 @@ final class MailConditionMetadataVisitorTest extends TestCase
             $section->addItem($block);
         }
 
-        $visitor = new MailConditionMetadataVisitor(new ConditionFieldMetadataFactory(new WizardFieldTypeRegistry([]), $this->createStub(TranslatorInterface::class)));
+        $visitor = new MailConditionMetadataVisitor(new ConditionFieldMetadataFactory(new WizardFieldTypeRegistry(new ServiceLocator([])), $this->createStub(TranslatorInterface::class)));
         $visitor->visitFormMetadata($form, 'en');
         $visitor->visitFormMetadata($form, 'en');
 

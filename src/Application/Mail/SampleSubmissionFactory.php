@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Mail;
 
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
@@ -20,6 +22,7 @@ final readonly class SampleSubmissionFactory
         private WizardSubmissionFactoryInterface $factory,
         private PriceCalculatorInterface $priceCalculator,
         private TranslatorInterface $translator,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -63,7 +66,7 @@ final readonly class SampleSubmissionFactory
             'email' => $email,
             'checkbox', 'checkbox_with_price' => true,
             'integer', 'number' => 1,
-            'date' => new \DateTimeImmutable()->format('Y-m-d'),
+            'date' => $this->clock->now()->format('Y-m-d'),
             'tel' => '0612345678',
             'wizard_repeatable_group' => [$this->row(\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [], $email)],
             default => $this->translator->trans('yiggle_form_wizard.admin.test_mail.sample', [

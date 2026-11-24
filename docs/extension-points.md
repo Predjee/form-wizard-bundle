@@ -6,19 +6,14 @@ The Yiggle Form Wizard Bundle is designed to be extensible without modifying cor
 
 ## Field Types
 
-Field types define how input is collected and processed. Register a field type using the `#[AsWizardFieldType]` attribute. Your class must implement the `WizardFieldTypeHandlerInterface`.
+Field types define how input is collected and processed. Register a field type with the `#[AsWizardFieldType('my_type')]` attribute; the key is stored with the answers, so do not change it later. Two services with the same key fail the container build. Your class must implement the `WizardFieldTypeHandlerInterface`.
 
 **Example:**
 
 ```php
-#[AsWizardFieldType]
+#[AsWizardFieldType('my_type')]
 final class MyFieldTypeHandler implements WizardFieldTypeHandlerInterface
 {
-    public function getKey(): string
-    {
-        return 'my_type';
-    }
-
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         // Build Symfony form field
@@ -40,14 +35,9 @@ Payment providers integrate external PSP systems. Implement the `PaymentProvider
 **Example:**
 
 ```php
-#[AsPaymentProvider(alias: 'acme')]
+#[AsPaymentProvider('acme')]
 final class AcmeProvider implements PaymentProviderInterface
 {
-    public function getAlias(): string
-    {
-        return 'acme';
-    }
-
     public function startPayment(WizardSubmission $submission): ?string
     {
         return 'https://checkout.example';

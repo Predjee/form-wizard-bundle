@@ -14,16 +14,18 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
+use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
 
 /**
  * "Quantity × price", e.g. three tickets at € 15. The price always comes from the configuration and is
  * calculated in cents: quantity × unit price. The quantity is validated against minimum, maximum and step.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
 {
     use ConvertsMoney;
+
+    public const string KEY = 'quantity_with_price';
 
     /**
      * Upper bound when the editor sets no maximum, so a typo can never order thousands of items.
@@ -33,12 +35,6 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     public function __construct(
         private readonly TranslatorInterface $translator,
     ) {
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'quantity_with_price';
     }
 
     #[\Override]

@@ -15,9 +15,11 @@ use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardFileUploadType;
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
 {
+    public const string KEY = 'file_upload';
+
     public const string ADMIN_MAIL_LINK = 'link';
 
     public const string ADMIN_MAIL_ATTACHMENT = 'attachment';
@@ -26,12 +28,6 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
         #[Autowire(param: 'yiggle_form_wizard.uploads.max_file_size_mb')]
         private readonly int $maxFileSizeMb = 10,
     ) {
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'file_upload';
     }
 
     #[\Override]

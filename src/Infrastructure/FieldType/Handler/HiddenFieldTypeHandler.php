@@ -15,7 +15,7 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
  * A value the visitor never sees or changes: a fixed value, or the value of the field's link parameter
  * (for example the campaign source). The server always sets it; a posted value is ignored.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
     public const string KEY = 'hidden';
@@ -24,12 +24,6 @@ final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
     public function getSupportedConditionOperators(): array
     {
         return [...parent::getSupportedConditionOperators(), ConditionOperator::Contains];
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return self::KEY;
     }
 
     #[\Override]

@@ -34,6 +34,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Scheduler\PurgeExpiredSubmissionsHand
 use Yiggle\FormWizardBundle\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
+use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
 use Yiggle\FormWizardBundle\Presentation\Web\Twig\Component\FormWizard;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
@@ -45,6 +46,10 @@ final class YiggleFormWizardBundle extends AbstractBundle
         parent::build($container);
         // Run after autoconfiguration and before Twig collects extension services.
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
+        $container->addCompilerPass(new UniqueTaggedKeysPass([
+            AsWizardFieldType::TAG => 'key',
+            AsPaymentProvider::TAG => 'alias',
+        ]));
     }
 
     #[\Override]
@@ -361,8 +366,10 @@ final class YiggleFormWizardBundle extends AbstractBundle
 
         $builder->registerAttributeForAutoconfiguration(
             AsWizardFieldType::class,
-            static function (ChildDefinition $definition): void {
-                $definition->addTag('yiggle_form_wizard.field_type_handler');
+            static function (ChildDefinition $definition, AsWizardFieldType $attribute): void {
+                $definition->addTag(AsWizardFieldType::TAG, [
+                    'key' => $attribute->key,
+                ]);
             }
         );
 
@@ -571,7 +578,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $builder->registerAttributeForAutoconfiguration(
             AsPaymentProvider::class,
             static function (ChildDefinition $definition, AsPaymentProvider $attribute): void {
-                $definition->addTag('yiggle_form_wizard.payment_provider', [
+                $definition->addTag(AsPaymentProvider::TAG, [
                     'alias' => $attribute->alias,
                 ]);
             }
@@ -589,7 +596,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
                 ->set(FakePaymentProvider::class)
                 ->autowire()
                 ->arg('$uriSigner', service('yiggle_form_wizard.uri_signer'))
-                ->tag('yiggle_form_wizard.payment_provider', [
+                ->tag(AsPaymentProvider::TAG, [
                     'alias' => FakePaymentProvider::ALIAS,
                 ]);
         }

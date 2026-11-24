@@ -15,19 +15,15 @@ use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardContentBlockType;
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler implements DisplayOnlyFieldTypeInterface
 {
+    public const string KEY = 'content_block';
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ?MediaUrlResolverInterface $media = null,
     ) {
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'content_block';
     }
 
     #[\Override]

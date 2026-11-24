@@ -16,9 +16,11 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
+    public const string KEY = 'number';
+
     public function __construct(
         private readonly TranslatorInterface $translator
     ) {
@@ -28,12 +30,6 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
     public function getSupportedConditionOperators(): array
     {
         return [...parent::getSupportedConditionOperators(), ConditionOperator::GreaterThan, ConditionOperator::LessThan];
-    }
-
-    #[\Override]
-    public function getKey(): string
-    {
-        return 'number';
     }
 
     #[\Override]

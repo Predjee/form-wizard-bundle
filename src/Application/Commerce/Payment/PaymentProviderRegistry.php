@@ -4,58 +4,57 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Commerce\Payment;
 
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
 
 /**
- * @internal Internal registry used to resolve configured payment providers.
+ * @internal Payment providers by alias, instantiated on first use.
  */
-final class PaymentProviderRegistry implements PaymentProviderRegistryInterface
+final readonly class PaymentProviderRegistry implements PaymentProviderRegistryInterface
 {
     /**
-     * @var array<string, PaymentProviderInterface>
-     */
-    private array $providers = [];
-
-    /**
-     * @param iterable<PaymentProviderInterface> $providers
+     * @param ServiceProviderInterface<PaymentProviderInterface> $providers
      */
     public function __construct(
-        #[AutowireIterator(
-            tag: 'yiggle_form_wizard.payment_provider',
-            indexAttribute: 'alias'
-        )]
-        iterable $providers
+        #[AutowireLocator('yiggle_form_wizard.payment_provider', indexAttribute: 'alias')]
+        private ServiceProviderInterface $providers,
     ) {
-        foreach ($providers as $provider) {
-            $this->providers[$provider->getAlias()] = $provider;
-        }
     }
 
+    #[\Override]
     public function enabled(): array
     {
         return array_filter(
-            $this->providers,
+            $this->all(),
             static fn (PaymentProviderInterface $p): bool => $p->isEnabled()
         );
     }
 
+    #[\Override]
     public function hasEnabledProviders(): bool
     {
-        return \count($this->enabled()) > 0;
+        return $this->enabled() !== [];
     }
 
+    #[\Override]
     public function get(string $alias): PaymentProviderInterface
     {
-        if (! isset($this->providers[$alias])) {
-            throw new \InvalidArgumentException(sprintf('Unknown payment provider "%s".', $alias));
+        if (! $this->providers->has($alias)) {
+            throw new \InvalidArgumentException(\sprintf('Unknown payment provider "%s".', $alias));
         }
 
-        return $this->providers[$alias];
+        return $this->providers->get($alias);
     }
 
+    #[\Override]
     public function all(): array
     {
-        return $this->providers;
+        $providers = [];
+        foreach (array_keys($this->providers->getProvidedServices()) as $alias) {
+            $providers[$alias] = $this->providers->get($alias);
+        }
+
+        return $providers;
     }
 }

@@ -21,11 +21,6 @@ final class TestPaymentProvider implements PaymentProviderInterface
      */
     public array $startedSubmissions = [];
 
-    public function getAlias(): string
-    {
-        return 'test';
-    }
-
     public function isEnabled(): bool
     {
         return true;

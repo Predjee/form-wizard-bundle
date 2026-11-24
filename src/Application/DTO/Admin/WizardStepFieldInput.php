@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\DTO\Admin;
 
-use Yiggle\FormWizardBundle\Support\PHPStan\Types;
+use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @phpstan-import-type Config from Types

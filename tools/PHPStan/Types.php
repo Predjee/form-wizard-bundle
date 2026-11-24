@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Support\PHPStan;
+namespace Yiggle\FormWizardBundle\Tools\PHPStan;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 
 /**
- * @internal Internal utility class for static type helpers.
+ * @internal Array shapes for PHPStan, imported with `@phpstan-import-type`. Dev tooling only: it is not autoloaded in
+ * production, which is fine because only docblocks refer to it.
  *
  * @phpstan-type StepUuid string
  * @phpstan-type FieldName string

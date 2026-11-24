@@ -36,12 +36,6 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface
     }
 
     #[\Override]
-    public function getAlias(): string
-    {
-        return self::ALIAS;
-    }
-
-    #[\Override]
     public function isEnabled(): bool
     {
         return true;

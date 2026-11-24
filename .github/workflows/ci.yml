@@ -46,6 +46,9 @@ jobs:
       - name: Rector
         run: composer rector-check
 
+      - name: Dependency rules
+        run: composer deptrac
+
       - name: Static Analysis
         run: composer analyse
 

@@ -27,11 +27,12 @@ final class SkeletonTemplateTest extends TestCase
             'key' => 'rating',
         ]);
 
-        self::assertNotEmpty(new \ReflectionClass($class)->getAttributes(AsWizardFieldType::class));
+        $attributes = new \ReflectionClass($class)->getAttributes(AsWizardFieldType::class);
+        self::assertCount(1, $attributes);
+        self::assertSame('rating', $attributes[0]->newInstance()->key);
 
         $handler = new $class();
         self::assertInstanceOf(WizardFieldTypeHandlerInterface::class, $handler);
-        self::assertSame('rating', $handler->getKey());
         self::assertNotEmpty(array_filter(
             $handler->getConstraints([
                 'required' => true,
@@ -56,7 +57,7 @@ final class SkeletonTemplateTest extends TestCase
         self::assertNotEmpty(token_get_all($code, \TOKEN_PARSE));
         self::assertStringContainsString('namespace App\\Tests\\FormWizard\\FieldType;', $code);
         self::assertStringContainsString('use App\\FormWizard\\FieldType\\RatingFieldTypeHandler;', $code);
-        self::assertStringContainsString("self::assertSame('rating', (new RatingFieldTypeHandler())->getKey());", $code);
+        self::assertStringContainsString("self::assertSame('rating', RatingFieldTypeHandler::KEY);", $code);
     }
 
     public function testPaymentProviderSkeletonImplementsTheContract(): void
@@ -67,13 +68,10 @@ final class SkeletonTemplateTest extends TestCase
 
         $attributes = new \ReflectionClass($class)->getAttributes(AsPaymentProvider::class);
         self::assertCount(1, $attributes);
-        self::assertSame([
-            'alias' => 'stripe',
-        ], $attributes[0]->getArguments());
+        self::assertSame('stripe', $attributes[0]->newInstance()->alias);
 
         $provider = new $class();
         self::assertInstanceOf(PaymentProviderInterface::class, $provider);
-        self::assertSame('stripe', $provider->getAlias());
     }
 
     /**

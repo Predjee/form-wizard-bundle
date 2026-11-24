@@ -6,13 +6,14 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Condition;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
-use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
@@ -125,7 +126,7 @@ final class ConditionConsumersTest extends TestCase
 
             return true;
         }));
-        $events = $this->createMock(EventBusInterface::class);
+        $events = $this->createMock(EventDispatcherInterface::class);
         $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (WizardSubmissionCreatedEvent $event): bool => $event->payload === $expected));
         $creator = new WizardSubmissionCreator(new RequestStack(), $this->createStub(ReturnUrlServiceInterface::class), $this->calculator(), $repository, new WizardSubmissionFactory(), $events, new ConditionEvaluator(), new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class)));
         $result = $creator->create($wizard, $data, 'EUR');
@@ -135,7 +136,9 @@ final class ConditionConsumersTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry([new CheckboxWithPriceFieldTypeHandler($this->translator())]), new ConditionEvaluator());
+        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([
+            CheckboxWithPriceFieldTypeHandler::KEY => fn (): CheckboxWithPriceFieldTypeHandler => new CheckboxWithPriceFieldTypeHandler($this->translator()),
+        ])), new ConditionEvaluator());
     }
 
     private function translator(): TranslatorInterface

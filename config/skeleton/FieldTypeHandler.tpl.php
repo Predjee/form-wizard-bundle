@@ -10,13 +10,10 @@ use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInte
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
-#[AsWizardFieldType]
+#[AsWizardFieldType(self::KEY)]
 final class <?= $class_name ?> implements WizardFieldTypeHandlerInterface
 {
-    public function getKey(): string
-    {
-        return '<?= $key ?>';
-    }
+    public const string KEY = '<?= $key ?>';
 
     public function getSymfonyType(): string
     {

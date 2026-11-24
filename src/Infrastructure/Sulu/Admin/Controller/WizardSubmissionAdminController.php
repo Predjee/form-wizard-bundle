@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -47,6 +49,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         private readonly SubmissionDetailBuilder $details,
         private readonly WizardFileStorageInterface $files,
         private readonly EntityManagerInterface $em,
+        private readonly ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -94,7 +97,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
 
         $handled = ($payload['handled'] ?? false) === true;
         if ($handled !== ($submission->getHandledAt() !== null)) {
-            $submission->setHandledAt($handled ? new \DateTimeImmutable() : null);
+            $submission->setHandledAt($handled ? $this->clock->now() : null);
         }
         $note = \is_string($payload['internalNote'] ?? null) ? trim($payload['internalNote']) : '';
         $submission->setInternalNote($note === '' ? null : mb_substr($note, 0, 10_000));

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller;
 
+use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,13 +42,14 @@ final class ProcessingAdminController extends AbstractController implements Secu
         private readonly MessageQueueInspector $queue,
         private readonly WizardSubmissionRepository $submissions,
         private readonly TranslatorInterface $translator,
+        private readonly ClockInterface $clock = new NativeClock(),
     ) {
     }
 
     #[Route('', name: 'fw_processing_overview', methods: ['GET'])]
     public function overview(): JsonResponse
     {
-        return new JsonResponse($this->overview->build(new \DateTimeImmutable()));
+        return new JsonResponse($this->overview->build($this->clock->now()));
     }
 
     #[Route('/failed-messages', name: 'fw_processing_failed_messages', methods: ['GET'])]
@@ -99,7 +102,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
     #[Route('/unconfirmed', name: 'fw_processing_unconfirmed', methods: ['GET'])]
     public function unconfirmed(Request $request): JsonResponse
     {
-        $before = ProcessingOverviewBuilder::unconfirmedBefore(new \DateTimeImmutable());
+        $before = ProcessingOverviewBuilder::unconfirmedBefore($this->clock->now());
         $items = $this->submissions->findUnconfirmed(ProcessSubmissionHandler::TYPE, $before, self::LIST_LIMIT);
         $locale = $request->getLocale();
 

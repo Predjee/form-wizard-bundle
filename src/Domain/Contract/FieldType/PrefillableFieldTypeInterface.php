@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Contract\FieldType;
 
-use Yiggle\FormWizardBundle\Support\PHPStan\Types;
+use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * Field types whose answer can be filled in beforehand from a query parameter in the page link.

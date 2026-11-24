@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFormProviderInterface;
@@ -25,7 +24,6 @@ use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardStepFieldFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\DoctrineWizardFormProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
-use Yiggle\FormWizardBundle\Infrastructure\Symfony\SymfonyEventBus;
 use Yiggle\FormWizardBundle\Presentation\Web\WizardMount\HybridWizardMountResolver;
 use Yiggle\FormWizardBundle\Presentation\Web\WizardMount\WizardMountResolverInterface;
 
@@ -82,7 +80,6 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
 
     $services->alias(WizardCompletionInterface::class, WizardManager::class);
-    $services->alias(EventBusInterface::class, SymfonyEventBus::class);
 
     $services->alias(WizardStepFactoryInterface::class, WizardStepFactory::class);
     $services->alias(WizardFieldFactoryInterface::class, WizardFieldFactory::class);

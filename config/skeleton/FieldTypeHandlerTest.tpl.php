@@ -12,7 +12,7 @@ final class <?= $class_name ?> extends TestCase
 {
     public function testKey(): void
     {
-        self::assertSame('<?= $key ?>', (new <?= $handler_short ?>())->getKey());
+        self::assertSame('<?= $key ?>', <?= $handler_short ?>::KEY);
     }
 
     public function testRequiredFieldIsNotBlank(): void

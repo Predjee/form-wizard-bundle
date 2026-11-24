@@ -13,6 +13,7 @@ use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\RadioWithPriceFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
 
 /**
@@ -63,25 +64,25 @@ final readonly class ConditionFieldMetadataFactory
     public function fieldTypes(): array
     {
         $types = [];
-        foreach ($this->registry->all() as $handler) {
-            $types[$handler->getKey()] = [
+        foreach ($this->registry->all() as $key => $handler) {
+            $types[$key] = [
                 'operators' => array_map(
                     static fn (ConditionOperator $operator): string => $operator->value,
                     array_values($handler->getSupportedConditionOperators()),
                 ),
-                'values' => $this->valueKind($handler),
+                'values' => $this->valueKind($key, $handler),
             ];
         }
 
         return $types;
     }
 
-    private function valueKind(WizardFieldTypeHandlerInterface $handler): string
+    private function valueKind(string $key, WizardFieldTypeHandlerInterface $handler): string
     {
         $symfonyType = $handler->getSymfonyType();
 
         return match (true) {
-            $handler->getKey() === 'radio_with_price' => 'yes_no',
+            $key === RadioWithPriceFieldTypeHandler::KEY => 'yes_no',
             is_a($symfonyType, ChoiceType::class, true) => 'options',
             is_a($symfonyType, NumberType::class, true), is_a($symfonyType, IntegerType::class, true) => 'number',
             is_a($symfonyType, DateType::class, true) => 'date',

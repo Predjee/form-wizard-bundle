@@ -14,7 +14,6 @@ use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
@@ -25,11 +24,10 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 /**
  * @internal Built-in Mollie payment provider implementation.
  */
-#[AutoconfigureTag('yiggle_form_wizard.payment_provider', [
-    'alias' => 'mollie',
-])]
 final readonly class MollieProvider implements PaymentProviderInterface
 {
+    public const string ALIAS = 'mollie';
+
     public function __construct(
         private ?MollieApiClient $mollie,
         private UrlGeneratorInterface $urlGenerator,
@@ -38,12 +36,6 @@ final readonly class MollieProvider implements PaymentProviderInterface
         private ?string $webhookUrlBase = null,
         private LoggerInterface $logger = new NullLogger(),
     ) {
-    }
-
-    #[\Override]
-    public function getAlias(): string
-    {
-        return 'mollie';
     }
 
     #[\Override]
@@ -176,7 +168,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
             $path = $this->urlGenerator->generate(
                 'fw_wizard_payment_webhook',
                 [
-                    'provider' => $this->getAlias(),
+                    'provider' => self::ALIAS,
                 ],
                 UrlGeneratorInterface::ABSOLUTE_PATH
             );
@@ -187,7 +179,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
         $absolute = $this->urlGenerator->generate(
             'fw_wizard_payment_webhook',
             [
-                'provider' => $this->getAlias(),
+                'provider' => self::ALIAS,
             ],
             UrlGeneratorInterface::ABSOLUTE_URL
         );

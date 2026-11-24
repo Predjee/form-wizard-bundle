@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Resource;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Support\PHPStan\Types;
+use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @phpstan-import-type SuccessLink from Types

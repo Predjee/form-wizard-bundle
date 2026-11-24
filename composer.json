@@ -10,7 +10,8 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "Yiggle\\FormWizardBundle\\Tests\\": "tests/"
+      "Yiggle\\FormWizardBundle\\Tests\\": "tests/",
+      "Yiggle\\FormWizardBundle\\Tools\\": "tools/"
     }
   },
   "require": {
@@ -34,7 +35,8 @@
     "twig/intl-extra": "^3.0",
     "league/flysystem": "^3.0",
     "league/flysystem-local": "^3.0",
-    "symfony/http-client": "^7.4 || ^8.0"
+    "symfony/http-client": "^7.4 || ^8.0",
+    "symfony/clock": "^7.4 || ^8.0"
   },
   "suggest": {
     "symfony/asset-mapper": "Optional: required to use the bundle's CSS stylesheet.",
@@ -57,7 +59,8 @@
     "mollie/mollie-api-php": "^3.9",
     "symfony/maker-bundle": "^1.60",
     "symfony/scheduler": "^7.4 || ^8.0",
-    "symfony/ux-twig-component": "^2.32"
+    "symfony/ux-twig-component": "^2.32",
+    "deptrac/deptrac": "^4.7"
   },
   "extra": {
     "symfony": {
@@ -72,9 +75,11 @@
     "cs": "vendor/bin/ecs check",
     "cs-fix": "vendor/bin/ecs check --fix",
     "rector-check": "vendor/bin/rector process --dry-run --no-progress-bar",
+    "deptrac": "vendor/bin/deptrac analyse --config-file=deptrac.php --no-progress",
     "qa": [
       "@cs",
       "@rector-check",
+      "@deptrac",
       "@analyse",
       "@test",
       "@test-js"

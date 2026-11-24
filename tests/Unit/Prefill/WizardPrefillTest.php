@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Prefill;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -28,10 +29,10 @@ final class WizardPrefillTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->prefill = new WizardPrefill(new WizardFieldTypeRegistry([
-            new HiddenFieldTypeHandler(),
-            new ChoiceWithPriceFieldTypeHandler(new IdentityTranslator()),
-        ]));
+        $this->prefill = new WizardPrefill(new WizardFieldTypeRegistry(new ServiceLocator([
+            HiddenFieldTypeHandler::KEY => static fn (): HiddenFieldTypeHandler => new HiddenFieldTypeHandler(),
+            ChoiceWithPriceFieldTypeHandler::KEY => static fn (): ChoiceWithPriceFieldTypeHandler => new ChoiceWithPriceFieldTypeHandler(new IdentityTranslator()),
+        ])));
         $this->session = new Session(new MockArraySessionStorage());
 
         $this->wizard = new WizardForm('prefill');

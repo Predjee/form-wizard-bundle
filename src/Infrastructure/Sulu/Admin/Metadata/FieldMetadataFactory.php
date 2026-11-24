@@ -15,7 +15,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandler
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Support\PHPStan\Types;
+use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @phpstan-import-type SuluPropertyConfig from Types
@@ -37,9 +37,8 @@ final readonly class FieldMetadataFactory
     ) {
     }
 
-    public function createFromHandler(WizardFieldTypeHandlerInterface $handler, string $locale, bool $prefillable = true): FormMetadata
+    public function createFromHandler(string $key, WizardFieldTypeHandlerInterface $handler, string $locale, bool $prefillable = true): FormMetadata
     {
-        $key = $handler->getKey();
         $fieldType = new FormMetadata();
         $fieldType->setKey($key);
 
@@ -104,7 +103,7 @@ final readonly class FieldMetadataFactory
             }
             foreach ($config['types'] as $typeName => $typeConfig) {
                 if ($this->registry->has((string) $typeName)) {
-                    $type = $this->createFromHandler($this->registry->get((string) $typeName), $locale, $name !== 'rowFields');
+                    $type = $this->createFromHandler((string) $typeName, $this->registry->get((string) $typeName), $locale, $name !== 'rowFields');
                     if ($name === 'rowFields') {
                         $type->addItem($this->conditionFields->createConditionField('row', $locale));
                     }

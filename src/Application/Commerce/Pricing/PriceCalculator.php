@@ -18,8 +18,8 @@ use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
 use Yiggle\FormWizardBundle\Domain\Model\Vat\VatPart;
 use Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
-use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
-use Yiggle\FormWizardBundle\Support\PHPStan\Types;
+use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @internal Calculates wizard pricing during submission processing.

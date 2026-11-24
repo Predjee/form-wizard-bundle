@@ -8,8 +8,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
@@ -25,7 +25,7 @@ final class WizardManagerTest extends TestCase
     {
         $creator = $this->createStub(WizardSubmissionCreatorInterface::class);
         $gate = $this->createMock(CompletionGateInterface::class);
-        $events = $this->createMock(EventBusInterface::class);
+        $events = $this->createMock(EventDispatcherInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
         $wizard = new \Yiggle\FormWizardBundle\Domain\Entity\WizardForm('wizard');
         $submission = new \Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission('submission');
@@ -47,7 +47,7 @@ final class WizardManagerTest extends TestCase
         $submissionCreator = $this->createMock(WizardSubmissionCreatorInterface::class);
         $gate = $this->createMock(CompletionGateInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
-        $events = $this->createMock(EventBusInterface::class);
+        $events = $this->createMock(EventDispatcherInterface::class);
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $submission = $this->createStub(WizardSubmissionInterface::class);

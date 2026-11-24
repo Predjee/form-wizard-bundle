@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Commerce\Discount;
 
 use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Yiggle\FormWizardBundle\Application\Commerce\Contract\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Discount\AppliedDiscount;
@@ -23,7 +24,7 @@ final readonly class DiscountResolver
 
     public function __construct(
         private ?DiscountCodeRepositoryInterface $codes = null,
-        private ?ClockInterface $clock = null,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -54,7 +55,7 @@ final readonly class DiscountResolver
     public function usable(WizardFormInterface $form, string $code): ?AppliedDiscount
     {
         $discount = $this->codes?->findByCode($code);
-        $now = $this->clock?->now() ?? new \DateTimeImmutable();
+        $now = $this->clock->now();
 
         return $discount !== null && $discount->isUsableFor($form->getUuid(), \DateTimeImmutable::createFromInterface($now)) ? $discount->toApplied() : null;
     }

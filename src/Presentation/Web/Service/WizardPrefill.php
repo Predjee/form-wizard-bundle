@@ -10,7 +10,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInt
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
-use Yiggle\FormWizardBundle\Support\PHPStan\Types;
+use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * Answers filled in from the page link (`?package=gold`). Values are validated by their field type when the
