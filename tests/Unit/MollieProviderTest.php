@@ -9,8 +9,10 @@ use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Payment\Provider\MollieProvider;
 
@@ -66,6 +68,24 @@ final class MollieProviderTest extends TestCase
         } catch (\RuntimeException $exception) {
             self::assertSame($failure, $exception->getPrevious());
         }
+    }
+
+    public function testLocalhostWebhookWithoutPublicBaseFailsLoudly(): void
+    {
+        $client = $this->createMock(MollieApiClient::class);
+        $client->expects(self::never())->method('send');
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
+        $urlGenerator->method('generate')->willReturn('http://localhost/wizard/webhook/mollie');
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('error')->with(self::stringContains('webhook_url_base'));
+        $submission = new WizardSubmission('localhost');
+        $submission->setTotalAmountCents(1000);
+
+        $provider = new MollieProvider($client, $urlGenerator, $this->createStub(ReturnUrlServiceInterface::class), logger: $logger);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('webhook_url_base');
+        $provider->startPayment($submission);
     }
 
     private function provider(MollieApiClient $client): MollieProvider

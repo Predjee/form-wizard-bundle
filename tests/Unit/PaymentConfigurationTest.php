@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Infrastructure\Payment\Fake\FakePaymentProvider;
+use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+
+final class PaymentConfigurationTest extends TestCase
+{
+    public function testMollieEnabledWithoutApiKeyIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('"yiggle_form_wizard.payment.mollie.api_key" is empty');
+
+        $this->load(true, [
+            'mollie' => [
+                'enabled' => true,
+                'api_key' => ' ',
+            ],
+        ]);
+    }
+
+    #[DataProvider('fakeProviderCases')]
+    public function testFakeProviderRegistration(bool $debug, ?bool $enabled, bool $expected): void
+    {
+        $payment = $enabled === null ? [] : [
+            'fake' => [
+                'enabled' => $enabled,
+            ],
+        ];
+
+        self::assertSame($expected, $this->load($debug, $payment)->hasDefinition(FakePaymentProvider::class));
+    }
+
+    /**
+     * @return iterable<string, array{bool, ?bool, bool}>
+     */
+    public static function fakeProviderCases(): iterable
+    {
+        yield 'debug by default' => [true, null, true];
+        yield 'not in production by default' => [false, null, false];
+        yield 'explicitly enabled in production' => [false, true, true];
+        yield 'explicitly disabled in debug' => [true, false, false];
+    }
+
+    /**
+     * @param array<string, mixed> $payment
+     */
+    private function load(bool $debug, array $payment): ContainerBuilder
+    {
+        $builder = new ContainerBuilder();
+        $builder->setParameter('kernel.debug', $debug);
+        $builder->setParameter('kernel.environment', $debug ? 'dev' : 'prod');
+        $builder->setParameter('kernel.build_dir', sys_get_temp_dir());
+        $builder->setParameter('kernel.project_dir', \dirname(__DIR__, 2));
+        $builder->setParameter('kernel.bundles', []);
+        $builder->setParameter('kernel.bundles_metadata', []);
+
+        $extension = new YiggleFormWizardBundle()->getContainerExtension();
+        self::assertNotNull($extension);
+        $extension->load([[
+            'enable_sulu' => false,
+            'payment' => $payment,
+        ]], $builder);
+
+        return $builder;
+    }
+}

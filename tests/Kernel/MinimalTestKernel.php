@@ -29,7 +29,7 @@ final class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v9';
+        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v10';
     }
 
     #[\Override]
@@ -71,6 +71,11 @@ final class MinimalTestKernel extends Kernel
                 'min_seconds' => 0,
                 'max_completions' => 0,
                 'max_previews' => 0,
+            ],
+            'payment' => [
+                'fake' => [
+                    'enabled' => true,
+                ],
             ],
         ]);
 

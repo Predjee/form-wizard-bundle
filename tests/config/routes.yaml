@@ -45,3 +45,7 @@ admin_processing_controller:
 admin_submission_controller:
     resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardSubmissionAdminController.php
     type: attribute
+
+fake_payment_controller:
+    resource: ../../src/Presentation/Web/Controller/FakePaymentController.php
+    type: attribute
