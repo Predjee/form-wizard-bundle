@@ -14,9 +14,15 @@ use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlService;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxExportWriter;
 
 return static function (ContainerConfigurator $container): void {
 
@@ -40,7 +46,6 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/Form/Infrastructure/Maker/',
             __DIR__ . '/../src/Submission/Infrastructure/Captcha/',
             __DIR__ . '/../src/Submission/Infrastructure/Scheduler/',
-            __DIR__ . '/../src/Submission/Infrastructure/Sulu/',
             __DIR__ . '/../src/Submission/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Submission/UserInterface/Twig/Component/',
             __DIR__ . '/../src/Submission/UserInterface/Controller/Website/WizardContentController.php',
@@ -48,6 +53,10 @@ return static function (ContainerConfigurator $container): void {
 
     $services->alias(WizardFormProviderInterface::class, DoctrineWizardFormProvider::class)->public();
     $services->alias(WizardFormRepositoryInterface::class, WizardFormRepository::class);
+    $services->alias(WizardSubmissionRepositoryInterface::class, WizardSubmissionRepository::class);
+    $services->alias(SubmissionAdminQueryInterface::class, WizardSubmissionRepository::class);
+    $services->alias(SubmissionExportSourceInterface::class, WizardSubmissionRepository::class);
+    $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);
 
     $services->set('yiggle_form_wizard.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), 'fw_sig']);

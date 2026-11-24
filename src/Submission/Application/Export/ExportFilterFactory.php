@@ -2,19 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin;
+namespace Yiggle\FormWizardBundle\Submission\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
-use Yiggle\FormWizardBundle\Submission\Application\Export\ExportFieldFilter;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportFilter;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxWriter;
 
 /**
  * Describes which filters an export of one form offers, and turns the admin's choice into a filter.
@@ -29,9 +26,10 @@ final readonly class ExportFilterFactory
     private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
 
     public function __construct(
-        private ConditionFieldMetadataFactory $conditionFields,
+        private ConditionFieldTypes $conditionFields,
         private TranslatorInterface $translator,
         private CommerceFeature $commerce,
+        private SpreadsheetExportWriterInterface $spreadsheets,
     ) {
     }
 
@@ -47,7 +45,7 @@ final readonly class ExportFilterFactory
         );
 
         return [
-            'formats' => XlsxWriter::isSupported() ? ['xlsx', 'csv'] : ['csv'],
+            'formats' => $this->spreadsheets->isSupported() ? ['xlsx', 'csv'] : ['csv'],
             'hasPayment' => $hasPayment,
             'statuses' => array_map(fn (SubmissionStatus $status): array => [
                 'value' => $status->value,
@@ -124,7 +122,7 @@ final readonly class ExportFilterFactory
      */
     private function fields(WizardFormInterface $form): array
     {
-        $types = $this->conditionFields->fieldTypes();
+        $types = $this->conditionFields->all();
         $fields = [];
 
         foreach ($form->getSteps() as $step) {

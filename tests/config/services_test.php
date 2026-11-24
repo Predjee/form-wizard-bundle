@@ -18,8 +18,6 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WizardTestMailC
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\ExportFilterFactory;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\SubmissionDetailBuilder;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
 use Yiggle\FormWizardBundle\Tests\Controller\TestAdminControllerFactory;
@@ -92,11 +90,9 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
 
     $services->set(ConditionFieldMetadataFactory::class);
-    $services->set(ExportFilterFactory::class);
     $services->set(ProcessingOverviewBuilder::class);
     $services->set(ProcessingAdminController::class)
         ->tag('controller.service_arguments');
-    $services->set(SubmissionDetailBuilder::class);
     $services->set(WizardSubmissionAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(WebhookAttemptAdminController::class)

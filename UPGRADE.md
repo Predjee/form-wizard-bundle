@@ -109,6 +109,23 @@ Step, field and step field are plain entities of the form aggregate (ADR 013 §5
 | `Domain\Contract\Model\WizardStepInterface`, `WizardFieldInterface`, `WizardStepFieldInterface` | `Form\Domain\Model\WizardStep`, `WizardField`, `WizardStepField` |
 | `Domain\Contract\Factory\WizardStepFactoryInterface`, `WizardFieldFactoryInterface`, `WizardStepFieldFactoryInterface` and `Infrastructure\Factory\WizardStepFactory`, `WizardFieldFactory`, `WizardStepFieldFactory` (and their service aliases) | `new WizardStep($uuid)`, `new WizardField($uuid)`, `new WizardStepField($step, $field, $uuid)` |
 
+### Submission repository and admin ports (FW-703d3a)
+
+`WizardSubmission` no longer names a `repositoryClass`. `EntityManager::getRepository(WizardSubmission::class)`
+now returns Doctrine's default repository; inject one of the interfaces below instead.
+
+| Before | Now |
+| --- | --- |
+| `Submission\Infrastructure\Doctrine\WizardSubmissionRepository` (persistence) | `Submission\Domain\Repository\WizardSubmissionRepositoryInterface` (now also has `remove()`) |
+| `WizardSubmissionRepository::findPageForForm()`, `notificationsFor()`, `sentAt()` | `Submission\Application\Admin\SubmissionAdminQueryInterface` |
+| `WizardSubmissionRepository::iterateForExport()` | `Submission\Application\Export\SubmissionExportSourceInterface` |
+| `Submission\Infrastructure\Doctrine\SubmissionListFilter` | `Submission\Application\Admin\SubmissionListFilter` |
+| `Submission\Infrastructure\Sulu\Admin\SubmissionDetailBuilder` | `Submission\Application\Admin\SubmissionDetailBuilder` |
+| `Submission\Infrastructure\Sulu\Admin\ExportFilterFactory` | `Submission\Application\Export\ExportFilterFactory` |
+| `XlsxWriter::isSupported()` / `new XlsxWriter()` in callers | `Submission\Application\Export\SpreadsheetExportWriterInterface` |
+| `ConditionFieldMetadataFactory::fieldTypes()` | `Form\Application\Condition\ConditionFieldTypes::all()` |
+| `FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT`, `RESOURCE_KEY_SUBMISSIONS`, `LIST_KEY_SUBMISSIONS` | `Submission\Application\Admin\SubmissionAdminKeys` (the old constants remain and point there) |
+
 ### Single-implementation submission interfaces removed, completion as a message (FW-703d2)
 
 Interfaces without a second implementation, host extension point or test seam are removed (ADR 013 §4); type-hint

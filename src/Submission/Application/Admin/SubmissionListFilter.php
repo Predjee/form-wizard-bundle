@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
+namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
 
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 

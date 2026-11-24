@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,13 +18,14 @@ use Yiggle\FormWizardBundle\Application\Contract\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Application\Service\ConfirmationResender;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailBuilder;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionListFilter;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\SubmissionDetailBuilder;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Lists the submissions of a form with their confirmation status (VIEW) and sends a confirmation again (EDIT).
@@ -42,13 +42,13 @@ final class WizardSubmissionAdminController extends AbstractController implement
 
     public function __construct(
         private readonly WizardFormRepositoryInterface $forms,
-        private readonly WizardSubmissionRepository $submissions,
+        private readonly WizardSubmissionRepositoryInterface $submissions,
+        private readonly SubmissionAdminQueryInterface $queries,
         private readonly CustomerMailerInterface $customerMailer,
         private readonly ConfirmationResender $resender,
         private readonly TranslatorInterface $translator,
         private readonly SubmissionDetailBuilder $details,
         private readonly WizardFileStorageInterface $files,
-        private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -62,14 +62,14 @@ final class WizardSubmissionAdminController extends AbstractController implement
         $search = trim($request->query->getString('search'));
 
         $filter = SubmissionListFilter::fromQuery($request->query->all('filter'));
-        $result = $this->submissions->findPageForForm($form->getUuid(), $page, $limit, $search !== '' ? $search : null, $filter);
+        $result = $this->queries->findPageForForm($form->getUuid(), $page, $limit, $search !== '' ? $search : null, $filter);
         $uuids = array_map(static fn (WizardSubmission $submission): string => $submission->getUuid(), $result['items']);
-        $sentAt = $this->submissions->sentAt($uuids, ProcessSubmissionHandler::TYPE);
+        $sentAt = $this->queries->sentAt($uuids, ProcessSubmissionHandler::TYPE);
         $locale = $request->getLocale();
 
         return new JsonResponse([
             '_embedded' => [
-                FormWizardKeys::RESOURCE_KEY_SUBMISSIONS => array_map(
+                SubmissionAdminKeys::RESOURCE_KEY => array_map(
                     fn (WizardSubmission $submission): array => $this->row($submission, $sentAt[$submission->getUuid()] ?? null, $locale),
                     $result['items'],
                 ),
@@ -86,7 +86,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     {
         $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
 
-        return new JsonResponse($this->details->build($submission, $this->submissions->notificationsFor($uuid), $request->getLocale()));
+        return new JsonResponse($this->details->build($submission, $this->queries->notificationsFor($uuid), $request->getLocale()));
     }
 
     #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_update', methods: ['PUT'])]
@@ -101,7 +101,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         }
         $note = \is_string($payload['internalNote'] ?? null) ? trim($payload['internalNote']) : '';
         $submission->setInternalNote($note === '' ? null : mb_substr($note, 0, 10_000));
-        $this->em->flush();
+        $this->submissions->save($submission);
 
         return $this->detail($uuid, $request);
     }
@@ -111,8 +111,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     {
         $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
         $this->files->deleteSubmissionFiles($submission->getUuid());
-        $this->em->remove($submission);
-        $this->em->flush();
+        $this->submissions->remove($submission);
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
@@ -132,7 +131,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     #[\Override]
     public function getSecurityContext(): string
     {
-        return FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT;
+        return SubmissionAdminKeys::SECURITY_CONTEXT;
     }
 
     #[\Override]

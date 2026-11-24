@@ -8,7 +8,10 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportFilter;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
@@ -18,7 +21,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionReposit
  * @internal
  * @extends ServiceEntityRepository<WizardSubmission>
  */
-final class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface
+final class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -36,6 +39,12 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         if ($flush) {
             $this->getEntityManager()->flush();
         }
+    }
+
+    public function remove(WizardSubmissionInterface $submission): void
+    {
+        $this->getEntityManager()->remove($submission);
+        $this->getEntityManager()->flush();
     }
 
     public function findByUuid(string $uuid): ?WizardSubmissionInterface

@@ -7,9 +7,8 @@ namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
-#[ORM\Entity(repositoryClass: WizardSubmissionRepository::class)]
+#[ORM\Entity]
 #[ORM\Table(name: 'fw_submission')]
 class WizardSubmission implements WizardSubmissionInterface
 {

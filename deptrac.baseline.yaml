@@ -36,20 +36,6 @@ deptrac:
       - Symfony\Component\HttpFoundation\UriSigner
     Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface:
       - Symfony\Component\HttpFoundation\Request
-    Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission:
-      - Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository
-    Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\ExportFilterFactory:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory
-    Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController:
-      - Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys
-      - Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionListFilter
-      - Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository
-      - Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\SubmissionDetailBuilder
-    Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController:
-      - Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys
-      - Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository
-      - Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxWriter
-      - Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\ExportFilterFactory
     Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill:
       - Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\HiddenFieldTypeHandler
     Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow\WizardFlowType:

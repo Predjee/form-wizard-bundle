@@ -16,13 +16,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Application\Export\CsvCellSanitizer;
+use Yiggle\FormWizardBundle\Submission\Application\Export\ExportFilterFactory;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportFilter;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxWriter;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\ExportFilterFactory;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
 
 /**
  * Exports the submissions of one form as Excel (.xlsx, needs ext-zip) or CSV, filtered by period,
@@ -32,10 +32,11 @@ final class WizardSubmissionExportController extends AbstractController implemen
 {
     public function __construct(
         private readonly WizardFormRepositoryInterface $forms,
-        private readonly WizardSubmissionRepository $submissions,
+        private readonly SubmissionExportSourceInterface $submissions,
         private readonly SubmissionCsvExporter $exporter,
         private readonly CsvCellSanitizer $cellSanitizer,
         private readonly ExportFilterFactory $filters,
+        private readonly SpreadsheetExportWriterInterface $spreadsheets,
     ) {
     }
 
@@ -57,7 +58,7 @@ final class WizardSubmissionExportController extends AbstractController implemen
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        if ($format === 'xlsx' && XlsxWriter::isSupported()) {
+        if ($format === 'xlsx' && $this->spreadsheets->isSupported()) {
             return $this->xlsx($form, $filter);
         }
 
@@ -73,7 +74,7 @@ final class WizardSubmissionExportController extends AbstractController implemen
     #[\Override]
     public function getSecurityContext(): string
     {
-        return FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT;
+        return SubmissionAdminKeys::SECURITY_CONTEXT;
     }
 
     #[\Override]
@@ -96,19 +97,18 @@ final class WizardSubmissionExportController extends AbstractController implemen
         ]);
     }
 
-    private function xlsx(WizardFormInterface $form, SubmissionExportFilter $filter): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    private function xlsx(WizardFormInterface $form, SubmissionExportFilter $filter): BinaryFileResponse
     {
         $headers = $this->exporter->buildHeaders($form);
-        $writer = new XlsxWriter($form->getTitle());
-        $writer->addHeader($headers);
-
-        foreach ($this->submissions->iterateForExport($form->getUuid(), $filter) as $submission) {
-            foreach ($this->exporter->exportRows($form, $submission, $filter) as $row) {
-                $writer->addRow(array_map(static fn (string $header): mixed => $row[$header] ?? '', $headers));
+        $rows = (function () use ($form, $filter, $headers): \Generator {
+            foreach ($this->submissions->iterateForExport($form->getUuid(), $filter) as $submission) {
+                foreach ($this->exporter->exportRows($form, $submission, $filter) as $row) {
+                    yield array_map(static fn (string $header): mixed => $row[$header] ?? '', $headers);
+                }
             }
-        }
+        })();
 
-        $response = new BinaryFileResponse($writer->finish(), Response::HTTP_OK, [
+        $response = new BinaryFileResponse($this->spreadsheets->write($form->getTitle(), $headers, $rows), Response::HTTP_OK, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ], false);
         $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $this->filename($form, 'xlsx'));

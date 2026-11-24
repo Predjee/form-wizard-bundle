@@ -15,6 +15,8 @@ interface WizardSubmissionRepositoryInterface
 {
     public function save(WizardSubmissionInterface $submission): void;
 
+    public function remove(WizardSubmissionInterface $submission): void;
+
     public function findByUuid(string $uuid): ?WizardSubmissionInterface;
 
     /**

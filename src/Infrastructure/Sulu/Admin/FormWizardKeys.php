@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin;
 
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 
 final class FormWizardKeys
 {
     public const string SECURITY_CONTEXT = FormAdminPermissions::SECURITY_CONTEXT;
 
-    public const string SUBMISSIONS_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_submissions';
+    public const string SUBMISSIONS_SECURITY_CONTEXT = SubmissionAdminKeys::SECURITY_CONTEXT;
 
     public const string PROCESSING_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_processing';
 
@@ -26,9 +27,9 @@ final class FormWizardKeys
 
     public const string LIST_KEY_UNCONFIRMED = 'fw_unconfirmed_submissions_list';
 
-    public const string RESOURCE_KEY_SUBMISSIONS = 'fw_submissions';
+    public const string RESOURCE_KEY_SUBMISSIONS = SubmissionAdminKeys::RESOURCE_KEY;
 
-    public const string LIST_KEY_SUBMISSIONS = 'fw_submissions_list';
+    public const string LIST_KEY_SUBMISSIONS = SubmissionAdminKeys::LIST_KEY;
 
     public const string PROCESSING_VIEW = 'yiggle_form_wizard.processing';
 

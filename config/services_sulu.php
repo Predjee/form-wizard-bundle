@@ -39,10 +39,6 @@ return static function (ContainerConfigurator $container): void {
         '../src/Form/UserInterface/Controller/Admin/'
     );
     $services->load(
-        'Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Sulu\\',
-        '../src/Submission/Infrastructure/Sulu/'
-    );
-    $services->load(
         'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\Controller\\Admin\\',
         '../src/Submission/UserInterface/Controller/Admin/'
     );

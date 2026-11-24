@@ -6,15 +6,8 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\DateType;
-use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
 
 /**
  * @internal Admin metadata for the condition builder (`fw_condition`) and client-generated ids (`fw_uuid`).
@@ -22,7 +15,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterfa
 final readonly class ConditionFieldMetadataFactory
 {
     public function __construct(
-        private WizardFieldTypeRegistryInterface $registry,
+        private ConditionFieldTypes $fieldTypes,
         private TranslatorInterface $translator,
     ) {
     }
@@ -37,7 +30,7 @@ final readonly class ConditionFieldMetadataFactory
         $option = new OptionMetadata();
         $option->setName('field_types');
         $option->setType('string');
-        $option->setValue(json_encode($this->fieldTypes(), \JSON_THROW_ON_ERROR));
+        $option->setValue(json_encode($this->fieldTypes->all(), \JSON_THROW_ON_ERROR));
         $field->addOption($option);
 
         $scopeOption = new OptionMetadata();
@@ -56,37 +49,5 @@ final readonly class ConditionFieldMetadataFactory
         $field->setColSpan(12);
 
         return $field;
-    }
-
-    /**
-     * @return array<string, array{operators: list<string>, values: string}>
-     */
-    public function fieldTypes(): array
-    {
-        $types = [];
-        foreach ($this->registry->all() as $key => $handler) {
-            $types[$key] = [
-                'operators' => array_map(
-                    static fn (ConditionOperator $operator): string => $operator->value,
-                    array_values($handler->getSupportedConditionOperators()),
-                ),
-                'values' => $this->valueKind($key, $handler),
-            ];
-        }
-
-        return $types;
-    }
-
-    private function valueKind(string $key, WizardFieldTypeHandlerInterface $handler): string
-    {
-        $symfonyType = $handler->getSymfonyType();
-
-        return match (true) {
-            $key === CoreFieldType::RADIO_WITH_PRICE => 'yes_no',
-            is_a($symfonyType, ChoiceType::class, true) => 'options',
-            is_a($symfonyType, NumberType::class, true), is_a($symfonyType, IntegerType::class, true) => 'number',
-            is_a($symfonyType, DateType::class, true) => 'date',
-            default => 'text',
-        };
     }
 }
