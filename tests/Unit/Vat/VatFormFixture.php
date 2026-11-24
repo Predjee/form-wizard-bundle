@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
+
+use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Application\Service\PriceCalculator;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+
+/**
+ * A form with € 10,00 excluding 21% VAT, € 5,45 including 9% VAT and € 3,00 without a rate:
+ * total 2055, VAT 255 (210 + 45), subtotal 1800.
+ */
+trait VatFormFixture
+{
+    private function calculator(): PriceCalculator
+    {
+        return new PriceCalculator(new WizardFieldTypeRegistry([]), new ConditionEvaluator());
+    }
+
+    private function form(): WizardForm
+    {
+        $form = new WizardForm('form');
+        $step = new WizardStep('step');
+        $form->addStep($step);
+        foreach ([
+            'ticket' => [
+                '10.00', [
+                    'vatRate' => '21',
+                    'pricesExcludeVat' => true,
+                ]],
+            'snack' => [
+                '5.45', [
+                    'vatRate' => '9',
+                ]],
+            'parking' => ['3.00', []],
+        ] as $name => [$price, $config]) {
+            $field = new WizardField($name);
+            $field->setName($name);
+            $field->setType('text');
+            $field->setConfig($config);
+            $stepField = new WizardStepField($step, $field);
+            $stepField->setBasePrice($price);
+            $step->addStepField($stepField);
+        }
+
+        return $form;
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function data(): array
+    {
+        return [
+            'step' => [
+                'ticket' => '',
+                'snack' => '',
+                'parking' => '',
+            ],
+        ];
+    }
+}

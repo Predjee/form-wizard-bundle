@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
+use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+
+final class VatExportTest extends TestCase
+{
+    use VatFormFixture;
+
+    private const string TOTAL = 'yiggle_form_wizard.export.total_paid';
+
+    private const string EXCL_VAT = 'yiggle_form_wizard.export.total_excl_vat';
+
+    private const string VAT = 'yiggle_form_wizard.export.vat';
+
+    public function testPaidFormExportsAmountsExcludingVatVatAndIncludingVat(): void
+    {
+        $form = $this->paidForm();
+        $exporter = $this->exporter();
+
+        $headers = $exporter->buildHeaders($form);
+        self::assertContains(self::TOTAL, $headers);
+        self::assertContains(self::EXCL_VAT, $headers);
+        self::assertContains(self::VAT, $headers);
+
+        $rows = $exporter->rowsForSubmission($form, $this->submission($form, PaymentStatus::Completed));
+        self::assertCount(1, $rows);
+        self::assertSame('20,55', $rows[0][self::TOTAL]);
+        self::assertSame('18,00', $rows[0][self::EXCL_VAT]);
+        self::assertSame('2,55', $rows[0][self::VAT]);
+    }
+
+    public function testUnpaidSubmissionIsNotExported(): void
+    {
+        $form = $this->paidForm();
+
+        self::assertSame([], $this->exporter()->rowsForSubmission($form, $this->submission($form, PaymentStatus::Pending)));
+    }
+
+    public function testFormWithoutPaymentHasNoAmountColumns(): void
+    {
+        $headers = $this->exporter()->buildHeaders($this->form());
+
+        self::assertNotContains(self::EXCL_VAT, $headers);
+        self::assertNotContains(self::VAT, $headers);
+    }
+
+    private function paidForm(): WizardForm
+    {
+        $form = $this->form();
+        $form->setPaymentMode(PaymentMode::Required);
+
+        return $form;
+    }
+
+    private function submission(WizardForm $form, PaymentStatus $status): WizardSubmission
+    {
+        $submission = new WizardSubmission('submission');
+        $submission->setForm($form);
+        $submission->setData($this->data());
+        $submission->setStatus($status);
+
+        return $submission;
+    }
+
+    private function exporter(): SubmissionCsvExporter
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn (string $id): string => $id);
+
+        return new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $translator, new ConditionEvaluator());
+    }
+}
