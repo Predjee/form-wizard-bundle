@@ -102,7 +102,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         $wizard = new WizardForm('branded');
         $wizard->setTitle('Registration');
 
-        return $twig->render('@YiggleFormWizard/emails/wizard_mail.' . $format . '.twig', [
+        return $twig->render('@YiggleFormWizard/mail/emails/wizard_mail.' . $format . '.twig', [
             'wizard' => $wizard,
             'branding' => $branding,
             'senderName' => 'Walking club',

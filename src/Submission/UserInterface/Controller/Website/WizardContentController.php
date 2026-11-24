@@ -45,7 +45,7 @@ final class WizardContentController extends ContentController
 
                 if ($request->headers->has('Turbo-Frame')) {
                     return $this->render(
-                        '@YiggleFormWizard/components/wizard/_widget.html.twig',
+                        '@YiggleFormWizard/submission/wizard/_widget.html.twig',
                         $result->viewData,
                         new Response(null, $result->status),
                     );

@@ -9,7 +9,7 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 /**
  * `<twig:FormWizard id="<uuid>" />`; registered only when symfony/ux-twig-component is installed.
  */
-#[AsTwigComponent('FormWizard', template: '@YiggleFormWizard/components/FormWizard.html.twig')]
+#[AsTwigComponent('FormWizard', template: '@YiggleFormWizard/submission/wizard/FormWizard.html.twig')]
 final class FormWizard
 {
     public string $id = '';

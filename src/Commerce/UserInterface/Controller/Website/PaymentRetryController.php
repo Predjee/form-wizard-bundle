@@ -67,7 +67,7 @@ final class PaymentRetryController extends AbstractController
             }
         }
 
-        return $this->render('@YiggleFormWizard/payment/retry.html.twig', [
+        return $this->render('@YiggleFormWizard/commerce/payment/retry.html.twig', [
             'wizard' => $wizard,
             'submission' => $found,
             'payable' => $payable,

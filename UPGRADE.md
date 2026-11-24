@@ -100,6 +100,27 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### Templates per context (FW-703h1)
+
+Bundle templates live under `templates/<context>/`. Move overrides in `templates/bundles/YiggleFormWizardBundle/` and update `@YiggleFormWizard/…` includes:
+
+| Before | Now |
+| --- | --- |
+| `components/FormWizard.html.twig` | `submission/wizard/FormWizard.html.twig` |
+| `components/wizard/_widget.html.twig`, `_widget_inner.html.twig`, `_header.html.twig`, `_step_intro.html.twig`, `_fields.html.twig`, `_actions.html.twig`, `_sidebar.html.twig`, `_success.html.twig`, `_summary_details.html.twig`, `_unavailable.html.twig` | `submission/wizard/…` |
+| `components/wizard/variants/*.html.twig` | `submission/wizard/variants/*.html.twig` |
+| `components/wizard/captcha/_turnstile.html.twig` | `submission/wizard/captcha/_turnstile.html.twig` |
+| `components/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig`, `_payment_result.html.twig` | `commerce/wizard/…` |
+| `form/wizard_theme.html.twig` | `submission/form/wizard_theme.html.twig` |
+| `pages/wizard_page.html.twig` | `submission/pages/wizard_page.html.twig` |
+| `pages/_standalone.html.twig` | `shared/pages/_standalone.html.twig` |
+| `streams/validation/field.stream.html.twig` | `submission/streams/validation/field.stream.html.twig` |
+| `streams/receipt/update.stream.html.twig` | `commerce/streams/receipt/update.stream.html.twig` |
+| `payment/fake.html.twig`, `payment/retry.html.twig` | `commerce/payment/…` |
+| `emails/wizard_mail.html.twig`, `wizard_mail.txt.twig` | `mail/emails/…` |
+
+Custom render variants (`WizardRenderVariant`) are looked up in `submission/wizard/variants/<variant>.html.twig`.
+
 ### Website translation keys prefixed per context (FW-703g3b)
 
 Every key in the `yiggle_form_wizard` translation domain now starts with its context:
@@ -479,7 +500,7 @@ import.
 ### Templates
 
 Overrides that show prices or a receipt should check `form_wizard_commerce_enabled()`, as the bundle's
-`components/wizard/variants/card.html.twig` now does. Rebuild the Sulu admin after updating.
+`submission/wizard/variants/card.html.twig` now does. Rebuild the Sulu admin after updating.
 
 
 ## 0.7.0: submission lifecycle and payment attempts (FW-701)
@@ -639,13 +660,13 @@ already do):
 
 If you override these templates, compare them with the new versions:
 
-- `components/wizard/_actions.html.twig` needs `wizard` (for the captcha) and renders the "Finish" hint on
+- `submission/wizard/_actions.html.twig` needs `wizard` (for the captcha) and renders the "Finish" hint on
   "Next"; the variants pass `wizard` to it.
-- `components/wizard/variants/*.html.twig` pass `formAction` to `form_start` when it is set.
-- `components/wizard/_widget.html.twig` and `_widget_inner.html.twig` pass `completionStatus`,
+- `submission/wizard/variants/*.html.twig` pass `formAction` to `form_start` when it is set.
+- `submission/wizard/_widget.html.twig` and `_widget_inner.html.twig` pass `completionStatus`,
   `retryToken`, `unavailable` and `formAction`; `_widget_inner` renders `_unavailable.html.twig` for
   closed or full forms.
-- `components/wizard/_receipt.html.twig` and the mail templates show the VAT breakdown and use
+- `commerce/wizard/_receipt.html.twig` and the mail templates show the VAT breakdown and use
   `receipt.currency` instead of `EUR`.
 
 ## Unreleased: framework-agnostic templates

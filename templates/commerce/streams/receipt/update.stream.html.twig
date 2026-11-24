@@ -1,6 +1,6 @@
 <turbo-stream action="update" target="wizard-receipt-container">
     <template>
-        {% include '@YiggleFormWizard/components/wizard/_receipt.html.twig' with { receipt: receipt } only %}
+        {% include '@YiggleFormWizard/commerce/wizard/_receipt.html.twig' with { receipt: receipt } only %}
     </template>
 </turbo-stream>
 
@@ -10,6 +10,6 @@
 
 <turbo-stream action="update" target="wizard-receipt-mobile-body">
     <template>
-        {% include '@YiggleFormWizard/components/wizard/_receipt.html.twig' with { receipt: receipt, compact: true } only %}
+        {% include '@YiggleFormWizard/commerce/wizard/_receipt.html.twig' with { receipt: receipt, compact: true } only %}
     </template>
 </turbo-stream>

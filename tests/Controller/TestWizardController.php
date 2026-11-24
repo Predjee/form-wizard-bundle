@@ -27,7 +27,7 @@ final class TestWizardController extends AbstractController
         }
 
         return $this->render(
-            '@YiggleFormWizard/components/wizard/_widget_inner.html.twig',
+            '@YiggleFormWizard/submission/wizard/_widget_inner.html.twig',
             $result->viewData,
             new Response(null, $result->status)
         );

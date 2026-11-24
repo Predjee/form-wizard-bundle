@@ -19,7 +19,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $wizard = new WizardForm('receipt-mail');
         $wizard->setTitle('Registration');
 
-        $html = $twig->render('@YiggleFormWizard/emails/wizard_mail.html.twig', [
+        $html = $twig->render('@YiggleFormWizard/mail/emails/wizard_mail.html.twig', [
             'wizard' => $wizard,
             'fields' => [],
             'introText' => null,
@@ -49,7 +49,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $wizard = new WizardForm('plain-mail');
         $wizard->setTitle('Contact');
 
-        $html = $twig->render('@YiggleFormWizard/emails/wizard_mail.html.twig', [
+        $html = $twig->render('@YiggleFormWizard/mail/emails/wizard_mail.html.twig', [
             'wizard' => $wizard,
             'fields' => [],
             'introText' => null,

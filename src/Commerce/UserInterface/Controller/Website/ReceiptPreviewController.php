@@ -54,7 +54,7 @@ final class ReceiptPreviewController extends AbstractController
             postData: $postData,
         );
 
-        return $this->render('@YiggleFormWizard/streams/receipt/update.stream.html.twig', [
+        return $this->render('@YiggleFormWizard/commerce/streams/receipt/update.stream.html.twig', [
             'receipt' => $receipt,
             'wizard' => $wizard,
         ], new TurboStreamResponse());

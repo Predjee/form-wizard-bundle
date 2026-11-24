@@ -248,17 +248,17 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 
 | Template | Purpose |
 |---|---|
-| `components/wizard/_widget.html.twig` / `_widget_inner.html.twig` | Turbo frame and state switch (form, success, payment result) |
-| `components/wizard/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: yw_form_attributes(wizardId) })` |
-| `components/wizard/_header.html.twig` | Progress segments and stepper |
-| `components/wizard/_step_intro.html.twig` | Step title (`yw_heading()`) and instruction |
-| `components/wizard/_fields.html.twig` | Field grid of the current step |
-| `components/wizard/_actions.html.twig` | Back / next / finish / reset buttons |
-| `components/wizard/_sidebar.html.twig`, `_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt (one partial for sidebar, mobile `<details>` and streams) |
-| `components/wizard/_success.html.twig`, `_payment_result.html.twig`, `_summary_details.html.twig` | End states |
-| `form/wizard_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `wizard_repeatable_group_row`, `yw_repeatable_row`, `wizard_content_block_row`, `wizard_file_upload_row`, `yw_width`, `yw_describedby` |
-| `payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
-| `emails/wizard_mail.html.twig`, `.txt.twig` | Mail (see *Mail design tokens*) |
+| `submission/wizard/_widget.html.twig` / `_widget_inner.html.twig` | Turbo frame and state switch (form, success, payment result) |
+| `submission/wizard/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: yw_form_attributes(wizardId) })` |
+| `submission/wizard/_header.html.twig` | Progress segments and stepper |
+| `submission/wizard/_step_intro.html.twig` | Step title (`yw_heading()`) and instruction |
+| `submission/wizard/_fields.html.twig` | Field grid of the current step |
+| `submission/wizard/_actions.html.twig` | Back / next / finish / reset buttons |
+| `submission/wizard/_sidebar.html.twig`; `commerce/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt (one partial for sidebar, mobile `<details>` and streams) |
+| `submission/wizard/_success.html.twig`, `_summary_details.html.twig`; `commerce/wizard/_payment_result.html.twig` | End states |
+| `submission/form/wizard_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `wizard_repeatable_group_row`, `yw_repeatable_row`, `wizard_content_block_row`, `wizard_file_upload_row`, `yw_width`, `yw_describedby` |
+| `commerce/payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
+| `mail/emails/wizard_mail.html.twig`, `.txt.twig` | Mail (see *Mail design tokens*) |
 
 ### Twig functions
 

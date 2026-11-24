@@ -34,8 +34,8 @@ final class WizardController extends AbstractController
         }
 
         $template = $request->headers->has('Turbo-Frame')
-            ? '@YiggleFormWizard/components/wizard/_widget.html.twig'
-            : '@YiggleFormWizard/components/wizard/_widget_inner.html.twig';
+            ? '@YiggleFormWizard/submission/wizard/_widget.html.twig'
+            : '@YiggleFormWizard/submission/wizard/_widget_inner.html.twig';
 
         return $this->render($template, [
             ...$result->viewData,

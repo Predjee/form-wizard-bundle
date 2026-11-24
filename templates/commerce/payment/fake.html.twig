@@ -1,5 +1,5 @@
 {#- Checkout of the fake payment provider: only available in development and CI. -#}
-{% extends yw_page_template() ?? '@YiggleFormWizard/pages/_standalone.html.twig' %}
+{% extends yw_page_template() ?? '@YiggleFormWizard/shared/pages/_standalone.html.twig' %}
 {% trans_default_domain 'yiggle_form_wizard' %}
 
 {% block title %}{{ 'yiggle_form_wizard.commerce.payment_fake.title'|trans }}{% endblock %}

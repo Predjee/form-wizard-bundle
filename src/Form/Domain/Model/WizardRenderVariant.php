@@ -11,7 +11,7 @@ enum WizardRenderVariant: string
 
     public function template(): string
     {
-        return sprintf('@YiggleFormWizard/components/wizard/variants/%s.html.twig', $this->value);
+        return sprintf('@YiggleFormWizard/submission/wizard/variants/%s.html.twig', $this->value);
     }
 
     public function label(): string

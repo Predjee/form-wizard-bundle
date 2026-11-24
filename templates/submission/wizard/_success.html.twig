@@ -9,7 +9,7 @@
         {% if wizard.showSummary and receipt is defined and receipt is not null and receipt.getTotalCents > 0 %}
             <div class="{{ yw_class('summary') }}">
                 <{{ yw_heading(1) }} class="{{ yw_class('summary_title') }}">{{ 'yiggle_form_wizard.submission.wizard.summary.details_title'|trans }}</{{ yw_heading(1) }}>
-                {% include '@YiggleFormWizard/components/wizard/_summary_details.html.twig' with { receipt: receipt } only %}
+                {% include '@YiggleFormWizard/submission/wizard/_summary_details.html.twig' with { receipt: receipt } only %}
             </div>
         {% endif %}
 

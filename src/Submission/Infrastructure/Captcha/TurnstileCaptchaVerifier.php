@@ -34,7 +34,7 @@ final readonly class TurnstileCaptchaVerifier implements CaptchaVerifierInterfac
     #[\Override]
     public function widgetTemplate(): string
     {
-        return '@YiggleFormWizard/components/wizard/captcha/_turnstile.html.twig';
+        return '@YiggleFormWizard/submission/wizard/captcha/_turnstile.html.twig';
     }
 
     #[\Override]

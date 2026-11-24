@@ -38,7 +38,7 @@ final readonly class FormWizardRenderer implements RuntimeExtensionInterface
             return '';
         }
 
-        return $this->twig->render('@YiggleFormWizard/components/wizard/_widget.html.twig', [
+        return $this->twig->render('@YiggleFormWizard/submission/wizard/_widget.html.twig', [
             ...$result->viewData,
             'formAction' => $this->urls->generate('fw_wizard', [
                 'id' => $id,

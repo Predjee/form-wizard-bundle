@@ -1,0 +1,8 @@
+{% trans_default_domain 'yiggle_form_wizard' %}
+<aside class="{{ yw_class('aside') }}">
+    <div class="{{ yw_class('aside_card') }}" id="wizard-receipt-container">
+        {% include '@YiggleFormWizard/commerce/wizard/_receipt.html.twig' with { receipt: receipt } only %}
+    </div>
+</aside>
+
+{% include '@YiggleFormWizard/commerce/wizard/_receipt_mobile.html.twig' with { receipt: receipt } only %}

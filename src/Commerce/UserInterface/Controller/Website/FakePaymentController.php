@@ -56,7 +56,7 @@ final class FakePaymentController extends AbstractController
             }
         }
 
-        return $this->render('@YiggleFormWizard/payment/fake.html.twig', [
+        return $this->render('@YiggleFormWizard/commerce/payment/fake.html.twig', [
             'wizard' => $submission->getForm(),
             'submission' => $submission,
             'outcomes' => array_keys(FakePaymentProvider::OUTCOMES),
