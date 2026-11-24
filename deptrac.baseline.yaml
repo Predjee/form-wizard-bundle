@@ -13,7 +13,6 @@ deptrac:
       - Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface
     Yiggle\FormWizardBundle\Application\Service\WizardCompletionState:
       - Symfony\Component\HttpFoundation\RequestStack
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus
     Yiggle\FormWizardBundle\Application\Service\WizardDefinitionValidator:
       - Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface
       - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode
@@ -62,21 +61,10 @@ deptrac:
     Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType:
       - Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage
     Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType:
-      - Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver
-      - Yiggle\FormWizardBundle\Commerce\UserInterface\Form\DiscountCodeField
-      - Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerDecider
       - Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry
     Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableRowType:
-      - Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerDecider
       - Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry
     Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill:
       - Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler
-    Yiggle\FormWizardBundle\Presentation\Web\Service\WizardRuntime:
-      - Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentInitiationFailed
-      - Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor
-      - Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus
-    Yiggle\FormWizardBundle\Presentation\Web\Service\WizardRuntimeResult:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus
     Yiggle\FormWizardBundle\Presentation\Web\WizardMount\HybridWizardMountResolver:
       - Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader

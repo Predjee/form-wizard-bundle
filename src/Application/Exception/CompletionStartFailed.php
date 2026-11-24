@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Application\Exception;
+
+/**
+ * A completion gate could not start the step that holds a stored submission.
+ */
+final class CompletionStartFailed extends \RuntimeException
+{
+    public function __construct(
+        public readonly string $submissionUuid,
+        ?\Throwable $previous = null,
+    ) {
+        parent::__construct('Starting the held completion failed.', 0, $previous);
+    }
+}

@@ -9,10 +9,10 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Service\WizardCompletionState;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 
 /**
  * @internal Symfony event listener handling payment return redirects.
@@ -24,7 +24,7 @@ final readonly class WizardReturnListener
         private ReturnUrlServiceInterface $returnUrlService,
         private WizardCompletionState $completionState,
         private LoggerInterface $logger,
-        private PaymentStatusProcessor $paymentStatusProcessor,
+        private PaymentCompletionGate $completionGate,
         private WizardSubmissionRepositoryInterface $submissions,
     ) {
     }
@@ -56,19 +56,15 @@ final readonly class WizardReturnListener
         }
 
         try {
-            $status = $this->paymentStatusProcessor->processBySubmissionUuid($submissionUuid);
+            $status = $this->completionGate->status($submission);
         } catch (\Throwable $exception) {
             $this->logger->error('Could not refresh payment status.', [
                 'exception' => $exception,
             ]);
-            $status = PaymentStatus::Pending;
+            $status = CompletionStatus::Pending;
         }
 
-        $this->completionState->markPaymentResult(
-            $wizardId,
-            $submissionUuid,
-            $status ?? PaymentStatus::Pending,
-        );
+        $this->completionState->markHeldResult($wizardId, $submissionUuid, $status);
 
         $params = $request->query->all();
         unset($params['fw_submission'], $params['fw_status'], $params['fw_wizard_id'], $params['fw_sig'], $params['_expiration']);

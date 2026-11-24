@@ -18,9 +18,6 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\DiscountCodeField;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerDecider;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
@@ -37,13 +34,11 @@ final class DynamicWizardStepType extends AbstractType
 {
     public function __construct(
         private readonly WizardFieldTypeRegistry $registry,
-        private readonly ?ReceiptTriggerDecider $receiptTriggerDecider,
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
         private readonly ConditionRowAttributes $conditionRowAttributes,
         private readonly ConditionalFieldOptions $conditionalFieldOptions,
         private readonly WizardPrefill $prefill,
-        private readonly ?DiscountCodeField $discountCodeField,
         private readonly ?CapacityService $capacity = null,
         private readonly ?TranslatorInterface $translator = null,
     ) {
@@ -91,10 +86,6 @@ final class DynamicWizardStepType extends AbstractType
                 $fieldOptions['data'] = $suggested[$name];
             }
 
-            if ($this->receiptTriggerDecider?->shouldAttach($handler, $config) === true) {
-                $fieldOptions['attr'] = $this->receiptTriggerDecider->withReceiptTriggerAttr($fieldOptions['attr'] ?? []);
-            }
-
             if (($fullOptions[$name] ?? []) !== []) {
                 $fieldOptions = $this->withFullOptions($fieldOptions, $fullOptions[$name]);
             }
@@ -105,12 +96,6 @@ final class DynamicWizardStepType extends AbstractType
 
             $hidden = ! $visibility->isVisible($step->getUuid(), $name);
             $builder->add($name, $type, $this->disableFull($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden), $fullOptions[$name] ?? []));
-        }
-
-        $wizard = $step->getForm();
-        $discountCode = $this->isLastStep($step) ? $this->discountCodeField?->definition($wizard) : null;
-        if ($discountCode !== null) {
-            $builder->add(DiscountResolver::CODE_FIELD, ...$discountCode);
         }
 
         $hiddenOnSubmit = [];
@@ -237,13 +222,6 @@ final class DynamicWizardStepType extends AbstractType
         };
 
         return $options;
-    }
-
-    private function isLastStep(WizardStepInterface $step): bool
-    {
-        $positions = array_map(static fn (WizardStepInterface $other): int => $other->getPosition(), iterator_to_array($step->getForm()->getSteps(), false));
-
-        return $positions === [] || $step->getPosition() >= max($positions);
     }
 
     /**

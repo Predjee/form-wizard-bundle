@@ -10,7 +10,6 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerDecider;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
@@ -26,7 +25,6 @@ final class WizardRepeatableRowType extends AbstractType
 {
     public function __construct(
         private readonly WizardFieldTypeRegistry $registry,
-        private readonly ?ReceiptTriggerDecider $receiptTriggerDecider,
         private readonly ConditionEvaluatorInterface $evaluator,
         private readonly ConditionRowAttributes $attributes,
         private readonly ConditionalFieldOptions $fieldOptions,
@@ -65,10 +63,6 @@ final class WizardRepeatableRowType extends AbstractType
             $opts['attr'] = array_merge($opts['attr'], [
                 'data-yw-width' => $width,
             ]);
-
-            if ($this->receiptTriggerDecider?->shouldAttach($handler, $fieldConfig) === true) {
-                $opts['attr'] = $this->receiptTriggerDecider->withReceiptTriggerAttr($opts['attr']);
-            }
 
             /** @var class-string<FormTypeInterface<mixed>> $symfonyType */
             $symfonyType = $handler->getSymfonyType();

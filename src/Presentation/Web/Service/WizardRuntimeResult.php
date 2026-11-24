@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
 
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
 
 /**
@@ -44,7 +44,7 @@ final readonly class WizardRuntimeResult
         string $variantTemplate,
         bool $showReceipt,
         int $status = Response::HTTP_OK,
-        ?PaymentStatus $completionStatus = null,
+        ?CompletionStatus $completionStatus = null,
         ?string $retryToken = null,
         ?string $unavailable = null,
     ): self {

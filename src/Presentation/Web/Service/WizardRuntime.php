@@ -15,10 +15,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
+use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
+use Yiggle\FormWizardBundle\Application\Exception\CompletionStartFailed;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
@@ -26,10 +29,6 @@ use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
 use Yiggle\FormWizardBundle\Application\Service\WizardCompletionState;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizardRequest;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentInitiationFailed;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType;
@@ -48,9 +47,8 @@ final readonly class WizardRuntime
         private WizardCompletionState $completionState,
         private ReturnUrlServiceInterface $returnUrlService,
         private ConditionEvaluatorInterface $conditionEvaluator,
-        private ?PaymentStatusProcessor $paymentStatusProcessor,
+        private CompletionGateInterface $completionGate,
         private WizardSubmissionRepositoryInterface $submissions,
-        private ?WizardPaymentInitiatorInterface $paymentInitiator,
         private WizardPrefill $prefill,
         private CommerceFeature $commerce,
         private ?SpamGuard $spamGuard = null,
@@ -78,7 +76,7 @@ final readonly class WizardRuntime
         $this->prefill->capture($request, $wizard);
 
         if ($this->completionState->getSubmissionUuid($id) !== null) {
-            return $this->renderPaymentResult($request, $wizard);
+            return $this->renderHeldResult($request, $wizard);
         }
 
         if ($this->completionState->consume($id)) {
@@ -202,12 +200,12 @@ final readonly class WizardRuntime
                 $flow->getConfig()->getDataStorage()->clear();
 
                 return $this->renderUnavailable($wizard, $id, $variantTemplate, $exception->reason, Response::HTTP_CONFLICT);
-            } catch (PaymentInitiationFailed $exception) {
-                $this->completionState->markPaymentResult($id, $exception->submissionUuid, PaymentStatus::Failed);
+            } catch (CompletionStartFailed $exception) {
+                $this->completionState->markHeldResult($id, $exception->submissionUuid, CompletionStatus::Failed);
                 $flow->getConfig()->getDataStorage()->clear();
                 $this->prefill->forget($request, $wizard);
 
-                return $this->renderPaymentResult($request, $wizard);
+                return $this->renderHeldResult($request, $wizard);
             }
 
             if ($wizard->getShowSummary()) {
@@ -217,16 +215,8 @@ final readonly class WizardRuntime
             $flow->getConfig()->getDataStorage()->clear();
             $this->prefill->forget($request, $wizard);
 
-            if ($result->requiresPaymentRedirect()) {
-                $paymentUrl = (string) $result->paymentUrl;
-
-                $response = new RedirectResponse($paymentUrl, Response::HTTP_SEE_OTHER);
-
-                if ($request->headers->has('Turbo-Frame')) {
-                    $response->headers->set('Turbo-Location', $paymentUrl);
-                }
-
-                return WizardRuntimeResult::response($response);
+            if ($result->requiresRedirect()) {
+                return $this->redirectOutOfFrame($request, (string) $result->redirectUrl);
             }
 
             $this->completionState->markCompleted($id);
@@ -252,7 +242,10 @@ final readonly class WizardRuntime
         );
     }
 
-    private function renderPaymentResult(Request $request, WizardFormInterface $wizard): WizardRuntimeResult
+    /**
+     * Result page of a submission held by the completion gate, for example while a payment is open.
+     */
+    private function renderHeldResult(Request $request, WizardFormInterface $wizard): WizardRuntimeResult
     {
         $id = $wizard->getUuid();
         $uuid = $this->completionState->getSubmissionUuid($id);
@@ -262,35 +255,31 @@ final readonly class WizardRuntime
         }
 
         try {
-            $status = $this->completionState->consumePaymentStatus($id);
-            if (($status === null || $request->isMethod('POST')) && $this->paymentStatusProcessor !== null) {
-                $status = $this->paymentStatusProcessor->processBySubmissionUuid($submission->getUuid())
-                    ?? PaymentStatus::Pending;
+            $status = $this->completionState->consumeHeldStatus($id);
+            if ($status === null || $request->isMethod('POST')) {
+                $status = $this->completionGate->status($submission);
             }
-            $status ??= PaymentStatus::Pending;
         } catch (\Throwable) {
-            $status = PaymentStatus::Pending;
+            $status = CompletionStatus::Pending;
         }
 
         $retryToken = $this->completionState->getRetryToken($id);
-        if ($this->paymentInitiator !== null && $request->isMethod('POST') && $request->request->has('fw_retry')) {
+        if ($request->isMethod('POST') && $request->request->has('fw_retry')) {
             if (! hash_equals($retryToken, $request->request->getString('_token'))) {
                 return WizardRuntimeResult::response(new Response('', Response::HTTP_FORBIDDEN));
             }
 
-            if (\in_array($status, [PaymentStatus::Cancelled, PaymentStatus::Failed, PaymentStatus::Expired], true)) {
+            if ($status->isRetryable()) {
                 try {
-                    $paymentUrl = $this->paymentInitiator->startPayment($wizard, $submission);
-                    $this->completionState->markPaymentResult($id, $submission->getUuid(), PaymentStatus::Pending);
-                    $response = new RedirectResponse($paymentUrl, Response::HTTP_SEE_OTHER);
-                    if ($request->headers->has('Turbo-Frame')) {
-                        $response->headers->set('Turbo-Location', $paymentUrl);
+                    $redirectUrl = $this->completionGate->start($wizard, $submission);
+                    $this->completionState->markHeldResult($id, $submission->getUuid(), CompletionStatus::Pending);
+                    if ($redirectUrl !== null && $redirectUrl !== '') {
+                        return $this->redirectOutOfFrame($request, $redirectUrl);
                     }
-
-                    return WizardRuntimeResult::response($response);
-                } catch (\Throwable) {
-                    // The initiator has marked the attempt failed and dispatched WizardPaymentFailedEvent.
-                    $status = PaymentStatus::Failed;
+                    $status = CompletionStatus::Pending;
+                } catch (CompletionStartFailed) {
+                    // The gate has recorded the failed attempt.
+                    $status = CompletionStatus::Failed;
                 }
             }
         }
@@ -304,9 +293,21 @@ final readonly class WizardRuntime
             variantTemplate: $wizard->getRenderVariant()->template(),
             showReceipt: $wizard->getShowSummary(),
             completionStatus: $status,
-            retryToken: \in_array($status, [PaymentStatus::Cancelled, PaymentStatus::Failed, PaymentStatus::Expired], true)
-                ? $retryToken : null,
+            retryToken: $status->isRetryable() ? $retryToken : null,
         );
+    }
+
+    /**
+     * Leaves the Turbo frame as well, because the target is usually another site (a payment provider).
+     */
+    private function redirectOutOfFrame(Request $request, string $url): WizardRuntimeResult
+    {
+        $response = new RedirectResponse($url, Response::HTTP_SEE_OTHER);
+        if ($request->headers->has('Turbo-Frame')) {
+            $response->headers->set('Turbo-Location', $url);
+        }
+
+        return WizardRuntimeResult::response($response);
     }
 
     private function persistReturnUrl(Request $request, string $id): void

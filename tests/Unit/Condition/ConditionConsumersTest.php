@@ -20,7 +20,6 @@ use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
@@ -39,10 +38,13 @@ use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardSubmissionFactory;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\BuildsPaymentCompletionGate;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class ConditionConsumersTest extends TestCase
 {
+    use BuildsPaymentCompletionGate;
+
     private InMemoryFormPaymentSettings $paymentSettings;
 
     #[\Override]
@@ -139,7 +141,7 @@ final class ConditionConsumersTest extends TestCase
         }));
         $events = $this->createMock(EventDispatcherInterface::class);
         $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (WizardSubmissionCreatedEvent $event): bool => $event->payload === $expected));
-        $creator = new WizardSubmissionCreator(new RequestStack(), $this->createStub(ReturnUrlServiceInterface::class), $this->calculator(), $repository, new WizardSubmissionFactory(), $events, new ConditionEvaluator(), new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings));
+        $creator = new WizardSubmissionCreator(new RequestStack(), $this->createStub(ReturnUrlServiceInterface::class), $this->calculator(), $repository, new WizardSubmissionFactory(), $events, new ConditionEvaluator(), $this->paymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings));
         $result = $creator->create($wizard, $data, 'EUR');
         self::assertTrue($result['held']);
         self::assertArrayHasKey('paid', $data->steps['second']);

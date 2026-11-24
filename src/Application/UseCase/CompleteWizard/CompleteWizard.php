@@ -18,8 +18,8 @@ final readonly class CompleteWizard
 
     public function __invoke(CompleteWizardRequest $request): CompleteWizardResult
     {
-        $paymentUrl = $this->completion->complete($request->wizard, $request->data, $request->currency);
+        $redirectUrl = $this->completion->complete($request->wizard, $request->data, $request->currency);
 
-        return new CompleteWizardResult($request->wizard->getUuid(), $paymentUrl);
+        return new CompleteWizardResult($request->wizard->getUuid(), $redirectUrl);
     }
 }

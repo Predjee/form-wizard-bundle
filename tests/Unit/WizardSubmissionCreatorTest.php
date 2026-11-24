@@ -13,7 +13,6 @@ use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
@@ -22,10 +21,13 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Tests\Unit\Commerce\BuildsPaymentCompletionGate;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class WizardSubmissionCreatorTest extends TestCase
 {
+    use BuildsPaymentCompletionGate;
+
     public function testItCreatesCompletedSubmissionWhenNoPaymentRequired(): void
     {
         $requestStack = new RequestStack();
@@ -84,7 +86,7 @@ final class WizardSubmissionCreatorTest extends TestCase
                     ],
                 ]),
             ]),
-            completionGate: new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), new InMemoryFormPaymentSettings()),
+            completionGate: $this->paymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), new InMemoryFormPaymentSettings()),
         );
 
         $result = $creator->create($wizard, $data, 'EUR');
@@ -143,7 +145,7 @@ final class WizardSubmissionCreatorTest extends TestCase
                     ],
                 ]),
             ]),
-            completionGate: new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $paymentSettings),
+            completionGate: $this->paymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $paymentSettings),
         );
 
         $result = $creator->create($wizard, $data, 'EUR');

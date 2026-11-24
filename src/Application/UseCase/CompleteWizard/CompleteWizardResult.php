@@ -11,12 +11,12 @@ final readonly class CompleteWizardResult
 {
     public function __construct(
         public string $submissionId,
-        public ?string $paymentUrl,
+        public ?string $redirectUrl,
     ) {
     }
 
-    public function requiresPaymentRedirect(): bool
+    public function requiresRedirect(): bool
     {
-        return $this->paymentUrl !== null && $this->paymentUrl !== '';
+        return $this->redirectUrl !== null && $this->redirectUrl !== '';
     }
 }

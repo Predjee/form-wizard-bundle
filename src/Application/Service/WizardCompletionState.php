@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
 
 /**
@@ -38,7 +38,7 @@ final readonly class WizardCompletionState
         $this->requestStack->getSession()->set($this->key($wizardId) . self::DATA_SUFFIX, $receipt);
     }
 
-    public function markPaymentResult(string $wizardId, string $submissionUuid, PaymentStatus $status): void
+    public function markHeldResult(string $wizardId, string $submissionUuid, CompletionStatus $status): void
     {
         $session = $this->requestStack->getSession();
         $session->set($this->key($wizardId) . '_submission', $submissionUuid);
@@ -65,11 +65,11 @@ final readonly class WizardCompletionState
         return $token;
     }
 
-    public function consumePaymentStatus(string $wizardId): ?PaymentStatus
+    public function consumeHeldStatus(string $wizardId): ?CompletionStatus
     {
         $status = $this->requestStack->getSession()->remove($this->key($wizardId) . '_status');
 
-        return \is_string($status) ? PaymentStatus::tryFrom($status) : null;
+        return \is_string($status) ? CompletionStatus::tryFrom($status) : null;
     }
 
     public function getSummary(string $wizardId): ?WizardReceiptInterface
