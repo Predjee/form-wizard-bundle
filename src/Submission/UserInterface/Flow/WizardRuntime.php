@@ -13,32 +13,26 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Messenger\Exception\HandlerFailedException;
-use Symfony\Component\Messenger\MessageBusInterface;
-use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizardResult;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStartFailed;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionOutcomeType;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\HeldResultType;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionService;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionStateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
-use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow\WizardFlowType;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
 /**
- * @internal Runtime helper responsible for resolving wizard state during rendering.
+ * Drives the Symfony Form Flow of a website wizard. Decisions are taken by {@see WizardCompletionService};
+ * this class translates its outcomes into responses.
+ *
+ * @internal
  */
 final readonly class WizardRuntime
 {
@@ -46,19 +40,15 @@ final readonly class WizardRuntime
         private FormFactoryInterface $formFactory,
         private WizardFormRepositoryInterface $wizardFormRepository,
         private ReceiptResolver $receiptResolver,
-        private MessageBusInterface $bus,
+        private WizardCompletionService $completion,
         private WizardCompletionStateInterface $completionState,
         private ReturnUrlServiceInterface $returnUrlService,
         private ConditionEvaluatorInterface $conditionEvaluator,
-        private CompletionGateInterface $completionGate,
-        private WizardSubmissionRepositoryInterface $submissions,
         private WizardPrefill $prefill,
         private CommerceFeature $commerce,
         private ?SpamGuard $spamGuard = null,
         private ?TranslatorInterface $translator = null,
         private LoggerInterface $logger = new NullLogger(),
-        private ?CaptchaVerifierInterface $captcha = null,
-        private ?CapacityService $capacity = null,
     ) {
     }
 
@@ -78,8 +68,9 @@ final readonly class WizardRuntime
         $this->persistReturnUrl($request, $id);
         $this->prefill->capture($request, $wizard);
 
-        if ($this->completionState->getSubmissionUuid($id) !== null) {
-            return $this->renderHeldResult($request, $wizard);
+        $held = $this->renderHeldResult($request, $wizard);
+        if ($held !== null) {
+            return $held;
         }
 
         if ($this->completionState->consume($id)) {
@@ -96,7 +87,7 @@ final readonly class WizardRuntime
             );
         }
 
-        $unavailable = $this->capacity?->unavailability($wizard);
+        $unavailable = $this->completion->unavailability($wizard);
         if ($unavailable !== null) {
             return $this->renderUnavailable($wizard, $id, $variantTemplate, $unavailable);
         }
@@ -169,65 +160,58 @@ final readonly class WizardRuntime
                 ]);
                 $flow->getConfig()->getDataStorage()->clear();
                 $this->prefill->forget($request, $wizard);
-                $this->completionState->markCompleted($id);
+                $this->completion->discard($wizard);
 
                 return WizardRuntimeResult::response(new RedirectResponse($this->resolveHostUrl($request, $id), Response::HTTP_SEE_OTHER));
             }
             $this->spamGuard?->countCompletion($request);
 
-            try {
-                $result = $this->complete(new CompleteWizard(
-                    wizard: $wizard,
-                    data: $finalData,
-                    currency: $currency,
-                    returnUrl: $this->resolveReturnUrl($request, $id),
-                ));
-            } catch (CapacityExceeded $exception) {
-                $this->logger->notice('Form wizard: submission refused, no places left.', [
+            $outcome = $this->completion->complete(
+                wizard: $wizard,
+                data: $finalData,
+                currency: $currency,
+                returnUrl: $this->resolveReturnUrl($request, $id),
+                summary: $receipt,
+            );
+
+            if ($outcome->type === CompletionOutcomeType::OptionFull) {
+                $this->logger->notice('Form wizard: submission refused, a chosen option is full.', [
                     'wizard' => $id,
-                    'reason' => $exception->reason,
                 ]);
-                if ($exception->reason === CapacityService::OPTION_FULL) {
-                    $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.capacity.option_full', [], 'yiggle_form_wizard') ?? 'A chosen option is full.'));
+                $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.capacity.option_full', [], 'yiggle_form_wizard') ?? 'A chosen option is full.'));
 
-                    return WizardRuntimeResult::render(
-                        wizard: $wizard,
-                        wizardId: $id,
-                        form: $flow->createView(),
-                        receipt: $receipt,
-                        isCompleted: false,
-                        variantTemplate: $variantTemplate,
-                        showReceipt: $showReceipt,
-                        status: Response::HTTP_CONFLICT,
-                    );
-                }
-                $flow->getConfig()->getDataStorage()->clear();
-
-                return $this->renderUnavailable($wizard, $id, $variantTemplate, $exception->reason, Response::HTTP_CONFLICT);
-            } catch (CompletionStartFailed $exception) {
-                $this->completionState->markHeldResult($id, $exception->submissionUuid, CompletionStatus::Failed);
-                $flow->getConfig()->getDataStorage()->clear();
-                $this->prefill->forget($request, $wizard);
-
-                return $this->renderHeldResult($request, $wizard);
-            }
-
-            if ($wizard->getShowSummary()) {
-                $this->completionState->storeSummary($id, $receipt);
+                return WizardRuntimeResult::render(
+                    wizard: $wizard,
+                    wizardId: $id,
+                    form: $flow->createView(),
+                    receipt: $receipt,
+                    isCompleted: false,
+                    variantTemplate: $variantTemplate,
+                    showReceipt: $showReceipt,
+                    status: Response::HTTP_CONFLICT,
+                );
             }
 
             $flow->getConfig()->getDataStorage()->clear();
-            $this->prefill->forget($request, $wizard);
 
-            if ($result->requiresRedirect()) {
-                return $this->redirectOutOfFrame($request, (string) $result->redirectUrl);
+            if ($outcome->type === CompletionOutcomeType::Unavailable) {
+                $this->logger->notice('Form wizard: submission refused, no places left.', [
+                    'wizard' => $id,
+                    'reason' => $outcome->unavailableReason,
+                ]);
+
+                return $this->renderUnavailable($wizard, $id, $variantTemplate, (string) $outcome->unavailableReason, Response::HTTP_CONFLICT);
             }
 
-            $this->completionState->markCompleted($id);
+            $this->prefill->forget($request, $wizard);
 
-            return WizardRuntimeResult::response(
-                new RedirectResponse($this->resolveHostUrl($request, $id), Response::HTTP_SEE_OTHER)
-            );
+            return match ($outcome->type) {
+                CompletionOutcomeType::Held => $this->renderHeldResult($request, $wizard) ?? WizardRuntimeResult::notFound(),
+                CompletionOutcomeType::Redirect => $this->redirectOutOfFrame($request, (string) $outcome->redirectUrl),
+                default => WizardRuntimeResult::response(
+                    new RedirectResponse($this->resolveHostUrl($request, $id), Response::HTTP_SEE_OTHER)
+                ),
+            };
         }
 
         $status = ($flow->getStepForm()->isSubmitted() && ! $flow->getStepForm()->isValid())
@@ -249,56 +233,32 @@ final readonly class WizardRuntime
     /**
      * Result page of a submission held by the completion gate, for example while a payment is open.
      */
-    private function renderHeldResult(Request $request, WizardFormInterface $wizard): WizardRuntimeResult
+    private function renderHeldResult(Request $request, WizardFormInterface $wizard): ?WizardRuntimeResult
     {
-        $id = $wizard->getUuid();
-        $uuid = $this->completionState->getSubmissionUuid($id);
-        $submission = $uuid !== null ? $this->submissions->findByUuid($uuid) : null;
-        if ($submission === null || $submission->getForm()->getUuid() !== $id) {
-            return WizardRuntimeResult::notFound();
-        }
-
-        try {
-            $status = $this->completionState->consumeHeldStatus($id);
-            if ($status === null || $request->isMethod('POST')) {
-                $status = $this->completionGate->status($submission);
-            }
-        } catch (\Throwable) {
-            $status = CompletionStatus::Pending;
-        }
-
-        $retryToken = $this->completionState->getRetryToken($id);
-        if ($request->isMethod('POST') && $request->request->has('fw_retry')) {
-            if (! hash_equals($retryToken, $request->request->getString('_token'))) {
-                return WizardRuntimeResult::response(new Response('', Response::HTTP_FORBIDDEN));
-            }
-
-            if ($status->isRetryable()) {
-                try {
-                    $redirectUrl = $this->completionGate->start($wizard, $submission);
-                    $this->completionState->markHeldResult($id, $submission->getUuid(), CompletionStatus::Pending);
-                    if ($redirectUrl !== null && $redirectUrl !== '') {
-                        return $this->redirectOutOfFrame($request, $redirectUrl);
-                    }
-                    $status = CompletionStatus::Pending;
-                } catch (CompletionStartFailed) {
-                    // The gate has recorded the failed attempt.
-                    $status = CompletionStatus::Failed;
-                }
-            }
-        }
-
-        return WizardRuntimeResult::render(
-            wizard: $wizard,
-            wizardId: $id,
-            form: null,
-            receipt: $this->completionState->getSummary($id),
-            isCompleted: true,
-            variantTemplate: $wizard->getRenderVariant()->template(),
-            showReceipt: $wizard->getShowSummary(),
-            completionStatus: $status,
-            retryToken: $status->isRetryable() ? $retryToken : null,
+        $isPost = $request->isMethod('POST');
+        $held = $this->completion->heldResult(
+            $wizard,
+            refresh: $isPost,
+            retryToken: $isPost && $request->request->has('fw_retry') ? $request->request->getString('_token') : null,
         );
+
+        return match ($held?->type) {
+            null => null,
+            HeldResultType::NotFound => WizardRuntimeResult::notFound(),
+            HeldResultType::Forbidden => WizardRuntimeResult::response(new Response('', Response::HTTP_FORBIDDEN)),
+            HeldResultType::Redirect => $this->redirectOutOfFrame($request, (string) $held->redirectUrl),
+            HeldResultType::Show => WizardRuntimeResult::render(
+                wizard: $wizard,
+                wizardId: $wizard->getUuid(),
+                form: null,
+                receipt: $held->summary,
+                isCompleted: true,
+                variantTemplate: $wizard->getRenderVariant()->template(),
+                showReceipt: $wizard->getShowSummary(),
+                completionStatus: $held->status,
+                retryToken: $held->retryToken,
+            ),
+        };
     }
 
     /**
@@ -353,13 +313,10 @@ final readonly class WizardRuntime
 
     private function passesCaptcha(Request $request, WizardFormInterface $wizard): bool
     {
-        if ($this->captcha === null || ! $wizard->isCaptchaEnabled()) {
-            return true;
-        }
+        $field = $this->completion->captchaResponseField($wizard);
+        $token = $field !== null ? $request->request->get($field) : null;
 
-        $token = $request->request->get($this->captcha->responseField());
-
-        return \is_string($token) && $this->captcha->verify($token, $request->getClientIp());
+        return $this->completion->passesCaptcha($wizard, \is_string($token) ? $token : null, $request->getClientIp());
     }
 
     private function resolveHostUrl(Request $request, string $id): string
@@ -407,25 +364,5 @@ final readonly class WizardRuntime
         $later = \array_slice($steps, (int) array_search($submittedStep, $steps, true) + 1);
 
         return $later !== [] && array_all($later, static fn (string $step): bool => ! $visibility->isStepVisible($step));
-    }
-
-    /**
-     * Dispatches the completion message and returns the result of its synchronous handler. Exceptions
-     * from the handler are unwrapped so callers can react to them (e.g. {@see CapacityExceeded}).
-     */
-    private function complete(CompleteWizard $message): CompleteWizardResult
-    {
-        try {
-            $envelope = $this->bus->dispatch($message);
-        } catch (HandlerFailedException $exception) {
-            throw $exception->getPrevious() ?? $exception;
-        }
-
-        $result = $envelope->last(HandledStamp::class)?->getResult();
-        if (! $result instanceof CompleteWizardResult) {
-            throw new \LogicException(sprintf('"%s" must be handled synchronously by exactly one handler.', CompleteWizard::class));
-        }
-
-        return $result;
     }
 }

@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
+
+/**
+ * What happened when a finished wizard was submitted, free of HTTP concerns.
+ */
+final readonly class CompletionOutcome
+{
+    private function __construct(
+        public CompletionOutcomeType $type,
+        public ?string $redirectUrl = null,
+        public ?string $unavailableReason = null,
+    ) {
+    }
+
+    public static function completed(): self
+    {
+        return new self(CompletionOutcomeType::Completed);
+    }
+
+    /**
+     * The completion gate continues elsewhere, usually at a payment provider.
+     */
+    public static function redirect(string $url): self
+    {
+        return new self(CompletionOutcomeType::Redirect, redirectUrl: $url);
+    }
+
+    /**
+     * The gate could not start; the submission is held and its result page takes over.
+     */
+    public static function held(): self
+    {
+        return new self(CompletionOutcomeType::Held);
+    }
+
+    /**
+     * A chosen option is full; the visitor can pick another one.
+     */
+    public static function optionFull(): self
+    {
+        return new self(CompletionOutcomeType::OptionFull);
+    }
+
+    public static function unavailable(string $reason): self
+    {
+        return new self(CompletionOutcomeType::Unavailable, unavailableReason: $reason);
+    }
+}

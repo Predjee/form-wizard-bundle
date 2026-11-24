@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
+
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\HandledStamp;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
+use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+
+/**
+ * Decides availability, captcha, completion and held results of a website wizard. The flow driver in
+ * UserInterface translates the neutral outcomes into responses.
+ */
+final readonly class WizardCompletionService
+{
+    public function __construct(
+        private MessageBusInterface $bus,
+        private WizardCompletionStateInterface $completionState,
+        private CompletionGateInterface $completionGate,
+        private WizardSubmissionRepositoryInterface $submissions,
+        private ?CaptchaVerifierInterface $captcha = null,
+        private ?CapacityService $capacity = null,
+    ) {
+    }
+
+    /**
+     * @return string|null the reason the wizard takes no submissions, or null when it does
+     */
+    public function unavailability(WizardFormInterface $wizard): ?string
+    {
+        return $this->capacity?->unavailability($wizard);
+    }
+
+    /**
+     * @return string|null the request field holding the captcha answer, or null when no captcha applies
+     */
+    public function captchaResponseField(WizardFormInterface $wizard): ?string
+    {
+        return $this->captcha !== null && $wizard->isCaptchaEnabled() ? $this->captcha->responseField() : null;
+    }
+
+    public function passesCaptcha(WizardFormInterface $wizard, ?string $token, ?string $clientIp): bool
+    {
+        if ($this->captchaResponseField($wizard) === null) {
+            return true;
+        }
+
+        return $token !== null && $this->captcha?->verify($token, $clientIp) === true;
+    }
+
+    /**
+     * Spam looks like the normal success to the sender, but nothing is stored or mailed.
+     */
+    public function discard(WizardFormInterface $wizard): void
+    {
+        $this->completionState->markCompleted($wizard->getUuid());
+    }
+
+    public function complete(
+        WizardFormInterface $wizard,
+        WizardFlowData $data,
+        string $currency,
+        ?string $returnUrl,
+        WizardReceiptInterface $summary,
+    ): CompletionOutcome {
+        $id = $wizard->getUuid();
+
+        try {
+            $result = $this->dispatch(new CompleteWizard(
+                wizard: $wizard,
+                data: $data,
+                currency: $currency,
+                returnUrl: $returnUrl,
+            ));
+        } catch (CapacityExceeded $exception) {
+            return $exception->reason === CapacityService::OPTION_FULL
+                ? CompletionOutcome::optionFull()
+                : CompletionOutcome::unavailable($exception->reason);
+        } catch (CompletionStartFailed $exception) {
+            $this->completionState->markHeldResult($id, $exception->submissionUuid, CompletionStatus::Failed);
+
+            return CompletionOutcome::held();
+        }
+
+        if ($wizard->getShowSummary()) {
+            $this->completionState->storeSummary($id, $summary);
+        }
+
+        if ($result->requiresRedirect()) {
+            return CompletionOutcome::redirect((string) $result->redirectUrl);
+        }
+
+        $this->completionState->markCompleted($id);
+
+        return CompletionOutcome::completed();
+    }
+
+    /**
+     * @param bool        $refresh    asks the gate for the current status instead of the one stored with the result
+     * @param string|null $retryToken the token of a requested retry, null when no retry was requested
+     *
+     * @return HeldResult|null null when no submission is held for this wizard
+     */
+    public function heldResult(WizardFormInterface $wizard, bool $refresh, ?string $retryToken): ?HeldResult
+    {
+        $id = $wizard->getUuid();
+        $uuid = $this->completionState->getSubmissionUuid($id);
+        if ($uuid === null) {
+            return null;
+        }
+
+        $submission = $this->submissions->findByUuid($uuid);
+        if ($submission === null || $submission->getForm()->getUuid() !== $id) {
+            return HeldResult::notFound();
+        }
+
+        try {
+            $status = $this->completionState->consumeHeldStatus($id);
+            if ($status === null || $refresh) {
+                $status = $this->completionGate->status($submission);
+            }
+        } catch (\Throwable) {
+            $status = CompletionStatus::Pending;
+        }
+
+        $expectedToken = $this->completionState->getRetryToken($id);
+        if ($retryToken !== null) {
+            if (! hash_equals($expectedToken, $retryToken)) {
+                return HeldResult::forbidden();
+            }
+
+            if ($status->isRetryable()) {
+                try {
+                    $redirectUrl = $this->completionGate->start($wizard, $submission);
+                    $this->completionState->markHeldResult($id, $submission->getUuid(), CompletionStatus::Pending);
+                    if ($redirectUrl !== null && $redirectUrl !== '') {
+                        return HeldResult::redirect($redirectUrl);
+                    }
+                    $status = CompletionStatus::Pending;
+                } catch (CompletionStartFailed) {
+                    // The gate has recorded the failed attempt.
+                    $status = CompletionStatus::Failed;
+                }
+            }
+        }
+
+        return HeldResult::show(
+            $status,
+            $this->completionState->getSummary($id),
+            $status->isRetryable() ? $expectedToken : null,
+        );
+    }
+
+    /**
+     * Dispatches the completion message and returns the result of its synchronous handler. Exceptions
+     * from the handler are unwrapped so they can be decided on (e.g. {@see CapacityExceeded}).
+     */
+    private function dispatch(CompleteWizard $message): CompleteWizardResult
+    {
+        try {
+            $envelope = $this->bus->dispatch($message);
+        } catch (HandlerFailedException $exception) {
+            throw $exception->getPrevious() ?? $exception;
+        }
+
+        $result = $envelope->last(HandledStamp::class)?->getResult();
+        if (! $result instanceof CompleteWizardResult) {
+            throw new \LogicException(\sprintf('"%s" must be handled synchronously by exactly one handler.', CompleteWizard::class));
+        }
+
+        return $result;
+    }
+}
