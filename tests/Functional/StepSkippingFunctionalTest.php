@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider;
 
 final class StepSkippingFunctionalTest extends FunctionalTestCase
 {
@@ -86,6 +88,106 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', '/_wizard/skipping');
 
         self::assertCount(0, $crawler->filter('button[name$="[finish]"]'));
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('optionalTypes')]
+    public function testOptionalLastStepFinishesWhenLeftEmpty(string $type): void
+    {
+        $wizard = $this->wizard();
+        $first = $this->step($wizard, 'first', 'First', 0);
+        $this->field($first, 'gate', 'text', 0);
+        $last = $this->step($wizard, 'last', 'Last', 1);
+        $this->field($last, 'remark', $type, 0);
+        $this->save($wizard);
+
+        $crawler = $this->next($this->client->request('GET', '/_wizard/skipping'), [
+            'wizard_flow[first][gate]' => 'x',
+        ]);
+        $this->client->submit($crawler->filter('button[name$="[finish]"]')->form());
+
+        self::assertResponseRedirects();
+        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function optionalTypes(): iterable
+    {
+        yield ['text'];
+        yield ['checkbox'];
+        yield ['textarea'];
+    }
+
+    public function testVisibleConditionalLastStepFinishes(): void
+    {
+        $this->threeSteps(conditionalStep: 'third');
+
+        $crawler = $this->next($this->client->request('GET', '/_wizard/skipping'), [
+            'wizard_flow[first][gate]' => '1',
+        ]);
+        $crawler = $this->next($crawler);
+        $this->client->submit($crawler->filter('button[name$="[finish]"]')->form());
+
+        self::assertResponseRedirects();
+        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+    }
+
+    public function testHiddenConditionalLastStepFinishesFromFinishButton(): void
+    {
+        $this->threeSteps(conditionalStep: 'third');
+
+        $crawler = $this->next($this->client->request('GET', '/_wizard/skipping'));
+        $this->client->submit($crawler->filter('button[name$="[finish]"]')->form());
+
+        self::assertResponseRedirects();
+        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+    }
+
+    public function testNextCarriesFinishHintAndFinishesWhenTheDependentStepStaysHidden(): void
+    {
+        $this->remarkGatedSteps($this->wizard());
+
+        $crawler = $this->client->request('GET', '/_wizard/skipping');
+        $next = $crawler->filter('button[name$="[next]"]');
+        self::assertCount(1, $next);
+        self::assertNotEmpty($next->attr('data-yw-finish-hint'));
+
+        $this->next($crawler, [
+            'wizard_flow[first][remark]' => '',
+        ]);
+
+        self::assertResponseRedirects();
+        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+    }
+
+    public function testFinishingThroughASkippedStepStillTakesTheFixedAmount(): void
+    {
+        $wizard = $this->wizard();
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()
+            ->withPaymentMode(PaymentMode::Required)
+            ->withPaymentProvider(FakePaymentProvider::ALIAS)
+            ->withFixedAmount('12.50'));
+        $this->remarkGatedSteps($wizard);
+
+        $this->next($this->client->request('GET', '/_wizard/skipping'), [
+            'wizard_flow[first][remark]' => '',
+        ]);
+
+        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        self::assertCount(1, $submissions);
+        self::assertSame(SubmissionStatus::AwaitingPayment, $submissions[0]->getStatus());
+        self::assertStringContainsString('/_wizard/fake-payment/', (string) $this->client->getResponse()->headers->get('Location'));
+    }
+
+    private function remarkGatedSteps(WizardForm $wizard): void
+    {
+        $first = $this->step($wizard, 'first', 'First', 0);
+        $this->field($first, 'remark', 'text', 0);
+        $second = $this->step($wizard, 'second', 'Second', 1);
+        $second->setConditions(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('first', 'remark'), ConditionOperator::IsFilled)]));
+        $this->field($second, 'extra', 'text', 0)->setRequired(true);
+        $this->save($wizard);
     }
 
     private function threeSteps(string $conditionalStep): void
