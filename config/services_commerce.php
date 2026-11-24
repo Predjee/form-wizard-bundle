@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Yiggle\FormWizardBundle\Application\Contract\FormPaymentProfileInterface;
-use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
@@ -20,6 +19,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeReposit
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 
 /*
  * Commerce module: prices, receipts, discounts and payments. Imported only when

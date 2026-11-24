@@ -10,10 +10,10 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Application\Webhook\WebhookTrigger;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Message\SendWebhook;
 
 final class WebhookTriggerTest extends TestCase

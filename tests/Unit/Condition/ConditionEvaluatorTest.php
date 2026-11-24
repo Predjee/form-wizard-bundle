@@ -6,11 +6,11 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Condition;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator as Operator;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator as Operator;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 
 final class ConditionEvaluatorTest extends TestCase
 {

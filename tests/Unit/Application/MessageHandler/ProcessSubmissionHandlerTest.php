@@ -10,8 +10,8 @@ use Yiggle\FormWizardBundle\Application\Contract\NotificationDispatcherInterface
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 
 #[CoversClass(ProcessSubmissionHandler::class)]

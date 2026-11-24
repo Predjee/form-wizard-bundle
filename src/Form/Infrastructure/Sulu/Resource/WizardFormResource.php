@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Resource;
+
+use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
+
+/**
+ * @phpstan-import-type SuccessLink from Types
+ */
+final readonly class WizardFormResource implements \JsonSerializable
+{
+    /**
+     * @param SuccessLink|null $successLink
+     * @param array<int, array{email: string, name: string|null, receiverType: string, type: string, conditions: array<string, mixed>|null}> $receivers
+     * @param array<int, WizardStepResource> $steps
+     * @param array<string, mixed> $sections fields of other contexts, see WizardFormAdminSectionInterface
+     */
+    public function __construct(
+        public string $id,
+        public string $title,
+        public bool $enabled,
+        public bool $published,
+        /**
+         * @var list<array{type: string, id: string, url: string, events: list<string>, secret: string}>
+         */
+        public array $webhooks,
+        public ?string $openUntil,
+        public ?string $closedMessage,
+        public ?int $maxRegistrations,
+        public string $retentionMonths,
+        public bool $captchaEnabled,
+        public bool $showSummary,
+        public ?string $submitLabel,
+        public ?string $successTitle,
+        public ?string $successText,
+        public ?array $successLink,
+        public ?string $subject,
+        public ?string $fromEmail,
+        public ?string $fromName,
+        public ?string $mailTextAdmin,
+        public ?string $mailTextCustomer,
+        public bool $disableAdminMails,
+        public bool $disableCustomerMails,
+        public bool $includeFormCopyInCustomerMail,
+        public bool $includeReceiptInAdminMail,
+        public bool $includeFormCopyInAdminMail,
+        public ?string $customerSubject,
+        /**
+         * @var list<array{type: string, text: string, conditions: array<string, mixed>|null}>
+         */
+        public array $customerTextBlocks,
+        public bool $includeReceiptInCustomerMail,
+        public ?string $mailBrandColor,
+        /**
+         * @var array{id: int}|null
+         */
+        public ?array $mailLogo,
+        public ?string $mailFooterText,
+        public ?string $mailTemplate,
+        public ?string $paymentFailedText,
+        public ?string $customerEmailToField,
+        public array $receivers,
+        public array $steps,
+        public ?string $paymentPendingTitle,
+        public ?string $paymentPendingText,
+        public ?string $paymentFailedTitle,
+        public ?string $renderVariant,
+        private array $sections = [],
+    ) {
+    }
+
+    /**
+     * @param array<string, mixed> $sections
+     */
+    public static function fromEntity(WizardFormInterface $form, array $sections = []): self
+    {
+        $branding = $form->getMailSettings()->getMailBranding();
+        /** @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}> $rawReceivers */
+        $rawReceivers = $form->getMailSettings()->getReceivers();
+
+        $receivers = array_values(array_map(
+            /**
+             * @param array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>} $r
+             * @return array{type: string, email: string, name: string|null, receiverType: string, conditions: array<string, mixed>|null}
+             */
+            static function (array $r): array {
+                $type = $r['type'];
+
+                return [
+                    'type' => $type,
+                    'email' => $r['email'],
+                    'name' => $r['name'] ?? null,
+                    'receiverType' => (string) ($r['receiverType'] ?? $type),
+                    'conditions' => $r['conditions'] ?? null,
+                ];
+            },
+            $rawReceivers
+        ));
+
+        return new self(
+            id: $form->getUuid(),
+            title: $form->getTitle(),
+            enabled: $form->isEnabled(),
+            published: $form->isPublished(),
+            webhooks: array_map(static fn (Webhook $webhook): array => [
+                'type' => 'webhook',
+                ...$webhook->toArray(),
+            ], $form->getWebhooks()),
+            openUntil: $form->getAvailabilitySettings()->getOpenUntil()?->format('Y-m-d\\TH:i:s'),
+            closedMessage: $form->getAvailabilitySettings()->getClosedMessage(),
+            maxRegistrations: $form->getAvailabilitySettings()->getMaxRegistrations(),
+            retentionMonths: $form->getRetentionMonths() === null ? 'default' : (string) $form->getRetentionMonths(),
+            captchaEnabled: $form->isCaptchaEnabled(),
+            showSummary: $form->getShowSummary(),
+            submitLabel: $form->getCompletionMessages()->getSubmitLabel(),
+            paymentPendingTitle: $form->getCompletionMessages()->getPaymentPendingTitle(),
+            paymentPendingText: $form->getCompletionMessages()->getPaymentPendingText(),
+            paymentFailedTitle: $form->getCompletionMessages()->getPaymentFailedTitle(),
+            paymentFailedText: $form->getCompletionMessages()->getPaymentFailedText(),
+            successTitle: $form->getCompletionMessages()->getSuccessTitle(),
+            successText: $form->getCompletionMessages()->getSuccessText(),
+            successLink: $form->getCompletionMessages()->getSuccessLink(),
+            subject: $form->getMailSettings()->getSubject(),
+            fromEmail: $form->getMailSettings()->getFromEmail(),
+            fromName: $form->getMailSettings()->getFromName(),
+            mailTextAdmin: $form->getMailSettings()->getMailTextAdmin(),
+            mailTextCustomer: $form->getMailSettings()->getMailTextCustomer(),
+            disableAdminMails: $form->getMailSettings()->isDisableAdminMails(),
+            disableCustomerMails: $form->getMailSettings()->isDisableCustomerMails(),
+            includeFormCopyInCustomerMail: $form->getMailSettings()->isIncludeFormCopyInCustomerMail(),
+            includeReceiptInAdminMail: $form->getMailSettings()->isIncludeReceiptInAdminMail(),
+            includeFormCopyInAdminMail: $form->getMailSettings()->isIncludeFormCopyInAdminMail(),
+            customerSubject: $form->getMailSettings()->getCustomerSubject(),
+            customerTextBlocks: array_map(static fn (array $block): array => [
+                'type' => 'text_block',
+                'text' => $block['text'],
+                'conditions' => $block['conditions'] ?? null,
+            ], $form->getMailSettings()->getCustomerTextBlocks()),
+            includeReceiptInCustomerMail: $form->getMailSettings()->isIncludeReceiptInCustomerMail(),
+            mailBrandColor: $branding->brandColor,
+            mailLogo: $branding->logoMediaId === null ? null : [
+                'id' => $branding->logoMediaId,
+            ],
+            mailFooterText: $branding->footerText,
+            mailTemplate: $branding->template,
+            customerEmailToField: $form->getMailSettings()->getCustomerEmailToField(),
+            receivers: $receivers,
+            steps: array_map(
+                WizardStepResource::fromEntity(...),
+                $form->getOrderedSteps()
+            ),
+            renderVariant: $form->getRenderVariant()->value,
+            sections: $sections,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[\Override]
+    public function jsonSerialize(): array
+    {
+        $fields = get_object_vars($this);
+        unset($fields['sections']);
+
+        return [...$fields, ...$this->sections];
+    }
+}

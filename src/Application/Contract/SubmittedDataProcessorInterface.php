@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Contract;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Rewrites the visible answers before a submission is stored and priced, for example to replace a typed

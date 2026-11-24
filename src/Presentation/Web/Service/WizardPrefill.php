@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
 
 use Symfony\Component\HttpFoundation\Request;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**

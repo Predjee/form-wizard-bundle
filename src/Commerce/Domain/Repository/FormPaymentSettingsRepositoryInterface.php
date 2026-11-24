@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 interface FormPaymentSettingsRepositoryInterface
 {

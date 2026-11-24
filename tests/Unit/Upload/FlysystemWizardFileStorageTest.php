@@ -8,11 +8,11 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Application\Upload\UploadFinalizer;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Infrastructure\Storage\FlysystemWizardFileStorage;
 
 final class FlysystemWizardFileStorageTest extends TestCase

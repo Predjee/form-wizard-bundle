@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**
  * @internal Data container returned by the wizard runtime.

@@ -10,8 +10,8 @@ use Yiggle\FormWizardBundle\Application\Exception\CompletionStartFailed;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Commerce gate: holds a submission with a positive total on a form that takes payments, then starts the payment.

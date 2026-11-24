@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Application\Contract\FormPaymentProfileInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Single answer to "does commerce play a part here", so admin, export, mails, webhooks and the

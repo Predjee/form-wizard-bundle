@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader;
 
 use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 
 class WizardResourceLoader implements ResourceLoaderInterface
 {

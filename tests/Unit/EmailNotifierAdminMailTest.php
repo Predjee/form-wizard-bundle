@@ -9,10 +9,10 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
+use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 
 final class EmailNotifierAdminMailTest extends TestCase
@@ -26,7 +26,7 @@ final class EmailNotifierAdminMailTest extends TestCase
             ->method('send')
             ->with(self::isInstanceOf(TemplatedEmail::class));
 
-        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface::class));
+        $notifier = new EmailNotifier($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
 
         $wizard = $this->createStub(WizardFormInterface::class);
 

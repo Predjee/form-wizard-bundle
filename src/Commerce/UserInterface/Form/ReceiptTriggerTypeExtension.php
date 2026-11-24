@@ -7,8 +7,8 @@ namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableRowType;
 

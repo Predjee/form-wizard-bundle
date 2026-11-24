@@ -7,13 +7,13 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Resource\WizardFormResource;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Resource\WizardFormResource;
 
 final class WizardPublicationTest extends TestCase
 {

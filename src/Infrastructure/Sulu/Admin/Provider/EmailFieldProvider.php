@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Provider;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 
 final readonly class EmailFieldProvider
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Contract;
 
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Counts the places a form has given out: completed submissions plus open payments started after a moment.

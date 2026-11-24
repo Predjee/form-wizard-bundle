@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\FieldType;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
 
 final class QuantityWithPriceFieldTypeHandlerTest extends TestCase
 {

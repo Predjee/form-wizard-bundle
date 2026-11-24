@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
-use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 
 final class ReceiptMailFunctionalTest extends FunctionalTestCase
 {

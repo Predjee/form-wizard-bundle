@@ -17,7 +17,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\MailContextProviderInterface;
-use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Application\Mail\MailBrandingResolver;
@@ -27,15 +26,16 @@ use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
 final readonly class EmailNotifier implements WizardNotifierInterface, StatusMailerInterface, CustomerMailerInterface

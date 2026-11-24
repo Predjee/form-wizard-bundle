@@ -7,7 +7,6 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Export;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
@@ -16,14 +15,15 @@ use Yiggle\FormWizardBundle\Commerce\Application\Export\PaymentStatusExportColum
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
-use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
 
@@ -78,7 +78,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('mapFromConfig')
             ->willReturnCallback(static fn (mixed $value): mixed => $value);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
+        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator());
 
         $field = $this->createConfiguredStub(WizardFieldInterface::class, [
             'getName' => 'first_name',
@@ -289,7 +289,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
     private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapperInterface $values, TranslatorInterface $translator, CommerceFeature $commerce): SubmissionCsvExporter
     {
-        return new SubmissionCsvExporter($prices, $values, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: $commerce, columns: [
+        return new SubmissionCsvExporter($prices, $values, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator(), commerce: $commerce, columns: [
             new PaymentStatusExportColumns(new InMemorySubmissionPayments(), $commerce, $translator),
         ]);
     }

@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Model\Vat\VatPart;
-use Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 
 final class VatPartTest extends TestCase
 {

@@ -8,13 +8,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Export\ExportFieldFilter;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Export\XlsxWriter;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory;
 
 /**
  * Describes which filters an export of one form offers, and turns the admin's choice into a filter.

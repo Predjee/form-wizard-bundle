@@ -6,9 +6,9 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Domain\Model\Form;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;
 
 final class MailSettingsTest extends TestCase
 {

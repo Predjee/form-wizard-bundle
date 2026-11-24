@@ -18,7 +18,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\DiscountCodeField;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerDecider;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountCodeFieldTest extends TestCase

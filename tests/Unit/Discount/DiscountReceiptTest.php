@@ -6,18 +6,18 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
-use Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountReceiptTest extends TestCase

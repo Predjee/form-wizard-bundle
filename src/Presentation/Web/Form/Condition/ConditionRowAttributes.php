@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Condition;
 
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
 
 /**
  * @internal Builds the row attributes the condition Stimulus controller reads.

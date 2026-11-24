@@ -7,7 +7,7 @@ test_wizard_controller:
     type: attribute
 
 admin_form_controller:
-    resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardFormAdminController.php
+    resource: ../../src/Form/UserInterface/Controller/Admin/WizardFormAdminController.php
     type: attribute
 
 admin_submission_export_controller:

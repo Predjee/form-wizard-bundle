@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Export;
 
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
 
 /**
  * One answer filter of an export. A filter on a field inside a repeatable group ($group set) keeps only

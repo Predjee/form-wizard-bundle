@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Condition;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 
 /**
  * Runs the cases in tests/Fixtures/condition-cases.json, which tests/js/condition_rules.test.mjs runs as well.

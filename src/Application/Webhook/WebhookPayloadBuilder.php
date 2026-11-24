@@ -9,14 +9,14 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
  * The JSON document a webhook receives; its schema is documented in docs/webhooks.md.
@@ -94,7 +94,7 @@ final readonly class WebhookPayloadBuilder
             'answers' => $answers,
             'receipt' => ! $commerce ? null : [
                 'currency' => $receipt->getCurrency(),
-                'lines' => array_map(static fn (\Yiggle\FormWizardBundle\Domain\Model\ReceiptLine $line): array => [
+                'lines' => array_map(static fn (\Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine $line): array => [
                     'label' => $line->label,
                     'description' => $line->description,
                     'group' => $line->groupTitle,

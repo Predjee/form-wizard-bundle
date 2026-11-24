@@ -8,10 +8,10 @@ use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\MailLogoUrlResolverInterface;
 use Yiggle\FormWizardBundle\Application\Contract\MediaUrlResolverInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Provider\EmailFieldProvider;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Provider\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\PropertyResolver\WizardSelectionPropertyResolver;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluAdminMailRecipient;
@@ -30,6 +30,11 @@ return static function (ContainerConfigurator $container): void {
     $services->load(
         'Yiggle\\FormWizardBundle\\Infrastructure\\Sulu\\',
         '../src/Infrastructure/Sulu/'
+    );
+    $services->load('Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Sulu\\', '../src/Form/Infrastructure/Sulu/');
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Form\\UserInterface\\Controller\\Admin\\',
+        '../src/Form/UserInterface/Controller/Admin/'
     );
 
     $services->get(FormWizardAdmin::class)

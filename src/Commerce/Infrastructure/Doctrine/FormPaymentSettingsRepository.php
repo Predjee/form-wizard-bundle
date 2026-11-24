@@ -9,7 +9,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * @internal

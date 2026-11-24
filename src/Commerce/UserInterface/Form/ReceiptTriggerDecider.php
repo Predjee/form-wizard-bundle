@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
 
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 
 final class ReceiptTriggerDecider
 {

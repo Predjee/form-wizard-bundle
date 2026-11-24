@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 use Yiggle\FormWizardBundle\Application\Contract\FormPaymentProfileInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 final readonly class FormPaymentProfile implements FormPaymentProfileInterface
 {

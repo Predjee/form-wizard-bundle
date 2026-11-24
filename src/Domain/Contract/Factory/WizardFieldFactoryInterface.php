@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Contract\Factory;
 
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
 
 interface WizardFieldFactoryInterface
 {

@@ -7,12 +7,12 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
  * Everything an editor needs to handle one submission: the answers by label, the receipt and what happened when.
@@ -81,7 +81,7 @@ final readonly class SubmissionDetailBuilder
                 ...$this->contributedOverview($submission, $locale),
                 'steps' => $steps,
                 'receipt' => $receipt->isEmpty() ? null : [
-                    'lines' => array_map(fn (\Yiggle\FormWizardBundle\Domain\Model\ReceiptLine $line): array => [
+                    'lines' => array_map(fn (\Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine $line): array => [
                         'label' => trim(($line->itemTitle !== null ? $line->itemTitle . ' – ' : '') . $line->label . ($line->description !== null ? ': ' . $line->description : '')),
                         'amount' => $this->money($line->amountCents, $submission->getCurrency(), $locale),
                     ], $receipt->getLines()),

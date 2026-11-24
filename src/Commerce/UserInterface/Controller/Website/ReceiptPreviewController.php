@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
 use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
 use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
 

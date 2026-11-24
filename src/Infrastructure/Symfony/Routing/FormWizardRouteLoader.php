@@ -19,8 +19,11 @@ final class FormWizardRouteLoader extends Loader
     public const string TYPE = 'yiggle_form_wizard';
 
     private const array DIRECTORIES = [
-        'website' => '@YiggleFormWizardBundle/src/Presentation/Web/Controller/',
-        'admin' => '@YiggleFormWizardBundle/src/Infrastructure/Sulu/Admin/Controller/',
+        'website' => ['@YiggleFormWizardBundle/src/Presentation/Web/Controller/'],
+        'admin' => [
+            '@YiggleFormWizardBundle/src/Infrastructure/Sulu/Admin/Controller/',
+            '@YiggleFormWizardBundle/src/Form/UserInterface/Controller/Admin/',
+        ],
     ];
 
     /**
@@ -43,7 +46,7 @@ final class FormWizardRouteLoader extends Loader
         }
 
         $routes = new RouteCollection();
-        foreach ([self::DIRECTORIES[$resource], ...$this->moduleDirectories[$resource] ?? []] as $directory) {
+        foreach ([...self::DIRECTORIES[$resource], ...$this->moduleDirectories[$resource] ?? []] as $directory) {
             $routes->addCollection($this->importDirectory($directory));
         }
 

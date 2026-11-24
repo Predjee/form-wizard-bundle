@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**
  * @internal Stores temporary completion state between request transitions.

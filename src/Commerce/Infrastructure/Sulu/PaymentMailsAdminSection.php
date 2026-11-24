@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
 
-use Yiggle\FormWizardBundle\Application\Exception\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAdminSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The payment failed and payment reminder mails of the form admin. They are stored in the form's mail settings

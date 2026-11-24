@@ -9,8 +9,8 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSettingsAdminSec
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSectionInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\SubmissionDetailContributorInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\WizardFormAdminSectionInterface;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 return static function (ContainerConfigurator $container): void {

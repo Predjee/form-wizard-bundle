@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Factory;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
 
 /**
  * @internal Factory responsible for constructing wizard steps from input.

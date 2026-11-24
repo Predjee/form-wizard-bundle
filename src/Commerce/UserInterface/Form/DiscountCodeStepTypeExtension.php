@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormBuilderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
 
 /**

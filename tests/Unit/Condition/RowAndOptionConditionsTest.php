@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Condition;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 
 final class RowAndOptionConditionsTest extends TestCase
 {

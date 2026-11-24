@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepositoryInterface
 {

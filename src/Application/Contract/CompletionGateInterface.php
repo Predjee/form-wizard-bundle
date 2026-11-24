@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Application\Contract;
 
 use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
 use Yiggle\FormWizardBundle\Application\Exception\CompletionStartFailed;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Decides whether a new submission completes directly or is held until something else happens, such as a payment.

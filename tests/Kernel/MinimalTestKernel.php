@@ -105,8 +105,8 @@ class MinimalTestKernel extends Kernel
                     'YiggleFormWizardBundleForm' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
-                        'dir' => dirname(__DIR__, 2) . '/src/Domain/Model/Form',
-                        'prefix' => 'Yiggle\FormWizardBundle\Domain\Model\Form',
+                        'dir' => dirname(__DIR__, 2) . '/src/Form/Domain/Model',
+                        'prefix' => 'Yiggle\FormWizardBundle\Form\Domain\Model',
                     ],
                 ],
             ],

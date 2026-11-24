@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Form\Domain\Receipt;
+
+use Symfony\Component\Validator\Constraints as Assert;
+
+final readonly class WizardReceipt implements WizardReceiptInterface
+{
+    public function __construct(
+        /**
+         * @var ReceiptLine[]
+         */
+        #[Assert\Valid]
+        public array $lines,
+        #[Assert\GreaterThanOrEqual(0)]
+        public int $totalInCents,
+        public string $currency = 'EUR',
+    ) {
+    }
+
+    #[\Override]
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    #[\Override]
+    public function hasVat(): bool
+    {
+        return $this->getVatBreakdown() !== [];
+    }
+
+    #[\Override]
+    public function getVatBreakdown(): array
+    {
+        $rates = [];
+        foreach ($this->lines as $line) {
+            foreach ($line->vatParts as $part) {
+                $key = $part->rate->value;
+                $rates[$key] ??= [
+                    'rate' => $part->rate,
+                    'net' => 0,
+                    'vat' => 0,
+                    'gross' => 0,
+                ];
+                $rates[$key]['net'] += $part->netCents();
+                $rates[$key]['vat'] += $part->vatCents;
+                $rates[$key]['gross'] += $part->grossCents;
+            }
+        }
+
+        return array_values($rates);
+    }
+
+    #[\Override]
+    public function getVatCents(): int
+    {
+        return array_sum(array_column($this->getVatBreakdown(), 'vat'));
+    }
+
+    #[\Override]
+    public function getSubtotalCents(): int
+    {
+        return $this->totalInCents - $this->getVatCents();
+    }
+
+    public function getTotalCents(): int
+    {
+        return $this->totalInCents;
+    }
+
+    /**
+     * @return ReceiptLine[]
+     */
+    public function getLines(): array
+    {
+        return $this->lines;
+    }
+
+    /**
+     * @return ReceiptLine[]
+     */
+    public function getUngroupedLines(): array
+    {
+        return array_values(array_filter(
+            $this->lines,
+            static fn (ReceiptLine $line): bool => $line->groupKey === null,
+        ));
+    }
+
+    /**
+     * @return ReceiptGroup[]
+     */
+    public function getGroupedLines(): array
+    {
+        $groups = [];
+
+        foreach ($this->lines as $line) {
+            $gk = $line->groupKey;
+            if ($gk === null) {
+                continue;
+            }
+
+            $groups[$gk] ??= new ReceiptGroup(
+                key: $gk,
+                title: $line->groupTitle ?? $gk,
+                items: [],
+            );
+
+            $it = $line->itemTitle ?? '-';
+            $existingItems = $groups[$gk]->items;
+            $itemIndex = array_find_key($existingItems, fn ($item): bool => $item->title === $it);
+
+            if ($itemIndex === null) {
+                $existingItems[] = new ReceiptGroupItem(title: $it, lines: [$line]);
+            } else {
+                $existingItems[$itemIndex] = new ReceiptGroupItem(
+                    title: $it,
+                    lines: [...$existingItems[$itemIndex]->lines, $line],
+                );
+            }
+
+            $groups[$gk] = new ReceiptGroup(
+                key: $groups[$gk]->key,
+                title: $groups[$gk]->title,
+                items: $existingItems,
+            );
+        }
+
+        return array_values($groups);
+    }
+
+    public function isEmpty(): bool
+    {
+        return $this->lines === [];
+    }
+
+    public static function empty(): self
+    {
+        return new self([], 0);
+    }
+}

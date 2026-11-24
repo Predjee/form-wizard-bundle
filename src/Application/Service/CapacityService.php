@@ -9,7 +9,7 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Application\Contract\CapacityCounterInterface;
 use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Registration limits: a closing moment, a maximum number of places and places per choice option.

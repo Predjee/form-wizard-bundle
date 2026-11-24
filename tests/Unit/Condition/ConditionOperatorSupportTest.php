@@ -8,21 +8,21 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\CheckboxFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\DateFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\EmailFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\IntegerFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\NumberFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\RadioWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\RepeatableGroupFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\TelFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\TextareaFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\TextFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\CheckboxFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\DateFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\EmailFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\IntegerFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\NumberFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\RadioWithPriceFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\RepeatableGroupFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\TelFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\TextareaFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\TextFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
 
 final class ConditionOperatorSupportTest extends TestCase
 {

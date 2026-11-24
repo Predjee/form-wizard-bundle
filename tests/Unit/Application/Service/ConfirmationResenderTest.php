@@ -11,9 +11,9 @@ use Yiggle\FormWizardBundle\Application\Contract\NotificationDispatcherInterface
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\Service\ConfirmationResender;
 use Yiggle\FormWizardBundle\Application\Service\ConfirmationResult;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 #[CoversClass(ConfirmationResender::class)]
 final class ConfirmationResenderTest extends TestCase

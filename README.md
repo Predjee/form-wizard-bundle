@@ -711,15 +711,15 @@ Condition value objects and the shared evaluation API are enforced server-side i
 submission, storage, pricing, emails and exports. The same rules drive the admin rule
 builder, live browser updates and step skipping.
 
-Inject `Domain\Contract\ConditionEvaluatorInterface` to evaluate rules. Answers use the
+Inject `Form\Domain\Condition\ConditionEvaluatorInterface` to evaluate rules. Answers use the
 same shape as submission data: `[stepUuid => [fieldName => value]]`. Source references use
 stable field names and step UUIDs, not editable labels:
 
 ```php
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 
 $conditions = new ConditionSet('all', [
     new ConditionRule(

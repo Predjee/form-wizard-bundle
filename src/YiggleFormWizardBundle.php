@@ -14,19 +14,19 @@ use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\CommerceConfigurator;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\AsWizardFieldType;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\Captcha\TurnstileCaptchaVerifier;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 use Yiggle\FormWizardBundle\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
@@ -447,8 +447,8 @@ final class YiggleFormWizardBundle extends AbstractBundle
                     'YiggleFormWizardBundleForm' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
-                        'dir' => $this->getPath() . '/src/Domain/Model/Form',
-                        'prefix' => 'Yiggle\FormWizardBundle\Domain\Model\Form',
+                        'dir' => $this->getPath() . '/src/Form/Domain/Model',
+                        'prefix' => 'Yiggle\FormWizardBundle\Form\Domain\Model',
                     ],
                     ...new CommerceConfigurator()->doctrineMappings(),
                 ],

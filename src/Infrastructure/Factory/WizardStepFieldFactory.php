@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Factory;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
 
 /**
  * @internal Internal factory for step field entities.

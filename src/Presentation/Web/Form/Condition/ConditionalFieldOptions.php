@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Condition;
 
 use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 
 /**
  * @internal Form options for fields and options that have visibility rules.

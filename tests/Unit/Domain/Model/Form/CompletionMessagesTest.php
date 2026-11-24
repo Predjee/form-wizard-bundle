@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Domain\Model\Form;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Model\Form\CompletionMessages;
+use Yiggle\FormWizardBundle\Form\Domain\Model\CompletionMessages;
 
 final class CompletionMessagesTest extends TestCase
 {

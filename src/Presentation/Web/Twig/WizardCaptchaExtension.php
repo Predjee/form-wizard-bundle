@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Twig;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * @internal

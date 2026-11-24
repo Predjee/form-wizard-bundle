@@ -1,4 +1,4 @@
-// Mirrors Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator; tests/Fixtures/condition-cases.json keeps both in sync.
+// Mirrors Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator; tests/Fixtures/condition-cases.json keeps both in sync.
 
 const CHECKED = [true, 1, '1', 'true', 'on'];
 const NOT_CHECKED = [null, false, 0, '0', '', 'false', 'off'];

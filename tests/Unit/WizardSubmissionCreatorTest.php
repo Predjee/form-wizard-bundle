@@ -7,7 +7,6 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
@@ -17,10 +16,11 @@ use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorI
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\BuildsPaymentCompletionGate;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
@@ -79,8 +79,8 @@ final class WizardSubmissionCreatorTest extends TestCase
             submissions: $repo,
             factory: $factory,
             eventDispatcher: $bus,
-            conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface::class, [
-                'visibleFields' => new \Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap([
+            conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
+                'visibleFields' => new \Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap([
                     'step-1' => [
                         'email' => true,
                     ],
@@ -138,8 +138,8 @@ final class WizardSubmissionCreatorTest extends TestCase
             submissions: $repo,
             factory: $factory,
             eventDispatcher: $bus,
-            conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface::class, [
-                'visibleFields' => new \Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap([
+            conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
+                'visibleFields' => new \Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap([
                     'step-1' => [
                         'email' => true,
                     ],

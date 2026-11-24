@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
+use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 
 final class FieldConfigTest extends TestCase
 {

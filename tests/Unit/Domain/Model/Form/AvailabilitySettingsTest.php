@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Domain\Model\Form;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Model\Form\AvailabilitySettings;
+use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
 
 final class AvailabilitySettingsTest extends TestCase
 {

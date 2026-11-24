@@ -5,22 +5,22 @@
     <properties>
         <property name="id" translation="yiggle_form_wizard.admin.id">
             <field-name>uuid</field-name>
-            <entity-name>Yiggle\FormWizardBundle\Domain\Entity\WizardForm</entity-name>
+            <entity-name>Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm</entity-name>
         </property>
 
         <property name="title" translation="yiggle_form_wizard.admin.title" visibility="yes" searchability="yes">
             <field-name>title</field-name>
-            <entity-name>Yiggle\FormWizardBundle\Domain\Entity\WizardForm</entity-name>
+            <entity-name>Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm</entity-name>
         </property>
 
         <property name="places" translation="yiggle_form_wizard.admin.places" visibility="yes" sortable="false">
             <field-name>maxRegistrations</field-name>
-            <entity-name>Yiggle\FormWizardBundle\Domain\Entity\WizardForm</entity-name>
+            <entity-name>Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm</entity-name>
         </property>
 
         <property name="enabled" translation="yiggle_form_wizard.admin.enabled" visibility="yes" type="bool">
             <field-name>enabled</field-name>
-            <entity-name>Yiggle\FormWizardBundle\Domain\Entity\WizardForm</entity-name>
+            <entity-name>Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm</entity-name>
         </property>
     </properties>
 </list>

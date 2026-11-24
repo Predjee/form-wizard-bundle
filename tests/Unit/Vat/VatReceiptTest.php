@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 
 final class VatReceiptTest extends TestCase

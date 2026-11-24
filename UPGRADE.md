@@ -34,9 +34,34 @@
 | `Presentation\Web\Commerce\Controller\…` | `Commerce\UserInterface\Controller\Website\…` |
 | `Presentation\Web\Commerce\EventSubscriber\WizardReturnListener` | `Commerce\UserInterface\EventSubscriber\WizardReturnListener` |
 | `Presentation\Web\Commerce\Form\DiscountCodeField`, `ReceiptTriggerDecider` | `Commerce\UserInterface\Form\…` |
+| `Domain\Entity\WizardForm`, `WizardStep`, `WizardField`, `WizardStepField` | `Form\Domain\Model\…` |
+| `Domain\Contract\Model\WizardFormInterface`, `WizardStepInterface`, `WizardFieldInterface`, `WizardStepFieldInterface` | `Form\Domain\Model\…` |
+| `Domain\Model\Form\AvailabilitySettings`, `CompletionMessages`, `MailSettings` | `Form\Domain\Model\…` |
+| `Domain\Model\FieldConfig` | `Form\Domain\Model\FieldConfig` |
+| `Application\View\WizardRenderVariant` | `Form\Domain\Model\WizardRenderVariant` |
+| `Domain\Model\Condition\…` | `Form\Domain\Condition\…` |
+| `Domain\Contract\ConditionEvaluatorInterface` | `Form\Domain\Condition\ConditionEvaluatorInterface` |
+| `Application\Service\ConditionEvaluator` | `Form\Application\Condition\ConditionEvaluator` |
+| `Domain\Contract\FieldType\…` | `Form\Domain\FieldType\…` |
+| `Domain\Contract\Model\WizardReceiptInterface`, `Domain\Model\WizardReceipt`, `ReceiptGroup`, `ReceiptGroupItem`, `ReceiptLine` | `Form\Domain\Receipt\…` |
+| `Domain\Model\Vat\VatPart`, `VatRate` | `Form\Domain\Vat\…` |
+| `Application\Contract\WizardFormRepositoryInterface` | `Form\Domain\Repository\WizardFormRepositoryInterface` |
+| `Application\Contract\PriceCalculatorInterface`, `Application\Service\NullPriceCalculator` | `Form\Application\Pricing\…` |
+| `Application\Service\WizardDefinitionValidator`, `PriceValueProblems`, `Application\Contract\WizardDefinitionCheckInterface`, `Application\Exception\InvalidWizardDefinition` | `Form\Application\Validation\…` |
+| `Application\DTO\Admin\…` | `Form\Application\Admin\…` |
+| `Infrastructure\Sulu\Admin\Service\WizardFormAdminSectionInterface` | `Form\Application\Admin\WizardFormAdminSectionInterface` |
+| `Infrastructure\FieldType\…` (`AsWizardFieldType`, `AbstractWizardFieldTypeHandler`, registry, handlers) | `Form\Infrastructure\FieldType\…` |
+| `Infrastructure\Maker\MakeWizardFieldType` | `Form\Infrastructure\Maker\MakeWizardFieldType` |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository`, `WizardStepRepository`, `WizardFieldRepository`, `WizardStepFieldRepository` | `Form\Infrastructure\Doctrine\…` |
+| `Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory`, `FieldMetadataFactory`, `WizardFieldMetadataVisitor` | `Form\Infrastructure\Sulu\Metadata\…` |
+| `Infrastructure\Sulu\Admin\Resource\…` | `Form\Infrastructure\Sulu\Resource\…` |
+| `Infrastructure\Sulu\Admin\Service\WizardFormAdminSections`, `WizardFormAggregateUpdater`, `Infrastructure\Sulu\Admin\Provider\RenderVariantProviderValuesProvider` | `Form\Infrastructure\Sulu\Admin\…` |
+| `Infrastructure\Sulu\Admin\Controller\WizardFormAdminController` | `Form\UserInterface\Controller\Admin\WizardFormAdminController` |
+| `Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` | `Form\Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` |
 
 Custom payment providers: update the `AsPaymentProvider`, `PaymentProviderInterface`, `SubmissionPayment` and
-`PaymentStatus` imports. The receipt and VAT model stay where they are until the `Form` context (FW-703c).
+`PaymentStatus` imports. Custom field types: update the `AsWizardFieldType`, `AbstractWizardFieldTypeHandler` and
+field type interface imports. Database tables and columns do not change.
 
 ### Field types and payment providers
 

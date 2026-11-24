@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFormProviderInterface;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlService;
-use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\NotificationService;
-use Yiggle\FormWizardBundle\Application\Service\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Application\Service\WizardManager;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
-use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardFieldFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardStepFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardStepFieldFactory;
@@ -38,12 +38,14 @@ return static function (ContainerConfigurator $container): void {
     $services->load('Yiggle\\FormWizardBundle\\', '../src/')
         ->exclude([
             __DIR__ . '/../src/Entity/',
-            __DIR__ . '/../src/Application/DTO/',
+            __DIR__ . '/../src/Form/Application/Admin/',
             __DIR__ . '/../src/YiggleFormWizardBundle.php',
             __DIR__ . '/../src/DependencyInjection/',
             __DIR__ . '/../src/Infrastructure/Sulu/',
+            __DIR__ . '/../src/Form/Infrastructure/Sulu/',
+            __DIR__ . '/../src/Form/UserInterface/Controller/Admin/',
             __DIR__ . '/../src/Commerce/',
-            __DIR__ . '/../src/Infrastructure/Maker/',
+            __DIR__ . '/../src/Form/Infrastructure/Maker/',
             __DIR__ . '/../src/Infrastructure/Captcha/',
             __DIR__ . '/../src/Infrastructure/Scheduler/',
             __DIR__ . '/../src/Presentation/Web/Twig/Component/',

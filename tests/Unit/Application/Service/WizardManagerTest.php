@@ -14,8 +14,8 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterfac
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Application\Service\WizardManager;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 
 #[CoversClass(WizardManager::class)]
@@ -27,7 +27,7 @@ final class WizardManagerTest extends TestCase
         $gate = $this->createMock(CompletionGateInterface::class);
         $events = $this->createMock(EventDispatcherInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
-        $wizard = new \Yiggle\FormWizardBundle\Domain\Entity\WizardForm('wizard');
+        $wizard = new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm('wizard');
         $submission = new \Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission('submission');
         $submission->setForm($wizard);
         $creator->method('create')->willReturn([

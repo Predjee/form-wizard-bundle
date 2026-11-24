@@ -9,8 +9,8 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\RepeatableGroupFieldTypeHandler;
-use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\RepeatableGroupFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
 
 final class RepeatableGroupFieldTypeHandlerTest extends TestCase
 {
