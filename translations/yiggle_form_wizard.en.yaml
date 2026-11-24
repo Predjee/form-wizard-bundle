@@ -181,6 +181,7 @@ yiggle_form_wizard:
     remove: "Remove"
     limit_reached: "You have uploaded the maximum number of files."
   export:
+    status: 'Status'
     date: 'Submission Date'
     reference_id: 'Reference ID'
     total_paid: 'Total Paid'

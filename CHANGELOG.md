@@ -28,6 +28,7 @@ All notable changes to this project will be documented in this file.
 - Menu: **Forms** and **Processing** are sub items of one **Yiggle Form Wizard** item, so only the active one is highlighted, also while adding or editing a form.
 
 ### Changed
+- BC (FW-701): submissions have their own lifecycle (`SubmissionStatus`: submitted, awaiting payment, completed, cancelled) and every payment attempt is a `SubmissionPayment` row, so retries and refunds keep their history. Payment providers receive the `SubmissionPayment`; the payment events carry it. The export and the submission detail show the submission status and the latest payment status. **Migration:** shipped as `migrations/Version20261124000000.php` (new table `fw_submission_payment`, data copied, old payment columns dropped); see `UPGRADE.md`.
 - BC: `WizardReceiptInterface` gained `getCurrency()`, `hasVat()`, `getVatBreakdown()`, `getVatCents()` and `getSubtotalCents()`; `ReceiptLine` has an optional `vatParts` argument. `WizardRuntime::run()` takes the currency from the form (the argument is now an optional override) and the `/_wizard/{id}` route no longer has a `currency` default. The quantity description no longer contains a currency sign ("3 × 15,00").
 - BC: yes/no answers from `FieldValueMapperInterface::map()` are `TranslatableMessage` objects instead of `__trans__:` strings.
 

@@ -64,6 +64,7 @@ final readonly class SubmissionDetailBuilder
         }
 
         $receipt = $this->prices->getReceipt($form, $visible);
+        $payment = $submission->getLatestPayment();
 
         return [
             'id' => $submission->getUuid(),
@@ -72,6 +73,7 @@ final readonly class SubmissionDetailBuilder
             'overview' => [
                 'reference' => $submission->getUuid(),
                 'status' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+                'paymentStatus' => $payment !== null ? $this->translator->trans('yiggle_form_wizard.email.status.' . $payment->getStatus()->value, [], 'yiggle_form_wizard', $locale) : null,
                 'steps' => $steps,
                 'receipt' => $receipt->isEmpty() ? null : [
                     'lines' => array_map(fn (\Yiggle\FormWizardBundle\Domain\Model\ReceiptLine $line): array => [

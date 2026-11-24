@@ -10,6 +10,7 @@ use PhpCsFixer\Fixer\Import\OrderedImportsFixer;
 return static function (ECSConfig $ecsConfig): void {
     $ecsConfig->paths([
         __DIR__ . '/src',
+        __DIR__ . '/migrations',
         __DIR__ . '/tests',
     ]);
 

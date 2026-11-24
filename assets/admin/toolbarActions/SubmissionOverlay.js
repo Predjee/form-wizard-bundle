@@ -83,6 +83,7 @@ export default function SubmissionOverlay({ id, editable, onClose, onSaved }) {
       h('div', { style: styles.meta },
         h('span', null, `${t('reference')}: `, h('strong', null, overview.reference)),
         h('span', null, `${t('status')}: `, h('strong', null, overview.status)),
+        overview.paymentStatus ? h('span', null, `${t('payment_status')}: `, h('strong', null, overview.paymentStatus)) : null,
       ),
       ...overview.steps.map((step) =>
         h(Section, { key: step.title, title: step.title },

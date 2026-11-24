@@ -1,7 +1,61 @@
 # Upgrading
 
 
-## 0.7.0: form settings as embeddables (FW-700)
+## 0.7.0: submission lifecycle and payment attempts (FW-701)
+
+A submission no longer carries a payment status. `WizardSubmission::getStatus()` returns a
+`Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus`, and each payment attempt is a
+`Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment` with its own `PaymentStatus` (see
+`docs/payment-lifecycle.md`).
+
+### Database
+
+This release ships a migration, because the data has to be copied. Register the bundle's migrations once:
+
+```yaml
+# config/packages/doctrine_migrations.yaml
+doctrine_migrations:
+    migrations_paths:
+        'Yiggle\FormWizardBundle\Migrations': '%kernel.project_dir%/vendor/yiggle/form-wizard-bundle/migrations'
+```
+
+Then run `bin/console doctrine:migrations:migrate`. Back up the database first. The migration:
+
+- creates `fw_submission_payment` and adds `completed_at` and `return_url` to `fw_submission`;
+- copies one payment row per submission with a payment reference (reference, provider, amount, currency, old
+  status, payment started and paid timestamps);
+- maps the status: `completed`, `refunded` → `completed` (the payment row keeps `refunded`); `open`, `pending` →
+  `awaiting_payment` with an amount, otherwise `submitted`; `failed`, `expired` → `awaiting_payment`;
+  `cancelled` → `cancelled`;
+- drops `payment_reference`, `provider`, `return_url_signed`, `payment_started_at` and `paid_at`.
+
+It expects the underscore naming strategy (the Symfony and Sulu default) and skips old columns a host never
+created. `down()` restores the old columns from the latest payment per submission; earlier attempts are lost.
+
+### Removed and changed API
+
+| Before | Now |
+| --- | --- |
+| `getStatus(): PaymentStatus` | `getStatus(): SubmissionStatus`, `getCompletedAt()` |
+| `getPaymentReference()`, `getProvider()` | `getLatestPayment()?->getProviderReference()`, `->getProvider()` |
+| `getPaymentStartedAt()`, `getPaidAt()` | `getLatestPayment()?->getStartedAt()`, `->getPaidAt()`, `->getRefundedAt()` |
+| `getReturnUrlSigned()` | `getReturnUrl()` (the page the form was submitted from) |
+| `PaymentProviderInterface::startPayment(WizardSubmissionInterface)` | `startPayment(SubmissionPayment $payment)`; store the transaction id with `$payment->setProviderReference()` |
+| `WizardSubmissionRepositoryInterface::findOneByPaymentReference()` | `findPaymentByProviderReference(): ?SubmissionPayment` |
+| `WizardPaymentInitiatedEvent($form, $submission, $paymentUrl)` | adds `$payment` |
+| `WizardPaymentFailedEvent($wizard, $submission, $error)` | adds `?SubmissionPayment $payment`; dispatched by the initiator |
+| `StatusMailType::appliesTo(PaymentStatus)` | still per payment status; `appliesToSubmission()` checks the submission and its latest attempt |
+
+Also changed:
+
+- The status filters (submission list, export, `WizardFormProviderInterface`) take `SubmissionStatus` values:
+  `submitted`, `awaiting_payment`, `completed`, `cancelled`.
+- Twig: `submission.status.value` is a submission status; the `paymentStatus` mail variable is the latest
+  attempt's status. A retry template override that checks `'refunded'` can drop that check.
+- Webhook payloads add `paymentStatus` next to `status` (now the submission status).
+- A failed attempt keeps the submission `awaiting_payment`, so the place stays reserved until the reservation window
+  of its latest attempt ends.
+- Rebuild the Sulu admin after updating (the submission detail shows the payment status).
 
 The form settings moved out of `WizardForm` into four immutable Doctrine embeddables in
 `Yiggle\FormWizardBundle\Domain\Model\Form`. The column names are unchanged, so **no migration is needed**.

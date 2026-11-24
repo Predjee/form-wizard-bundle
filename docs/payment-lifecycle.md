@@ -2,6 +2,31 @@
 
 Payments are optional in the wizard system and only occur when the calculated price of a submission is greater than zero.
 
+A submission and its payments have separate lifecycles (ADR 012). The submission has a `SubmissionStatus`; every
+payment attempt is its own `SubmissionPayment` row with a `PaymentStatus`. A retry adds a row instead of
+overwriting the previous attempt, so the history of attempts and refunds stays visible.
+
+```mermaid
+stateDiagram-v2
+    [*] --> submitted
+    submitted --> completed: free (no payment)
+    submitted --> awaiting_payment: paid form
+    awaiting_payment --> completed: an attempt is paid
+    awaiting_payment --> cancelled
+    completed --> [*]
+    cancelled --> [*]
+```
+
+| Submission status | Meaning |
+| --- | --- |
+| `submitted` | Saved; no payment needed or none started yet |
+| `awaiting_payment` | Waiting for a paid attempt; failed, expired or cancelled attempts can be retried |
+| `completed` | Free, or paid. Final; a later refund changes only the payment row |
+| `cancelled` | Final; may not go back to `completed`, even when an old attempt is paid after all |
+
+`WizardSubmission::getCompletedAt()` holds the moment it completed. `getLatestPayment()` returns the current
+attempt; `getPayments()` returns all attempts, oldest first.
+
 ---
 
 ## Overview
@@ -41,9 +66,17 @@ Prices can be defined at multiple levels:
 
 If the calculated price is greater than zero:
 
-1. A payment provider is selected
-2. A transaction is created
-3. The user is redirected to the PSP
+1. The submission is saved as `awaiting_payment`
+2. `WizardPaymentInitiator` creates a `SubmissionPayment` (amount, currency, provider) and reserves the place
+3. The provider starts the transaction (`PaymentProviderInterface::startPayment(SubmissionPayment $payment)`) and
+   stores its id with `$payment->setProviderReference()`
+4. The user is redirected to the PSP; `WizardPaymentInitiatedEvent` carries the payment
+
+When starting fails, the attempt is marked `failed`, `WizardPaymentFailedEvent` is dispatched (its `payment` is
+null when no attempt was created, e.g. no places left) and the submission stays `awaiting_payment`.
+
+A submission holds its place while it is `completed`, or while it is `awaiting_payment` and its latest attempt
+started within `capacity.reservation_minutes` (before any attempt: since it was submitted).
 
 **Example providers:**
 - Mollie
@@ -76,7 +109,15 @@ The system verifies the payment using the configured provider.
 Provider::fetchStatus(transactionId) → PaymentStatus
 ```
 
-The provider returns a `PaymentStatus` which determines the next step in the lifecycle.
+The webhook and the return listener look the attempt up by its provider reference. The provider returns a
+`PaymentStatus` for that attempt; the submission follows it:
+
+| Payment status | Submission |
+| --- | --- |
+| `completed` | `completed` (unless it was cancelled) |
+| `failed`, `expired`, `cancelled` | stays `awaiting_payment`; the customer can retry |
+| `open`, `pending` | stays `awaiting_payment` |
+| `refunded` | unchanged; a completed submission stays completed |
 
 ---
 
@@ -127,8 +168,8 @@ for completed payments, a processing screen for open/pending payments, or a fail
 for cancelled/failed/expired payments. Provider status lookup errors show processing.
 
 A session-bound retry token protects the failure screen's POST action. The action checks
-the latest provider status and starts another payment for the same submission only when
-the previous payment is cancelled, failed or expired. Both initial payment initiation
+the latest provider status and starts a new attempt (a new `SubmissionPayment`) for the same
+submission only when the previous attempt is cancelled, failed or expired. Both initial payment initiation
 errors and retry errors display the failure screen. Retries do not recreate the submission
 or dispatch another submission-created event.
 
@@ -137,7 +178,8 @@ translation defaults. Successful returns keep using the wizard's success setting
 
 ## Webhook status guarantees
 
-`PaymentStatus::canTransitionTo()` defines the permitted updates:
+`SubmissionPayment::transitionTo()` applies `PaymentStatus::canTransitionTo()` per attempt and stamps
+`paidAt` and `refundedAt`:
 
 | Stored status | Accepted provider statuses |
 | --- | --- |
@@ -151,7 +193,7 @@ not sufficient to clear a refund: Mollie refund amounts are checked before the p
 using integer cents. Only a full refund changes the status to `Refunded`; partial refunds
 leave it completed. Refunded returns show a refund message and cannot start a retry.
 
-Webhook provider aliases must match the submission's provider before any provider API call.
+Webhook provider aliases must match the payment's provider before any provider API call.
 A mismatch returns an empty HTTP 404. Known and unknown transaction references both receive
 an empty HTTP 200, and unknown references are logged at notice level. Provider exceptions
-return HTTP 500 without updating the submission, allowing Mollie to retry the notification.
+return HTTP 500 without updating the payment, allowing Mollie to retry the notification.

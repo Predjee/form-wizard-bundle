@@ -54,6 +54,7 @@ final readonly class SubmissionCsvExporter
             $headers[] = $this->trans('export.total_paid');
             $headers[] = $this->trans('export.total_excl_vat');
             $headers[] = $this->trans('export.vat');
+            $headers[] = $this->trans('export.status');
             $headers[] = $this->trans('export.payment_status');
         }
 
@@ -139,6 +140,7 @@ final readonly class SubmissionCsvExporter
             $staticRow[$this->trans('export.total_paid')] = new ExportAmount($receipt->getTotalCents());
             $staticRow[$this->trans('export.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
             $staticRow[$this->trans('export.vat')] = new ExportAmount($receipt->getVatCents());
+            $staticRow[$this->trans('export.status')] = $this->trans('submission_status.' . $submission->getStatus()->value);
             $payment = $submission->getLatestPayment();
             $staticRow[$this->trans('export.payment_status')] = $payment !== null ? $this->trans('email.status.' . $payment->getStatus()->value) : '';
         }

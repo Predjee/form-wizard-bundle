@@ -181,6 +181,7 @@ yiggle_form_wizard:
     remove: "Verwijderen"
     limit_reached: "Je hebt het maximale aantal bestanden geüpload."
   export:
+    status: 'Status'
     date: 'Indiendatum'
     reference_id: 'Referentie ID'
     total_paid: 'Totaal Betaald'
