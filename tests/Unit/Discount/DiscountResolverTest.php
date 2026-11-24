@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Yiggle\FormWizardBundle\Application\Service\DiscountResolver;
+use Yiggle\FormWizardBundle\Domain\Entity\DiscountCode;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Model\Discount\AppliedDiscount;
+use Yiggle\FormWizardBundle\Domain\Model\Discount\DiscountType;
+
+final class DiscountResolverTest extends TestCase
+{
+    private DiscountResolver $resolver;
+
+    private WizardForm $form;
+
+    protected function setUp(): void
+    {
+        $this->resolver = new DiscountResolver(new InMemoryDiscountCodes(
+            new DiscountCode()->setCode('SPRING')->setValue(10),
+            new DiscountCode()->setCode('EXPIRED')->setValue(10)->setValidUntil(new \DateTimeImmutable('2026-05-31')),
+        ), new MockClock('2026-06-01 12:00:00'));
+
+        $this->form = new WizardForm('form');
+        $this->form->setDiscountCodesEnabled(true);
+    }
+
+    public function testNothingWhenTheFormHasNoDiscountCodes(): void
+    {
+        $this->form->setDiscountCodesEnabled(false);
+
+        self::assertNull($this->resolver->resolve($this->form, $this->typed('SPRING')));
+    }
+
+    public function testTypedCodeIsLookedUpCaseInsensitively(): void
+    {
+        self::assertEquals(
+            new AppliedDiscount('SPRING', DiscountType::Percentage, 10),
+            $this->resolver->resolve($this->form, $this->typed(' spring ')),
+        );
+    }
+
+    public function testUnknownExpiredAndBlankCodesGiveNothing(): void
+    {
+        self::assertNull($this->resolver->resolve($this->form, $this->typed('NOPE')));
+        self::assertNull($this->resolver->resolve($this->form, $this->typed('EXPIRED')));
+        self::assertNull($this->resolver->resolve($this->form, $this->typed('  ')));
+    }
+
+    public function testStoredSnapshotWinsOverTheCurrentCode(): void
+    {
+        // The code has expired since, but the stored submission keeps the discount it was made with.
+        $data = [
+            'first' => 'not a step',
+            'last' => [
+                DiscountResolver::SNAPSHOT => new AppliedDiscount('EXPIRED', DiscountType::Fixed, 300)->toArray(),
+            ],
+        ];
+
+        self::assertEquals(new AppliedDiscount('EXPIRED', DiscountType::Fixed, 300), $this->resolver->resolve($this->form, $data));
+    }
+
+    public function testWithoutRepositoryNoCodeIsUsable(): void
+    {
+        self::assertNull(new DiscountResolver()->resolve($this->form, $this->typed('SPRING')));
+    }
+
+    public function testSnapshotReplacesAValidCode(): void
+    {
+        $data = $this->typed('spring');
+        $data['last']['name'] = 'Ann';
+
+        self::assertSame([
+            'last' => [
+                'name' => 'Ann',
+                DiscountResolver::SNAPSHOT => [
+                    'code' => 'SPRING',
+                    'type' => 'percentage',
+                    'value' => 10,
+                ],
+            ],
+        ], $this->resolver->snapshot($this->form, $data));
+    }
+
+    public function testSnapshotDropsAnInvalidCode(): void
+    {
+        self::assertSame([
+            'last' => [],
+        ], $this->resolver->snapshot($this->form, $this->typed('EXPIRED')));
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function typed(string $code): array
+    {
+        return [
+            'last' => [
+                DiscountResolver::CODE_FIELD => $code,
+            ],
+        ];
+    }
+}
