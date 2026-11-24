@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\FormWizardBundle\Application\Contract\FormPaymentProfileInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 
 /**
@@ -16,10 +14,12 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
  */
 final readonly class CommerceFeature
 {
+    public const string DEFAULT_CURRENCY = 'EUR';
+
     public function __construct(
         #[Autowire(param: 'yiggle_form_wizard.commerce.enabled')]
         private bool $enabled,
-        private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
+        private ?FormPaymentProfileInterface $profile = null,
     ) {
     }
 
@@ -34,7 +34,7 @@ final readonly class CommerceFeature
      */
     public function collectsPayment(WizardFormInterface $form): bool
     {
-        return ($this->settings($form)?->getPaymentMode() ?? PaymentMode::None) !== PaymentMode::None;
+        return $this->profile()?->collectsPayment($form) ?? false;
     }
 
     /**
@@ -42,7 +42,7 @@ final readonly class CommerceFeature
      */
     public function currency(WizardFormInterface $form): string
     {
-        return ($this->settings($form) ?? new PaymentSettings())->getCurrency();
+        return $this->profile()?->currency($form) ?? self::DEFAULT_CURRENCY;
     }
 
     /**
@@ -50,11 +50,11 @@ final readonly class CommerceFeature
      */
     public function showsReceipt(WizardFormInterface $form): bool
     {
-        return $this->settings($form)?->getShowReceipt() ?? false;
+        return $this->profile()?->showsReceipt($form) ?? false;
     }
 
-    private function settings(WizardFormInterface $form): ?PaymentSettings
+    private function profile(): ?FormPaymentProfileInterface
     {
-        return $this->enabled ? $this->paymentSettings?->settingsFor($form) : null;
+        return $this->enabled ? $this->profile : null;
     }
 }

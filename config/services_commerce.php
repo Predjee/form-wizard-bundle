@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Yiggle\FormWizardBundle\Application\Contract\FormPaymentProfileInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
@@ -44,6 +46,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PaymentProviderRegistry::class)->public();
 
     $services->alias(PaymentProviderRegistryInterface::class, PaymentProviderRegistry::class);
+    $services->alias(FormPaymentProfileInterface::class, FormPaymentProfile::class);
     $services->alias(PriceCalculatorInterface::class, PriceCalculator::class);
     $services->alias(WizardPaymentInitiatorInterface::class, WizardPaymentInitiator::class);
     $services->alias(PaymentRetryUrlGeneratorInterface::class, PaymentRetryUrlGenerator::class);

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Service;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\FormWizardBundle\Application\Contract\WizardDefinitionCheckInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
@@ -24,8 +23,11 @@ final readonly class WizardDefinitionValidator
 {
     public function __construct(
         private WizardFieldTypeRegistryInterface $fieldTypes,
-        private ?PaymentProviderRegistryInterface $paymentProviders = null,
-        private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
+        /**
+         * @var iterable<WizardDefinitionCheckInterface>
+         */
+        #[AutowireIterator(WizardDefinitionCheckInterface::TAG)]
+        private iterable $checks = [],
     ) {
     }
 
@@ -58,7 +60,7 @@ final readonly class WizardDefinitionValidator
                     if (\is_array($option)) {
                         $optionLabel = \sprintf('option "%s" of %s', \is_scalar($option['label'] ?? null) ? $option['label'] : '?', $label);
                         $problems = [...$problems, ...$this->conditionProblems($this->conditions($option['conditions'] ?? null), $fields, $optionLabel)];
-                        $problems = [...$problems, ...$this->priceProblems($option['price'] ?? null, $optionLabel)];
+                        $problems = [...$problems, ...PriceValueProblems::of($option['price'] ?? null, $optionLabel)];
                     }
                 }
 
@@ -71,11 +73,11 @@ final readonly class WizardDefinitionValidator
                 foreach ($rowNames as $rowName => $row) {
                     $rowLabel = \sprintf('row field "%s" of %s', $rowName, $label);
                     $problems = [...$problems, ...$this->conditionProblems($this->conditions($row['conditions'] ?? null), $fields, $rowLabel, array_keys($rowNames))];
-                    $problems = [...$problems, ...$this->priceProblems($row['price'] ?? null, $rowLabel)];
+                    $problems = [...$problems, ...PriceValueProblems::of($row['price'] ?? null, $rowLabel)];
                 }
 
-                $problems = [...$problems, ...$this->priceProblems($config['price'] ?? null, $label)];
-                $problems = [...$problems, ...$this->priceProblems($stepField->getBasePrice(), $label)];
+                $problems = [...$problems, ...PriceValueProblems::of($config['price'] ?? null, $label)];
+                $problems = [...$problems, ...PriceValueProblems::of($stepField->getBasePrice(), $label)];
 
                 $handler = $this->fieldTypes->get($field->getType());
                 $hasPrices = $hasPrices || $handler instanceof PriceAwareFieldTypeHandlerInterface || array_any(
@@ -105,56 +107,11 @@ final readonly class WizardDefinitionValidator
             $problems[] = 'The mail to the customer is enabled, but no e-mail field is chosen to send it to.';
         }
 
-        return [...$problems, ...$this->paymentProblems($form, $hasPrices)];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function paymentProblems(WizardFormInterface $form, bool $hasPrices): array
-    {
-        // Without commerce a stored payment mode is ignored, see CommerceFeature::collectsPayment().
-        if ($this->paymentProviders === null || $this->paymentSettings === null) {
-            return [];
-        }
-
-        $settings = $this->paymentSettings->settingsFor($form);
-        if ($settings->getPaymentMode() === PaymentMode::None) {
-            return [];
-        }
-
-        $problems = $this->priceProblems($settings->getFixedAmount(), 'the fixed amount');
-        $provider = $settings->getPaymentProvider();
-        if ($provider === null || $provider === '') {
-            $problems[] = 'Payment is enabled, but no payment provider is chosen.';
-        } elseif (! \array_key_exists($provider, $this->paymentProviders->all())) {
-            $problems[] = \sprintf('The payment provider "%s" is not installed.', $provider);
-        } elseif (! \array_key_exists($provider, $this->paymentProviders->enabled())) {
-            $problems[] = \sprintf('The payment provider "%s" is not enabled.', $provider);
-        }
-
-        if (! $hasPrices && ($settings->getFixedAmount() ?? '') === '') {
-            $problems[] = 'Payment is enabled, but the form has no prices or fixed amount.';
+        foreach ($this->checks as $check) {
+            $problems = [...$problems, ...$check->problems($form, $hasPrices)];
         }
 
         return $problems;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function priceProblems(mixed $price, string $owner): array
-    {
-        if ($price === null || $price === '') {
-            return [];
-        }
-
-        $normalized = \is_string($price) ? str_replace(['€', ' ', ','], ['', '', '.'], trim($price)) : $price;
-        if (! is_numeric($normalized)) {
-            return [\sprintf('The price of %s is not a number.', $owner)];
-        }
-
-        return (float) $normalized < 0 ? [\sprintf('The price of %s is negative.', $owner)] : [];
     }
 
     /**

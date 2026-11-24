@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
@@ -179,7 +180,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [$step],
         ]);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required))));
+        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,
@@ -238,7 +239,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [],
         ]);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required))));
+        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::AwaitingPayment,
@@ -263,7 +264,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [],
         ]);
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Afterward))));
+        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Afterward)))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,

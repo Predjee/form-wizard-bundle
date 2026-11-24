@@ -14,6 +14,7 @@ use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
@@ -62,7 +63,7 @@ final class EmailNotifierReceiptTest extends TestCase
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->transitionTo(PaymentStatus::Completed);
 
-        new EmailNotifier($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, commerce: new CommerceFeature(true, $paymentSettings), payments: InMemorySubmissionPayments::with($payment))
+        new EmailNotifier($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, commerce: new CommerceFeature(true, new FormPaymentProfile($paymentSettings)), payments: InMemorySubmissionPayments::with($payment))
             ->notify($wizard, $submission);
 
         self::assertCount(1, $sent);

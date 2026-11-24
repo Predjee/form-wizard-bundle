@@ -7,20 +7,11 @@ deptrac:
       - Symfony\Component\HttpFoundation\UriSigner
     Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface:
       - Symfony\Component\HttpFoundation\Request
-    Yiggle\FormWizardBundle\Application\Service\CommerceFeature:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings
-      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface
     Yiggle\FormWizardBundle\Application\Service\WizardCompletionState:
       - Symfony\Component\HttpFoundation\RequestStack
-    Yiggle\FormWizardBundle\Application\Service\WizardDefinitionValidator:
-      - Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode
-      - Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface
     Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator:
       - Symfony\Component\HttpFoundation\Request
       - Symfony\Component\HttpFoundation\RequestStack
-      - Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver
     Yiggle\FormWizardBundle\Application\Webhook\WebhookPayloadBuilder:
       - Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface
     Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController:
@@ -41,10 +32,6 @@ deptrac:
       - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardStepFieldRepository
     Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission:
       - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository
-    Yiggle\FormWizardBundle\Domain\Notification\StatusMailType:
-      - Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus
-    Yiggle\FormWizardBundle\Infrastructure\Console\DebugFormWizardCommand:
-      - Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface
     Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\ContentBlockFieldTypeHandler:
       - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardContentBlockType
     Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler:

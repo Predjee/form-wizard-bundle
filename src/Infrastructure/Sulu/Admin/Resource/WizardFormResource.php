@@ -6,7 +6,6 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Resource;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
@@ -62,20 +61,13 @@ final readonly class WizardFormResource implements \JsonSerializable
         public ?array $mailLogo,
         public ?string $mailFooterText,
         public ?string $mailTemplate,
-        public bool $failedMailEnabled,
-        public ?string $failedMailSubject,
         public ?string $paymentFailedText,
-        public bool $reminderMailEnabled,
-        public int $reminderMailAfterHours,
-        public ?string $reminderMailSubject,
-        public ?string $reminderMailText,
         public ?string $customerEmailToField,
         public array $receivers,
         public array $steps,
         public ?string $paymentPendingTitle,
         public ?string $paymentPendingText,
         public ?string $paymentFailedTitle,
-        public ?string $failedMailText,
         public ?string $renderVariant,
         private array $sections = [],
     ) {
@@ -86,9 +78,7 @@ final readonly class WizardFormResource implements \JsonSerializable
      */
     public static function fromEntity(WizardFormInterface $form, array $sections = []): self
     {
-        $failed = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentFailed);
         $branding = $form->getMailSettings()->getMailBranding();
-        $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
         /** @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}> $rawReceivers */
         $rawReceivers = $form->getMailSettings()->getReceivers();
 
@@ -157,13 +147,6 @@ final readonly class WizardFormResource implements \JsonSerializable
             ],
             mailFooterText: $branding->footerText,
             mailTemplate: $branding->template,
-            failedMailEnabled: $failed->enabled,
-            failedMailSubject: $failed->subject,
-            failedMailText: $failed->text,
-            reminderMailEnabled: $reminder->enabled,
-            reminderMailAfterHours: $reminder->afterHours,
-            reminderMailSubject: $reminder->subject,
-            reminderMailText: $reminder->text,
             customerEmailToField: $form->getMailSettings()->getCustomerEmailToField(),
             receivers: $receivers,
             steps: array_map(

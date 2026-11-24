@@ -20,6 +20,7 @@ use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
@@ -80,7 +81,7 @@ final class ConditionConsumersTest extends TestCase
         $submission->setForm($wizard);
         $submission->setData($this->answers());
         $submission->setStatus(SubmissionStatus::Completed);
-        $exporter = new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), commerce: new CommerceFeature(true, $this->paymentSettings));
+        $exporter = new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
         $headers = $exporter->buildHeaders($wizard);
         $rows = $exporter->rowsForSubmission($wizard, $submission);
         self::assertContains('Extra', $headers);

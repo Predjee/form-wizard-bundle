@@ -26,8 +26,6 @@ use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 
 final readonly class WizardFormAggregateUpdater
 {
@@ -199,9 +197,7 @@ final readonly class WizardFormAggregateUpdater
                 \is_int($input->mailLogo['id'] ?? null) ? $input->mailLogo['id'] : null,
                 $input->mailFooterText,
                 $this->templates->has($input->mailTemplate) ? $input->mailTemplate : null,
-            ))
-            ->withStatusMail(StatusMailType::PaymentFailed, $this->statusMail($current, StatusMailType::PaymentFailed, $input->failedMailEnabled, $input->failedMailSubject, $input->failedMailText))
-            ->withStatusMail(StatusMailType::PaymentReminder, $this->statusMail($current, StatusMailType::PaymentReminder, $input->reminderMailEnabled, $input->reminderMailSubject, $input->reminderMailText, $input->reminderMailAfterHours));
+            ));
 
         if ($input->receivers !== null) {
             $settings = $settings->withReceivers(array_map(fn ($r): array => array_filter([
@@ -218,18 +214,6 @@ final readonly class WizardFormAggregateUpdater
         }
 
         return $settings;
-    }
-
-    private function statusMail(MailSettings $current, StatusMailType $type, ?bool $enabled, ?string $subject, ?string $text, ?int $afterHours = null): StatusMail
-    {
-        $currentMail = $current->getStatusMail($type);
-
-        return new StatusMail(
-            $enabled ?? $currentMail->enabled,
-            trim((string) $subject) === '' ? null : $subject,
-            trim(strip_tags((string) $text)) === '' ? null : $text,
-            $afterHours ?? $currentMail->afterHours,
-        );
     }
 
     /**

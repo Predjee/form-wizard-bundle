@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Service;
 
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\SubmittedDataProcessorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Upload\UploadFinalizer;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
@@ -28,6 +29,9 @@ use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
  */
 final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorInterface
 {
+    /**
+     * @param iterable<SubmittedDataProcessorInterface> $dataProcessors
+     */
     public function __construct(
         private RequestStack $requestStack,
         private ReturnUrlServiceInterface $returnUrlService,
@@ -38,8 +42,9 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         private ConditionEvaluatorInterface $conditionEvaluator,
         private CompletionGateInterface $completionGate,
         private ?UploadFinalizer $uploads = null,
-        private ?DiscountResolver $discounts = null,
         private ?CapacityService $capacity = null,
+        #[AutowireIterator(SubmittedDataProcessorInterface::TAG)]
+        private iterable $dataProcessors = [],
     ) {
     }
 
@@ -49,7 +54,10 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
     public function create(WizardFormInterface $wizard, WizardFlowData $data, string $currency): array
     {
         $visibleData = $this->conditionEvaluator->visibleFields($wizard, $data->steps)->filter($data->steps);
-        $submittedData = $this->discounts?->snapshot($wizard, $visibleData) ?? $visibleData;
+        $submittedData = $visibleData;
+        foreach ($this->dataProcessors as $processor) {
+            $submittedData = $processor->process($wizard, $submittedData);
+        }
         $request = $this->requestStack->getCurrentRequest();
 
         $submission = $this->factory->createNew();

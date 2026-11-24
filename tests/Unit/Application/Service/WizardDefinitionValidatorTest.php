@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Application\Service\WizardDefinitionValidator;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Validation\PaymentDefinitionCheck;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
@@ -215,7 +216,7 @@ final class WizardDefinitionValidatorTest extends TestCase
             ],
         ]);
 
-        return new WizardDefinitionValidator($fieldTypes, $providers, $this->paymentSettings);
+        return new WizardDefinitionValidator($fieldTypes, [new PaymentDefinitionCheck($providers, $this->paymentSettings)]);
     }
 
     private function pricedHandler(): WizardFieldTypeHandlerInterface

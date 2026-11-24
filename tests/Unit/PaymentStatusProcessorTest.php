@@ -18,10 +18,10 @@ use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 use Yiggle\FormWizardBundle\Message\SendStatusMail;

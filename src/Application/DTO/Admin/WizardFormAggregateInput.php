@@ -6,7 +6,6 @@ namespace Yiggle\FormWizardBundle\Application\DTO\Admin;
 
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
@@ -52,14 +51,7 @@ final readonly class WizardFormAggregateInput
         public ?array $mailLogo = null,
         public ?string $mailFooterText = null,
         public ?string $mailTemplate = null,
-        public ?bool $failedMailEnabled = null,
-        public ?string $failedMailSubject = null,
         public ?string $paymentFailedText = null,
-        public ?bool $reminderMailEnabled = null,
-        #[Assert\Range(min: 1, max: StatusMail::MAX_AFTER_HOURS)]
-        public ?int $reminderMailAfterHours = null,
-        public ?string $reminderMailSubject = null,
-        public ?string $reminderMailText = null,
         public ?string $customerEmailToField = null,
         #[Assert\Valid]
         public ?array $receivers = null,
@@ -69,7 +61,6 @@ final readonly class WizardFormAggregateInput
         public ?string $paymentPendingTitle = null,
         public ?string $paymentPendingText = null,
         public ?string $paymentFailedTitle = null,
-        public ?string $failedMailText = null,
         public ?bool $published = null,
         /**
          * @var list<array<string, mixed>>|null

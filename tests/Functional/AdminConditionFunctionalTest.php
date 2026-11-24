@@ -192,11 +192,11 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
     {
         $payload = $this->payload(null);
         $payload['reminderMailAfterHours'] = 0;
-        $this->expectOutputRegex('/between 1 and 720/');
 
         $this->post($payload);
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertStringContainsString('between 1 and 720', (string) $this->client->getResponse()->getContent());
     }
 
     public function testIncompleteTextBlockRuleIsRejected(): void

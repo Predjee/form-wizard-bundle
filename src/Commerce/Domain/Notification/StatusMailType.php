@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Domain\Notification;
+namespace Yiggle\FormWizardBundle\Commerce\Domain\Notification;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
 
 /**
  * Commerce lifecycle mails, sent for a payment status other than "paid"; the paid confirmation is the regular

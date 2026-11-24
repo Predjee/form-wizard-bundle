@@ -8,6 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Console\PaymentProvidersDebugSection;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
@@ -84,7 +85,7 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
         /** @var PaymentProviderRegistryInterface $providers */
         $providers = $container->get(PaymentProviderRegistryInterface::class);
 
-        $tester = new CommandTester(new DebugFormWizardCommand(fieldTypes: $fieldTypes, paymentProviders: $providers, notifiers: [], config: [
+        $tester = new CommandTester(new DebugFormWizardCommand(fieldTypes: $fieldTypes, sections: [new PaymentProvidersDebugSection($providers)], notifiers: [], config: [
             'payment' => [
                 'mollie' => [
                     'api_key' => 'live_very_secret',
