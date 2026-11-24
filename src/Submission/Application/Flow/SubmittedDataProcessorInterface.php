@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Contract;
+namespace Yiggle\FormWizardBundle\Submission\Application\Flow;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;

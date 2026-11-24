@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
+use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Everything an editor needs to handle one submission: the answers by label, the receipt and what happened when.

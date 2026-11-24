@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Export\SubmissionExportColumnsInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportColumnsInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Status of the latest payment, for forms that collect a payment.

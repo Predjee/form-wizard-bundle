@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Flow;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -14,25 +14,25 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
-use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
-use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
-use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
-use Yiggle\FormWizardBundle\Application\Exception\CompletionStartFailed;
-use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
-use Yiggle\FormWizardBundle\Application\Service\WizardCompletionState;
-use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
-use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizardRequest;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType;
-use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizard;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizardRequest;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStartFailed;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionState;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
+use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow\WizardFlowType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
 /**
  * @internal Runtime helper responsible for resolving wizard state during rendering.

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Export;
+namespace Yiggle\FormWizardBundle\Submission\Application\Export;
 
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * Which submissions (and which repeatable group rows) an export contains.

@@ -8,11 +8,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
-use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
 final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
 {

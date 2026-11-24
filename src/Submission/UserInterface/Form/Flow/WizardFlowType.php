@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Flow;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow;
 
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -13,17 +13,17 @@ use Symfony\Component\Form\Flow\FormFlowCursor;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardNavigatorType;
-use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\DataStorage\MergingSessionDataStorage;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardNavigatorType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
 final class WizardFlowType extends AbstractFlowType
 {

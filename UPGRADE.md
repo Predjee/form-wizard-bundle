@@ -61,10 +61,44 @@
 | `Infrastructure\Sulu\Admin\Provider\RenderVariantProviderValuesProvider` | `Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider` |
 | `Infrastructure\Sulu\Admin\Controller\WizardFormAdminController` | `Form\UserInterface\Controller\Admin\WizardFormAdminController` |
 | `Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` | `Form\Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` |
+| `Domain\Entity\WizardSubmission`, `Domain\Contract\Model\WizardSubmissionInterface`, `Domain\Contract\Factory\WizardSubmissionFactoryInterface`, `Domain\Submission\SubmissionStatus` | `Submission\Domain\Model\…` |
+| `Application\Contract\WizardSubmissionRepositoryInterface` | `Submission\Domain\Repository\WizardSubmissionRepositoryInterface` |
+| `Application\Contract\WizardFormProviderInterface` | `Submission\Application\Provider\WizardFormProviderInterface` |
+| `Application\Contract\CapacityCounterInterface`, `Application\Service\CapacityService`, `Application\Exception\CapacityExceeded` | `Submission\Application\Capacity\…` |
+| `Application\Contract\CaptchaVerifierInterface`, `Application\Security\…` | `Submission\Application\Security\…` |
+| `Application\Contract\CompletionGateInterface`, `WizardCompletionInterface`, `Application\Data\CompletionStatus`, `Application\Exception\CompletionStartFailed`, `Application\Service\DirectCompletionGate`, `WizardCompletionState`, `WizardManager`, `Application\UseCase\CompleteWizard\…` | `Submission\Application\Completion\…` |
+| `Application\Contract\WizardSubmissionCreatorInterface`, `SubmittedDataProcessorInterface`, `Application\Service\WizardSubmissionCreator`, `Application\Data\WizardFlowData` | `Submission\Application\Flow\…` |
+| `Application\Event\WizardCompletedEvent`, `WizardSubmissionCompletedEvent`, `WizardSubmissionCreatedEvent` | `Submission\Application\Event\…` |
+| `Application\Export\…` | `Submission\Application\Export\…` |
+| `Application\Service\FieldValueMapper`, `FieldValueMapperInterface` | `Submission\Application\FieldValue\…` |
+| `Application\Service\ReceiptResolver` | `Submission\Application\Receipt\ReceiptResolver` |
+| `Application\Privacy\PersonalDataSectionInterface` | `Submission\Application\Privacy\PersonalDataSectionInterface` |
+| `Infrastructure\Sulu\Admin\Service\SubmissionDetailContributorInterface` | `Submission\Application\Admin\SubmissionDetailContributorInterface` |
+| `Message\ProcessSubmission`, `PurgeExpiredSubmissions` | `Submission\Application\Message\…` (old names kept as `class_alias` until 0.8) |
+| `Application\MessageHandler\ProcessSubmissionHandler` | `Submission\Application\MessageHandler\ProcessSubmissionHandler` |
+| `Infrastructure\Scheduler\…` | `Submission\Infrastructure\Scheduler\…` |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository`, `SubmissionListFilter`, `Infrastructure\Persistence\Doctrine\DoctrineCapacityCounter`, `DoctrineWizardFormProvider`, `SubmissionPurger`, `Infrastructure\Factory\WizardSubmissionFactory` | `Submission\Infrastructure\Doctrine\…` |
+| `Infrastructure\Captcha\TurnstileCaptchaVerifier` | `Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier` |
+| `Infrastructure\DataStorage\MergingSessionDataStorage` | `Submission\Infrastructure\DataStorage\MergingSessionDataStorage` |
+| `Infrastructure\Export\XlsxWriter` | `Submission\Infrastructure\Export\XlsxWriter` |
+| `Infrastructure\Console\PurgeSubmissionsCommand`, `PersonalDataCommand` | `Submission\Infrastructure\Console\…` |
+| `Infrastructure\Sulu\Admin\Export\ExportFilterFactory`, `Infrastructure\Sulu\Admin\Service\SubmissionDetailBuilder` | `Submission\Infrastructure\Sulu\Admin\…` |
+| `Infrastructure\Sulu\Admin\Controller\WizardSubmissionAdminController`, `WizardSubmissionExportController` | `Submission\UserInterface\Controller\Admin\…` |
+| `Presentation\Web\Controller\WizardController`, `WizardContentController` | `Submission\UserInterface\Controller\Website\…` |
+| `Presentation\Web\Form\…` | `Submission\UserInterface\Form\…` |
+| `Presentation\Web\Security\SpamGuard` | `Submission\UserInterface\Security\SpamGuard` |
+| `Presentation\Web\Service\WizardPrefill`, `WizardRuntime`, `WizardRuntimeResult` | `Submission\UserInterface\Flow\…` |
+| `Presentation\Web\Twig\…` | `Submission\UserInterface\Twig\…` |
+| `Presentation\Web\WizardMount\…` | `Submission\UserInterface\WizardMount\…` |
 
 Custom payment providers: update the `AsPaymentProvider`, `PaymentProviderInterface`, `SubmissionPayment` and
 `PaymentStatus` imports. Custom field types: update the `AsWizardFieldType`, `AbstractWizardFieldTypeHandler` and
 field type interface imports. Database tables and columns do not change.
+
+Sulu page templates that use the wizard content controller must point `<controller>` to
+`Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController::indexAction`.
+Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
+old name no longer routes it. The alias only keeps already queued messages deliverable.
 
 ### Step, field and step field interfaces removed (FW-703c2)
 

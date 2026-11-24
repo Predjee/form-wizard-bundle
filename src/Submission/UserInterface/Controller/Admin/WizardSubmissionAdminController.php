@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -17,15 +17,15 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Application\Service\ConfirmationResender;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\SubmissionListFilter;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\SubmissionDetailBuilder;
+use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\ProcessSubmissionHandler;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionListFilter;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\SubmissionDetailBuilder;
 
 /**
  * Lists the submissions of a form with their confirmation status (VIEW) and sends a confirmation again (EDIT).

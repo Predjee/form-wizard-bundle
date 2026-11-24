@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;

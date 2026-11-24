@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Contract;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Adds template context and text variables to submission mails.

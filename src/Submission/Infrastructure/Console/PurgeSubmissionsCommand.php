@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Console;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Console;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\SubmissionPurger;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
  * GDPR retention: deletes submissions (and their uploads) older than the retention period. Paid submissions

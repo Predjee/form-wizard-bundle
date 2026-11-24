@@ -9,11 +9,11 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
 use Yiggle\FormWizardBundle\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal

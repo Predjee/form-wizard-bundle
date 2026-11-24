@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Application\Privacy;
 
-use Yiggle\FormWizardBundle\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Privacy\PersonalDataSectionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The payment attempts of a submission in personal-data requests.

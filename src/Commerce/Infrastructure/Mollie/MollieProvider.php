@@ -15,11 +15,11 @@ use Mollie\Api\Resources\Payment;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal Built-in Mollie payment provider implementation.

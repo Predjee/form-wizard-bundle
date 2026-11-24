@@ -14,15 +14,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\FailedMessage;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing\ProcessingOverviewBuilder;
-use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 use Yiggle\FormWizardBundle\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\ProcessSubmissionHandler;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
 /**
  * Technical view on the background processing: queue, consumer, failed messages and confirmations that never went out.

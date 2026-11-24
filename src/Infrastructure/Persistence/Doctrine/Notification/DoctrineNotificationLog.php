@@ -9,8 +9,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal Writes through DBAL so a duplicate does not close the entity manager of a long-running worker.

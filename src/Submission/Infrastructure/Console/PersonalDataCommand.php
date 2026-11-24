@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Console;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Console;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -14,9 +14,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Application\Privacy\PersonalDataSectionInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Submission\Application\Privacy\PersonalDataSectionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
 /**
  * GDPR access and erasure requests: finds every submission, over all forms, that contains the given

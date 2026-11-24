@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Mail;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Contributes lifecycle mail types to the registry; implement it to add mails for your own lifecycle states.

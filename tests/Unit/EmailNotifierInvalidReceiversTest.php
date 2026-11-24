@@ -7,12 +7,12 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 final class EmailNotifierInvalidReceiversTest extends TestCase
 {

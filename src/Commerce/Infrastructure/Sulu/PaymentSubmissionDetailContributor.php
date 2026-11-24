@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service\SubmissionDetailContributorInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Payment status in the submission overview and the start, payment and refund of every payment in its timeline.

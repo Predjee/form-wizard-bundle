@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Domain\Submission;
+namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 
 /**
  * Lifecycle of a submission, independent of any payment attempt (see ADR 012).

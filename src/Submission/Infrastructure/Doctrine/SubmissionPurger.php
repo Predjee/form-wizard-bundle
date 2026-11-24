@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * Deletes submissions after their retention period, or keeps paid ones without answers and files.

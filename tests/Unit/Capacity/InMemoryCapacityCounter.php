@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Unit\Capacity;
 
-use Yiggle\FormWizardBundle\Application\Contract\CapacityCounterInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityCounterInterface;
 
 final class InMemoryCapacityCounter implements CapacityCounterInterface
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\WizardMount;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount;
 
 use Sulu\Content\Application\ContentResolver\Value\ContentView;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader;

@@ -22,11 +22,7 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Application\Mail\MailBrandingResolver;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRenderer;
-use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
-use Yiggle\FormWizardBundle\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
@@ -37,6 +33,10 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
+use Yiggle\FormWizardBundle\Submission\Application\Security\UrlOrigin;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
 final readonly class EmailNotifier implements WizardNotifierInterface, StatusMailerInterface, CustomerMailerInterface

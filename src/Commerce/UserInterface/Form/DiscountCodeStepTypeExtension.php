@@ -8,7 +8,7 @@ use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormBuilderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType;
 
 /**
  * Adds the optional discount code field to the last step of a form that accepts codes.

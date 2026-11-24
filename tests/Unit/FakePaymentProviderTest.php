@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
 final class FakePaymentProviderTest extends TestCase
 {

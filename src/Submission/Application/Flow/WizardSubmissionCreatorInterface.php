@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Contract;
+namespace Yiggle\FormWizardBundle\Submission\Application\Flow;
 
-use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 interface WizardSubmissionCreatorInterface
 {

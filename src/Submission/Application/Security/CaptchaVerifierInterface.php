@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Contract;
+namespace Yiggle\FormWizardBundle\Submission\Application\Security;
 
 /**
  * Optional captcha on the last step of forms that have "Ask for a captcha" switched on. Register one

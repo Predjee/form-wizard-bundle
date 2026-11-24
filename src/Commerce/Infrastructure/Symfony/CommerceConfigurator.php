@@ -7,10 +7,10 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
-use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 /**

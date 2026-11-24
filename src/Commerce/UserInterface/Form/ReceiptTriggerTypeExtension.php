@@ -9,8 +9,8 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableRowType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableRowType;
 
 /**
  * Lets price-aware fields of a step or repeatable row refresh the live receipt when they change.

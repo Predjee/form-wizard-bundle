@@ -7,8 +7,6 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentFailedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentInitiatedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
@@ -16,10 +14,12 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal Responsible for initiating payment flows. This class is an internal

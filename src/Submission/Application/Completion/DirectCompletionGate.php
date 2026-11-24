@@ -2,12 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Service;
+namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
 
-use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Core default: every submission completes directly.

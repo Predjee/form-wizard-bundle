@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Export;
+namespace Yiggle\FormWizardBundle\Submission\Application\Export;
 
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
 

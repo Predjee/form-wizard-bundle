@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Integration;
 
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
 final class WizardSubmissionPersistenceTest extends IntegrationTestCase
 {

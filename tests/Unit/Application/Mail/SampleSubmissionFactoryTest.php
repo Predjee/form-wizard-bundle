@@ -7,15 +7,15 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Mail;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\FormWizardBundle\Application\Mail\SampleSubmissionFactory;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionFactoryInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 final class SampleSubmissionFactoryTest extends TestCase
 {

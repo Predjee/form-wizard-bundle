@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Captcha;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
 
 /**
  * @internal Cloudflare Turnstile, registered when `spam_protection.captcha.provider` is "turnstile".

@@ -9,14 +9,14 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
-use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
-use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
-use Yiggle\FormWizardBundle\Application\Service\WizardManager;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardManager;
+use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreatorInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 #[CoversClass(WizardManager::class)]
 final class WizardManagerTest extends TestCase
@@ -28,7 +28,7 @@ final class WizardManagerTest extends TestCase
         $events = $this->createMock(EventDispatcherInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
         $wizard = new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm('wizard');
-        $submission = new \Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission('submission');
+        $submission = new \Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission('submission');
         $submission->setForm($wizard);
         $creator->method('create')->willReturn([
             'submission' => $submission,

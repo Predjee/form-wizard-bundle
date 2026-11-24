@@ -5,12 +5,7 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardFormProviderInterface;
-use Yiggle\FormWizardBundle\Application\Security\ReturnUrlService;
 use Yiggle\FormWizardBundle\Application\Service\NotificationService;
-use Yiggle\FormWizardBundle\Application\Service\WizardManager;
-use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
@@ -18,10 +13,15 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\DoctrineWizardFormProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
-use Yiggle\FormWizardBundle\Presentation\Web\WizardMount\HybridWizardMountResolver;
-use Yiggle\FormWizardBundle\Presentation\Web\WizardMount\WizardMountResolverInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizard;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardManager;
+use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlService;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
+use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
+use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\WizardMountResolverInterface;
 
 return static function (ContainerConfigurator $container): void {
 
@@ -43,11 +43,12 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/Form/UserInterface/Admin/Resource/',
             __DIR__ . '/../src/Commerce/',
             __DIR__ . '/../src/Form/Infrastructure/Maker/',
-            __DIR__ . '/../src/Infrastructure/Captcha/',
-            __DIR__ . '/../src/Infrastructure/Scheduler/',
-            __DIR__ . '/../src/Presentation/Web/Twig/Component/',
-            __DIR__ . '/../src/Presentation/Web/Form/EventListener/',
-            __DIR__ . '/../src/Presentation/Web/Controller/WizardContentController.php',
+            __DIR__ . '/../src/Submission/Infrastructure/Captcha/',
+            __DIR__ . '/../src/Submission/Infrastructure/Scheduler/',
+            __DIR__ . '/../src/Submission/Infrastructure/Sulu/',
+            __DIR__ . '/../src/Submission/UserInterface/Controller/Admin/',
+            __DIR__ . '/../src/Submission/UserInterface/Twig/Component/',
+            __DIR__ . '/../src/Submission/UserInterface/Controller/Website/WizardContentController.php',
         ]);
 
     $services->alias(WizardFormProviderInterface::class, DoctrineWizardFormProvider::class)->public();

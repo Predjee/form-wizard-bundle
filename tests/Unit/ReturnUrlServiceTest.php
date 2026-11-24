@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Application\Security\ReturnUrlService;
+use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlService;
 
 final class ReturnUrlServiceTest extends TestCase
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Service;
+namespace Yiggle\FormWizardBundle\Submission\Application\FieldValue;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 

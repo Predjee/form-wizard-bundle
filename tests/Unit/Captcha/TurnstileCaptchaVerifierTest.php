@@ -9,7 +9,7 @@ use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
-use Yiggle\FormWizardBundle\Infrastructure\Captcha\TurnstileCaptchaVerifier;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 
 final class TurnstileCaptchaVerifierTest extends TestCase
 {

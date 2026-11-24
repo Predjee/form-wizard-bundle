@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Export;
 
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Export\ExportAmount;
-use Yiggle\FormWizardBundle\Infrastructure\Export\XlsxWriter;
+use Yiggle\FormWizardBundle\Submission\Application\Export\ExportAmount;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxWriter;
 
 #[RequiresPhpExtension('zip')]
 final class XlsxWriterTest extends TestCase

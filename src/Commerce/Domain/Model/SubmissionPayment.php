@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * One payment attempt for a submission. A retry or a new attempt is a new row; refunds update the row.

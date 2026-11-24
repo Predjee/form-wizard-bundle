@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Service;
+namespace Yiggle\FormWizardBundle\Submission\Application\Receipt;
 
 use Symfony\Component\Form\Flow\FormFlowInterface;
-use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**

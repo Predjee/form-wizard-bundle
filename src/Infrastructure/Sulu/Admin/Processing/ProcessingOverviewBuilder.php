@@ -7,16 +7,16 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
-use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSignalProviderInterface;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
 use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\ProcessSubmissionHandler;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
 /**
  * Collects the figures of the processing dashboard. Labels are translated by the admin, so this returns keys and numbers only.

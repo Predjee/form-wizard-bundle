@@ -11,14 +11,14 @@ use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\SubmissionPurger;
-use Yiggle\FormWizardBundle\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
-use Yiggle\FormWizardBundle\Message\PurgeExpiredSubmissions;
+use Yiggle\FormWizardBundle\Submission\Application\Message\PurgeExpiredSubmissions;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 
 /**
  * FW-502: retention per form, scheduled purge, anonymising paid submissions and personal-data requests.

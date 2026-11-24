@@ -19,7 +19,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardRes
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluAdminMailRecipient;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluMailLogoUrlResolver;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Upload\SuluFileDownloadUrlGenerator;
-use Yiggle\FormWizardBundle\Presentation\Web\Controller\WizardContentController;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
 
 return static function (ContainerConfigurator $container): void {
 
@@ -37,6 +37,14 @@ return static function (ContainerConfigurator $container): void {
     $services->load(
         'Yiggle\\FormWizardBundle\\Form\\UserInterface\\Controller\\Admin\\',
         '../src/Form/UserInterface/Controller/Admin/'
+    );
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Sulu\\',
+        '../src/Submission/Infrastructure/Sulu/'
+    );
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\Controller\\Admin\\',
+        '../src/Submission/UserInterface/Controller/Admin/'
     );
     // The admin use case lives with its input DTOs, which the core service set excludes.
     $services->set(WizardFormAdminSections::class);

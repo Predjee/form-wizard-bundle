@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * @internal Filters of the submissions list in the Sulu admin.

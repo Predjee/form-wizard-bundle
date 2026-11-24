@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 
 final class ConditionRowAttributesTest extends TestCase
 {

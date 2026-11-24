@@ -9,11 +9,11 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
 final class WizardHardeningFunctionalTest extends FunctionalTestCase
 {
@@ -124,7 +124,7 @@ final class WizardHardeningFunctionalTest extends FunctionalTestCase
         self::assertSelectorNotExists('.yw-success');
         self::assertSelectorExists('button[name$="[finish]"]');
         $this->em->refresh($submission);
-        self::assertSame(\Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus::Submitted, $submission->getStatus());
+        self::assertSame(\Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus::Submitted, $submission->getStatus());
     }
 
     private function assertSafeHtml(Crawler $crawler): void

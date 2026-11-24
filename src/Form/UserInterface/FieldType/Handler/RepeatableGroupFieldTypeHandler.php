@@ -13,7 +13,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableGroupType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableGroupType;
 
 /**
  * @internal Built-in field type handler.

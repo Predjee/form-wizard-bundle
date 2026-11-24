@@ -6,15 +6,15 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
-use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 use Yiggle\FormWizardBundle\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
+use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal Handles synchronization of payment status updates and triggers follow-up

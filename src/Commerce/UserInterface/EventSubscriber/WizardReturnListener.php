@@ -8,11 +8,11 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
-use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\FormWizardBundle\Application\Service\WizardCompletionState;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionState;
+use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal Symfony event listener handling payment return redirects.

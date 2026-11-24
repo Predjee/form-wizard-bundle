@@ -11,13 +11,13 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Webhook\WebhookPayloadBuilder;
 use Yiggle\FormWizardBundle\Application\Webhook\WebhookUrlPolicy;
 use Yiggle\FormWizardBundle\Domain\Entity\WebhookAttempt;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WebhookAttemptRepository;
 use Yiggle\FormWizardBundle\Message\SendWebhook;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Posts the payload with an HMAC signature. A failed delivery throws, so Messenger retries it with the

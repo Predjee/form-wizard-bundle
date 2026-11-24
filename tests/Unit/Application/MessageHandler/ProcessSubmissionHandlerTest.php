@@ -8,11 +8,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationDispatcherInterface;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\ProcessSubmissionHandler;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 #[CoversClass(ProcessSubmissionHandler::class)]
 final class ProcessSubmissionHandlerTest extends TestCase

@@ -2,17 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Service;
+namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
 
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
-use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
-use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreatorInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
 
 /**
  * @internal This class is part of the internal implementation of the FormWizard bundle

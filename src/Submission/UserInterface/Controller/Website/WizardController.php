@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Controller;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardRuntime;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
 
 /**
  * @internal Controller responsible for rendering and processing wizard flows.

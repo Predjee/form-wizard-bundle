@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\DataStorage;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\DataStorage;
 
 use Symfony\Component\Form\Flow\DataStorage\DataStorageInterface;
 use Symfony\Component\HttpFoundation\RequestStack;

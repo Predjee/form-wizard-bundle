@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard;
+namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
 
 /**
  * @internal This class is not part of the public API.

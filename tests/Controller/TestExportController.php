@@ -7,10 +7,10 @@ namespace Yiggle\FormWizardBundle\Tests\Controller;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
-use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Submission\Application\Export\CsvCellSanitizer;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
 #[Route(
     path: '/_test/fw/forms/{id}/submissions.csv',

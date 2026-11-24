@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,15 +14,15 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
-use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Export\XlsxWriter;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Export\ExportFilterFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Export\CsvCellSanitizer;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportFilter;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxWriter;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\ExportFilterFactory;
 
 /**
  * Exports the submissions of one form as Excel (.xlsx, needs ext-zip) or CSV, filtered by period,

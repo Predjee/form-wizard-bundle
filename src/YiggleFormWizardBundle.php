@@ -10,12 +10,7 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
-use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
-use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\CommerceConfigurator;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
@@ -23,13 +18,18 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
-use Yiggle\FormWizardBundle\Infrastructure\Captcha\TurnstileCaptchaVerifier;
-use Yiggle\FormWizardBundle\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
-use Yiggle\FormWizardBundle\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
-use Yiggle\FormWizardBundle\Presentation\Web\Twig\Component\FormWizard;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGate;
+use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Twig\Component\FormWizard;
 
 final class YiggleFormWizardBundle extends AbstractBundle
 {
@@ -446,6 +446,12 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'type' => 'attribute',
                         'dir' => $this->getPath() . '/src/Form/Domain/Model',
                         'prefix' => 'Yiggle\FormWizardBundle\Form\Domain\Model',
+                    ],
+                    'YiggleFormWizardBundleSubmission' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => $this->getPath() . '/src/Submission/Domain/Model',
+                        'prefix' => 'Yiggle\FormWizardBundle\Submission\Domain\Model',
                     ],
                     ...new CommerceConfigurator()->doctrineMappings(),
                 ],

@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Admin;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\SubmissionListFilter;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionListFilter;
 
 final class SubmissionListFilterTest extends TestCase
 {

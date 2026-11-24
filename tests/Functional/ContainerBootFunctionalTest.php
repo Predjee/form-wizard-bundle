@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
-use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
+use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 
 final class ContainerBootFunctionalTest extends FunctionalTestCase
 {

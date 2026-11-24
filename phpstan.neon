@@ -14,7 +14,7 @@ parameters:
         # Generics voor controllers zijn vaak overkill, deze mag blijven
         -
             identifier: missingType.generics
-            path: src/Presentation/Web/Controller/WizardContentController.php
+            path: src/Submission/UserInterface/Controller/Website/WizardContentController.php
 
     # Symfony specifieke instellingen
     symfony:

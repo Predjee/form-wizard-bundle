@@ -6,12 +6,12 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Capacity;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
-use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 
 final class CapacityServiceTest extends TestCase
 {

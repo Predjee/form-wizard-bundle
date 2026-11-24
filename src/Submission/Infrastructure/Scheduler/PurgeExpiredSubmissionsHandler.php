@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Infrastructure\Scheduler;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\SubmissionPurger;
-use Yiggle\FormWizardBundle\Message\PurgeExpiredSubmissions;
+use Yiggle\FormWizardBundle\Submission\Application\Message\PurgeExpiredSubmissions;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
  * @internal

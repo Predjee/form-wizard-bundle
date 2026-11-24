@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Data;
+namespace Yiggle\FormWizardBundle\Submission\Application\Flow;
 
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 

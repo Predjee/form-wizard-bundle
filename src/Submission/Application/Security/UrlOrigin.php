@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Security;
+namespace Yiggle\FormWizardBundle\Submission\Application\Security;
 
 /**
  * Scheme, host and port of an absolute http(s) URL, used to build links in mails sent without a request.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Type;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -14,9 +14,9 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionContext;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 
 /**
  * @extends AbstractType<mixed>

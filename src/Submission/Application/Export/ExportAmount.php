@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Export;
+namespace Yiggle\FormWizardBundle\Submission\Application\Export;
 
 /**
  * An amount in an export row, so writers can store it as a number instead of formatted text.

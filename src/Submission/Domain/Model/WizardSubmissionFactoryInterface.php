@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Domain\Contract\Factory;
-
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 
 interface WizardSubmissionFactoryInterface
 {

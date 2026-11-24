@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Service;
+namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Application\Data\CompletionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**

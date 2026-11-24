@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Condition;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition;
 
 /**
  * @internal Visible answers of the current step form, shared with nested repeatable rows.

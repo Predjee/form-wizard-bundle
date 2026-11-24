@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\MessageHandler;
+namespace Yiggle\FormWizardBundle\Submission\Application\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationDispatcherInterface;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal Messenger handler responsible for processing submissions asynchronously.

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Integration;
 
-use Yiggle\FormWizardBundle\Application\Contract\WizardFormProviderInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
 final class DoctrineWizardFormProviderTest extends IntegrationTestCase
 {

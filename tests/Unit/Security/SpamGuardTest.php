@@ -9,8 +9,8 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
-use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
+use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
 final class SpamGuardTest extends TestCase
 {

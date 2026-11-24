@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Type;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Exception\TransformationFailedException;
@@ -16,16 +16,16 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
-use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
-use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionContext;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 
 /**
  * @extends AbstractType<mixed>

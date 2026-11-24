@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardFileUploadType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardFileUploadType;
 
 /**
  * @internal Built-in field type handler.

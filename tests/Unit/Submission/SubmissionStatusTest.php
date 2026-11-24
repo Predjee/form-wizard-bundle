@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Submission;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 
 final class SubmissionStatusTest extends TestCase
 {

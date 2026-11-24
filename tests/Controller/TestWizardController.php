@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardRuntime;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
 
 final class TestWizardController extends AbstractController
 {

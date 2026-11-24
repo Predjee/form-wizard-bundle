@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
+namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 
-use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 interface WizardSubmissionInterface

@@ -11,7 +11,7 @@ admin_form_controller:
     type: attribute
 
 admin_submission_export_controller:
-    resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardSubmissionExportController.php
+    resource: ../../src/Submission/UserInterface/Controller/Admin/WizardSubmissionExportController.php
     type: attribute
 
 form_wizard_website:
@@ -31,5 +31,5 @@ admin_processing_controller:
     type: attribute
 
 admin_submission_controller:
-    resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardSubmissionAdminController.php
+    resource: ../../src/Submission/UserInterface/Controller/Admin/WizardSubmissionAdminController.php
     type: attribute

@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Security;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
-use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
+use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
 
 final class AttemptLimiterTest extends TestCase
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Event;
+namespace Yiggle\FormWizardBundle\Submission\Application\Event;
 
 final class WizardCompletedEvent
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Application\Exception;
+namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
 
 /**
  * A completion gate could not start the step that holds a stored submission.

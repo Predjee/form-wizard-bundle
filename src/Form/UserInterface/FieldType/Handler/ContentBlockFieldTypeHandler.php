@@ -11,7 +11,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardContentBlockType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardContentBlockType;
 
 /**
  * @internal Built-in field type handler.

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\Controller;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website;
 
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\UserInterface\Controller\Website\ContentController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardRuntime;
-use Yiggle\FormWizardBundle\Presentation\Web\WizardMount\WizardMountResolverInterface;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\WizardMountResolverInterface;
 
 /**
  * @internal Controller used by Sulu content rendering.

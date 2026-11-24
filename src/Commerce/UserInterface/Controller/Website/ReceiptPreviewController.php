@@ -9,10 +9,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
-use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
-use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
 /**
  * @internal Controller that returns a Turbo Stream updating the receipt preview.

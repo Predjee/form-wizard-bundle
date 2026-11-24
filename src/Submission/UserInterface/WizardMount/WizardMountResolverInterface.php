@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Presentation\Web\WizardMount;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount;
 
 interface WizardMountResolverInterface
 {
