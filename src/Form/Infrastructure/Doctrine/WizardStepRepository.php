@@ -7,7 +7,6 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
 
 /**
  * @internal
@@ -20,12 +19,8 @@ final class WizardStepRepository extends ServiceEntityRepository
         parent::__construct($registry, WizardStep::class);
     }
 
-    public function save(WizardStepInterface $step, bool $flush = true): void
+    public function save(WizardStep $step, bool $flush = true): void
     {
-        if (! $step instanceof WizardStep) {
-            throw new \InvalidArgumentException('Invalid entity: expected ' . WizardStep::class);
-        }
-
         $this->getEntityManager()->persist($step);
 
         if ($flush) {

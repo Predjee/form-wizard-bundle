@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormBuilderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
 
 /**
@@ -32,7 +32,7 @@ final class DiscountCodeStepTypeExtension extends AbstractTypeExtension
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $step = $options['wizard_step'];
-        if (! $step instanceof WizardStepInterface || ! $this->isLastStep($step)) {
+        if (! $step instanceof WizardStep || ! $this->isLastStep($step)) {
             return;
         }
 
@@ -42,9 +42,9 @@ final class DiscountCodeStepTypeExtension extends AbstractTypeExtension
         }
     }
 
-    private function isLastStep(WizardStepInterface $step): bool
+    private function isLastStep(WizardStep $step): bool
     {
-        $positions = array_map(static fn (WizardStepInterface $other): int => $other->getPosition(), iterator_to_array($step->getForm()->getSteps(), false));
+        $positions = array_map(static fn (WizardStep $other): int => $other->getPosition(), iterator_to_array($step->getForm()->getSteps(), false));
 
         return $positions === [] || $step->getPosition() >= max($positions);
     }

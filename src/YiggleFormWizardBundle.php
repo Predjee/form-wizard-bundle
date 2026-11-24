@@ -17,13 +17,10 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\CommerceConfigurator
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\Captcha\TurnstileCaptchaVerifier;
@@ -454,9 +451,9 @@ final class YiggleFormWizardBundle extends AbstractBundle
                 ],
                 'resolve_target_entities' => [
                     WizardFormInterface::class => WizardForm::class,
-                    WizardStepInterface::class => WizardStep::class,
-                    WizardFieldInterface::class => WizardField::class,
-                    WizardStepFieldInterface::class => WizardStepField::class,
+                    WizardStep::class => WizardStep::class,
+                    WizardField::class => WizardField::class,
+                    WizardStepField::class => WizardStepField::class,
                     WizardSubmissionInterface::class => WizardSubmission::class,
                 ],
             ],

@@ -35,7 +35,7 @@
 | `Presentation\Web\Commerce\EventSubscriber\WizardReturnListener` | `Commerce\UserInterface\EventSubscriber\WizardReturnListener` |
 | `Presentation\Web\Commerce\Form\DiscountCodeField`, `ReceiptTriggerDecider` | `Commerce\UserInterface\Form\…` |
 | `Domain\Entity\WizardForm`, `WizardStep`, `WizardField`, `WizardStepField` | `Form\Domain\Model\…` |
-| `Domain\Contract\Model\WizardFormInterface`, `WizardStepInterface`, `WizardFieldInterface`, `WizardStepFieldInterface` | `Form\Domain\Model\…` |
+| `Domain\Contract\Model\WizardFormInterface` | `Form\Domain\Model\WizardFormInterface` |
 | `Domain\Model\Form\AvailabilitySettings`, `CompletionMessages`, `MailSettings` | `Form\Domain\Model\…` |
 | `Domain\Model\FieldConfig` | `Form\Domain\Model\FieldConfig` |
 | `Application\View\WizardRenderVariant` | `Form\Domain\Model\WizardRenderVariant` |
@@ -62,6 +62,15 @@
 Custom payment providers: update the `AsPaymentProvider`, `PaymentProviderInterface`, `SubmissionPayment` and
 `PaymentStatus` imports. Custom field types: update the `AsWizardFieldType`, `AbstractWizardFieldTypeHandler` and
 field type interface imports. Database tables and columns do not change.
+
+### Step, field and step field interfaces removed (FW-703c2)
+
+Step, field and step field are plain entities of the form aggregate (ADR 013 §5); type-hint the classes instead.
+
+| Removed | Use |
+| --- | --- |
+| `Domain\Contract\Model\WizardStepInterface`, `WizardFieldInterface`, `WizardStepFieldInterface` | `Form\Domain\Model\WizardStep`, `WizardField`, `WizardStepField` |
+| `Domain\Contract\Factory\WizardStepFactoryInterface`, `WizardFieldFactoryInterface`, `WizardStepFieldFactoryInterface` and `Infrastructure\Factory\WizardStepFactory`, `WizardFieldFactory`, `WizardStepFieldFactory` (and their service aliases) | `new WizardStep($uuid)`, `new WizardField($uuid)`, `new WizardStepField($step, $field, $uuid)` |
 
 ### Field types and payment providers
 

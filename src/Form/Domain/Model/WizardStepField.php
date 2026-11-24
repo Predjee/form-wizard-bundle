@@ -11,7 +11,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardStepFieldReposito
 
 #[ORM\Entity(repositoryClass: WizardStepFieldRepository::class)]
 #[ORM\Table(name: 'fw_step_fields')]
-class WizardStepField implements WizardStepFieldInterface
+class WizardStepField
 {
     #[ORM\Id]
     #[ORM\Column(type: 'string', length: 36)]
@@ -48,12 +48,12 @@ class WizardStepField implements WizardStepFieldInterface
     private ?array $conditions = null;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: WizardStepInterface::class, inversedBy: 'stepFields')]
+        #[ORM\ManyToOne(targetEntity: WizardStep::class, inversedBy: 'stepFields')]
         #[ORM\JoinColumn(name: 'step_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private readonly WizardStepInterface $step,
-        #[ORM\OneToOne(targetEntity: WizardFieldInterface::class)]
+        private readonly WizardStep $step,
+        #[ORM\OneToOne(targetEntity: WizardField::class)]
         #[ORM\JoinColumn(name: 'field_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'RESTRICT')]
-        private readonly WizardFieldInterface $field,
+        private readonly WizardField $field,
         ?string $uuid = null
     ) {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
@@ -76,12 +76,12 @@ class WizardStepField implements WizardStepFieldInterface
         return $this->uuid;
     }
 
-    public function getStep(): WizardStepInterface
+    public function getStep(): WizardStep
     {
         return $this->step;
     }
 
-    public function getField(): WizardFieldInterface
+    public function getField(): WizardField
     {
         return $this->field;
     }

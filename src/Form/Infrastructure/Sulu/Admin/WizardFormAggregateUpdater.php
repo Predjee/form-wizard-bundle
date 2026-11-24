@@ -8,9 +8,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Application\Webhook\WebhookUrlPolicy;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
@@ -22,10 +19,10 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
 use Yiggle\FormWizardBundle\Form\Domain\Model\CompletionMessages;
 use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 
 final readonly class WizardFormAggregateUpdater
 {
@@ -35,9 +32,6 @@ final readonly class WizardFormAggregateUpdater
 
     public function __construct(
         private EntityManagerInterface $em,
-        private WizardStepFactoryInterface $stepFactory,
-        private WizardFieldFactoryInterface $fieldFactory,
-        private WizardStepFieldFactoryInterface $stepFieldFactory,
         private MailTemplateRegistry $templates = new MailTemplateRegistry(),
         private WizardFormAdminSections $sections = new WizardFormAdminSections(),
     ) {
@@ -90,13 +84,13 @@ final readonly class WizardFormAggregateUpdater
     /**
      * Step ids may come from the admin so conditions can reference steps that are not saved yet.
      */
-    private function createStep(string $uuid): WizardStepInterface
+    private function createStep(string $uuid): WizardStep
     {
-        if ($this->em->getRepository(WizardStepInterface::class)->find($uuid) !== null) {
+        if ($this->em->getRepository(WizardStep::class)->find($uuid) !== null) {
             throw new InvalidWizardDefinition(sprintf('Step id "%s" is already used by another wizard.', $uuid));
         }
 
-        return $this->stepFactory->create($uuid);
+        return new WizardStep($uuid);
     }
 
     /**
@@ -296,7 +290,7 @@ final readonly class WizardFormAggregateUpdater
     {
         $this->assertUniquePrefillParams($stepInputs);
 
-        /** @var array<string, WizardStepInterface> $existingByUuid */
+        /** @var array<string, WizardStep> $existingByUuid */
         $existingByUuid = [];
         foreach ($form->getSteps() as $existingStep) {
             $existingByUuid[$existingStep->getUuid()] = $existingStep;
@@ -336,7 +330,7 @@ final readonly class WizardFormAggregateUpdater
     /**
      * @param list<WizardStepFieldInput> $fieldInputs
      */
-    private function syncFields(WizardStepInterface $step, array $fieldInputs): void
+    private function syncFields(WizardStep $step, array $fieldInputs): void
     {
         $this->assertUniqueNames(
             array_map(static fn (WizardStepFieldInput $input): string => $input->name, $fieldInputs),
@@ -352,7 +346,7 @@ final readonly class WizardFormAggregateUpdater
             }
         }
 
-        /** @var array<string, WizardStepFieldInterface> $existingByUuid */
+        /** @var array<string, WizardStepField> $existingByUuid */
         $existingByUuid = [];
         foreach ($step->getStepFields() as $existingSf) {
             $existingByUuid[$existingSf->getUuid()] = $existingSf;
@@ -367,10 +361,10 @@ final readonly class WizardFormAggregateUpdater
             $sf = $existingByUuid[$sfUuid] ?? null;
 
             if ($sf === null) {
-                $field = $this->fieldFactory->create();
+                $field = new WizardField();
                 $this->em->persist($field);
 
-                $sf = $this->stepFieldFactory->create($step, $field, $sfUuid);
+                $sf = new WizardStepField($step, $field, $sfUuid);
                 $step->addStepField($sf);
             } else {
                 $field = $sf->getField();
@@ -443,7 +437,7 @@ final readonly class WizardFormAggregateUpdater
         }
     }
 
-    private function applyField(WizardFieldInterface $field, WizardStepFieldInput $input): void
+    private function applyField(WizardField $field, WizardStepFieldInput $input): void
     {
         $field->setName($input->name);
         $field->setLabel($input->label);

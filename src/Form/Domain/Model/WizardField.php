@@ -10,7 +10,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFieldRepository;
 
 #[ORM\Entity(repositoryClass: WizardFieldRepository::class)]
 #[ORM\Table(name: 'fw_fields')]
-class WizardField implements WizardFieldInterface
+class WizardField
 {
     #[ORM\Id]
     #[ORM\Column(type: 'string', length: 36)]

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Service;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 
 interface FieldValueMapperInterface
 {
-    public function map(WizardFieldInterface $field, mixed $value): mixed;
+    public function map(WizardField $field, mixed $value): mixed;
 
     /**
      * @param array<string, mixed> $config

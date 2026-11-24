@@ -7,7 +7,6 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
 
 /**
  * @internal
@@ -21,7 +20,7 @@ final class WizardStepFieldRepository extends ServiceEntityRepository
     }
 
     #[\Override]
-    public function find(mixed $id, \Doctrine\DBAL\LockMode|int|null $lockMode = null, int|null $lockVersion = null): ?WizardStepFieldInterface
+    public function find(mixed $id, \Doctrine\DBAL\LockMode|int|null $lockMode = null, int|null $lockVersion = null): ?WizardStepField
     {
         /** @var WizardStepField|null $entity */
         $entity = parent::find($id, $lockMode, $lockVersion);
@@ -29,12 +28,8 @@ final class WizardStepFieldRepository extends ServiceEntityRepository
         return $entity;
     }
 
-    public function save(WizardStepFieldInterface $field): void
+    public function save(WizardStepField $field): void
     {
-        if (! $field instanceof WizardStepField) {
-            throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', WizardStepField::class, $field::class));
-        }
-
         $this->getEntityManager()->persist($field);
         $this->getEntityManager()->flush();
     }

@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_steps')]
-class WizardStep implements WizardStepInterface
+class WizardStep
 {
     #[ORM\Id]
     #[ORM\Column(type: 'string', length: 36)]
@@ -29,9 +29,9 @@ class WizardStep implements WizardStepInterface
     private int $position = 0;
 
     /**
-     * @var Collection<int, WizardStepFieldInterface>
+     * @var Collection<int, WizardStepField>
      */
-    #[ORM\OneToMany(targetEntity: WizardStepFieldInterface::class, mappedBy: 'step', cascade: ['persist', 'remove'], orphanRemoval: true)] // Interface!
+    #[ORM\OneToMany(targetEntity: WizardStepField::class, mappedBy: 'step', cascade: ['persist', 'remove'], orphanRemoval: true)] // Interface!
     #[ORM\OrderBy([
         'position' => 'ASC',
     ])]
@@ -107,7 +107,7 @@ class WizardStep implements WizardStepInterface
     }
 
     /**
-     * @return list<WizardStepFieldInterface>
+     * @return list<WizardStepField>
      */
     public function getStepFields(): array
     {
@@ -115,16 +115,15 @@ class WizardStep implements WizardStepInterface
 
         usort(
             $stepFields,
-            static fn (WizardStepFieldInterface $a, WizardStepFieldInterface $b): int =>
+            static fn (WizardStepField $a, WizardStepField $b): int =>
                 $a->getPosition() <=> $b->getPosition()
         );
 
         return $stepFields;
     }
 
-    public function addStepField(WizardStepFieldInterface $stepField): self
+    public function addStepField(WizardStepField $stepField): self
     {
-        assert($stepField instanceof WizardStepField);
         if (! $this->stepFields->contains($stepField)) {
             $this->stepFields->add($stepField);
         }
@@ -132,9 +131,8 @@ class WizardStep implements WizardStepInterface
         return $this;
     }
 
-    public function removeStepField(WizardStepFieldInterface $stepField): self
+    public function removeStepField(WizardStepField $stepField): self
     {
-        assert($stepField instanceof WizardStepField);
         $this->stepFields->removeElement($stepField);
 
         return $this;

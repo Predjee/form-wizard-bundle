@@ -11,16 +11,10 @@ use Yiggle\FormWizardBundle\Application\Security\ReturnUrlService;
 use Yiggle\FormWizardBundle\Application\Service\NotificationService;
 use Yiggle\FormWizardBundle\Application\Service\WizardManager;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardFieldFactory;
-use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardStepFactory;
-use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardStepFieldFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\DoctrineWizardFormProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
@@ -80,10 +74,6 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
 
     $services->alias(WizardCompletionInterface::class, WizardManager::class);
-
-    $services->alias(WizardStepFactoryInterface::class, WizardStepFactory::class);
-    $services->alias(WizardFieldFactoryInterface::class, WizardFieldFactory::class);
-    $services->alias(WizardStepFieldFactoryInterface::class, WizardStepFieldFactory::class);
 
     $services->alias(WizardMountResolverInterface::class, HybridWizardMountResolver::class);
 };

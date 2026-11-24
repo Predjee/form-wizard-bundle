@@ -19,8 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
@@ -47,7 +47,7 @@ final class DynamicWizardStepType extends AbstractType
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        /** @var WizardStepInterface $step */
+        /** @var WizardStep $step */
         $step = $options['wizard_step'];
         $stepFields = $this->orderedStepFields($step);
         $definitions = [];
@@ -152,7 +152,7 @@ final class DynamicWizardStepType extends AbstractType
      * @param array<string, mixed> $fieldOptions
      * @return array<string, mixed>
      */
-    private function fieldOptions(WizardStepInterface $step, WizardStepFieldInterface $stepField, string $type, array $fieldOptions, ConditionContext $context, bool $hidden): array
+    private function fieldOptions(WizardStep $step, WizardStepField $stepField, string $type, array $fieldOptions, ConditionContext $context, bool $hidden): array
     {
         /** @var array<string, mixed> $rowAttr */
         $rowAttr = $fieldOptions['row_attr'] ?? [];
@@ -227,7 +227,7 @@ final class DynamicWizardStepType extends AbstractType
     /**
      * @return array{0: array<string, mixed>, 1: array<string, mixed>}
      */
-    private function prefilledValues(WizardStepInterface $step): array
+    private function prefilledValues(WizardStep $step): array
     {
         $request = $this->requestStack->getCurrentRequest();
         if ($request === null) {
@@ -243,12 +243,12 @@ final class DynamicWizardStepType extends AbstractType
     }
 
     /**
-     * @return list<WizardStepFieldInterface>
+     * @return list<WizardStepField>
      */
-    private function orderedStepFields(WizardStepInterface $step): array
+    private function orderedStepFields(WizardStep $step): array
     {
         $stepFields = $step->getStepFields();
-        usort($stepFields, static fn (WizardStepFieldInterface $a, WizardStepFieldInterface $b): int => $a->getPosition() <=> $b->getPosition());
+        usort($stepFields, static fn (WizardStepField $a, WizardStepField $b): int => $a->getPosition() <=> $b->getPosition());
 
         return $stepFields;
     }
@@ -256,7 +256,7 @@ final class DynamicWizardStepType extends AbstractType
     /**
      * @return array<string, array<string, mixed>>
      */
-    private function savedAnswers(WizardStepInterface $step): array
+    private function savedAnswers(WizardStep $step): array
     {
         $request = $this->requestStack->getCurrentRequest();
         if ($request === null || ! $request->hasSession()) {

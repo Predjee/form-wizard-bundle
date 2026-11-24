@@ -7,9 +7,6 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
@@ -24,9 +21,6 @@ final class WebhookAdminSettingsTest extends TestCase
     {
         $this->updater = new WizardFormAggregateUpdater(
             $this->createStub(EntityManagerInterface::class),
-            $this->createStub(WizardStepFactoryInterface::class),
-            $this->createStub(WizardFieldFactoryInterface::class),
-            $this->createStub(WizardStepFieldFactoryInterface::class),
         );
     }
 

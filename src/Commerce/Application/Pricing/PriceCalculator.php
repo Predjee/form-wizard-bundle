@@ -14,7 +14,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInte
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
@@ -264,7 +264,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
      * @param list<ReceiptLine> $lines
      */
     private function addBasePrice(
-        WizardStepFieldInterface $stepField,
+        WizardStepField $stepField,
         array $config,
         string $fallback,
         array &$lines,

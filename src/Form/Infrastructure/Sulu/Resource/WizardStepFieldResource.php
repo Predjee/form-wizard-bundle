@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Resource;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 
 final readonly class WizardStepFieldResource implements \JsonSerializable
 {
@@ -31,7 +31,7 @@ final readonly class WizardStepFieldResource implements \JsonSerializable
         $this->dynamicData = $extra;
     }
 
-    public static function fromEntity(WizardStepFieldInterface $stepField): self
+    public static function fromEntity(WizardStepField $stepField): self
     {
         $field = $stepField->getField();
         $config = $field->getConfig();

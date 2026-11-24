@@ -11,8 +11,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 
 /** @internal */
 final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
@@ -32,7 +32,7 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
     public function visibleFields(WizardFormInterface $wizard, array $submittedData): VisibilityMap
     {
         $steps = iterator_to_array($wizard->getSteps(), false);
-        usort($steps, static fn (WizardStepInterface $a, WizardStepInterface $b): int => $a->getPosition() <=> $b->getPosition());
+        usort($steps, static fn (WizardStep $a, WizardStep $b): int => $a->getPosition() <=> $b->getPosition());
         $visibility = [];
         $stepVisibility = [];
         $visibleAnswers = [];
@@ -41,7 +41,7 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
             $stepVisible = $step->getConditions() === null || $this->isSatisfied($step->getConditions(), $visibleAnswers);
             $stepVisibility[$stepUuid] = $stepVisible;
             $fields = $step->getStepFields();
-            usort($fields, static fn (WizardStepFieldInterface $a, WizardStepFieldInterface $b): int => $a->getPosition() <=> $b->getPosition());
+            usort($fields, static fn (WizardStepField $a, WizardStepField $b): int => $a->getPosition() <=> $b->getPosition());
             foreach ($fields as $stepField) {
                 $name = $stepField->getField()->getName();
                 $conditions = $stepField->getConditions();

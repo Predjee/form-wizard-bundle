@@ -8,7 +8,7 @@ use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableRowType;
 
@@ -57,7 +57,7 @@ final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
         $configs = [];
 
         $step = $options['wizard_step'] ?? null;
-        if ($step instanceof WizardStepInterface) {
+        if ($step instanceof WizardStep) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 $configs[$field->getName()] = [$field->getType(), $field->getConfig()];

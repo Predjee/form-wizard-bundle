@@ -6,13 +6,13 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\Translation\TranslatableMessage;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 
 final class FieldValueMapper implements FieldValueMapperInterface
 {
     private const string DOMAIN = 'yiggle_form_wizard';
 
-    public function map(WizardFieldInterface $field, mixed $value): mixed
+    public function map(WizardField $field, mixed $value): mixed
     {
         $config = $field->getConfig();
         $options = is_array($config['options'] ?? null) ? $config['options'] : [];

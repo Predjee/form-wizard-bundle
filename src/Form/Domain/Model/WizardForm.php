@@ -61,9 +61,9 @@ class WizardForm implements WizardFormInterface
     private CompletionMessages $completionMessages;
 
     /**
-     * @var Collection<int, WizardStepInterface>
+     * @var Collection<int, WizardStep>
      */
-    #[ORM\OneToMany(targetEntity: WizardStepInterface::class, mappedBy: 'form', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: WizardStep::class, mappedBy: 'form', cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[ORM\OrderBy([
         'position' => 'ASC',
     ])]
@@ -237,7 +237,7 @@ class WizardForm implements WizardFormInterface
     }
 
     /**
-     * @return Collection<int, WizardStepInterface>
+     * @return Collection<int, WizardStep>
      */
     public function getSteps(): Collection
     {
@@ -255,10 +255,8 @@ class WizardForm implements WizardFormInterface
         return $this;
     }
 
-    public function addStep(WizardStepInterface $step): self
+    public function addStep(WizardStep $step): self
     {
-        assert($step instanceof WizardStep);
-
         if (! $this->steps->contains($step)) {
             $this->steps->add($step);
             $step->setForm($this);
@@ -266,15 +264,14 @@ class WizardForm implements WizardFormInterface
         return $this;
     }
 
-    public function removeStep(WizardStepInterface $step): self
+    public function removeStep(WizardStep $step): self
     {
-        assert($step instanceof WizardStep);
         $this->steps->removeElement($step);
         return $this;
     }
 
     /**
-     * @return list<WizardStepInterface>
+     * @return list<WizardStep>
      */
     public function getOrderedSteps(): array
     {
@@ -282,7 +279,7 @@ class WizardForm implements WizardFormInterface
 
         usort(
             $steps,
-            static fn (WizardStepInterface $a, WizardStepInterface $b): int =>
+            static fn (WizardStep $a, WizardStep $b): int =>
                 $a->getPosition() <=> $b->getPosition()
         );
 

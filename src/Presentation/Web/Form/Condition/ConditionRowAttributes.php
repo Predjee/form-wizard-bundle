@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Condition;
 
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 
 /**
  * @internal Builds the row attributes the condition Stimulus controller reads.
@@ -26,7 +26,7 @@ final readonly class ConditionRowAttributes
      * @param array<string, array<string, mixed>> $visibleAnswers
      * @return array<string, string|bool>
      */
-    public function build(string $stepUuid, WizardStepFieldInterface $stepField, array $visibleAnswers, bool $hidden): array
+    public function build(string $stepUuid, WizardStepField $stepField, array $visibleAnswers, bool $hidden): array
     {
         return $this->forField($stepUuid, $stepField->getField()->getName(), $stepField->getConditions(), $visibleAnswers, $hidden);
     }

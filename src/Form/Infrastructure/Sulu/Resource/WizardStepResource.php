@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Resource;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 
 final readonly class WizardStepResource
 {
@@ -24,7 +24,7 @@ final readonly class WizardStepResource
     ) {
     }
 
-    public static function fromEntity(WizardStepInterface $step): self
+    public static function fromEntity(WizardStep $step): self
     {
         return new self(
             id: $step->getUuid(),

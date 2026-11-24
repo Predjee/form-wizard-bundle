@@ -7,9 +7,6 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\WizardFormAggregateUpdater;
@@ -25,9 +22,6 @@ final class WizardPublicationTest extends TestCase
         $wizard->setPublished($initial);
         $updater = new WizardFormAggregateUpdater(
             $this->createStub(EntityManagerInterface::class),
-            $this->createStub(WizardStepFactoryInterface::class),
-            $this->createStub(WizardFieldFactoryInterface::class),
-            $this->createStub(WizardStepFieldFactoryInterface::class),
         );
         $updater->apply($wizard, new WizardFormAggregateInput(title: 'Wizard', published: $input));
         self::assertSame($expected, $wizard->isPublished());

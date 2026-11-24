@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
@@ -130,7 +130,7 @@ final readonly class WizardPrefill
     }
 
     /**
-     * @return array<string, list<WizardStepFieldInterface>>
+     * @return array<string, list<WizardStepField>>
      */
     private function stepFields(WizardFormInterface $wizard): array
     {

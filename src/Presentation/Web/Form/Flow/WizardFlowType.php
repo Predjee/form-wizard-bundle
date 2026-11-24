@@ -18,7 +18,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
@@ -60,7 +60,7 @@ final class WizardFlowType extends AbstractFlowType
         $steps = \iterator_to_array($wizard->getSteps(), false);
         usort(
             $steps,
-            /** @param WizardStepInterface $a @param WizardStepInterface $b */
+            /** @param WizardStep $a @param WizardStep $b */
             static fn ($a, $b): int => $a->getPosition() <=> $b->getPosition()
         );
 
@@ -116,7 +116,7 @@ final class WizardFlowType extends AbstractFlowType
      * look at the current step (or beyond) could appear after this step's answers, so it keeps "Next";
      * moving next then finishes automatically if every remaining step turns out to be skipped.
      *
-     * @param list<WizardStepInterface> $steps
+     * @param list<WizardStep> $steps
      */
     private function isLastVisibleStep(FormFlowCursor $cursor, array $steps, DataStorageInterface $storage): bool
     {
@@ -126,7 +126,7 @@ final class WizardFlowType extends AbstractFlowType
             return true;
         }
 
-        $earlierStepUuids = array_map(static fn (WizardStepInterface $step): string => $step->getUuid(), \array_slice($steps, 0, $current));
+        $earlierStepUuids = array_map(static fn (WizardStep $step): string => $step->getUuid(), \array_slice($steps, 0, $current));
         $visibility = $this->visibility($steps[0]->getForm(), $storage->load());
 
         foreach ($later as $step) {
@@ -148,13 +148,13 @@ final class WizardFlowType extends AbstractFlowType
     /**
      * Only when every later step has a rule (and could be skipped) can "Next" turn out to finish the wizard.
      *
-     * @param list<WizardStepInterface> $steps
+     * @param list<WizardStep> $steps
      */
     private function finishHint(FormFlowCursor $cursor, array $steps, DataStorageInterface $storage): ?string
     {
         $current = $cursor->getStepIndex();
         $later = \array_slice($steps, $current + 1);
-        $conditions = array_values(array_filter(array_map(static fn (WizardStepInterface $step): ?ConditionSet => $step->getConditions(), $later)));
+        $conditions = array_values(array_filter(array_map(static fn (WizardStep $step): ?ConditionSet => $step->getConditions(), $later)));
         if ($later === [] || \count($conditions) !== \count($later)) {
             return null;
         }

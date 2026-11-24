@@ -7,7 +7,6 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
 
 /**
  * @internal
@@ -20,12 +19,8 @@ final class WizardFieldRepository extends ServiceEntityRepository
         parent::__construct($registry, WizardField::class);
     }
 
-    public function save(WizardFieldInterface $field, bool $flush = true): void
+    public function save(WizardField $field, bool $flush = true): void
     {
-        if (! $field instanceof WizardField) {
-            throw new \InvalidArgumentException(sprintf('Expected %s, got %s.', WizardField::class, $field::class));
-        }
-
         $this->getEntityManager()->persist($field);
 
         if ($flush) {

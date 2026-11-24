@@ -18,10 +18,10 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFieldInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepFieldInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
@@ -80,18 +80,18 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator());
 
-        $field = $this->createConfiguredStub(WizardFieldInterface::class, [
+        $field = $this->createConfiguredStub(WizardField::class, [
             'getName' => 'first_name',
             'getLabel' => 'First name',
             'getType' => 'text',
             'getConfig' => [],
         ]);
 
-        $stepField = $this->createConfiguredStub(WizardStepFieldInterface::class, [
+        $stepField = $this->createConfiguredStub(WizardStepField::class, [
             'getField' => $field,
         ]);
 
-        $step = $this->createConfiguredStub(WizardStepInterface::class, [
+        $step = $this->createConfiguredStub(WizardStep::class, [
             'getUuid' => 'step-1',
             'getStepFields' => [$stepField],
         ]);
@@ -155,7 +155,7 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('mapFromConfig')
             ->willReturnCallback(static fn (mixed $value): mixed => $value);
 
-        $field = $this->createConfiguredStub(WizardFieldInterface::class, [
+        $field = $this->createConfiguredStub(WizardField::class, [
             'getName' => 'participants',
             'getLabel' => 'Participants',
             'getType' => 'wizard_repeatable_group',
@@ -169,11 +169,11 @@ final class SubmissionCsvExporterTest extends TestCase
             ],
         ]);
 
-        $stepField = $this->createConfiguredStub(WizardStepFieldInterface::class, [
+        $stepField = $this->createConfiguredStub(WizardStepField::class, [
             'getField' => $field,
         ]);
 
-        $step = $this->createConfiguredStub(WizardStepInterface::class, [
+        $step = $this->createConfiguredStub(WizardStep::class, [
             'getUuid' => 'step-1',
             'getStepFields' => [$stepField],
         ]);

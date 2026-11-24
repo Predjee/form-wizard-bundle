@@ -70,7 +70,7 @@ interface WizardFormInterface
     public function setCompletionMessages(CompletionMessages $completionMessages): self;
 
     /**
-     * @return iterable<int, WizardStepInterface>
+     * @return iterable<int, WizardStep>
      */
     public function getSteps(): iterable;
 
@@ -78,12 +78,12 @@ interface WizardFormInterface
 
     public function setRenderVariant(WizardRenderVariant $renderVariant): self;
 
-    public function addStep(WizardStepInterface $step): self;
+    public function addStep(WizardStep $step): self;
 
-    public function removeStep(WizardStepInterface $step): self;
+    public function removeStep(WizardStep $step): self;
 
     /**
-     * @return list<WizardStepInterface>
+     * @return list<WizardStep>
      */
     public function getOrderedSteps(): array;
 
