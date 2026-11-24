@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Admin;
+
+use Sulu\Bundle\AdminBundle\Admin\Admin;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+
+/**
+ * Discount codes tab next to the form list, guarded by the form permission. Only registered with commerce enabled.
+ */
+#[AutoconfigureTag('sulu.admin')]
+final class CommerceAdmin extends Admin
+{
+    private const array DETAIL_VIEWS = [
+        CommerceAdminKeys::DISCOUNT_ADD_VIEW,
+        CommerceAdminKeys::DISCOUNT_ADD_VIEW . '.details',
+        CommerceAdminKeys::DISCOUNT_EDIT_VIEW,
+        CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details',
+    ];
+
+    public function __construct(
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+    ) {
+    }
+
+    // After the form admin, so the tab comes after the form list.
+    #[\Override]
+    public static function getPriority(): int
+    {
+        return 10;
+    }
+
+    // Adding and editing a code live outside /form-wizard, so the path prefix of "manage forms" does not cover them.
+    #[\Override]
+    public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
+    {
+        if (! $navigationItemCollection->has(FormAdminKeys::NAVIGATION_ITEM)) {
+            return;
+        }
+
+        $manage = $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)
+            ->findChildren(new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE));
+        foreach (self::DETAIL_VIEWS as $view) {
+            $manage?->addChildView($view);
+        }
+    }
+
+    #[\Override]
+    public function configureViews(ViewCollection $viewCollection): void
+    {
+        if (! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+            return;
+        }
+
+        $canDelete = $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE);
+
+        $listActions = [];
+        if ($this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD)) {
+            $listActions[] = new ToolbarAction('sulu_admin.add');
+        }
+        if ($canDelete) {
+            $listActions[] = new ToolbarAction('sulu_admin.delete');
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(CommerceAdminKeys::DISCOUNT_LIST_VIEW, '/discount-codes')
+                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_CODES)
+                ->setTabTitle('yiggle_form_wizard.discount_codes.title')
+                ->addListAdapters(['table'])
+                ->addToolbarActions($listActions)
+                ->setAddView(CommerceAdminKeys::DISCOUNT_ADD_VIEW)
+                ->setEditView(CommerceAdminKeys::DISCOUNT_EDIT_VIEW)
+                ->disableColumnOptions()
+                ->setParent(FormAdminKeys::ROOT_VIEW)
+        );
+
+        foreach ([
+            CommerceAdminKeys::DISCOUNT_ADD_VIEW => '/discount-codes/add',
+            CommerceAdminKeys::DISCOUNT_EDIT_VIEW => '/discount-codes/:id',
+        ] as $view => $path) {
+            $viewCollection->add(
+                $this->viewBuilderFactory
+                    ->createViewBuilder($view, $path, 'sulu_admin.resource_tabs')
+                    ->setOption('resourceKey', CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                    ->setOption('backView', CommerceAdminKeys::DISCOUNT_LIST_VIEW)
+                    ->setOption('titleProperty', 'code')
+            );
+
+            $actions = [new ToolbarAction('sulu_admin.save')];
+            if ($view === CommerceAdminKeys::DISCOUNT_EDIT_VIEW && $canDelete) {
+                $actions[] = new ToolbarAction('sulu_admin.delete');
+            }
+
+            $details = $this->viewBuilderFactory->createFormViewBuilder($view . '.details', '/details');
+            if ($view === CommerceAdminKeys::DISCOUNT_ADD_VIEW) {
+                $details->setEditView(CommerceAdminKeys::DISCOUNT_EDIT_VIEW);
+            }
+            $viewCollection->add(
+                $details
+                    ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                    ->setFormKey(CommerceAdminKeys::FORM_DISCOUNT_CODE)
+                    ->setTabTitle('sulu_admin.details')
+                    ->addToolbarActions($actions)
+                    ->setParent($view)
+            );
+        }
+    }
+}

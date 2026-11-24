@@ -2,7 +2,6 @@ deptrac:
   skip_violations:
     Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController:
       - Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository
-      - Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys
     Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\FakePaymentController:
       - Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider
     Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\ReceiptPreviewController:

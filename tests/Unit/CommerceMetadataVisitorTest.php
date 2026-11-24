@@ -12,7 +12,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\ListMetadata\FieldMetadata as ListFieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\ListMetadata\ListMetadata;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardAdmin;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\CommerceMetadataVisitor;
 use Yiggle\FormWizardBundle\Tests\Security\TestSecurityChecker;
@@ -81,7 +81,7 @@ final class CommerceMetadataVisitorTest extends TestCase
 
     public function testAdminTellsTheJavascriptWhetherCommerceIsEnabled(): void
     {
-        $admin = new FormWizardAdmin($this->createStub(ViewBuilderFactoryInterface::class), new TestSecurityChecker(), new CommerceFeature(false));
+        $admin = new FormAdmin($this->createStub(ViewBuilderFactoryInterface::class), new TestSecurityChecker(), new CommerceFeature(false));
 
         self::assertSame([
             'commerceEnabled' => false,

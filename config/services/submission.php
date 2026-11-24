@@ -66,6 +66,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->exclude([
             __DIR__ . '/../../src/Submission/Infrastructure/Captcha/',
             __DIR__ . '/../../src/Submission/Infrastructure/Scheduler/',
+            __DIR__ . '/../../src/Submission/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Admin/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Website/WizardContentController.php',
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
@@ -87,6 +88,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\Controller\\Admin\\',
             '../../src/Submission/UserInterface/Controller/Admin/'
         );
+        $services->load('Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Sulu\\', '../../src/Submission/Infrastructure/Sulu/');
 
         $services->set(WizardContentController::class)
             ->public()

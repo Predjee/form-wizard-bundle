@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Admin;
+
+use Sulu\Bundle\AdminBundle\Admin\Admin;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
+
+/**
+ * Processing dashboard: a sub item of the shared "Forms" menu item with its own permission.
+ */
+#[AutoconfigureTag('sulu.admin')]
+final class ProcessingAdmin extends Admin
+{
+    public function __construct(
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+    ) {
+    }
+
+    // After the form admin, which registers the parent menu item.
+    #[\Override]
+    public static function getPriority(): int
+    {
+        return 5;
+    }
+
+    #[\Override]
+    public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
+    {
+        if (! $this->canView() || ! $navigationItemCollection->has(FormAdminKeys::NAVIGATION_ITEM)) {
+            return;
+        }
+
+        $item = new NavigationItem('yiggle_form_wizard.navigation.processing');
+        $item->setPosition(20);
+        $item->setView(ProcessingAdminKeys::VIEW);
+        $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($item);
+    }
+
+    // Outside the /form-wizard path, so the "manage forms" item is not marked active on the dashboard.
+    #[\Override]
+    public function configureViews(ViewCollection $viewCollection): void
+    {
+        if (! $this->canView()) {
+            return;
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(ProcessingAdminKeys::VIEW, '/form-processing', 'sulu_admin.tabs')
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(ProcessingAdminKeys::VIEW . '.overview', '/overview', ProcessingAdminKeys::OVERVIEW_VIEW_TYPE)
+                ->setOption('tabTitle', 'yiggle_form_wizard.processing.tabs.overview')
+                ->setParent(ProcessingAdminKeys::VIEW)
+        );
+
+        $failedActions = [];
+        if ($this->securityChecker->hasPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
+            $failedActions[] = new ToolbarAction('yiggle_form_wizard.retry_failed_message');
+        }
+        if ($this->securityChecker->hasPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE)) {
+            $failedActions[] = new ToolbarAction('sulu_admin.delete');
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(ProcessingAdminKeys::VIEW . '.failed', '/failed')
+                ->setResourceKey(ProcessingAdminKeys::RESOURCE_KEY_FAILED_MESSAGES)
+                ->setListKey(ProcessingAdminKeys::LIST_KEY_FAILED_MESSAGES)
+                ->setTabTitle('yiggle_form_wizard.processing.tabs.failed')
+                ->addListAdapters(['table'])
+                ->addToolbarActions($failedActions)
+                ->disableSearching()
+                ->disablePagination()
+                ->disableColumnOptions()
+                ->setParent(ProcessingAdminKeys::VIEW)
+        );
+
+        $unconfirmedActions = $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)
+            ? [new ToolbarAction('yiggle_form_wizard.resend_confirmation')]
+            : [];
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(ProcessingAdminKeys::VIEW . '.unconfirmed', '/unconfirmed')
+                ->setResourceKey(ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED)
+                ->setListKey(ProcessingAdminKeys::LIST_KEY_UNCONFIRMED)
+                ->setTabTitle('yiggle_form_wizard.processing.tabs.unconfirmed')
+                ->addListAdapters(['table'])
+                ->addToolbarActions($unconfirmedActions)
+                ->disableSearching()
+                ->disablePagination()
+                ->disableColumnOptions()
+                ->setParent(ProcessingAdminKeys::VIEW)
+        );
+    }
+
+    #[\Override]
+    public function getSecurityContexts(): array
+    {
+        return [
+            'Sulu' => [
+                'Form Wizard' => [
+                    ProcessingAdminKeys::SECURITY_CONTEXT => [
+                        PermissionTypes::VIEW,
+                        PermissionTypes::EDIT,
+                        PermissionTypes::DELETE,
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    private function canView(): bool
+    {
+        return $this->securityChecker->hasPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+    }
+}

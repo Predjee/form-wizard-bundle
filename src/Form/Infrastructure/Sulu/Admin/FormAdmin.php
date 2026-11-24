@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin;
+
+use Sulu\Bundle\AdminBundle\Admin\Admin;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
+use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+
+/**
+ * Owns the shared "Forms" menu item and the form views. Other contexts run after it (lower priority) and hang their
+ * sub items and tabs onto it.
+ */
+#[AutoconfigureTag('sulu.admin')]
+final class FormAdmin extends Admin
+{
+    private const array FORM_DETAIL_VIEWS = [
+        FormAdminKeys::ADD_VIEW,
+        FormAdminKeys::ADD_VIEW . '.details',
+        FormAdminKeys::EDIT_VIEW,
+        FormAdminKeys::EDIT_VIEW . '.details',
+        FormAdminKeys::EDIT_VIEW . '.steps',
+        FormAdminKeys::EDIT_VIEW . '.email',
+    ];
+
+    public function __construct(
+        private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
+        private readonly SecurityCheckerInterface $securityChecker,
+        private readonly CommerceFeature $commerce = new CommerceFeature(true),
+    ) {
+    }
+
+    // Sulu runs admins by descending priority. Order: Form 40, Submission 30, Webhook 20, Commerce 10, Processing 5;
+    // it fixes the tab order of the form and the order of the permission list.
+    #[\Override]
+    public static function getPriority(): int
+    {
+        return 40;
+    }
+
+    // Always registered: Sulu drops a parent item that ends up without children.
+    #[\Override]
+    public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
+    {
+        $parent = new NavigationItem(FormAdminKeys::NAVIGATION_ITEM);
+        $parent->setIcon('su-list-check');
+        $parent->setPosition(35);
+        $navigationItemCollection->add($parent);
+
+        if (! $this->canView()) {
+            return;
+        }
+
+        $manage = new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE);
+        $manage->setPosition(10);
+        $manage->setView(FormAdminKeys::ROOT_VIEW);
+        // Adding and editing a form live outside /form-wizard, so the path prefix does not cover them.
+        $manage->setChildViews(self::FORM_DETAIL_VIEWS);
+        $parent->addChild($manage);
+    }
+
+    #[\Override]
+    public function configureViews(ViewCollection $viewCollection): void
+    {
+        if (! $this->canView()) {
+            return;
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(FormAdminKeys::ROOT_VIEW, '/form-wizard', 'sulu_admin.tabs')
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/forms')
+                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                ->setListKey(FormAdminKeys::LIST_KEY)
+                ->setTitle('yiggle_form_wizard.forms')
+                ->setTabTitle('yiggle_form_wizard.forms')
+                ->addListAdapters(['table'])
+                ->addToolbarActions([
+                    new ToolbarAction('sulu_admin.add'),
+                    new ToolbarAction('sulu_admin.delete'),
+                ])
+                ->setAddView(FormAdminKeys::ADD_VIEW)
+                ->setEditView(FormAdminKeys::EDIT_VIEW)
+                ->setParent(FormAdminKeys::ROOT_VIEW)
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(FormAdminKeys::ADD_VIEW, '/forms/add', 'sulu_admin.resource_tabs')
+                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
+                ->setOption('backView', FormAdminKeys::LIST_VIEW)
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createFormViewBuilder(FormAdminKeys::ADD_VIEW . '.details', '/details')
+                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                ->setFormKey(FormAdminKeys::FORM_DETAILS)
+                ->setTabTitle('sulu_admin.details')
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
+                ->setEditView(FormAdminKeys::EDIT_VIEW)
+                ->setParent(FormAdminKeys::ADD_VIEW)
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(FormAdminKeys::EDIT_VIEW, '/forms/:id', 'sulu_admin.resource_tabs')
+                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
+                ->setOption('backView', FormAdminKeys::LIST_VIEW)
+                ->setOption('titleProperty', 'title')
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.details', '/details')
+                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                ->setFormKey(FormAdminKeys::FORM_DETAILS)
+                ->setTabTitle('sulu_admin.details')
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('sulu_admin.delete'), new ToolbarAction('yiggle_form_wizard.export')])
+                ->setParent(FormAdminKeys::EDIT_VIEW)
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.steps', '/steps')
+                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                ->setFormKey(FormAdminKeys::FORM_STEPS)
+                ->setTabTitle('yiggle_form_wizard.tabs.steps')
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
+                ->setParent(FormAdminKeys::EDIT_VIEW)
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email')
+                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                ->setFormKey(FormAdminKeys::FORM_EMAIL)
+                ->setTabTitle('yiggle_form_wizard.tabs.email')
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.mail_preview'), new ToolbarAction('yiggle_form_wizard.test_mail')])
+                ->setParent(FormAdminKeys::EDIT_VIEW)
+                ->setOption('routerAttributesToFormRequest', ['id'])
+                ->setOption('routerAttributesToFormMetadata', ['id'])
+        );
+    }
+
+    #[\Override]
+    public function getSecurityContexts(): array
+    {
+        return [
+            'Sulu' => [
+                'Form Wizard' => [
+                    FormAdminPermissions::SECURITY_CONTEXT => [
+                        PermissionTypes::VIEW,
+                        PermissionTypes::ADD,
+                        PermissionTypes::EDIT,
+                        PermissionTypes::DELETE,
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Read by the admin JavaScript, also when the commerce module is off.
+     *
+     * @return array{commerceEnabled: bool}
+     */
+    #[\Override]
+    public function getConfig(): array
+    {
+        return [
+            'commerceEnabled' => $this->commerce->isEnabled(),
+        ];
+    }
+
+    #[\Override]
+    public function getConfigKey(): string
+    {
+        return 'yiggle_form_wizard';
+    }
+
+    private function canView(): bool
+    {
+        return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
+    }
+}

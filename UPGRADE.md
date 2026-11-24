@@ -100,6 +100,18 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### One Sulu `Admin` per context (FW-703g2)
+
+- `Infrastructure\Sulu\Admin\FormWizardAdmin` is split into `Form\…\FormAdmin`, `Submission\…\SubmissionAdmin`,
+  `Webhook\…\WebhookAdmin`, `Commerce\…\CommerceAdmin` (commerce on only) and `Processing\…\ProcessingAdmin`, each in
+  `<Context>\Infrastructure\Sulu\Admin`. Navigation, views, tab order and permissions are unchanged; Sulu priorities
+  (40 to 5) keep the order. `FormAdmin` owns the "Forms" menu item (`FormAdminKeys::NAVIGATION_ITEM`) and the
+  `yiggle_form_wizard` admin config. Hosts that decorated or replaced `FormWizardAdmin` must target the new class.
+- View, navigation and metadata keys moved to `Form\Application\Admin\FormAdminKeys`,
+  `Commerce\Application\Admin\CommerceAdminKeys` and `ProcessingAdminKeys::VIEW` / `OVERVIEW_VIEW_TYPE`.
+  `FormWizardKeys` keeps its core constants as aliases; its `*DISCOUNT*` constants are removed (core may not use
+  Commerce): use `CommerceAdminKeys`.
+
 ### Extensible form and submission entities (FW-703f)
 
 - New `BaseWizardForm` / `BaseWizardSubmission` mapped superclasses; `WizardForm` / `WizardSubmission` stay the

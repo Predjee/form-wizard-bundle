@@ -29,6 +29,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->load('Yiggle\\FormWizardBundle\\Processing\\', '../../src/Processing/')
         ->exclude([
+            __DIR__ . '/../../src/Processing/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Processing/UserInterface/Controller/Admin/',
         ]);
 
@@ -41,5 +42,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             'Yiggle\\FormWizardBundle\\Processing\\UserInterface\\Controller\\Admin\\',
             '../../src/Processing/UserInterface/Controller/Admin/'
         );
+        $services->load('Yiggle\\FormWizardBundle\\Processing\\Infrastructure\\Sulu\\', '../../src/Processing/Infrastructure/Sulu/');
     }
 };

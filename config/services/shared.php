@@ -6,7 +6,6 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\PropertyResolver\WizardSelectionPropertyResolver;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader;
@@ -44,9 +43,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     $services->load('Yiggle\\FormWizardBundle\\Infrastructure\\Sulu\\', '../../src/Infrastructure/Sulu/');
-
-    $services->get(FormWizardAdmin::class)
-        ->tag('sulu.admin');
 
     $services->get(WizardSelectionPropertyResolver::class)
         ->tag('sulu.property_resolver', [

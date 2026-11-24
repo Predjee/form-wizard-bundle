@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
     // Mapped even while the module is off, so switching it does not make schema tools drop the commerce tables
@@ -27,7 +27,7 @@ return static function (ContainerBuilder $builder): void {
 
     $builder->prependExtensionConfig('sulu_admin', [
         'resources' => [
-            FormWizardKeys::RESOURCE_KEY_DISCOUNT_CODES => [
+            CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES => [
                 'routes' => [
                     'list' => 'fw_discount_codes_list',
                     'detail' => 'fw_discount_codes_detail',

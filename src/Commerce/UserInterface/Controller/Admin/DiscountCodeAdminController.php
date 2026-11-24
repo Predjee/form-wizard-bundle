@@ -14,10 +14,11 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 
 /**
  * @internal Discount codes in the Sulu admin; managed by everyone who may manage forms.
@@ -46,7 +47,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
 
         return new JsonResponse([
             '_embedded' => [
-                FormWizardKeys::RESOURCE_KEY_DISCOUNT_CODES => array_map(fn (DiscountCode $code): array => $this->row($code, $locale), $result['items']),
+                CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES => array_map(fn (DiscountCode $code): array => $this->row($code, $locale), $result['items']),
             ],
             'total' => $result['total'],
             'page' => $page,
@@ -95,7 +96,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[\Override]
     public function getSecurityContext(): string
     {
-        return FormWizardKeys::SECURITY_CONTEXT;
+        return FormAdminPermissions::SECURITY_CONTEXT;
     }
 
     #[\Override]
