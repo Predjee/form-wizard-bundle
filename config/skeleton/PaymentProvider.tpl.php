@@ -7,7 +7,7 @@ namespace <?= $namespace ?>;
 use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
-use Yiggle\FormWizardBundle\Infrastructure\Payment\Attribute\AsPaymentProvider;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
 
 #[AsPaymentProvider(alias: '<?= $alias ?>')]
 final class <?= $class_name ?> implements PaymentProviderInterface

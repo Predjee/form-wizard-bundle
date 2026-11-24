@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
 
-final class MinimalTestKernel extends Kernel
+class MinimalTestKernel extends Kernel
 {
     use MicroKernelTrait;
 
@@ -29,13 +29,18 @@ final class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v10';
+        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v11' . ($this->commerceEnabled() ? '' : '_nocommerce');
     }
 
     #[\Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/logs_minimal';
+        return sys_get_temp_dir() . '/fw_bundle/logs_minimal' . ($this->commerceEnabled() ? '' : '_nocommerce');
+    }
+
+    protected function commerceEnabled(): bool
+    {
+        return true;
     }
 
     protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
@@ -72,9 +77,12 @@ final class MinimalTestKernel extends Kernel
                 'max_completions' => 0,
                 'max_previews' => 0,
             ],
-            'payment' => [
-                'fake' => [
-                    'enabled' => true,
+            'commerce' => [
+                'enabled' => $this->commerceEnabled(),
+                'payment' => [
+                    'fake' => [
+                        'enabled' => true,
+                    ],
                 ],
             ],
         ]);
@@ -105,6 +113,9 @@ final class MinimalTestKernel extends Kernel
         ]);
 
         $loader->load(dirname(__DIR__) . '/config/services_test.php');
+        if ($this->commerceEnabled()) {
+            $loader->load(dirname(__DIR__) . '/config/services_test_commerce.php');
+        }
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

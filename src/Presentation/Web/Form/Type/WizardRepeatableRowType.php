@@ -14,10 +14,10 @@ use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Presentation\Web\Commerce\Form\ReceiptTriggerDecider;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Receipt\ReceiptTriggerDecider;
 
 /**
  * @extends AbstractType<mixed>
@@ -26,7 +26,7 @@ final class WizardRepeatableRowType extends AbstractType
 {
     public function __construct(
         private readonly WizardFieldTypeRegistry $registry,
-        private readonly ReceiptTriggerDecider $receiptTriggerDecider,
+        private readonly ?ReceiptTriggerDecider $receiptTriggerDecider,
         private readonly ConditionEvaluatorInterface $evaluator,
         private readonly ConditionRowAttributes $attributes,
         private readonly ConditionalFieldOptions $fieldOptions,
@@ -66,7 +66,7 @@ final class WizardRepeatableRowType extends AbstractType
                 'data-yw-width' => $width,
             ]);
 
-            if ($this->receiptTriggerDecider->shouldAttach($handler, $fieldConfig)) {
+            if ($this->receiptTriggerDecider?->shouldAttach($handler, $fieldConfig) === true) {
                 $opts['attr'] = $this->receiptTriggerDecider->withReceiptTriggerAttr($opts['attr']);
             }
 

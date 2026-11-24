@@ -14,16 +14,16 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentInitiationFailed;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
-use Yiggle\FormWizardBundle\Application\Service\PaymentInitiationFailed;
-use Yiggle\FormWizardBundle\Application\Service\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
 use Yiggle\FormWizardBundle\Application\Service\WizardCompletionState;
 use Yiggle\FormWizardBundle\Application\UseCase\CompleteWizard\CompleteWizard;
@@ -47,9 +47,9 @@ final readonly class WizardRuntime
         private WizardCompletionState $completionState,
         private ReturnUrlServiceInterface $returnUrlService,
         private ConditionEvaluatorInterface $conditionEvaluator,
-        private PaymentStatusProcessor $paymentStatusProcessor,
+        private ?PaymentStatusProcessor $paymentStatusProcessor,
         private WizardSubmissionRepositoryInterface $submissions,
-        private WizardPaymentInitiatorInterface $paymentInitiator,
+        private ?WizardPaymentInitiatorInterface $paymentInitiator,
         private WizardPrefill $prefill,
         private ?SpamGuard $spamGuard = null,
         private ?TranslatorInterface $translator = null,
@@ -261,16 +261,17 @@ final readonly class WizardRuntime
 
         try {
             $status = $this->completionState->consumePaymentStatus($id);
-            if ($status === null || $request->isMethod('POST')) {
+            if (($status === null || $request->isMethod('POST')) && $this->paymentStatusProcessor !== null) {
                 $status = $this->paymentStatusProcessor->processBySubmissionUuid($submission->getUuid())
                     ?? PaymentStatus::Pending;
             }
+            $status ??= PaymentStatus::Pending;
         } catch (\Throwable) {
             $status = PaymentStatus::Pending;
         }
 
         $retryToken = $this->completionState->getRetryToken($id);
-        if ($request->isMethod('POST') && $request->request->has('fw_retry')) {
+        if ($this->paymentInitiator !== null && $request->isMethod('POST') && $request->request->has('fw_retry')) {
             if (! hash_equals($retryToken, $request->request->getString('_token'))) {
                 return WizardRuntimeResult::response(new Response('', Response::HTTP_FORBIDDEN));
             }

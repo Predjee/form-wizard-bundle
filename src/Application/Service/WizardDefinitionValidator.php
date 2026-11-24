@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Service;
 
-use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
@@ -23,7 +23,7 @@ final readonly class WizardDefinitionValidator
 {
     public function __construct(
         private WizardFieldTypeRegistryInterface $fieldTypes,
-        private PaymentProviderRegistryInterface $paymentProviders,
+        private ?PaymentProviderRegistryInterface $paymentProviders = null,
     ) {
     }
 
@@ -113,6 +113,10 @@ final readonly class WizardDefinitionValidator
     {
         if ($form->getPaymentSettings()->getPaymentMode() === PaymentMode::None) {
             return [];
+        }
+
+        if ($this->paymentProviders === null) {
+            return ['Payment is enabled, but commerce is disabled (yiggle_form_wizard.commerce.enabled).'];
         }
 
         $problems = $this->priceProblems($form->getPaymentSettings()->getFixedAmount(), 'the fixed amount');

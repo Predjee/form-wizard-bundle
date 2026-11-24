@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Commerce;
 
+use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentInitiationFailed;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Application\Service\PaymentInitiationFailed;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;

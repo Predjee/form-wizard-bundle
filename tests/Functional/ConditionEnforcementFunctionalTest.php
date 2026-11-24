@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
-use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;

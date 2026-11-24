@@ -12,7 +12,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Yaml\Yaml;
-use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
@@ -31,11 +31,11 @@ final class DebugFormWizardCommand extends Command
      */
     public function __construct(
         private readonly WizardFieldTypeRegistryInterface $fieldTypes,
-        private readonly PaymentProviderRegistryInterface $paymentProviders,
         #[AutowireIterator('yiggle_form_wizard.wizard_notifier')]
         private readonly iterable $notifiers,
         #[Autowire(param: 'yiggle_form_wizard.config')]
         private readonly array $config,
+        private readonly ?PaymentProviderRegistryInterface $paymentProviders = null,
     ) {
         parent::__construct();
     }
@@ -60,13 +60,15 @@ final class DebugFormWizardCommand extends Command
         }
         $io->table(['Key', 'Handler', 'Price', 'Prefill', 'In group', 'Display only'], $rows);
 
-        $io->section('Payment providers');
-        $enabled = $this->paymentProviders->enabled();
-        $rows = [];
-        foreach ($this->paymentProviders->all() as $alias => $provider) {
-            $rows[] = [$alias, $provider::class, $yes(isset($enabled[$alias]))];
+        if ($this->paymentProviders !== null) {
+            $io->section('Payment providers');
+            $enabled = $this->paymentProviders->enabled();
+            $rows = [];
+            foreach ($this->paymentProviders->all() as $alias => $provider) {
+                $rows[] = [$alias, $provider::class, $yes(isset($enabled[$alias]))];
+            }
+            $io->table(['Alias', 'Class', 'Enabled'], $rows);
         }
-        $io->table(['Alias', 'Class', 'Enabled'], $rows);
 
         $io->section('Notifiers');
         $io->listing(array_map(static fn (WizardNotifierInterface $notifier): string => $notifier::class, [...$this->notifiers]));

@@ -11,7 +11,7 @@ use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
-use Yiggle\FormWizardBundle\Infrastructure\Payment\Fake\FakePaymentProvider;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider;
 
 final class FakePaymentFunctionalTest extends FunctionalTestCase
 {

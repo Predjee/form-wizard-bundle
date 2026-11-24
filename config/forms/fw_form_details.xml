@@ -227,7 +227,7 @@
                         <title>yiggle_form_wizard.admin.payment_mode</title>
                     </meta>
                     <params>
-                        <param name="values" type="expression" value="service('Yiggle\\FormWizardBundle\\Infrastructure\\Sulu\\Admin\\Provider\\PaymentProviderValuesProvider').getValues()"/>
+                        <param name="values" type="expression" value="service('Yiggle\\FormWizardBundle\\Infrastructure\\Commerce\\Sulu\\Provider\\PaymentProviderValuesProvider').getValues()"/>
                     </params>
                 </property>
                 <property name="currency" type="single_select" visibleCondition='paymentMode != "none"' colspan="6">

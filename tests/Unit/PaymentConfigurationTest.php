@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
-use Yiggle\FormWizardBundle\Infrastructure\Payment\Fake\FakePaymentProvider;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
 
 final class PaymentConfigurationTest extends TestCase

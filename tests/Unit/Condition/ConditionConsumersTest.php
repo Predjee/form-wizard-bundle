@@ -9,9 +9,10 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
+use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
@@ -19,7 +20,6 @@ use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
-use Yiggle\FormWizardBundle\Application\Service\PriceCalculator;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
@@ -100,7 +100,7 @@ final class ConditionConsumersTest extends TestCase
 
             return true;
         }));
-        $notifier = new EmailNotifier($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface::class));
+        $notifier = new EmailNotifier($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface::class));
         $notifier->notify($wizard, $submission);
     }
 

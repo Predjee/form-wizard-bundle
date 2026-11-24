@@ -15,7 +15,7 @@ use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
-use Yiggle\FormWizardBundle\Infrastructure\Payment\Provider\MollieProvider;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Mollie\MollieProvider;
 
 final class MollieProviderTest extends TestCase
 {

@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional;
+
+use Symfony\Component\Routing\RouterInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistry;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentStatusProcessor;
+use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
+use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
+use Yiggle\FormWizardBundle\Application\Service\NullPriceCalculator;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider;
+use Yiggle\FormWizardBundle\Tests\Kernel\CommerceDisabledTestKernel;
+
+final class CommerceDisabledFunctionalTest extends FunctionalTestCase
+{
+    public function testContainerHasNoCommerceServices(): void
+    {
+        $container = self::getContainer();
+
+        foreach ([PaymentProviderRegistry::class, PaymentStatusProcessor::class, PriceCalculator::class, WizardPaymentInitiatorInterface::class, FakePaymentProvider::class] as $id) {
+            self::assertFalse($container->has($id), $id . ' should not be registered');
+        }
+        self::assertInstanceOf(NullPriceCalculator::class, $container->get(PriceCalculatorInterface::class));
+        self::assertInstanceOf(DirectCompletionGate::class, $container->get(CompletionGateInterface::class));
+    }
+
+    public function testPaymentRoutesDoNotExist(): void
+    {
+        $router = self::getContainer()->get(RouterInterface::class);
+        self::assertInstanceOf(RouterInterface::class, $router);
+        $routes = $router->getRouteCollection();
+
+        foreach (['fw_wizard_pay', 'fw_wizard_payment_webhook', 'fw_fake_payment'] as $name) {
+            self::assertNull($routes->get($name), $name . ' should not be routed');
+        }
+        self::assertNotNull($routes->get('fw_wizard'));
+    }
+
+    public function testFormWithAnEarlierPriceFieldCompletesWithoutPayment(): void
+    {
+        $this->paidWizard();
+
+        $crawler = $this->client->request('GET', '/_wizard/priced');
+        self::assertResponseIsSuccessful();
+
+        $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
+            'wizard_flow[only][name]' => 'Ann',
+            'wizard_flow[only][tshirt]' => '1',
+        ]));
+
+        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        self::assertCount(1, $submissions);
+        self::assertSame(SubmissionStatus::Completed, $submissions[0]->getStatus());
+        self::assertSame(0, $submissions[0]->getTotalAmountCents());
+        self::assertNull($submissions[0]->getLatestPayment());
+    }
+
+    #[\Override]
+    protected static function getKernelClass(): string
+    {
+        return CommerceDisabledTestKernel::class;
+    }
+
+    private function paidWizard(): void
+    {
+        $this->client->disableReboot();
+        $wizard = new WizardForm('priced');
+        $wizard->setTitle('Priced');
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $step = new WizardStep('only');
+        $step->setTitle('Only');
+        $wizard->addStep($step);
+
+        $position = 0;
+        foreach ([
+            'name' => ['text', []],
+            'tshirt' => [
+                'checkbox_with_price', [
+                    'price' => '12.50',
+                ]],
+        ] as $name => [$type, $config]) {
+            $field = new WizardField($name . '-field');
+            $field->setName($name);
+            $field->setLabel(ucfirst($name));
+            $field->setType($type);
+            $field->setConfig($config);
+            $link = new WizardStepField($step, $field);
+            $link->setPosition($position++);
+            $step->addStepField($link);
+            $this->em->persist($field);
+        }
+
+        $this->em->persist($wizard);
+        $this->em->flush();
+    }
+}

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
+use Yiggle\FormWizardBundle\Application\Commerce\Contract\PaymentRetryUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
-use Yiggle\FormWizardBundle\Application\Contract\PaymentRetryUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;

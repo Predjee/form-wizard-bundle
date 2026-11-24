@@ -14,21 +14,9 @@ admin_submission_export_controller:
     resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardSubmissionExportController.php
     type: attribute
 
-payment_webhook_controller:
-    resource: ../../src/Presentation/Web/Controller/PaymentWebhookController.php
-    type: attribute
-
-wizard_controller:
-    resource: ../../src/Presentation/Web/Controller/WizardController.php
-    type: attribute
-
-receipt_preview_controller:
-    resource: ../../src/Presentation/Web/Controller/ReceiptPreviewController.php
-    type: attribute
-
-payment_retry_controller:
-    resource: ../../src/Presentation/Web/Controller/PaymentRetryController.php
-    type: attribute
+form_wizard_website:
+    resource: website
+    type: yiggle_form_wizard
 
 admin_test_mail_controller:
     resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardTestMailController.php
@@ -44,8 +32,4 @@ admin_processing_controller:
 
 admin_submission_controller:
     resource: ../../src/Infrastructure/Sulu/Admin/Controller/WizardSubmissionAdminController.php
-    type: attribute
-
-fake_payment_controller:
-    resource: ../../src/Presentation/Web/Controller/FakePaymentController.php
     type: attribute

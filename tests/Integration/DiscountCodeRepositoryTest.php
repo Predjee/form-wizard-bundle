@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Integration;
 
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\FormWizardBundle\Domain\Entity\DiscountCode;
-use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\DiscountCodeRepository;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Persistence\DiscountCodeRepository;
 
 final class DiscountCodeRepositoryTest extends IntegrationTestCase
 {

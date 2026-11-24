@@ -9,10 +9,10 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Application\Service\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Presentation\Web\Controller\PaymentWebhookController;
+use Yiggle\FormWizardBundle\Presentation\Web\Commerce\Controller\PaymentWebhookController;
 
 final class PaymentWebhookControllerTest extends TestCase
 {

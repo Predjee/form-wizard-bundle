@@ -4,20 +4,19 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Yiggle\FormWizardBundle\Application\Contract\MediaUrlResolverInterface;
-use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Upload\SuluFileDownloadUrlGenerator;
 use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
+use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\MailLogoUrlResolverInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluAdminMailRecipient;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluMailLogoUrlResolver;
+use Yiggle\FormWizardBundle\Application\Contract\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Provider\EmailFieldProvider;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Provider\PaymentProviderValuesProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Provider\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\PropertyResolver\WizardSelectionPropertyResolver;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluAdminMailRecipient;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Mail\SuluMailLogoUrlResolver;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Upload\SuluFileDownloadUrlGenerator;
 use Yiggle\FormWizardBundle\Presentation\Web\Controller\WizardContentController;
 
 return static function (ContainerConfigurator $container): void {
@@ -43,7 +42,9 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(FileDownloadUrlGeneratorInterface::class, SuluFileDownloadUrlGenerator::class);
 
     $services->get(WizardSelectionPropertyResolver::class)
-        ->tag('sulu.property_resolver', ['type' => 'single_wizard_selection']);
+        ->tag('sulu.property_resolver', [
+            'type' => 'single_wizard_selection',
+        ]);
 
     $services->get(WizardResourceLoader::class)
         ->tag('sulu.resource_loader', [
@@ -51,7 +52,6 @@ return static function (ContainerConfigurator $container): void {
         ]);
 
     $services->get(EmailFieldProvider::class)->public();
-    $services->get(PaymentProviderValuesProvider::class)->public();
     $services->get(RenderVariantProviderValuesProvider::class)->public();
 
     $services->set(WizardContentController::class)

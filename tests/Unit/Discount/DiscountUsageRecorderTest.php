@@ -6,9 +6,9 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
+use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountUsageRecorder;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
-use Yiggle\FormWizardBundle\Application\Service\DiscountResolver;
-use Yiggle\FormWizardBundle\Application\Service\DiscountUsageRecorder;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\DiscountCode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;

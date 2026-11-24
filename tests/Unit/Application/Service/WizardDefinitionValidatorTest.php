@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Service;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Application\Service\WizardDefinitionValidator;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;

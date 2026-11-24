@@ -16,18 +16,18 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
-use Yiggle\FormWizardBundle\Application\Service\DiscountResolver;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Presentation\Web\Commerce\Form\DiscountCodeField;
+use Yiggle\FormWizardBundle\Presentation\Web\Commerce\Form\ReceiptTriggerDecider;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Discount\DiscountCodeField;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Receipt\ReceiptTriggerDecider;
 use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
 
 /**
@@ -37,13 +37,13 @@ final class DynamicWizardStepType extends AbstractType
 {
     public function __construct(
         private readonly WizardFieldTypeRegistry $registry,
-        private readonly ReceiptTriggerDecider $receiptTriggerDecider,
+        private readonly ?ReceiptTriggerDecider $receiptTriggerDecider,
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
         private readonly ConditionRowAttributes $conditionRowAttributes,
         private readonly ConditionalFieldOptions $conditionalFieldOptions,
         private readonly WizardPrefill $prefill,
-        private readonly DiscountCodeField $discountCodeField,
+        private readonly ?DiscountCodeField $discountCodeField,
         private readonly ?CapacityService $capacity = null,
         private readonly ?TranslatorInterface $translator = null,
     ) {
@@ -91,7 +91,7 @@ final class DynamicWizardStepType extends AbstractType
                 $fieldOptions['data'] = $suggested[$name];
             }
 
-            if ($this->receiptTriggerDecider->shouldAttach($handler, $config)) {
+            if ($this->receiptTriggerDecider?->shouldAttach($handler, $config) === true) {
                 $fieldOptions['attr'] = $this->receiptTriggerDecider->withReceiptTriggerAttr($fieldOptions['attr'] ?? []);
             }
 
@@ -108,7 +108,7 @@ final class DynamicWizardStepType extends AbstractType
         }
 
         $wizard = $step->getForm();
-        if ($wizard->getPaymentSettings()->isDiscountCodesEnabled() && $this->isLastStep($step)) {
+        if ($this->discountCodeField !== null && $wizard->getPaymentSettings()->isDiscountCodesEnabled() && $this->isLastStep($step)) {
             [$type, $options] = $this->discountCodeField->definition($wizard);
             $builder->add(DiscountResolver::CODE_FIELD, $type, $options);
         }

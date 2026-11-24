@@ -12,12 +12,12 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
-use Yiggle\FormWizardBundle\Application\Service\DiscountResolver;
 use Yiggle\FormWizardBundle\Domain\Entity\DiscountCode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Discount\DiscountCodeField;
-use Yiggle\FormWizardBundle\Presentation\Web\Form\Receipt\ReceiptTriggerDecider;
+use Yiggle\FormWizardBundle\Presentation\Web\Commerce\Form\DiscountCodeField;
+use Yiggle\FormWizardBundle\Presentation\Web\Commerce\Form\ReceiptTriggerDecider;
 
 final class DiscountCodeFieldTest extends TestCase
 {

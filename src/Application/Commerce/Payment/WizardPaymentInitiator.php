@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Application\Commerce\Payment;
+
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
+use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent;
+use Yiggle\FormWizardBundle\Application\Event\WizardPaymentInitiatedEvent;
+use Yiggle\FormWizardBundle\Application\Service\CapacityService;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Message\SendStatusMail;
+
+/**
+ * @internal Responsible for initiating payment flows. This class is an internal
+ *           orchestration service and not part of the public API.
+ */
+final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInterface
+{
+    public function __construct(
+        private PaymentProviderRegistryInterface $providers,
+        private WizardSubmissionRepositoryInterface $submissions,
+        private EventBusInterface $eventBus,
+        private MessageBusInterface $bus,
+        private ?CapacityService $capacity = null,
+    ) {
+    }
+
+    /**
+     * Starts a new payment attempt; every call (also a retry) creates a new `SubmissionPayment`.
+     * On failure the attempt is marked failed, `WizardPaymentFailedEvent` is dispatched and the error rethrown.
+     *
+     * @throws \RuntimeException when payment initiation fails.
+     */
+    public function startPayment(WizardFormInterface $wizard, WizardSubmissionInterface $submission): string
+    {
+        $alias = $wizard->getPaymentSettings()->getPaymentProvider();
+        if (! $alias) {
+            throw new \RuntimeException('Wizard has no payment provider configured.');
+        }
+        if ($submission->getStatus()->isFinal()) {
+            throw new \RuntimeException('The submission is already completed or cancelled.');
+        }
+
+        $payment = null;
+        try {
+            $provider = $this->providers->get($alias);
+
+            // The place is reserved before the payment starts, outside the lock so the provider call never holds it.
+            $reserve = fn (): SubmissionPayment => $this->reserve($submission, $alias);
+            $payment = $this->capacity?->guard($wizard, $submission->getData(), $reserve, $submission->getUuid()) ?? $reserve();
+
+            $paymentUrl = $provider->startPayment($payment);
+            if (! is_string($paymentUrl) || trim($paymentUrl) === '') {
+                throw new \RuntimeException(sprintf('Payment provider "%s" returned an empty paymentUrl.', $alias));
+            }
+        } catch (\Throwable $exception) {
+            if ($payment instanceof SubmissionPayment) {
+                $payment->transitionTo(PaymentStatus::Failed);
+                $this->submissions->save($submission);
+            }
+            $this->eventBus->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $exception, $payment instanceof SubmissionPayment ? $payment : null));
+
+            throw $exception;
+        }
+
+        $this->submissions->save($submission);
+
+        $this->eventBus->dispatch(new WizardPaymentInitiatedEvent($wizard, $submission, $paymentUrl, $payment));
+
+        $this->scheduleReminder($wizard, $submission);
+
+        return $paymentUrl;
+    }
+
+    private function reserve(WizardSubmissionInterface $submission, string $alias): SubmissionPayment
+    {
+        $payment = new SubmissionPayment($submission, $submission->getTotalAmountCents() ?? 0, $submission->getCurrency(), $alias);
+        $payment->markStarted();
+        $submission->addPayment($payment);
+        $submission->setStatus(SubmissionStatus::AwaitingPayment);
+        $this->submissions->save($submission);
+
+        return $payment;
+    }
+
+    // The handler checks the age again, so a transport that ignores the delay cannot send it early.
+    private function scheduleReminder(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    {
+        $reminder = $wizard->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
+        if (! $reminder->enabled) {
+            return;
+        }
+
+        $this->bus->dispatch(
+            new SendStatusMail($submission->getUuid(), StatusMailType::PaymentReminder->value),
+            [new DelayStamp($reminder->afterHours * 3_600_000)],
+        );
+    }
+}

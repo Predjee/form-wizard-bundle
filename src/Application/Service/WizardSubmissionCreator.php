@@ -6,8 +6,10 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
+use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
@@ -36,7 +38,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         private ConditionEvaluatorInterface $conditionEvaluator,
         private CompletionGateInterface $completionGate,
         private ?UploadFinalizer $uploads = null,
-        private DiscountResolver $discounts = new DiscountResolver(),
+        private ?DiscountResolver $discounts = null,
         private ?CapacityService $capacity = null,
     ) {
     }
@@ -46,15 +48,15 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
      */
     public function create(WizardFormInterface $wizard, WizardFlowData $data, string $currency): array
     {
-        $submittedData = $this->discounts->snapshot($wizard, $this->conditionEvaluator->visibleFields($wizard, $data->steps)->filter($data->steps));
+        $visibleData = $this->conditionEvaluator->visibleFields($wizard, $data->steps)->filter($data->steps);
+        $submittedData = $this->discounts?->snapshot($wizard, $visibleData) ?? $visibleData;
         $request = $this->requestStack->getCurrentRequest();
-        $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
 
         $submission = $this->factory->createNew();
 
         $submission->setForm($wizard);
         $submission->setData($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData);
-        $submission->setTotalAmountCents($receipt->getTotalCents());
+        $submission->setTotalAmountCents($this->priceCalculator->getReceipt($wizard, $submittedData)->getTotalCents());
         $submission->setCurrency($currency);
 
         if ($request instanceof Request) {

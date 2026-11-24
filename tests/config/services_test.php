@@ -9,7 +9,6 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\DiscountCodeAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\ProcessingAdminController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Controller\WebhookAttemptAdminController;
@@ -38,10 +37,6 @@ return static function (ContainerConfigurator $container): void {
         ->autoconfigure()
         ->public();
 
-    $services->set(\Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider::class)
-        ->tag('yiggle_form_wizard.payment_provider', [
-            'alias' => 'test',
-        ]);
     $services->set(SubmissionCsvExporter::class);
 
     $services->set(WizardSubmissionCreator::class);
@@ -99,8 +94,6 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(SubmissionDetailBuilder::class);
     $services->set(WizardSubmissionAdminController::class)
-        ->tag('controller.service_arguments');
-    $services->set(DiscountCodeAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(WebhookAttemptAdminController::class)
         ->tag('controller.service_arguments');
