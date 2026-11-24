@@ -41,7 +41,7 @@ final class CheckboxFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
                 'name' => 'defaultChecked',
                 'type' => 'checkbox',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.checkbox.default_checked',
+                    'title' => 'yiggle_form_wizard.form.field.checkbox.default_checked',
                     'type' => 'toggler',
                 ],
                 'colspan' => 6,

@@ -33,7 +33,7 @@ export default class OpenSubmissionToolbarAction extends AbstractListToolbarActi
   getToolbarItemConfig() {
     return {
       type: 'button',
-      label: translate('yiggle_form_wizard.submissions.detail.open'),
+      label: translate('yiggle_form_wizard.submission.detail.open'),
       icon: 'su-eye',
       disabled: this.listStore.selectionIds.length !== 1,
       onClick: this.handleClick,

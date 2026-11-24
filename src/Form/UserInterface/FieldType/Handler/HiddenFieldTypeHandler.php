@@ -41,7 +41,7 @@ final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
                 'name' => 'value',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.hidden.value',
+                    'title' => 'yiggle_form_wizard.form.field.hidden.value',
                 ],
                 'colspan' => 6,
             ],

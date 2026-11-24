@@ -22,7 +22,7 @@ interface SubmissionDetailContributorInterface
 
     /**
      * @return list<array{string, \DateTimeImmutable}> events as [label key, moment]; the admin translates
-     *         `yiggle_form_wizard.submissions.timeline.<key>`
+     *         `yiggle_form_wizard.submission.timeline.<key>`
      */
     public function timeline(WizardSubmissionInterface $submission): array;
 }

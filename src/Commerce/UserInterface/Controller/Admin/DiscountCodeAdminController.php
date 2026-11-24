@@ -117,18 +117,18 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     {
         $value = DiscountCode::normalize(\is_string($data['code'] ?? null) ? $data['code'] : '');
         if (preg_match('/^[A-Z0-9_-]{3,64}$/D', $value) !== 1) {
-            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.discount_codes.invalid_code'));
+            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.commerce.discount_codes.invalid_code'));
         }
         $existing = $this->codes->findByCode($value);
         if ($existing !== null && $existing->getUuid() !== $code->getUuid()) {
-            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.discount_codes.duplicate_code'));
+            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.commerce.discount_codes.duplicate_code'));
         }
 
         $type = DiscountType::tryFrom(\is_string($data['type'] ?? null) ? $data['type'] : '') ?? DiscountType::Percentage;
         $amount = is_numeric($data['value'] ?? null) ? (float) $data['value'] : 0.0;
         $cents = $type === DiscountType::Percentage ? (int) round($amount) : (int) round($amount * 100);
         if ($cents <= 0 || ($type === DiscountType::Percentage && $cents > 100)) {
-            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.discount_codes.invalid_value'));
+            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.commerce.discount_codes.invalid_value'));
         }
 
         $forms = [];
@@ -157,7 +157,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
         try {
             return new \DateTimeImmutable($value);
         } catch (\Exception) {
-            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.discount_codes.invalid_date'));
+            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.commerce.discount_codes.invalid_date'));
         }
     }
 
@@ -194,11 +194,11 @@ final class DiscountCodeAdminController extends AbstractController implements Se
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $code->getMaxUses() === null
                 ? (string) $code->getUses()
-                : $this->translator->trans('yiggle_form_wizard.discount_codes.uses_of', [
+                : $this->translator->trans('yiggle_form_wizard.commerce.discount_codes.uses_of', [
                     '{used}' => $code->getUses(),
                     '{max}' => $code->getMaxUses(),
                 ], 'admin', $locale),
-            'forms' => $code->getForms() === [] ? $this->translator->trans('yiggle_form_wizard.discount_codes.all_forms', [], 'admin', $locale) : (string) \count($code->getForms()),
+            'forms' => $code->getForms() === [] ? $this->translator->trans('yiggle_form_wizard.commerce.discount_codes.all_forms', [], 'admin', $locale) : (string) \count($code->getForms()),
             'active' => $code->isActive(),
         ];
     }

@@ -29,19 +29,19 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
 
         $stepsBlock = new FieldMetadata('steps');
         $stepsBlock->setType('block');
-        $stepsBlock->setLabel($this->translator->trans('yiggle_form_wizard.admin.steps', [], 'admin', $locale), $locale);
+        $stepsBlock->setLabel($this->translator->trans('yiggle_form_wizard.form.steps', [], 'admin', $locale), $locale);
         $stepsBlock->setDefaultType('step');
         $stepsBlock->setMinOccurs(1);
 
         $stepType = new FormMetadata();
         $stepType->setKey('step');
-        $stepType->setTitle($this->translator->trans('yiggle_form_wizard.admin.step', [], 'admin', $locale), $locale);
+        $stepType->setTitle($this->translator->trans('yiggle_form_wizard.form.step', [], 'admin', $locale), $locale);
 
         $this->addStepFields($stepType, $locale);
 
         $fieldsBlock = new FieldMetadata('fields');
         $fieldsBlock->setType('block');
-        $fieldsBlock->setLabel($this->translator->trans('yiggle_form_wizard.admin.fields', [], 'admin', $locale), $locale);
+        $fieldsBlock->setLabel($this->translator->trans('yiggle_form_wizard.form.fields', [], 'admin', $locale), $locale);
 
         $handlers = $this->registry->all();
         if (! empty($handlers)) {
@@ -63,13 +63,13 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
     {
         $titleField = new FieldMetadata('title');
         $titleField->setType('text_line');
-        $titleField->setLabel($this->translator->trans('yiggle_form_wizard.admin.step_title', [], 'admin', $locale), $locale);
+        $titleField->setLabel($this->translator->trans('yiggle_form_wizard.form.step_title', [], 'admin', $locale), $locale);
         $titleField->setRequired(true);
         $stepType->addItem($titleField);
 
         $instructionField = new FieldMetadata('stepInstruction');
         $instructionField->setType('text_area');
-        $instructionField->setLabel($this->translator->trans('yiggle_form_wizard.admin.step_instruction', [], 'admin', $locale), $locale);
+        $instructionField->setLabel($this->translator->trans('yiggle_form_wizard.form.step_instruction', [], 'admin', $locale), $locale);
         $stepType->addItem($instructionField);
 
         $stepType->addItem($this->conditionFields->createConditionField('step', $locale));

@@ -114,7 +114,7 @@ final readonly class SubmissionDetailBuilder
         usort($events, static fn (array $a, array $b): int => $a[1] <=> $b[1]);
 
         return array_map(fn (array $event): array => [
-            'label' => $this->label('yiggle_form_wizard.submissions.timeline.' . $event[0], $locale),
+            'label' => $this->label('yiggle_form_wizard.submission.timeline.' . $event[0], $locale),
             'at' => $event[1]->format(\DATE_ATOM),
         ], $events);
     }
@@ -136,7 +136,7 @@ final readonly class SubmissionDetailBuilder
     {
         $label = $this->translator->trans($key, [], self::DOMAIN, $locale);
 
-        return $label === $key ? $this->translator->trans('yiggle_form_wizard.submissions.timeline.mail.other', [], self::DOMAIN, $locale) : $label;
+        return $label === $key ? $this->translator->trans('yiggle_form_wizard.submission.timeline.mail.other', [], self::DOMAIN, $locale) : $label;
     }
 
     private function display(mixed $value, string $locale): string

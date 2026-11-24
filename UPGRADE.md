@@ -100,6 +100,33 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### Admin translation keys prefixed per context (FW-703g3a)
+
+Every key in the `admin` translation domain now starts with its context:
+`yiggle_form_wizard.{form,submission,commerce,mail,webhook,processing}.*`. Sulu form and list metadata keys
+(`fw_form_details`, `fw_submissions_list`, …) did not change. Website keys (`yiggle_form_wizard` domain) are
+unchanged until FW-703g3b. Hosts that override admin translations, or use these keys in their own admin
+metadata or JS, must rename them:
+
+| Old prefix (`yiggle_form_wizard.`) | New prefix (`yiggle_form_wizard.`) |
+|---|---|
+| `forms`, `navigation.forms`, `navigation.manage`, `tabs.*`, `choices.*` | `form.` + the same rest |
+| `admin.field.*`, `admin.email.*`, `admin.condition.*`, `admin.mail_variables.*` | `form.field.*`, `form.email.*`, `form.condition.*`, `form.mail_variables.*` |
+| `admin.choices.*` | `form.email.choices.*` |
+| other `admin.*` form settings (title, steps, capacity, captcha, success texts, …) | `form.*` |
+| `admin.{show_receipt,payment_mode,payment_provider.*,fixed_amount,currency}`, `admin.payment_{pending,failed}_*`, `admin.discount_codes_enabled*` | `commerce.*` |
+| `discount_codes.*` | `commerce.discount_codes.*` |
+| `submissions.*` | `submission.*` |
+| `export.*` | `submission.export.*` |
+| `admin.retention.*` | `submission.retention.*` |
+| `admin.test_mail.*`, `admin.mail_preview.*` | `mail.test_mail.*`, `mail.preview.*` |
+| `admin.webhooks.*`, `webhook_attempts.*` | `webhook.settings.*`, `webhook.attempts.*` |
+| `navigation.processing` | `processing.navigation` |
+| `processing.*` | unchanged |
+
+Hosts with a copied `file:` admin package (`assets/admin/node_modules/@yiggle/form-wizard-bundle`) must refresh
+it (`npm install` or a sync) before rebuilding the Sulu admin.
+
 ### One Sulu `Admin` per context (FW-703g2)
 
 - `Infrastructure\Sulu\Admin\FormWizardAdmin` is split into `Form\…\FormAdmin`, `Submission\…\SubmissionAdmin`,

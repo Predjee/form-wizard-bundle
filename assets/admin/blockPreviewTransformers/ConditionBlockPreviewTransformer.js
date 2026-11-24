@@ -7,6 +7,6 @@ export default class ConditionBlockPreviewTransformer {
       return null;
     }
 
-    return React.createElement('p', null, translate('yiggle_form_wizard.admin.condition.badge'));
+    return React.createElement('p', null, translate('yiggle_form_wizard.form.condition.badge'));
   }
 }

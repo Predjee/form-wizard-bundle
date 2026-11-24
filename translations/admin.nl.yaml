@@ -1,499 +1,500 @@
 yiggle_form_wizard:
-  forms: "Formulier Wizards"
-  navigation:
-    forms: "Yiggle Form Wizard"
-
-  tabs:
-    steps: "Wizard Stappen"
-    email: "E-mail Instellingen"
-
-  choices:
-    none: "Geen"
-    afterward: "Achteraf"
-    required: "Verplicht"
-    to: "Aan"
-    cc: "CC"
-    bcc: "BCC"
-
-  export:
-    button_label: "Exporteren"
-    preparing: "Export wordt voorbereid, de download start zodra hij klaar is."
-    success: "Export is klaar en wordt gedownload."
-    error: "Er is iets misgegaan bij de export. Probeer het opnieuw."
-    error_no_id: "Geen record geselecteerd om te exporteren."
-    dialog_title: "Inzendingen exporteren"
-    download: "Downloaden"
-    format: "Bestandstype"
-    format_xlsx: "Excel (.xlsx) met filterknoppen"
-    format_csv: "CSV (.csv)"
-    status: "Betaalstatus"
-    all_statuses: "Alle statussen"
-    from: "Ingediend vanaf"
-    to: "Ingediend tot en met"
-    min_total: "Totaalbedrag vanaf (€)"
-    max_total: "Totaalbedrag tot en met (€)"
-    answers: "Filter op antwoorden"
-    answers_hint: "Alleen inzendingen waarbij alle filters kloppen. Een filter op een veld in een herhaalgroep (bijv. deelnemers) houdt alleen de rijen over die kloppen."
-    add_filter: "Filter op veld toevoegen"
-    options_error: "De exportopties konden niet worden geladen."
-
-  admin:
-    mail_variables:
-      insert: "Gegevens invoegen"
-      reference: "Referentie"
-      date: "Datum van inzending"
-      total: "Totaalbedrag"
-      payment_status: "Betaalstatus"
-      form: "Formuliernaam"
-      group_repeat: "herhaal per rij (blok)…"
-      group_list: "lijst (1 regel per rij)"
-      group_count: "aantal"
-      group_all: "alle rijen"
-      group_in_block: "binnen herhaalblok"
-    test_mail:
-      button: "Testmail naar mij sturen"
-      sent: "Testmails verstuurd naar {email}."
-      save_first: "Sla je wijzigingen eerst op; de testmail gebruikt de opgeslagen instellingen."
-      error: "De testmail kon niet worden verstuurd."
-      no_address: "Je gebruikersaccount heeft geen e-mailadres."
-      no_sender: "Vul eerst een geldig afzenderadres in."
-      sample: "Voorbeeld %field%"
-    condition:
-      receiver_title: "Wanneer naar deze ontvanger sturen?"
-      text_block_title: "Wanneer deze tekst tonen?"
-      send_always: "Altijd sturen"
-      send_only_if: "Alleen sturen als…"
-      send_match_prefix: "Stuur als"
-      send_never_visible: "Deze voorwaarden kunnen nooit kloppen, dus deze ontvanger krijgt de mail nooit."
-      row_title: "Wanneer tonen in deze rij?"
-      option_title: "Wanneer deze optie tonen?"
-      this_row: "In deze rij"
-      field_title: "Wanneer tonen?"
-      step_title: "Wanneer deze stap tonen?"
-      always: "Altijd tonen"
-      only_if: "Alleen tonen als…"
-      match_prefix: "Toon als"
-      match_all: "alle voorwaarden kloppen"
-      match_any: "een van de voorwaarden klopt"
-      joiner_all: "en"
-      joiner_any: "of"
-      choose_field: "Kies een veld"
-      choose_value: "Kies een waarde"
-      choose_values: "Kies een of meer waarden"
-      add_rule: "Nog een voorwaarde"
-      remove_rule: "Verwijderen"
-      step: "Stap"
-      yes: "Ja"
-      no: "Nee"
-      no_sources: "Er zijn nog geen eerdere velden. Een voorwaarde kan alleen verwijzen naar velden die eerder in het formulier staan."
-      missing_field: "Het gekozen veld bestaat niet meer. Kies een ander veld of verwijder deze voorwaarde."
-      missing_option: "De gekozen optie bestaat niet meer bij dit veld."
-      incomplete: "Deze voorwaarde is nog niet compleet."
-      never_visible: "Deze voorwaarden kunnen nooit kloppen, dus dit wordt nooit getoond."
-      badge: "Alleen zichtbaar onder voorwaarden"
-      operator:
-        is: "is"
-        is_not: "is niet"
-        is_one_of: "is een van"
-        is_none_of: "is geen van"
-        contains: "bevat"
-        is_filled: "is ingevuld"
-        is_empty: "is leeg"
-        is_checked: "is aangevinkt"
-        is_not_checked: "is niet aangevinkt"
-        greater_than: "is meer dan"
-        less_than: "is minder dan"
-    title: "Titel"
-    enabled: "Ingeschakeld"
-    display_settings: "Weergave instellingen"
-    show_summary: "Toon samenvatting"
-    show_summary_final_step: "Toon een samenvatting op de laatste stap"
-    show_receipt: "Toon kassabon"
-    submit_label: "Tekst verzendknop"
-    payment_mode: "Betaalmodus"
-    payment_provider:
-      mollie: "Mollie"
-      fake: "Testbetaling (alleen ontwikkeling)"
-    fixed_amount: "Vast bedrag"
-    success_title: "Succes titel"
-    success_text: "Succesbericht"
-    success_link: "Succes link"
-    website_configuration: "Website configuratie"
-    render_variant: "Weergave variant"
-
-    steps: "Stappen"
-    step: "Stap"
-    step_title: "Stap titel"
-    step_instruction: "Stap instructie"
-    fields: "Velden"
-
-    email:
-      include_receipt: "Overzicht van kosten tonen"
-      include_copy_admin: "Ingevulde gegevens tonen"
-      subject_customer: "Onderwerp (leeg = zelfde als de mail naar ons)"
-      subject_admin: "Onderwerp"
-      section_customer: "Mail naar de klant"
-      section_admin: "Mail naar ons"
-      section_sender: "Afzender"
-      subject: "E-mail onderwerp"
-      from_email: "Afzender e-mailadres"
-      from_name: "Afzender naam"
-      customer_email_field: "Veld met het e-mailadres van de klant"
-      disable_admin: "Geen mail naar ons sturen"
-      disable_customer: "Geen mail naar de klant sturen"
-      include_copy: "Ingevulde gegevens tonen"
-      include_receipt_admin: "Overzicht van kosten tonen in mail naar ons"
-      include_receipt_customer: "Overzicht van kosten tonen in mail naar de klant"
-      section_branding: "Uiterlijk van de mails"
-      section_branding_info: "Laat leeg voor het standaarduiterlijk van deze website."
-      brand_color: "Huisstijlkleur"
-      logo: "Logo"
-      footer_text: "Tekst onderaan"
-      template: "Mailtemplate"
-      template_default: "Standaard"
-      section_payment: "Betaalmails aan de klant"
-      section_payment_info: "De mail aan de klant hierboven is de bevestiging na een gelukte betaling. Deze mails bevatten een knop om alsnog te betalen en gaan maximaal één keer per aanmelding weg."
-      payment_failed_mail: "Mail sturen als de betaling mislukt of wordt afgebroken"
-      payment_reminder_mail: "Herinnering sturen als de betaling nog openstaat"
-      payment_reminder_after: "Herinneren na (uren)"
-      status_subject: "Onderwerp"
-      status_subject_info: "Laat leeg voor een standaard onderwerp."
-      status_text: "Tekst"
-      status_text_info: "Laat leeg voor een standaardtekst. Onder de tekst komt een knop \"Nu betalen\"."
-      text_blocks: "Extra teksten"
-      text_blocks_info: "Komen onder de hoofdtekst, alleen als hun voorwaarde klopt. Handig voor bijvoorbeeld route-informatie die afhangt van de gekozen afstand."
-      text_block: "Tekst"
-      text_block_text: "Tekst"
-      receivers: "Ontvangers"
-      receiver_type: "Type ontvanger"
-      receiver_email: "E-mailadres ontvanger"
-      receiver_name: "Naam ontvanger"
-      admin_email_text: "Tekst"
-      customer_email_text: "Tekst"
-
+  form:
+    forms: 'Formulier Wizards'
+    navigation:
+      forms: 'Yiggle Form Wizard'
+      manage: Formulieren
+    tabs:
+      steps: 'Wizard Stappen'
+      email: 'E-mail Instellingen'
     choices:
-      none: "Geen"
-      required: "Verplicht"
-      to: "Aan"
-      cc: "CC"
-      bcc: "BCC"
-
+      none: Geen
+      afterward: Achteraf
+      required: Verplicht
+      to: Aan
+      cc: CC
+      bcc: BCC
+    mail_variables:
+      insert: 'Gegevens invoegen'
+      reference: Referentie
+      date: 'Datum van inzending'
+      total: Totaalbedrag
+      payment_status: Betaalstatus
+      form: Formuliernaam
+      group_repeat: 'herhaal per rij (blok)…'
+      group_list: 'lijst (1 regel per rij)'
+      group_count: aantal
+      group_all: 'alle rijen'
+      group_in_block: 'binnen herhaalblok'
+    condition:
+      receiver_title: 'Wanneer naar deze ontvanger sturen?'
+      text_block_title: 'Wanneer deze tekst tonen?'
+      send_always: 'Altijd sturen'
+      send_only_if: 'Alleen sturen als…'
+      send_match_prefix: 'Stuur als'
+      send_never_visible: 'Deze voorwaarden kunnen nooit kloppen, dus deze ontvanger krijgt de mail nooit.'
+      row_title: 'Wanneer tonen in deze rij?'
+      option_title: 'Wanneer deze optie tonen?'
+      this_row: 'In deze rij'
+      field_title: 'Wanneer tonen?'
+      step_title: 'Wanneer deze stap tonen?'
+      always: 'Altijd tonen'
+      only_if: 'Alleen tonen als…'
+      match_prefix: 'Toon als'
+      match_all: 'alle voorwaarden kloppen'
+      match_any: 'een van de voorwaarden klopt'
+      joiner_all: en
+      joiner_any: of
+      choose_field: 'Kies een veld'
+      choose_value: 'Kies een waarde'
+      choose_values: 'Kies een of meer waarden'
+      add_rule: 'Nog een voorwaarde'
+      remove_rule: Verwijderen
+      step: Stap
+      'yes': Ja
+      'no': Nee
+      no_sources: 'Er zijn nog geen eerdere velden. Een voorwaarde kan alleen verwijzen naar velden die eerder in het formulier staan.'
+      missing_field: 'Het gekozen veld bestaat niet meer. Kies een ander veld of verwijder deze voorwaarde.'
+      missing_option: 'De gekozen optie bestaat niet meer bij dit veld.'
+      incomplete: 'Deze voorwaarde is nog niet compleet.'
+      never_visible: 'Deze voorwaarden kunnen nooit kloppen, dus dit wordt nooit getoond.'
+      badge: 'Alleen zichtbaar onder voorwaarden'
+      operator:
+        is: is
+        is_not: 'is niet'
+        is_one_of: 'is een van'
+        is_none_of: 'is geen van'
+        contains: bevat
+        is_filled: 'is ingevuld'
+        is_empty: 'is leeg'
+        is_checked: 'is aangevinkt'
+        is_not_checked: 'is niet aangevinkt'
+        greater_than: 'is meer dan'
+        less_than: 'is minder dan'
+    title: Titel
+    enabled: Ingeschakeld
+    display_settings: 'Weergave instellingen'
+    show_summary: 'Toon samenvatting'
+    show_summary_final_step: 'Toon een samenvatting op de laatste stap'
+    submit_label: 'Tekst verzendknop'
+    success_title: 'Succes titel'
+    success_text: Succesbericht
+    success_link: 'Succes link'
+    website_configuration: 'Website configuratie'
+    render_variant: 'Weergave variant'
+    steps: Stappen
+    step: Stap
+    step_title: 'Stap titel'
+    step_instruction: 'Stap instructie'
+    fields: Velden
+    email:
+      include_receipt: 'Overzicht van kosten tonen'
+      include_copy_admin: 'Ingevulde gegevens tonen'
+      subject_customer: 'Onderwerp (leeg = zelfde als de mail naar ons)'
+      subject_admin: Onderwerp
+      section_customer: 'Mail naar de klant'
+      section_admin: 'Mail naar ons'
+      section_sender: Afzender
+      subject: 'E-mail onderwerp'
+      from_email: 'Afzender e-mailadres'
+      from_name: 'Afzender naam'
+      customer_email_field: 'Veld met het e-mailadres van de klant'
+      disable_admin: 'Geen mail naar ons sturen'
+      disable_customer: 'Geen mail naar de klant sturen'
+      include_copy: 'Ingevulde gegevens tonen'
+      include_receipt_admin: 'Overzicht van kosten tonen in mail naar ons'
+      include_receipt_customer: 'Overzicht van kosten tonen in mail naar de klant'
+      section_branding: 'Uiterlijk van de mails'
+      section_branding_info: 'Laat leeg voor het standaarduiterlijk van deze website.'
+      brand_color: Huisstijlkleur
+      logo: Logo
+      footer_text: 'Tekst onderaan'
+      template: Mailtemplate
+      template_default: Standaard
+      section_payment: 'Betaalmails aan de klant'
+      section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. Deze mails bevatten een knop om alsnog te betalen en gaan maximaal één keer per aanmelding weg.'
+      payment_failed_mail: 'Mail sturen als de betaling mislukt of wordt afgebroken'
+      payment_reminder_mail: 'Herinnering sturen als de betaling nog openstaat'
+      payment_reminder_after: 'Herinneren na (uren)'
+      status_subject: Onderwerp
+      status_subject_info: 'Laat leeg voor een standaard onderwerp.'
+      status_text: Tekst
+      status_text_info: 'Laat leeg voor een standaardtekst. Onder de tekst komt een knop "Nu betalen".'
+      text_blocks: 'Extra teksten'
+      text_blocks_info: 'Komen onder de hoofdtekst, alleen als hun voorwaarde klopt. Handig voor bijvoorbeeld route-informatie die afhangt van de gekozen afstand.'
+      text_block: Tekst
+      text_block_text: Tekst
+      receivers: Ontvangers
+      receiver_type: 'Type ontvanger'
+      receiver_email: 'E-mailadres ontvanger'
+      receiver_name: 'Naam ontvanger'
+      admin_email_text: Tekst
+      customer_email_text: Tekst
+      choices:
+        none: Geen
+        required: Verplicht
+        to: Aan
+        cc: CC
+        bcc: BCC
     field:
-      width: "Breedte"
-      name: "Naam (key)"
-      label: "Label"
-      value: "Waarde"
-      required: "Verplicht"
-      include_in_admin_mail: "In mail aan beheerder"
-      include_in_customer_mail: "In mail aan klant"
-
+      width: Breedte
+      name: 'Naam (key)'
+      label: Label
+      value: Waarde
+      required: Verplicht
+      include_in_admin_mail: 'In mail aan beheerder'
+      include_in_customer_mail: 'In mail aan klant'
       receipt:
-        label: "Kassabon label"
+        label: 'Kassabon label'
         radio:
-          yes_label: "Kassabon label (Ja)"
-          no_label: "Kassabon label (Nee)"
-
+          yes_label: 'Kassabon label (Ja)'
+          no_label: 'Kassabon label (Nee)'
       type:
-        text: "Tekstveld"
-        textarea: "Tekstveld (meerdere regels)"
-        email: "E-mailadres"
-        tel: "Telefoonnummer"
-        date: "Datum"
-        integer: "Getal (heel)"
-        number: "Getal (decimal)"
-        checkbox: "Checkbox"
-        checkbox_with_price: "Checkbox (met prijs)"
-        consent: "Toestemming (privacy/voorwaarden)"
-        choice_with_price: "Keuzeveld (met prijs)"
-        quantity_with_price: "Aantal (met prijs)"
-        radio_with_price: "Radio (met prijs)"
-        wizard_repeatable_group: "Herhaalbare groep"
-        file_upload: "Bestand uploaden"
-        content_block: "Tekst / afbeelding"
-        hidden: "Verborgen waarde"
-
+        text: Tekstveld
+        textarea: 'Tekstveld (meerdere regels)'
+        email: E-mailadres
+        tel: Telefoonnummer
+        date: Datum
+        integer: 'Getal (heel)'
+        number: 'Getal (decimal)'
+        checkbox: Checkbox
+        checkbox_with_price: 'Checkbox (met prijs)'
+        consent: 'Toestemming (privacy/voorwaarden)'
+        choice_with_price: 'Keuzeveld (met prijs)'
+        quantity_with_price: 'Aantal (met prijs)'
+        radio_with_price: 'Radio (met prijs)'
+        wizard_repeatable_group: 'Herhaalbare groep'
+        file_upload: 'Bestand uploaden'
+        content_block: 'Tekst / afbeelding'
+        hidden: 'Verborgen waarde'
       text:
-        placeholder: "Placeholder"
-        help: "Helptekst"
-
+        placeholder: Placeholder
+        help: Helptekst
       textarea:
-        placeholder: "Placeholder"
-        help: "Helptekst"
-        rows: "Aantal rijen"
-
+        placeholder: Placeholder
+        help: Helptekst
+        rows: 'Aantal rijen'
       email:
-        placeholder: "Placeholder"
-        help: "Helptekst"
-
+        placeholder: Placeholder
+        help: Helptekst
       prefill:
-        param: "Vooraf invullen via link: naam"
-        param_info: "Optioneel. Met de naam pakket vult de link …/pagina?pakket=goud dit veld in. Keuzevelden accepteren alleen hun eigen opties."
-        locked: "Bezoeker mag een waarde uit de link niet wijzigen"
-
+        param: 'Vooraf invullen via link: naam'
+        param_info: 'Optioneel. Met de naam pakket vult de link …/pagina?pakket=goud dit veld in. Keuzevelden accepteren alleen hun eigen opties.'
+        locked: 'Bezoeker mag een waarde uit de link niet wijzigen'
       hidden:
-        value: "Vaste waarde (als de link geen waarde heeft)"
-
+        value: 'Vaste waarde (als de link geen waarde heeft)'
       content_block:
-        content: "Tekst"
-        image: "Afbeelding (optioneel)"
-        image_alt: "Omschrijving van de afbeelding"
-        show_label: "Label als kop boven het blok tonen"
-
+        content: Tekst
+        image: 'Afbeelding (optioneel)'
+        image_alt: 'Omschrijving van de afbeelding'
+        show_label: 'Label als kop boven het blok tonen'
       file_upload:
-        kinds: "Toegestane bestanden"
-        kinds_info: "Laat leeg om alle soorten hieronder toe te staan."
+        kinds: 'Toegestane bestanden'
+        kinds_info: 'Laat leeg om alle soorten hieronder toe te staan.'
         kind:
-          images: "Afbeeldingen (JPG, PNG, GIF, WebP, HEIC)"
-          pdf: "PDF"
-          office: "Word/Excel"
-        max_size: "Maximale grootte per bestand (MB)"
-        max_files: "Maximaal aantal bestanden"
-        admin_mail: "In de mail aan ons"
-        admin_mail_link: "Als downloadlink (alleen voor beheerders)"
-        admin_mail_attachment: "Als bijlage"
-
+          images: 'Afbeeldingen (JPG, PNG, GIF, WebP, HEIC)'
+          pdf: PDF
+          office: Word/Excel
+        max_size: 'Maximale grootte per bestand (MB)'
+        max_files: 'Maximaal aantal bestanden'
+        admin_mail: 'In de mail aan ons'
+        admin_mail_link: 'Als downloadlink (alleen voor beheerders)'
+        admin_mail_attachment: 'Als bijlage'
       tel:
-        placeholder: "Placeholder"
-        help: "Helptekst"
-
+        placeholder: Placeholder
+        help: Helptekst
       date:
-        min: "Min. datum (YYYY-MM-DD)"
-        max: "Max. datum (YYYY-MM-DD)"
-        min_age: "Minimale leeftijd in jaren (bij geboortedatum)"
-        max_age: "Maximale leeftijd in jaren (bij geboortedatum)"
-
+        min: 'Min. datum (YYYY-MM-DD)'
+        max: 'Max. datum (YYYY-MM-DD)'
+        min_age: 'Minimale leeftijd in jaren (bij geboortedatum)'
+        max_age: 'Maximale leeftijd in jaren (bij geboortedatum)'
       integer:
-        min: "Minimum"
-        max: "Maximum"
-
+        min: Minimum
+        max: Maximum
       number:
-        min: "Minimum"
-        max: "Maximum"
-        step: "Stapgrootte (bv 0.01)"
-
+        min: Minimum
+        max: Maximum
+        step: 'Stapgrootte (bv 0.01)'
       checkbox:
-        default_checked: "Standaard aangevinkt"
-
+        default_checked: 'Standaard aangevinkt'
       quantity_with_price:
-        price: "Prijs per stuk"
-        min: "Minimum aantal"
-        max: "Maximum aantal"
-        step: "Stapgrootte"
-        default: "Standaard aantal"
-
+        price: 'Prijs per stuk'
+        min: 'Minimum aantal'
+        max: 'Maximum aantal'
+        step: Stapgrootte
+        default: 'Standaard aantal'
       consent:
-        link_url: "Link naar privacyverklaring of voorwaarden (https://… of /pad)"
-        link_text: "Linktekst"
-
+        link_url: 'Link naar privacyverklaring of voorwaarden (https://… of /pad)'
+        link_text: Linktekst
       checkbox_with_price:
-        default_checked: "Standaard aangevinkt"
-        price: "Prijs"
-
+        default_checked: 'Standaard aangevinkt'
+        price: Prijs
       choice:
-        presentation: "Weergave"
-        multiple: "Meerdere keuzes mogelijk"
-        options_with_price: "Opties met prijs"
-        option: "Optie"
-        price: "Prijs"
-
+        presentation: Weergave
+        multiple: 'Meerdere keuzes mogelijk'
+        options_with_price: 'Opties met prijs'
+        option: Optie
+        price: Prijs
+        capacity: 'Plekken (leeg = onbeperkt)'
       radio_with_price:
         yes_label: "Label 'Ja'"
         no_label: "Label 'Nee'"
         price_cents: "Prijs bij 'Ja'"
-
       repeatable_group:
-        min_rows: "Minimum aantal rijen"
-        max_rows: "Maximum aantal rijen"
+        min_rows: 'Minimum aantal rijen'
+        max_rows: 'Maximum aantal rijen'
         add_label: "Label knop 'Toevoegen'"
         remove_label: "Label knop 'Verwijderen'"
-        row_fields: "Velden per rij"
-
-yiggle_form_wizard.admin.payment_pending_title: "Titel bij betaling in verwerking"
-yiggle_form_wizard.admin.payment_pending_text: "Bericht bij betaling in verwerking"
-yiggle_form_wizard.admin.payment_failed_title: "Titel bij mislukte betaling"
-yiggle_form_wizard.admin.payment_failed_text: "Bericht bij mislukte betaling"
-
-yiggle_form_wizard.admin.published: "Gepubliceerd"
-yiggle_form_wizard.admin.published_info: "Bezoekers mogen dit formulier bekijken en invullen."
-yiggle_form_wizard.admin.registration: "Inschrijvingen en beveiliging"
-yiggle_form_wizard.admin.captcha: "Vraag om een captcha"
-yiggle_form_wizard.admin.captcha_info: "Bezoekers bevestigen bij de laatste stap dat ze geen robot zijn. Werkt alleen als de ontwikkelaar een captcha heeft ingesteld."
-yiggle_form_wizard.admin.mail_preview.button: "Wie krijgt wat?"
-yiggle_form_wizard.admin.mail_preview.title: "Wie krijgt welke mail?"
-yiggle_form_wizard.admin.mail_preview.intro: "Kies voorbeeldantwoorden om te zien welke ontvangers de mail naar ons krijgen en welke extra teksten de klant krijgt. Niet-opgeslagen wijzigingen tellen mee."
-yiggle_form_wizard.admin.mail_preview.no_rules: "Geen ontvanger of extra tekst heeft voorwaarden: iedereen krijgt altijd alles."
-yiggle_form_wizard.admin.mail_preview.receivers: "Mail naar ons"
-yiggle_form_wizard.admin.mail_preview.texts: "Extra teksten voor de klant"
-yiggle_form_wizard.admin.mail_preview.no_receivers: "Er zijn nog geen ontvangers."
-yiggle_form_wizard.admin.mail_preview.no_texts: "Er zijn geen extra teksten."
-yiggle_form_wizard.admin.mail_preview.reset: "Antwoorden wissen"
-yiggle_form_wizard.admin.webhooks.title: "Webhooks"
-yiggle_form_wizard.admin.webhooks.info: "Stuur elke inschrijving door naar een ander systeem, zoals een CRM. De ontwikkelaar van dat systeem heeft het adres, het moment en het geheim nodig."
-yiggle_form_wizard.admin.webhooks.webhook: "Webhook"
-yiggle_form_wizard.admin.webhooks.url: "Adres (https)"
-yiggle_form_wizard.admin.webhooks.events: "Wanneer"
-yiggle_form_wizard.admin.webhooks.event_created: "Bij een nieuwe inzending"
-yiggle_form_wizard.admin.webhooks.event_completed: "Als de betaling gelukt is (of er niet betaald hoefde te worden)"
-yiggle_form_wizard.admin.webhooks.secret: "Geheim"
-yiggle_form_wizard.admin.webhooks.secret_info: "Wordt aangemaakt bij opslaan. Het ontvangende systeem controleert daarmee dat een bericht echt van deze site komt."
-yiggle_form_wizard.webhook_attempts.tab: "Webhook-log"
-yiggle_form_wizard.webhook_attempts.time: "Tijdstip"
-yiggle_form_wizard.webhook_attempts.event: "Moment"
-yiggle_form_wizard.webhook_attempts.url: "Adres"
-yiggle_form_wizard.webhook_attempts.result: "Resultaat"
-yiggle_form_wizard.webhook_attempts.reference: "Referentie"
-yiggle_form_wizard.webhook_attempts.duration: "Duur"
-yiggle_form_wizard.webhook_attempts.ok: "Afgeleverd ({status})"
-yiggle_form_wizard.webhook_attempts.failed: "Mislukt: {error}"
-yiggle_form_wizard.admin.currency: "Valuta"
-yiggle_form_wizard.admin.field.vat.rate: "Btw-tarief"
-yiggle_form_wizard.admin.field.vat.none: "Geen btw op de bon"
-yiggle_form_wizard.admin.field.vat.standard: "21%"
-yiggle_form_wizard.admin.field.vat.reduced: "9%"
-yiggle_form_wizard.admin.field.vat.zero: "0%"
-yiggle_form_wizard.admin.field.vat.exempt: "Vrijgesteld"
-yiggle_form_wizard.admin.field.vat.excludes: "Prijzen zijn exclusief btw ingevoerd"
-yiggle_form_wizard.admin.field.choice.capacity: "Plekken (leeg = onbeperkt)"
-yiggle_form_wizard.admin.max_registrations: "Maximaal aantal inschrijvingen"
-yiggle_form_wizard.admin.max_registrations_info: "Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast. Leeg laten voor onbeperkt."
-yiggle_form_wizard.admin.open_until: "Open tot"
-yiggle_form_wizard.admin.open_until_info: "Na dit moment toont het formulier de melding in plaats van de vragen."
-yiggle_form_wizard.admin.closed_message: "Melding bij vol of gesloten"
-yiggle_form_wizard.admin.closed_message_info: "Wordt getoond in plaats van het formulier. Leeg laten voor een standaardtekst."
-yiggle_form_wizard.admin.places: "Plekken bezet"
-yiggle_form_wizard.admin.places_taken: "{taken} van {max}"
-yiggle_form_wizard.discount_codes.title: "Kortingscodes"
-yiggle_form_wizard.discount_codes.code: "Code"
-yiggle_form_wizard.discount_codes.code_info: "Alleen letters, cijfers, - en _. Bezoekers mogen hoofd- of kleine letters typen."
-yiggle_form_wizard.discount_codes.active: "Actief"
-yiggle_form_wizard.discount_codes.type: "Soort korting"
-yiggle_form_wizard.discount_codes.type_percentage: "Percentage van het totaal"
-yiggle_form_wizard.discount_codes.type_fixed: "Vast bedrag"
-yiggle_form_wizard.discount_codes.value: "Korting"
-yiggle_form_wizard.discount_codes.value_info: "Een percentage (1–100) of een bedrag in euro's. Het totaal komt nooit onder nul."
-yiggle_form_wizard.discount_codes.discount: "Korting"
-yiggle_form_wizard.discount_codes.valid_from: "Geldig vanaf"
-yiggle_form_wizard.discount_codes.valid_until: "Geldig tot"
-yiggle_form_wizard.discount_codes.max_uses: "Maximaal aantal keer te gebruiken"
-yiggle_form_wizard.discount_codes.max_uses_info: "Leeg laten voor onbeperkt. Gebruik telt pas als de inschrijving betaald of afgerond is."
-yiggle_form_wizard.discount_codes.uses: "Gebruikt"
-yiggle_form_wizard.discount_codes.uses_of: "{used} van {max}"
-yiggle_form_wizard.discount_codes.forms: "Alleen voor deze formulieren"
-yiggle_form_wizard.discount_codes.forms_info: "Leeg laten om de code te laten gelden voor elk formulier met kortingscodes aan."
-yiggle_form_wizard.discount_codes.forms_label: "Formulieren kiezen"
-yiggle_form_wizard.discount_codes.all_forms: "Alle formulieren"
-yiggle_form_wizard.discount_codes.invalid_code: "Gebruik 3 tot 64 letters, cijfers, - of _ voor de code."
-yiggle_form_wizard.discount_codes.duplicate_code: "Deze code bestaat al."
-yiggle_form_wizard.discount_codes.invalid_value: "Vul een korting boven nul in; een percentage is maximaal 100."
-yiggle_form_wizard.discount_codes.invalid_date: "Een van de datums is niet geldig."
-yiggle_form_wizard.admin.discount_codes_enabled: "Kortingscodeveld tonen"
-yiggle_form_wizard.admin.discount_codes_enabled_info: "Bezoekers kunnen bij de laatste stap een kortingscode invullen. Beheer de codes onder Kortingscodes."
-yiggle_form_wizard.admin.retention.title: "Inzendingen bewaren"
-yiggle_form_wizard.admin.retention.info: "Oudere inzendingen en hun bestanden worden automatisch verwijderd (betaalde kunnen zonder antwoorden blijven voor de boekhouding)."
-yiggle_form_wizard.admin.retention.default: "Standaard van de site"
-yiggle_form_wizard.admin.retention.m3: "3 maanden"
-yiggle_form_wizard.admin.retention.m6: "6 maanden"
-yiggle_form_wizard.admin.retention.m12: "12 maanden"
-yiggle_form_wizard.admin.retention.m24: "24 maanden"
-yiggle_form_wizard.admin.retention.forever: "Altijd"
-
-yiggle_form_wizard.navigation.manage: "Formulieren"
-yiggle_form_wizard.navigation.processing: "Verwerking"
-yiggle_form_wizard.submissions.total: "Bedrag"
-yiggle_form_wizard.processing.title: "Verwerking"
-yiggle_form_wizard.processing.tabs.overview: "Overzicht"
-yiggle_form_wizard.processing.tabs.failed: "Mislukte berichten"
-yiggle_form_wizard.processing.tabs.unconfirmed: "Bevestiging ontbreekt"
-yiggle_form_wizard.processing.refresh: "Vernieuwen"
-yiggle_form_wizard.processing.checked_at: "Gecontroleerd om {time}"
-yiggle_form_wizard.processing.load_error: "De status kon niet worden opgehaald."
-yiggle_form_wizard.processing.never: "Nog niet gezien"
-yiggle_form_wizard.processing.unknown: "Onbekend"
-yiggle_form_wizard.processing.overall.ok: "Alles wordt verwerkt"
-yiggle_form_wizard.processing.overall.unknown: "Niet alles kon worden gecontroleerd"
-yiggle_form_wizard.processing.overall.warning: "Er vraagt iets aandacht"
-yiggle_form_wizard.processing.overall.error: "De verwerking loopt niet goed"
-yiggle_form_wizard.processing.status.ok: "In orde"
-yiggle_form_wizard.processing.status.unknown: "Onbekend"
-yiggle_form_wizard.processing.status.warning: "Let op"
-yiggle_form_wizard.processing.status.error: "Actie nodig"
-yiggle_form_wizard.processing.signal.queue.label: "Wachtrij"
-yiggle_form_wizard.processing.signal.queue.hint: "Berichten in transport \"{transport}\" die nu verwerkt kunnen worden. Uitgestelde berichten (zoals betaalherinneringen) tellen pas mee als ze aan de beurt zijn."
-yiggle_form_wizard.processing.signal.worker.label: "Consumer laatst actief"
-yiggle_form_wizard.processing.signal.worker.hint: "Wordt bijgewerkt zolang messenger:consume draait. Langer dan {minutes} minuten stil betekent dat de cronjob niet draait. Na een deploy of cache:clear is dit leeg tot de volgende run."
-yiggle_form_wizard.processing.signal.failed.label: "Mislukte berichten"
-yiggle_form_wizard.processing.signal.failed.hint: "Berichten in transport \"{transport}\" waarvan alle pogingen mislukt zijn. Los de oorzaak op en probeer ze opnieuw op het tabblad Mislukte berichten."
-yiggle_form_wizard.processing.signal.unconfirmed.label: "Bevestiging ontbreekt"
-yiggle_form_wizard.processing.signal.unconfirmed.hint: "Betaalde of gratis inschrijvingen, ouder dan {minutes} minuten, waarvoor geen bevestiging is gelogd."
-yiggle_form_wizard.processing.signal.open_payments.label: "Openstaande betalingen"
-yiggle_form_wizard.processing.signal.open_payments.hint: "Betalingen van de afgelopen {days} dagen die na {minutes} minuten nog open staan. Meestal is de webhook van de betaalprovider niet aangekomen."
-yiggle_form_wizard.processing.throughput.title: "Doorvoer"
-yiggle_form_wizard.processing.throughput.day: "Afgelopen 24 uur"
-yiggle_form_wizard.processing.throughput.week: "Afgelopen 7 dagen"
-yiggle_form_wizard.processing.throughput.registrations: "Inschrijvingen gestart"
-yiggle_form_wizard.processing.throughput.paid: "Afgerond (betaald of gratis)"
-yiggle_form_wizard.processing.throughput.open: "Wacht op betaling"
-yiggle_form_wizard.processing.throughput.unpaid: "Geannuleerd"
-yiggle_form_wizard.processing.throughput.mail.confirmation: "Bevestigingen verstuurd"
-yiggle_form_wizard.processing.throughput.mail.payment_failed: "Mails bij mislukte betaling"
-yiggle_form_wizard.processing.throughput.mail.payment_reminder: "Betaalherinneringen"
-yiggle_form_wizard.processing.columns.id: "Id"
-yiggle_form_wizard.processing.columns.failed_at: "Mislukt op"
-yiggle_form_wizard.processing.columns.message: "Bericht"
-yiggle_form_wizard.processing.columns.form: "Formulier"
-yiggle_form_wizard.processing.columns.reference: "Referentie"
-yiggle_form_wizard.processing.columns.retries: "Pogingen"
-yiggle_form_wizard.processing.columns.error: "Foutmelding"
-yiggle_form_wizard.processing.columns.error_class: "Exception"
-yiggle_form_wizard.processing.message.confirmation: "Bevestiging na inschrijving"
-yiggle_form_wizard.processing.message.payment_failed: "Mail bij mislukte betaling"
-yiggle_form_wizard.processing.message.payment_reminder: "Betaalherinnering"
-yiggle_form_wizard.processing.message.status_mail: "Statusmail"
-yiggle_form_wizard.processing.submission_gone: "Inschrijving bestaat niet meer"
-yiggle_form_wizard.processing.retry.button: "Opnieuw proberen"
-yiggle_form_wizard.processing.retry.queued: "Het bericht staat weer in de wachtrij."
-yiggle_form_wizard.processing.retry.done: "Opnieuw in de wachtrij: {count}."
-yiggle_form_wizard.processing.retry.error: "Het bericht kon niet opnieuw in de wachtrij worden gezet."
-yiggle_form_wizard.submissions.tab: "Inzendingen"
-yiggle_form_wizard.submissions.reference: "Referentie"
-yiggle_form_wizard.submissions.date: "Ingediend"
-yiggle_form_wizard.submissions.email: "E-mail"
-yiggle_form_wizard.submissions.status: "Betaalstatus"
-yiggle_form_wizard.submissions.confirmation.title: "Bevestiging"
-yiggle_form_wizard.submissions.confirmation.sent: "Verstuurd %date%"
-yiggle_form_wizard.submissions.confirmation.unsent: "Nog niet verstuurd"
-yiggle_form_wizard.submissions.confirmation.not_applicable: "Niet betaald"
-yiggle_form_wizard.submissions.resend.button: "Bevestiging opnieuw versturen"
-yiggle_form_wizard.submissions.resend.sent_all: "De bevestiging is verstuurd."
-yiggle_form_wizard.submissions.resend.sent_to_customer: "De bevestiging is opnieuw naar de deelnemer verstuurd."
-yiggle_form_wizard.submissions.resend.no_customer_address: "Deze inzending heeft geen e-mailadres om de bevestiging naar te sturen."
-yiggle_form_wizard.submissions.resend.not_finished: "Alleen betaalde of gratis inzendingen krijgen een bevestiging."
-yiggle_form_wizard.submissions.resend.error: "De bevestiging kon niet worden verstuurd. Probeer het later opnieuw."
-yiggle_form_wizard.submissions.resend.done: "Bevestigingen verstuurd: {count}."
-yiggle_form_wizard.submissions.handled: "Afgehandeld"
-yiggle_form_wizard.submissions.detail.open: "Openen"
-yiggle_form_wizard.submissions.detail.title: "Inzending"
-yiggle_form_wizard.submissions.detail.reference: "Referentie"
-yiggle_form_wizard.submissions.detail.status: "Status"
-yiggle_form_wizard.submissions.detail.payment_status: "Betaalstatus"
-yiggle_form_wizard.submissions.detail.receipt: "Kosten"
-yiggle_form_wizard.submissions.detail.total: "Totaal"
-yiggle_form_wizard.submissions.detail.timeline: "Geschiedenis"
-yiggle_form_wizard.submissions.detail.handling: "Afhandeling"
-yiggle_form_wizard.submissions.detail.handled: "Markeren als afgehandeld"
-yiggle_form_wizard.submissions.detail.internal_note: "Interne notitie (alleen zichtbaar voor beheerders)"
-yiggle_form_wizard.submissions.detail.error: "De inzending kon niet worden geladen of opgeslagen."
-yiggle_form_wizard.submissions.timeline.created: "Ingezonden"
-yiggle_form_wizard.submissions.timeline.payment_started: "Betaling gestart"
-yiggle_form_wizard.submissions.timeline.paid: "Betaald"
-yiggle_form_wizard.submissions.timeline.refunded: "Terugbetaald"
-yiggle_form_wizard.submissions.timeline.completed: "Afgerond"
-yiggle_form_wizard.submissions.timeline.mail.confirmation: "Bevestiging verstuurd"
-yiggle_form_wizard.submissions.timeline.mail.payment_failed: "Mail betaling mislukt verstuurd"
-yiggle_form_wizard.submissions.timeline.mail.payment_reminder: "Betaalherinnering verstuurd"
-yiggle_form_wizard.submissions.timeline.mail.other: "Mail verstuurd"
-yiggle_form_wizard.submissions.timeline.handled: "Gemarkeerd als afgehandeld"
-yiggle_form_wizard.submissions.filter.status.submitted: "Ingediend"
-yiggle_form_wizard.submissions.filter.status.awaiting_payment: "Wacht op betaling"
-yiggle_form_wizard.submissions.filter.status.completed: "Afgerond"
-yiggle_form_wizard.submissions.filter.status.cancelled: "Geannuleerd"
+        row_fields: 'Velden per rij'
+      vat:
+        rate: Btw-tarief
+        none: 'Geen btw op de bon'
+        standard: 21%
+        reduced: 9%
+        zero: 0%
+        exempt: Vrijgesteld
+        excludes: 'Prijzen zijn exclusief btw ingevoerd'
+    published: Gepubliceerd
+    published_info: 'Bezoekers mogen dit formulier bekijken en invullen.'
+    registration: 'Inschrijvingen en beveiliging'
+    captcha: 'Vraag om een captcha'
+    captcha_info: 'Bezoekers bevestigen bij de laatste stap dat ze geen robot zijn. Werkt alleen als de ontwikkelaar een captcha heeft ingesteld.'
+    max_registrations: 'Maximaal aantal inschrijvingen'
+    max_registrations_info: 'Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast. Leeg laten voor onbeperkt.'
+    open_until: 'Open tot'
+    open_until_info: 'Na dit moment toont het formulier de melding in plaats van de vragen.'
+    closed_message: 'Melding bij vol of gesloten'
+    closed_message_info: 'Wordt getoond in plaats van het formulier. Leeg laten voor een standaardtekst.'
+    places: 'Plekken bezet'
+    places_taken: '{taken} van {max}'
+  submission:
+    export:
+      button_label: Exporteren
+      preparing: 'Export wordt voorbereid, de download start zodra hij klaar is.'
+      success: 'Export is klaar en wordt gedownload.'
+      error: 'Er is iets misgegaan bij de export. Probeer het opnieuw.'
+      error_no_id: 'Geen record geselecteerd om te exporteren.'
+      dialog_title: 'Inzendingen exporteren'
+      download: Downloaden
+      format: Bestandstype
+      format_xlsx: 'Excel (.xlsx) met filterknoppen'
+      format_csv: 'CSV (.csv)'
+      status: Betaalstatus
+      all_statuses: 'Alle statussen'
+      from: 'Ingediend vanaf'
+      to: 'Ingediend tot en met'
+      min_total: 'Totaalbedrag vanaf (€)'
+      max_total: 'Totaalbedrag tot en met (€)'
+      answers: 'Filter op antwoorden'
+      answers_hint: 'Alleen inzendingen waarbij alle filters kloppen. Een filter op een veld in een herhaalgroep (bijv. deelnemers) houdt alleen de rijen over die kloppen.'
+      add_filter: 'Filter op veld toevoegen'
+      options_error: 'De exportopties konden niet worden geladen.'
+    retention:
+      title: 'Inzendingen bewaren'
+      info: 'Oudere inzendingen en hun bestanden worden automatisch verwijderd (betaalde kunnen zonder antwoorden blijven voor de boekhouding).'
+      default: 'Standaard van de site'
+      m3: '3 maanden'
+      m6: '6 maanden'
+      m12: '12 maanden'
+      m24: '24 maanden'
+      forever: Altijd
+    total: Bedrag
+    tab: Inzendingen
+    reference: Referentie
+    date: Ingediend
+    email: E-mail
+    status: Betaalstatus
+    confirmation:
+      title: Bevestiging
+      sent: 'Verstuurd %date%'
+      unsent: 'Nog niet verstuurd'
+      not_applicable: 'Niet betaald'
+    resend:
+      button: 'Bevestiging opnieuw versturen'
+      sent_all: 'De bevestiging is verstuurd.'
+      sent_to_customer: 'De bevestiging is opnieuw naar de deelnemer verstuurd.'
+      no_customer_address: 'Deze inzending heeft geen e-mailadres om de bevestiging naar te sturen.'
+      not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'
+      error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
+      done: 'Bevestigingen verstuurd: {count}.'
+    handled: Afgehandeld
+    detail:
+      open: Openen
+      title: Inzending
+      reference: Referentie
+      status: Status
+      payment_status: Betaalstatus
+      receipt: Kosten
+      total: Totaal
+      timeline: Geschiedenis
+      handling: Afhandeling
+      handled: 'Markeren als afgehandeld'
+      internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
+      error: 'De inzending kon niet worden geladen of opgeslagen.'
+    timeline:
+      created: Ingezonden
+      payment_started: 'Betaling gestart'
+      paid: Betaald
+      refunded: Terugbetaald
+      completed: Afgerond
+      mail:
+        confirmation: 'Bevestiging verstuurd'
+        payment_failed: 'Mail betaling mislukt verstuurd'
+        payment_reminder: 'Betaalherinnering verstuurd'
+        other: 'Mail verstuurd'
+      handled: 'Gemarkeerd als afgehandeld'
+    filter:
+      status:
+        submitted: Ingediend
+        awaiting_payment: 'Wacht op betaling'
+        completed: Afgerond
+        cancelled: Geannuleerd
+  mail:
+    test_mail:
+      button: 'Testmail naar mij sturen'
+      sent: 'Testmails verstuurd naar {email}.'
+      save_first: 'Sla je wijzigingen eerst op; de testmail gebruikt de opgeslagen instellingen.'
+      error: 'De testmail kon niet worden verstuurd.'
+      no_address: 'Je gebruikersaccount heeft geen e-mailadres.'
+      no_sender: 'Vul eerst een geldig afzenderadres in.'
+      sample: 'Voorbeeld %field%'
+    preview:
+      button: 'Wie krijgt wat?'
+      title: 'Wie krijgt welke mail?'
+      intro: 'Kies voorbeeldantwoorden om te zien welke ontvangers de mail naar ons krijgen en welke extra teksten de klant krijgt. Niet-opgeslagen wijzigingen tellen mee.'
+      no_rules: 'Geen ontvanger of extra tekst heeft voorwaarden: iedereen krijgt altijd alles.'
+      receivers: 'Mail naar ons'
+      texts: 'Extra teksten voor de klant'
+      no_receivers: 'Er zijn nog geen ontvangers.'
+      no_texts: 'Er zijn geen extra teksten.'
+      reset: 'Antwoorden wissen'
+  commerce:
+    show_receipt: 'Toon kassabon'
+    payment_mode: Betaalmodus
+    payment_provider:
+      mollie: Mollie
+      fake: 'Testbetaling (alleen ontwikkeling)'
+    fixed_amount: 'Vast bedrag'
+    payment_pending_title: 'Titel bij betaling in verwerking'
+    payment_pending_text: 'Bericht bij betaling in verwerking'
+    payment_failed_title: 'Titel bij mislukte betaling'
+    payment_failed_text: 'Bericht bij mislukte betaling'
+    currency: Valuta
+    discount_codes:
+      title: Kortingscodes
+      code: Code
+      code_info: 'Alleen letters, cijfers, - en _. Bezoekers mogen hoofd- of kleine letters typen.'
+      active: Actief
+      type: 'Soort korting'
+      type_percentage: 'Percentage van het totaal'
+      type_fixed: 'Vast bedrag'
+      value: Korting
+      value_info: "Een percentage (1–100) of een bedrag in euro's. Het totaal komt nooit onder nul."
+      discount: Korting
+      valid_from: 'Geldig vanaf'
+      valid_until: 'Geldig tot'
+      max_uses: 'Maximaal aantal keer te gebruiken'
+      max_uses_info: 'Leeg laten voor onbeperkt. Gebruik telt pas als de inschrijving betaald of afgerond is.'
+      uses: Gebruikt
+      uses_of: '{used} van {max}'
+      forms: 'Alleen voor deze formulieren'
+      forms_info: 'Leeg laten om de code te laten gelden voor elk formulier met kortingscodes aan.'
+      forms_label: 'Formulieren kiezen'
+      all_forms: 'Alle formulieren'
+      invalid_code: 'Gebruik 3 tot 64 letters, cijfers, - of _ voor de code.'
+      duplicate_code: 'Deze code bestaat al.'
+      invalid_value: 'Vul een korting boven nul in; een percentage is maximaal 100.'
+      invalid_date: 'Een van de datums is niet geldig.'
+    discount_codes_enabled: 'Kortingscodeveld tonen'
+    discount_codes_enabled_info: 'Bezoekers kunnen bij de laatste stap een kortingscode invullen. Beheer de codes onder Kortingscodes.'
+  webhook:
+    settings:
+      title: Webhooks
+      info: 'Stuur elke inschrijving door naar een ander systeem, zoals een CRM. De ontwikkelaar van dat systeem heeft het adres, het moment en het geheim nodig.'
+      webhook: Webhook
+      url: 'Adres (https)'
+      events: Wanneer
+      event_created: 'Bij een nieuwe inzending'
+      event_completed: 'Als de betaling gelukt is (of er niet betaald hoefde te worden)'
+      secret: Geheim
+      secret_info: 'Wordt aangemaakt bij opslaan. Het ontvangende systeem controleert daarmee dat een bericht echt van deze site komt.'
+    attempts:
+      tab: Webhook-log
+      time: Tijdstip
+      event: Moment
+      url: Adres
+      result: Resultaat
+      reference: Referentie
+      duration: Duur
+      ok: 'Afgeleverd ({status})'
+      failed: 'Mislukt: {error}'
+  processing:
+    navigation: Verwerking
+    title: Verwerking
+    tabs:
+      overview: Overzicht
+      failed: 'Mislukte berichten'
+      unconfirmed: 'Bevestiging ontbreekt'
+    refresh: Vernieuwen
+    checked_at: 'Gecontroleerd om {time}'
+    load_error: 'De status kon niet worden opgehaald.'
+    never: 'Nog niet gezien'
+    unknown: Onbekend
+    overall:
+      ok: 'Alles wordt verwerkt'
+      unknown: 'Niet alles kon worden gecontroleerd'
+      warning: 'Er vraagt iets aandacht'
+      error: 'De verwerking loopt niet goed'
+    status:
+      ok: 'In orde'
+      unknown: Onbekend
+      warning: 'Let op'
+      error: 'Actie nodig'
+    signal:
+      queue:
+        label: Wachtrij
+        hint: 'Berichten in transport "{transport}" die nu verwerkt kunnen worden. Uitgestelde berichten (zoals betaalherinneringen) tellen pas mee als ze aan de beurt zijn.'
+      worker:
+        label: 'Consumer laatst actief'
+        hint: 'Wordt bijgewerkt zolang messenger:consume draait. Langer dan {minutes} minuten stil betekent dat de cronjob niet draait. Na een deploy of cache:clear is dit leeg tot de volgende run.'
+      failed:
+        label: 'Mislukte berichten'
+        hint: 'Berichten in transport "{transport}" waarvan alle pogingen mislukt zijn. Los de oorzaak op en probeer ze opnieuw op het tabblad Mislukte berichten.'
+      unconfirmed:
+        label: 'Bevestiging ontbreekt'
+        hint: 'Betaalde of gratis inschrijvingen, ouder dan {minutes} minuten, waarvoor geen bevestiging is gelogd.'
+      open_payments:
+        label: 'Openstaande betalingen'
+        hint: 'Betalingen van de afgelopen {days} dagen die na {minutes} minuten nog open staan. Meestal is de webhook van de betaalprovider niet aangekomen.'
+    throughput:
+      title: Doorvoer
+      day: 'Afgelopen 24 uur'
+      week: 'Afgelopen 7 dagen'
+      registrations: 'Inschrijvingen gestart'
+      paid: 'Afgerond (betaald of gratis)'
+      open: 'Wacht op betaling'
+      unpaid: Geannuleerd
+      mail:
+        confirmation: 'Bevestigingen verstuurd'
+        payment_failed: 'Mails bij mislukte betaling'
+        payment_reminder: Betaalherinneringen
+    columns:
+      id: Id
+      failed_at: 'Mislukt op'
+      message: Bericht
+      form: Formulier
+      reference: Referentie
+      retries: Pogingen
+      error: Foutmelding
+      error_class: Exception
+    message:
+      confirmation: 'Bevestiging na inschrijving'
+      payment_failed: 'Mail bij mislukte betaling'
+      payment_reminder: Betaalherinnering
+      status_mail: Statusmail
+    submission_gone: 'Inschrijving bestaat niet meer'
+    retry:
+      button: 'Opnieuw proberen'
+      queued: 'Het bericht staat weer in de wachtrij.'
+      done: 'Opnieuw in de wachtrij: {count}.'
+      error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'

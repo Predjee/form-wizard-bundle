@@ -38,7 +38,7 @@ final readonly class MailTemplateMetadataVisitor implements FormMetadataVisitorI
         $values->setName('values');
         $values->setType(OptionMetadata::TYPE_COLLECTION);
         foreach ([
-            '' => $this->translator->trans('yiggle_form_wizard.admin.email.template_default', [], 'admin', $locale),
+            '' => $this->translator->trans('yiggle_form_wizard.form.email.template_default', [], 'admin', $locale),
         ] + $choices as $name => $label) {
             $option = new OptionMetadata();
             $option->setName((string) $name);
@@ -49,7 +49,7 @@ final readonly class MailTemplateMetadataVisitor implements FormMetadataVisitorI
         $field = new FieldMetadata('mailTemplate');
         $field->setType('single_select');
         $field->setColSpan(6);
-        $field->setLabel($this->translator->trans('yiggle_form_wizard.admin.email.template', [], 'admin', $locale), $locale);
+        $field->setLabel($this->translator->trans('yiggle_form_wizard.form.email.template', [], 'admin', $locale), $locale);
         $field->addOption($values);
         $section->addItem($field);
     }

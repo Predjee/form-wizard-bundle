@@ -165,7 +165,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         $places = $this->capacity->places($form);
         $row['places'] = $places['max'] === null
             ? (string) $places['taken']
-            : $this->translator->trans('yiggle_form_wizard.admin.places_taken', [
+            : $this->translator->trans('yiggle_form_wizard.form.places_taken', [
                 '{taken}' => $places['taken'],
                 '{max}' => $places['max'],
             ], 'admin');

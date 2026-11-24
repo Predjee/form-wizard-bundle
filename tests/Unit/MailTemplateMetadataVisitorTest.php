@@ -33,7 +33,7 @@ final class MailTemplateMetadataVisitorTest extends TestCase
         $options = $values->getValue();
         self::assertIsArray($options);
         $choices = array_map(static fn (OptionMetadata $option): array => [$option->getName(), $option->getTitle('en')], $options);
-        self::assertSame([['', 'yiggle_form_wizard.admin.email.template_default'], ['event', 'Event mail']], $choices);
+        self::assertSame([['', 'yiggle_form_wizard.form.email.template_default'], ['event', 'Event mail']], $choices);
     }
 
     public function testNoChoiceWithoutRegisteredTemplates(): void

@@ -4,8 +4,8 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { VALUE_INPUT } from '../fields/conditionSources';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_form_wizard.export.${key}`);
-const tc = (key) => translate(`yiggle_form_wizard.admin.condition.${key}`);
+const t = (key) => translate(`yiggle_form_wizard.submission.export.${key}`);
+const tc = (key) => translate(`yiggle_form_wizard.form.condition.${key}`);
 
 const styles = {
   rule: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 },

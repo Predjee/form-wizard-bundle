@@ -84,7 +84,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'min',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.date.min',
+                    'title' => 'yiggle_form_wizard.form.field.date.min',
                 ],
                 'colspan' => 6,
             ],
@@ -92,7 +92,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'max',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.date.max',
+                    'title' => 'yiggle_form_wizard.form.field.date.max',
                 ],
                 'colspan' => 6,
             ],
@@ -100,7 +100,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'minAge',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.date.min_age',
+                    'title' => 'yiggle_form_wizard.form.field.date.min_age',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -115,7 +115,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                 'name' => 'maxAge',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.date.max_age',
+                    'title' => 'yiggle_form_wizard.form.field.date.max_age',
                 ],
                 'colspan' => 6,
                 'params' => [[

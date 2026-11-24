@@ -51,7 +51,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'yesLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.radio_with_price.yes_label',
+                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.yes_label',
                 ],
                 'colspan' => 6,
             ],
@@ -59,7 +59,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'noLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.radio_with_price.no_label',
+                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.no_label',
                 ],
                 'colspan' => 6,
             ],
@@ -67,7 +67,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'receiptLabelYes',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.receipt.radio.yes_label',
+                    'title' => 'yiggle_form_wizard.form.field.receipt.radio.yes_label',
                 ],
                 'colspan' => 6,
             ],
@@ -75,7 +75,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'receiptLabelNo',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.receipt.radio.no_label',
+                    'title' => 'yiggle_form_wizard.form.field.receipt.radio.no_label',
                 ],
                 'colspan' => 6,
             ],
@@ -83,7 +83,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'price',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.radio_with_price.price_cents',
+                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.price_cents',
                 ],
                 'colspan' => 6,
                 'params' => [

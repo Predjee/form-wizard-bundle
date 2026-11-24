@@ -35,7 +35,7 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
                 'name' => 'rows',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.textarea.rows',
+                    'title' => 'yiggle_form_wizard.form.field.textarea.rows',
                 ],
                 'colspan' => 6,
                 'params' => [

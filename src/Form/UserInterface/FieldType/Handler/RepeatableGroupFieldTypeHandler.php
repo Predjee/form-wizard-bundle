@@ -57,7 +57,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
 
             $types[$key] = [
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.type.' . $key,
+                    'title' => 'yiggle_form_wizard.form.field.type.' . $key,
                 ],
                 'properties' => $handler->getSuluProperties(),
             ];
@@ -68,7 +68,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'minRows',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.repeatable_group.min_rows',
+                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.min_rows',
                 ],
                 'colspan' => 6,
                 'params' => [
@@ -86,7 +86,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'maxRows',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.repeatable_group.max_rows',
+                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.max_rows',
                 ],
                 'colspan' => 6,
                 'params' => [
@@ -104,7 +104,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'addLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.repeatable_group.add_label',
+                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.add_label',
                 ],
                 'colspan' => 6,
             ],
@@ -112,7 +112,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'removeLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.repeatable_group.remove_label',
+                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.remove_label',
                 ],
                 'colspan' => 6,
             ],
@@ -120,7 +120,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'rowFields',
                 'type' => 'block',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.repeatable_group.row_fields',
+                    'title' => 'yiggle_form_wizard.form.field.repeatable_group.row_fields',
                 ],
                 'types' => $types,
             ],

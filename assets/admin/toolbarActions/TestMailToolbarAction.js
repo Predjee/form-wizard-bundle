@@ -3,7 +3,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { action, extendObservable } from 'mobx';
 
-const t = (key, parameters) => translate(`yiggle_form_wizard.admin.test_mail.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_form_wizard.mail.test_mail.${key}`, parameters);
 
 export default class TestMailToolbarAction extends AbstractFormToolbarAction {
   constructor(...args) {

@@ -41,14 +41,14 @@ final class WizardTestMailController extends AbstractController implements Secur
         $to = $this->recipient->current();
         if ($to === null) {
             return $this->json([
-                'message' => $this->translator->trans('yiggle_form_wizard.admin.test_mail.no_address', [], 'admin'),
+                'message' => $this->translator->trans('yiggle_form_wizard.mail.test_mail.no_address', [], 'admin'),
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $sent = $this->mailer->sendTestMails($this->samples->create($form, $to, $request->getSchemeAndHttpHost()), $to);
         if ($sent === 0) {
             return $this->json([
-                'message' => $this->translator->trans('yiggle_form_wizard.admin.test_mail.no_sender', [], 'admin'),
+                'message' => $this->translator->trans('yiggle_form_wizard.mail.test_mail.no_sender', [], 'admin'),
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 

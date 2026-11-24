@@ -6,7 +6,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_form_wizard.admin.condition.${key}`);
+const t = (key) => translate(`yiggle_form_wizard.form.condition.${key}`);
 
 // Sulu's admin palette: borders #e1e1e1, muted text #666, errors #cf3839, radius 3px, 8px spacing grid.
 const styles = {

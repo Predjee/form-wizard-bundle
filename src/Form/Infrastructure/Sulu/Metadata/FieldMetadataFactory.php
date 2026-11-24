@@ -43,7 +43,7 @@ final readonly class FieldMetadataFactory
         $fieldType->setKey($key);
 
         $fieldType->setTitle(
-            $this->translator->trans('yiggle_form_wizard.admin.field.type.' . $key, [], 'admin', $locale),
+            $this->translator->trans('yiggle_form_wizard.form.field.type.' . $key, [], 'admin', $locale),
             $locale
         );
 
@@ -78,7 +78,7 @@ final readonly class FieldMetadataFactory
         $field->setType($config['type'] ?? 'text_line');
         $field->setColSpan((int) ($config['colspan'] ?? 12));
 
-        $labelKey = $config['meta']['title'] ?? ('yiggle_form_wizard.admin.field.' . $name);
+        $labelKey = $config['meta']['title'] ?? ('yiggle_form_wizard.form.field.' . $name);
         $label = $this->translator->trans($labelKey, [], 'admin', $locale);
         if ($field->getType() === 'checkbox') {
             $field->addOption($this->inlineLabel($label, $locale));
@@ -124,21 +124,21 @@ final readonly class FieldMetadataFactory
     {
         $width = new FieldMetadata('width');
         $width->setType('single_select');
-        $width->setLabel($this->translator->trans('yiggle_form_wizard.admin.field.width', [], 'admin', $locale), $locale);
+        $width->setLabel($this->translator->trans('yiggle_form_wizard.form.field.width', [], 'admin', $locale), $locale);
         $width->setColSpan(12);
         $width->addOption($this->createWidthOptions($locale));
         $typeForm->addItem($width);
 
         $nameField = new FieldMetadata('name');
         $nameField->setType('text_line');
-        $nameField->setLabel($this->translator->trans('yiggle_form_wizard.admin.field.name', [], 'admin', $locale), $locale);
+        $nameField->setLabel($this->translator->trans('yiggle_form_wizard.form.field.name', [], 'admin', $locale), $locale);
         $nameField->setRequired(true);
         $nameField->setColSpan(6);
         $typeForm->addItem($nameField);
 
         $labelField = new FieldMetadata('label');
         $labelField->setType('text_line');
-        $labelField->setLabel($this->translator->trans('yiggle_form_wizard.admin.field.label', [], 'admin', $locale), $locale);
+        $labelField->setLabel($this->translator->trans('yiggle_form_wizard.form.field.label', [], 'admin', $locale), $locale);
         $labelField->setRequired(true);
         $labelField->setColSpan(6);
         $typeForm->addItem($labelField);
@@ -148,9 +148,9 @@ final readonly class FieldMetadataFactory
         }
 
         $checkboxes = [
-            'required' => 'yiggle_form_wizard.admin.field.required',
-            'includeInAdminMail' => 'yiggle_form_wizard.admin.field.include_in_admin_mail',
-            'includeInCustomerMail' => 'yiggle_form_wizard.admin.field.include_in_customer_mail',
+            'required' => 'yiggle_form_wizard.form.field.required',
+            'includeInAdminMail' => 'yiggle_form_wizard.form.field.include_in_admin_mail',
+            'includeInCustomerMail' => 'yiggle_form_wizard.form.field.include_in_customer_mail',
         ];
 
         foreach ($checkboxes as $name => $translationKey) {
@@ -166,7 +166,7 @@ final readonly class FieldMetadataFactory
     {
         $rate = new FieldMetadata('vatRate');
         $rate->setType('single_select');
-        $rate->setLabel($this->translator->trans('yiggle_form_wizard.admin.field.vat.rate', [], 'admin', $locale), $locale);
+        $rate->setLabel($this->translator->trans('yiggle_form_wizard.form.field.vat.rate', [], 'admin', $locale), $locale);
         $rate->setColSpan(6);
         $values = new OptionMetadata();
         $values->setName('values');
@@ -180,7 +180,7 @@ final readonly class FieldMetadataFactory
         ] as $value => $key) {
             $option = new OptionMetadata();
             $option->setName((string) $value);
-            $option->setTitle($this->translator->trans('yiggle_form_wizard.admin.field.vat.' . $key, [], 'admin', $locale), $locale);
+            $option->setTitle($this->translator->trans('yiggle_form_wizard.form.field.vat.' . $key, [], 'admin', $locale), $locale);
             $values->addValueOption($option);
         }
         $rate->addOption($values);
@@ -188,7 +188,7 @@ final readonly class FieldMetadataFactory
 
         $exclusive = new FieldMetadata('pricesExcludeVat');
         $exclusive->setType('checkbox');
-        $exclusive->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.admin.field.vat.excludes', [], 'admin', $locale), $locale));
+        $exclusive->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.form.field.vat.excludes', [], 'admin', $locale), $locale));
         $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "0"');
         $exclusive->setColSpan(6);
         $typeForm->addItem($exclusive);
@@ -198,8 +198,8 @@ final readonly class FieldMetadataFactory
     {
         $param = new FieldMetadata('prefillParam');
         $param->setType('text_line');
-        $param->setLabel($this->translator->trans('yiggle_form_wizard.admin.field.prefill.param', [], 'admin', $locale), $locale);
-        $param->setDescription($this->translator->trans('yiggle_form_wizard.admin.field.prefill.param_info', [], 'admin', $locale), $locale);
+        $param->setLabel($this->translator->trans('yiggle_form_wizard.form.field.prefill.param', [], 'admin', $locale), $locale);
+        $param->setDescription($this->translator->trans('yiggle_form_wizard.form.field.prefill.param_info', [], 'admin', $locale), $locale);
         $param->setColSpan(6);
         $typeForm->addItem($param);
 
@@ -209,7 +209,7 @@ final readonly class FieldMetadataFactory
 
         $locked = new FieldMetadata('prefillLocked');
         $locked->setType('checkbox');
-        $locked->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.admin.field.prefill.locked', [], 'admin', $locale), $locale));
+        $locked->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.form.field.prefill.locked', [], 'admin', $locale), $locale));
         $locked->setDisabledCondition('!prefillParam');
         $locked->setColSpan(6);
         $typeForm->addItem($locked);

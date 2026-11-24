@@ -4,7 +4,7 @@ import TextArea from 'sulu-admin-bundle/components/TextArea';
 import { translate } from 'sulu-admin-bundle/utils';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_form_wizard.submissions.detail.${key}`);
+const t = (key) => translate(`yiggle_form_wizard.submission.detail.${key}`);
 
 const url = (id) => `/admin/api/fw/submissions/${encodeURIComponent(id)}`;
 const request = (id, options = {}) =>

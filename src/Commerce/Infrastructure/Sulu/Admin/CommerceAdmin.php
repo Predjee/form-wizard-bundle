@@ -80,7 +80,7 @@ final class CommerceAdmin extends Admin
                 ->createListViewBuilder(CommerceAdminKeys::DISCOUNT_LIST_VIEW, '/discount-codes')
                 ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
                 ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_CODES)
-                ->setTabTitle('yiggle_form_wizard.discount_codes.title')
+                ->setTabTitle('yiggle_form_wizard.commerce.discount_codes.title')
                 ->addListAdapters(['table'])
                 ->addToolbarActions($listActions)
                 ->setAddView(CommerceAdminKeys::DISCOUNT_ADD_VIEW)

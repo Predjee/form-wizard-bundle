@@ -86,8 +86,8 @@ final class FormAdmin extends Admin
                 ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/forms')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setListKey(FormAdminKeys::LIST_KEY)
-                ->setTitle('yiggle_form_wizard.forms')
-                ->setTabTitle('yiggle_form_wizard.forms')
+                ->setTitle('yiggle_form_wizard.form.forms')
+                ->setTabTitle('yiggle_form_wizard.form.forms')
                 ->addListAdapters(['table'])
                 ->addToolbarActions([
                     new ToolbarAction('sulu_admin.add'),
@@ -139,7 +139,7 @@ final class FormAdmin extends Admin
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.steps', '/steps')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_STEPS)
-                ->setTabTitle('yiggle_form_wizard.tabs.steps')
+                ->setTabTitle('yiggle_form_wizard.form.tabs.steps')
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
@@ -149,7 +149,7 @@ final class FormAdmin extends Admin
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_EMAIL)
-                ->setTabTitle('yiggle_form_wizard.tabs.email')
+                ->setTabTitle('yiggle_form_wizard.form.tabs.email')
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.mail_preview'), new ToolbarAction('yiggle_form_wizard.test_mail')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
                 ->setOption('routerAttributesToFormRequest', ['id'])

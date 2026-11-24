@@ -52,7 +52,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
                 'name' => 'price',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.checkbox_with_price.price',
+                    'title' => 'yiggle_form_wizard.form.field.checkbox_with_price.price',
                 ],
                 'colspan' => 4,
                 'params' => [
@@ -70,7 +70,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
                 'name' => 'defaultChecked',
                 'type' => 'checkbox',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.checkbox_with_price.default_checked',
+                    'title' => 'yiggle_form_wizard.form.field.checkbox_with_price.default_checked',
                     'type' => 'toggler',
                 ],
                 'colspan' => 4,
@@ -79,7 +79,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
                 'name' => 'receiptLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.receipt.label',
+                    'title' => 'yiggle_form_wizard.form.field.receipt.label',
                 ],
                 'colspan' => 4,
             ],

@@ -30,7 +30,7 @@ final class <?= $class_name ?> implements WizardFieldTypeHandlerInterface
                 'name' => 'placeholder',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.text.placeholder',
+                    'title' => 'yiggle_form_wizard.form.field.text.placeholder',
                 ],
                 'colspan' => 6,
             ],

@@ -1,499 +1,500 @@
 yiggle_form_wizard:
-  forms: "Form Wizards"
-  navigation:
-    forms: "Yiggle Form Wizard"
-
-  tabs:
-    steps: "Wizard Steps"
-    email: "Email Settings"
-
-  choices:
-    none: "None"
-    afterward: "Afterwards"
-    required: "Required"
-    to: "To"
-    cc: "CC"
-    bcc: "BCC"
-
-  export:
-    button_label: "Export"
-    preparing: "Export is being prepared, the download will start once it's ready."
-    success: "Export is finished and is being downloaded."
-    error: "Something went wrong during export. Please try again."
-    error_no_id: "No record selected for export."
-    dialog_title: "Export submissions"
-    download: "Download"
-    format: "File type"
-    format_xlsx: "Excel (.xlsx) with filter buttons"
-    format_csv: "CSV (.csv)"
-    status: "Payment status"
-    all_statuses: "All statuses"
-    from: "Submitted from"
-    to: "Submitted up to and including"
-    min_total: "Total from (€)"
-    max_total: "Total up to and including (€)"
-    answers: "Filter on answers"
-    answers_hint: "Only submissions where every filter matches. A filter on a field in a repeatable group (e.g. participants) keeps only the rows that match."
-    add_filter: "Add a field filter"
-    options_error: "The export options could not be loaded."
-
-  admin:
-    mail_variables:
-      insert: "Insert data"
-      reference: "Reference"
-      date: "Submission date"
-      total: "Total amount"
-      payment_status: "Payment status"
-      form: "Form name"
-      group_repeat: "repeat per row (block)…"
-      group_list: "list (one line per row)"
-      group_count: "count"
-      group_all: "all rows"
-      group_in_block: "inside repeat block"
-    test_mail:
-      button: "Send test mail to me"
-      sent: "Test mails sent to {email}."
-      save_first: "Save your changes first; the test mail uses the saved settings."
-      error: "The test mail could not be sent."
-      no_address: "Your user account has no email address."
-      no_sender: "Set a valid sender email address first."
-      sample: "Example %field%"
-    condition:
-      receiver_title: "When to send to this receiver?"
-      text_block_title: "When to show this text?"
-      send_always: "Always send"
-      send_only_if: "Only send if…"
-      send_match_prefix: "Send if"
-      send_never_visible: "These conditions can never be met, so this receiver never gets the mail."
-      row_title: "When to show in this row?"
-      option_title: "When to show this option?"
-      this_row: "In this row"
-      field_title: "When to show?"
-      step_title: "When to show this step?"
-      always: "Always show"
-      only_if: "Only show if…"
-      match_prefix: "Show if"
-      match_all: "all conditions are met"
-      match_any: "any condition is met"
-      joiner_all: "and"
-      joiner_any: "or"
-      choose_field: "Choose a field"
-      choose_value: "Choose a value"
-      choose_values: "Choose one or more values"
-      add_rule: "Add condition"
-      remove_rule: "Remove"
-      step: "Step"
-      yes: "Yes"
-      no: "No"
-      no_sources: "There are no earlier fields yet. A condition can only refer to fields that come earlier in the form."
-      missing_field: "The chosen field no longer exists. Choose another field or remove this condition."
-      missing_option: "The chosen option no longer exists on this field."
-      incomplete: "This condition is not complete yet."
-      never_visible: "These conditions can never be met, so this will never be shown."
-      badge: "Only visible under conditions"
-      operator:
-        is: "is"
-        is_not: "is not"
-        is_one_of: "is one of"
-        is_none_of: "is none of"
-        contains: "contains"
-        is_filled: "is filled in"
-        is_empty: "is empty"
-        is_checked: "is checked"
-        is_not_checked: "is not checked"
-        greater_than: "is more than"
-        less_than: "is less than"
-    title: "Title"
-    enabled: "Enabled"
-    display_settings: "Display settings"
-    show_summary: "Show summary"
-    show_summary_final_step: "Show a summary on the final step"
-    show_receipt: "Show receipt"
-    submit_label: "Submit button text"
-    payment_mode: "Payment mode"
-    payment_provider:
-      mollie: "Mollie"
-      fake: "Test payment (development only)"
-    fixed_amount: "Fixed amount"
-    success_title: "Success title"
-    success_text: "Success message"
-    success_link: "Success link"
-    website_configuration: "Website configuration"
-    render_variant: "Render variant"
-
-    steps: "Steps"
-    step: "Step"
-    step_title: "Step title"
-    step_instruction: "Step instruction"
-    fields: "Fields"
-
-    email:
-      include_receipt: "Show cost overview"
-      include_copy_admin: "Show submitted data"
-      subject_customer: "Subject (empty = same as the mail to us)"
-      subject_admin: "Subject"
-      section_customer: "Mail to the customer"
-      section_admin: "Mail to us"
-      section_sender: "Sender"
-      subject: "Email subject"
-      from_email: "Sender email address"
-      from_name: "Sender name"
-      customer_email_field: "Field with the customer's email address"
-      disable_admin: "Do not send a mail to us"
-      disable_customer: "Do not send a mail to the customer"
-      include_copy: "Show submitted data"
-      include_receipt_admin: "Show cost overview in mail to us"
-      include_receipt_customer: "Show cost overview in mail to the customer"
-      section_branding: "Look of the mails"
-      section_branding_info: "Leave empty to use the standard look of this website."
-      brand_color: "Brand color"
-      logo: "Logo"
-      footer_text: "Footer text"
-      template: "Mail template"
-      template_default: "Standard"
-      section_payment: "Payment mails to the customer"
-      section_payment_info: "The mail to the customer above is the confirmation after a successful payment. These mails contain a button to pay again and are sent at most once per registration."
-      payment_failed_mail: "Send a mail when the payment fails or is cancelled"
-      payment_reminder_mail: "Send a reminder when the payment is still open"
-      payment_reminder_after: "Remind after (hours)"
-      status_subject: "Subject"
-      status_subject_info: "Leave empty for a standard subject."
-      status_text: "Text"
-      status_text_info: "Leave empty for a standard text. A \"Pay now\" button is added below the text."
-      text_blocks: "Extra texts"
-      text_blocks_info: "Shown below the main text, only when their condition is met. Use this for e.g. route information that depends on a chosen distance."
-      text_block: "Text"
-      text_block_text: "Text"
-      receivers: "Receivers"
-      receiver_type: "Receiver type"
-      receiver_email: "Receiver email address"
-      receiver_name: "Receiver name"
-      admin_email_text: "Text"
-      customer_email_text: "Text"
-
+  form:
+    forms: 'Form Wizards'
+    navigation:
+      forms: 'Yiggle Form Wizard'
+      manage: Forms
+    tabs:
+      steps: 'Wizard Steps'
+      email: 'Email Settings'
     choices:
-      none: "None"
-      required: "Required"
-      to: "To"
-      cc: "CC"
-      bcc: "BCC"
-
+      none: None
+      afterward: Afterwards
+      required: Required
+      to: To
+      cc: CC
+      bcc: BCC
+    mail_variables:
+      insert: 'Insert data'
+      reference: Reference
+      date: 'Submission date'
+      total: 'Total amount'
+      payment_status: 'Payment status'
+      form: 'Form name'
+      group_repeat: 'repeat per row (block)…'
+      group_list: 'list (one line per row)'
+      group_count: count
+      group_all: 'all rows'
+      group_in_block: 'inside repeat block'
+    condition:
+      receiver_title: 'When to send to this receiver?'
+      text_block_title: 'When to show this text?'
+      send_always: 'Always send'
+      send_only_if: 'Only send if…'
+      send_match_prefix: 'Send if'
+      send_never_visible: 'These conditions can never be met, so this receiver never gets the mail.'
+      row_title: 'When to show in this row?'
+      option_title: 'When to show this option?'
+      this_row: 'In this row'
+      field_title: 'When to show?'
+      step_title: 'When to show this step?'
+      always: 'Always show'
+      only_if: 'Only show if…'
+      match_prefix: 'Show if'
+      match_all: 'all conditions are met'
+      match_any: 'any condition is met'
+      joiner_all: and
+      joiner_any: or
+      choose_field: 'Choose a field'
+      choose_value: 'Choose a value'
+      choose_values: 'Choose one or more values'
+      add_rule: 'Add condition'
+      remove_rule: Remove
+      step: Step
+      'yes': 'Yes'
+      'no': 'No'
+      no_sources: 'There are no earlier fields yet. A condition can only refer to fields that come earlier in the form.'
+      missing_field: 'The chosen field no longer exists. Choose another field or remove this condition.'
+      missing_option: 'The chosen option no longer exists on this field.'
+      incomplete: 'This condition is not complete yet.'
+      never_visible: 'These conditions can never be met, so this will never be shown.'
+      badge: 'Only visible under conditions'
+      operator:
+        is: is
+        is_not: 'is not'
+        is_one_of: 'is one of'
+        is_none_of: 'is none of'
+        contains: contains
+        is_filled: 'is filled in'
+        is_empty: 'is empty'
+        is_checked: 'is checked'
+        is_not_checked: 'is not checked'
+        greater_than: 'is more than'
+        less_than: 'is less than'
+    title: Title
+    enabled: Enabled
+    display_settings: 'Display settings'
+    show_summary: 'Show summary'
+    show_summary_final_step: 'Show a summary on the final step'
+    submit_label: 'Submit button text'
+    success_title: 'Success title'
+    success_text: 'Success message'
+    success_link: 'Success link'
+    website_configuration: 'Website configuration'
+    render_variant: 'Render variant'
+    steps: Steps
+    step: Step
+    step_title: 'Step title'
+    step_instruction: 'Step instruction'
+    fields: Fields
+    email:
+      include_receipt: 'Show cost overview'
+      include_copy_admin: 'Show submitted data'
+      subject_customer: 'Subject (empty = same as the mail to us)'
+      subject_admin: Subject
+      section_customer: 'Mail to the customer'
+      section_admin: 'Mail to us'
+      section_sender: Sender
+      subject: 'Email subject'
+      from_email: 'Sender email address'
+      from_name: 'Sender name'
+      customer_email_field: "Field with the customer's email address"
+      disable_admin: 'Do not send a mail to us'
+      disable_customer: 'Do not send a mail to the customer'
+      include_copy: 'Show submitted data'
+      include_receipt_admin: 'Show cost overview in mail to us'
+      include_receipt_customer: 'Show cost overview in mail to the customer'
+      section_branding: 'Look of the mails'
+      section_branding_info: 'Leave empty to use the standard look of this website.'
+      brand_color: 'Brand color'
+      logo: Logo
+      footer_text: 'Footer text'
+      template: 'Mail template'
+      template_default: Standard
+      section_payment: 'Payment mails to the customer'
+      section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. These mails contain a button to pay again and are sent at most once per registration.'
+      payment_failed_mail: 'Send a mail when the payment fails or is cancelled'
+      payment_reminder_mail: 'Send a reminder when the payment is still open'
+      payment_reminder_after: 'Remind after (hours)'
+      status_subject: Subject
+      status_subject_info: 'Leave empty for a standard subject.'
+      status_text: Text
+      status_text_info: 'Leave empty for a standard text. A "Pay now" button is added below the text.'
+      text_blocks: 'Extra texts'
+      text_blocks_info: 'Shown below the main text, only when their condition is met. Use this for e.g. route information that depends on a chosen distance.'
+      text_block: Text
+      text_block_text: Text
+      receivers: Receivers
+      receiver_type: 'Receiver type'
+      receiver_email: 'Receiver email address'
+      receiver_name: 'Receiver name'
+      admin_email_text: Text
+      customer_email_text: Text
+      choices:
+        none: None
+        required: Required
+        to: To
+        cc: CC
+        bcc: BCC
     field:
-      width: "Width"
-      name: "Name (key)"
-      label: "Label"
-      value: "Value"
-      required: "Required"
-      include_in_admin_mail: "Include in admin email"
-      include_in_customer_mail: "Include in confirmation email"
-
+      width: Width
+      name: 'Name (key)'
+      label: Label
+      value: Value
+      required: Required
+      include_in_admin_mail: 'Include in admin email'
+      include_in_customer_mail: 'Include in confirmation email'
       receipt:
-        label: "Receipt label"
+        label: 'Receipt label'
         radio:
-          yes_label: "Receipt label (Yes)"
-          no_label: "Receipt label (No)"
-
+          yes_label: 'Receipt label (Yes)'
+          no_label: 'Receipt label (No)'
       type:
-        text: "Text field"
-        textarea: "Text field (multiple lines)"
-        email: "Email address"
-        tel: "Phone number"
-        date: "Date"
-        integer: "Number (integer)"
-        number: "Number (decimal)"
-        checkbox: "Checkbox"
-        checkbox_with_price: "Checkbox (with price)"
-        consent: "Consent (privacy/terms)"
-        choice_with_price: "Choice field (with price)"
-        quantity_with_price: "Quantity (with price)"
-        radio_with_price: "Radio (with price)"
-        wizard_repeatable_group: "Repeatable group"
-        file_upload: "File upload"
-        content_block: "Text / image"
-        hidden: "Hidden value"
-
+        text: 'Text field'
+        textarea: 'Text field (multiple lines)'
+        email: 'Email address'
+        tel: 'Phone number'
+        date: Date
+        integer: 'Number (integer)'
+        number: 'Number (decimal)'
+        checkbox: Checkbox
+        checkbox_with_price: 'Checkbox (with price)'
+        consent: 'Consent (privacy/terms)'
+        choice_with_price: 'Choice field (with price)'
+        quantity_with_price: 'Quantity (with price)'
+        radio_with_price: 'Radio (with price)'
+        wizard_repeatable_group: 'Repeatable group'
+        file_upload: 'File upload'
+        content_block: 'Text / image'
+        hidden: 'Hidden value'
       text:
-        placeholder: "Placeholder"
-        help: "Help text"
-
+        placeholder: Placeholder
+        help: 'Help text'
       textarea:
-        placeholder: "Placeholder"
-        help: "Help text"
-        rows: "Number of rows"
-
+        placeholder: Placeholder
+        help: 'Help text'
+        rows: 'Number of rows'
       email:
-        placeholder: "Placeholder"
-        help: "Help text"
-
+        placeholder: Placeholder
+        help: 'Help text'
       prefill:
-        param: "Prefill via link: name"
-        param_info: "Optional. With the name package, the link …/page?package=gold fills in this field. Choice fields only accept their own options."
-        locked: "Visitor may not change a value from the link"
-
+        param: 'Prefill via link: name'
+        param_info: 'Optional. With the name package, the link …/page?package=gold fills in this field. Choice fields only accept their own options.'
+        locked: 'Visitor may not change a value from the link'
       hidden:
-        value: "Fixed value (used when the link has no value)"
-
+        value: 'Fixed value (used when the link has no value)'
       content_block:
-        content: "Text"
-        image: "Image (optional)"
-        image_alt: "Image description"
-        show_label: "Show the label as a heading above the block"
-
+        content: Text
+        image: 'Image (optional)'
+        image_alt: 'Image description'
+        show_label: 'Show the label as a heading above the block'
       file_upload:
-        kinds: "Allowed files"
-        kinds_info: "Leave empty to allow all kinds below."
+        kinds: 'Allowed files'
+        kinds_info: 'Leave empty to allow all kinds below.'
         kind:
-          images: "Images (JPG, PNG, GIF, WebP, HEIC)"
-          pdf: "PDF"
-          office: "Word/Excel"
-        max_size: "Maximum size per file (MB)"
-        max_files: "Maximum number of files"
-        admin_mail: "In the mail to us"
-        admin_mail_link: "As download link (admins only)"
-        admin_mail_attachment: "As attachment"
-
+          images: 'Images (JPG, PNG, GIF, WebP, HEIC)'
+          pdf: PDF
+          office: Word/Excel
+        max_size: 'Maximum size per file (MB)'
+        max_files: 'Maximum number of files'
+        admin_mail: 'In the mail to us'
+        admin_mail_link: 'As download link (admins only)'
+        admin_mail_attachment: 'As attachment'
       tel:
-        placeholder: "Placeholder"
-        help: "Help text"
-
+        placeholder: Placeholder
+        help: 'Help text'
       date:
-        min: "Min. date (YYYY-MM-DD)"
-        max: "Max. date (YYYY-MM-DD)"
-        min_age: "Minimum age in years (for a date of birth)"
-        max_age: "Maximum age in years (for a date of birth)"
-
+        min: 'Min. date (YYYY-MM-DD)'
+        max: 'Max. date (YYYY-MM-DD)'
+        min_age: 'Minimum age in years (for a date of birth)'
+        max_age: 'Maximum age in years (for a date of birth)'
       integer:
-        min: "Minimum"
-        max: "Maximum"
-
+        min: Minimum
+        max: Maximum
       number:
-        min: "Minimum"
-        max: "Maximum"
-        step: "Step size (e.g. 0.01)"
-
+        min: Minimum
+        max: Maximum
+        step: 'Step size (e.g. 0.01)'
       checkbox:
-        default_checked: "Checked by default"
-
+        default_checked: 'Checked by default'
       quantity_with_price:
-        price: "Price per item"
-        min: "Minimum quantity"
-        max: "Maximum quantity"
-        step: "Step"
-        default: "Default quantity"
-
+        price: 'Price per item'
+        min: 'Minimum quantity'
+        max: 'Maximum quantity'
+        step: Step
+        default: 'Default quantity'
       consent:
-        link_url: "Link to the privacy statement or terms (https://… or /path)"
-        link_text: "Link text"
-
+        link_url: 'Link to the privacy statement or terms (https://… or /path)'
+        link_text: 'Link text'
       checkbox_with_price:
-        default_checked: "Checked by default"
-        price: "Price"
-
+        default_checked: 'Checked by default'
+        price: Price
       choice:
-        presentation: "Presentation"
-        multiple: "Multiple choices possible"
-        options_with_price: "Options with price"
-        option: "Option"
-        price: "Price"
-
+        presentation: Presentation
+        multiple: 'Multiple choices possible'
+        options_with_price: 'Options with price'
+        option: Option
+        price: Price
+        capacity: 'Places (empty = unlimited)'
       radio_with_price:
         yes_label: "Label 'Yes'"
         no_label: "Label 'No'"
         price_cents: "Price when 'Yes'"
-
       repeatable_group:
-        min_rows: "Minimum number of rows"
-        max_rows: "Maximum number of rows"
+        min_rows: 'Minimum number of rows'
+        max_rows: 'Maximum number of rows'
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"
-        row_fields: "Fields per row"
-
-yiggle_form_wizard.admin.payment_pending_title: "Payment processing title"
-yiggle_form_wizard.admin.payment_pending_text: "Payment processing message"
-yiggle_form_wizard.admin.payment_failed_title: "Payment failure title"
-yiggle_form_wizard.admin.payment_failed_text: "Payment failure message"
-
-yiggle_form_wizard.admin.published: "Published"
-yiggle_form_wizard.admin.published_info: "Allow visitors to view and submit this form."
-yiggle_form_wizard.admin.registration: "Registrations and protection"
-yiggle_form_wizard.admin.captcha: "Ask for a captcha"
-yiggle_form_wizard.admin.captcha_info: "Visitors confirm on the last step that they are not a robot. Only works when the developer has set up a captcha."
-yiggle_form_wizard.admin.mail_preview.button: "Who gets what?"
-yiggle_form_wizard.admin.mail_preview.title: "Who gets which mail?"
-yiggle_form_wizard.admin.mail_preview.intro: "Choose example answers to see which receivers get the mail to us and which extra texts the customer gets. Unsaved changes are included."
-yiggle_form_wizard.admin.mail_preview.no_rules: "No receiver or extra text has conditions: everyone always gets everything."
-yiggle_form_wizard.admin.mail_preview.receivers: "Mail to us"
-yiggle_form_wizard.admin.mail_preview.texts: "Extra texts for the customer"
-yiggle_form_wizard.admin.mail_preview.no_receivers: "There are no receivers yet."
-yiggle_form_wizard.admin.mail_preview.no_texts: "There are no extra texts."
-yiggle_form_wizard.admin.mail_preview.reset: "Clear answers"
-yiggle_form_wizard.admin.webhooks.title: "Webhooks"
-yiggle_form_wizard.admin.webhooks.info: "Send every registration to another system, such as a CRM. The developer of that system needs the address, the moment and the secret."
-yiggle_form_wizard.admin.webhooks.webhook: "Webhook"
-yiggle_form_wizard.admin.webhooks.url: "Address (https)"
-yiggle_form_wizard.admin.webhooks.events: "When"
-yiggle_form_wizard.admin.webhooks.event_created: "On a new submission"
-yiggle_form_wizard.admin.webhooks.event_completed: "When the payment succeeded (or no payment was needed)"
-yiggle_form_wizard.admin.webhooks.secret: "Secret"
-yiggle_form_wizard.admin.webhooks.secret_info: "Created when you save. The receiving system uses it to check that a message really comes from this site."
-yiggle_form_wizard.webhook_attempts.tab: "Webhook log"
-yiggle_form_wizard.webhook_attempts.time: "Time"
-yiggle_form_wizard.webhook_attempts.event: "Moment"
-yiggle_form_wizard.webhook_attempts.url: "Address"
-yiggle_form_wizard.webhook_attempts.result: "Result"
-yiggle_form_wizard.webhook_attempts.reference: "Reference"
-yiggle_form_wizard.webhook_attempts.duration: "Duration"
-yiggle_form_wizard.webhook_attempts.ok: "Delivered ({status})"
-yiggle_form_wizard.webhook_attempts.failed: "Failed: {error}"
-yiggle_form_wizard.admin.currency: "Currency"
-yiggle_form_wizard.admin.field.vat.rate: "VAT rate"
-yiggle_form_wizard.admin.field.vat.none: "No VAT on the receipt"
-yiggle_form_wizard.admin.field.vat.standard: "21%"
-yiggle_form_wizard.admin.field.vat.reduced: "9%"
-yiggle_form_wizard.admin.field.vat.zero: "0%"
-yiggle_form_wizard.admin.field.vat.exempt: "Exempt"
-yiggle_form_wizard.admin.field.vat.excludes: "Prices are entered excluding VAT"
-yiggle_form_wizard.admin.field.choice.capacity: "Places (empty = unlimited)"
-yiggle_form_wizard.admin.max_registrations: "Maximum number of registrations"
-yiggle_form_wizard.admin.max_registrations_info: "Paid and completed registrations count; an open payment holds a place for a while. Leave empty for unlimited."
-yiggle_form_wizard.admin.open_until: "Open until"
-yiggle_form_wizard.admin.open_until_info: "After this moment the form shows the closed message instead of the questions."
-yiggle_form_wizard.admin.closed_message: "Message when full or closed"
-yiggle_form_wizard.admin.closed_message_info: "Shown instead of the form. Leave empty for a standard text."
-yiggle_form_wizard.admin.places: "Places taken"
-yiggle_form_wizard.admin.places_taken: "{taken} of {max}"
-yiggle_form_wizard.discount_codes.title: "Discount codes"
-yiggle_form_wizard.discount_codes.code: "Code"
-yiggle_form_wizard.discount_codes.code_info: "Letters, digits, - and _ only. Visitors may type it in lower or upper case."
-yiggle_form_wizard.discount_codes.active: "Active"
-yiggle_form_wizard.discount_codes.type: "Kind of discount"
-yiggle_form_wizard.discount_codes.type_percentage: "Percentage of the total"
-yiggle_form_wizard.discount_codes.type_fixed: "Fixed amount"
-yiggle_form_wizard.discount_codes.value: "Discount"
-yiggle_form_wizard.discount_codes.value_info: "A percentage (1–100) or an amount in euros. The total never goes below zero."
-yiggle_form_wizard.discount_codes.discount: "Discount"
-yiggle_form_wizard.discount_codes.valid_from: "Valid from"
-yiggle_form_wizard.discount_codes.valid_until: "Valid until"
-yiggle_form_wizard.discount_codes.max_uses: "Maximum number of uses"
-yiggle_form_wizard.discount_codes.max_uses_info: "Leave empty for unlimited. A use counts once the registration is paid or completed."
-yiggle_form_wizard.discount_codes.uses: "Used"
-yiggle_form_wizard.discount_codes.uses_of: "{used} of {max}"
-yiggle_form_wizard.discount_codes.forms: "Only for these forms"
-yiggle_form_wizard.discount_codes.forms_info: "Leave empty to use the code on every form with discount codes switched on."
-yiggle_form_wizard.discount_codes.forms_label: "Choose forms"
-yiggle_form_wizard.discount_codes.all_forms: "All forms"
-yiggle_form_wizard.discount_codes.invalid_code: "Use 3 to 64 letters, digits, - or _ for the code."
-yiggle_form_wizard.discount_codes.duplicate_code: "This code already exists."
-yiggle_form_wizard.discount_codes.invalid_value: "Enter a discount above zero; a percentage can be 100 at most."
-yiggle_form_wizard.discount_codes.invalid_date: "One of the dates is not valid."
-yiggle_form_wizard.admin.discount_codes_enabled: "Show a discount code field"
-yiggle_form_wizard.admin.discount_codes_enabled_info: "Visitors can enter a discount code on the last step. Manage the codes under Discount codes."
-yiggle_form_wizard.admin.retention.title: "Keep submissions"
-yiggle_form_wizard.admin.retention.info: "Older submissions and their files are deleted automatically (paid ones can be kept without answers for the accounts)."
-yiggle_form_wizard.admin.retention.default: "Site default"
-yiggle_form_wizard.admin.retention.m3: "3 months"
-yiggle_form_wizard.admin.retention.m6: "6 months"
-yiggle_form_wizard.admin.retention.m12: "12 months"
-yiggle_form_wizard.admin.retention.m24: "24 months"
-yiggle_form_wizard.admin.retention.forever: "Forever"
-
-yiggle_form_wizard.navigation.manage: "Forms"
-yiggle_form_wizard.navigation.processing: "Processing"
-yiggle_form_wizard.submissions.total: "Amount"
-yiggle_form_wizard.processing.title: "Processing"
-yiggle_form_wizard.processing.tabs.overview: "Overview"
-yiggle_form_wizard.processing.tabs.failed: "Failed messages"
-yiggle_form_wizard.processing.tabs.unconfirmed: "Missing confirmation"
-yiggle_form_wizard.processing.refresh: "Refresh"
-yiggle_form_wizard.processing.checked_at: "Checked at {time}"
-yiggle_form_wizard.processing.load_error: "The status could not be loaded."
-yiggle_form_wizard.processing.never: "Not seen yet"
-yiggle_form_wizard.processing.unknown: "Unknown"
-yiggle_form_wizard.processing.overall.ok: "Everything is being processed"
-yiggle_form_wizard.processing.overall.unknown: "Not everything could be checked"
-yiggle_form_wizard.processing.overall.warning: "Something needs attention"
-yiggle_form_wizard.processing.overall.error: "Processing is not running properly"
-yiggle_form_wizard.processing.status.ok: "OK"
-yiggle_form_wizard.processing.status.unknown: "Unknown"
-yiggle_form_wizard.processing.status.warning: "Attention"
-yiggle_form_wizard.processing.status.error: "Action needed"
-yiggle_form_wizard.processing.signal.queue.label: "Queue"
-yiggle_form_wizard.processing.signal.queue.hint: "Messages on transport \"{transport}\" that can be processed now. Delayed messages (such as payment reminders) count once they are due."
-yiggle_form_wizard.processing.signal.worker.label: "Consumer last active"
-yiggle_form_wizard.processing.signal.worker.hint: "Updated while messenger:consume runs. Silent for more than {minutes} minutes means the cron job is not running. Empty after a deploy or cache:clear until the next run."
-yiggle_form_wizard.processing.signal.failed.label: "Failed messages"
-yiggle_form_wizard.processing.signal.failed.hint: "Messages on transport \"{transport}\" whose retries all failed. Fix the cause, then retry them on the Failed messages tab."
-yiggle_form_wizard.processing.signal.unconfirmed.label: "Missing confirmation"
-yiggle_form_wizard.processing.signal.unconfirmed.hint: "Paid or free registrations older than {minutes} minutes without a logged confirmation."
-yiggle_form_wizard.processing.signal.open_payments.label: "Open payments"
-yiggle_form_wizard.processing.signal.open_payments.hint: "Payments of the last {days} days still open after {minutes} minutes. Usually the payment provider's webhook did not arrive."
-yiggle_form_wizard.processing.throughput.title: "Throughput"
-yiggle_form_wizard.processing.throughput.day: "Last 24 hours"
-yiggle_form_wizard.processing.throughput.week: "Last 7 days"
-yiggle_form_wizard.processing.throughput.registrations: "Registrations started"
-yiggle_form_wizard.processing.throughput.paid: "Completed (paid or free)"
-yiggle_form_wizard.processing.throughput.open: "Awaiting payment"
-yiggle_form_wizard.processing.throughput.unpaid: "Cancelled"
-yiggle_form_wizard.processing.throughput.mail.confirmation: "Confirmations sent"
-yiggle_form_wizard.processing.throughput.mail.payment_failed: "Payment failed mails"
-yiggle_form_wizard.processing.throughput.mail.payment_reminder: "Payment reminders"
-yiggle_form_wizard.processing.columns.id: "Id"
-yiggle_form_wizard.processing.columns.failed_at: "Failed at"
-yiggle_form_wizard.processing.columns.message: "Message"
-yiggle_form_wizard.processing.columns.form: "Form"
-yiggle_form_wizard.processing.columns.reference: "Reference"
-yiggle_form_wizard.processing.columns.retries: "Retries"
-yiggle_form_wizard.processing.columns.error: "Error"
-yiggle_form_wizard.processing.columns.error_class: "Exception"
-yiggle_form_wizard.processing.message.confirmation: "Confirmation after registration"
-yiggle_form_wizard.processing.message.payment_failed: "Payment failed mail"
-yiggle_form_wizard.processing.message.payment_reminder: "Payment reminder"
-yiggle_form_wizard.processing.message.status_mail: "Status mail"
-yiggle_form_wizard.processing.submission_gone: "Registration no longer exists"
-yiggle_form_wizard.processing.retry.button: "Retry"
-yiggle_form_wizard.processing.retry.queued: "The message is back in the queue."
-yiggle_form_wizard.processing.retry.done: "Back in the queue: {count}."
-yiggle_form_wizard.processing.retry.error: "The message could not be put back in the queue."
-yiggle_form_wizard.submissions.tab: "Submissions"
-yiggle_form_wizard.submissions.reference: "Reference"
-yiggle_form_wizard.submissions.date: "Submitted"
-yiggle_form_wizard.submissions.email: "Email"
-yiggle_form_wizard.submissions.status: "Payment status"
-yiggle_form_wizard.submissions.confirmation.title: "Confirmation"
-yiggle_form_wizard.submissions.confirmation.sent: "Sent %date%"
-yiggle_form_wizard.submissions.confirmation.unsent: "Not sent yet"
-yiggle_form_wizard.submissions.confirmation.not_applicable: "Not paid"
-yiggle_form_wizard.submissions.resend.button: "Send confirmation again"
-yiggle_form_wizard.submissions.resend.sent_all: "The confirmation has been sent."
-yiggle_form_wizard.submissions.resend.sent_to_customer: "The confirmation has been sent to the participant again."
-yiggle_form_wizard.submissions.resend.no_customer_address: "This submission has no email address to send the confirmation to."
-yiggle_form_wizard.submissions.resend.not_finished: "Only paid or free submissions get a confirmation."
-yiggle_form_wizard.submissions.resend.error: "The confirmation could not be sent. Please try again later."
-yiggle_form_wizard.submissions.resend.done: "Confirmations sent: {count}."
-yiggle_form_wizard.submissions.handled: "Handled"
-yiggle_form_wizard.submissions.detail.open: "Open"
-yiggle_form_wizard.submissions.detail.title: "Submission"
-yiggle_form_wizard.submissions.detail.reference: "Reference"
-yiggle_form_wizard.submissions.detail.status: "Status"
-yiggle_form_wizard.submissions.detail.payment_status: "Payment status"
-yiggle_form_wizard.submissions.detail.receipt: "Costs"
-yiggle_form_wizard.submissions.detail.total: "Total"
-yiggle_form_wizard.submissions.detail.timeline: "History"
-yiggle_form_wizard.submissions.detail.handling: "Handling"
-yiggle_form_wizard.submissions.detail.handled: "Mark as handled"
-yiggle_form_wizard.submissions.detail.internal_note: "Internal note (only visible to administrators)"
-yiggle_form_wizard.submissions.detail.error: "The submission could not be loaded or saved."
-yiggle_form_wizard.submissions.timeline.created: "Submitted"
-yiggle_form_wizard.submissions.timeline.payment_started: "Payment started"
-yiggle_form_wizard.submissions.timeline.paid: "Paid"
-yiggle_form_wizard.submissions.timeline.refunded: "Refunded"
-yiggle_form_wizard.submissions.timeline.completed: "Completed"
-yiggle_form_wizard.submissions.timeline.mail.confirmation: "Confirmation sent"
-yiggle_form_wizard.submissions.timeline.mail.payment_failed: "Payment failed mail sent"
-yiggle_form_wizard.submissions.timeline.mail.payment_reminder: "Payment reminder sent"
-yiggle_form_wizard.submissions.timeline.mail.other: "Mail sent"
-yiggle_form_wizard.submissions.timeline.handled: "Marked as handled"
-yiggle_form_wizard.submissions.filter.status.submitted: "Submitted"
-yiggle_form_wizard.submissions.filter.status.awaiting_payment: "Awaiting payment"
-yiggle_form_wizard.submissions.filter.status.completed: "Completed"
-yiggle_form_wizard.submissions.filter.status.cancelled: "Cancelled"
+        row_fields: 'Fields per row'
+      vat:
+        rate: 'VAT rate'
+        none: 'No VAT on the receipt'
+        standard: 21%
+        reduced: 9%
+        zero: 0%
+        exempt: Exempt
+        excludes: 'Prices are entered excluding VAT'
+    published: Published
+    published_info: 'Allow visitors to view and submit this form.'
+    registration: 'Registrations and protection'
+    captcha: 'Ask for a captcha'
+    captcha_info: 'Visitors confirm on the last step that they are not a robot. Only works when the developer has set up a captcha.'
+    max_registrations: 'Maximum number of registrations'
+    max_registrations_info: 'Paid and completed registrations count; an open payment holds a place for a while. Leave empty for unlimited.'
+    open_until: 'Open until'
+    open_until_info: 'After this moment the form shows the closed message instead of the questions.'
+    closed_message: 'Message when full or closed'
+    closed_message_info: 'Shown instead of the form. Leave empty for a standard text.'
+    places: 'Places taken'
+    places_taken: '{taken} of {max}'
+  submission:
+    export:
+      button_label: Export
+      preparing: "Export is being prepared, the download will start once it's ready."
+      success: 'Export is finished and is being downloaded.'
+      error: 'Something went wrong during export. Please try again.'
+      error_no_id: 'No record selected for export.'
+      dialog_title: 'Export submissions'
+      download: Download
+      format: 'File type'
+      format_xlsx: 'Excel (.xlsx) with filter buttons'
+      format_csv: 'CSV (.csv)'
+      status: 'Payment status'
+      all_statuses: 'All statuses'
+      from: 'Submitted from'
+      to: 'Submitted up to and including'
+      min_total: 'Total from (€)'
+      max_total: 'Total up to and including (€)'
+      answers: 'Filter on answers'
+      answers_hint: 'Only submissions where every filter matches. A filter on a field in a repeatable group (e.g. participants) keeps only the rows that match.'
+      add_filter: 'Add a field filter'
+      options_error: 'The export options could not be loaded.'
+    retention:
+      title: 'Keep submissions'
+      info: 'Older submissions and their files are deleted automatically (paid ones can be kept without answers for the accounts).'
+      default: 'Site default'
+      m3: '3 months'
+      m6: '6 months'
+      m12: '12 months'
+      m24: '24 months'
+      forever: Forever
+    total: Amount
+    tab: Submissions
+    reference: Reference
+    date: Submitted
+    email: Email
+    status: 'Payment status'
+    confirmation:
+      title: Confirmation
+      sent: 'Sent %date%'
+      unsent: 'Not sent yet'
+      not_applicable: 'Not paid'
+    resend:
+      button: 'Send confirmation again'
+      sent_all: 'The confirmation has been sent.'
+      sent_to_customer: 'The confirmation has been sent to the participant again.'
+      no_customer_address: 'This submission has no email address to send the confirmation to.'
+      not_finished: 'Only paid or free submissions get a confirmation.'
+      error: 'The confirmation could not be sent. Please try again later.'
+      done: 'Confirmations sent: {count}.'
+    handled: Handled
+    detail:
+      open: Open
+      title: Submission
+      reference: Reference
+      status: Status
+      payment_status: 'Payment status'
+      receipt: Costs
+      total: Total
+      timeline: History
+      handling: Handling
+      handled: 'Mark as handled'
+      internal_note: 'Internal note (only visible to administrators)'
+      error: 'The submission could not be loaded or saved.'
+    timeline:
+      created: Submitted
+      payment_started: 'Payment started'
+      paid: Paid
+      refunded: Refunded
+      completed: Completed
+      mail:
+        confirmation: 'Confirmation sent'
+        payment_failed: 'Payment failed mail sent'
+        payment_reminder: 'Payment reminder sent'
+        other: 'Mail sent'
+      handled: 'Marked as handled'
+    filter:
+      status:
+        submitted: Submitted
+        awaiting_payment: 'Awaiting payment'
+        completed: Completed
+        cancelled: Cancelled
+  mail:
+    test_mail:
+      button: 'Send test mail to me'
+      sent: 'Test mails sent to {email}.'
+      save_first: 'Save your changes first; the test mail uses the saved settings.'
+      error: 'The test mail could not be sent.'
+      no_address: 'Your user account has no email address.'
+      no_sender: 'Set a valid sender email address first.'
+      sample: 'Example %field%'
+    preview:
+      button: 'Who gets what?'
+      title: 'Who gets which mail?'
+      intro: 'Choose example answers to see which receivers get the mail to us and which extra texts the customer gets. Unsaved changes are included.'
+      no_rules: 'No receiver or extra text has conditions: everyone always gets everything.'
+      receivers: 'Mail to us'
+      texts: 'Extra texts for the customer'
+      no_receivers: 'There are no receivers yet.'
+      no_texts: 'There are no extra texts.'
+      reset: 'Clear answers'
+  commerce:
+    show_receipt: 'Show receipt'
+    payment_mode: 'Payment mode'
+    payment_provider:
+      mollie: Mollie
+      fake: 'Test payment (development only)'
+    fixed_amount: 'Fixed amount'
+    payment_pending_title: 'Payment processing title'
+    payment_pending_text: 'Payment processing message'
+    payment_failed_title: 'Payment failure title'
+    payment_failed_text: 'Payment failure message'
+    currency: Currency
+    discount_codes:
+      title: 'Discount codes'
+      code: Code
+      code_info: 'Letters, digits, - and _ only. Visitors may type it in lower or upper case.'
+      active: Active
+      type: 'Kind of discount'
+      type_percentage: 'Percentage of the total'
+      type_fixed: 'Fixed amount'
+      value: Discount
+      value_info: 'A percentage (1–100) or an amount in euros. The total never goes below zero.'
+      discount: Discount
+      valid_from: 'Valid from'
+      valid_until: 'Valid until'
+      max_uses: 'Maximum number of uses'
+      max_uses_info: 'Leave empty for unlimited. A use counts once the registration is paid or completed.'
+      uses: Used
+      uses_of: '{used} of {max}'
+      forms: 'Only for these forms'
+      forms_info: 'Leave empty to use the code on every form with discount codes switched on.'
+      forms_label: 'Choose forms'
+      all_forms: 'All forms'
+      invalid_code: 'Use 3 to 64 letters, digits, - or _ for the code.'
+      duplicate_code: 'This code already exists.'
+      invalid_value: 'Enter a discount above zero; a percentage can be 100 at most.'
+      invalid_date: 'One of the dates is not valid.'
+    discount_codes_enabled: 'Show a discount code field'
+    discount_codes_enabled_info: 'Visitors can enter a discount code on the last step. Manage the codes under Discount codes.'
+  webhook:
+    settings:
+      title: Webhooks
+      info: 'Send every registration to another system, such as a CRM. The developer of that system needs the address, the moment and the secret.'
+      webhook: Webhook
+      url: 'Address (https)'
+      events: When
+      event_created: 'On a new submission'
+      event_completed: 'When the payment succeeded (or no payment was needed)'
+      secret: Secret
+      secret_info: 'Created when you save. The receiving system uses it to check that a message really comes from this site.'
+    attempts:
+      tab: 'Webhook log'
+      time: Time
+      event: Moment
+      url: Address
+      result: Result
+      reference: Reference
+      duration: Duration
+      ok: 'Delivered ({status})'
+      failed: 'Failed: {error}'
+  processing:
+    navigation: Processing
+    title: Processing
+    tabs:
+      overview: Overview
+      failed: 'Failed messages'
+      unconfirmed: 'Missing confirmation'
+    refresh: Refresh
+    checked_at: 'Checked at {time}'
+    load_error: 'The status could not be loaded.'
+    never: 'Not seen yet'
+    unknown: Unknown
+    overall:
+      ok: 'Everything is being processed'
+      unknown: 'Not everything could be checked'
+      warning: 'Something needs attention'
+      error: 'Processing is not running properly'
+    status:
+      ok: OK
+      unknown: Unknown
+      warning: Attention
+      error: 'Action needed'
+    signal:
+      queue:
+        label: Queue
+        hint: 'Messages on transport "{transport}" that can be processed now. Delayed messages (such as payment reminders) count once they are due.'
+      worker:
+        label: 'Consumer last active'
+        hint: 'Updated while messenger:consume runs. Silent for more than {minutes} minutes means the cron job is not running. Empty after a deploy or cache:clear until the next run.'
+      failed:
+        label: 'Failed messages'
+        hint: 'Messages on transport "{transport}" whose retries all failed. Fix the cause, then retry them on the Failed messages tab.'
+      unconfirmed:
+        label: 'Missing confirmation'
+        hint: 'Paid or free registrations older than {minutes} minutes without a logged confirmation.'
+      open_payments:
+        label: 'Open payments'
+        hint: "Payments of the last {days} days still open after {minutes} minutes. Usually the payment provider's webhook did not arrive."
+    throughput:
+      title: Throughput
+      day: 'Last 24 hours'
+      week: 'Last 7 days'
+      registrations: 'Registrations started'
+      paid: 'Completed (paid or free)'
+      open: 'Awaiting payment'
+      unpaid: Cancelled
+      mail:
+        confirmation: 'Confirmations sent'
+        payment_failed: 'Payment failed mails'
+        payment_reminder: 'Payment reminders'
+    columns:
+      id: Id
+      failed_at: 'Failed at'
+      message: Message
+      form: Form
+      reference: Reference
+      retries: Retries
+      error: Error
+      error_class: Exception
+    message:
+      confirmation: 'Confirmation after registration'
+      payment_failed: 'Payment failed mail'
+      payment_reminder: 'Payment reminder'
+      status_mail: 'Status mail'
+    submission_gone: 'Registration no longer exists'
+    retry:
+      button: Retry
+      queued: 'The message is back in the queue.'
+      done: 'Back in the queue: {count}.'
+      error: 'The message could not be put back in the queue.'

@@ -43,7 +43,7 @@ final class ProcessingAdmin extends Admin
             return;
         }
 
-        $item = new NavigationItem('yiggle_form_wizard.navigation.processing');
+        $item = new NavigationItem('yiggle_form_wizard.processing.navigation');
         $item->setPosition(20);
         $item->setView(ProcessingAdminKeys::VIEW);
         $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($item);

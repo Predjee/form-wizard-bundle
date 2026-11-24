@@ -40,10 +40,10 @@ final class WebhookAttemptAdminController extends AbstractController implements 
             'event' => $this->translator->trans('yiggle_form_wizard.admin.webhooks.event_' . ($attempt->getEvent() === 'submission.created' ? 'created' : 'completed'), [], 'admin', $locale),
             'url' => $attempt->getUrl(),
             'result' => $attempt->isSuccessful()
-                ? $this->translator->trans('yiggle_form_wizard.webhook_attempts.ok', [
+                ? $this->translator->trans('yiggle_form_wizard.webhook.attempts.ok', [
                     '{status}' => $attempt->getStatusCode(),
                 ], 'admin', $locale)
-                : $this->translator->trans('yiggle_form_wizard.webhook_attempts.failed', [
+                : $this->translator->trans('yiggle_form_wizard.webhook.attempts.failed', [
                     '{error}' => $attempt->getError() ?? (string) $attempt->getStatusCode(),
                 ], 'admin', $locale),
             'reference' => $attempt->getSubmissionUuid(),

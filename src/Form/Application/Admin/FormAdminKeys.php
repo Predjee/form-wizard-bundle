@@ -13,9 +13,9 @@ final class FormAdminKeys
     /**
      * Shared parent menu item; every context adds its own sub item.
      */
-    public const string NAVIGATION_ITEM = 'yiggle_form_wizard.navigation.forms';
+    public const string NAVIGATION_ITEM = 'yiggle_form_wizard.form.navigation.forms';
 
-    public const string NAVIGATION_MANAGE = 'yiggle_form_wizard.navigation.manage';
+    public const string NAVIGATION_MANAGE = 'yiggle_form_wizard.form.navigation.manage';
 
     public const string RESOURCE_KEY = 'fw_forms';
 

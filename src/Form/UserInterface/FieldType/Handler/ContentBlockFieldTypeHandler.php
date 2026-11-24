@@ -47,7 +47,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
                 'name' => 'content',
                 'type' => 'text_editor',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.content_block.content',
+                    'title' => 'yiggle_form_wizard.form.field.content_block.content',
                 ],
                 'colspan' => 12,
             ],
@@ -55,7 +55,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
                 'name' => 'image',
                 'type' => 'single_media_selection',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.content_block.image',
+                    'title' => 'yiggle_form_wizard.form.field.content_block.image',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -67,7 +67,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
                 'name' => 'imageAlt',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.content_block.image_alt',
+                    'title' => 'yiggle_form_wizard.form.field.content_block.image_alt',
                 ],
                 'colspan' => 6,
             ],
@@ -75,7 +75,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
                 'name' => 'showLabel',
                 'type' => 'checkbox',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.admin.field.content_block.show_label',
+                    'title' => 'yiggle_form_wizard.form.field.content_block.show_label',
                 ],
                 'colspan' => 12,
             ],

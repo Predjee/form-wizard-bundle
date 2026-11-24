@@ -3,7 +3,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { action, extendObservable } from 'mobx';
 
-const t = (key, parameters) => translate(`yiggle_form_wizard.submissions.resend.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_form_wizard.submission.resend.${key}`, parameters);
 
 const resend = (id) =>
   fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}/resend-confirmation`, {

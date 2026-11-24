@@ -26,7 +26,7 @@ export default class MailPreviewToolbarAction extends AbstractFormToolbarAction 
   getToolbarItemConfig() {
     return {
       type: 'button',
-      label: translate('yiggle_form_wizard.admin.mail_preview.button'),
+      label: translate('yiggle_form_wizard.mail.preview.button'),
       icon: 'su-eye',
       onClick: () => this.setOpen(true),
     };

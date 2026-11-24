@@ -4,8 +4,8 @@
 
     <properties>
         <property name="id" translation="yiggle_form_wizard.processing.columns.reference" visibility="always" sortable="false"/>
-        <property name="createdAt" translation="yiggle_form_wizard.submissions.date" visibility="always" sortable="false" type="datetime" width="shrink"/>
+        <property name="createdAt" translation="yiggle_form_wizard.submission.date" visibility="always" sortable="false" type="datetime" width="shrink"/>
         <property name="form" translation="yiggle_form_wizard.processing.columns.form" visibility="always" sortable="false"/>
-        <property name="status" translation="yiggle_form_wizard.submissions.status" visibility="always" sortable="false" width="shrink"/>
+        <property name="status" translation="yiggle_form_wizard.submission.status" visibility="always" sortable="false" width="shrink"/>
     </properties>
 </list>

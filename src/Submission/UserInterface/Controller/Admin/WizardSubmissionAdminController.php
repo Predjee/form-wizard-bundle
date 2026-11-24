@@ -124,7 +124,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
 
         return new JsonResponse([
             'result' => $result->value,
-            'message' => $this->trans('yiggle_form_wizard.submissions.resend.' . $result->value, $request->getLocale()),
+            'message' => $this->trans('yiggle_form_wizard.submission.resend.' . $result->value, $request->getLocale()),
         ], $result->isSent() ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
@@ -161,14 +161,14 @@ final class WizardSubmissionAdminController extends AbstractController implement
     private function confirmation(WizardSubmissionInterface $submission, ?\DateTimeImmutable $confirmedAt, string $locale): string
     {
         if ($confirmedAt !== null) {
-            return $this->translator->trans('yiggle_form_wizard.submissions.confirmation.sent', [
+            return $this->translator->trans('yiggle_form_wizard.submission.confirmation.sent', [
                 '%date%' => $confirmedAt->format('d-m-Y H:i'),
             ], self::DOMAIN, $locale);
         }
 
         return $this->trans($submission->getStatus() === SubmissionStatus::Completed
-            ? 'yiggle_form_wizard.submissions.confirmation.unsent'
-            : 'yiggle_form_wizard.submissions.confirmation.not_applicable', $locale);
+            ? 'yiggle_form_wizard.submission.confirmation.unsent'
+            : 'yiggle_form_wizard.submission.confirmation.not_applicable', $locale);
     }
 
     private function trans(string $key, string $locale): string

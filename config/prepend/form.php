@@ -43,7 +43,7 @@ return static function (ContainerBuilder $builder): void {
                             'list_key' => FormWizardKeys::LIST_KEY_FORMS,
                             'display_properties' => ['title'],
                             'icon' => 'su-forms',
-                            'label' => 'yiggle_form_wizard.discount_codes.forms_label',
+                            'label' => 'yiggle_form_wizard.commerce.discount_codes.forms_label',
                             'overlay_title' => 'yiggle_form_wizard.select_form',
                         ],
                     ],

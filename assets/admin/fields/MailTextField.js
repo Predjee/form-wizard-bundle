@@ -50,9 +50,9 @@ export default class MailTextField extends React.Component {
 
   render() {
     const TextEditor = fieldRegistry.get('text_editor');
-    const t = (key) => translate(`yiggle_form_wizard.admin.mail_variables.${key}`);
+    const t = (key) => translate(`yiggle_form_wizard.form.mail_variables.${key}`);
     setVariableLabels(variableLabels(mailVariables(toJS(this.props.formInspector.getValueByPath('/steps')) ?? [], {
-      step: translate('yiggle_form_wizard.admin.condition.step'),
+      step: translate('yiggle_form_wizard.form.condition.step'),
       general: Object.fromEntries(generalVariables().map((name) => [name, t(name)])),
       group: Object.fromEntries(['repeat', 'list', 'count', 'all', 'in_block'].map((name) => [name, t(`group_${name}`)])),
     }, true)));

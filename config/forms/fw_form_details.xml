@@ -8,81 +8,81 @@
             <properties>
                 <property name="title" type="text_line" mandatory="true" colspan="8">
                     <meta>
-                        <title>yiggle_form_wizard.admin.title</title>
+                        <title>yiggle_form_wizard.form.title</title>
                     </meta>
                 </property>
                 <property name="published" type="checkbox" colspan="4">
                     <meta>
-                        <title>yiggle_form_wizard.admin.published</title>
-                        <info_text>yiggle_form_wizard.admin.published_info</info_text>
+                        <title>yiggle_form_wizard.form.published</title>
+                        <info_text>yiggle_form_wizard.form.published_info</info_text>
                     </meta>
                 </property>
                 <property name="enabled" type="checkbox" colspan="4">
                     <meta>
-                        <title>yiggle_form_wizard.admin.enabled</title>
+                        <title>yiggle_form_wizard.form.enabled</title>
                     </meta>
                 </property>
             </properties>
         </section>
         <section name="display_settings">
             <meta>
-                <title>yiggle_form_wizard.admin.display_settings</title>
+                <title>yiggle_form_wizard.form.display_settings</title>
             </meta>
             <properties>
                 <property name="showSummary" type="checkbox" colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.show_summary</title>
-                        <info_text>yiggle_form_wizard.admin.show_summary_final_step</info_text>
+                        <title>yiggle_form_wizard.form.show_summary</title>
+                        <info_text>yiggle_form_wizard.form.show_summary_final_step</info_text>
                     </meta>
                 </property>
                 <property name="showReceipt" type="checkbox" colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.show_receipt</title>
+                        <title>yiggle_form_wizard.commerce.show_receipt</title>
                     </meta>
                 </property>
             </properties>
         </section>
         <section name="registration">
             <meta>
-                <title>yiggle_form_wizard.admin.registration</title>
+                <title>yiggle_form_wizard.form.registration</title>
             </meta>
             <properties>
                 <property name="retentionMonths" type="single_select" colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.retention.title</title>
-                        <info_text>yiggle_form_wizard.admin.retention.info</info_text>
+                        <title>yiggle_form_wizard.submission.retention.title</title>
+                        <info_text>yiggle_form_wizard.submission.retention.info</info_text>
                     </meta>
                     <params>
                         <param name="default_value" value="12"/>
                         <param name="values" type="collection">
                             <param name="default">
                                 <meta>
-                                    <title>yiggle_form_wizard.admin.retention.default</title>
+                                    <title>yiggle_form_wizard.submission.retention.default</title>
                                 </meta>
                             </param>
                             <param name="3">
                                 <meta>
-                                    <title>yiggle_form_wizard.admin.retention.m3</title>
+                                    <title>yiggle_form_wizard.submission.retention.m3</title>
                                 </meta>
                             </param>
                             <param name="6">
                                 <meta>
-                                    <title>yiggle_form_wizard.admin.retention.m6</title>
+                                    <title>yiggle_form_wizard.submission.retention.m6</title>
                                 </meta>
                             </param>
                             <param name="12">
                                 <meta>
-                                    <title>yiggle_form_wizard.admin.retention.m12</title>
+                                    <title>yiggle_form_wizard.submission.retention.m12</title>
                                 </meta>
                             </param>
                             <param name="24">
                                 <meta>
-                                    <title>yiggle_form_wizard.admin.retention.m24</title>
+                                    <title>yiggle_form_wizard.submission.retention.m24</title>
                                 </meta>
                             </param>
                             <param name="0">
                                 <meta>
-                                    <title>yiggle_form_wizard.admin.retention.forever</title>
+                                    <title>yiggle_form_wizard.submission.retention.forever</title>
                                 </meta>
                             </param>
                         </param>
@@ -90,8 +90,8 @@
                 </property>
                 <property name="maxRegistrations" type="number" colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.max_registrations</title>
-                        <info_text>yiggle_form_wizard.admin.max_registrations_info</info_text>
+                        <title>yiggle_form_wizard.form.max_registrations</title>
+                        <info_text>yiggle_form_wizard.form.max_registrations_info</info_text>
                     </meta>
                     <params>
                         <param name="min" value="1"/>
@@ -99,49 +99,49 @@
                 </property>
                 <property name="openUntil" type="datetime" colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.open_until</title>
-                        <info_text>yiggle_form_wizard.admin.open_until_info</info_text>
+                        <title>yiggle_form_wizard.form.open_until</title>
+                        <info_text>yiggle_form_wizard.form.open_until_info</info_text>
                     </meta>
                 </property>
                 <property name="closedMessage" type="text_editor" colspan="12">
                     <meta>
-                        <title>yiggle_form_wizard.admin.closed_message</title>
-                        <info_text>yiggle_form_wizard.admin.closed_message_info</info_text>
+                        <title>yiggle_form_wizard.form.closed_message</title>
+                        <info_text>yiggle_form_wizard.form.closed_message_info</info_text>
                     </meta>
                 </property>
                 <property name="discountCodesEnabled" type="checkbox" colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.discount_codes_enabled</title>
-                        <info_text>yiggle_form_wizard.admin.discount_codes_enabled_info</info_text>
+                        <title>yiggle_form_wizard.commerce.discount_codes_enabled</title>
+                        <info_text>yiggle_form_wizard.commerce.discount_codes_enabled_info</info_text>
                     </meta>
                 </property>
                 <property name="captchaEnabled" type="checkbox" colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.captcha</title>
-                        <info_text>yiggle_form_wizard.admin.captcha_info</info_text>
+                        <title>yiggle_form_wizard.form.captcha</title>
+                        <info_text>yiggle_form_wizard.form.captcha_info</info_text>
                     </meta>
                 </property>
             </properties>
         </section>
         <section name="webhooks">
             <meta>
-                <title>yiggle_form_wizard.admin.webhooks.title</title>
-                <info_text>yiggle_form_wizard.admin.webhooks.info</info_text>
+                <title>yiggle_form_wizard.webhook.settings.title</title>
+                <info_text>yiggle_form_wizard.webhook.settings.info</info_text>
             </meta>
             <properties>
                 <property name="webhooks" type="block" default-type="webhook">
                     <meta>
-                        <title>yiggle_form_wizard.admin.webhooks.title</title>
+                        <title>yiggle_form_wizard.webhook.settings.title</title>
                     </meta>
                     <types>
                         <type name="webhook">
                             <meta>
-                                <title>yiggle_form_wizard.admin.webhooks.webhook</title>
+                                <title>yiggle_form_wizard.webhook.settings.webhook</title>
                             </meta>
                             <properties>
                                 <property name="url" type="url" mandatory="true" colspan="12">
                                     <meta>
-                                        <title>yiggle_form_wizard.admin.webhooks.url</title>
+                                        <title>yiggle_form_wizard.webhook.settings.url</title>
                                     </meta>
                                     <params>
                                         <param name="schemes" type="collection">
@@ -154,18 +154,18 @@
                                 </property>
                                 <property name="events" type="select" mandatory="true" colspan="6">
                                     <meta>
-                                        <title>yiggle_form_wizard.admin.webhooks.events</title>
+                                        <title>yiggle_form_wizard.webhook.settings.events</title>
                                     </meta>
                                     <params>
                                         <param name="values" type="collection">
                                             <param name="submission.created">
                                                 <meta>
-                                                    <title>yiggle_form_wizard.admin.webhooks.event_created</title>
+                                                    <title>yiggle_form_wizard.webhook.settings.event_created</title>
                                                 </meta>
                                             </param>
                                             <param name="submission.completed">
                                                 <meta>
-                                                    <title>yiggle_form_wizard.admin.webhooks.event_completed</title>
+                                                    <title>yiggle_form_wizard.webhook.settings.event_completed</title>
                                                 </meta>
                                             </param>
                                         </param>
@@ -173,8 +173,8 @@
                                 </property>
                                 <property name="secret" type="text_line" colspan="6" disabledCondition="true">
                                     <meta>
-                                        <title>yiggle_form_wizard.admin.webhooks.secret</title>
-                                        <info_text>yiggle_form_wizard.admin.webhooks.secret_info</info_text>
+                                        <title>yiggle_form_wizard.webhook.settings.secret</title>
+                                        <info_text>yiggle_form_wizard.webhook.settings.secret_info</info_text>
                                     </meta>
                                 </property>
                                 <property name="id" type="text_line" visibleCondition="false"/>
@@ -186,17 +186,17 @@
         </section>
         <section name="website">
             <meta>
-                <title>yiggle_form_wizard.admin.website_configuration</title>
+                <title>yiggle_form_wizard.form.website_configuration</title>
             </meta>
             <properties>
                 <property name="submitLabel" type="text_line" colspan="4">
                     <meta>
-                        <title>yiggle_form_wizard.admin.submit_label</title>
+                        <title>yiggle_form_wizard.form.submit_label</title>
                     </meta>
                 </property>
                 <property name="renderVariant" type="single_select" colspan="4">
                     <meta>
-                        <title>yiggle_form_wizard.admin.render_variant</title>
+                        <title>yiggle_form_wizard.form.render_variant</title>
                     </meta>
                     <params>
                         <param name="values" type="expression" value="service('Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Sulu\\Admin\\RenderVariantProviderValuesProvider').getValues()"/>
@@ -204,19 +204,19 @@
                 </property>
                 <property name="paymentMode" type="single_select" mandatory="true" colspan="4">
                     <meta>
-                        <title>yiggle_form_wizard.admin.payment_mode</title>
+                        <title>yiggle_form_wizard.commerce.payment_mode</title>
                     </meta>
                     <params>
                         <param name="default_value" value="none"/>
                         <param name="values" type="collection">
                             <param name="none">
                                 <meta>
-                                    <title>yiggle_form_wizard.choices.none</title>
+                                    <title>yiggle_form_wizard.form.choices.none</title>
                                 </meta>
                             </param>
                             <param name="required">
                                 <meta>
-                                    <title>yiggle_form_wizard.choices.required</title>
+                                    <title>yiggle_form_wizard.form.choices.required</title>
                                 </meta>
                             </param>
                         </param>
@@ -224,7 +224,7 @@
                 </property>
                 <property name="paymentProvider" type="single_select" visibleCondition='paymentMode != "none"' colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.payment_mode</title>
+                        <title>yiggle_form_wizard.commerce.payment_mode</title>
                     </meta>
                     <params>
                         <param name="values" type="expression" value="service('Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Sulu\\PaymentProviderValuesProvider').getValues()"/>
@@ -232,7 +232,7 @@
                 </property>
                 <property name="currency" type="single_select" visibleCondition='paymentMode != "none"' colspan="6">
                     <meta>
-                        <title>yiggle_form_wizard.admin.currency</title>
+                        <title>yiggle_form_wizard.commerce.currency</title>
                     </meta>
                     <params>
                         <param name="default_value" value="EUR"/>
@@ -288,18 +288,18 @@
                     visibleCondition='paymentMode != "none"'
                 >
                     <meta>
-                        <title>yiggle_form_wizard.admin.fixed_amount</title>
+                        <title>yiggle_form_wizard.commerce.fixed_amount</title>
                     </meta>
                 </property>
 
                 <property name="successTitle" type="text_line">
                     <meta>
-                        <title>yiggle_form_wizard.admin.success_title</title>
+                        <title>yiggle_form_wizard.form.success_title</title>
                     </meta>
                 </property>
                 <property name="successText" type="text_editor">
                     <meta>
-                        <title>yiggle_form_wizard.admin.success_text</title>
+                        <title>yiggle_form_wizard.form.success_text</title>
                     </meta>
                     <params>
                         <param name="enable_all" value="true"/>
@@ -307,27 +307,27 @@
                 </property>
                 <property name="paymentPendingTitle" type="text_line">
                     <meta>
-                        <title>yiggle_form_wizard.admin.payment_pending_title</title>
+                        <title>yiggle_form_wizard.commerce.payment_pending_title</title>
                     </meta>
                 </property>
                 <property name="paymentPendingText" type="text_area">
                     <meta>
-                        <title>yiggle_form_wizard.admin.payment_pending_text</title>
+                        <title>yiggle_form_wizard.commerce.payment_pending_text</title>
                     </meta>
                 </property>
                 <property name="paymentFailedTitle" type="text_line">
                     <meta>
-                        <title>yiggle_form_wizard.admin.payment_failed_title</title>
+                        <title>yiggle_form_wizard.commerce.payment_failed_title</title>
                     </meta>
                 </property>
                 <property name="paymentFailedText" type="text_area">
                     <meta>
-                        <title>yiggle_form_wizard.admin.payment_failed_text</title>
+                        <title>yiggle_form_wizard.commerce.payment_failed_text</title>
                     </meta>
                 </property>
                 <property name="successLink" type="link">
                     <meta>
-                        <title>yiggle_form_wizard.admin.success_link</title>
+                        <title>yiggle_form_wizard.form.success_link</title>
                     </meta>
                 </property>
             </properties>

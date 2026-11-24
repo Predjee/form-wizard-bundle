@@ -8,17 +8,17 @@
             <entity-name>%yiggle_form_wizard.model.form.class%</entity-name>
         </property>
 
-        <property name="title" translation="yiggle_form_wizard.admin.title" visibility="yes" searchability="yes">
+        <property name="title" translation="yiggle_form_wizard.form.title" visibility="yes" searchability="yes">
             <field-name>title</field-name>
             <entity-name>%yiggle_form_wizard.model.form.class%</entity-name>
         </property>
 
-        <property name="places" translation="yiggle_form_wizard.admin.places" visibility="yes" sortable="false">
+        <property name="places" translation="yiggle_form_wizard.form.places" visibility="yes" sortable="false">
             <field-name>availabilitySettings.maxRegistrations</field-name>
             <entity-name>%yiggle_form_wizard.model.form.class%</entity-name>
         </property>
 
-        <property name="enabled" translation="yiggle_form_wizard.admin.enabled" visibility="yes" type="bool">
+        <property name="enabled" translation="yiggle_form_wizard.form.enabled" visibility="yes" type="bool">
             <field-name>enabled</field-name>
             <entity-name>%yiggle_form_wizard.model.form.class%</entity-name>
         </property>

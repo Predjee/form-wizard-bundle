@@ -6,13 +6,13 @@
     <properties>
         <property name="code" type="text_line" mandatory="true" colspan="6">
             <meta>
-                <title>yiggle_form_wizard.discount_codes.code</title>
-                <info_text>yiggle_form_wizard.discount_codes.code_info</info_text>
+                <title>yiggle_form_wizard.commerce.discount_codes.code</title>
+                <info_text>yiggle_form_wizard.commerce.discount_codes.code_info</info_text>
             </meta>
         </property>
         <property name="active" type="checkbox" colspan="6">
             <meta>
-                <title>yiggle_form_wizard.discount_codes.active</title>
+                <title>yiggle_form_wizard.commerce.discount_codes.active</title>
             </meta>
             <params>
                 <param name="default_value" value="true"/>
@@ -20,19 +20,19 @@
         </property>
         <property name="type" type="single_select" mandatory="true" colspan="6">
             <meta>
-                <title>yiggle_form_wizard.discount_codes.type</title>
+                <title>yiggle_form_wizard.commerce.discount_codes.type</title>
             </meta>
             <params>
                 <param name="default_value" value="percentage"/>
                 <param name="values" type="collection">
                     <param name="percentage">
                         <meta>
-                            <title>yiggle_form_wizard.discount_codes.type_percentage</title>
+                            <title>yiggle_form_wizard.commerce.discount_codes.type_percentage</title>
                         </meta>
                     </param>
                     <param name="fixed">
                         <meta>
-                            <title>yiggle_form_wizard.discount_codes.type_fixed</title>
+                            <title>yiggle_form_wizard.commerce.discount_codes.type_fixed</title>
                         </meta>
                     </param>
                 </param>
@@ -40,8 +40,8 @@
         </property>
         <property name="value" type="number" mandatory="true" colspan="6">
             <meta>
-                <title>yiggle_form_wizard.discount_codes.value</title>
-                <info_text>yiggle_form_wizard.discount_codes.value_info</info_text>
+                <title>yiggle_form_wizard.commerce.discount_codes.value</title>
+                <info_text>yiggle_form_wizard.commerce.discount_codes.value_info</info_text>
             </meta>
             <params>
                 <param name="min" value="0"/>
@@ -50,18 +50,18 @@
         </property>
         <property name="validFrom" type="datetime" colspan="6">
             <meta>
-                <title>yiggle_form_wizard.discount_codes.valid_from</title>
+                <title>yiggle_form_wizard.commerce.discount_codes.valid_from</title>
             </meta>
         </property>
         <property name="validUntil" type="datetime" colspan="6">
             <meta>
-                <title>yiggle_form_wizard.discount_codes.valid_until</title>
+                <title>yiggle_form_wizard.commerce.discount_codes.valid_until</title>
             </meta>
         </property>
         <property name="maxUses" type="number" colspan="6">
             <meta>
-                <title>yiggle_form_wizard.discount_codes.max_uses</title>
-                <info_text>yiggle_form_wizard.discount_codes.max_uses_info</info_text>
+                <title>yiggle_form_wizard.commerce.discount_codes.max_uses</title>
+                <info_text>yiggle_form_wizard.commerce.discount_codes.max_uses_info</info_text>
             </meta>
             <params>
                 <param name="min" value="1"/>
@@ -69,8 +69,8 @@
         </property>
         <property name="forms" type="wizard_selection" colspan="12">
             <meta>
-                <title>yiggle_form_wizard.discount_codes.forms</title>
-                <info_text>yiggle_form_wizard.discount_codes.forms_info</info_text>
+                <title>yiggle_form_wizard.commerce.discount_codes.forms</title>
+                <info_text>yiggle_form_wizard.commerce.discount_codes.forms_info</info_text>
             </meta>
         </property>
     </properties>

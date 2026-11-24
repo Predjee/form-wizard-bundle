@@ -33,7 +33,7 @@ readonly class PaymentProviderValuesProvider
 
     private function title(string $alias): string
     {
-        $key = 'yiggle_form_wizard.admin.payment_provider.' . $alias;
+        $key = 'yiggle_form_wizard.commerce.payment_provider.' . $alias;
         $title = $this->translator->trans($key, [], 'admin');
 
         return $title === $key ? ucfirst($alias) : $title;

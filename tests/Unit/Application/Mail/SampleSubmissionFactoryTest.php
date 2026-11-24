@@ -58,12 +58,12 @@ final class SampleSubmissionFactoryTest extends TestCase
 
         self::assertSame([
             'contact' => [
-                'name' => 'yiggle_form_wizard.admin.test_mail.sample',
+                'name' => 'yiggle_form_wizard.mail.test_mail.sample',
                 'email' => 'admin@example.test',
                 'distance' => '5',
                 'terms' => true,
                 'walkers' => [[
-                    'first_name' => 'yiggle_form_wizard.admin.test_mail.sample',
+                    'first_name' => 'yiggle_form_wizard.mail.test_mail.sample',
                 ]],
             ],
         ], $submission->getData());

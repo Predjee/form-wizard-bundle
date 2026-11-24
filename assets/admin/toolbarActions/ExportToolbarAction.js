@@ -57,7 +57,7 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
       if (!this.resourceFormStore?.id) {
         snackbarStore.add({
           type: 'error',
-          text: translate('yiggle_form_wizard.export.error_no_id'),
+          text: translate('yiggle_form_wizard.submission.export.error_no_id'),
         }, 6000);
         return;
       }
@@ -73,7 +73,7 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
       if (!id) {
         snackbarStore.add({
           type: 'error',
-          text: translate('yiggle_form_wizard.export.error_no_id'),
+          text: translate('yiggle_form_wizard.submission.export.error_no_id'),
         }, 6000);
         return;
       }
@@ -84,7 +84,7 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
 
       snackbarStore.add({
         type: 'info',
-        text: translate('yiggle_form_wizard.export.preparing'),
+        text: translate('yiggle_form_wizard.submission.export.preparing'),
       }, 4000);
 
       fetch(url, {
@@ -122,13 +122,13 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
 
           snackbarStore.add({
             type: 'success',
-            text: translate('yiggle_form_wizard.export.success'),
+            text: translate('yiggle_form_wizard.submission.export.success'),
           }, 4000);
         })
         .catch((e) => {
           snackbarStore.add({
             type: 'error',
-            text: `${translate('yiggle_form_wizard.export.error')} (${e.message})`,
+            text: `${translate('yiggle_form_wizard.submission.export.error')} (${e.message})`,
           }, 6000);
         })
         .finally(() => {
@@ -156,7 +156,7 @@ export default class ExportToolbarAction extends AbstractFormToolbarAction {
   getToolbarItemConfig() {
     return {
       type: 'button',
-      label: translate('yiggle_form_wizard.export.button_label'),
+      label: translate('yiggle_form_wizard.submission.export.button_label'),
       icon: 'su-download',
       loading: this.loading,
       disabled: this.loading,

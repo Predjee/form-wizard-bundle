@@ -61,7 +61,7 @@ final class WebhookAdmin extends Admin
                 ->createListViewBuilder(self::VIEW, '/webhook-log')
                 ->setResourceKey(WebhookAdminKeys::RESOURCE_KEY_ATTEMPTS)
                 ->setListKey(WebhookAdminKeys::LIST_KEY_ATTEMPTS)
-                ->setTabTitle('yiggle_form_wizard.webhook_attempts.tab')
+                ->setTabTitle('yiggle_form_wizard.webhook.attempts.tab')
                 ->addListAdapters(['table'])
                 ->addRouterAttributesToListRequest(['id'])
                 ->disableSearching()

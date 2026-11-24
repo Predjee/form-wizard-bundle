@@ -78,7 +78,7 @@ final class SubmissionAdmin extends Admin
                 ->createListViewBuilder(self::VIEW, '/submissions')
                 ->setResourceKey(SubmissionAdminKeys::RESOURCE_KEY)
                 ->setListKey(SubmissionAdminKeys::LIST_KEY)
-                ->setTabTitle('yiggle_form_wizard.submissions.tab')
+                ->setTabTitle('yiggle_form_wizard.submission.tab')
                 ->addListAdapters(['table'])
                 ->addRouterAttributesToListRequest(['id'])
                 ->addToolbarActions($listActions)

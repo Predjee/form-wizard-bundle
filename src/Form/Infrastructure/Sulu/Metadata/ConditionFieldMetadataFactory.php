@@ -25,7 +25,7 @@ final readonly class ConditionFieldMetadataFactory
         $field = new FieldMetadata('conditions');
         $field->setType('fw_condition');
         $field->setColSpan(12);
-        $field->setLabel($this->translator->trans('yiggle_form_wizard.admin.condition.' . $scope . '_title', [], 'admin', $locale), $locale);
+        $field->setLabel($this->translator->trans('yiggle_form_wizard.form.condition.' . $scope . '_title', [], 'admin', $locale), $locale);
 
         $option = new OptionMetadata();
         $option->setName('field_types');
