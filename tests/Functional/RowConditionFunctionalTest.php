@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 final class RowConditionFunctionalTest extends FunctionalTestCase
 {

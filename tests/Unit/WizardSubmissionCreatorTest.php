@@ -7,20 +7,20 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class WizardSubmissionCreatorTest extends TestCase

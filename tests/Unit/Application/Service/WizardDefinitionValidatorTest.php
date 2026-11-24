@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Service;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Application\Service\WizardDefinitionValidator;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
@@ -19,7 +20,6 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 final class WizardDefinitionValidatorTest extends TestCase
 {

@@ -10,9 +10,9 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase

@@ -20,11 +20,11 @@ final class FormWizardRouteLoader extends Loader
     private const array DIRECTORIES = [
         'website' => [
             'core' => '@YiggleFormWizardBundle/src/Presentation/Web/Controller/',
-            'commerce' => '@YiggleFormWizardBundle/src/Presentation/Web/Commerce/Controller/',
+            'commerce' => '@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Website/',
         ],
         'admin' => [
             'core' => '@YiggleFormWizardBundle/src/Infrastructure/Sulu/Admin/Controller/',
-            'commerce' => '@YiggleFormWizardBundle/src/Infrastructure/Commerce/Sulu/Controller/',
+            'commerce' => '@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Admin/',
         ],
     ];
 

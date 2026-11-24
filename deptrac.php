@@ -6,9 +6,8 @@ declare(strict_types=1);
  * Dependency rules of ADR 013 §3, checked by `composer deptrac`.
  *
  * Every class is in one context layer named `<Context><Layer>`. Code that has not moved into a context yet sits in
- * the `Legacy*` layers (core) and `LegacyCommerce*` layers, mapped by its technical layer; it follows the layer
- * rules of ADR 001 and the core/commerce split of ADR 012. `deptrac.baseline.yaml` holds today's violations and must
- * be empty before 0.7.0 is tagged.
+ * the `Legacy*` layers, mapped by its technical layer; it follows the layer rules of ADR 001 and may not use
+ * `Commerce` (ADR 012). `deptrac.baseline.yaml` holds today's violations and must be empty before 0.7.0 is tagged.
  */
 
 use Deptrac\Deptrac\Contract\Config\Collector\BoolConfig;
@@ -36,7 +35,7 @@ return static function (DeptracConfig $config): void {
     $publicLayers = ['Domain', 'Application'];
 
     $core = ['Shared', 'Form', 'Submission', 'Upload', 'Mail', 'Webhook', 'Processing'];
-    $legacy = ['Legacy', 'LegacyCommerce'];
+    $legacy = ['Legacy'];
 
     /** Context => contexts it may use besides itself. Between legacy and new code only the layer rules apply. */
     $contextRules = [
@@ -50,18 +49,8 @@ return static function (DeptracConfig $config): void {
         'Processing' => [...$core, 'Commerce', ...$legacy],
         'Commerce' => [...$core, ...$legacy],
         'Legacy' => $core,
-        'LegacyCommerce' => [...$core, 'Commerce', 'Legacy'],
     ];
 
-    // Commerce code that has not moved to the Commerce context yet (ADR 012).
-    $legacyCommerce = $ns . '(?:'
-        . '(?:Application|Domain|Infrastructure|Presentation|Message)\(?:[A-Za-z0-9_]+\)*Commerce\\'
-        . '|Domain\Entity\(?:DiscountCode|SubmissionPayment)$'
-        . '|Domain\Payment\\'
-        . '|Domain\Model\(?:Discount|Vat)\\'
-        . '|Domain\Model\Form\PaymentSettings$'
-        . '|Domain\Contract\Payment\\'
-        . ')';
     $legacyNamespaces = [
         'Domain' => 'Domain\\',
         'Application' => '(?:Application|Message)\\',
@@ -77,12 +66,7 @@ return static function (DeptracConfig $config): void {
         }
     }
     foreach ($legacyNamespaces as $layer => $namespace) {
-        $layers['Legacy'][$layer] = Layer::withName('Legacy' . $layer)->collectors(
-            BoolConfig::create(must: [$regex($ns . $namespace)], mustNot: [$regex($legacyCommerce)]),
-        );
-        $layers['LegacyCommerce'][$layer] = Layer::withName('LegacyCommerce' . $layer)->collectors(
-            BoolConfig::create(must: [$regex($ns . $namespace), $regex($legacyCommerce)]),
-        );
+        $layers['Legacy'][$layer] = Layer::withName('Legacy' . $layer)->collectors($regex($ns . $namespace));
     }
 
     // The bundle class only wires and may use everything.

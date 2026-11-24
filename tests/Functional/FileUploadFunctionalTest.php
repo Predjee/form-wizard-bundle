@@ -8,13 +8,13 @@ use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Field\FileFormField;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 final class FileUploadFunctionalTest extends FunctionalTestCase
 {

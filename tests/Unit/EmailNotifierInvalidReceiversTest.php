@@ -8,10 +8,10 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
-use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 
@@ -52,7 +52,7 @@ final class EmailNotifierInvalidReceiversTest extends TestCase
             ->withMailTextAdmin(null)
             ->withIncludeFormCopyInCustomerMail(false));
         $wizard->method('getPaymentSettings')->willReturn(new PaymentSettings()
-            ->withPaymentMode(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None));
+            ->withPaymentMode(\Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode::None));
         $wizard->method('getSteps')->willReturn([]);
         $wizard->method('getTitle')->willReturn('Test Wizard');
 

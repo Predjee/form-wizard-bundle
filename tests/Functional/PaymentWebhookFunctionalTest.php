@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
-use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 

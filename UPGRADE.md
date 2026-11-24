@@ -11,6 +11,32 @@
 | --- | --- |
 | `Support\Money\ConvertsMoney` | `Shared\Domain\Money\ConvertsMoney` |
 | `Support\PHPStan\Types` | removed from the package (dev tooling only) |
+| `Domain\Entity\DiscountCode`, `SubmissionPayment` | `Commerce\Domain\Model\…` |
+| `Domain\Model\Discount\AppliedDiscount`, `DiscountType` | `Commerce\Domain\Model\…` |
+| `Domain\Model\Form\PaymentSettings` | `Commerce\Domain\Model\PaymentSettings` |
+| `Domain\Payment\PaymentMode`, `PaymentStatus` | `Commerce\Domain\Model\…` |
+| `Application\Commerce\Contract\DiscountCodeRepositoryInterface` | `Commerce\Domain\Repository\DiscountCodeRepositoryInterface` |
+| `Application\Event\WizardPaymentFailedEvent`, `WizardPaymentInitiatedEvent` | `Commerce\Domain\Event\…` |
+| `Domain\Contract\Payment\PaymentProviderInterface` | `Commerce\Application\Payment\PaymentProviderInterface` |
+| `Application\Commerce\Contract\PaymentRetryUrlGeneratorInterface`, `WizardPaymentInitiatorInterface` | `Commerce\Application\Payment\…` |
+| `Application\Commerce\Payment\…` (initiator, registry, status processor, exceptions) | `Commerce\Application\Payment\…` |
+| `Application\Commerce\PaymentCompletionGate` | `Commerce\Application\Payment\PaymentCompletionGate` |
+| `Application\Commerce\PaymentMailTypes` | `Commerce\Application\Mail\PaymentMailTypes` |
+| `Application\Commerce\Discount\…`, `Application\Commerce\Pricing\…` | `Commerce\Application\Discount\…`, `Commerce\Application\Pricing\…` |
+| `Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` |
+| `Infrastructure\Commerce\Payment\Fake\FakePaymentProvider` | `Commerce\Infrastructure\Fake\FakePaymentProvider` |
+| `Infrastructure\Commerce\Payment\Mollie\…` | `Commerce\Infrastructure\Mollie\…` |
+| `Infrastructure\Commerce\Persistence\DiscountCodeRepository` | `Commerce\Infrastructure\Doctrine\DiscountCodeRepository` |
+| `Infrastructure\Commerce\Sulu\Provider\PaymentProviderValuesProvider` | `Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider` |
+| `Infrastructure\Maker\MakeWizardPaymentProvider` | `Commerce\Infrastructure\Maker\MakeWizardPaymentProvider` |
+| `Presentation\Web\Commerce\Security\PaymentRetryUrlGenerator` | `Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator` |
+| `Infrastructure\Commerce\Sulu\Controller\DiscountCodeAdminController` | `Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController` |
+| `Presentation\Web\Commerce\Controller\…` | `Commerce\UserInterface\Controller\Website\…` |
+| `Presentation\Web\Commerce\EventSubscriber\WizardReturnListener` | `Commerce\UserInterface\EventSubscriber\WizardReturnListener` |
+| `Presentation\Web\Commerce\Form\DiscountCodeField`, `ReceiptTriggerDecider` | `Commerce\UserInterface\Form\…` |
+
+Custom payment providers: update the `AsPaymentProvider`, `PaymentProviderInterface`, `SubmissionPayment` and
+`PaymentStatus` imports. The receipt and VAT model stay where they are until the `Form` context (FW-703c).
 
 ### Field types and payment providers
 
@@ -78,7 +104,8 @@ registered when commerce is enabled.
 
 ### Moved classes
 
-Update `use` statements and service ids of classes you reference, decorate or replace.
+Update `use` statements and service ids of classes you reference, decorate or replace. Upgrading straight to the
+final 0.7.0: these classes moved again into `Commerce\…`; see the FW-703 table above.
 
 | Before | Now |
 | --- | --- |

@@ -9,10 +9,10 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider;
 
 final class FakePaymentProviderTest extends TestCase
 {

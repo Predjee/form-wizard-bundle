@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 /**
  * @internal Stores temporary completion state between request transitions.

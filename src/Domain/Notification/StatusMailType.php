@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Notification;
 
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**

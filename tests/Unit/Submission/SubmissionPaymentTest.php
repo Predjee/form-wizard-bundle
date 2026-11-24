@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Submission;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class SubmissionPaymentTest extends TestCase

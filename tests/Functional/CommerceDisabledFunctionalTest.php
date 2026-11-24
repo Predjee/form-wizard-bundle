@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Symfony\Component\Routing\RouterInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistry;
-use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
 use Yiggle\FormWizardBundle\Application\Service\NullPriceCalculator;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Tests\Kernel\CommerceDisabledTestKernel;
 
 final class CommerceDisabledFunctionalTest extends FunctionalTestCase

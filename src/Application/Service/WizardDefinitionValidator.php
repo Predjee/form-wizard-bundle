@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Service;
 
-use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 /**
  * Finds configuration problems the public form silently tolerates: rules pointing to fields or options that

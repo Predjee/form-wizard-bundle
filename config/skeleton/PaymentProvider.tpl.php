@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
-use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 
 #[AsPaymentProvider(self::ALIAS)]
 final class <?= $class_name ?> implements PaymentProviderInterface

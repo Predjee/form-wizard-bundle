@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\AppliedDiscount;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\DiscountType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 
 final class AppliedDiscountTest extends TestCase
 {

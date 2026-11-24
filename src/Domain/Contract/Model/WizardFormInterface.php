@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
 
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\Form\AvailabilitySettings;
 use Yiggle\FormWizardBundle\Domain\Model\Form\CompletionMessages;
 use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
-use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 
 interface WizardFormInterface

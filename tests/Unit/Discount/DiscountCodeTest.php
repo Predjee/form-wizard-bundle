@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Entity\DiscountCode;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\AppliedDiscount;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\DiscountType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 
 final class DiscountCodeTest extends TestCase
 {

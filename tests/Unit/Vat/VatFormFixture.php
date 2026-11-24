@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Vat;
 
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;

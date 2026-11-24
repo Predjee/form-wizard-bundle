@@ -6,14 +6,14 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountUsageRecorder;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
+use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountUsageRecorder;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\DiscountCode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\AppliedDiscount;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\DiscountType;
 
 final class DiscountUsageRecorderTest extends TestCase
 {

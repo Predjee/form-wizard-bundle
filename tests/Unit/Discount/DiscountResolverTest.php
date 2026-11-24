@@ -6,11 +6,11 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Domain\Entity\DiscountCode;
+use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\AppliedDiscount;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\DiscountType;
 
 final class DiscountResolverTest extends TestCase
 {

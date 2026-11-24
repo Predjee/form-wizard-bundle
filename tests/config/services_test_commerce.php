@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Sulu\Controller\DiscountCodeAdminController;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
+use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 return static function (ContainerConfigurator $container): void {

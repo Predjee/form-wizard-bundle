@@ -10,10 +10,13 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
-use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
@@ -25,11 +28,8 @@ use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Infrastructure\Captcha\TurnstileCaptchaVerifier;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\Maker\MakeWizardFieldType;
-use Yiggle\FormWizardBundle\Infrastructure\Maker\MakeWizardPaymentProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 use Yiggle\FormWizardBundle\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
@@ -455,6 +455,14 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'dir' => $this->getPath() . '/src/Domain/Entity',
                         'prefix' => 'Yiggle\FormWizardBundle\Domain\Entity',
                         'alias' => 'YiggleFormWizard',
+                    ],
+                    // Commerce entities are mapped even when the module is off: core entities still relate to
+                    // them until FW-703b2.
+                    'YiggleFormWizardBundleCommerce' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => $this->getPath() . '/src/Commerce/Domain/Model',
+                        'prefix' => 'Yiggle\FormWizardBundle\Commerce\Domain\Model',
                     ],
                     'YiggleFormWizardBundleForm' => [
                         'is_bundle' => false,

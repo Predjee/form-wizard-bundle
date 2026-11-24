@@ -6,15 +6,15 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\FormWizardBundle\Application\Commerce\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\AppliedDiscount;
-use Yiggle\FormWizardBundle\Domain\Model\Discount\DiscountType;
 use Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
 

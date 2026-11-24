@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+
+use Doctrine\ORM\Mapping as ORM;
+
+/**
+ * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes and receipt.
+ */
+#[ORM\Embeddable]
+final class PaymentSettings
+{
+    private const string CURRENCY_PATTERN = '/^[A-Z]{3}$/D';
+
+    #[ORM\Column(type: 'string', length: 3, options: [
+        'default' => 'EUR',
+    ])]
+    private string $currency;
+
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    private ?string $fixedAmount;
+
+    public function __construct(
+        #[ORM\Column(length: 50, enumType: PaymentMode::class)]
+        private PaymentMode $paymentMode = PaymentMode::None,
+        #[ORM\Column(type: 'string', length: 255, nullable: true)]
+        private ?string $paymentProvider = null,
+        string $currency = 'EUR',
+        ?string $fixedAmount = null,
+        #[ORM\Column(type: 'boolean', options: [
+            'default' => false,
+        ])]
+        private bool $discountCodesEnabled = false,
+        #[ORM\Column(type: 'boolean')]
+        private bool $showReceipt = false,
+    ) {
+        $this->currency = self::currency($currency);
+        $this->fixedAmount = self::amount($fixedAmount);
+    }
+
+    public function getPaymentMode(): PaymentMode
+    {
+        return $this->paymentMode;
+    }
+
+    public function getPaymentProvider(): ?string
+    {
+        return $this->paymentProvider;
+    }
+
+    /**
+     * ISO 4217 code, for example "EUR".
+     */
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    /**
+     * Normalised decimal string with two decimals ("10.50"), or null when the form has no fixed amount.
+     */
+    public function getFixedAmount(): ?string
+    {
+        return $this->fixedAmount;
+    }
+
+    public function isDiscountCodesEnabled(): bool
+    {
+        return $this->discountCodesEnabled;
+    }
+
+    public function getShowReceipt(): bool
+    {
+        return $this->showReceipt;
+    }
+
+    public function withPaymentMode(PaymentMode $paymentMode): self
+    {
+        $clone = clone $this;
+        $clone->paymentMode = $paymentMode;
+
+        return $clone;
+    }
+
+    public function withPaymentProvider(?string $paymentProvider): self
+    {
+        $clone = clone $this;
+        $clone->paymentProvider = $paymentProvider;
+
+        return $clone;
+    }
+
+    public function withCurrency(string $currency): self
+    {
+        $clone = clone $this;
+        $clone->currency = self::currency($currency);
+
+        return $clone;
+    }
+
+    /**
+     * Accepts a comma or a dot as decimal separator; an empty string clears the amount.
+     */
+    public function withFixedAmount(?string $fixedAmount): self
+    {
+        $clone = clone $this;
+        $clone->fixedAmount = self::amount($fixedAmount);
+
+        return $clone;
+    }
+
+    public function withDiscountCodesEnabled(bool $discountCodesEnabled): self
+    {
+        $clone = clone $this;
+        $clone->discountCodesEnabled = $discountCodesEnabled;
+
+        return $clone;
+    }
+
+    public function withShowReceipt(bool $showReceipt): self
+    {
+        $clone = clone $this;
+        $clone->showReceipt = $showReceipt;
+
+        return $clone;
+    }
+
+    private static function currency(string $currency): string
+    {
+        if (preg_match(self::CURRENCY_PATTERN, $currency) !== 1) {
+            throw new \InvalidArgumentException(\sprintf('"%s" is not a three-letter ISO 4217 currency code.', $currency));
+        }
+
+        return $currency;
+    }
+
+    private static function amount(?string $amount): ?string
+    {
+        if ($amount === null || $amount === '') {
+            return null;
+        }
+
+        $normalised = str_replace(',', '.', trim($amount));
+        if (! is_numeric($normalised)) {
+            throw new \InvalidArgumentException('fixedAmount must be numeric');
+        }
+
+        return number_format((float) $normalised, 2, '.', '');
+    }
+}

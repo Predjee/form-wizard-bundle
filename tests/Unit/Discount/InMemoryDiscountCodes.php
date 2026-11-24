@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Unit\Discount;
 
-use Yiggle\FormWizardBundle\Application\Commerce\Contract\DiscountCodeRepositoryInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\DiscountCode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 
 final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
 {

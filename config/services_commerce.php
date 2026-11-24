@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Yiggle\FormWizardBundle\Application\Commerce\Contract\DiscountCodeRepositoryInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Contract\PaymentRetryUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistry;
-use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Payment\WizardPaymentInitiator;
-use Yiggle\FormWizardBundle\Application\Commerce\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Persistence\DiscountCodeRepository;
-use Yiggle\FormWizardBundle\Presentation\Web\Commerce\Security\PaymentRetryUrlGenerator;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiator;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
 
 /*
  * Commerce module: prices, receipts, discounts and payments. Imported only when
@@ -26,13 +26,16 @@ return static function (ContainerConfigurator $container): void {
         ->autowire()
         ->autoconfigure();
 
-    $services->load('Yiggle\\FormWizardBundle\\Application\\Commerce\\', '../src/Application/Commerce/');
-    $services->load('Yiggle\\FormWizardBundle\\Infrastructure\\Commerce\\', '../src/Infrastructure/Commerce/')
+    // Providers (Fake, Mollie), the maker and the Sulu admin parts have their own conditional registration.
+    $services->load('Yiggle\\FormWizardBundle\\Commerce\\', '../src/Commerce/')
         ->exclude([
-            __DIR__ . '/../src/Infrastructure/Commerce/Payment/',
-            __DIR__ . '/../src/Infrastructure/Commerce/Sulu/',
+            __DIR__ . '/../src/Commerce/Domain/',
+            __DIR__ . '/../src/Commerce/Infrastructure/Fake/',
+            __DIR__ . '/../src/Commerce/Infrastructure/Mollie/',
+            __DIR__ . '/../src/Commerce/Infrastructure/Maker/',
+            __DIR__ . '/../src/Commerce/Infrastructure/Sulu/',
+            __DIR__ . '/../src/Commerce/UserInterface/Controller/Admin/',
         ]);
-    $services->load('Yiggle\\FormWizardBundle\\Presentation\\Web\\Commerce\\', '../src/Presentation/Web/Commerce/');
 
     $services->set(PaymentProviderRegistry::class)->public();
 

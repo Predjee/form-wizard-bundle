@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Mail;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Commerce\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
+use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;

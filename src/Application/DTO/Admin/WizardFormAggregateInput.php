@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Application\DTO\Admin;
 
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**

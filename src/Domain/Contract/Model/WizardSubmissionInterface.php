@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
 
-use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 interface WizardSubmissionInterface

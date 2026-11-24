@@ -7,13 +7,13 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Commerce;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Application\Commerce\Contract\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Application\Commerce\Payment\PaymentInitiationFailed;
-use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentInitiationFailed;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 #[CoversClass(PaymentCompletionGate::class)]
 #[CoversClass(DirectCompletionGate::class)]

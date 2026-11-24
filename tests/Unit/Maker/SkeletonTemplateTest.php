@@ -6,9 +6,9 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Maker;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
 /**

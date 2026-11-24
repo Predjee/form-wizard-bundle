@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Domain\Model\Form;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 
 final class PaymentSettingsTest extends TestCase
 {

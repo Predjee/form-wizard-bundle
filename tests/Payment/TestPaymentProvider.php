@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Payment;
 
-use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 
 final class TestPaymentProvider implements PaymentProviderInterface
 {

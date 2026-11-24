@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Mollie\Api\MollieApiClient;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Mollie\MollieClientFactory;
-use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Mollie\MollieProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieClientFactory;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
