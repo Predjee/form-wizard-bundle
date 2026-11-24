@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional;
+
+use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
+use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
+use Yiggle\FormWizardBundle\Infrastructure\Commerce\Payment\Fake\FakePaymentProvider;
+
+/**
+ * Counterpart of CommerceDisabledFunctionalTest: with commerce enabled the same priced form is held until paid.
+ */
+final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
+{
+    public function testPricedFormIsPaidThroughTheFakeProviderAndCompletes(): void
+    {
+        self::assertInstanceOf(PaymentCompletionGate::class, self::getContainer()->get(CompletionGateInterface::class));
+        $this->paidWizard();
+
+        $crawler = $this->client->request('GET', '/_wizard/priced');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
+            'wizard_flow[only][name]' => 'Ann',
+            'wizard_flow[only][tshirt]' => '1',
+        ]));
+
+        $submission = $this->onlySubmission();
+        self::assertSame(SubmissionStatus::AwaitingPayment, $submission->getStatus());
+        self::assertSame(1250, $submission->getTotalAmountCents());
+        self::assertSame(PaymentStatus::Open, $submission->getLatestPayment()?->getStatus());
+
+        $checkoutUrl = (string) $this->client->getResponse()->headers->get('Location');
+        self::assertStringContainsString('/_wizard/fake-payment/', $checkoutUrl);
+        $crawler = $this->client->request('GET', $checkoutUrl);
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->selectButton('Paid')->form());
+        self::assertResponseStatusCodeSame(303);
+
+        $this->client->followRedirect();
+        self::assertResponseRedirects('http://localhost/_wizard/priced');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('button[name$="[finish]"]');
+
+        $submission = $this->onlySubmission();
+        self::assertSame(SubmissionStatus::Completed, $submission->getStatus());
+        self::assertSame(PaymentStatus::Completed, $submission->getLatestPayment()?->getStatus());
+        self::assertSame(1250, $submission->getLatestPayment()->getAmountCents());
+    }
+
+    private function onlySubmission(): WizardSubmission
+    {
+        $this->em->clear();
+        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        self::assertCount(1, $submissions);
+
+        return $submissions[0];
+    }
+
+    private function paidWizard(): void
+    {
+        $this->client->disableReboot();
+        $wizard = new WizardForm('priced');
+        $wizard->setTitle('Priced');
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()
+            ->withPaymentMode(PaymentMode::Required)
+            ->withPaymentProvider(FakePaymentProvider::ALIAS));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $step = new WizardStep('only');
+        $step->setTitle('Only');
+        $wizard->addStep($step);
+
+        $position = 0;
+        foreach ([
+            'name' => ['text', []],
+            'tshirt' => ['checkbox_with_price', [
+                'price' => '12.50',
+            ]],
+        ] as $name => [$type, $config]) {
+            $field = new WizardField($name . '-field');
+            $field->setName($name);
+            $field->setLabel(ucfirst($name));
+            $field->setType($type);
+            $field->setConfig($config);
+            $link = new WizardStepField($step, $field);
+            $link->setPosition($position++);
+            $step->addStepField($link);
+            $this->em->persist($field);
+        }
+
+        $this->em->persist($wizard);
+        $this->em->flush();
+    }
+}

@@ -1,6 +1,76 @@
 # Upgrading
 
 
+## 0.7.0: commerce as an optional module (FW-702)
+
+Prices, payments, discount codes and VAT moved into an optional commerce module (see
+`docs/extension-points.md`, *Commerce module and completion gate*). It stays enabled by default in 0.7, so
+existing sites keep working; the default becomes `false` in 1.0.
+
+### Configuration
+
+The root `payment` key moved under `commerce`. The old key still works in 0.7 but triggers a deprecation.
+
+```yaml
+# before
+yiggle_form_wizard:
+    payment:
+        mollie: { api_key: '%env(MOLLIE_API_KEY)%' }
+
+# after
+yiggle_form_wizard:
+    commerce:
+        enabled: true   # set explicitly; the default flips to false in 1.0
+        payment:
+            mollie: { api_key: '%env(MOLLIE_API_KEY)%' }
+```
+
+Routes need no change: keep importing `@YiggleFormWizardBundle/config/routes/*.yaml`; the payment routes are only
+registered when commerce is enabled.
+
+### Moved classes
+
+Update `use` statements and service ids of classes you reference, decorate or replace.
+
+| Before | Now |
+| --- | --- |
+| `Application\Contract\DiscountCodeRepositoryInterface` | `Application\Commerce\Contract\DiscountCodeRepositoryInterface` |
+| `Application\Contract\PaymentRetryUrlGeneratorInterface` | `Application\Commerce\Contract\PaymentRetryUrlGeneratorInterface` |
+| `Application\Contract\WizardPaymentInitiatorInterface` | `Application\Commerce\Contract\WizardPaymentInitiatorInterface` |
+| `Application\Service\DiscountResolver`, `DiscountUsageRecorder` | `Application\Commerce\Discount\…` |
+| `Application\Service\PaymentInitiationFailed`, `PaymentProviderMismatch`, `PaymentStatusProcessor`, `WizardPaymentInitiator` | `Application\Commerce\Payment\…` |
+| `Application\Payment\PaymentProviderRegistry`, `PaymentProviderRegistryInterface` | `Application\Commerce\Payment\…` |
+| `Application\Service\PriceCalculator` | `Application\Commerce\Pricing\PriceCalculator` |
+| `Application\Service\PriceCalculatorInterface` | `Application\Contract\PriceCalculatorInterface` (core; `NullPriceCalculator` without commerce) |
+| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Infrastructure\Commerce\Payment\Attribute\AsPaymentProvider` |
+| `Infrastructure\Payment\Fake\FakePaymentProvider` | `Infrastructure\Commerce\Payment\Fake\FakePaymentProvider` |
+| `Infrastructure\Payment\Mollie\MollieClientFactory`, `Infrastructure\Payment\Provider\MollieProvider` | `Infrastructure\Commerce\Payment\Mollie\…` |
+| `Infrastructure\Persistence\Doctrine\Repository\DiscountCodeRepository` | `Infrastructure\Commerce\Persistence\DiscountCodeRepository` |
+| `Infrastructure\Sulu\Admin\Controller\DiscountCodeAdminController` | `Infrastructure\Commerce\Sulu\Controller\DiscountCodeAdminController` |
+| `Infrastructure\Sulu\Admin\Provider\PaymentProviderValuesProvider` | `Infrastructure\Commerce\Sulu\Provider\PaymentProviderValuesProvider` |
+| `Presentation\Web\Controller\FakePaymentController`, `PaymentRetryController`, `PaymentWebhookController`, `ReceiptPreviewController` | `Presentation\Web\Commerce\Controller\…` |
+| `Presentation\Web\EventSubscriber\WizardReturnListener` | `Presentation\Web\Commerce\EventSubscriber\WizardReturnListener` |
+| `Presentation\Web\Form\Discount\DiscountCodeField`, `Presentation\Web\Form\Receipt\ReceiptTriggerDecider` | `Presentation\Web\Commerce\Form\…` |
+| `Presentation\Web\Security\PaymentRetryUrlGenerator` | `Presentation\Web\Commerce\Security\PaymentRetryUrlGenerator` |
+
+All namespaces are below `Yiggle\FormWizardBundle\`. Custom payment providers only need the new `AsPaymentProvider`
+import.
+
+### Changed API
+
+- `WizardSubmissionCreatorInterface::create()` returns `['submission' => …, 'held' => bool]` instead of
+  `noPaymentRequired`; `held` is the inverse (true when the completion gate holds the submission for payment).
+- New `Application\Contract\CompletionGateInterface` decides whether a submission completes directly or waits; see
+  `docs/extension-points.md`.
+- Status mails are registered through `Application\Mail\LifecycleMailTypeProviderInterface`; stored `statusMails`
+  configuration keeps working.
+
+### Templates
+
+Overrides that show prices or a receipt should check `form_wizard_commerce_enabled()`, as the bundle's
+`components/wizard/variants/card.html.twig` now does. Rebuild the Sulu admin after updating.
+
+
 ## 0.7.0: submission lifecycle and payment attempts (FW-701)
 
 A submission no longer carries a payment status. `WizardSubmission::getStatus()` returns a
