@@ -10,6 +10,7 @@ use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
 use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
@@ -20,7 +21,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\Wizar
  *
  * @internal
  *
- * @phpstan-type Throughput array{period: string, registrations: int, paid: int, unpaid: int, open: int, mails: array<string, int>}
+ * @phpstan-type Throughput array{period: string, registrations: int, paid?: int, unpaid?: int, open?: int, mails: array<string, int>}
  */
 final readonly class ProcessingOverviewBuilder
 {
@@ -30,6 +31,7 @@ final readonly class ProcessingOverviewBuilder
         private WizardSubmissionRepository $submissions,
         private ProcessingHealth $health,
         private LifecycleMailTypeRegistry $mailTypes,
+        private CommerceFeature $commerce,
         #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
         private string $queueTransport,
         #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
@@ -43,6 +45,9 @@ final readonly class ProcessingOverviewBuilder
     public function build(\DateTimeImmutable $now): array
     {
         $signals = $this->health->evaluate($this->snapshot($now));
+        if (! $this->commerce->isEnabled()) {
+            $signals = array_values(array_filter($signals, static fn (Signal $signal): bool => $signal->key !== ProcessingHealth::OPEN_PAYMENTS));
+        }
 
         return [
             'status' => $this->health->overall($signals)->value,
@@ -78,7 +83,7 @@ final readonly class ProcessingOverviewBuilder
             $this->queue->failedCount(),
             $this->heartbeat->lastSeen(),
             $this->submissions->countUnconfirmed(ProcessSubmissionHandler::TYPE, self::unconfirmedBefore($now)),
-            $this->submissions->countOpenPayments(
+            ! $this->commerce->isEnabled() ? 0 : $this->submissions->countOpenPayments(
                 $now->modify(\sprintf('-%d days', ProcessingHealth::OPEN_PAYMENT_WINDOW_DAYS)),
                 $now->modify(\sprintf('-%d minutes', ProcessingHealth::OPEN_PAYMENT_AFTER_MINUTES)),
             ),
@@ -105,13 +110,19 @@ final readonly class ProcessingOverviewBuilder
             $mails[$key] = $sent[$key] ?? 0;
         }
 
-        return [
+        $throughput = [
             'period' => $period,
             'registrations' => array_sum($statuses),
+            'mails' => $mails,
+        ];
+        if (! $this->commerce->isEnabled()) {
+            return $throughput;
+        }
+
+        return $throughput + [
             'paid' => $statuses[SubmissionStatus::Completed->value] ?? 0,
             'unpaid' => $statuses[SubmissionStatus::Cancelled->value] ?? 0,
             'open' => $statuses[SubmissionStatus::AwaitingPayment->value] ?? 0,
-            'mails' => $mails,
         ];
     }
 }

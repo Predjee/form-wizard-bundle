@@ -24,6 +24,7 @@ use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRenderer;
 use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Application\Security\UrlOrigin;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
@@ -33,7 +34,6 @@ use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
@@ -64,6 +64,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         #[Autowire(param: 'yiggle_form_wizard.spam_protection.interval')]
         private int $interval = 3600,
         private LoggerInterface $logger = new NullLogger(),
+        private CommerceFeature $commerce = new CommerceFeature(true),
     ) {
     }
 
@@ -313,7 +314,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
                 'receipt' => $statusMail === null ? $this->receiptFor($wizard, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
-                'paymentStatus' => $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None ? null : $submission->getLatestPayment()?->getStatus()->value,
+                'paymentStatus' => ! $this->commerce->collectsPayment($wizard) ? null : $submission->getLatestPayment()?->getStatus()->value,
             ]);
 
         foreach ($attachments as [$stream, $file]) {
@@ -463,8 +464,8 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         $general = [
             'reference' => $submission->getUuid(),
             'date' => $submission->getCreatedAt()->format('d-m-Y'),
-            'total' => sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.')),
-            'payment_status' => $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None || $submission->getLatestPayment() === null ? '' : $this->trans('email.status.' . $submission->getLatestPayment()->getStatus()->value),
+            'total' => ! $this->commerce->isEnabled() ? '' : sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.')),
+            'payment_status' => ! $this->commerce->collectsPayment($wizard) || $submission->getLatestPayment() === null ? '' : $this->trans('email.status.' . $submission->getLatestPayment()->getStatus()->value),
             'form' => $wizard->getTitle(),
         ];
         $aliases = [

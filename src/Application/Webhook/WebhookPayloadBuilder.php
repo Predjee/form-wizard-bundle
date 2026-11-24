@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Application\Webhook;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
@@ -29,6 +30,7 @@ final readonly class WebhookPayloadBuilder
         private FieldValueMapperInterface $values,
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
+        private CommerceFeature $commerce,
     ) {
     }
 
@@ -61,6 +63,7 @@ final readonly class WebhookPayloadBuilder
         }
 
         $receipt = $this->prices->getReceipt($form, $visible);
+        $commerce = $this->commerce->isEnabled();
 
         return [
             'version' => self::VERSION,
@@ -75,12 +78,12 @@ final readonly class WebhookPayloadBuilder
                 'reference' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
-                'paymentStatus' => $submission->getLatestPayment()?->getStatus()->value,
-                'currency' => $submission->getCurrency(),
-                'totalCents' => $submission->getTotalAmountCents() ?? $receipt->getTotalCents(),
+                'paymentStatus' => $commerce ? $submission->getLatestPayment()?->getStatus()->value : null,
+                'currency' => $commerce ? $submission->getCurrency() : null,
+                'totalCents' => $commerce ? $submission->getTotalAmountCents() ?? $receipt->getTotalCents() : null,
             ],
             'answers' => $answers,
-            'receipt' => [
+            'receipt' => ! $commerce ? null : [
                 'currency' => $receipt->getCurrency(),
                 'lines' => array_map(static fn (\Yiggle\FormWizardBundle\Domain\Model\ReceiptLine $line): array => [
                     'label' => $line->label,

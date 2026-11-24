@@ -8,6 +8,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
@@ -16,7 +17,6 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptGroup;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
@@ -35,6 +35,7 @@ final readonly class SubmissionCsvExporter
         private ConditionEvaluatorInterface $conditionEvaluator,
         private string $translationDomain = self::TRANSLATION_DOMAIN,
         private ?FileDownloadUrlGeneratorInterface $downloads = null,
+        private CommerceFeature $commerce = new CommerceFeature(true),
     ) {
     }
 
@@ -43,7 +44,7 @@ final readonly class SubmissionCsvExporter
      */
     public function buildHeaders(WizardFormInterface $wizard): array
     {
-        $hasPayment = $wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None;
+        $hasPayment = $this->commerce->collectsPayment($wizard);
 
         $headers = [
             $this->trans('export.date'),
@@ -93,7 +94,7 @@ final readonly class SubmissionCsvExporter
      */
     public function rowsForSubmission(WizardFormInterface $wizard, WizardSubmissionInterface $submission): array
     {
-        if ($wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None && $submission->getStatus() !== SubmissionStatus::Completed) {
+        if ($this->commerce->collectsPayment($wizard) && $submission->getStatus() !== SubmissionStatus::Completed) {
             return [];
         }
 
@@ -111,7 +112,7 @@ final readonly class SubmissionCsvExporter
      */
     public function exportRows(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter): array
     {
-        $hasPayment = $wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None;
+        $hasPayment = $this->commerce->collectsPayment($wizard);
 
         $data = $submission->getData();
         $visibility = $this->conditionEvaluator->visibleFields($wizard, $data);

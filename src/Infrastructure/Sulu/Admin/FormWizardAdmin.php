@@ -13,6 +13,7 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 
 #[AutoconfigureTag('sulu.admin')]
 final class FormWizardAdmin extends Admin
@@ -35,6 +36,7 @@ final class FormWizardAdmin extends Admin
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
+        private readonly CommerceFeature $commerce = new CommerceFeature(true),
     ) {
     }
 
@@ -178,7 +180,9 @@ final class FormWizardAdmin extends Admin
                 ->setParent(FormWizardKeys::EDIT_VIEW)
         );
 
-        $this->configureDiscountCodeViews($viewCollection);
+        if ($this->commerce->isEnabled()) {
+            $this->configureDiscountCodeViews($viewCollection);
+        }
     }
 
     #[\Override]
@@ -205,6 +209,17 @@ final class FormWizardAdmin extends Admin
                     ],
                 ],
             ],
+        ];
+    }
+
+    /**
+     * @return array{commerceEnabled: bool}
+     */
+    #[\Override]
+    public function getConfig(): array
+    {
+        return [
+            'commerceEnabled' => $this->commerce->isEnabled(),
         ];
     }
 

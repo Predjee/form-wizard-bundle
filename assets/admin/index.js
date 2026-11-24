@@ -1,4 +1,5 @@
 import { formToolbarActionRegistry, listToolbarActionRegistry } from 'sulu-admin-bundle/views';
+import { initializer } from 'sulu-admin-bundle/services';
 import { blockPreviewTransformerRegistry, ckeditorPluginRegistry, fieldRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
 import ExportToolbarAction from './toolbarActions/ExportToolbarAction';
 import TestMailToolbarAction from './toolbarActions/TestMailToolbarAction';
@@ -12,6 +13,7 @@ import UuidField from './fields/UuidField';
 import MailSubjectField from './fields/MailSubjectField';
 import MailTextField from './fields/MailTextField';
 import MailVariablePlugin from './fields/MailVariablePlugin';
+import { setCommerceEnabled } from './fields/mailVariables';
 import ConditionBlockPreviewTransformer from './blockPreviewTransformers/ConditionBlockPreviewTransformer';
 
 formToolbarActionRegistry.add('yiggle_form_wizard.export', ExportToolbarAction);
@@ -27,3 +29,5 @@ fieldRegistry.add('fw_mail_subject', MailSubjectField);
 fieldRegistry.add('fw_mail_text', MailTextField);
 ckeditorPluginRegistry.add(MailVariablePlugin);
 blockPreviewTransformerRegistry.add('fw_condition', new ConditionBlockPreviewTransformer(), 2048);
+
+initializer.addUpdateConfigHook('yiggle_form_wizard', (config) => setCommerceEnabled(config?.commerceEnabled));

@@ -7,11 +7,11 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Export;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Export\ExportFieldFilter;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Export\XlsxWriter;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory;
@@ -31,6 +31,7 @@ final readonly class ExportFilterFactory
     public function __construct(
         private ConditionFieldMetadataFactory $conditionFields,
         private TranslatorInterface $translator,
+        private CommerceFeature $commerce,
     ) {
     }
 
@@ -39,7 +40,11 @@ final readonly class ExportFilterFactory
      */
     public function options(WizardFormInterface $form, string $locale): array
     {
-        $hasPayment = $form->getPaymentSettings()->getPaymentMode() !== PaymentMode::None;
+        $hasPayment = $this->commerce->collectsPayment($form);
+        $statuses = array_filter(
+            SubmissionStatus::cases(),
+            fn (SubmissionStatus $status): bool => $this->commerce->isEnabled() || $status !== SubmissionStatus::AwaitingPayment,
+        );
 
         return [
             'formats' => XlsxWriter::isSupported() ? ['xlsx', 'csv'] : ['csv'],
@@ -47,7 +52,7 @@ final readonly class ExportFilterFactory
             'statuses' => array_map(fn (SubmissionStatus $status): array => [
                 'value' => $status->value,
                 'label' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $status->value, [], 'yiggle_form_wizard', $locale),
-            ], SubmissionStatus::cases()),
+            ], array_values($statuses)),
             'defaultStatuses' => $hasPayment ? [SubmissionStatus::Completed->value] : [],
             'fields' => array_values($this->fields($form)),
         ];

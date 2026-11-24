@@ -1,6 +1,15 @@
 // Variables an editor can insert into mail subjects and texts; rendered by MailTemplateRenderer.
 
-export const GENERAL_VARIABLES = ['reference', 'date', 'total', 'payment_status', 'form'];
+const ALL_GENERAL_VARIABLES = ['reference', 'date', 'total', 'payment_status', 'form'];
+const COMMERCE_VARIABLES = ['total', 'payment_status'];
+let commerceEnabled = true;
+
+// Set from the admin config (yiggle_form_wizard.commerceEnabled); price variables are hidden without commerce.
+export const setCommerceEnabled = (enabled) => {
+  commerceEnabled = enabled !== false;
+};
+
+export const generalVariables = () => ALL_GENERAL_VARIABLES.filter((name) => commerceEnabled || !COMMERCE_VARIABLES.includes(name));
 
 const DISPLAY_ONLY_TYPES = ['content_block'];
 
@@ -53,7 +62,7 @@ export function mailVariables(steps, labels, blocks = false) {
   // (inside a repeat block the row wins), so those stay separate entries.
   const unique = fields.filter((variable, index) => fields.findIndex((other) => other.token === variable.token && (other.inBlock ?? false) === (variable.inBlock ?? false)) === index);
 
-  return [...GENERAL_VARIABLES.map((name) => ({ token: token(name), label: labels.general[name] })), ...unique];
+  return [...generalVariables().map((name) => ({ token: token(name), label: labels.general[name] })), ...unique];
 }
 
 export function insertAt(value, insertion, start, end) {

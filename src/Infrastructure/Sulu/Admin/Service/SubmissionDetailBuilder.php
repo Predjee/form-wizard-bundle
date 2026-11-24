@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Service;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
@@ -28,6 +29,7 @@ final readonly class SubmissionDetailBuilder
         private ConditionEvaluatorInterface $conditions,
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
+        private CommerceFeature $commerce,
     ) {
     }
 
@@ -64,7 +66,7 @@ final readonly class SubmissionDetailBuilder
         }
 
         $receipt = $this->prices->getReceipt($form, $visible);
-        $payment = $submission->getLatestPayment();
+        $payment = $this->commerce->isEnabled() ? $submission->getLatestPayment() : null;
 
         return [
             'id' => $submission->getUuid(),
@@ -94,7 +96,7 @@ final readonly class SubmissionDetailBuilder
     private function timeline(WizardSubmissionInterface $submission, array $notifications, string $locale): array
     {
         $events = [['created', $submission->getCreatedAt()]];
-        foreach ($submission->getPayments() as $payment) {
+        foreach ($this->commerce->isEnabled() ? $submission->getPayments() : [] as $payment) {
             foreach ([
                 'payment_started' => $payment->getStartedAt(),
                 'paid' => $payment->getPaidAt(),

@@ -1,4 +1,4 @@
-{% set hasReceipt = wizard.paymentSettings.showReceipt %}
+{% set hasReceipt = form_wizard_commerce_enabled() and wizard.paymentSettings.showReceipt %}
 <div class="{{ yw_class('card') }}">
     {{ form_start(form, formAction|default(null) ? { action: formAction, attr: yw_form_attributes(wizardId) } : { attr: yw_form_attributes(wizardId) }) }}
 

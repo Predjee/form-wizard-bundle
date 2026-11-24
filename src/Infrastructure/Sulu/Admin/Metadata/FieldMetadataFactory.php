@@ -8,6 +8,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
@@ -23,10 +24,16 @@ use Yiggle\FormWizardBundle\Support\PHPStan\Types;
  */
 final readonly class FieldMetadataFactory
 {
+    /**
+     * Price inputs of the *_with_price field types; hidden when commerce is disabled.
+     */
+    private const array PRICE_PROPERTIES = ['price', 'receiptLabel'];
+
     public function __construct(
         private WizardFieldTypeRegistry $registry,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
+        private CommerceFeature $commerce,
     ) {
     }
 
@@ -47,7 +54,7 @@ final readonly class FieldMetadataFactory
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
         }
 
-        if ($handler instanceof PriceAwareFieldTypeHandlerInterface) {
+        if ($handler instanceof PriceAwareFieldTypeHandlerInterface && $this->commerce->isEnabled()) {
             $this->addVatFields($fieldType, $locale);
         }
 
@@ -64,7 +71,7 @@ final readonly class FieldMetadataFactory
     public function mapPropertyToMetadata(FormMetadata $parent, array $config, string $locale): void
     {
         $name = $config['name'] ?? null;
-        if (! $name) {
+        if (! $name || (! $this->commerce->isEnabled() && \in_array($name, self::PRICE_PROPERTIES, true))) {
             return;
         }
 
