@@ -13,7 +13,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\SubmissionPurger;
@@ -59,11 +59,11 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     public function testPaidSubmissionsAreAnonymisedAndUploadsDeleted(): void
     {
         $form = $this->persistForm('form', 3);
-        $paid = $this->persistSubmission($form, 'paid', '-4 months', PaymentStatus::Completed);
-        $paid->setReturnUrlSigned('https://example.com/return');
+        $paid = $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed);
+        $paid->setReturnUrl('https://example.com/return');
         $paid->setInternalNote('Called back');
         $paid->setTotalAmountCents(1250);
-        $this->persistSubmission($form, 'open', '-4 months', PaymentStatus::Open);
+        $this->persistSubmission($form, 'open', '-4 months', SubmissionStatus::AwaitingPayment);
         $this->em->flush();
         $this->writeUpload('paid');
         $this->writeUpload('open');
@@ -79,10 +79,10 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $kept = $this->em->find(WizardSubmission::class, 'paid');
         self::assertInstanceOf(WizardSubmission::class, $kept);
         self::assertSame([], $kept->getData());
-        self::assertNull($kept->getReturnUrlSigned());
+        self::assertNull($kept->getReturnUrl());
         self::assertNull($kept->getInternalNote());
         self::assertSame(1250, $kept->getTotalAmountCents());
-        self::assertSame(PaymentStatus::Completed, $kept->getStatus());
+        self::assertSame(SubmissionStatus::Completed, $kept->getStatus());
         self::assertFalse($this->filesystem()->fileExists('submissions/paid/file'));
         self::assertFalse($this->filesystem()->fileExists('submissions/open/file'));
 
@@ -95,7 +95,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
     public function testPaidSubmissionsAreDeletedWithoutAnonymising(): void
     {
-        $this->persistSubmission($this->persistForm('form', 3), 'paid', '-4 months', PaymentStatus::Completed);
+        $this->persistSubmission($this->persistForm('form', 3), 'paid', '-4 months', SubmissionStatus::Completed);
 
         self::assertSame(Command::SUCCESS, $this->tester('yiggle:form-wizard:purge')->execute([]));
 
@@ -122,7 +122,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     {
         $form = $this->persistForm('form', 3);
         $this->persistSubmission($form, 'old', '-4 months');
-        $this->persistSubmission($form, 'paid', '-4 months', PaymentStatus::Completed);
+        $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed);
         $this->writeUpload('old');
 
         $tester = $this->tester('yiggle:form-wizard:purge');
@@ -169,7 +169,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     public function testScheduledMessageRunsTheRetentionPurge(): void
     {
         $form = $this->persistForm('form', 3);
-        $this->persistSubmission($form, 'old', '-4 months', PaymentStatus::Completed);
+        $this->persistSubmission($form, 'old', '-4 months', SubmissionStatus::Completed);
         $this->persistSubmission($form, 'new', '-1 month');
 
         $handler = new PurgeExpiredSubmissionsHandler($this->purger(null), new NullLogger(), true);
@@ -312,7 +312,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         WizardForm $form,
         string $uuid,
         string $age,
-        PaymentStatus $status = PaymentStatus::Open,
+        SubmissionStatus $status = SubmissionStatus::AwaitingPayment,
         array $data = [
             'name' => 'Ann',
         ],

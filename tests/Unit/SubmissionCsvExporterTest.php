@@ -16,10 +16,11 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class SubmissionCsvExporterTest extends TestCase
 {
@@ -91,7 +92,7 @@ final class SubmissionCsvExporterTest extends TestCase
         ]);
 
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
-            'getPaymentMode' => PaymentMode::None,
+            'getPaymentSettings' => new PaymentSettings(PaymentMode::None),
             'getSteps' => [$step],
         ]);
 
@@ -176,12 +177,12 @@ final class SubmissionCsvExporterTest extends TestCase
         ]);
 
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
-            'getPaymentMode' => PaymentMode::Required,
+            'getPaymentSettings' => new PaymentSettings(PaymentMode::Required),
             'getSteps' => [$step],
         ]);
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
-            'getStatus' => PaymentStatus::Completed,
+            'getStatus' => SubmissionStatus::Completed,
             'getData' => [
                 'step-1' => [
                     'participants' => [
@@ -234,12 +235,12 @@ final class SubmissionCsvExporterTest extends TestCase
         $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
 
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
-            'getPaymentMode' => PaymentMode::Required,
+            'getPaymentSettings' => new PaymentSettings(PaymentMode::Required),
             'getSteps' => [],
         ]);
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
-            'getStatus' => PaymentStatus::Failed,
+            'getStatus' => SubmissionStatus::AwaitingPayment,
         ]);
 
         self::assertSame([], $exporter->rowsForSubmission($wizard, $submission));
@@ -260,12 +261,12 @@ final class SubmissionCsvExporterTest extends TestCase
         $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator());
 
         $wizard = $this->createConfiguredStub(WizardFormInterface::class, [
-            'getPaymentMode' => PaymentMode::Afterward,
+            'getPaymentSettings' => new PaymentSettings(PaymentMode::Afterward),
             'getSteps' => [],
         ]);
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
-            'getStatus' => PaymentStatus::Completed,
+            'getStatus' => SubmissionStatus::Completed,
             'getData' => [],
             'getCreatedAt' => new \DateTimeImmutable('2026-04-01 10:00:00'),
             'getUuid' => 'sub-789',

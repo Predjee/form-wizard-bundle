@@ -27,7 +27,7 @@ final readonly class PaymentRetryUrlGenerator implements PaymentRetryUrlGenerato
 
     public function generate(WizardSubmissionInterface $submission): ?string
     {
-        $origin = UrlOrigin::of($submission->getReturnUrlSigned());
+        $origin = UrlOrigin::of($submission->getReturnUrl());
         if ($origin === null) {
             return null;
         }

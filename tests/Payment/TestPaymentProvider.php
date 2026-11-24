@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Payment;
 
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 final class TestPaymentProvider implements PaymentProviderInterface
@@ -31,16 +31,14 @@ final class TestPaymentProvider implements PaymentProviderInterface
         return true;
     }
 
-    public function startPayment(WizardSubmissionInterface $submission): string
+    public function startPayment(SubmissionPayment $payment): string
     {
-        $this->startedSubmissions[] = $submission->getUuid();
+        $this->startedSubmissions[] = $payment->getSubmission()->getUuid();
         if ($this->failStart) {
             throw new \RuntimeException('Test payment failure.');
         }
 
-        $submission->setProvider('test');
-        $submission->setPaymentReference('transaction-' . count($this->startedSubmissions));
-        $submission->setStatus(PaymentStatus::Open);
+        $payment->setProviderReference('transaction-' . count($this->startedSubmissions));
         $this->status = PaymentStatus::Open;
 
         return 'https://payments.example/checkout';

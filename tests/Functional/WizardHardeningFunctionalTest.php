@@ -124,7 +124,7 @@ final class WizardHardeningFunctionalTest extends FunctionalTestCase
         self::assertSelectorNotExists('.yw-success');
         self::assertSelectorExists('button[name$="[finish]"]');
         $this->em->refresh($submission);
-        self::assertSame(\Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus::Pending, $submission->getStatus());
+        self::assertSame(\Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus::Submitted, $submission->getStatus());
     }
 
     private function assertSafeHtml(Crawler $crawler): void

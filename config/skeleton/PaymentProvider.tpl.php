@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Payment\Attribute\AsPaymentProvider;
@@ -24,13 +24,13 @@ final class <?= $class_name ?> implements PaymentProviderInterface
 
     /**
      * Create the payment and return the checkout URL. Store the provider's payment id with
-     * $submission->setPaymentReference() and $submission->setProvider($this->getAlias()):
-     * the webhook looks the submission up by that reference.
+     * $payment->setProviderReference(): the webhook looks the payment up by that reference.
+     * $payment->getSubmission() gives the submission, for a description or metadata.
      */
-    public function startPayment(WizardSubmissionInterface $submission): ?string
+    public function startPayment(SubmissionPayment $payment): ?string
     {
-        $amountInCents = $submission->getTotalAmountCents() ?? 0;
-        $currency = $submission->getCurrency();
+        $amountInCents = $payment->getAmountCents();
+        $currency = $payment->getCurrency();
 
         throw new \LogicException(sprintf('Create a payment of %d cents in %s and return its checkout URL.', $amountInCents, $currency));
     }

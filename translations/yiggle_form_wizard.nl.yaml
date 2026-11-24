@@ -201,3 +201,7 @@ yiggle_form_wizard.payment.retry: "Opnieuw betalen"
 
 yiggle_form_wizard.payment.refunded_title: "Betaling terugbetaald"
 yiggle_form_wizard.payment.refunded_text: "Je betaling is terugbetaald."
+yiggle_form_wizard.submission_status.submitted: "Ingediend"
+yiggle_form_wizard.submission_status.awaiting_payment: "Wacht op betaling"
+yiggle_form_wizard.submission_status.completed: "Afgerond"
+yiggle_form_wizard.submission_status.cancelled: "Geannuleerd"

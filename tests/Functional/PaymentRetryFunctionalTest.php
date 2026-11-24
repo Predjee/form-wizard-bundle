@@ -6,12 +6,14 @@ namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\Contract\PaymentRetryUrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 final class PaymentRetryFunctionalTest extends FunctionalTestCase
@@ -79,6 +81,32 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         self::assertSame([], $this->provider()->startedSubmissions);
     }
 
+    public function testFailedPaymentRetriedAndPaidKeepsBothAttemptsAndCompletesTheSubmission(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Failed);
+
+        $this->client->request('POST', $this->url($submission), server: [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+        self::assertResponseRedirects('https://payments.example/checkout', 303);
+
+        $this->provider()->status = PaymentStatus::Completed;
+        $this->client->request('POST', '/wizard/webhook/test', [
+            'id' => 'transaction-1',
+        ]);
+        self::assertResponseIsSuccessful();
+
+        $this->em->clear();
+        $stored = $this->em->find(WizardSubmission::class, $submission->getUuid());
+        self::assertNotNull($stored);
+        self::assertSame(SubmissionStatus::Completed, $stored->getStatus());
+        self::assertNotNull($stored->getCompletedAt());
+        self::assertSame(
+            [['transaction-original', PaymentStatus::Failed], ['transaction-1', PaymentStatus::Completed]],
+            array_map(static fn (SubmissionPayment $payment): array => [$payment->getProviderReference(), $payment->getStatus()], $stored->getPayments()),
+        );
+    }
+
     public function testRestartingThePaymentQueuesNoEarlyReminder(): void
     {
         $submission = $this->createSubmission(PaymentStatus::Failed);
@@ -141,11 +169,12 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentProvider('test'));
         $submission = new WizardSubmission('retry-submission');
         $submission->setForm($wizard);
-        $submission->setProvider('test');
-        $submission->setPaymentReference('transaction-original');
         $submission->setTotalAmountCents(1000);
-        $submission->setStatus($status);
-        $submission->setReturnUrlSigned('http://localhost/test-wizard/retry-wizard');
+        $submission->setStatus($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
+        $submission->setReturnUrl('http://localhost/test-wizard/retry-wizard');
+        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original');
+        $payment->transitionTo($status);
+        $submission->addPayment($payment);
         $this->em->persist($wizard);
         $this->em->persist($submission);
         $this->em->flush();

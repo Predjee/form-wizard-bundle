@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\Event;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 
 final readonly class WizardPaymentInitiatedEvent
 {
@@ -13,6 +14,7 @@ final readonly class WizardPaymentInitiatedEvent
         public WizardFormInterface $form,
         public WizardSubmissionInterface $submission,
         public string $paymentUrl,
+        public SubmissionPayment $payment,
     ) {
     }
 }

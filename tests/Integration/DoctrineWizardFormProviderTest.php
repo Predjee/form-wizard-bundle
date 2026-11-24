@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Tests\Integration;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFormProviderInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class DoctrineWizardFormProviderTest extends IntegrationTestCase
 {
@@ -40,20 +40,20 @@ final class DoctrineWizardFormProviderTest extends IntegrationTestCase
     {
         $form = $this->form('f1', 'Form');
         $other = $this->form('f2', 'Other');
-        $this->submission('s-old', $form, PaymentStatus::Completed, '-3 days');
-        $this->submission('s-mid', $form, PaymentStatus::Pending, '-2 days');
-        $this->submission('s-new', $form, PaymentStatus::Completed, '-1 day');
-        $this->submission('s-other', $other, PaymentStatus::Completed, 'now');
+        $this->submission('s-old', $form, SubmissionStatus::Completed, '-3 days');
+        $this->submission('s-mid', $form, SubmissionStatus::AwaitingPayment, '-2 days');
+        $this->submission('s-new', $form, SubmissionStatus::Completed, '-1 day');
+        $this->submission('s-other', $other, SubmissionStatus::Completed, 'now');
         $this->em->flush();
         $this->em->clear();
 
         self::assertSame(['s-new', 's-mid', 's-old'], $this->uuids($this->provider->getSubmissions('f1')));
-        self::assertSame(['s-new', 's-old'], $this->uuids($this->provider->getSubmissions('f1', [PaymentStatus::Completed])));
+        self::assertSame(['s-new', 's-old'], $this->uuids($this->provider->getSubmissions('f1', [SubmissionStatus::Completed])));
         self::assertSame(['s-mid'], $this->uuids($this->provider->getSubmissions('f1', limit: 1, offset: 1)));
         self::assertSame([], $this->provider->getSubmissions('unknown'));
 
         self::assertSame(3, $this->provider->countSubmissions('f1'));
-        self::assertSame(1, $this->provider->countSubmissions('f1', [PaymentStatus::Pending]));
+        self::assertSame(1, $this->provider->countSubmissions('f1', [SubmissionStatus::AwaitingPayment]));
         self::assertSame(0, $this->provider->countSubmissions('unknown'));
 
         self::assertSame('f1', $this->provider->getSubmission('s-mid')?->getForm()->getUuid());
@@ -63,8 +63,8 @@ final class DoctrineWizardFormProviderTest extends IntegrationTestCase
     public function testOutOfRangeLimitAndOffsetAreClamped(): void
     {
         $form = $this->form('f1', 'Form');
-        $this->submission('s-old', $form, PaymentStatus::Completed, '-2 days');
-        $this->submission('s-new', $form, PaymentStatus::Completed, '-1 day');
+        $this->submission('s-old', $form, SubmissionStatus::Completed, '-2 days');
+        $this->submission('s-new', $form, SubmissionStatus::Completed, '-1 day');
         $this->em->flush();
         $this->em->clear();
 
@@ -82,12 +82,12 @@ final class DoctrineWizardFormProviderTest extends IntegrationTestCase
         return $form;
     }
 
-    private function submission(string $uuid, WizardForm $form, PaymentStatus $status, string $createdAt): void
+    private function submission(string $uuid, WizardForm $form, SubmissionStatus $status, string $createdAt): void
     {
         $submission = new WizardSubmission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
-        (new \ReflectionProperty(WizardSubmission::class, 'createdAt'))->setValue($submission, new \DateTimeImmutable($createdAt));
+        new \ReflectionProperty(WizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
         $this->em->persist($submission);
     }
 

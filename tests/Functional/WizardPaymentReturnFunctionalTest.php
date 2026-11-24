@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
@@ -13,6 +14,7 @@ use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
@@ -31,7 +33,9 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h2', $title);
         self::assertSelectorCount($retry ? 1 : 0, 'button[name="fw_retry"]');
-        self::assertSame($status, $submission->getStatus());
+        self::assertSame($status, $submission->getLatestPayment()?->getStatus());
+        // Only a completed payment completes the submission; a refund seen before "paid" sends no confirmation.
+        self::assertSame($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment, $submission->getStatus());
     }
 
     /**
@@ -119,7 +123,8 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         self::assertSelectorTextContains('h2', 'Payment unsuccessful');
         $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
         self::assertCount(1, $submissions);
-        self::assertSame(PaymentStatus::Failed, $submissions[0]->getStatus());
+        self::assertSame(SubmissionStatus::AwaitingPayment, $submissions[0]->getStatus());
+        self::assertSame(PaymentStatus::Failed, $submissions[0]->getLatestPayment()?->getStatus());
 
         $provider->failStart = false;
         $crawler = $this->client->getCrawler();
@@ -155,7 +160,8 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', $url);
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('.yw-success');
-        self::assertSame(PaymentStatus::Pending, $submission->getStatus());
+        self::assertSame(SubmissionStatus::AwaitingPayment, $submission->getStatus());
+        self::assertSame(PaymentStatus::Open, $submission->getLatestPayment()?->getStatus());
     }
 
     public function testRetryChecksWhetherPaymentHasAlreadyCompleted(): void
@@ -184,7 +190,9 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h2', 'Payment unsuccessful');
         self::assertSame([$submission->getUuid()], $provider->startedSubmissions);
-        self::assertSame(PaymentStatus::Failed, $this->em->getRepository(WizardSubmission::class)->find($submission->getUuid())?->getStatus());
+        $this->em->clear();
+        $stored = $this->em->getRepository(WizardSubmission::class)->find($submission->getUuid());
+        self::assertSame([PaymentStatus::Expired, PaymentStatus::Failed], array_map(static fn (SubmissionPayment $payment): PaymentStatus => $payment->getStatus(), $stored?->getPayments() ?? []));
         self::assertSame(1, $this->em->getRepository(WizardSubmission::class)->count([]));
     }
 
@@ -230,9 +238,9 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         $step->addStepField(new WizardStepField($step, $field, 'contact-name'));
         $submission = new WizardSubmission('payment-submission');
         $submission->setForm($wizard);
-        $submission->setProvider('test');
-        $submission->setPaymentReference('transaction-original');
         $submission->setTotalAmountCents(1000);
+        $submission->setStatus(SubmissionStatus::AwaitingPayment);
+        $submission->addPayment(new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original'));
         $this->em->persist($field);
         $this->em->persist($wizard);
         $this->em->persist($submission);

@@ -9,12 +9,9 @@ use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
-use Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 
 /**
@@ -27,7 +24,6 @@ final readonly class WizardManager implements WizardCompletionInterface
     public function __construct(
         private WizardSubmissionCreatorInterface $submissionCreator,
         private WizardPaymentInitiatorInterface $paymentInitiator,
-        private WizardSubmissionRepositoryInterface $submissionRepository,
         private MessageBusInterface $bus,
         private EventBusInterface $eventDispatcher,
     ) {
@@ -54,11 +50,7 @@ final readonly class WizardManager implements WizardCompletionInterface
         try {
             return $this->paymentInitiator->startPayment($wizard, $submission);
         } catch (\Throwable $e) {
-            $submission->setStatus(PaymentStatus::Failed);
-            $this->submissionRepository->save($submission);
-
-            $this->eventDispatcher->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $e));
-
+            // The initiator has marked the attempt failed and dispatched WizardPaymentFailedEvent.
             throw new PaymentInitiationFailed($submission->getUuid(), $e);
         }
     }

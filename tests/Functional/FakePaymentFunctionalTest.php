@@ -6,9 +6,11 @@ namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Payment\Fake\FakePaymentProvider;
 
 final class FakePaymentFunctionalTest extends FunctionalTestCase
@@ -60,7 +62,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         self::assertSame('fake-wizard', $query['fw_wizard_id'] ?? null);
         self::assertTrue($this->signer()->check($location));
         $this->em->clear();
-        self::assertSame($expected, $this->em->find(WizardSubmission::class, 'fake-submission')?->getStatus());
+        self::assertSame($expected, $this->em->find(WizardSubmission::class, 'fake-submission')?->getLatestPayment()?->getStatus());
     }
 
     /**
@@ -80,11 +82,10 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         $wizard->setTitle('Fake wizard');
         $submission = new WizardSubmission('fake-submission');
         $submission->setForm($wizard);
-        $submission->setProvider($provider);
-        $submission->setPaymentReference(self::REFERENCE);
         $submission->setTotalAmountCents(1000);
-        $submission->setStatus(PaymentStatus::Pending);
-        $submission->setReturnUrlSigned('http://localhost/test-wizard/fake-wizard');
+        $submission->setStatus(SubmissionStatus::AwaitingPayment);
+        $submission->setReturnUrl('http://localhost/test-wizard/fake-wizard');
+        $submission->addPayment(new SubmissionPayment($submission, 1000, 'EUR', $provider)->setProviderReference(self::REFERENCE));
         $this->em->persist($wizard);
         $this->em->persist($submission);
         $this->em->flush();

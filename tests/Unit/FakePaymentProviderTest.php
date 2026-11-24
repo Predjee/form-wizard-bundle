@@ -9,6 +9,7 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Payment\Fake\FakePaymentProvider;
@@ -24,24 +25,20 @@ final class FakePaymentProviderTest extends TestCase
 
     public function testFreeSubmissionStartsNoPayment(): void
     {
-        $submission = new WizardSubmission('free');
-        $submission->setTotalAmountCents(0);
+        $payment = new SubmissionPayment(new WizardSubmission('free'), 0, 'EUR', FakePaymentProvider::ALIAS);
 
-        self::assertNull($this->provider()->startPayment($submission));
-        self::assertNull($submission->getPaymentReference());
-        self::assertNull($submission->getProvider());
+        self::assertNull($this->provider()->startPayment($payment));
+        self::assertNull($payment->getProviderReference());
     }
 
     public function testStartPaymentReturnsSignedCheckoutUrl(): void
     {
-        $submission = new WizardSubmission('paid');
-        $submission->setTotalAmountCents(1000);
+        $payment = new SubmissionPayment(new WizardSubmission('paid'), 1000, 'EUR', FakePaymentProvider::ALIAS);
 
-        $url = $this->provider()->startPayment($submission);
+        $url = $this->provider()->startPayment($payment);
 
-        $reference = (string) $submission->getPaymentReference();
+        $reference = (string) $payment->getProviderReference();
         self::assertMatchesRegularExpression('/^fake_[0-9a-f]{24}$/', $reference);
-        self::assertSame(FakePaymentProvider::ALIAS, $submission->getProvider());
         self::assertNotNull($url);
         self::assertStringStartsWith('http://localhost/_wizard/fake-payment/' . $reference, $url);
         self::assertTrue($this->signer->checkRequest(Request::create($url)));

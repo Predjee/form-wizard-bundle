@@ -134,7 +134,7 @@ final class UploadMailAndExportTest extends TestCase
         $submission->method('getUuid')->willReturn('sub-1');
         $submission->method('getCurrency')->willReturn('EUR');
         $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable());
-        $submission->method('getReturnUrlSigned')->willReturn('https://example.test/form');
+        $submission->method('getReturnUrl')->willReturn('https://example.test/form');
 
         return $submission;
     }

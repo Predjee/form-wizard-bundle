@@ -10,7 +10,7 @@ use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
 use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
@@ -24,10 +24,6 @@ use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\Wizar
  */
 final readonly class ProcessingOverviewBuilder
 {
-    private const array UNPAID = [PaymentStatus::Failed, PaymentStatus::Cancelled, PaymentStatus::Expired];
-
-    private const array OPEN = [PaymentStatus::Open, PaymentStatus::Pending];
-
     public function __construct(
         private MessageQueueInspector $queue,
         private WorkerHeartbeat $heartbeat,
@@ -111,19 +107,10 @@ final readonly class ProcessingOverviewBuilder
         return [
             'period' => $period,
             'registrations' => array_sum($statuses),
-            'paid' => $statuses[PaymentStatus::Completed->value] ?? 0,
-            'unpaid' => self::sum($statuses, self::UNPAID),
-            'open' => self::sum($statuses, self::OPEN),
+            'paid' => $statuses[SubmissionStatus::Completed->value] ?? 0,
+            'unpaid' => $statuses[SubmissionStatus::Cancelled->value] ?? 0,
+            'open' => $statuses[SubmissionStatus::AwaitingPayment->value] ?? 0,
             'mails' => $mails,
         ];
-    }
-
-    /**
-     * @param array<string, int> $counts
-     * @param list<PaymentStatus> $statuses
-     */
-    private static function sum(array $counts, array $statuses): int
-    {
-        return array_sum(array_map(static fn (PaymentStatus $status): int => $counts[$status->value] ?? 0, $statuses));
     }
 }

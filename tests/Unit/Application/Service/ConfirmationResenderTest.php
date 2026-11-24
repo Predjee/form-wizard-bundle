@@ -13,14 +13,14 @@ use Yiggle\FormWizardBundle\Application\Service\ConfirmationResender;
 use Yiggle\FormWizardBundle\Application\Service\ConfirmationResult;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 #[CoversClass(ConfirmationResender::class)]
 final class ConfirmationResenderTest extends TestCase
 {
     public function testNeverSentConfirmationSendsAllMailsAndKeepsTheClaim(): void
     {
-        $submission = $this->submission(PaymentStatus::Completed);
+        $submission = $this->submission(SubmissionStatus::Completed);
         $log = $this->createMock(NotificationLogInterface::class);
         $log->expects(self::once())->method('claim')->with($submission, 'confirmation')->willReturn(true);
         $log->expects(self::never())->method('release');
@@ -34,7 +34,7 @@ final class ConfirmationResenderTest extends TestCase
 
     public function testAlreadySentConfirmationGoesToTheCustomerOnly(): void
     {
-        $submission = $this->submission(PaymentStatus::Completed);
+        $submission = $this->submission(SubmissionStatus::Completed);
         $log = $this->createStub(NotificationLogInterface::class);
         $log->method('claim')->willReturn(false);
         $notifications = $this->createMock(NotificationDispatcherInterface::class);
@@ -53,7 +53,7 @@ final class ConfirmationResenderTest extends TestCase
         $customer->method('sendCustomerMail')->willReturn(false);
 
         $result = new ConfirmationResender($log, $this->createStub(NotificationDispatcherInterface::class), $customer)
-            ->resend($this->submission(PaymentStatus::Completed));
+            ->resend($this->submission(SubmissionStatus::Completed));
 
         self::assertSame(ConfirmationResult::NoCustomerAddress, $result);
         self::assertFalse($result->isSent());
@@ -65,14 +65,14 @@ final class ConfirmationResenderTest extends TestCase
         $log->expects(self::never())->method('claim');
 
         $result = new ConfirmationResender($log, $this->createStub(NotificationDispatcherInterface::class), $this->createStub(CustomerMailerInterface::class))
-            ->resend($this->submission(PaymentStatus::Open));
+            ->resend($this->submission(SubmissionStatus::AwaitingPayment));
 
         self::assertSame(ConfirmationResult::NotFinished, $result);
     }
 
     public function testFailedSendReleasesTheClaimSoTheQueueCanRetry(): void
     {
-        $submission = $this->submission(PaymentStatus::Completed);
+        $submission = $this->submission(SubmissionStatus::Completed);
         $log = $this->createMock(NotificationLogInterface::class);
         $log->method('claim')->willReturn(true);
         $log->expects(self::once())->method('release')->with($submission, 'confirmation');
@@ -83,7 +83,7 @@ final class ConfirmationResenderTest extends TestCase
         new ConfirmationResender($log, $notifications, $this->createStub(CustomerMailerInterface::class))->resend($submission);
     }
 
-    private function submission(PaymentStatus $status): WizardSubmissionInterface
+    private function submission(SubmissionStatus $status): WizardSubmissionInterface
     {
         $submission = $this->createStub(WizardSubmissionInterface::class);
         $submission->method('getStatus')->willReturn($status);

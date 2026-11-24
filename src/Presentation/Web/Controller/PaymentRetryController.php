@@ -44,7 +44,7 @@ final class PaymentRetryController extends AbstractController
 
         $wizard = $found->getForm();
         $payable = $wizard->getPaymentSettings()->getPaymentProvider() !== null
-            && (StatusMailType::PaymentFailed->appliesTo($found->getStatus()) || StatusMailType::PaymentReminder->appliesTo($found->getStatus()));
+            && (StatusMailType::PaymentFailed->appliesToSubmission($found) || StatusMailType::PaymentReminder->appliesToSubmission($found));
         $failed = false;
 
         // The page has no form token (hosts override its template), so a POST must come from this site.

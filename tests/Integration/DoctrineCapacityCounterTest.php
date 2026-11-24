@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Integration;
 
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\DoctrineCapacityCounter;
 
 final class DoctrineCapacityCounterTest extends IntegrationTestCase
@@ -32,13 +34,13 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
         $this->em->persist($this->form);
         $this->em->persist($other);
 
-        $this->submission('completed-old', PaymentStatus::Completed, new \DateTimeImmutable('-2 days'));
-        $this->submission('open-recent', PaymentStatus::Open, new \DateTimeImmutable('-10 minutes'));
-        $this->submission('pending-no-payment', PaymentStatus::Pending, null);
-        $this->submission('open-stale', PaymentStatus::Open, new \DateTimeImmutable('-31 minutes'));
-        $this->submission('failed', PaymentStatus::Failed, new \DateTimeImmutable('-1 minute'));
-        $this->submission('expired', PaymentStatus::Expired, new \DateTimeImmutable('-1 minute'));
-        $this->submission('other-form', PaymentStatus::Completed, null, $other);
+        $this->submission('completed-old', SubmissionStatus::Completed, new \DateTimeImmutable('-2 days'), PaymentStatus::Completed);
+        $this->submission('open-recent', SubmissionStatus::AwaitingPayment, new \DateTimeImmutable('-10 minutes'));
+        $this->submission('pending-no-payment', SubmissionStatus::AwaitingPayment, null);
+        $this->submission('open-stale', SubmissionStatus::AwaitingPayment, new \DateTimeImmutable('-31 minutes'));
+        $this->submission('cancelled', SubmissionStatus::Cancelled, new \DateTimeImmutable('-1 minute'), PaymentStatus::Cancelled);
+        $this->submission('submitted', SubmissionStatus::Submitted, null);
+        $this->submission('other-form', SubmissionStatus::Completed, null, form: $other);
 
         $this->em->flush();
         $this->em->clear();
@@ -90,16 +92,21 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
         self::assertFalse($this->em->getConnection()->isTransactionActive());
     }
 
-    private function submission(string $uuid, PaymentStatus $status, ?\DateTimeImmutable $paymentStartedAt, ?WizardForm $form = null): void
+    private function submission(string $uuid, SubmissionStatus $status, ?\DateTimeImmutable $paymentStartedAt, PaymentStatus $paymentStatus = PaymentStatus::Open, ?WizardForm $form = null): void
     {
-        $this->em->persist(new WizardSubmission($uuid)
+        $submission = new WizardSubmission($uuid)
             ->setForm($form ?? $this->form)
             ->setData([
                 'step' => [
                     'id' => $uuid,
                 ],
             ])
-            ->setStatus($status)
-            ->setPaymentStartedAt($paymentStartedAt));
+            ->setStatus($status);
+        if ($paymentStartedAt !== null) {
+            $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->markStarted($paymentStartedAt);
+            $payment->transitionTo($paymentStatus);
+            $submission->addPayment($payment);
+        }
+        $this->em->persist($submission);
     }
 }

@@ -15,12 +15,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
-use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
-use Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent;
 use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
@@ -52,7 +50,6 @@ final readonly class WizardRuntime
         private PaymentStatusProcessor $paymentStatusProcessor,
         private WizardSubmissionRepositoryInterface $submissions,
         private WizardPaymentInitiatorInterface $paymentInitiator,
-        private EventBusInterface $events,
         private WizardPrefill $prefill,
         private ?SpamGuard $spamGuard = null,
         private ?TranslatorInterface $translator = null,
@@ -288,11 +285,9 @@ final readonly class WizardRuntime
                     }
 
                     return WizardRuntimeResult::response($response);
-                } catch (\Throwable $exception) {
+                } catch (\Throwable) {
+                    // The initiator has marked the attempt failed and dispatched WizardPaymentFailedEvent.
                     $status = PaymentStatus::Failed;
-                    $submission->setStatus($status);
-                    $this->submissions->save($submission);
-                    $this->events->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $exception));
                 }
             }
         }

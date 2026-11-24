@@ -17,7 +17,7 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptGroup;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * @internal Utility service used for exporting submission data.
@@ -92,7 +92,7 @@ final readonly class SubmissionCsvExporter
      */
     public function rowsForSubmission(WizardFormInterface $wizard, WizardSubmissionInterface $submission): array
     {
-        if ($wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None && $submission->getStatus() !== PaymentStatus::Completed) {
+        if ($wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None && $submission->getStatus() !== SubmissionStatus::Completed) {
             return [];
         }
 
@@ -139,7 +139,8 @@ final readonly class SubmissionCsvExporter
             $staticRow[$this->trans('export.total_paid')] = new ExportAmount($receipt->getTotalCents());
             $staticRow[$this->trans('export.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
             $staticRow[$this->trans('export.vat')] = new ExportAmount($receipt->getVatCents());
-            $staticRow[$this->trans('export.payment_status')] = $this->trans('email.status.' . $submission->getStatus()->value);
+            $payment = $submission->getLatestPayment();
+            $staticRow[$this->trans('export.payment_status')] = $payment !== null ? $this->trans('email.status.' . $payment->getStatus()->value) : '';
         }
 
         /** @var array<int, array<string, string|ExportAmount>> $nestedRows */

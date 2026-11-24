@@ -13,6 +13,7 @@ use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
 {
@@ -47,6 +48,10 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
 
         self::assertNotNull($saved);
         self::assertSame('EUR', $saved->getCurrency());
+        // A free form completes straight away, without any payment attempt.
+        self::assertSame(SubmissionStatus::Completed, $saved->getStatus());
+        self::assertNotNull($saved->getCompletedAt());
+        self::assertSame([], $saved->getPayments());
     }
 
     public function testItDoesNotUseAnExternalReturnUrlFromTheSession(): void
@@ -74,6 +79,6 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
             $requestStack->pop();
         }
 
-        self::assertNull($result['submission']->getReturnUrlSigned());
+        self::assertNull($result['submission']->getReturnUrl());
     }
 }

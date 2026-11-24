@@ -18,7 +18,7 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Application\Service\ConfirmationResender;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
@@ -150,7 +150,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
             'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
             'email' => $this->customerMailer->customerAddress($submission),
             'total' => $cents !== null && $cents > 0 ? \sprintf('%s %s', $submission->getCurrency() === 'EUR' ? '€' : $submission->getCurrency(), number_format($cents / 100, 2, ',', '.')) : null,
-            'status' => $this->translator->trans('yiggle_form_wizard.email.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+            'status' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
             'confirmation' => $this->confirmation($submission, $confirmedAt, $locale),
             'handled' => $submission->getHandledAt() !== null,
         ];
@@ -164,7 +164,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
             ], self::DOMAIN, $locale);
         }
 
-        return $this->trans($submission->getStatus() === PaymentStatus::Completed
+        return $this->trans($submission->getStatus() === SubmissionStatus::Completed
             ? 'yiggle_form_wizard.submissions.confirmation.unsent'
             : 'yiggle_form_wizard.submissions.confirmation.not_applicable', $locale);
     }

@@ -201,3 +201,7 @@ yiggle_form_wizard.payment.retry: "Retry payment"
 
 yiggle_form_wizard.payment.refunded_title: "Payment refunded"
 yiggle_form_wizard.payment.refunded_text: "Your payment has been refunded."
+yiggle_form_wizard.submission_status.submitted: "Submitted"
+yiggle_form_wizard.submission_status.awaiting_payment: "Awaiting payment"
+yiggle_form_wizard.submission_status.completed: "Completed"
+yiggle_form_wizard.submission_status.cancelled: "Cancelled"

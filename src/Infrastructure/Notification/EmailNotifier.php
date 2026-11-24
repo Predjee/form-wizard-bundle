@@ -294,7 +294,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         $subject = $statusMail['subject'] ?? $this->subjectFor($wizard, $isAdmin);
 
         $attachments = $isAdmin && $statusMail === null ? $this->attachments($wizard, $submission, $submissionData) : [];
-        $branding = $this->branding->resolve($wizard, UrlOrigin::of($submission->getReturnUrlSigned()), $this->translator->getLocale());
+        $branding = $this->branding->resolve($wizard, UrlOrigin::of($submission->getReturnUrl()), $this->translator->getLocale());
 
         $email = new TemplatedEmail()
             ->from(new Address($fromEmail, $wizard->getMailSettings()->getFromName() ?: $this->defaultFromName))
@@ -313,7 +313,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
                 'receipt' => $statusMail === null ? $this->receiptFor($wizard, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
-                'paymentStatus' => $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
+                'paymentStatus' => $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None ? null : $submission->getLatestPayment()?->getStatus()->value,
             ]);
 
         foreach ($attachments as [$stream, $file]) {
@@ -373,7 +373,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
             return null;
         }
 
-        $origin = UrlOrigin::of($submission->getReturnUrlSigned());
+        $origin = UrlOrigin::of($submission->getReturnUrl());
 
         return array_map(fn (FileReference $file): array => [
             'name' => $file->name,
@@ -464,7 +464,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
             'reference' => $submission->getUuid(),
             'date' => $submission->getCreatedAt()->format('d-m-Y'),
             'total' => sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.')),
-            'payment_status' => $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None ? '' : $this->trans('email.status.' . $submission->getStatus()->value),
+            'payment_status' => $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None || $submission->getLatestPayment() === null ? '' : $this->trans('email.status.' . $submission->getLatestPayment()->getStatus()->value),
             'form' => $wizard->getTitle(),
         ];
         $aliases = [

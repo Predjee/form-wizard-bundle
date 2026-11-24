@@ -22,7 +22,7 @@
                 <button type="submit" class="{{ yw_class('button_primary') }}">{{ 'yiggle_form_wizard.payment_retry.button'|trans }}</button>
             </form>
         {% else %}
-            <p class="{{ yw_class('status_text') }}">{{ ('yiggle_form_wizard.payment_retry.not_payable.' ~ (submission.status.value in ['completed', 'refunded'] ? 'paid' : 'other'))|trans }}</p>
+            <p class="{{ yw_class('status_text') }}">{{ ('yiggle_form_wizard.payment_retry.not_payable.' ~ (submission.status.value == 'completed' ? 'paid' : 'other'))|trans }}</p>
         {% endif %}
     </div>
 </main>

@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class VatExportTest extends TestCase
 {
@@ -34,7 +34,7 @@ final class VatExportTest extends TestCase
         self::assertContains(self::EXCL_VAT, $headers);
         self::assertContains(self::VAT, $headers);
 
-        $rows = $exporter->rowsForSubmission($form, $this->submission($form, PaymentStatus::Completed));
+        $rows = $exporter->rowsForSubmission($form, $this->submission($form, SubmissionStatus::Completed));
         self::assertCount(1, $rows);
         self::assertSame('20,55', $rows[0][self::TOTAL]);
         self::assertSame('18,00', $rows[0][self::EXCL_VAT]);
@@ -45,7 +45,7 @@ final class VatExportTest extends TestCase
     {
         $form = $this->paidForm();
 
-        self::assertSame([], $this->exporter()->rowsForSubmission($form, $this->submission($form, PaymentStatus::Pending)));
+        self::assertSame([], $this->exporter()->rowsForSubmission($form, $this->submission($form, SubmissionStatus::AwaitingPayment)));
     }
 
     public function testFormWithoutPaymentHasNoAmountColumns(): void
@@ -64,7 +64,7 @@ final class VatExportTest extends TestCase
         return $form;
     }
 
-    private function submission(WizardForm $form, PaymentStatus $status): WizardSubmission
+    private function submission(WizardForm $form, SubmissionStatus $status): WizardSubmission
     {
         $submission = new WizardSubmission('submission');
         $submission->setForm($form);

@@ -9,7 +9,7 @@ use Yiggle\FormWizardBundle\Application\Contract\NotificationDispatcherInterface
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * Sends the confirmation of a finished submission again on request of an admin, right away.
@@ -29,7 +29,7 @@ final readonly class ConfirmationResender
 
     public function resend(WizardSubmissionInterface $submission): ConfirmationResult
     {
-        if ($submission->getStatus() !== PaymentStatus::Completed) {
+        if ($submission->getStatus() !== SubmissionStatus::Completed) {
             return ConfirmationResult::NotFinished;
         }
 

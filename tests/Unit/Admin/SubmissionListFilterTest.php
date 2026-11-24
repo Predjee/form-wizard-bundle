@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Admin;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\SubmissionListFilter;
 
 final class SubmissionListFilterTest extends TestCase
@@ -24,10 +24,10 @@ final class SubmissionListFilterTest extends TestCase
     public function testKeepsOnlyKnownStatuses(): void
     {
         $filter = SubmissionListFilter::fromQuery([
-            'status' => 'open, completed,bogus',
+            'status' => 'awaiting_payment, completed,bogus',
         ]);
 
-        self::assertSame([PaymentStatus::Open, PaymentStatus::Completed], $filter->statuses);
+        self::assertSame([SubmissionStatus::AwaitingPayment, SubmissionStatus::Completed], $filter->statuses);
     }
 
     public function testPeriodIncludesTheWholeLastDay(): void

@@ -22,7 +22,7 @@ use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 
 final class EmailNotifierStatusMailTest extends TestCase
@@ -101,7 +101,7 @@ final class EmailNotifierStatusMailTest extends TestCase
         ]);
         $submission->method('getUuid')->willReturn('sub');
         $submission->method('getCurrency')->willReturn('EUR');
-        $submission->method('getStatus')->willReturn(PaymentStatus::Open);
+        $submission->method('getStatus')->willReturn(SubmissionStatus::AwaitingPayment);
 
         $calculator = $this->createStub(PriceCalculatorInterface::class);
         $calculator->method('getReceipt')->willReturn(new WizardReceipt([new ReceiptLine('Fee', 1000)], 1000));

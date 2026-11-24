@@ -11,8 +11,10 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInter
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * @internal
@@ -46,14 +48,11 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         return $found;
     }
 
-    public function findOneByPaymentReference(string $paymentReference): ?WizardSubmissionInterface
+    public function findPaymentByProviderReference(string $providerReference): ?SubmissionPayment
     {
-        /** @var WizardSubmission|null $found */
-        $found = $this->findOneBy([
-            'paymentReference' => $paymentReference,
+        return $this->getEntityManager()->getRepository(SubmissionPayment::class)->findOneBy([
+            'providerReference' => $providerReference,
         ]);
-
-        return $found;
     }
 
     public function iterateByFormUuid(string $formUuid): iterable
@@ -84,7 +83,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
         }
         if ($filter->statuses !== []) {
             $qb->andWhere('s.status IN (:statuses)')
-                ->setParameter('statuses', array_map(static fn (PaymentStatus $status): string => $status->value, $filter->statuses));
+                ->setParameter('statuses', array_map(static fn (SubmissionStatus $status): string => $status->value, $filter->statuses));
         }
         if ($filter->minTotalCents !== null) {
             $qb->andWhere('COALESCE(s.totalAmountCents, 0) >= :minTotal')->setParameter('minTotal', $filter->minTotalCents);
@@ -217,12 +216,13 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
      */
     public function countOpenPayments(\DateTimeImmutable $createdAfter, \DateTimeImmutable $createdBefore): int
     {
-        return (int) $this->createQueryBuilder('s')
-            ->select('COUNT(s.uuid)')
-            ->andWhere('s.status IN (:statuses)')
-            ->andWhere('s.paymentReference IS NOT NULL')
-            ->andWhere('s.createdAt >= :after')
-            ->andWhere('s.createdAt < :before')
+        return (int) $this->getEntityManager()->createQueryBuilder()
+            ->select('COUNT(p.id)')
+            ->from(SubmissionPayment::class, 'p')
+            ->andWhere('p.status IN (:statuses)')
+            ->andWhere('p.providerReference IS NOT NULL')
+            ->andWhere('p.createdAt >= :after')
+            ->andWhere('p.createdAt < :before')
             ->setParameter('statuses', [PaymentStatus::Open->value, PaymentStatus::Pending->value])
             ->setParameter('after', $createdAfter)
             ->setParameter('before', $createdBefore)
@@ -231,11 +231,11 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
     }
 
     /**
-     * @return array<string, int> submissions created since the date, per payment status value
+     * @return array<string, int> submissions created since the date, per submission status value
      */
     public function countsByStatusSince(\DateTimeImmutable $since): array
     {
-        /** @var list<array{status: PaymentStatus|string, count: int|string}> $rows */
+        /** @var list<array{status: SubmissionStatus|string, count: int|string}> $rows */
         $rows = $this->createQueryBuilder('s')
             ->select('s.status AS status', 'COUNT(s.uuid) AS count')
             ->andWhere('s.createdAt >= :since')
@@ -246,7 +246,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
 
         $counts = [];
         foreach ($rows as $row) {
-            $status = $row['status'] instanceof PaymentStatus ? $row['status']->value : $row['status'];
+            $status = $row['status'] instanceof SubmissionStatus ? $row['status']->value : $row['status'];
             $counts[$status] = (int) $row['count'];
         }
 
@@ -298,7 +298,7 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
             ->andWhere('s.status = :completed')
             ->andWhere('s.createdAt < :before')
             ->andWhere(\sprintf('NOT EXISTS (SELECT n.id FROM %s n WHERE n.submission = s AND n.type = :type)', SentNotification::class))
-            ->setParameter('completed', PaymentStatus::Completed->value)
+            ->setParameter('completed', SubmissionStatus::Completed->value)
             ->setParameter('before', $createdBefore)
             ->setParameter('type', $type);
     }

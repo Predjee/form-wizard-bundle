@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\Contract;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * Read access to forms and submissions for host code (reports, integrations, custom pages).
@@ -26,13 +26,13 @@ interface WizardFormProviderInterface
     /**
      * Newest first.
      *
-     * @param list<PaymentStatus> $statuses empty for every status
+     * @param list<SubmissionStatus> $statuses empty for every status
      * @return list<WizardSubmissionInterface>
      */
     public function getSubmissions(string $formUuid, array $statuses = [], int $limit = 100, int $offset = 0): array;
 
     /**
-     * @param list<PaymentStatus> $statuses empty for every status
+     * @param list<SubmissionStatus> $statuses empty for every status
      */
     public function countSubmissions(string $formUuid, array $statuses = []): int;
 }

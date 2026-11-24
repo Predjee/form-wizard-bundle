@@ -11,7 +11,7 @@ use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class SubmissionAdminFunctionalTest extends FunctionalTestCase
 {
@@ -111,15 +111,15 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->em->persist($field);
         $this->em->persist($form);
 
-        $sent = $this->submission($form, 'sent', PaymentStatus::Completed, '-2 days');
-        $this->submission($form, 'unsent', PaymentStatus::Completed, '-1 day');
-        $this->submission($form, 'open', PaymentStatus::Open, 'now');
+        $sent = $this->submission($form, 'sent', SubmissionStatus::Completed, '-2 days');
+        $this->submission($form, 'unsent', SubmissionStatus::Completed, '-1 day');
+        $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, 'now');
         $this->em->persist(new SentNotification($sent, 'confirmation'));
 
         $this->em->flush();
     }
 
-    private function submission(WizardForm $form, string $uuid, PaymentStatus $status, string $created): WizardSubmission
+    private function submission(WizardForm $form, string $uuid, SubmissionStatus $status, string $created): WizardSubmission
     {
         $submission = new WizardSubmission($uuid);
         $submission->setForm($form);

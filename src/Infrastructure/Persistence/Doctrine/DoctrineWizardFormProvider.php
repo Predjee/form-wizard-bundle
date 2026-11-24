@@ -11,7 +11,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * @internal Use {@see WizardFormProviderInterface}.
@@ -69,7 +69,7 @@ final readonly class DoctrineWizardFormProvider implements WizardFormProviderInt
     }
 
     /**
-     * @param list<PaymentStatus> $statuses
+     * @param list<SubmissionStatus> $statuses
      */
     private function submissions(string $formUuid, array $statuses): QueryBuilder
     {
@@ -78,7 +78,7 @@ final readonly class DoctrineWizardFormProvider implements WizardFormProviderInt
             ->andWhere('IDENTITY(s.form) = :form')
             ->setParameter('form', $formUuid);
         if ($statuses !== []) {
-            $qb->andWhere('s.status IN (:statuses)')->setParameter('statuses', array_map(static fn (PaymentStatus $status): string => $status->value, $statuses));
+            $qb->andWhere('s.status IN (:statuses)')->setParameter('statuses', array_map(static fn (SubmissionStatus $status): string => $status->value, $statuses));
         }
 
         return $qb;

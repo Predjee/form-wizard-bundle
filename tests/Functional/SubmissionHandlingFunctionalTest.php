@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * FW-501: list filters, detail with timeline, handled/internal note and delete.
@@ -72,7 +74,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
             'value' => 'paid-new@example.test',
         ]], $data['overview']['steps'][0]['answers']);
         self::assertSame(
-            ['Submitted', 'Payment started', 'Paid', 'Confirmation sent'],
+            ['Submitted', 'Payment started', 'Paid', 'Completed', 'Confirmation sent'],
             array_column($data['overview']['timeline'], 'label'),
         );
     }
@@ -139,24 +141,26 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->em->persist($field);
         $this->em->persist($form);
 
-        $old = $this->submission($form, 'paid-old', PaymentStatus::Completed, '2026-01-15 23:30');
+        $old = $this->submission($form, 'paid-old', SubmissionStatus::Completed, '2026-01-15 23:30');
         $old->setTotalAmountCents(1250);
         $old->setHandledAt(new \DateTimeImmutable('2026-01-16 09:00'));
 
-        $new = $this->submission($form, 'paid-new', PaymentStatus::Completed, '2026-02-10 10:00');
-        $new->setPaymentStartedAt(new \DateTimeImmutable('2026-02-10 10:01'));
-        $new->setPaidAt(new \DateTimeImmutable('2026-02-10 10:02'));
+        $new = $this->submission($form, 'paid-new', SubmissionStatus::Completed, '2026-02-10 10:00');
+        $payment = new SubmissionPayment($new, 1250, 'EUR', 'test')->markStarted(new \DateTimeImmutable('2026-02-10 10:01'));
+        $payment->transitionTo(PaymentStatus::Completed, new \DateTimeImmutable('2026-02-10 10:02'));
+        $new->addPayment($payment);
+        new \ReflectionProperty(WizardSubmission::class, 'completedAt')->setValue($new, new \DateTimeImmutable('2026-02-10 10:02'));
         $notification = new SentNotification($new, 'confirmation');
         new \ReflectionProperty(SentNotification::class, 'sentAt')->setValue($notification, new \DateTimeImmutable('2026-02-10 10:03'));
         $this->em->persist($notification);
 
-        $this->submission($form, 'open', PaymentStatus::Open, '2026-03-01 10:00');
+        $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, '2026-03-01 10:00');
 
         $this->em->flush();
         $this->em->clear();
     }
 
-    private function submission(WizardForm $form, string $uuid, PaymentStatus $status, string $createdAt): WizardSubmission
+    private function submission(WizardForm $form, string $uuid, SubmissionStatus $status, string $createdAt): WizardSubmission
     {
         $submission = new WizardSubmission($uuid);
         $submission->setForm($form);

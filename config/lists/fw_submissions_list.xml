@@ -13,13 +13,10 @@
             <filter type="select">
                 <params>
                     <param name="options" type="collection">
-                        <param name="open" value="yiggle_form_wizard.submissions.filter.status.open"/>
-                        <param name="pending" value="yiggle_form_wizard.submissions.filter.status.pending"/>
+                        <param name="submitted" value="yiggle_form_wizard.submissions.filter.status.submitted"/>
+                        <param name="awaiting_payment" value="yiggle_form_wizard.submissions.filter.status.awaiting_payment"/>
                         <param name="completed" value="yiggle_form_wizard.submissions.filter.status.completed"/>
                         <param name="cancelled" value="yiggle_form_wizard.submissions.filter.status.cancelled"/>
-                        <param name="failed" value="yiggle_form_wizard.submissions.filter.status.failed"/>
-                        <param name="expired" value="yiggle_form_wizard.submissions.filter.status.expired"/>
-                        <param name="refunded" value="yiggle_form_wizard.submissions.filter.status.refunded"/>
                     </param>
                 </params>
             </filter>

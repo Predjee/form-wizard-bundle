@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Payment\Provider\MollieProvider;
@@ -80,12 +81,13 @@ final class MollieProviderTest extends TestCase
         $logger->expects(self::once())->method('error')->with(self::stringContains('webhook_url_base'));
         $submission = new WizardSubmission('localhost');
         $submission->setTotalAmountCents(1000);
+        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'mollie');
 
         $provider = new MollieProvider($client, $urlGenerator, $this->createStub(ReturnUrlServiceInterface::class), logger: $logger);
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('webhook_url_base');
-        $provider->startPayment($submission);
+        $provider->startPayment($payment);
     }
 
     private function provider(MollieApiClient $client): MollieProvider

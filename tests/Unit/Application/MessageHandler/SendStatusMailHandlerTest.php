@@ -11,10 +11,12 @@ use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\MessageHandler\SendStatusMailHandler;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Message\SendStatusMail;
 
 final class SendStatusMailHandlerTest extends TestCase
@@ -92,8 +94,11 @@ final class SendStatusMailHandlerTest extends TestCase
         $wizard = new WizardForm('form');
         $wizard->setMailSettings($wizard->getMailSettings()->withStatusMail($type, new StatusMail($enabled)));
         $submission = $this->createStub(WizardSubmissionInterface::class);
+        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
+        $payment->transitionTo($status);
         $submission->method('getForm')->willReturn($wizard);
-        $submission->method('getStatus')->willReturn($status);
+        $submission->method('getStatus')->willReturn($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
+        $submission->method('getLatestPayment')->willReturn($payment);
         $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable($age));
 
         return $submission;

@@ -18,7 +18,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInter
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * @internal This service orchestrates creation of wizard submissions and is considered
@@ -55,17 +55,17 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         $submission->setData($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData);
         $submission->setTotalAmountCents($receipt->getTotalCents());
         $submission->setCurrency($currency);
-        $submission->setProvider($wizard->getPaymentSettings()->getPaymentProvider());
 
         if ($request instanceof Request) {
             $returnTo = $this->resolveReturnTo($request, $wizard->getUuid());
             if ($returnTo) {
-                $submission->setReturnUrlSigned($returnTo);
+                $submission->setReturnUrl($returnTo);
             }
         }
 
         $noPaymentRequired = $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None || $receipt->getTotalCents() <= 0;
-        $submission->setStatus($noPaymentRequired ? PaymentStatus::Completed : PaymentStatus::Pending);
+        // A paid submission holds its place from the start; the payment attempt itself is created by the initiator.
+        $submission->setStatus($noPaymentRequired ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
 
         $save = fn () => $this->submissions->save($submission);
         if ($this->capacity !== null) {

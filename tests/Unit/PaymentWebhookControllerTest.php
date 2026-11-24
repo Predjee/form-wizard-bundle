@@ -19,7 +19,7 @@ final class PaymentWebhookControllerTest extends TestCase
     public function testUnknownTransactionIsLoggedAndAcknowledgedWithoutDetails(): void
     {
         $repo = $this->createStub(WizardSubmissionRepositoryInterface::class);
-        $repo->method('findOneByPaymentReference')->willReturn(null);
+        $repo->method('findPaymentByProviderReference')->willReturn(null);
         $registry = $this->createMock(PaymentProviderRegistryInterface::class);
         $registry->expects(self::never())->method('get');
         $processor = new PaymentStatusProcessor(

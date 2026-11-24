@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository;
 
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * @internal Filters of the submissions list in the Sulu admin.
@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 final readonly class SubmissionListFilter
 {
     /**
-     * @param list<PaymentStatus> $statuses
+     * @param list<SubmissionStatus> $statuses
      */
     public function __construct(
         public array $statuses = [],
@@ -32,7 +32,7 @@ final readonly class SubmissionListFilter
         $statuses = [];
         if (\is_string($filter['status'] ?? null)) {
             foreach (explode(',', $filter['status']) as $value) {
-                $status = PaymentStatus::tryFrom(trim($value));
+                $status = SubmissionStatus::tryFrom(trim($value));
                 if ($status !== null) {
                     $statuses[] = $status;
                 }

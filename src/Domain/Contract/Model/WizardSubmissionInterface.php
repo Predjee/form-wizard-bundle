@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
 
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 interface WizardSubmissionInterface
 {
@@ -26,9 +27,14 @@ interface WizardSubmissionInterface
 
     public function getCreatedAt(): \DateTimeImmutable;
 
-    public function getStatus(): PaymentStatus;
+    public function getStatus(): SubmissionStatus;
 
-    public function setStatus(PaymentStatus $status): static;
+    /**
+     * Sets the status and stamps `completedAt` the first time the submission completes.
+     */
+    public function setStatus(SubmissionStatus $status): static;
+
+    public function getCompletedAt(): ?\DateTimeImmutable;
 
     public function getTotalAmountCents(): ?int;
 
@@ -40,25 +46,21 @@ interface WizardSubmissionInterface
 
     public function getTotalAmount(): ?string;
 
-    public function getPaymentReference(): ?string;
+    /**
+     * The page the form was submitted from; its origin is used for links in mails.
+     */
+    public function getReturnUrl(): ?string;
 
-    public function setPaymentReference(?string $ref): static;
+    public function setReturnUrl(?string $returnUrl): static;
 
-    public function getProvider(): ?string;
+    /**
+     * @return list<SubmissionPayment> oldest first
+     */
+    public function getPayments(): array;
 
-    public function setProvider(?string $provider): static;
+    public function getLatestPayment(): ?SubmissionPayment;
 
-    public function getReturnUrlSigned(): ?string;
-
-    public function setReturnUrlSigned(?string $returnUrlSigned): static;
-
-    public function getPaymentStartedAt(): ?\DateTimeImmutable;
-
-    public function setPaymentStartedAt(?\DateTimeImmutable $paymentStartedAt): static;
-
-    public function getPaidAt(): ?\DateTimeImmutable;
-
-    public function setPaidAt(?\DateTimeImmutable $paidAt): static;
+    public function addPayment(SubmissionPayment $payment): static;
 
     public function getHandledAt(): ?\DateTimeImmutable;
 

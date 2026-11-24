@@ -71,7 +71,7 @@ final readonly class SubmissionDetailBuilder
             'internalNote' => $submission->getInternalNote(),
             'overview' => [
                 'reference' => $submission->getUuid(),
-                'status' => $this->translator->trans('yiggle_form_wizard.email.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+                'status' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
                 'steps' => $steps,
                 'receipt' => $receipt->isEmpty() ? null : [
                     'lines' => array_map(fn (\Yiggle\FormWizardBundle\Domain\Model\ReceiptLine $line): array => [
@@ -92,11 +92,19 @@ final readonly class SubmissionDetailBuilder
     private function timeline(WizardSubmissionInterface $submission, array $notifications, string $locale): array
     {
         $events = [['created', $submission->getCreatedAt()]];
-        if ($submission->getPaymentStartedAt() !== null) {
-            $events[] = ['payment_started', $submission->getPaymentStartedAt()];
+        foreach ($submission->getPayments() as $payment) {
+            foreach ([
+                'payment_started' => $payment->getStartedAt(),
+                'paid' => $payment->getPaidAt(),
+                'refunded' => $payment->getRefundedAt(),
+            ] as $label => $at) {
+                if ($at !== null) {
+                    $events[] = [$label, $at];
+                }
+            }
         }
-        if ($submission->getPaidAt() !== null) {
-            $events[] = ['paid', $submission->getPaidAt()];
+        if ($submission->getCompletedAt() !== null) {
+            $events[] = ['completed', $submission->getCompletedAt()];
         }
         foreach ($notifications as $type => $sentAt) {
             $events[] = ['mail.' . $type, $sentAt];

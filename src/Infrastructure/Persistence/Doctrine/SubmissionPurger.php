@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 
@@ -62,7 +62,7 @@ final readonly class SubmissionPurger
         $deleted = 0;
         $anonymized = 0;
         foreach ($this->submissions->iterateCreatedBefore($before, $formUuid) as $submission) {
-            $paid = \in_array($submission->getStatus(), [PaymentStatus::Completed, PaymentStatus::Refunded], true);
+            $paid = $submission->getStatus() === SubmissionStatus::Completed;
             if ($anonymizePaid && $paid) {
                 if ($submission->getData() === []) {
                     continue;
@@ -71,7 +71,7 @@ final readonly class SubmissionPurger
                 if (! $dryRun) {
                     $this->storage->deleteSubmissionFiles($submission->getUuid());
                     $submission->setData([]);
-                    $submission->setReturnUrlSigned(null);
+                    $submission->setReturnUrl(null);
                     $submission->setInternalNote(null);
                 }
             } else {

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 
 final class PaymentWebhookFunctionalTest extends FunctionalTestCase
@@ -28,7 +30,8 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseStatusCodeSame(404);
         self::assertSame('', $this->client->getResponse()->getContent());
-        self::assertSame(PaymentStatus::Completed, $submission->getStatus());
+        self::assertSame(PaymentStatus::Completed, $this->payment($submission)->getStatus());
+        self::assertSame(SubmissionStatus::Completed, $submission->getStatus());
     }
 
     public function testProviderOutageReturnsServerErrorAndPreservesCompletedStatus(): void
@@ -43,9 +46,9 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
             'id' => 'tr_123',
         ]);
         self::assertResponseStatusCodeSame(500);
-        self::assertSame(PaymentStatus::Completed, $submission->getStatus());
-        $this->em->refresh($submission);
-        self::assertSame(PaymentStatus::Completed, $submission->getStatus());
+        $payment = $this->payment($submission);
+        $this->em->refresh($payment);
+        self::assertSame(PaymentStatus::Completed, $payment->getStatus());
     }
 
     public function testCompletedPaymentCannotBeDowngradedByWebhook(): void
@@ -60,8 +63,9 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame('', $this->client->getResponse()->getContent());
-        $this->em->refresh($submission);
-        self::assertSame(PaymentStatus::Completed, $submission->getStatus());
+        $payment = $this->payment($submission);
+        $this->em->refresh($payment);
+        self::assertSame(PaymentStatus::Completed, $payment->getStatus());
     }
 
     public function testExplicitRefundIsPersisted(): void
@@ -75,8 +79,12 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
             'id' => 'tr_123',
         ]);
         self::assertResponseIsSuccessful();
+        $payment = $this->payment($submission);
+        $this->em->refresh($payment);
+        self::assertSame(PaymentStatus::Refunded, $payment->getStatus());
+        self::assertNotNull($payment->getRefundedAt());
         $this->em->refresh($submission);
-        self::assertSame(PaymentStatus::Refunded, $submission->getStatus());
+        self::assertSame(SubmissionStatus::Completed, $submission->getStatus());
     }
 
     private function createSubmission(): WizardSubmission
@@ -86,13 +94,22 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         $wizard->setTitle('Webhook wizard');
         $submission = new WizardSubmission('webhook-submission');
         $submission->setForm($wizard);
-        $submission->setProvider('test');
-        $submission->setPaymentReference('tr_123');
-        $submission->setStatus(PaymentStatus::Completed);
+        $submission->setStatus(SubmissionStatus::Completed);
+        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('tr_123');
+        $payment->transitionTo(PaymentStatus::Completed);
+        $submission->addPayment($payment);
         $this->em->persist($wizard);
         $this->em->persist($submission);
         $this->em->flush();
 
         return $submission;
+    }
+
+    private function payment(WizardSubmission $submission): SubmissionPayment
+    {
+        $payment = $submission->getLatestPayment();
+        self::assertNotNull($payment);
+
+        return $payment;
     }
 }

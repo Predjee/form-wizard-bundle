@@ -19,7 +19,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class WizardSubmissionCreatorTest extends TestCase
 {
@@ -59,8 +59,7 @@ final class WizardSubmissionCreatorTest extends TestCase
         $submission->expects(self::once())->method('setData')->with($data->steps);
         $submission->expects(self::once())->method('setTotalAmountCents')->with(0);
         $submission->expects(self::once())->method('setCurrency')->with('EUR');
-        $submission->expects(self::once())->method('setProvider')->with(null);
-        $submission->expects(self::once())->method('setStatus')->with(PaymentStatus::Completed);
+        $submission->expects(self::once())->method('setStatus')->with(SubmissionStatus::Completed);
 
         $repo->expects(self::once())->method('save')->with($submission);
 
@@ -126,8 +125,7 @@ final class WizardSubmissionCreatorTest extends TestCase
         ];
 
         $submission->expects(self::once())->method('setTotalAmountCents')->with(500);
-        $submission->expects(self::once())->method('setProvider')->with('mollie');
-        $submission->expects(self::once())->method('setStatus')->with(PaymentStatus::Pending);
+        $submission->expects(self::once())->method('setStatus')->with(SubmissionStatus::AwaitingPayment);
 
         $repo->expects(self::once())->method('save')->with($submission);
 

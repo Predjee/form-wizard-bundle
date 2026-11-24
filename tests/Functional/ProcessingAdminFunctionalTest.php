@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
 use Yiggle\FormWizardBundle\Domain\Entity\SentNotification;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 final class ProcessingAdminFunctionalTest extends FunctionalTestCase
 {
@@ -61,22 +62,27 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         $form->setTitle('Walk');
         $this->em->persist($form);
 
-        $confirmed = $this->submission($form, 'confirmed', PaymentStatus::Completed, '-1 hour');
+        $confirmed = $this->submission($form, 'confirmed', SubmissionStatus::Completed, '-1 hour');
         $this->em->persist(new SentNotification($confirmed, 'confirmation'));
-        $this->submission($form, 'unconfirmed', PaymentStatus::Completed, '-1 hour');
-        $this->submission($form, 'just-paid', PaymentStatus::Completed, '-2 minutes');
-        $this->submission($form, 'open', PaymentStatus::Open, '-3 hours', 'tr_open');
+        $this->submission($form, 'unconfirmed', SubmissionStatus::Completed, '-1 hour');
+        $this->submission($form, 'just-paid', SubmissionStatus::Completed, '-2 minutes');
+        $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, '-3 hours', 'tr_open');
 
         $this->em->flush();
     }
 
-    private function submission(WizardForm $form, string $uuid, PaymentStatus $status, string $age, ?string $paymentReference = null): WizardSubmission
+    private function submission(WizardForm $form, string $uuid, SubmissionStatus $status, string $age, ?string $paymentReference = null): WizardSubmission
     {
         $submission = new WizardSubmission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
-        $submission->setPaymentReference($paymentReference);
         new \ReflectionProperty(WizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
+        if ($paymentReference !== null) {
+            $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
+            $payment->setProviderReference($paymentReference);
+            new \ReflectionProperty(SubmissionPayment::class, 'createdAt')->setValue($payment, new \DateTimeImmutable($age));
+            $submission->addPayment($payment);
+        }
         $this->em->persist($submission);
 
         return $submission;

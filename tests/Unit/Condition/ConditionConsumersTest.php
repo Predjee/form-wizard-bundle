@@ -29,7 +29,7 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardSubmissionFactory;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
@@ -63,7 +63,7 @@ final class ConditionConsumersTest extends TestCase
         $submission = new WizardSubmission('submission');
         $submission->setForm($wizard);
         $submission->setData($this->answers());
-        $submission->setStatus(PaymentStatus::Completed);
+        $submission->setStatus(SubmissionStatus::Completed);
         $exporter = new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $this->translator(), new ConditionEvaluator());
         $headers = $exporter->buildHeaders($wizard);
         $rows = $exporter->rowsForSubmission($wizard, $submission);

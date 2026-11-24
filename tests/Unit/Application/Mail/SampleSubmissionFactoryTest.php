@@ -67,7 +67,7 @@ final class SampleSubmissionFactoryTest extends TestCase
                 ]],
             ],
         ], $submission->getData());
-        self::assertSame('https://example.test/', $submission->getReturnUrlSigned());
+        self::assertSame('https://example.test/', $submission->getReturnUrl());
         self::assertSame(1250, $submission->getTotalAmountCents());
     }
 

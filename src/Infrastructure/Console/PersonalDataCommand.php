@@ -14,6 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 
 /**
@@ -60,11 +61,12 @@ final class PersonalDataCommand extends Command
             }
         }
 
-        $io->table(['Form', 'Submission', 'Date', 'Status'], array_map(static fn (WizardSubmissionInterface $submission): array => [
+        $io->table(['Form', 'Submission', 'Date', 'Status', 'Payment'], array_map(static fn (WizardSubmissionInterface $submission): array => [
             $submission->getForm()->getTitle(),
             $submission->getUuid(),
             $submission->getCreatedAt()->format('d-m-Y H:i'),
             $submission->getStatus()->value,
+            $submission->getLatestPayment()?->getStatus()->value ?? '',
         ], $found));
 
         $export = $input->getOption('export');
@@ -73,7 +75,15 @@ final class PersonalDataCommand extends Command
                 'form' => $submission->getForm()->getTitle(),
                 'submission' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
-                'paymentStatus' => $submission->getStatus()->value,
+                'status' => $submission->getStatus()->value,
+                'payments' => array_map(static fn (SubmissionPayment $payment): array => [
+                    'provider' => $payment->getProvider(),
+                    'reference' => $payment->getProviderReference(),
+                    'status' => $payment->getStatus()->value,
+                    'amount' => $payment->getAmount(),
+                    'currency' => $payment->getCurrency(),
+                    'createdAt' => $payment->getCreatedAt()->format(\DATE_ATOM),
+                ], $submission->getPayments()),
                 'total' => $submission->getTotalAmount(),
                 'answers' => $submission->getData(),
             ], $found), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);

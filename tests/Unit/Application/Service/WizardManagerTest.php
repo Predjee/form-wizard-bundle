@@ -11,7 +11,6 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Application\Service\WizardManager;
@@ -22,11 +21,10 @@ use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 #[CoversClass(WizardManager::class)]
 final class WizardManagerTest extends TestCase
 {
-    public function testPaymentFailureSavesFailedSubmissionAndPropagatesItsReference(): void
+    public function testPaymentFailureIsWrappedWithTheSubmissionReference(): void
     {
         $creator = $this->createStub(WizardSubmissionCreatorInterface::class);
         $initiator = $this->createStub(WizardPaymentInitiatorInterface::class);
-        $repository = $this->createMock(WizardSubmissionRepositoryInterface::class);
         $events = $this->createMock(EventBusInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
         $wizard = new \Yiggle\FormWizardBundle\Domain\Entity\WizardForm('wizard');
@@ -38,10 +36,10 @@ final class WizardManagerTest extends TestCase
         ]);
         $failure = new \RuntimeException('Provider unavailable.');
         $initiator->method('startPayment')->willThrowException($failure);
-        $repository->expects(self::once())->method('save')->with($submission);
         $bus->expects(self::never())->method('dispatch');
-        $events->expects(self::once())->method('dispatch')->with(self::isInstanceOf(\Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent::class));
-        $manager = new WizardManager($creator, $initiator, $repository, $bus, $events);
+        // The initiator dispatches WizardPaymentFailedEvent itself.
+        $events->expects(self::never())->method('dispatch');
+        $manager = new WizardManager($creator, $initiator, $bus, $events);
 
         try {
             $manager->complete($wizard, new WizardFlowData(), 'EUR');
@@ -49,7 +47,6 @@ final class WizardManagerTest extends TestCase
         } catch (\Yiggle\FormWizardBundle\Application\Service\PaymentInitiationFailed $exception) {
             self::assertSame('submission', $exception->submissionUuid);
             self::assertSame($failure, $exception->getPrevious());
-            self::assertSame(\Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus::Failed, $submission->getStatus());
         }
     }
 
@@ -57,8 +54,6 @@ final class WizardManagerTest extends TestCase
     {
         $submissionCreator = $this->createMock(WizardSubmissionCreatorInterface::class);
         $paymentInitiator = $this->createMock(WizardPaymentInitiatorInterface::class);
-        $repository = $this->createStub(WizardSubmissionRepositoryInterface::class);
-
         $bus = $this->createMock(MessageBusInterface::class);
         $events = $this->createMock(EventBusInterface::class);
 
@@ -105,7 +100,6 @@ final class WizardManagerTest extends TestCase
         $manager = new WizardManager(
             $submissionCreator,
             $paymentInitiator,
-            $repository,
             $bus,
             $events
         );

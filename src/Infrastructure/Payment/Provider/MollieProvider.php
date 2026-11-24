@@ -19,6 +19,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 /**
@@ -52,14 +53,16 @@ final readonly class MollieProvider implements PaymentProviderInterface
     }
 
     #[\Override]
-    public function startPayment(WizardSubmissionInterface $submission): ?string
+    public function startPayment(SubmissionPayment $payment): ?string
     {
         if (! $this->isEnabled()) {
             return null;
         }
 
-        $cents = $submission->getTotalAmountCents() ?? 0;
-        $currency = $submission->getCurrency();
+        $submission = $payment->getSubmission();
+
+        $cents = $payment->getAmountCents();
+        $currency = $payment->getCurrency();
 
         if ($cents <= 0) {
             return null;
@@ -89,16 +92,16 @@ final readonly class MollieProvider implements PaymentProviderInterface
                 ],
             );
 
-            /** @var Payment $payment */
-            $payment = $this->mollie->send($request);
+            /** @var Payment $molliePayment */
+            $molliePayment = $this->mollie->send($request);
 
-            $checkoutUrl = $payment->getCheckoutUrl();
+            $checkoutUrl = $molliePayment->getCheckoutUrl();
             if (! $checkoutUrl) {
                 throw new \RuntimeException('Mollie returned payment without checkout URL.');
             }
 
-            $submission->setPaymentReference($payment->id);
-            $submission->setProvider($this->getAlias());
+            $payment->setProviderReference($molliePayment->id);
+            $payment->setReturnUrl($redirectUrl);
 
             return $checkoutUrl;
         } catch (ApiException|LogicException|MollieException) {
@@ -155,7 +158,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
 
     private function buildRedirectUrl(WizardSubmissionInterface $submission): ?string
     {
-        $returnUrl = $submission->getReturnUrlSigned();
+        $returnUrl = $submission->getReturnUrl();
         if (! $returnUrl) {
             return null;
         }

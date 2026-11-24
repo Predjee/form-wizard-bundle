@@ -9,7 +9,7 @@ use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * @internal Builds an unsaved submission with an example answer for every field, for test mails.
@@ -41,9 +41,9 @@ final readonly class SampleSubmissionFactory
         $submission->setData($data);
         $submission->setCurrency('EUR');
         $submission->setTotalAmountCents($this->priceCalculator->getReceipt($form, $data)->getTotalCents());
-        $submission->setStatus(PaymentStatus::Completed);
+        $submission->setStatus(SubmissionStatus::Completed);
         if ($origin !== null) {
-            $submission->setReturnUrlSigned($origin . '/');
+            $submission->setReturnUrl($origin . '/');
         }
 
         return $submission;

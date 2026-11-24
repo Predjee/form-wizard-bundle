@@ -7,8 +7,8 @@ namespace Yiggle\FormWizardBundle\Infrastructure\Payment\Fake;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 
 /**
@@ -48,15 +48,14 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface
     }
 
     #[\Override]
-    public function startPayment(WizardSubmissionInterface $submission): ?string
+    public function startPayment(SubmissionPayment $payment): ?string
     {
-        if (($submission->getTotalAmountCents() ?? 0) <= 0) {
+        if ($payment->getAmountCents() <= 0) {
             return null;
         }
 
         $reference = 'fake_' . bin2hex(random_bytes(12));
-        $submission->setPaymentReference($reference);
-        $submission->setProvider(self::ALIAS);
+        $payment->setProviderReference($reference);
 
         return $this->uriSigner->sign(
             $this->urlGenerator->generate('fw_fake_payment', [

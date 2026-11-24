@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Export;
 
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * Which submissions (and which repeatable group rows) an export contains.
@@ -13,7 +13,7 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 final readonly class SubmissionExportFilter
 {
     /**
-     * @param list<PaymentStatus> $statuses empty means every status
+     * @param list<SubmissionStatus> $statuses empty means every status
      * @param list<ExportFieldFilter> $fields all must match
      */
     public function __construct(

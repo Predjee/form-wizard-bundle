@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\Event;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 
 final readonly class WizardPaymentFailedEvent
 {
@@ -13,6 +14,10 @@ final readonly class WizardPaymentFailedEvent
         public WizardFormInterface $wizard,
         public WizardSubmissionInterface $submission,
         public \Throwable $error,
+        /**
+         * The failed attempt; null when starting failed before an attempt was created (e.g. no places left).
+         */
+        public ?SubmissionPayment $payment = null,
     ) {
     }
 }

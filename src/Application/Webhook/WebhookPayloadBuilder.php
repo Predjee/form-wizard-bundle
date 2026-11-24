@@ -75,6 +75,7 @@ final readonly class WebhookPayloadBuilder
                 'reference' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
+                'paymentStatus' => $submission->getLatestPayment()?->getStatus()->value,
                 'currency' => $submission->getCurrency(),
                 'totalCents' => $submission->getTotalAmountCents() ?? $receipt->getTotalCents(),
             ],

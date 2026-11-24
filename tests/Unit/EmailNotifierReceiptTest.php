@@ -14,6 +14,7 @@ use Yiggle\FormWizardBundle\Application\Service\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
@@ -22,6 +23,7 @@ use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 
 final class EmailNotifierReceiptTest extends TestCase
@@ -52,7 +54,10 @@ final class EmailNotifierReceiptTest extends TestCase
         $submission->method('getData')->willReturn([]);
         $submission->method('getUuid')->willReturn('ref-1');
         $submission->method('getCurrency')->willReturn('EUR');
-        $submission->method('getStatus')->willReturn(PaymentStatus::Completed);
+        $submission->method('getStatus')->willReturn(SubmissionStatus::Completed);
+        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
+        $payment->transitionTo(PaymentStatus::Completed);
+        $submission->method('getLatestPayment')->willReturn($payment);
 
         new EmailNotifier($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
             ->notify($wizard, $submission);

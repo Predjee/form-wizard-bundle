@@ -34,19 +34,20 @@ final class FakePaymentController extends AbstractController
     #[Route('/_wizard/fake-payment/{reference}', name: 'fw_fake_payment', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $reference): Response
     {
-        $submission = $this->provider !== null && $this->uriSigner->checkRequest($request)
-            ? $this->submissions->findOneByPaymentReference($reference)
+        $payment = $this->provider !== null && $this->uriSigner->checkRequest($request)
+            ? $this->submissions->findPaymentByProviderReference($reference)
             : null;
-        if ($submission === null || $submission->getProvider() !== FakePaymentProvider::ALIAS) {
+        if ($payment === null || $payment->getProvider() !== FakePaymentProvider::ALIAS) {
             throw new NotFoundHttpException();
         }
+        $submission = $payment->getSubmission();
 
         $outcome = FakePaymentProvider::OUTCOMES[(string) $request->request->get('outcome')] ?? null;
         if ($request->isMethod('POST') && $outcome !== null) {
             $this->provider?->choose($reference, $outcome);
             $this->processor->processByTransactionId(FakePaymentProvider::ALIAS, $reference);
 
-            $returnUrl = $submission->getReturnUrlSigned();
+            $returnUrl = $submission->getReturnUrl();
             if ($returnUrl !== null && $returnUrl !== '') {
                 return $this->redirect(
                     $this->returnUrlService->buildSignedFinalUrl($returnUrl, $submission->getUuid(), $submission->getForm()->getUuid()),

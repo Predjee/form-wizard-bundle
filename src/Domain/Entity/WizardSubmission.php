@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Domain\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 
 #[ORM\Entity(repositoryClass: WizardSubmissionRepository::class)]
@@ -32,8 +34,11 @@ class WizardSubmission implements WizardSubmissionInterface
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
-    #[ORM\Column(length: 20, enumType: PaymentStatus::class)]
-    private PaymentStatus $status;
+    #[ORM\Column(length: 20, enumType: SubmissionStatus::class)]
+    private SubmissionStatus $status;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $completedAt = null;
 
     #[ORM\Column(type: 'integer', nullable: true)]
     private ?int $totalAmountCents = null;
@@ -43,20 +48,18 @@ class WizardSubmission implements WizardSubmissionInterface
     ])]
     private string $currency = 'EUR';
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $paymentReference = null;
+    #[ORM\Column(name: 'return_url', type: 'string', length: 2048, nullable: true)]
+    private ?string $returnUrl = null;
 
-    #[ORM\Column(type: 'string', length: 50, nullable: true)]
-    private ?string $provider = null;
-
-    #[ORM\Column(type: 'string', length: 2048, nullable: true)]
-    private ?string $returnUrlSigned = null;
-
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $paymentStartedAt = null;
-
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $paidAt = null;
+    /**
+     * @var Collection<int, SubmissionPayment>
+     */
+    #[ORM\OneToMany(targetEntity: SubmissionPayment::class, mappedBy: 'submission', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy([
+        'createdAt' => 'ASC',
+        'id' => 'ASC',
+    ])]
+    private Collection $payments;
 
     #[ORM\Column(type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $handledAt = null;
@@ -68,7 +71,8 @@ class WizardSubmission implements WizardSubmissionInterface
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
-        $this->status = PaymentStatus::Pending;
+        $this->status = SubmissionStatus::Submitted;
+        $this->payments = new ArrayCollection();
     }
 
     public function getUuid(): string
@@ -110,15 +114,24 @@ class WizardSubmission implements WizardSubmissionInterface
         return $this->createdAt;
     }
 
-    public function getStatus(): PaymentStatus
+    public function getStatus(): SubmissionStatus
     {
         return $this->status;
     }
 
-    public function setStatus(PaymentStatus $status): static
+    public function setStatus(SubmissionStatus $status): static
     {
         $this->status = $status;
+        if ($status === SubmissionStatus::Completed) {
+            $this->completedAt ??= new \DateTimeImmutable();
+        }
+
         return $this;
+    }
+
+    public function getCompletedAt(): ?\DateTimeImmutable
+    {
+        return $this->completedAt;
     }
 
     public function getTotalAmountCents(): ?int
@@ -152,59 +165,38 @@ class WizardSubmission implements WizardSubmissionInterface
         return number_format($this->totalAmountCents / 100, 2, '.', '');
     }
 
-    public function getPaymentReference(): ?string
+    public function getReturnUrl(): ?string
     {
-        return $this->paymentReference;
+        return $this->returnUrl;
     }
 
-    public function setPaymentReference(?string $ref): static
+    public function setReturnUrl(?string $returnUrl): static
     {
-        $this->paymentReference = $ref;
-        return $this;
-    }
-
-    public function getProvider(): ?string
-    {
-        return $this->provider;
-    }
-
-    public function setProvider(?string $provider): static
-    {
-        $this->provider = $provider;
-        return $this;
-    }
-
-    public function getReturnUrlSigned(): ?string
-    {
-        return $this->returnUrlSigned;
-    }
-
-    public function setReturnUrlSigned(?string $returnUrlSigned): static
-    {
-        $this->returnUrlSigned = $returnUrlSigned;
-        return $this;
-    }
-
-    public function getPaymentStartedAt(): ?\DateTimeImmutable
-    {
-        return $this->paymentStartedAt;
-    }
-
-    public function setPaymentStartedAt(?\DateTimeImmutable $paymentStartedAt): static
-    {
-        $this->paymentStartedAt = $paymentStartedAt;
+        $this->returnUrl = $returnUrl;
 
         return $this;
     }
 
-    public function getPaidAt(): ?\DateTimeImmutable
+    public function getPayments(): array
     {
-        return $this->paidAt;
+        return array_values($this->payments->toArray());
     }
 
-    public function setPaidAt(?\DateTimeImmutable $paidAt): static
+    public function getLatestPayment(): ?SubmissionPayment
     {
-        $this->paidAt = $paidAt;
+        $latest = $this->payments->last();
+
+        return $latest instanceof SubmissionPayment ? $latest : null;
+    }
+
+    public function addPayment(SubmissionPayment $payment): static
+    {
+        if ($payment->getSubmission() !== $this) {
+            throw new \InvalidArgumentException('The payment belongs to another submission.');
+        }
+        if (! $this->payments->contains($payment)) {
+            $this->payments->add($payment);
+        }
 
         return $this;
     }

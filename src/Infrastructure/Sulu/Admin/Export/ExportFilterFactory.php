@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Export\XlsxWriter;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory;
 
@@ -44,11 +44,11 @@ final readonly class ExportFilterFactory
         return [
             'formats' => XlsxWriter::isSupported() ? ['xlsx', 'csv'] : ['csv'],
             'hasPayment' => $hasPayment,
-            'statuses' => array_map(fn (PaymentStatus $status): array => [
+            'statuses' => array_map(fn (SubmissionStatus $status): array => [
                 'value' => $status->value,
-                'label' => $this->translator->trans('yiggle_form_wizard.email.status.' . $status->value, [], 'yiggle_form_wizard', $locale),
-            ], PaymentStatus::cases()),
-            'defaultStatuses' => $hasPayment ? [PaymentStatus::Completed->value] : [],
+                'label' => $this->translator->trans('yiggle_form_wizard.submission_status.' . $status->value, [], 'yiggle_form_wizard', $locale),
+            ], SubmissionStatus::cases()),
+            'defaultStatuses' => $hasPayment ? [SubmissionStatus::Completed->value] : [],
             'fields' => array_values($this->fields($form)),
         ];
     }
@@ -68,7 +68,7 @@ final readonly class ExportFilterFactory
             if ($status === '') {
                 continue;
             }
-            $statuses[] = PaymentStatus::tryFrom(\is_string($status) ? $status : '') ?? throw new \InvalidArgumentException('Unknown payment status.');
+            $statuses[] = SubmissionStatus::tryFrom(\is_string($status) ? $status : '') ?? throw new \InvalidArgumentException('Unknown submission status.');
         }
 
         return new SubmissionExportFilter(

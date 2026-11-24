@@ -9,9 +9,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\FormWizardBundle\Application\Contract\CapacityCounterInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
  * @internal
@@ -56,10 +57,16 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
         $qb = $this->em->createQueryBuilder()
             ->from(WizardSubmission::class, 's')
             ->andWhere('IDENTITY(s.form) = :form')
-            ->andWhere('s.status = :completed OR (s.status IN (:open) AND COALESCE(s.paymentStartedAt, s.createdAt) >= :since)')
+            // An awaiting submission holds its place from its latest payment start, or from creation before any payment.
+            ->andWhere(\sprintf(
+                's.status = :completed OR (s.status = :awaiting AND ('
+                . 'EXISTS (SELECT p.id FROM %1$s p WHERE p.submission = s AND p.startedAt >= :since)'
+                . ' OR (s.createdAt >= :since AND NOT EXISTS (SELECT p2.id FROM %1$s p2 WHERE p2.submission = s AND p2.startedAt IS NOT NULL))))',
+                SubmissionPayment::class,
+            ))
             ->setParameter('form', $formUuid)
-            ->setParameter('completed', PaymentStatus::Completed->value)
-            ->setParameter('open', [PaymentStatus::Open->value, PaymentStatus::Pending->value])
+            ->setParameter('completed', SubmissionStatus::Completed->value)
+            ->setParameter('awaiting', SubmissionStatus::AwaitingPayment->value)
             ->setParameter('since', $reservedSince);
 
         if ($excludeSubmission !== null) {
