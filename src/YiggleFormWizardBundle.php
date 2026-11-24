@@ -13,10 +13,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\CommerceConfigurator;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
@@ -36,7 +33,6 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
 use Yiggle\FormWizardBundle\Presentation\Web\Twig\Component\FormWizard;
-use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 final class YiggleFormWizardBundle extends AbstractBundle
 {
@@ -48,7 +44,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
         $container->addCompilerPass(new UniqueTaggedKeysPass([
             AsWizardFieldType::TAG => 'key',
-            AsPaymentProvider::TAG => 'alias',
+            ...CommerceConfigurator::UNIQUE_TAGGED_KEYS,
         ]));
     }
 
@@ -355,13 +351,8 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $commerce = $config['commerce'];
         $builder->setParameter('yiggle_form_wizard.commerce.enabled', $commerce['enabled']);
         $builder->setParameter(
-            'yiggle_form_wizard.payment.mollie.enabled',
-            $commerce['payment']['mollie']['enabled'] ?? trim((string) $commerce['payment']['mollie']['api_key']) !== '',
-        );
-        $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $commerce['payment']['mollie']['api_key']);
-        $builder->setParameter(
-            'yiggle_form_wizard.payment.mollie.webhook_url_base',
-            $commerce['payment']['mollie']['webhook_url_base']
+            'yiggle_form_wizard.routing.module_directories',
+            $commerce['enabled'] ? new CommerceConfigurator()->routeDirectories() : [],
         );
 
         $builder->registerAttributeForAutoconfiguration(
@@ -383,7 +374,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         }
 
         if ($commerce['enabled']) {
-            $this->loadCommerce($commerce, $sulu, $container, $builder);
+            new CommerceConfigurator()->load($commerce, $sulu, $container, $builder);
         }
 
         if (class_exists(\Symfony\UX\TwigComponent\Attribute\AsTwigComponent::class)) {
@@ -406,10 +397,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         }
 
         if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
-            $makers = $commerce['enabled'] ? [MakeWizardFieldType::class, MakeWizardPaymentProvider::class] : [MakeWizardFieldType::class];
-            foreach ($makers as $maker) {
-                $container->services()->set($maker)->tag('maker.command');
-            }
+            $container->services()->set(MakeWizardFieldType::class)->tag('maker.command');
         }
     }
 
@@ -456,20 +444,13 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'prefix' => 'Yiggle\FormWizardBundle\Domain\Entity',
                         'alias' => 'YiggleFormWizard',
                     ],
-                    // Commerce entities are mapped even when the module is off: core entities still relate to
-                    // them until FW-703b2.
-                    'YiggleFormWizardBundleCommerce' => [
-                        'is_bundle' => false,
-                        'type' => 'attribute',
-                        'dir' => $this->getPath() . '/src/Commerce/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Commerce\Domain\Model',
-                    ],
                     'YiggleFormWizardBundleForm' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => $this->getPath() . '/src/Domain/Model/Form',
                         'prefix' => 'Yiggle\FormWizardBundle\Domain\Model\Form',
                     ],
+                    ...new CommerceConfigurator()->doctrineMappings(),
                 ],
                 'resolve_target_entities' => [
                     WizardFormInterface::class => WizardForm::class,
@@ -576,41 +557,5 @@ final class YiggleFormWizardBundle extends AbstractBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
-    }
-
-    /**
-     * @param array<string, mixed> $commerce
-     */
-    private function loadCommerce(array $commerce, bool $sulu, ContainerConfigurator $container, ContainerBuilder $builder): void
-    {
-        $builder->registerAttributeForAutoconfiguration(
-            AsPaymentProvider::class,
-            static function (ChildDefinition $definition, AsPaymentProvider $attribute): void {
-                $definition->addTag(AsPaymentProvider::TAG, [
-                    'alias' => $attribute->alias,
-                ]);
-            }
-        );
-
-        $container->import('../config/services_commerce.php');
-        $container->services()->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
-
-        if ($sulu) {
-            $container->import('../config/services_commerce_sulu.php');
-        }
-
-        if ($commerce['payment']['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug')) {
-            $container->services()
-                ->set(FakePaymentProvider::class)
-                ->autowire()
-                ->arg('$uriSigner', service('yiggle_form_wizard.uri_signer'))
-                ->tag(AsPaymentProvider::TAG, [
-                    'alias' => FakePaymentProvider::ALIAS,
-                ]);
-        }
-
-        if (class_exists(\Mollie\Api\MollieApiClient::class)) {
-            $container->import('../config/services_mollie.php');
-        }
     }
 }

@@ -9,7 +9,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\RouteCollection;
 
 /**
- * @internal Loads the bundle's website or admin routes, adding the commerce controllers only when commerce is enabled.
+ * @internal Loads the bundle's website or admin routes, plus the controller directories that enabled modules add
+ * through `yiggle_form_wizard.routing.module_directories`.
  *
  * Hosts keep importing config/routes/website.yaml and config/routes/admin.yaml, which point here.
  */
@@ -18,19 +19,16 @@ final class FormWizardRouteLoader extends Loader
     public const string TYPE = 'yiggle_form_wizard';
 
     private const array DIRECTORIES = [
-        'website' => [
-            'core' => '@YiggleFormWizardBundle/src/Presentation/Web/Controller/',
-            'commerce' => '@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Website/',
-        ],
-        'admin' => [
-            'core' => '@YiggleFormWizardBundle/src/Infrastructure/Sulu/Admin/Controller/',
-            'commerce' => '@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Admin/',
-        ],
+        'website' => '@YiggleFormWizardBundle/src/Presentation/Web/Controller/',
+        'admin' => '@YiggleFormWizardBundle/src/Infrastructure/Sulu/Admin/Controller/',
     ];
 
+    /**
+     * @param array<string, list<string>> $moduleDirectories route set => controller directories
+     */
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.commerce.enabled')]
-        private readonly bool $commerceEnabled,
+        #[Autowire(param: 'yiggle_form_wizard.routing.module_directories')]
+        private readonly array $moduleDirectories,
         #[Autowire(param: 'kernel.environment')]
         ?string $env = null,
     ) {
@@ -45,9 +43,8 @@ final class FormWizardRouteLoader extends Loader
         }
 
         $routes = new RouteCollection();
-        $routes->addCollection($this->importDirectory(self::DIRECTORIES[$resource]['core']));
-        if ($this->commerceEnabled) {
-            $routes->addCollection($this->importDirectory(self::DIRECTORIES[$resource]['commerce']));
+        foreach ([self::DIRECTORIES[$resource], ...$this->moduleDirectories[$resource] ?? []] as $directory) {
+            $routes->addCollection($this->importDirectory($directory));
         }
 
         return $routes;

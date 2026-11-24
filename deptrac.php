@@ -45,8 +45,8 @@ return static function (DeptracConfig $config): void {
         'Upload' => ['Form', 'Shared', 'Legacy'],
         'Mail' => ['Submission', 'Form', 'Upload', 'Shared', 'Legacy'],
         'Webhook' => ['Submission', 'Form', 'Upload', 'Shared', 'Legacy'],
-        // Reads every context, including the open payments of Commerce.
-        'Processing' => [...$core, 'Commerce', ...$legacy],
+        // Reads every core context; Commerce adds its signals through tagged providers.
+        'Processing' => [...$core, ...$legacy],
         'Commerce' => [...$core, ...$legacy],
         'Legacy' => $core,
     ];
@@ -69,7 +69,7 @@ return static function (DeptracConfig $config): void {
         $layers['Legacy'][$layer] = Layer::withName('Legacy' . $layer)->collectors($regex($ns . $namespace));
     }
 
-    // The bundle class only wires and may use everything.
+    // The bundle class is the composition root: it only wires and may use everything, including Commerce.
     $bundle = Layer::withName('Bundle')->collectors($regex($ns . 'YiggleFormWizardBundle$'));
 
     // Vendor code the Domain may use; framework code the Application may not use; everything else.
