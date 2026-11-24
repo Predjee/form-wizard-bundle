@@ -9,12 +9,23 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
- * Customer mails sent for a payment status other than "paid"; the paid confirmation is the regular customer mail.
+ * Commerce lifecycle mails, sent for a payment status other than "paid"; the paid confirmation is the regular
+ * customer mail.
  */
-enum StatusMailType: string
+enum StatusMailType: string implements LifecycleMailTypeInterface
 {
     case PaymentFailed = 'payment_failed';
     case PaymentReminder = 'payment_reminder';
+
+    public function key(): string
+    {
+        return $this->value;
+    }
+
+    public function isDelayed(): bool
+    {
+        return $this === self::PaymentReminder;
+    }
 
     public function appliesTo(PaymentStatus $status): bool
     {

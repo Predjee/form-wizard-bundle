@@ -32,7 +32,7 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\WizardNotifierInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
+use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler;
 
@@ -91,7 +91,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         return $this->customerEmail($submission->getForm(), $submission);
     }
 
-    public function sendStatusMail(WizardSubmissionInterface $submission, StatusMailType $type): bool
+    public function sendStatusMail(WizardSubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
         $wizard = $submission->getForm();
         $customerEmail = $this->customerEmail($wizard, $submission);
@@ -100,7 +100,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         }
 
         $settings = $wizard->getMailSettings()->getStatusMail($type);
-        $defaults = 'yiggle_form_wizard.email.status_mail.' . $type->value;
+        $defaults = 'yiggle_form_wizard.email.status_mail.' . $type->key();
         $email = $this->createBaseEmail($wizard, $submission, false, [
             'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_form_wizard'),
             'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [

@@ -46,9 +46,10 @@ The bundle is pre-1.0, so a backwards-incompatible change is cheapest now.
    The core talks to commerce only through the existing events (`WizardSubmissionCreatedEvent`,
    `WizardSubmissionCompletedEvent`) and a small `CompletionGateInterface` that commerce implements to say "hold
    this submission for payment".
-5. **Mails follow lifecycle events, not payment statuses.** Core mail triggers: `submitted`, `completed`,
-   `cancelled`. Commerce adds `payment_failed` and `payment_reminder` through the same registry. The existing
-   `StatusMailType` becomes the commerce part of that registry.
+5. **Mails follow lifecycle events, not payment statuses.** Lifecycle mails are types in a registry
+   (`LifecycleMailTypeInterface`). Commerce adds `payment_failed` and `payment_reminder`; the existing
+   `StatusMailType` is that commerce part. The core completion mail stays the regular customer mail. Core types
+   for `submitted` and `cancelled` are added only once a core flow reaches those states (amended in FW-702b).
 6. **Feature freeze on commerce** until this ADR is implemented. Capacity and closing date stay in the core
    (they apply to free forms too) but count `completed` and `awaiting_payment` submissions instead of payment
    statuses.

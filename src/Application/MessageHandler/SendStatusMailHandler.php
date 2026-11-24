@@ -8,8 +8,9 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
+use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
 use Yiggle\FormWizardBundle\Message\SendStatusMail;
 
 /**
@@ -22,42 +23,43 @@ final readonly class SendStatusMailHandler
         private WizardSubmissionRepositoryInterface $submissions,
         private NotificationLogInterface $log,
         private StatusMailerInterface $mailer,
+        private LifecycleMailTypeRegistry $mailTypes,
     ) {
     }
 
     public function __invoke(SendStatusMail $message): void
     {
-        $type = StatusMailType::tryFrom($message->type);
+        $type = $this->mailTypes->get($message->type);
         $submission = $this->submissions->findByUuid($message->submissionUuid);
         if ($type === null || $submission === null || ! $this->isDue($submission, $type)) {
             return;
         }
 
-        if (! $this->log->claim($submission, $type->value)) {
+        if (! $this->log->claim($submission, $type->key())) {
             return;
         }
 
         try {
             $sent = $this->mailer->sendStatusMail($submission, $type);
         } catch (\Throwable $exception) {
-            $this->log->release($submission, $type->value);
+            $this->log->release($submission, $type->key());
             throw $exception;
         }
 
         if (! $sent) {
-            $this->log->release($submission, $type->value);
+            $this->log->release($submission, $type->key());
         }
     }
 
     // Settings and status are checked when sending, so a payment made or a mail switched off in the meantime wins.
-    private function isDue(WizardSubmissionInterface $submission, StatusMailType $type): bool
+    private function isDue(WizardSubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
         $settings = $submission->getForm()->getMailSettings()->getStatusMail($type);
         if (! $settings->enabled || ! $type->appliesToSubmission($submission)) {
             return false;
         }
 
-        return $type !== StatusMailType::PaymentReminder
+        return ! $type->isDelayed()
             || $submission->getCreatedAt()->modify(sprintf('+%d hours', $settings->afterHours)) <= new \DateTimeImmutable();
     }
 }

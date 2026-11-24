@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Processing;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingHealth;
 use Yiggle\FormWizardBundle\Application\Monitoring\ProcessingSnapshot;
 use Yiggle\FormWizardBundle\Application\Monitoring\Signal;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Infrastructure\Messenger\WorkerHeartbeat;
@@ -29,6 +29,7 @@ final readonly class ProcessingOverviewBuilder
         private WorkerHeartbeat $heartbeat,
         private WizardSubmissionRepository $submissions,
         private ProcessingHealth $health,
+        private LifecycleMailTypeRegistry $mailTypes,
         #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
         private string $queueTransport,
         #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
@@ -100,8 +101,8 @@ final readonly class ProcessingOverviewBuilder
         $mails = [
             ProcessSubmissionHandler::TYPE => $sent[ProcessSubmissionHandler::TYPE] ?? 0,
         ];
-        foreach (StatusMailType::cases() as $type) {
-            $mails[$type->value] = $sent[$type->value] ?? 0;
+        foreach (array_keys($this->mailTypes->all()) as $key) {
+            $mails[$key] = $sent[$key] ?? 0;
         }
 
         return [

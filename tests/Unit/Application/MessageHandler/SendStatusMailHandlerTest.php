@@ -6,9 +6,11 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Application\MessageHandler;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Yiggle\FormWizardBundle\Application\Commerce\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Application\Contract\NotificationLogInterface;
 use Yiggle\FormWizardBundle\Application\Contract\StatusMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Application\MessageHandler\SendStatusMailHandler;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\SubmissionPayment;
@@ -78,7 +80,7 @@ final class SendStatusMailHandlerTest extends TestCase
         $repository = $this->createStub(WizardSubmissionRepositoryInterface::class);
         $repository->method('findByUuid')->willReturn($submission);
 
-        return new SendStatusMailHandler($repository, $log, $mailer);
+        return new SendStatusMailHandler($repository, $log, $mailer, new LifecycleMailTypeRegistry([new PaymentMailTypes()]));
     }
 
     private function log(bool $claimed): NotificationLogInterface

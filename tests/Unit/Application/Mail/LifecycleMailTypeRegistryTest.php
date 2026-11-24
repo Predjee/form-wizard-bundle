@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Mail;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\TestCase;
+use Yiggle\FormWizardBundle\Application\Commerce\PaymentMailTypes;
+use Yiggle\FormWizardBundle\Application\Mail\LifecycleMailTypeRegistry;
+use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
+use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
+
+#[CoversClass(LifecycleMailTypeRegistry::class)]
+#[CoversClass(PaymentMailTypes::class)]
+final class LifecycleMailTypeRegistryTest extends TestCase
+{
+    public function testCommerceRegistersThePaymentMails(): void
+    {
+        $registry = new LifecycleMailTypeRegistry([new PaymentMailTypes()]);
+
+        self::assertSame(['payment_failed', 'payment_reminder'], array_keys($registry->all()));
+        self::assertSame(StatusMailType::PaymentReminder, $registry->get('payment_reminder'));
+        self::assertTrue(StatusMailType::PaymentReminder->isDelayed());
+        self::assertFalse(StatusMailType::PaymentFailed->isDelayed());
+        self::assertNull($registry->get('unknown'));
+    }
+
+    public function testWithoutProvidersThereAreNoLifecycleMails(): void
+    {
+        self::assertSame([], new LifecycleMailTypeRegistry()->all());
+    }
+
+    public function testDuplicateKeysAreRejected(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('"payment_failed" is registered twice');
+
+        new LifecycleMailTypeRegistry([new PaymentMailTypes(), new PaymentMailTypes()])->all();
+    }
+
+    public function testStoredStatusMailsAreReadThroughTheRegisteredType(): void
+    {
+        $stored = new MailSettings()->withStatusMail(StatusMailType::PaymentReminder, new StatusMail(true, 'Reminder', null, 48));
+        $type = new LifecycleMailTypeRegistry([new PaymentMailTypes()])->get('payment_reminder');
+        self::assertNotNull($type);
+
+        $mail = $stored->getStatusMail($type);
+
+        self::assertTrue($mail->enabled);
+        self::assertSame('Reminder', $mail->subject);
+        self::assertSame(48, $mail->afterHours);
+    }
+}

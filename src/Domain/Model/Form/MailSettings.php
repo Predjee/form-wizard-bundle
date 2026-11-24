@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Domain\Model\Form;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
-use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 
 /**
  * Everything about the mails a form sends: sender, receivers, subjects, texts, attachments, status mails and branding.
@@ -168,9 +168,9 @@ final class MailSettings
         return $this->includeReceiptInCustomerMail;
     }
 
-    public function getStatusMail(StatusMailType $type): StatusMail
+    public function getStatusMail(LifecycleMailTypeInterface $type): StatusMail
     {
-        return StatusMail::fromArray($this->statusMails[$type->value] ?? []);
+        return StatusMail::fromArray($this->statusMails[$type->key()] ?? []);
     }
 
     public function getMailBranding(): MailBranding
@@ -307,12 +307,12 @@ final class MailSettings
         return $clone;
     }
 
-    public function withStatusMail(StatusMailType $type, StatusMail $mail): self
+    public function withStatusMail(LifecycleMailTypeInterface $type, StatusMail $mail): self
     {
         $clone = clone $this;
         $clone->statusMails = [
             ...$this->statusMails ?? [],
-            $type->value => $mail->toArray(),
+            $type->key() => $mail->toArray(),
         ];
 
         return $clone;
