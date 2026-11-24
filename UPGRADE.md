@@ -100,6 +100,17 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### Extensible form and submission entities (FW-703f)
+
+- New `BaseWizardForm` / `BaseWizardSubmission` mapped superclasses; `WizardForm` / `WizardSubmission` stay the
+  default entities on the same tables. Default configuration: no change, no migration.
+- New config `yiggle_form_wizard.objects.{form,submission}.model|repository` and parameters
+  `yiggle_form_wizard.model.{form,submission}.class`. A model must extend the base class.
+- Create roots through `WizardFormFactoryInterface` / `WizardSubmissionFactoryInterface` instead of `new
+  WizardForm()` / `new WizardSubmission()`; type-hint the interfaces, query by interface class.
+- Own admin settings fields: a host `fw_form_details.xml` merged by Sulu plus a `WizardFormAdminSectionInterface`
+  service. See `docs/extension-points.md` ("Own data on forms and submissions").
+
 ### `Mail` context (FW-703e1)
 
 "Notification" left the class names. Database tables do not change (`fw_sent_notifications` keeps its name), and the
