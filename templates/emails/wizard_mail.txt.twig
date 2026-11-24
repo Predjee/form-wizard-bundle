@@ -40,5 +40,5 @@
 
 {% endif %}
 --
-{% if branding.footerText|default(null) %}{{ branding.footerText }}{% else %}© {{ "now"|date("Y") }} {{ senderName|default(wizard.fromName) }}{% endif %}
+{% if branding.footerText|default(null) %}{{ branding.footerText }}{% else %}© {{ "now"|date("Y") }} {{ senderName|default(wizard.mailSettings.fromName) }}{% endif %}
 

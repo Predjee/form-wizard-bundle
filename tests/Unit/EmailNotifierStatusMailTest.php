@@ -73,12 +73,12 @@ final class EmailNotifierStatusMailTest extends TestCase
 
         $wizard = new WizardForm('form');
         $wizard->setTitle('Walk');
-        $wizard->setCustomerEmailToField('email');
-        $wizard->setMailTextCustomer('<p>Confirmation</p>');
-        $wizard->setCustomerTextBlocks([[
+        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Confirmation</p>'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerTextBlocks([[
             'text' => '<p>Extra</p>',
-        ]]);
-        $wizard->setStatusMail(StatusMailType::PaymentReminder, $settings);
+        ]]));
+        $wizard->setMailSettings($wizard->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, $settings));
         $step = new WizardStep('contact');
         $wizard->addStep($step);
         foreach ([

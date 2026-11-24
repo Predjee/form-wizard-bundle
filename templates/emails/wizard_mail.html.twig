@@ -154,7 +154,7 @@
                             {% if branding.footerText|default(null) %}
                                 {{ branding.footerText|nl2br }}
                             {% else %}
-                                &copy; {{ "now"|date("Y") }} {{ senderName|default(wizard.fromName) }}
+                                &copy; {{ "now"|date("Y") }} {{ senderName|default(wizard.mailSettings.fromName) }}
                             {% endif %}
                         </p>
                     </td>

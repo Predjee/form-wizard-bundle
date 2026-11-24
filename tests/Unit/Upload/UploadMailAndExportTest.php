@@ -95,12 +95,12 @@ final class UploadMailAndExportTest extends TestCase
     {
         $wizard = new WizardForm('form');
         $wizard->setTitle('Uploads');
-        $wizard->setPaymentMode(PaymentMode::None);
-        $wizard->setCustomerEmailToField('email');
-        $wizard->setReceivers([[
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
+        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
-        ]]);
+        ]]));
         $step = new WizardStep('step');
         $wizard->addStep($step);
         foreach ([

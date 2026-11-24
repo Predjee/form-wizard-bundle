@@ -90,7 +90,7 @@ final class SendStatusMailHandlerTest extends TestCase
     private function submission(StatusMailType $type, bool $enabled, PaymentStatus $status, string $age): WizardSubmissionInterface
     {
         $wizard = new WizardForm('form');
-        $wizard->setStatusMail($type, new StatusMail($enabled));
+        $wizard->setMailSettings($wizard->getMailSettings()->withStatusMail($type, new StatusMail($enabled)));
         $submission = $this->createStub(WizardSubmissionInterface::class);
         $submission->method('getForm')->willReturn($wizard);
         $submission->method('getStatus')->willReturn($status);

@@ -83,7 +83,7 @@ final readonly class WizardDefinitionValidator
             }
         }
 
-        foreach ($form->getReceivers() as $index => $receiver) {
+        foreach ($form->getMailSettings()->getReceivers() as $index => $receiver) {
             $receiverLabel = \sprintf('receiver %d (%s)', $index + 1, $receiver['email']);
             if (filter_var($receiver['email'], \FILTER_VALIDATE_EMAIL) === false) {
                 $problems[] = \sprintf('%s is not a valid e-mail address.', ucfirst($receiverLabel));
@@ -91,15 +91,15 @@ final readonly class WizardDefinitionValidator
             $problems = [...$problems, ...$this->conditionProblems($this->conditions($receiver['conditions'] ?? null), $fields, $receiverLabel)];
         }
 
-        foreach ($form->getCustomerTextBlocks() as $index => $block) {
+        foreach ($form->getMailSettings()->getCustomerTextBlocks() as $index => $block) {
             $problems = [...$problems, ...$this->conditionProblems($this->conditions($block['conditions'] ?? null), $fields, \sprintf('extra customer text %d', $index + 1))];
         }
 
-        if (! $form->isDisableAdminMails() && $form->getReceivers() === []) {
+        if (! $form->getMailSettings()->isDisableAdminMails() && $form->getMailSettings()->getReceivers() === []) {
             $problems[] = 'The mail to us is enabled, but there are no receivers.';
         }
 
-        if (! $form->isDisableCustomerMails() && ($form->getCustomerEmailToField() ?? '') === '') {
+        if (! $form->getMailSettings()->isDisableCustomerMails() && ($form->getMailSettings()->getCustomerEmailToField() ?? '') === '') {
             $problems[] = 'The mail to the customer is enabled, but no e-mail field is chosen to send it to.';
         }
 
@@ -111,12 +111,12 @@ final readonly class WizardDefinitionValidator
      */
     private function paymentProblems(WizardFormInterface $form, bool $hasPrices): array
     {
-        if ($form->getPaymentMode() === PaymentMode::None) {
+        if ($form->getPaymentSettings()->getPaymentMode() === PaymentMode::None) {
             return [];
         }
 
-        $problems = $this->priceProblems($form->getFixedAmount(), 'the fixed amount');
-        $provider = $form->getPaymentProvider();
+        $problems = $this->priceProblems($form->getPaymentSettings()->getFixedAmount(), 'the fixed amount');
+        $provider = $form->getPaymentSettings()->getPaymentProvider();
         if ($provider === null || $provider === '') {
             $problems[] = 'Payment is enabled, but no payment provider is chosen.';
         } elseif (! \array_key_exists($provider, $this->paymentProviders->all())) {
@@ -125,7 +125,7 @@ final readonly class WizardDefinitionValidator
             $problems[] = \sprintf('The payment provider "%s" is not enabled.', $provider);
         }
 
-        if (! $hasPrices && ($form->getFixedAmount() ?? '') === '') {
+        if (! $hasPrices && ($form->getPaymentSettings()->getFixedAmount() ?? '') === '') {
             $problems[] = 'Payment is enabled, but the form has no prices or fixed amount.';
         }
 

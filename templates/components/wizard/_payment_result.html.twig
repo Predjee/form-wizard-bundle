@@ -6,8 +6,8 @@
             <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ 'yiggle_form_wizard.payment.refunded_title'|trans }}</{{ yw_heading() }}>
             <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.payment.refunded_text'|trans }}</p>
         {% else %}
-            <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ pending ? (wizard.paymentPendingTitle ?: 'yiggle_form_wizard.payment.pending_title'|trans) : (wizard.paymentFailedTitle ?: 'yiggle_form_wizard.payment.failed_title'|trans) }}</{{ yw_heading() }}>
-            <p class="{{ yw_class('status_text') }}">{{ pending ? (wizard.paymentPendingText ?: 'yiggle_form_wizard.payment.pending_text'|trans) : (wizard.paymentFailedText ?: 'yiggle_form_wizard.payment.failed_text'|trans) }}</p>
+            <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ pending ? (wizard.completionMessages.paymentPendingTitle ?: 'yiggle_form_wizard.payment.pending_title'|trans) : (wizard.completionMessages.paymentFailedTitle ?: 'yiggle_form_wizard.payment.failed_title'|trans) }}</{{ yw_heading() }}>
+            <p class="{{ yw_class('status_text') }}">{{ pending ? (wizard.completionMessages.paymentPendingText ?: 'yiggle_form_wizard.payment.pending_text'|trans) : (wizard.completionMessages.paymentFailedText ?: 'yiggle_form_wizard.payment.failed_text'|trans) }}</p>
         {% endif %}
         {% if retryToken %}
             <form method="post" class="{{ yw_class('status_actions') }}">

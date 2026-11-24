@@ -110,7 +110,7 @@ final class PaymentStatusProcessorTest extends TestCase
     public function testFailedPaymentQueuesTheFailedMailOnce(PaymentStatus $from, PaymentStatus $to, bool $enabled, bool $expectMail): void
     {
         $submission = $this->submission($from);
-        $submission->getForm()->setStatusMail(StatusMailType::PaymentFailed, new StatusMail($enabled));
+        $submission->getForm()->setMailSettings($submission->getForm()->getMailSettings()->withStatusMail(StatusMailType::PaymentFailed, new StatusMail($enabled)));
         $repo = $this->createStub(WizardSubmissionRepositoryInterface::class);
         $repo->method('findOneByPaymentReference')->willReturn($submission);
         $provider = new TestPaymentProvider();

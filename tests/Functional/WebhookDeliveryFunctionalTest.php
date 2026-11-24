@@ -219,8 +219,8 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
     {
         $form = new WizardForm('form');
         $form->setTitle('Webhook form');
-        $form->setDisableAdminMails(true);
-        $form->setDisableCustomerMails(true);
+        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
         $form->setWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
         $step = new WizardStep('form-step');
         $step->setTitle('Step');

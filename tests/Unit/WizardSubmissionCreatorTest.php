@@ -16,6 +16,7 @@ use Yiggle\FormWizardBundle\Application\Service\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
@@ -43,8 +44,9 @@ final class WizardSubmissionCreatorTest extends TestCase
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $wizard->method('getUuid')->willReturn('w-1');
-        $wizard->method('getPaymentMode')->willReturn(PaymentMode::None);
-        $wizard->method('getPaymentProvider')->willReturn(null);
+        $wizard->method('getPaymentSettings')->willReturn(new PaymentSettings()
+            ->withPaymentMode(PaymentMode::None)
+            ->withPaymentProvider(null));
 
         $data = new WizardFlowData();
         $data->steps = [
@@ -112,8 +114,9 @@ final class WizardSubmissionCreatorTest extends TestCase
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $wizard->method('getUuid')->willReturn('w-2');
-        $wizard->method('getPaymentMode')->willReturn(PaymentMode::Required);
-        $wizard->method('getPaymentProvider')->willReturn('mollie');
+        $wizard->method('getPaymentSettings')->willReturn(new PaymentSettings()
+            ->withPaymentMode(PaymentMode::Required)
+            ->withPaymentProvider('mollie'));
 
         $data = new WizardFlowData();
         $data->steps = [

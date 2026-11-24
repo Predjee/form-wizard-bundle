@@ -39,7 +39,7 @@ final readonly class ExportFilterFactory
      */
     public function options(WizardFormInterface $form, string $locale): array
     {
-        $hasPayment = $form->getPaymentMode() !== PaymentMode::None;
+        $hasPayment = $form->getPaymentSettings()->getPaymentMode() !== PaymentMode::None;
 
         return [
             'formats' => XlsxWriter::isSupported() ? ['xlsx', 'csv'] : ['csv'],

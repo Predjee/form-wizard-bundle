@@ -41,7 +41,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $visibility = $this->conditionEvaluator->visibleFields($form, $submittedData);
         $submittedData = $visibility->filter($submittedData);
         $lines = [];
-        $totalCents = $this->eurosToCents($form->getFixedAmount());
+        $totalCents = $this->eurosToCents($form->getPaymentSettings()->getFixedAmount());
 
         if ($totalCents > 0) {
             $lines[] = new ReceiptLine($form->getTitle(), $totalCents);
@@ -120,7 +120,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             $totalCents -= $discountCents;
         }
 
-        return new WizardReceipt($lines, $totalCents, $form->getCurrency());
+        return new WizardReceipt($lines, $totalCents, $form->getPaymentSettings()->getCurrency());
     }
 
     /**

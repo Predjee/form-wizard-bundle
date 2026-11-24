@@ -59,10 +59,10 @@ final class VatReceiptTest extends TestCase
 
     public function testCurrencyComesFromTheFormAndDefaultsToEuro(): void
     {
-        self::assertSame('EUR', new WizardForm('new')->getCurrency());
+        self::assertSame('EUR', new WizardForm('new')->getPaymentSettings()->getCurrency());
 
         $form = $this->form();
-        $form->setCurrency('USD');
+        $form->setPaymentSettings($form->getPaymentSettings()->withCurrency('USD'));
 
         self::assertSame('USD', $this->calculator()->getReceipt($form, $this->data())->getCurrency());
     }

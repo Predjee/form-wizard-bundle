@@ -32,7 +32,7 @@ final readonly class DiscountResolver
      */
     public function resolve(WizardFormInterface $form, array $submittedData): ?AppliedDiscount
     {
-        if (! $form->isDiscountCodesEnabled()) {
+        if (! $form->getPaymentSettings()->isDiscountCodesEnabled()) {
             return null;
         }
 

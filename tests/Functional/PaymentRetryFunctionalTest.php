@@ -82,7 +82,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     public function testRestartingThePaymentQueuesNoEarlyReminder(): void
     {
         $submission = $this->createSubmission(PaymentStatus::Failed);
-        $submission->getForm()->setStatusMail(StatusMailType::PaymentReminder, new StatusMail(true, afterHours: 2));
+        $submission->getForm()->setMailSettings($submission->getForm()->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, new StatusMail(true, afterHours: 2)));
         $this->em->flush();
 
         $this->client->request('POST', $this->url($submission), server: [
@@ -137,8 +137,8 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('retry-wizard');
         $wizard->setTitle('Retry wizard');
-        $wizard->setPaymentMode(PaymentMode::Required);
-        $wizard->setPaymentProvider('test');
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentProvider('test'));
         $submission = new WizardSubmission('retry-submission');
         $submission->setForm($wizard);
         $submission->setProvider('test');

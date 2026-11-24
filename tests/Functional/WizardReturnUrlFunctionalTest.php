@@ -19,7 +19,7 @@ final class WizardReturnUrlFunctionalTest extends FunctionalTestCase
 
         $wizard = new WizardForm('wizard-return-url');
         $wizard->setTitle('Test wizard');
-        $wizard->setPaymentMode(PaymentMode::None);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
 
         $step = new WizardStep('step-contact');
         $step->setTitle('Contact');

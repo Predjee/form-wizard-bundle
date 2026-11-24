@@ -43,7 +43,7 @@ final class PaymentRetryController extends AbstractController
         }
 
         $wizard = $found->getForm();
-        $payable = $wizard->getPaymentProvider() !== null
+        $payable = $wizard->getPaymentSettings()->getPaymentProvider() !== null
             && (StatusMailType::PaymentFailed->appliesTo($found->getStatus()) || StatusMailType::PaymentReminder->appliesTo($found->getStatus()));
         $failed = false;
 

@@ -84,7 +84,7 @@ final readonly class MailBrandingResolver
      */
     public function resolve(WizardFormInterface $form, ?string $origin, string $locale): ResolvedMailBranding
     {
-        $own = $form->getMailBranding();
+        $own = $form->getMailSettings()->getMailBranding();
         $configColor = new MailBranding($this->brandColor)->brandColor ?? self::DEFAULT_COLOR;
         $logo = $own->logoMediaId !== null ? $this->logoUrls?->resolve($own->logoMediaId, $locale) : null;
 

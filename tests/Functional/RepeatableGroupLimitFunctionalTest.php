@@ -19,7 +19,7 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
 
         $wizard = new WizardForm('wizard-repeatable-limit');
         $wizard->setTitle('Registration');
-        $wizard->setPaymentMode(PaymentMode::None);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
 
         $step = new WizardStep('step-participants');
         $step->setTitle('Participants');

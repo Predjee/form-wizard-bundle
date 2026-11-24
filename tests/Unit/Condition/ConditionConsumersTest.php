@@ -81,13 +81,13 @@ final class ConditionConsumersTest extends TestCase
     public function testEmailOmitsHiddenFieldsAndDoesNotUseHiddenRecipient(): void
     {
         $wizard = $this->wizard();
-        $wizard->setCustomerEmailToField('email');
-        $wizard->setReceivers([[
+        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
             'email' => 'admin@example.test',
             'name' => 'Admin',
             'receiverType' => 'to',
             'type' => 'receiver',
-        ]]);
+        ]]));
         $submission = new WizardSubmission('submission');
         $submission->setForm($wizard);
         $submission->setData($this->answers());
@@ -168,8 +168,8 @@ final class ConditionConsumersTest extends TestCase
     {
         $wizard = new WizardForm('wizard');
         $wizard->setTitle('Registration');
-        $wizard->setPaymentMode(PaymentMode::Required);
-        $wizard->setFixedAmount('10.00');
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withFixedAmount('10.00'));
         $first = new WizardStep('first');
         $wizard->addStep($first);
         $this->field($first, 'gate', 'Gate', 'checkbox', 0);

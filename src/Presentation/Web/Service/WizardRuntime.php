@@ -71,7 +71,7 @@ final readonly class WizardRuntime
         if (! $wizard || ! $wizard->isPublished()) {
             return WizardRuntimeResult::notFound();
         }
-        $currency ??= $wizard->getCurrency();
+        $currency ??= $wizard->getPaymentSettings()->getCurrency();
 
         $variantTemplate = $wizard->getRenderVariant()->template();
 

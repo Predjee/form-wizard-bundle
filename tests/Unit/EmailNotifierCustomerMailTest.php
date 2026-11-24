@@ -11,6 +11,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
+use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 
@@ -29,23 +31,25 @@ final class EmailNotifierCustomerMailTest extends TestCase
 
         $wizard = $this->createStub(WizardFormInterface::class);
 
-        $wizard->method('getMailBranding')->willReturn(new MailBranding());
-        $wizard->method('getPaymentMode')->willReturn(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None);
-        $wizard->method('isDisableAdminMails')->willReturn(true);
-        $wizard->method('isDisableCustomerMails')->willReturn(false);
-        $wizard->method('getCustomerEmailToField')->willReturn('email');
+        $wizard->method('getMailSettings')->willReturn(new MailSettings()
+            ->withMailBranding(new MailBranding())
+            ->withDisableAdminMails(true)
+            ->withDisableCustomerMails(false)
+            ->withCustomerEmailToField('email')
+            ->withFromEmail(null)
+            ->withFromName(null)
+            ->withSubject(null)
+            ->withMailTextCustomer(null)
+            ->withIncludeFormCopyInCustomerMail(false));
+        $wizard->method('getPaymentSettings')->willReturn(new PaymentSettings()
+            ->withPaymentMode(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None));
         $field = new \Yiggle\FormWizardBundle\Domain\Entity\WizardField('email-field');
         $field->setName('email');
         $field->setType('email');
         $step = new \Yiggle\FormWizardBundle\Domain\Entity\WizardStep('contact');
         $step->addStepField(new \Yiggle\FormWizardBundle\Domain\Entity\WizardStepField($step, $field));
         $wizard->method('getSteps')->willReturn([$step]);
-        $wizard->method('getFromEmail')->willReturn(null);
-        $wizard->method('getFromName')->willReturn(null);
-        $wizard->method('getSubject')->willReturn(null);
         $wizard->method('getTitle')->willReturn('Test Wizard');
-        $wizard->method('getMailTextCustomer')->willReturn(null);
-        $wizard->method('isIncludeFormCopyInCustomerMail')->willReturn(false);
 
         $submission = $this->createStub(WizardSubmissionInterface::class);
         $submission->method('getData')->willReturn([
@@ -70,23 +74,25 @@ final class EmailNotifierCustomerMailTest extends TestCase
 
         $wizard = $this->createStub(WizardFormInterface::class);
 
-        $wizard->method('getMailBranding')->willReturn(new MailBranding());
-        $wizard->method('getPaymentMode')->willReturn(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None);
-        $wizard->method('isDisableAdminMails')->willReturn(true);
-        $wizard->method('isDisableCustomerMails')->willReturn(false);
-        $wizard->method('getCustomerEmailToField')->willReturn('email');
+        $wizard->method('getMailSettings')->willReturn(new MailSettings()
+            ->withMailBranding(new MailBranding())
+            ->withDisableAdminMails(true)
+            ->withDisableCustomerMails(false)
+            ->withCustomerEmailToField('email')
+            ->withFromEmail(null)
+            ->withFromName(null)
+            ->withSubject(null)
+            ->withMailTextCustomer(null)
+            ->withIncludeFormCopyInCustomerMail(false));
+        $wizard->method('getPaymentSettings')->willReturn(new PaymentSettings()
+            ->withPaymentMode(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None));
         $field = new \Yiggle\FormWizardBundle\Domain\Entity\WizardField('email-field');
         $field->setName('email');
         $field->setType('email');
         $step = new \Yiggle\FormWizardBundle\Domain\Entity\WizardStep('contact');
         $step->addStepField(new \Yiggle\FormWizardBundle\Domain\Entity\WizardStepField($step, $field));
         $wizard->method('getSteps')->willReturn([$step]);
-        $wizard->method('getFromEmail')->willReturn(null);
-        $wizard->method('getFromName')->willReturn(null);
-        $wizard->method('getSubject')->willReturn(null);
         $wizard->method('getTitle')->willReturn('Test Wizard');
-        $wizard->method('getMailTextCustomer')->willReturn(null);
-        $wizard->method('isIncludeFormCopyInCustomerMail')->willReturn(false);
 
         $submission = $this->createStub(WizardSubmissionInterface::class);
         $submission->method('getData')->willReturn([

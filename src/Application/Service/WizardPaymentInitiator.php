@@ -37,7 +37,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
      */
     public function startPayment(WizardFormInterface $wizard, WizardSubmissionInterface $submission): string
     {
-        $alias = $wizard->getPaymentProvider();
+        $alias = $wizard->getPaymentSettings()->getPaymentProvider();
         if (! $alias) {
             throw new \RuntimeException('Wizard has no payment provider configured.');
         }
@@ -78,7 +78,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
     // The handler checks the age again, so a transport that ignores the delay cannot send it early.
     private function scheduleReminder(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
     {
-        $reminder = $wizard->getStatusMail(StatusMailType::PaymentReminder);
+        $reminder = $wizard->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
         if (! $reminder->enabled) {
             return;
         }

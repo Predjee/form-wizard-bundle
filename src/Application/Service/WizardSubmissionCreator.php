@@ -55,7 +55,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         $submission->setData($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData);
         $submission->setTotalAmountCents($receipt->getTotalCents());
         $submission->setCurrency($currency);
-        $submission->setProvider($wizard->getPaymentProvider());
+        $submission->setProvider($wizard->getPaymentSettings()->getPaymentProvider());
 
         if ($request instanceof Request) {
             $returnTo = $this->resolveReturnTo($request, $wizard->getUuid());
@@ -64,7 +64,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
             }
         }
 
-        $noPaymentRequired = $wizard->getPaymentMode() === PaymentMode::None || $receipt->getTotalCents() <= 0;
+        $noPaymentRequired = $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None || $receipt->getTotalCents() <= 0;
         $submission->setStatus($noPaymentRequired ? PaymentStatus::Completed : PaymentStatus::Pending);
 
         $save = fn () => $this->submissions->save($submission);

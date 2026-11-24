@@ -65,7 +65,7 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
     {
         $wizard = new WizardForm('wizard-spam');
         $wizard->setTitle('Spam wizard');
-        $wizard->setPaymentMode(PaymentMode::None);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
 
         $step = new WizardStep('step-contact');
         $step->setTitle('Contact');

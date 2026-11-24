@@ -120,7 +120,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('skipping');
         $wizard->setTitle('Skipping');
-        $wizard->setPaymentMode(PaymentMode::None);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
 
         return $wizard;
     }

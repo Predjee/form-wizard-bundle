@@ -219,9 +219,9 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('conditional');
         $wizard->setTitle('Registration');
-        $wizard->setPaymentMode(PaymentMode::Required);
-        $wizard->setPaymentProvider('test');
-        $wizard->setFixedAmount('10.00');
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentProvider('test'));
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withFixedAmount('10.00'));
 
         return $wizard;
     }

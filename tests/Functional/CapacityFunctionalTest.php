@@ -35,9 +35,9 @@ final class CapacityFunctionalTest extends FunctionalTestCase
     {
         $wizard = new WizardForm($uuid);
         $wizard->setTitle('Registration');
-        $wizard->setPaymentMode(PaymentMode::None);
-        $wizard->setOpenUntil(new \DateTimeImmutable('-1 hour'));
-        $wizard->setClosedMessage($message);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
+        $wizard->setAvailabilitySettings($wizard->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('-1 hour')));
+        $wizard->setAvailabilitySettings($wizard->getAvailabilitySettings()->withClosedMessage($message));
 
         $this->em->persist($wizard);
         $this->em->flush();

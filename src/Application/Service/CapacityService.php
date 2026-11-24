@@ -34,7 +34,7 @@ final readonly class CapacityService
 
     public function hasLimits(WizardFormInterface $form): bool
     {
-        return $form->getOpenUntil() !== null || $form->getMaxRegistrations() !== null || $this->optionCapacities($form) !== [];
+        return $form->getAvailabilitySettings()->getOpenUntil() !== null || $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $this->optionCapacities($form) !== [];
     }
 
     /**
@@ -42,12 +42,12 @@ final readonly class CapacityService
      */
     public function unavailability(WizardFormInterface $form, ?string $excludeSubmission = null): ?string
     {
-        $openUntil = $form->getOpenUntil();
+        $openUntil = $form->getAvailabilitySettings()->getOpenUntil();
         if ($openUntil !== null && $openUntil < $this->now()) {
             return self::CLOSED;
         }
 
-        $max = $form->getMaxRegistrations();
+        $max = $form->getAvailabilitySettings()->getMaxRegistrations();
         if ($max !== null && $this->counter->countTaken($form->getUuid(), $this->reservedSince(), $excludeSubmission) >= $max) {
             return self::FULL;
         }
@@ -62,7 +62,7 @@ final readonly class CapacityService
     {
         return [
             'taken' => $this->counter->countTaken($form->getUuid(), $this->reservedSince()),
-            'max' => $form->getMaxRegistrations(),
+            'max' => $form->getAvailabilitySettings()->getMaxRegistrations(),
         ];
     }
 

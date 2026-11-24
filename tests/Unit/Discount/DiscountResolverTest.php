@@ -26,12 +26,12 @@ final class DiscountResolverTest extends TestCase
         ), new MockClock('2026-06-01 12:00:00'));
 
         $this->form = new WizardForm('form');
-        $this->form->setDiscountCodesEnabled(true);
+        $this->form->setPaymentSettings($this->form->getPaymentSettings()->withDiscountCodesEnabled(true));
     }
 
     public function testNothingWhenTheFormHasNoDiscountCodes(): void
     {
-        $this->form->setDiscountCodesEnabled(false);
+        $this->form->setPaymentSettings($this->form->getPaymentSettings()->withDiscountCodesEnabled(false));
 
         self::assertNull($this->resolver->resolve($this->form, $this->typed('SPRING')));
     }

@@ -115,8 +115,8 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
     {
         $form = new WizardForm($uuid);
         $form->setTitle($title);
-        $form->setDisableAdminMails(true);
-        $form->setDisableCustomerMails(true);
+        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
         $step = new WizardStep($uuid . '-step');
         $step->setTitle('Step');
         $form->addStep($step);

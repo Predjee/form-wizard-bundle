@@ -39,18 +39,18 @@ final class WizardDefinitionValidatorTest extends TestCase
     public function testReceiverAndMailProblemsAreReported(): void
     {
         $form = $this->validForm();
-        $form->setReceivers([[
+        $form->setMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'to',
             'email' => 'not-an-address',
-        ]]);
-        $form->setCustomerEmailToField(null);
+        ]]));
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
 
         self::assertSame([
             'Receiver 1 (not-an-address) is not a valid e-mail address.',
             'The mail to the customer is enabled, but no e-mail field is chosen to send it to.',
         ], $this->validator()->validate($form));
 
-        $form->setReceivers([]);
+        $form->setMailSettings($form->getMailSettings()->withReceivers([]));
 
         self::assertContains('The mail to us is enabled, but there are no receivers.', $this->validator()->validate($form));
     }
@@ -58,10 +58,10 @@ final class WizardDefinitionValidatorTest extends TestCase
     public function testDisabledMailsNeedNoReceivers(): void
     {
         $form = $this->validForm();
-        $form->setReceivers([]);
-        $form->setCustomerEmailToField(null);
-        $form->setDisableAdminMails(true);
-        $form->setDisableCustomerMails(true);
+        $form->setMailSettings($form->getMailSettings()->withReceivers([]));
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
+        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
 
         self::assertSame([], $this->validator()->validate($form));
     }
@@ -69,7 +69,7 @@ final class WizardDefinitionValidatorTest extends TestCase
     public function testPaymentWithoutProviderOrPricesIsReported(): void
     {
         $form = $this->validForm();
-        $form->setPaymentMode(PaymentMode::Required);
+        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
 
         self::assertSame([
             'Payment is enabled, but no payment provider is chosen.',
@@ -80,24 +80,24 @@ final class WizardDefinitionValidatorTest extends TestCase
     public function testPaymentProviderMustBeInstalledAndEnabled(): void
     {
         $form = $this->validForm();
-        $form->setPaymentMode(PaymentMode::Required);
-        $form->setFixedAmount('10,00');
+        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $form->setPaymentSettings($form->getPaymentSettings()->withFixedAmount('10,00'));
 
-        $form->setPaymentProvider('unknown');
+        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentProvider('unknown'));
         self::assertSame(['The payment provider "unknown" is not installed.'], $this->validator()->validate($form));
 
-        $form->setPaymentProvider('disabled');
+        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentProvider('disabled'));
         self::assertSame(['The payment provider "disabled" is not enabled.'], $this->validator()->validate($form));
 
-        $form->setPaymentProvider('enabled');
+        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentProvider('enabled'));
         self::assertSame([], $this->validator()->validate($form));
     }
 
     public function testAPriceAwareFieldCountsAsPrice(): void
     {
         $form = $this->validForm();
-        $form->setPaymentMode(PaymentMode::Required);
-        $form->setPaymentProvider('enabled');
+        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentProvider('enabled'));
         $this->addField($form, 'tickets', 'priced');
 
         self::assertSame([], $this->validator()->validate($form));
@@ -166,13 +166,13 @@ final class WizardDefinitionValidatorTest extends TestCase
     public function testReceiverConditionsAreChecked(): void
     {
         $form = $this->validForm();
-        $form->setReceivers([
+        $form->setMailSettings($form->getMailSettings()->withReceivers([
             [
                 'type' => 'to',
                 'email' => 'office@example.com',
                 'conditions' => $this->rule('step-1', 'removed')->toArray(),
             ],
-        ]);
+        ]));
 
         self::assertSame(
             ['A rule of receiver 1 (office@example.com) refers to the field "removed", which no longer exists.'],
@@ -225,11 +225,11 @@ final class WizardDefinitionValidatorTest extends TestCase
         $step->setTitle('Details');
         $form->addStep($step);
         $this->addField($form, 'email', 'email');
-        $form->setReceivers([[
+        $form->setMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'to',
             'email' => 'office@example.com',
-        ]]);
-        $form->setCustomerEmailToField('email');
+        ]]));
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
 
         return $form;
     }
@@ -250,6 +250,6 @@ final class WizardDefinitionValidatorTest extends TestCase
 
     private function rule(string $stepUuid, string $fieldName): ConditionSet
     {
-        return new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference($stepUuid, $fieldName), ConditionOperator::IsFilled, null)]);
+        return new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference($stepUuid, $fieldName), ConditionOperator::IsFilled)]);
     }
 }

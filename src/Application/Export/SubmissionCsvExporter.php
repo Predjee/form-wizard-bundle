@@ -43,7 +43,7 @@ final readonly class SubmissionCsvExporter
      */
     public function buildHeaders(WizardFormInterface $wizard): array
     {
-        $hasPayment = $wizard->getPaymentMode() !== PaymentMode::None;
+        $hasPayment = $wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None;
 
         $headers = [
             $this->trans('export.date'),
@@ -92,7 +92,7 @@ final readonly class SubmissionCsvExporter
      */
     public function rowsForSubmission(WizardFormInterface $wizard, WizardSubmissionInterface $submission): array
     {
-        if ($wizard->getPaymentMode() !== PaymentMode::None && $submission->getStatus() !== PaymentStatus::Completed) {
+        if ($wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None && $submission->getStatus() !== PaymentStatus::Completed) {
             return [];
         }
 
@@ -110,7 +110,7 @@ final readonly class SubmissionCsvExporter
      */
     public function exportRows(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter): array
     {
-        $hasPayment = $wizard->getPaymentMode() !== PaymentMode::None;
+        $hasPayment = $wizard->getPaymentSettings()->getPaymentMode() !== PaymentMode::None;
 
         $data = $submission->getData();
         $visibility = $this->conditionEvaluator->visibleFields($wizard, $data);

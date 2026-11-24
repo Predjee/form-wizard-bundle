@@ -38,11 +38,11 @@ final class CapacityServiceTest extends TestCase
     {
         $service = $this->service(new InMemoryCapacityCounter());
 
-        $this->form->setOpenUntil(new \DateTimeImmutable('2026-06-01 11:59:59'));
+        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 11:59:59')));
         self::assertTrue($service->hasLimits($this->form));
         self::assertSame(CapacityService::CLOSED, $service->unavailability($this->form));
 
-        $this->form->setOpenUntil(new \DateTimeImmutable('2026-06-01 12:00:01'));
+        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 12:00:01')));
         self::assertNull($service->unavailability($this->form));
     }
 
@@ -50,16 +50,16 @@ final class CapacityServiceTest extends TestCase
     {
         $service = $this->service(new InMemoryCapacityCounter([[], []]));
 
-        $this->form->setMaxRegistrations(3);
+        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(3));
         self::assertNull($service->unavailability($this->form));
 
-        $this->form->setMaxRegistrations(2);
+        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(2));
         self::assertSame(CapacityService::FULL, $service->unavailability($this->form));
     }
 
     public function testOpenPaymentsAreReservedForTheConfiguredMinutes(): void
     {
-        $this->form->setMaxRegistrations(10);
+        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(10));
 
         $default = new InMemoryCapacityCounter();
         $this->service($default)->unavailability($this->form);
@@ -79,7 +79,7 @@ final class CapacityServiceTest extends TestCase
             'max' => null,
         ], $service->places($this->form));
 
-        $this->form->setMaxRegistrations(20);
+        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(20));
         self::assertSame([
             'taken' => 3,
             'max' => 20,
@@ -124,7 +124,7 @@ final class CapacityServiceTest extends TestCase
     public function testGuardChecksInsideTheLockAndSkipsTheOperationWhenFull(): void
     {
         $counter = new InMemoryCapacityCounter([[]]);
-        $this->form->setMaxRegistrations(1);
+        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(1));
         $ran = false;
 
         try {
@@ -143,7 +143,7 @@ final class CapacityServiceTest extends TestCase
     public function testExcludedSubmissionIsPassedToTheCounter(): void
     {
         $this->addWorkshops();
-        $this->form->setMaxRegistrations(5);
+        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(5));
         $counter = new InMemoryCapacityCounter();
 
         self::assertSame('started', $this->service($counter)->guard(

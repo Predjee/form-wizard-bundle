@@ -440,6 +440,12 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'prefix' => 'Yiggle\FormWizardBundle\Domain\Entity',
                         'alias' => 'YiggleFormWizard',
                     ],
+                    'YiggleFormWizardBundleForm' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => $this->getPath() . '/src/Domain/Model/Form',
+                        'prefix' => 'Yiggle\FormWizardBundle\Domain\Model\Form',
+                    ],
                 ],
                 'resolve_target_entities' => [
                     WizardFormInterface::class => WizardForm::class,

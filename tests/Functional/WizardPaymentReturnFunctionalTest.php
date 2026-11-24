@@ -132,14 +132,14 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
     {
         $submission = $this->createSubmission();
         $wizard = $submission->getForm();
-        $wizard->setPaymentPendingTitle('Checking payment');
-        $wizard->setPaymentPendingText('<script>alert(1)</script>');
-        $wizard->setPaymentFailedTitle('Please try again');
-        $wizard->setPaymentFailedText('Your submission is saved.');
+        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withPaymentPendingTitle('Checking payment'));
+        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withPaymentPendingText('<script>alert(1)</script>'));
+        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withPaymentFailedTitle('Please try again'));
+        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withPaymentFailedText('Your submission is saved.'));
         $this->em->flush();
         $this->em->refresh($wizard);
-        self::assertSame('Please try again', $wizard->getPaymentFailedTitle());
-        self::assertSame('Your submission is saved.', $wizard->getPaymentFailedText());
+        self::assertSame('Please try again', $wizard->getCompletionMessages()->getPaymentFailedTitle());
+        self::assertSame('Your submission is saved.', $wizard->getCompletionMessages()->getPaymentFailedText());
 
         $this->client->request('GET', $this->returnUrl($submission));
         $this->client->followRedirect();
@@ -217,9 +217,9 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('payment-wizard');
         $wizard->setTitle('Payment wizard');
-        $wizard->setPaymentMode(PaymentMode::Required);
-        $wizard->setPaymentProvider('test');
-        $wizard->setFixedAmount('10.00');
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentProvider('test'));
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withFixedAmount('10.00'));
         $step = new WizardStep('contact');
         $step->setTitle('Contact');
         $wizard->addStep($step);

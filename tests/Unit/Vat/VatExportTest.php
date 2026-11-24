@@ -59,7 +59,7 @@ final class VatExportTest extends TestCase
     private function paidForm(): WizardForm
     {
         $form = $this->form();
-        $form->setPaymentMode(PaymentMode::Required);
+        $form->setPaymentSettings($form->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
 
         return $form;
     }

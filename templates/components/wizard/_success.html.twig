@@ -1,9 +1,9 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
 <div class="{{ yw_class('status') }}" role="status">
     <div class="{{ yw_class('status_card') }}">
-        <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ wizard.successTitle ?: 'yiggle_form_wizard.payment.success_title'|trans }}</{{ yw_heading() }}>
+        <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ wizard.completionMessages.successTitle ?: 'yiggle_form_wizard.payment.success_title'|trans }}</{{ yw_heading() }}>
         <div class="{{ yw_class('status_text') }}">
-            {{ wizard.successText ? wizard.successText|sanitize_html('yiggle_form_wizard.admin_html') : 'yiggle_form_wizard.payment.success_text'|trans }}
+            {{ wizard.completionMessages.successText ? wizard.completionMessages.successText|sanitize_html('yiggle_form_wizard.admin_html') : 'yiggle_form_wizard.payment.success_text'|trans }}
         </div>
 
         {% if wizard.showSummary and receipt is defined and receipt is not null and receipt.getTotalCents > 0 %}
@@ -13,9 +13,9 @@
             </div>
         {% endif %}
 
-        {% if wizard.successLink.href|default(null) %}
+        {% if wizard.completionMessages.successLink.href|default(null) %}
             <div class="{{ yw_class('status_actions') }}">
-                <sulu-link data-turbo-frame="_top" class="{{ yw_class('button_primary') }}" href="{{ wizard.successLink.href }}" type="button" />
+                <sulu-link data-turbo-frame="_top" class="{{ yw_class('button_primary') }}" href="{{ wizard.completionMessages.successLink.href }}" type="button" />
             </div>
         {% endif %}
     </div>

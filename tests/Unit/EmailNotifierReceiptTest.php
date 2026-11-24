@@ -40,13 +40,13 @@ final class EmailNotifierReceiptTest extends TestCase
 
         $wizard = new WizardForm('form');
         $wizard->setTitle('Registration');
-        $wizard->setPaymentMode(PaymentMode::Required);
-        $wizard->setDisableCustomerMails(true);
-        $wizard->setIncludeReceiptInAdminMail($enabled);
-        $wizard->setReceivers([[
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::Required));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $wizard->setMailSettings($wizard->getMailSettings()->withIncludeReceiptInAdminMail($enabled));
+        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
-        ]]);
+        ]]));
 
         $submission = $this->createStub(WizardSubmissionInterface::class);
         $submission->method('getData')->willReturn([]);
@@ -75,13 +75,13 @@ final class EmailNotifierReceiptTest extends TestCase
 
         $wizard = new WizardForm('form');
         $wizard->setTitle('Registration');
-        $wizard->setDisableCustomerMails(true);
-        $wizard->setSubject('Thanks {{first_name}} ({{referentie}})');
-        $wizard->setMailTextAdmin('<p>Hello {{first_name}}, {{nickname|friend}}</p>');
-        $wizard->setReceivers([[
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $wizard->setMailSettings($wizard->getMailSettings()->withSubject('Thanks {{first_name}} ({{referentie}})'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Hello {{first_name}}, {{nickname|friend}}</p>'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
-        ]]);
+        ]]));
         $step = new WizardStep('contact');
         $wizard->addStep($step);
         $field = new WizardField('first-name');
@@ -121,13 +121,13 @@ final class EmailNotifierReceiptTest extends TestCase
 
         $wizard = new WizardForm('form');
         $wizard->setTitle('Registration');
-        $wizard->setSubject('New registration');
-        $wizard->setCustomerSubject($customerSubject);
-        $wizard->setCustomerEmailToField('email');
-        $wizard->setReceivers([[
+        $wizard->setMailSettings($wizard->getMailSettings()->withSubject('New registration'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerSubject($customerSubject));
+        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
-        ]]);
+        ]]));
         $step = new WizardStep('contact');
         $wizard->addStep($step);
         $field = new WizardField('email-field');

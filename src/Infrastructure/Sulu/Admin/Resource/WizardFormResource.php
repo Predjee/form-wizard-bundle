@@ -87,11 +87,11 @@ final readonly class WizardFormResource
 
     public static function fromEntity(WizardFormInterface $form): self
     {
-        $failed = $form->getStatusMail(StatusMailType::PaymentFailed);
-        $branding = $form->getMailBranding();
-        $reminder = $form->getStatusMail(StatusMailType::PaymentReminder);
+        $failed = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentFailed);
+        $branding = $form->getMailSettings()->getMailBranding();
+        $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
         /** @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}> $rawReceivers */
-        $rawReceivers = $form->getReceivers();
+        $rawReceivers = $form->getMailSettings()->getReceivers();
 
         $receivers = array_values(array_map(
             /**
@@ -121,42 +121,42 @@ final readonly class WizardFormResource
                 'type' => 'webhook',
                 ...$webhook->toArray(),
             ], $form->getWebhooks()),
-            currency: $form->getCurrency(),
-            openUntil: $form->getOpenUntil()?->format('Y-m-d\\TH:i:s'),
-            closedMessage: $form->getClosedMessage(),
-            maxRegistrations: $form->getMaxRegistrations(),
-            discountCodesEnabled: $form->isDiscountCodesEnabled(),
+            currency: $form->getPaymentSettings()->getCurrency(),
+            openUntil: $form->getAvailabilitySettings()->getOpenUntil()?->format('Y-m-d\\TH:i:s'),
+            closedMessage: $form->getAvailabilitySettings()->getClosedMessage(),
+            maxRegistrations: $form->getAvailabilitySettings()->getMaxRegistrations(),
+            discountCodesEnabled: $form->getPaymentSettings()->isDiscountCodesEnabled(),
             retentionMonths: $form->getRetentionMonths() === null ? 'default' : (string) $form->getRetentionMonths(),
             captchaEnabled: $form->isCaptchaEnabled(),
             showSummary: $form->getShowSummary(),
-            showReceipt: $form->getShowReceipt(),
-            paymentMode: $form->getPaymentMode()->value,
-            paymentProvider: $form->getPaymentProvider(),
-            submitLabel: $form->getSubmitLabel(),
-            paymentPendingTitle: $form->getPaymentPendingTitle(),
-            paymentPendingText: $form->getPaymentPendingText(),
-            paymentFailedTitle: $form->getPaymentFailedTitle(),
-            paymentFailedText: $form->getPaymentFailedText(),
-            successTitle: $form->getSuccessTitle(),
-            successText: $form->getSuccessText(),
-            successLink: $form->getSuccessLink(),
-            subject: $form->getSubject(),
-            fromEmail: $form->getFromEmail(),
-            fromName: $form->getFromName(),
-            mailTextAdmin: $form->getMailTextAdmin(),
-            mailTextCustomer: $form->getMailTextCustomer(),
-            disableAdminMails: $form->isDisableAdminMails(),
-            disableCustomerMails: $form->isDisableCustomerMails(),
-            includeFormCopyInCustomerMail: $form->isIncludeFormCopyInCustomerMail(),
-            includeReceiptInAdminMail: $form->isIncludeReceiptInAdminMail(),
-            includeFormCopyInAdminMail: $form->isIncludeFormCopyInAdminMail(),
-            customerSubject: $form->getCustomerSubject(),
+            showReceipt: $form->getPaymentSettings()->getShowReceipt(),
+            paymentMode: $form->getPaymentSettings()->getPaymentMode()->value,
+            paymentProvider: $form->getPaymentSettings()->getPaymentProvider(),
+            submitLabel: $form->getCompletionMessages()->getSubmitLabel(),
+            paymentPendingTitle: $form->getCompletionMessages()->getPaymentPendingTitle(),
+            paymentPendingText: $form->getCompletionMessages()->getPaymentPendingText(),
+            paymentFailedTitle: $form->getCompletionMessages()->getPaymentFailedTitle(),
+            paymentFailedText: $form->getCompletionMessages()->getPaymentFailedText(),
+            successTitle: $form->getCompletionMessages()->getSuccessTitle(),
+            successText: $form->getCompletionMessages()->getSuccessText(),
+            successLink: $form->getCompletionMessages()->getSuccessLink(),
+            subject: $form->getMailSettings()->getSubject(),
+            fromEmail: $form->getMailSettings()->getFromEmail(),
+            fromName: $form->getMailSettings()->getFromName(),
+            mailTextAdmin: $form->getMailSettings()->getMailTextAdmin(),
+            mailTextCustomer: $form->getMailSettings()->getMailTextCustomer(),
+            disableAdminMails: $form->getMailSettings()->isDisableAdminMails(),
+            disableCustomerMails: $form->getMailSettings()->isDisableCustomerMails(),
+            includeFormCopyInCustomerMail: $form->getMailSettings()->isIncludeFormCopyInCustomerMail(),
+            includeReceiptInAdminMail: $form->getMailSettings()->isIncludeReceiptInAdminMail(),
+            includeFormCopyInAdminMail: $form->getMailSettings()->isIncludeFormCopyInAdminMail(),
+            customerSubject: $form->getMailSettings()->getCustomerSubject(),
             customerTextBlocks: array_map(static fn (array $block): array => [
                 'type' => 'text_block',
                 'text' => $block['text'],
                 'conditions' => $block['conditions'] ?? null,
-            ], $form->getCustomerTextBlocks()),
-            includeReceiptInCustomerMail: $form->isIncludeReceiptInCustomerMail(),
+            ], $form->getMailSettings()->getCustomerTextBlocks()),
+            includeReceiptInCustomerMail: $form->getMailSettings()->isIncludeReceiptInCustomerMail(),
             mailBrandColor: $branding->brandColor,
             mailLogo: $branding->logoMediaId === null ? null : [
                 'id' => $branding->logoMediaId,
@@ -170,13 +170,13 @@ final readonly class WizardFormResource
             reminderMailAfterHours: $reminder->afterHours,
             reminderMailSubject: $reminder->subject,
             reminderMailText: $reminder->text,
-            customerEmailToField: $form->getCustomerEmailToField(),
+            customerEmailToField: $form->getMailSettings()->getCustomerEmailToField(),
             receivers: $receivers,
             steps: array_map(
                 WizardStepResource::fromEntity(...),
                 $form->getOrderedSteps()
             ),
-            fixedAmount: $form->getFixedAmount(),
+            fixedAmount: $form->getPaymentSettings()->getFixedAmount(),
             renderVariant: $form->getRenderVariant()->value,
         );
     }

@@ -73,10 +73,10 @@ final class EmailNotifierConditionalMailTest extends TestCase
 
         $wizard = new WizardForm('form');
         $wizard->setTitle('Walk');
-        $wizard->setCustomerEmailToField('email');
-        $wizard->setMailTextAdmin('<p>Welcome</p>');
-        $wizard->setMailTextCustomer('<p>Welcome</p>');
-        $wizard->setReceivers([
+        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Welcome</p>'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Welcome</p>'));
+        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([
             [
                 'type' => 'receiver',
                 'email' => 'office@example.test',
@@ -86,8 +86,8 @@ final class EmailNotifierConditionalMailTest extends TestCase
                 'email' => 'route@example.test',
                 'conditions' => $routeRule ?? self::distanceIs('10'),
             ],
-        ]);
-        $wizard->setCustomerTextBlocks([
+        ]));
+        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerTextBlocks([
             [
                 'text' => '<p>Long route for {{name}}</p>',
                 'conditions' => self::distanceIs('10'),
@@ -96,7 +96,7 @@ final class EmailNotifierConditionalMailTest extends TestCase
                 'text' => '<p>Short route</p>',
                 'conditions' => self::distanceIs('5'),
             ],
-        ]);
+        ]));
 
         $step = new WizardStep('route');
         $wizard->addStep($step);

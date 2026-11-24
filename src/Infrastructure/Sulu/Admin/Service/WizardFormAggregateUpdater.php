@@ -20,6 +20,10 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Domain\Model\Form\AvailabilitySettings;
+use Yiggle\FormWizardBundle\Domain\Model\Form\CompletionMessages;
+use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
+use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
@@ -50,75 +54,31 @@ final readonly class WizardFormAggregateUpdater
         if ($input->webhooks !== null) {
             $form->setWebhooks($this->webhooks($input->webhooks, $form->getWebhooks()));
         }
-        $form->setCurrency($input->currency !== null && preg_match('/^[A-Z]{3}$/D', $input->currency) === 1 ? $input->currency : $form->getCurrency());
-        $form->setOpenUntil($this->dateTime($input->openUntil));
-        $form->setClosedMessage(trim(strip_tags((string) $input->closedMessage)) === '' ? null : $input->closedMessage);
-        $form->setMaxRegistrations($input->maxRegistrations !== null && $input->maxRegistrations > 0 ? $input->maxRegistrations : null);
-        $form->setDiscountCodesEnabled($input->discountCodesEnabled ?? $form->isDiscountCodesEnabled());
         $form->setRetentionMonths($this->retentionMonths($input->retentionMonths, $form->getRetentionMonths()));
         $form->setCaptchaEnabled($input->captchaEnabled ?? $form->isCaptchaEnabled());
         $form->setEnabled($input->enabled ?? $form->isEnabled());
         $form->setShowSummary($input->showSummary ?? $form->getShowSummary());
-        $form->setShowReceipt($input->showReceipt ?? $form->getShowReceipt());
-
-        $form->setSubmitLabel($input->submitLabel);
-        $form->setPaymentPendingTitle($input->paymentPendingTitle);
-        $form->setPaymentPendingText($input->paymentPendingText);
-        $form->setPaymentFailedTitle($input->paymentFailedTitle);
-        $form->setPaymentFailedText($input->paymentFailedText);
-        $form->setSuccessTitle($input->successTitle);
-        $form->setSuccessText($input->successText);
-        $form->setSuccessLink($input->successLink);
-
-        $form->setSubject($input->subject);
-        $form->setFromEmail($input->fromEmail);
-        $form->setFromName($input->fromName);
-        $form->setMailTextAdmin($input->mailTextAdmin);
-        $form->setMailTextCustomer($input->mailTextCustomer);
-
-        $form->setDisableAdminMails($input->disableAdminMails ?? $form->isDisableAdminMails());
-        $form->setDisableCustomerMails($input->disableCustomerMails ?? $form->isDisableCustomerMails());
-        $form->setIncludeFormCopyInCustomerMail(
-            $input->includeFormCopyInCustomerMail ?? $form->isIncludeFormCopyInCustomerMail()
-        );
-
-        $form->setIncludeFormCopyInAdminMail($input->includeFormCopyInAdminMail ?? $form->isIncludeFormCopyInAdminMail());
-        $form->setCustomerSubject($input->customerSubject);
-        $form->setIncludeReceiptInAdminMail($input->includeReceiptInAdminMail ?? $form->isIncludeReceiptInAdminMail());
-        $form->setIncludeReceiptInCustomerMail($input->includeReceiptInCustomerMail ?? $form->isIncludeReceiptInCustomerMail());
-        $form->setCustomerEmailToField($input->customerEmailToField);
-        $form->setMailBranding(new MailBranding(
-            $input->mailBrandColor,
-            \is_int($input->mailLogo['id'] ?? null) ? $input->mailLogo['id'] : null,
-            $input->mailFooterText,
-            $this->templates->has($input->mailTemplate) ? $input->mailTemplate : null,
-        ));
-        $form->setStatusMail(StatusMailType::PaymentFailed, $this->statusMail($form, StatusMailType::PaymentFailed, $input->failedMailEnabled, $input->failedMailSubject, $input->failedMailText));
-        $form->setStatusMail(StatusMailType::PaymentReminder, $this->statusMail($form, StatusMailType::PaymentReminder, $input->reminderMailEnabled, $input->reminderMailSubject, $input->reminderMailText, $input->reminderMailAfterHours));
-
-        $form->setPaymentProvider($input->paymentProvider);
-        $form->setFixedAmount($input->fixedAmount);
-        if ($input->paymentMode !== null) {
-            $form->setPaymentMode($input->paymentMode);
-        }
-
         if ($input->renderVariant !== null) {
             $form->setRenderVariant($input->renderVariant);
         }
 
-        if ($input->receivers !== null) {
-            $form->setReceivers(array_map(fn ($r): array => array_filter([
-                'email' => $r->email,
-                'name' => $r->name,
-                'receiverType' => $r->receiverType,
-                'type' => $r->type,
-                'conditions' => $this->conditions($r->conditions, $r->email)?->toArray(),
-            ], static fn (mixed $value, string $key): bool => $key !== 'conditions' || $value !== null, \ARRAY_FILTER_USE_BOTH), $input->receivers));
-        }
-
-        if ($input->customerTextBlocks !== null) {
-            $form->setCustomerTextBlocks($this->textBlocks($input->customerTextBlocks));
-        }
+        $form->setMailSettings($this->mailSettings($form->getMailSettings(), $input));
+        $form->setPaymentSettings($this->paymentSettings($form->getPaymentSettings(), $input));
+        $form->setAvailabilitySettings(new AvailabilitySettings(
+            $input->maxRegistrations !== null && $input->maxRegistrations > 0 ? $input->maxRegistrations : null,
+            $this->dateTime($input->openUntil),
+            trim(strip_tags((string) $input->closedMessage)) === '' ? null : $input->closedMessage,
+        ));
+        $form->setCompletionMessages(new CompletionMessages(
+            $input->submitLabel,
+            $input->successTitle,
+            $input->successText,
+            $input->successLink,
+            $input->paymentPendingTitle,
+            $input->paymentPendingText,
+            $input->paymentFailedTitle,
+            $input->paymentFailedText,
+        ));
 
         if ($input->steps !== null) {
             $this->syncSteps($form, array_values($input->steps));
@@ -214,15 +174,73 @@ final readonly class WizardFormAggregateUpdater
         return $result;
     }
 
-    private function statusMail(WizardFormInterface $form, StatusMailType $type, ?bool $enabled, ?string $subject, ?string $text, ?int $afterHours = null): StatusMail
+    private function mailSettings(MailSettings $current, WizardFormAggregateInput $input): MailSettings
     {
-        $current = $form->getStatusMail($type);
+        $settings = $current
+            ->withSubject($input->subject)
+            ->withCustomerSubject($input->customerSubject)
+            ->withFromEmail($input->fromEmail)
+            ->withFromName($input->fromName)
+            ->withMailTextAdmin($input->mailTextAdmin)
+            ->withMailTextCustomer($input->mailTextCustomer)
+            ->withCustomerEmailToField($input->customerEmailToField)
+            ->withDisableAdminMails($input->disableAdminMails ?? $current->isDisableAdminMails())
+            ->withDisableCustomerMails($input->disableCustomerMails ?? $current->isDisableCustomerMails())
+            ->withIncludeFormCopyInAdminMail($input->includeFormCopyInAdminMail ?? $current->isIncludeFormCopyInAdminMail())
+            ->withIncludeFormCopyInCustomerMail($input->includeFormCopyInCustomerMail ?? $current->isIncludeFormCopyInCustomerMail())
+            ->withIncludeReceiptInAdminMail($input->includeReceiptInAdminMail ?? $current->isIncludeReceiptInAdminMail())
+            ->withIncludeReceiptInCustomerMail($input->includeReceiptInCustomerMail ?? $current->isIncludeReceiptInCustomerMail())
+            ->withMailBranding(new MailBranding(
+                $input->mailBrandColor,
+                \is_int($input->mailLogo['id'] ?? null) ? $input->mailLogo['id'] : null,
+                $input->mailFooterText,
+                $this->templates->has($input->mailTemplate) ? $input->mailTemplate : null,
+            ))
+            ->withStatusMail(StatusMailType::PaymentFailed, $this->statusMail($current, StatusMailType::PaymentFailed, $input->failedMailEnabled, $input->failedMailSubject, $input->failedMailText))
+            ->withStatusMail(StatusMailType::PaymentReminder, $this->statusMail($current, StatusMailType::PaymentReminder, $input->reminderMailEnabled, $input->reminderMailSubject, $input->reminderMailText, $input->reminderMailAfterHours));
+
+        if ($input->receivers !== null) {
+            $settings = $settings->withReceivers(array_map(fn ($r): array => array_filter([
+                'email' => $r->email,
+                'name' => $r->name,
+                'receiverType' => $r->receiverType,
+                'type' => $r->type,
+                'conditions' => $this->conditions($r->conditions, $r->email)?->toArray(),
+            ], static fn (mixed $value, string $key): bool => $key !== 'conditions' || $value !== null, \ARRAY_FILTER_USE_BOTH), $input->receivers));
+        }
+
+        if ($input->customerTextBlocks !== null) {
+            $settings = $settings->withCustomerTextBlocks($this->textBlocks($input->customerTextBlocks));
+        }
+
+        return $settings;
+    }
+
+    /**
+     * Null and invalid values keep what is stored, so a partial save does not reset the payment setup.
+     */
+    private function paymentSettings(PaymentSettings $current, WizardFormAggregateInput $input): PaymentSettings
+    {
+        $currency = $input->currency !== null && preg_match('/^[A-Z]{3}$/D', $input->currency) === 1 ? $input->currency : $current->getCurrency();
+
+        return $current
+            ->withPaymentMode($input->paymentMode ?? $current->getPaymentMode())
+            ->withPaymentProvider($input->paymentProvider)
+            ->withCurrency($currency)
+            ->withFixedAmount($input->fixedAmount)
+            ->withDiscountCodesEnabled($input->discountCodesEnabled ?? $current->isDiscountCodesEnabled())
+            ->withShowReceipt($input->showReceipt ?? $current->getShowReceipt());
+    }
+
+    private function statusMail(MailSettings $current, StatusMailType $type, ?bool $enabled, ?string $subject, ?string $text, ?int $afterHours = null): StatusMail
+    {
+        $currentMail = $current->getStatusMail($type);
 
         return new StatusMail(
-            $enabled ?? $current->enabled,
+            $enabled ?? $currentMail->enabled,
             trim((string) $subject) === '' ? null : $subject,
             trim(strip_tags((string) $text)) === '' ? null : $text,
-            $afterHours ?? $current->afterHours,
+            $afterHours ?? $currentMail->afterHours,
         );
     }
 

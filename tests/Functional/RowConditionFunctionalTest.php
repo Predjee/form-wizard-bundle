@@ -96,7 +96,7 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('participants');
         $wizard->setTitle('Participants');
-        $wizard->setPaymentMode(PaymentMode::None);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
         $step = new WizardStep('step');
         $step->setTitle('Step');
         $wizard->addStep($step);

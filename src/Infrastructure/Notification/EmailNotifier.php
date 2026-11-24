@@ -70,17 +70,17 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
     #[\Override]
     public function supports(WizardFormInterface $wizard): bool
     {
-        return ! ($wizard->isDisableCustomerMails() && $wizard->isDisableAdminMails());
+        return ! ($wizard->getMailSettings()->isDisableCustomerMails() && $wizard->getMailSettings()->isDisableAdminMails());
     }
 
     #[\Override]
     public function notify(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
     {
-        if (! $wizard->isDisableAdminMails()) {
+        if (! $wizard->getMailSettings()->isDisableAdminMails()) {
             $this->sendAdminMail($wizard, $submission);
         }
 
-        if (! $wizard->isDisableCustomerMails() && $this->mayMailCustomer($wizard, $submission)) {
+        if (! $wizard->getMailSettings()->isDisableCustomerMails() && $this->mayMailCustomer($wizard, $submission)) {
             $this->mailCustomer($wizard, $submission);
         }
     }
@@ -99,7 +99,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
             return false;
         }
 
-        $settings = $wizard->getStatusMail($type);
+        $settings = $wizard->getMailSettings()->getStatusMail($type);
         $defaults = 'yiggle_form_wizard.email.status_mail.' . $type->value;
         $email = $this->createBaseEmail($wizard, $submission, false, [
             'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_form_wizard'),
@@ -170,7 +170,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
         $visibleData = $this->visibleData($wizard, $submission);
         $hasReceiver = false;
-        foreach ($wizard->getReceivers() as $receiver) {
+        foreach ($wizard->getMailSettings()->getReceivers() as $receiver) {
             $emailAddress = $receiver['email'] ?? null;
             if (! is_string($emailAddress) || ! filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
                 continue;
@@ -196,7 +196,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
     private function customerEmail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): ?string
     {
-        $toFieldKey = $wizard->getCustomerEmailToField();
+        $toFieldKey = $wizard->getMailSettings()->getCustomerEmailToField();
         if (! $toFieldKey) {
             return null;
         }
@@ -246,7 +246,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
      */
     private function createBaseEmail(WizardFormInterface $wizard, WizardSubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?TemplatedEmail
     {
-        $fromEmail = $wizard->getFromEmail() ?: $this->defaultFromEmail;
+        $fromEmail = $wizard->getMailSettings()->getFromEmail() ?: $this->defaultFromEmail;
         if (! filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
             return null;
         }
@@ -290,30 +290,30 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         $receipt = $this->priceCalculator->getReceipt($wizard, $submissionData);
         $variables = $this->variables($wizard, $submission, $submissionData, $receipt);
         $lists = $this->lists($wizard, $submissionData);
-        $introText = $statusMail['text'] ?? ($isAdmin ? $wizard->getMailTextAdmin() : $wizard->getMailTextCustomer());
+        $introText = $statusMail['text'] ?? ($isAdmin ? $wizard->getMailSettings()->getMailTextAdmin() : $wizard->getMailSettings()->getMailTextCustomer());
         $subject = $statusMail['subject'] ?? $this->subjectFor($wizard, $isAdmin);
 
         $attachments = $isAdmin && $statusMail === null ? $this->attachments($wizard, $submission, $submissionData) : [];
         $branding = $this->branding->resolve($wizard, UrlOrigin::of($submission->getReturnUrlSigned()), $this->translator->getLocale());
 
         $email = new TemplatedEmail()
-            ->from(new Address($fromEmail, $wizard->getFromName() ?: $this->defaultFromName))
+            ->from(new Address($fromEmail, $wizard->getMailSettings()->getFromName() ?: $this->defaultFromName))
             ->subject($this->templateRenderer->render($subject, $variables, false, $lists))
             ->htmlTemplate($branding->htmlTemplate)
             ->textTemplate($branding->textTemplate)
             ->context([
                 'wizard' => $wizard,
                 'branding' => $branding,
-                'senderName' => $wizard->getFromName() ?: $this->defaultFromName,
+                'senderName' => $wizard->getMailSettings()->getFromName() ?: $this->defaultFromName,
                 'fields' => $displayFields,
                 'introText' => $intro = $this->introText($wizard, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null),
                 'introPlain' => self::plain($intro),
                 'paymentUrl' => $statusMail === null ? null : $this->retryUrls?->generate($submission),
-                'showData' => $statusMail === null && ($isAdmin ? $wizard->isIncludeFormCopyInAdminMail() : ($wizard->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
+                'showData' => $statusMail === null && ($isAdmin ? $wizard->getMailSettings()->isIncludeFormCopyInAdminMail() : ($wizard->getMailSettings()->isIncludeFormCopyInCustomerMail() || \count($displayFields) > 0)),
                 'receipt' => $statusMail === null ? $this->receiptFor($wizard, $receipt, $isAdmin) : ($receipt->isEmpty() ? null : $receipt),
                 'currency' => $submission->getCurrency(),
                 'reference' => $submission->getUuid(),
-                'paymentStatus' => $wizard->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
+                'paymentStatus' => $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None ? null : $submission->getStatus()->value,
             ]);
 
         foreach ($attachments as [$stream, $file]) {
@@ -332,7 +332,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
     {
         $parts = [$this->templateRenderer->render($mainText, $variables, true, $lists)];
         if (! $mainTextOnly) {
-            foreach ($wizard->getCustomerTextBlocks() as $block) {
+            foreach ($wizard->getMailSettings()->getCustomerTextBlocks() as $block) {
                 if ($this->meets($block['conditions'] ?? null, $visibleData)) {
                     $parts[] = $this->templateRenderer->render($block['text'], $variables, true, $lists);
                 }
@@ -421,14 +421,14 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
     private function subjectFor(WizardFormInterface $wizard, bool $isAdmin): string
     {
-        $customerSubject = $isAdmin ? null : $wizard->getCustomerSubject();
+        $customerSubject = $isAdmin ? null : $wizard->getMailSettings()->getCustomerSubject();
 
-        return ($customerSubject ?: $wizard->getSubject()) ?: $wizard->getTitle();
+        return ($customerSubject ?: $wizard->getMailSettings()->getSubject()) ?: $wizard->getTitle();
     }
 
     private function receiptFor(WizardFormInterface $wizard, WizardReceiptInterface $receipt, bool $isAdmin): ?WizardReceiptInterface
     {
-        $enabled = $isAdmin ? $wizard->isIncludeReceiptInAdminMail() : $wizard->isIncludeReceiptInCustomerMail();
+        $enabled = $isAdmin ? $wizard->getMailSettings()->isIncludeReceiptInAdminMail() : $wizard->getMailSettings()->isIncludeReceiptInCustomerMail();
 
         return $enabled && ! $receipt->isEmpty() ? $receipt : null;
     }
@@ -464,7 +464,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
             'reference' => $submission->getUuid(),
             'date' => $submission->getCreatedAt()->format('d-m-Y'),
             'total' => sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.')),
-            'payment_status' => $wizard->getPaymentMode() === PaymentMode::None ? '' : $this->trans('email.status.' . $submission->getStatus()->value),
+            'payment_status' => $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None ? '' : $this->trans('email.status.' . $submission->getStatus()->value),
             'form' => $wizard->getTitle(),
         ];
         $aliases = [

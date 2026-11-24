@@ -67,7 +67,7 @@ final readonly class PaymentStatusProcessor
         }
 
         $failed = StatusMailType::PaymentFailed;
-        if (! $failed->appliesTo($oldStatus) && $failed->appliesTo($newStatus) && $submission->getForm()->getStatusMail($failed)->enabled) {
+        if (! $failed->appliesTo($oldStatus) && $failed->appliesTo($newStatus) && $submission->getForm()->getMailSettings()->getStatusMail($failed)->enabled) {
             $this->bus->dispatch(new SendStatusMail($submission->getUuid(), $failed->value));
         }
 

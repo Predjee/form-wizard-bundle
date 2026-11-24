@@ -152,9 +152,9 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('uploads');
         $wizard->setTitle('Uploads');
-        $wizard->setPaymentMode(PaymentMode::None);
-        $wizard->setDisableAdminMails(true);
-        $wizard->setDisableCustomerMails(true);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         foreach ([['documents', 'doc', 'file_upload', [
             'kinds' => ['pdf'],
         ]], ['contact', 'name', 'text', []]] as $position => [$stepId, $name, $type, $config]) {

@@ -76,7 +76,7 @@ final class DiscountCodeFieldTest extends TestCase
     private function violations(mixed $code, int $maxAttempts = 10, string $ip = '10.0.0.1'): array
     {
         $form = new WizardForm('form');
-        $form->setDiscountCodesEnabled(true);
+        $form->setPaymentSettings($form->getPaymentSettings()->withDiscountCodesEnabled(true));
 
         $resolver = new DiscountResolver(new InMemoryDiscountCodes(
             new DiscountCode()->setCode('SPRING')->setValue(10),

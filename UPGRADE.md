@@ -1,6 +1,45 @@
 # Upgrading
 
 
+## 0.7.0: form settings as embeddables (FW-700)
+
+The form settings moved out of `WizardForm` into four immutable Doctrine embeddables in
+`Yiggle\FormWizardBundle\Domain\Model\Form`. The column names are unchanged, so **no migration is needed**.
+
+`WizardFormInterface` drops the separate getters and setters. Read a setting through the embeddable that owns it,
+and change it by passing a new instance built with its `with…()` methods:
+
+```php
+// before
+$form->getSubject();
+$form->setMaxRegistrations(50);
+
+// after
+$form->getMailSettings()->getSubject();
+$form->setAvailabilitySettings($form->getAvailabilitySettings()->withMaxRegistrations(50));
+```
+
+The getter names on the embeddables are the same as the old ones on the form. Each `setX()` became `withX()`.
+
+| Embeddable (`getX()` / `setX()` on the form) | Moved getters and setters |
+|---|---|
+| `MailSettings` (`getMailSettings()`) | `getSubject`, `getCustomerSubject`, `getFromEmail`, `getFromName`, `getMailTextAdmin`, `getMailTextCustomer`, `getCustomerTextBlocks`, `getReceivers`, `getCustomerEmailToField`, `isDisableAdminMails`, `isDisableCustomerMails`, `isIncludeFormCopyInAdminMail`, `isIncludeFormCopyInCustomerMail`, `isIncludeReceiptInAdminMail`, `isIncludeReceiptInCustomerMail`, `getStatusMail`, `getMailBranding` |
+| `PaymentSettings` (`getPaymentSettings()`) | `getPaymentMode`, `getPaymentProvider`, `getCurrency`, `getFixedAmount`, `isDiscountCodesEnabled`, `getShowReceipt` |
+| `AvailabilitySettings` (`getAvailabilitySettings()`) | `getMaxRegistrations`, `getOpenUntil`, `getClosedMessage` |
+| `CompletionMessages` (`getCompletionMessages()`) | `getSubmitLabel`, `getSuccessTitle`, `getSuccessText`, `getSuccessLink`, `getPaymentPendingTitle`, `getPaymentPendingText`, `getPaymentFailedTitle`, `getPaymentFailedText` |
+
+Validation is stricter: `PaymentSettings` rejects a currency that is not three upper-case letters and
+`AvailabilitySettings` rejects a capacity below 1 (use `null` for no limit). Both throw `\InvalidArgumentException`.
+
+**Overridden templates.** Twig reads the same values through the embeddable, for example
+`wizard.successTitle` becomes `wizard.completionMessages.successTitle`, `wizard.closedMessage` becomes
+`wizard.availabilitySettings.closedMessage`, `wizard.getShowReceipt()` becomes `wizard.paymentSettings.showReceipt`
+and `wizard.fromName` becomes `wizard.mailSettings.fromName`. Check your overrides in
+`templates/bundles/YiggleFormWizardBundle/`.
+
+**Custom Doctrine mapping.** If your app configures the bundle's mapping itself instead of relying on the prepended
+config, also map `src/Domain/Model/Form` with prefix `Yiggle\FormWizardBundle\Domain\Model\Form`.
+
 ## Unreleased: roadmap phases 4 to 6
 
 ### Database

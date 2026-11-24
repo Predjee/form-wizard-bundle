@@ -93,12 +93,12 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
     {
         $form = new WizardForm('walk');
         $form->setTitle('Walk');
-        $form->setFromEmail('office@example.test');
-        $form->setCustomerEmailToField('email');
-        $form->setReceivers([[
+        $form->setMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->setMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'team@example.test',
-        ]]);
+        ]]));
 
         $step = new WizardStep('contact');
         $form->addStep($step);

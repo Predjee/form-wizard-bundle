@@ -52,9 +52,9 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $form = new WizardForm('test-mail-form');
         $form->setTitle('Walk');
-        $form->setFromEmail('office@example.test');
-        $form->setSubject('Registration of {{name}}');
-        $form->setMailBranding(new MailBranding('#ff6600'));
+        $form->setMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
+        $form->setMailSettings($form->getMailSettings()->withSubject('Registration of {{name}}'));
+        $form->setMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ff6600')));
         $step = new WizardStep('contact');
         $form->addStep($step);
         $field = new WizardField('name-field');

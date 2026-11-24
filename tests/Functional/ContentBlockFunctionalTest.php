@@ -63,9 +63,9 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('content');
         $wizard->setTitle('Content');
-        $wizard->setPaymentMode(PaymentMode::None);
-        $wizard->setDisableAdminMails(true);
-        $wizard->setDisableCustomerMails(true);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         $step = new WizardStep('only');
         $step->setTitle('Only');
         $wizard->addStep($step);

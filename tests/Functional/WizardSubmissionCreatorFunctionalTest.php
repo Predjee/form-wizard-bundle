@@ -20,7 +20,7 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
     {
         $wizard = new WizardForm('wizard-1');
         $wizard->setTitle('Test');
-        $wizard->setPaymentMode(PaymentMode::None);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
 
         $this->em->persist($wizard);
         $this->em->flush();
@@ -53,7 +53,7 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
     {
         $wizard = new WizardForm('wizard-external-return');
         $wizard->setTitle('Test');
-        $wizard->setPaymentMode(PaymentMode::None);
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode(PaymentMode::None));
         $this->em->persist($wizard);
         $this->em->flush();
 

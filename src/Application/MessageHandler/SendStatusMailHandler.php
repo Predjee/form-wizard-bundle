@@ -52,7 +52,7 @@ final readonly class SendStatusMailHandler
     // Settings and status are checked when sending, so a payment made or a mail switched off in the meantime wins.
     private function isDue(WizardSubmissionInterface $submission, StatusMailType $type): bool
     {
-        $settings = $submission->getForm()->getStatusMail($type);
+        $settings = $submission->getForm()->getMailSettings()->getStatusMail($type);
         if (! $settings->enabled || ! $type->appliesTo($submission->getStatus())) {
             return false;
         }

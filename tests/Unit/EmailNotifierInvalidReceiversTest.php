@@ -10,6 +10,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapper;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Form\MailSettings;
+use Yiggle\FormWizardBundle\Domain\Model\Form\PaymentSettings;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 
@@ -26,31 +28,33 @@ final class EmailNotifierInvalidReceiversTest extends TestCase
 
         $wizard = $this->createStub(WizardFormInterface::class);
 
-        $wizard->method('getMailBranding')->willReturn(new MailBranding());
-        $wizard->method('getPaymentMode')->willReturn(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None);
-        $wizard->method('isDisableAdminMails')->willReturn(false);
-        $wizard->method('isDisableCustomerMails')->willReturn(true);
-        $wizard->method('getReceivers')->willReturn([
-            [
-                'type' => 'receiver',
-                'email' => 'not-an-email',
-                'name' => 'Bad',
-                'receiverType' => 'to',
-            ],
-            [
-                'type' => 'receiver',
-                'email' => '',
-                'name' => 'Empty',
-                'receiverType' => 'cc',
-            ],
-        ]);
+        $wizard->method('getMailSettings')->willReturn(new MailSettings()
+            ->withMailBranding(new MailBranding())
+            ->withDisableAdminMails(false)
+            ->withDisableCustomerMails(true)
+            ->withReceivers([
+                [
+                    'type' => 'receiver',
+                    'email' => 'not-an-email',
+                    'name' => 'Bad',
+                    'receiverType' => 'to',
+                ],
+                [
+                    'type' => 'receiver',
+                    'email' => '',
+                    'name' => 'Empty',
+                    'receiverType' => 'cc',
+                ],
+            ])
+            ->withFromEmail(null)
+            ->withFromName(null)
+            ->withSubject(null)
+            ->withMailTextAdmin(null)
+            ->withIncludeFormCopyInCustomerMail(false));
+        $wizard->method('getPaymentSettings')->willReturn(new PaymentSettings()
+            ->withPaymentMode(\Yiggle\FormWizardBundle\Domain\Payment\PaymentMode::None));
         $wizard->method('getSteps')->willReturn([]);
-        $wizard->method('getFromEmail')->willReturn(null);
-        $wizard->method('getFromName')->willReturn(null);
-        $wizard->method('getSubject')->willReturn(null);
         $wizard->method('getTitle')->willReturn('Test Wizard');
-        $wizard->method('getMailTextAdmin')->willReturn(null);
-        $wizard->method('isIncludeFormCopyInCustomerMail')->willReturn(false);
 
         $submission = $this->createStub(WizardSubmissionInterface::class);
         $submission->method('getData')->willReturn([]);
