@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FixedValueFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * Answers filled in from the page link (`?package=gold`). Values are validated by their field type when the
- * link is opened and kept in the session, so they survive the steps. Hidden fields and locked fields are
- * enforced: the server sets their value and ignores whatever is posted.
+ * link is opened and kept in the session, so they survive the steps. Fixed-value (hidden) fields and locked
+ * fields are enforced: the server sets their value and ignores whatever is posted.
  *
  * @internal
  *
@@ -93,9 +93,9 @@ final readonly class WizardPrefill
                 $config = $field->getConfig();
                 $fromLink = $prefilled[$stepUuid][$name] ?? null;
 
-                if ($field->getType() === HiddenFieldTypeHandler::KEY) {
-                    $handler = $this->registry->get(HiddenFieldTypeHandler::KEY);
-                    $enforced[$stepUuid][$name] = $fromLink ?? ($handler instanceof HiddenFieldTypeHandler ? $handler->fixedValue($config) : null);
+                $handler = $this->registry->has($field->getType()) ? $this->registry->get($field->getType()) : null;
+                if ($handler instanceof FixedValueFieldTypeInterface) {
+                    $enforced[$stepUuid][$name] = $fromLink ?? $handler->fixedValue($config);
                 } elseif ($fromLink !== null && ($config[self::LOCKED] ?? false) === true) {
                     $enforced[$stepUuid][$name] = $fromLink;
                 }

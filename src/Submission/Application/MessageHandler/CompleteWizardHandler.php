@@ -32,7 +32,7 @@ final readonly class CompleteWizardHandler
 
     public function __invoke(CompleteWizard $message): CompleteWizardResult
     {
-        $result = $this->submissionCreator->create($message->wizard, $message->data, $message->currency);
+        $result = $this->submissionCreator->create($message->wizard, $message->data, $message->currency, $message->returnUrl);
         $submission = $result['submission'];
 
         if (! $result['held']) {

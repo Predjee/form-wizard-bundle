@@ -18,11 +18,11 @@ use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInt
 use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlService;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxExportWriter;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
 
 return static function (ContainerConfigurator $container): void {
 

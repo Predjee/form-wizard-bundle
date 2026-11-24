@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionState;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionStateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
@@ -22,7 +22,7 @@ final readonly class WizardReturnListener
 {
     public function __construct(
         private ReturnUrlServiceInterface $returnUrlService,
-        private WizardCompletionState $completionState,
+        private WizardCompletionStateInterface $completionState,
         private LoggerInterface $logger,
         private PaymentCompletionGate $completionGate,
         private WizardSubmissionRepositoryInterface $submissions,
@@ -43,7 +43,7 @@ final readonly class WizardReturnListener
         }
 
         $uri = $request->getUri();
-        $isValid = $this->returnUrlService->isValidSignedReturnUrl($uri, $request);
+        $isValid = $this->returnUrlService->isValidSignedReturnUrl($uri, $request->getHost());
 
         if (! $isValid) {
             return;

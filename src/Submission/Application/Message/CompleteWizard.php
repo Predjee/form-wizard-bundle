@@ -19,6 +19,7 @@ final readonly class CompleteWizard
         public WizardFormInterface $wizard,
         public WizardFlowData $data,
         public string $currency = 'EUR',
+        public ?string $returnUrl = null,
     ) {
     }
 }

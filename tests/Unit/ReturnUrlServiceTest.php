@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlService;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
 
 final class ReturnUrlServiceTest extends TestCase
 {
@@ -52,19 +52,22 @@ final class ReturnUrlServiceTest extends TestCase
     {
         $service = $this->createService();
 
-        $externalRequest = Request::create('https://example.com/form', 'GET', [
-            'return_to' => 'https://evil.tld/phishing',
-        ]);
-        $sameHostRequest = Request::create('https://example.com/form', 'GET', [
-            'return_to' => 'https://example.com/pagina',
-        ]);
-        $relativeRequest = Request::create('https://example.com/form', 'GET', [
-            'return_to' => '/pagina',
-        ]);
+        self::assertNull($service->resolveReturnTo('example.com', 'https://evil.tld/phishing'));
+        self::assertSame('https://example.com/pagina', $service->resolveReturnTo('example.com', 'https://example.com/pagina'));
+        self::assertSame('/pagina', $service->resolveReturnTo('example.com', '/pagina'));
+        self::assertNull($service->resolveReturnTo('example.com', null));
+    }
 
-        self::assertNull($service->resolveReturnTo($externalRequest));
-        self::assertSame('https://example.com/pagina', $service->resolveReturnTo($sameHostRequest));
-        self::assertSame('/pagina', $service->resolveReturnTo($relativeRequest));
+    public function testItSkipsAnExternalStoredUrlForTheNextCandidate(): void
+    {
+        self::assertSame(
+            '/pagina',
+            $this->createService()->resolveReturnTo('example.com', 'https://evil.tld/phishing', '/pagina'),
+        );
+        self::assertSame(
+            '/eerst',
+            $this->createService()->resolveReturnTo('example.com', '/eerst', '/pagina'),
+        );
     }
 
     public function testSignedReturnUrlCarriesSubmissionReferenceAndRejectsTampering(): void
@@ -73,9 +76,10 @@ final class ReturnUrlServiceTest extends TestCase
         $url = $service->buildSignedFinalUrl('https://example.test/form?source=checkout', 'submission-123', 'wizard-123');
         self::assertStringContainsString('fw_submission=submission-123', $url);
         self::assertStringNotContainsString('fw_status', $url);
-        self::assertTrue($service->isValidSignedReturnUrl($url, Request::create($url)));
+        self::assertTrue($service->isValidSignedReturnUrl($url, 'example.test'));
         $tampered = str_replace('submission-123', 'submission-456', $url);
-        self::assertFalse($service->isValidSignedReturnUrl($tampered, Request::create($tampered)));
+        self::assertFalse($service->isValidSignedReturnUrl($tampered, 'example.test'));
+        self::assertFalse($service->isValidSignedReturnUrl($url, 'other.test'));
     }
 
     public function testSignedReturnUrlExpiresAfterTwentyFourHours(): void
@@ -87,19 +91,18 @@ final class ReturnUrlServiceTest extends TestCase
         });
         $service = new ReturnUrlService(new UriSigner('secret', 'fw_sig', clock: $clock));
         $url = $service->buildSignedFinalUrl('https://example.test/form', 'submission', 'wizard');
-        $request = Request::create($url);
-        self::assertSame($now->getTimestamp() + 86400, $request->query->getInt('_expiration'));
-        self::assertTrue($service->isValidSignedReturnUrl($url, $request));
+        self::assertSame($now->getTimestamp() + 86400, Request::create($url)->query->getInt('_expiration'));
+        self::assertTrue($service->isValidSignedReturnUrl($url, 'example.test'));
         $now = $now->modify('+23 hours 59 minutes 59 seconds');
-        self::assertTrue($service->isValidSignedReturnUrl($url, $request));
+        self::assertTrue($service->isValidSignedReturnUrl($url, 'example.test'));
         $now = $now->modify('+2 seconds');
-        self::assertFalse($service->isValidSignedReturnUrl($url, $request));
+        self::assertFalse($service->isValidSignedReturnUrl($url, 'example.test'));
     }
 
     public function testLegacySignatureWithoutExpiryIsRejected(): void
     {
         $url = new UriSigner('secret', 'fw_sig')->sign('https://example.test/form?fw_submission=submission&fw_wizard_id=wizard');
-        self::assertFalse($this->createService()->isValidSignedReturnUrl($url, Request::create($url)));
+        self::assertFalse($this->createService()->isValidSignedReturnUrl($url, 'example.test'));
     }
 
     private function createService(): ReturnUrlService

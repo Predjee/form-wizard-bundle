@@ -12,6 +12,7 @@ interface WizardSubmissionCreatorInterface
 {
     /**
      * `held` is true when the completion gate holds the submission (see CompletionGateInterface).
+     * `$returnUrl` is the already validated page the visitor returns to after an external step, such as a payment.
      *
      * @return array{
      *     submission: WizardSubmissionInterface,
@@ -21,6 +22,7 @@ interface WizardSubmissionCreatorInterface
     public function create(
         WizardFormInterface $wizard,
         WizardFlowData $data,
-        string $currency
+        string $currency,
+        ?string $returnUrl = null,
     ): array;
 }

@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader;
 
 use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
+use Yiggle\FormWizardBundle\Form\Application\Content\FormContentKeys;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 class WizardResourceLoader implements ResourceLoaderInterface
 {
-    public const RESOURCE_LOADER_KEY = 'fw_forms';
+    public const RESOURCE_LOADER_KEY = FormContentKeys::RESOURCE_LOADER;
 
     public function __construct(
         private readonly WizardFormRepositoryInterface $wizardFormRepository,

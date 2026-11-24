@@ -26,19 +26,3 @@ deptrac:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardFileUploadType
     Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableGroupType
-    Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionState:
-      - Symfony\Component\HttpFoundation\RequestStack
-    Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator:
-      - Symfony\Component\HttpFoundation\Request
-      - Symfony\Component\HttpFoundation\RequestStack
-    Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlService:
-      - Symfony\Component\HttpFoundation\Request
-      - Symfony\Component\HttpFoundation\UriSigner
-    Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface:
-      - Symfony\Component\HttpFoundation\Request
-    Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill:
-      - Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\HiddenFieldTypeHandler
-    Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow\WizardFlowType:
-      - Yiggle\FormWizardBundle\Submission\Infrastructure\DataStorage\MergingSessionDataStorage
-    Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\HybridWizardMountResolver:
-      - Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader

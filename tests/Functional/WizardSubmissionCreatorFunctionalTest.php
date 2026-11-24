@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional;
 
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\Session;
-use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
@@ -54,30 +50,17 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
         self::assertSame([], $this->payments()->paymentsOf($saved));
     }
 
-    public function testItDoesNotUseAnExternalReturnUrlFromTheSession(): void
+    public function testItStoresTheGivenReturnUrl(): void
     {
-        $wizard = new WizardForm('wizard-external-return');
+        $wizard = new WizardForm('wizard-return');
         $wizard->setTitle('Test');
         $this->em->persist($wizard);
         $this->em->flush();
 
-        $session = new Session(new MockArraySessionStorage());
-        $session->set('fw_return_to_wizard-external-return', 'https://evil.tld/phishing');
-        $request = Request::create('https://example.com/_wizard/wizard-external-return', 'POST');
-        $request->setSession($session);
+        /** @var WizardSubmissionCreator $creator */
+        $creator = static::getContainer()->get(WizardSubmissionCreator::class);
+        $result = $creator->create($wizard, new WizardFlowData(), 'EUR', 'https://example.com/pagina');
 
-        /** @var RequestStack $requestStack */
-        $requestStack = static::getContainer()->get(RequestStack::class);
-        $requestStack->push($request);
-
-        try {
-            /** @var WizardSubmissionCreator $creator */
-            $creator = static::getContainer()->get(WizardSubmissionCreator::class);
-            $result = $creator->create($wizard, new WizardFlowData(), 'EUR');
-        } finally {
-            $requestStack->pop();
-        }
-
-        self::assertNull($result['submission']->getReturnUrl());
+        self::assertSame('https://example.com/pagina', $result['submission']->getReturnUrl());
     }
 }

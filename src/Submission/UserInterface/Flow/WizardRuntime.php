@@ -27,7 +27,7 @@ use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizardResu
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStartFailed;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionState;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionStateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
 use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
@@ -47,7 +47,7 @@ final readonly class WizardRuntime
         private WizardFormRepositoryInterface $wizardFormRepository,
         private ReceiptResolver $receiptResolver,
         private MessageBusInterface $bus,
-        private WizardCompletionState $completionState,
+        private WizardCompletionStateInterface $completionState,
         private ReturnUrlServiceInterface $returnUrlService,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private CompletionGateInterface $completionGate,
@@ -180,6 +180,7 @@ final readonly class WizardRuntime
                     wizard: $wizard,
                     data: $finalData,
                     currency: $currency,
+                    returnUrl: $this->resolveReturnUrl($request, $id),
                 ));
             } catch (CapacityExceeded $exception) {
                 $this->logger->notice('Form wizard: submission refused, no places left.', [
@@ -319,7 +320,7 @@ final readonly class WizardRuntime
         $key = 'fw_return_to_' . $id;
 
         if ($request->query->has('return_to')) {
-            $returnTo = $this->returnUrlService->resolveReturnTo($request);
+            $returnTo = $this->returnUrlService->resolveReturnTo($request->getHost(), $this->requestedReturnUrl($request));
             if ($returnTo !== null) {
                 $session->set($key, $returnTo);
             }
@@ -363,19 +364,29 @@ final readonly class WizardRuntime
 
     private function resolveHostUrl(Request $request, string $id): string
     {
-        $fromSession = $request->getSession()->get('fw_return_to_' . $id);
-        if (\is_string($fromSession)) {
-            $fromSession = $this->returnUrlService->normalize($fromSession);
-            if (
-                $fromSession !== null
-                && (str_starts_with($fromSession, '/') || $this->returnUrlService->isSameHostAbsoluteUrl($fromSession, $request))
-            ) {
-                return $fromSession;
-            }
-        }
-
-        return $this->returnUrlService->resolveReturnTo($request)
+        return $this->resolveReturnUrl($request, $id)
             ?? $request->getSchemeAndHttpHost() . $request->getPathInfo();
+    }
+
+    /**
+     * The page the visitor came from: the one stored for this wizard, else the requested one, on this host only.
+     */
+    private function resolveReturnUrl(Request $request, string $id): ?string
+    {
+        $stored = $request->getSession()->get('fw_return_to_' . $id);
+
+        return $this->returnUrlService->resolveReturnTo(
+            $request->getHost(),
+            \is_string($stored) ? $stored : null,
+            $this->requestedReturnUrl($request),
+        );
+    }
+
+    private function requestedReturnUrl(Request $request): ?string
+    {
+        $candidate = $request->query->get('return_to') ?? $request->headers->get('referer');
+
+        return \is_string($candidate) ? $candidate : null;
     }
 
     /**

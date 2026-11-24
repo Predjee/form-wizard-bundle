@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Security;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Security;
 
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 
 /**
  * @internal Utility service for generating signed return URLs for payment providers.
@@ -49,22 +49,16 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
         return $url;
     }
 
-    public function resolveReturnTo(Request $request): ?string
+    public function resolveReturnTo(string $host, ?string ...$candidates): ?string
     {
-        $candidate = $request->query->get('return_to') ?? $request->headers->get('referer');
-
-        if (! \is_string($candidate)) {
-            return null;
+        foreach ($candidates as $candidate) {
+            $candidate = $candidate === null ? null : $this->normalize($candidate);
+            if ($candidate !== null && (str_starts_with($candidate, '/') || $this->isSameHostAbsoluteUrl($candidate, $host))) {
+                return $candidate;
+            }
         }
 
-        $candidate = $this->normalize($candidate);
-        if ($candidate === null) {
-            return null;
-        }
-
-        return str_starts_with($candidate, '/') || $this->isSameHostAbsoluteUrl($candidate, $request)
-            ? $candidate
-            : null;
+        return null;
     }
 
     public function buildSignedFinalUrl(string $returnUrl, string $submissionUuid, string $wizardId): string
@@ -79,14 +73,16 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
         return $this->uriSigner->sign($url, new \DateInterval('PT24H'));
     }
 
-    public function isValidSignedReturnUrl(string $signedUrl, Request $request): bool
+    public function isValidSignedReturnUrl(string $uri, string $host): bool
     {
-        return $request->query->has('_expiration')
-            && $this->isSameHostAbsoluteUrl($signedUrl, $request)
-            && $this->uriSigner->checkRequest($request);
+        parse_str((string) parse_url($uri, \PHP_URL_QUERY), $query);
+
+        return isset($query['_expiration'])
+            && $this->isSameHostAbsoluteUrl($uri, $host)
+            && $this->uriSigner->check($uri);
     }
 
-    public function isSameHostAbsoluteUrl(string $url, Request $request): bool
+    public function isSameHostAbsoluteUrl(string $url, string $host): bool
     {
         $url = $this->normalize($url);
         if ($url === null || str_starts_with($url, '/')) {
@@ -98,6 +94,6 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
         return $parts
             && isset($parts['scheme'], $parts['host'])
             && \in_array(strtolower($parts['scheme']), ['http', 'https'], true)
-            && strcasecmp($parts['host'], $request->getHost()) === 0;
+            && strcasecmp($parts['host'], $host) === 0;
     }
 }

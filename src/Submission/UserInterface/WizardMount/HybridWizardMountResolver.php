@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount;
 
 use Sulu\Content\Application\ContentResolver\Value\ContentView;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader;
+use Yiggle\FormWizardBundle\Form\Application\Content\FormContentKeys;
 
 /**
  * @internal Internal resolver used to determine wizard mount configuration.
@@ -103,7 +103,7 @@ final class HybridWizardMountResolver
 
         /** @var mixed $loaderKey */
         $loaderKey = $content->getResourceLoaderKey();
-        if ($loaderKey !== WizardResourceLoader::RESOURCE_LOADER_KEY) {
+        if ($loaderKey !== FormContentKeys::RESOURCE_LOADER) {
             return;
         }
 

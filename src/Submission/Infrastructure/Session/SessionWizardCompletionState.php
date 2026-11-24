@@ -2,16 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
+namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Session;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionStateInterface;
 
 /**
- * @internal Stores temporary completion state between request transitions.
+ * @internal Keeps the completion state in the visitor's session.
  *           This implementation detail may change.
  */
-final readonly class WizardCompletionState
+final readonly class SessionWizardCompletionState implements WizardCompletionStateInterface
 {
     private const string SESSION_PREFIX = 'fw_completed_';
 

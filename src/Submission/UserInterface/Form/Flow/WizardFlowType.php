@@ -19,7 +19,6 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\DataStorage\MergingSessionDataStorage;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardNavigatorType;

@@ -79,7 +79,7 @@
 | `Infrastructure\Scheduler\…` | `Submission\Infrastructure\Scheduler\…` |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository`, `SubmissionListFilter`, `Infrastructure\Persistence\Doctrine\DoctrineCapacityCounter`, `DoctrineWizardFormProvider`, `SubmissionPurger`, `Infrastructure\Factory\WizardSubmissionFactory` | `Submission\Infrastructure\Doctrine\…` |
 | `Infrastructure\Captcha\TurnstileCaptchaVerifier` | `Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier` |
-| `Infrastructure\DataStorage\MergingSessionDataStorage` | `Submission\Infrastructure\DataStorage\MergingSessionDataStorage` |
+| `Infrastructure\DataStorage\MergingSessionDataStorage` | `Submission\UserInterface\Form\Flow\MergingSessionDataStorage` |
 | `Infrastructure\Export\XlsxWriter` | `Submission\Infrastructure\Export\XlsxWriter` |
 | `Infrastructure\Console\PurgeSubmissionsCommand`, `PersonalDataCommand` | `Submission\Infrastructure\Console\…` |
 | `Infrastructure\Sulu\Admin\Export\ExportFilterFactory`, `Infrastructure\Sulu\Admin\Service\SubmissionDetailBuilder` | `Submission\Infrastructure\Sulu\Admin\…` |
@@ -108,6 +108,20 @@ Step, field and step field are plain entities of the form aggregate (ADR 013 §5
 | --- | --- |
 | `Domain\Contract\Model\WizardStepInterface`, `WizardFieldInterface`, `WizardStepFieldInterface` | `Form\Domain\Model\WizardStep`, `WizardField`, `WizardStepField` |
 | `Domain\Contract\Factory\WizardStepFactoryInterface`, `WizardFieldFactoryInterface`, `WizardStepFieldFactoryInterface` and `Infrastructure\Factory\WizardStepFactory`, `WizardFieldFactory`, `WizardStepFieldFactory` (and their service aliases) | `new WizardStep($uuid)`, `new WizardField($uuid)`, `new WizardStepField($step, $field, $uuid)` |
+
+### No HTTP in the submission application layer (FW-703d3b)
+
+Application services no longer read the request or the session; the website flow passes plain values instead.
+
+| Before | Now |
+| --- | --- |
+| `Submission\Application\Security\ReturnUrlService` | `Submission\Infrastructure\Security\ReturnUrlService` (inject `ReturnUrlServiceInterface`) |
+| `ReturnUrlServiceInterface::resolveReturnTo(Request $request)` | `resolveReturnTo(string $host, ?string ...$candidates)`: the first safe candidate, e.g. the stored URL, then `return_to` or the referer |
+| `isValidSignedReturnUrl(string $signedUrl, Request $request)`, `isSameHostAbsoluteUrl(string $url, Request $request)` | `isValidSignedReturnUrl(string $uri, string $host)`, `isSameHostAbsoluteUrl(string $url, string $host)` |
+| `Submission\Application\Completion\WizardCompletionState` | `Submission\Application\Completion\WizardCompletionStateInterface`, stored in the session by `Submission\Infrastructure\Session\SessionWizardCompletionState` |
+| `WizardSubmissionCreatorInterface::create()` reading the return URL from the request | `create(..., ?string $returnUrl = null)`, filled from `CompleteWizard::$returnUrl` |
+| `HiddenFieldTypeHandler::fixedValue()` found by field type key | `Form\Domain\FieldType\FixedValueFieldTypeInterface`: every field type implementing it is enforced server-side |
+| `WizardResourceLoader::RESOURCE_LOADER_KEY` | `Form\Application\Content\FormContentKeys::RESOURCE_LOADER` (the old constant remains and points there) |
 
 ### Submission repository and admin ports (FW-703d3a)
 

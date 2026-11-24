@@ -8,7 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FixedValueFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
@@ -17,7 +17,7 @@ use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldType
  * (for example the campaign source). The server always sets it; a posted value is ignored.
  */
 #[AsWizardFieldType(self::KEY)]
-final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FixedValueFieldTypeInterface
 {
     public const string KEY = CoreFieldType::HIDDEN;
 
@@ -68,9 +68,7 @@ final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
         return $this->prefillText($raw);
     }
 
-    /**
-     * @param array<string, mixed> $config
-     */
+    #[\Override]
     public function fixedValue(array $config): ?string
     {
         $value = FieldConfig::of($config)->nullableString('value');

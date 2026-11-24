@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
@@ -16,7 +15,6 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
@@ -30,10 +28,6 @@ final class WizardSubmissionCreatorTest extends TestCase
 
     public function testItCreatesCompletedSubmissionWhenNoPaymentRequired(): void
     {
-        $requestStack = new RequestStack();
-
-        $returnUrlService = $this->createStub(ReturnUrlServiceInterface::class);
-
         $priceCalculator = $this->createStub(PriceCalculatorInterface::class);
         $priceCalculator->method('getReceipt')
             ->willReturn(new WizardReceipt(lines: [], totalInCents: 0));
@@ -73,8 +67,6 @@ final class WizardSubmissionCreatorTest extends TestCase
             ));
 
         $creator = new WizardSubmissionCreator(
-            requestStack: $requestStack,
-            returnUrlService: $returnUrlService,
             priceCalculator: $priceCalculator,
             submissions: $repo,
             factory: $factory,
@@ -97,10 +89,6 @@ final class WizardSubmissionCreatorTest extends TestCase
 
     public function testItCreatesPendingSubmissionWhenPaymentRequiredAndReceiptPositive(): void
     {
-        $requestStack = new RequestStack();
-
-        $returnUrlService = $this->createStub(ReturnUrlServiceInterface::class);
-
         $priceCalculator = $this->createStub(PriceCalculatorInterface::class);
         $priceCalculator->method('getReceipt')
             ->willReturn(new WizardReceipt(lines: [], totalInCents: 500));
@@ -132,8 +120,6 @@ final class WizardSubmissionCreatorTest extends TestCase
         $repo->expects(self::once())->method('save')->with($submission);
 
         $creator = new WizardSubmissionCreator(
-            requestStack: $requestStack,
-            returnUrlService: $returnUrlService,
             priceCalculator: $priceCalculator,
             submissions: $repo,
             factory: $factory,
