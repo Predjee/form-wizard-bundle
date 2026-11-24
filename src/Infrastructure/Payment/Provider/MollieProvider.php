@@ -70,9 +70,9 @@ final readonly class MollieProvider implements PaymentProviderInterface
 
         $webhookUrl = $this->buildWebhookUrl();
         if ($webhookUrl === null) {
-            $this->logger->error('Mollie cannot reach the payment webhook on localhost: set yiggle_form_wizard.payment.mollie.webhook_url_base.');
+            $this->logger->error('Mollie cannot reach the payment webhook on localhost: set yiggle_form_wizard.commerce.payment.mollie.webhook_url_base.');
 
-            throw new \LogicException('Mollie cannot call a webhook on localhost. Set "yiggle_form_wizard.payment.mollie.webhook_url_base" to a public tunnel URL, or use the "fake" payment provider for local testing.');
+            throw new \LogicException('Mollie cannot call a webhook on localhost. Set "yiggle_form_wizard.commerce.payment.mollie.webhook_url_base" to a public tunnel URL, or use the "fake" payment provider for local testing.');
         }
 
         $redirectUrl = $this->buildRedirectUrl($submission);

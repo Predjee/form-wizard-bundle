@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Application\Commerce;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
+use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
+use Yiggle\FormWizardBundle\Application\Service\PaymentInitiationFailed;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
+
+#[CoversClass(PaymentCompletionGate::class)]
+#[CoversClass(DirectCompletionGate::class)]
+final class PaymentCompletionGateTest extends TestCase
+{
+    #[DataProvider('holdCases')]
+    public function testHoldsOnlyAPositiveTotalOnAFormThatTakesPayments(PaymentMode $mode, ?int $total, bool $expected): void
+    {
+        [$wizard, $submission] = $this->submission($mode, $total);
+        $gate = new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class));
+
+        self::assertSame($expected, $gate->holds($wizard, $submission));
+        self::assertFalse(new DirectCompletionGate()->holds($wizard, $submission));
+    }
+
+    /**
+     * @return iterable<string, array{PaymentMode, ?int, bool}>
+     */
+    public static function holdCases(): iterable
+    {
+        yield 'required with total' => [PaymentMode::Required, 500, true];
+        yield 'afterward with total' => [PaymentMode::Afterward, 500, true];
+        yield 'required, free' => [PaymentMode::Required, 0, false];
+        yield 'required, no total' => [PaymentMode::Required, null, false];
+        yield 'no payments' => [PaymentMode::None, 500, false];
+    }
+
+    public function testStartReturnsTheCheckoutUrl(): void
+    {
+        [$wizard, $submission] = $this->submission(PaymentMode::Required, 500);
+        $initiator = $this->createMock(WizardPaymentInitiatorInterface::class);
+        $initiator->expects(self::once())->method('startPayment')->with($wizard, $submission)->willReturn('https://pay.example');
+
+        self::assertSame('https://pay.example', new PaymentCompletionGate($initiator)->start($wizard, $submission));
+    }
+
+    public function testStartFailureIsWrappedWithTheSubmissionReference(): void
+    {
+        [$wizard, $submission] = $this->submission(PaymentMode::Required, 500);
+        $failure = new \RuntimeException('Provider unavailable.');
+        $initiator = $this->createStub(WizardPaymentInitiatorInterface::class);
+        $initiator->method('startPayment')->willThrowException($failure);
+
+        try {
+            new PaymentCompletionGate($initiator)->start($wizard, $submission);
+            self::fail('Expected payment initiation to fail.');
+        } catch (PaymentInitiationFailed $exception) {
+            self::assertSame('submission', $exception->submissionUuid);
+            self::assertSame($failure, $exception->getPrevious());
+        }
+    }
+
+    /**
+     * @return array{WizardForm, WizardSubmission}
+     */
+    private function submission(PaymentMode $mode, ?int $total): array
+    {
+        $wizard = new WizardForm('wizard');
+        $wizard->setPaymentSettings($wizard->getPaymentSettings()->withPaymentMode($mode));
+        $submission = new WizardSubmission('submission');
+        $submission->setForm($wizard);
+        $submission->setTotalAmountCents($total);
+
+        return [$wizard, $submission];
+    }
+}

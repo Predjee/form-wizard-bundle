@@ -39,7 +39,7 @@ final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
         $result = $creator->create($wizard, $data, 'EUR');
 
         self::assertArrayHasKey('submission', $result);
-        self::assertArrayHasKey('noPaymentRequired', $result);
+        self::assertArrayHasKey('held', $result);
 
         $uuid = $result['submission']->getUuid();
 

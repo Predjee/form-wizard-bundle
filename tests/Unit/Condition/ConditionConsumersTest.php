@@ -9,7 +9,9 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
@@ -125,9 +127,9 @@ final class ConditionConsumersTest extends TestCase
         }));
         $events = $this->createMock(EventBusInterface::class);
         $events->expects(self::once())->method('dispatch')->with(self::callback(static fn (WizardSubmissionCreatedEvent $event): bool => $event->payload === $expected));
-        $creator = new WizardSubmissionCreator(new RequestStack(), $this->createStub(ReturnUrlServiceInterface::class), $this->calculator(), $repository, new WizardSubmissionFactory(), $events, new ConditionEvaluator());
+        $creator = new WizardSubmissionCreator(new RequestStack(), $this->createStub(ReturnUrlServiceInterface::class), $this->calculator(), $repository, new WizardSubmissionFactory(), $events, new ConditionEvaluator(), new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class)));
         $result = $creator->create($wizard, $data, 'EUR');
-        self::assertFalse($result['noPaymentRequired']);
+        self::assertTrue($result['held']);
         self::assertArrayHasKey('paid', $data->steps['second']);
     }
 

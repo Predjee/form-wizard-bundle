@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
+use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
 use Yiggle\FormWizardBundle\Infrastructure\Payment\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
 
@@ -16,7 +20,7 @@ final class PaymentConfigurationTest extends TestCase
     public function testMollieEnabledWithoutApiKeyIsRejected(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('"yiggle_form_wizard.payment.mollie.api_key" is empty');
+        $this->expectExceptionMessage('"yiggle_form_wizard.commerce.payment.mollie.api_key" is empty');
 
         $this->load(true, [
             'mollie' => [
@@ -38,6 +42,41 @@ final class PaymentConfigurationTest extends TestCase
         self::assertSame($expected, $this->load($debug, $payment)->hasDefinition(FakePaymentProvider::class));
     }
 
+    #[IgnoreDeprecations]
+    public function testLegacyPaymentKeyStillConfiguresPayments(): void
+    {
+        $builder = $this->loadConfig(false, [
+            'payment' => [
+                'mollie' => [
+                    'api_key' => 'test_key',
+                ],
+            ],
+        ]);
+
+        self::assertTrue($builder->getParameter('yiggle_form_wizard.payment.mollie.enabled'));
+        self::assertSame('test_key', $builder->getParameter('yiggle_form_wizard.payment.mollie.api_key'));
+    }
+
+    public function testCommerceIsEnabledByDefaultAndHoldsForPayment(): void
+    {
+        $builder = $this->load(false, []);
+
+        self::assertTrue($builder->getParameter('yiggle_form_wizard.commerce.enabled'));
+        self::assertSame(PaymentCompletionGate::class, (string) $builder->getAlias(CompletionGateInterface::class));
+    }
+
+    public function testDisabledCommerceCompletesDirectly(): void
+    {
+        $builder = $this->loadConfig(false, [
+            'commerce' => [
+                'enabled' => false,
+            ],
+        ]);
+
+        self::assertFalse($builder->getParameter('yiggle_form_wizard.commerce.enabled'));
+        self::assertSame(DirectCompletionGate::class, (string) $builder->getAlias(CompletionGateInterface::class));
+    }
+
     /**
      * @return iterable<string, array{bool, ?bool, bool}>
      */
@@ -54,6 +93,18 @@ final class PaymentConfigurationTest extends TestCase
      */
     private function load(bool $debug, array $payment): ContainerBuilder
     {
+        return $this->loadConfig($debug, [
+            'commerce' => [
+                'payment' => $payment,
+            ],
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function loadConfig(bool $debug, array $config): ContainerBuilder
+    {
         $builder = new ContainerBuilder();
         $builder->setParameter('kernel.debug', $debug);
         $builder->setParameter('kernel.environment', $debug ? 'dev' : 'prod');
@@ -66,8 +117,7 @@ final class PaymentConfigurationTest extends TestCase
         self::assertNotNull($extension);
         $extension->load([[
             'enable_sulu' => false,
-            'payment' => $payment,
-        ]], $builder);
+        ] + $config], $builder);
 
         return $builder;
     }

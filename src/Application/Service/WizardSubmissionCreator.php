@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
@@ -17,7 +18,6 @@ use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 
 /**
@@ -34,6 +34,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         private WizardSubmissionFactoryInterface $factory,
         private EventBusInterface $eventBus,
         private ConditionEvaluatorInterface $conditionEvaluator,
+        private CompletionGateInterface $completionGate,
         private ?UploadFinalizer $uploads = null,
         private DiscountResolver $discounts = new DiscountResolver(),
         private ?CapacityService $capacity = null,
@@ -41,7 +42,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
     }
 
     /**
-     * @return array{submission: WizardSubmissionInterface, noPaymentRequired: bool}
+     * @return array{submission: WizardSubmissionInterface, held: bool}
      */
     public function create(WizardFormInterface $wizard, WizardFlowData $data, string $currency): array
     {
@@ -63,9 +64,9 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
             }
         }
 
-        $noPaymentRequired = $wizard->getPaymentSettings()->getPaymentMode() === PaymentMode::None || $receipt->getTotalCents() <= 0;
-        // A paid submission holds its place from the start; the payment attempt itself is created by the initiator.
-        $submission->setStatus($noPaymentRequired ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
+        // A held submission keeps its place from the start; the gate starts what it waits for once it is stored.
+        $held = $this->completionGate->holds($wizard, $submission);
+        $submission->setStatus($held ? SubmissionStatus::AwaitingPayment : SubmissionStatus::Completed);
 
         $save = fn () => $this->submissions->save($submission);
         if ($this->capacity !== null) {
@@ -77,7 +78,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
 
         return [
             'submission' => $submission,
-            'noPaymentRequired' => $noPaymentRequired,
+            'held' => $held,
         ];
     }
 

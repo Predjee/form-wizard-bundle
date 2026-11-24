@@ -6,7 +6,9 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCreatedEvent;
@@ -84,12 +86,13 @@ final class WizardSubmissionCreatorTest extends TestCase
                     ],
                 ]),
             ]),
+            completionGate: new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class)),
         );
 
         $result = $creator->create($wizard, $data, 'EUR');
 
         self::assertSame($submission, $result['submission']);
-        self::assertTrue($result['noPaymentRequired']);
+        self::assertFalse($result['held']);
     }
 
     public function testItCreatesPendingSubmissionWhenPaymentRequiredAndReceiptPositive(): void
@@ -125,6 +128,7 @@ final class WizardSubmissionCreatorTest extends TestCase
         ];
 
         $submission->expects(self::once())->method('setTotalAmountCents')->with(500);
+        $submission->method('getTotalAmountCents')->willReturn(500);
         $submission->expects(self::once())->method('setStatus')->with(SubmissionStatus::AwaitingPayment);
 
         $repo->expects(self::once())->method('save')->with($submission);
@@ -143,11 +147,12 @@ final class WizardSubmissionCreatorTest extends TestCase
                     ],
                 ]),
             ]),
+            completionGate: new PaymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class)),
         );
 
         $result = $creator->create($wizard, $data, 'EUR');
 
         self::assertSame($submission, $result['submission']);
-        self::assertFalse($result['noPaymentRequired']);
+        self::assertTrue($result['held']);
     }
 }

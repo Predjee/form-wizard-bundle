@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Application\Service;
 
 use Symfony\Component\Messenger\MessageBusInterface;
+use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
@@ -23,7 +23,7 @@ final readonly class WizardManager implements WizardCompletionInterface
 {
     public function __construct(
         private WizardSubmissionCreatorInterface $submissionCreator,
-        private WizardPaymentInitiatorInterface $paymentInitiator,
+        private CompletionGateInterface $completionGate,
         private MessageBusInterface $bus,
         private EventBusInterface $eventDispatcher,
     ) {
@@ -38,20 +38,14 @@ final readonly class WizardManager implements WizardCompletionInterface
     {
         $result = $this->submissionCreator->create($wizard, $data, $currency);
         $submission = $result['submission'];
-        $noPaymentRequired = $result['noPaymentRequired'];
 
-        if ($noPaymentRequired) {
+        if (! $result['held']) {
             $this->eventDispatcher->dispatch(new WizardSubmissionCompletedEvent($wizard, $submission));
             $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
 
             return null;
         }
 
-        try {
-            return $this->paymentInitiator->startPayment($wizard, $submission);
-        } catch (\Throwable $e) {
-            // The initiator has marked the attempt failed and dispatched WizardPaymentFailedEvent.
-            throw new PaymentInitiationFailed($submission->getUuid(), $e);
-        }
+        return $this->completionGate->start($wizard, $submission);
     }
 }

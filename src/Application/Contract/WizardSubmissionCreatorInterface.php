@@ -11,9 +11,11 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 interface WizardSubmissionCreatorInterface
 {
     /**
+     * `held` is true when the completion gate holds the submission (see CompletionGateInterface).
+     *
      * @return array{
      *     submission: WizardSubmissionInterface,
-     *     noPaymentRequired: bool
+     *     held: bool
      * }
      */
     public function create(

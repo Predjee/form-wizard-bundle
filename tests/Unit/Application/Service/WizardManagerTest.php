@@ -8,8 +8,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
-use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardSubmissionCompletedEvent;
@@ -21,10 +21,10 @@ use Yiggle\FormWizardBundle\Message\ProcessSubmission;
 #[CoversClass(WizardManager::class)]
 final class WizardManagerTest extends TestCase
 {
-    public function testPaymentFailureIsWrappedWithTheSubmissionReference(): void
+    public function testHeldSubmissionIsStartedByTheGateWithoutCompleting(): void
     {
         $creator = $this->createStub(WizardSubmissionCreatorInterface::class);
-        $initiator = $this->createStub(WizardPaymentInitiatorInterface::class);
+        $gate = $this->createMock(CompletionGateInterface::class);
         $events = $this->createMock(EventBusInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
         $wizard = new \Yiggle\FormWizardBundle\Domain\Entity\WizardForm('wizard');
@@ -32,28 +32,20 @@ final class WizardManagerTest extends TestCase
         $submission->setForm($wizard);
         $creator->method('create')->willReturn([
             'submission' => $submission,
-            'noPaymentRequired' => false,
+            'held' => true,
         ]);
-        $failure = new \RuntimeException('Provider unavailable.');
-        $initiator->method('startPayment')->willThrowException($failure);
+        $gate->expects(self::once())->method('start')->with($wizard, $submission)->willReturn('https://pay.example/checkout');
         $bus->expects(self::never())->method('dispatch');
-        // The initiator dispatches WizardPaymentFailedEvent itself.
         $events->expects(self::never())->method('dispatch');
-        $manager = new WizardManager($creator, $initiator, $bus, $events);
+        $manager = new WizardManager($creator, $gate, $bus, $events);
 
-        try {
-            $manager->complete($wizard, new WizardFlowData(), 'EUR');
-            self::fail('Expected payment initiation to fail.');
-        } catch (\Yiggle\FormWizardBundle\Application\Service\PaymentInitiationFailed $exception) {
-            self::assertSame('submission', $exception->submissionUuid);
-            self::assertSame($failure, $exception->getPrevious());
-        }
+        self::assertSame('https://pay.example/checkout', $manager->complete($wizard, new WizardFlowData(), 'EUR'));
     }
 
-    public function testCompletionWithoutPaymentDispatchesEventAndMessage(): void
+    public function testSubmissionThatIsNotHeldCompletesDirectly(): void
     {
         $submissionCreator = $this->createMock(WizardSubmissionCreatorInterface::class);
-        $paymentInitiator = $this->createMock(WizardPaymentInitiatorInterface::class);
+        $gate = $this->createMock(CompletionGateInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
         $events = $this->createMock(EventBusInterface::class);
 
@@ -70,12 +62,12 @@ final class WizardManagerTest extends TestCase
             ->method('create')
             ->willReturn([
                 'submission' => $submission,
-                'noPaymentRequired' => true,
+                'held' => false,
             ]);
 
-        $paymentInitiator
+        $gate
             ->expects(self::never())
-            ->method('startPayment');
+            ->method('start');
 
         $events
             ->expects(self::once())
@@ -99,7 +91,7 @@ final class WizardManagerTest extends TestCase
 
         $manager = new WizardManager(
             $submissionCreator,
-            $paymentInitiator,
+            $gate,
             $bus,
             $events
         );

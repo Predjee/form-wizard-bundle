@@ -10,7 +10,10 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Yiggle\FormWizardBundle\Application\Commerce\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
+use Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Application\Service\DirectCompletionGate;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
@@ -49,6 +52,18 @@ final class YiggleFormWizardBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->addDefaultsIfNotSet()
+            ->beforeNormalization()
+                ->ifTrue(static fn (mixed $config): bool => \is_array($config) && \array_key_exists('payment', $config))
+                ->then(static function (array $config): array {
+                    trigger_deprecation('yiggle/form-wizard-bundle', '0.7', 'The "yiggle_form_wizard.payment" option is deprecated, use "yiggle_form_wizard.commerce.payment" instead.');
+                    $commerce = \is_array($config['commerce'] ?? null) ? $config['commerce'] : [];
+                    $commerce['payment'] ??= $config['payment'];
+                    $config['commerce'] = $commerce;
+                    unset($config['payment']);
+
+                    return $config;
+                })
+            ->end()
             ->children()
                 ->booleanNode('enable_sulu')->defaultTrue()->end()
                 ->arrayNode('notifiers')
@@ -238,33 +253,40 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
-                ->arrayNode('payment')
+                ->arrayNode('commerce')
+                    ->info('Prices, payments, discount codes and VAT. Disable to use the bundle for forms only.')
                     ->addDefaultsIfNotSet()
                     ->children()
-                        ->arrayNode('mollie')
-                            ->addDefaultsIfNotSet()
-                            ->validate()
-                                ->ifTrue(static fn (array $mollie): bool => $mollie['enabled'] === true && trim((string) $mollie['api_key']) === '')
-                                ->thenInvalid('Mollie is enabled but "yiggle_form_wizard.payment.mollie.api_key" is empty. Set the API key, or set "enabled: false".')
-                            ->end()
-                            ->children()
-                                ->booleanNode('enabled')
-                                    ->info('Null enables Mollie when an API key is set.')
-                                    ->defaultNull()
-                                ->end()
-                                ->scalarNode('api_key')->defaultNull()->end()
-                                ->scalarNode('webhook_url_base')
-                                    ->info('Public base URL Mollie calls the webhook on, for example a tunnel to localhost.')
-                                    ->defaultNull()
-                                ->end()
-                            ->end()
-                        ->end()
-                        ->arrayNode('fake')
+                        ->booleanNode('enabled')->defaultTrue()->end()
+                        ->arrayNode('payment')
                             ->addDefaultsIfNotSet()
                             ->children()
-                                ->booleanNode('enabled')
-                                    ->info('Test provider with "Paid", "Cancelled" and "Failed" buttons. Null enables it in debug mode only.')
-                                    ->defaultNull()
+                                ->arrayNode('mollie')
+                                    ->addDefaultsIfNotSet()
+                                    ->validate()
+                                        ->ifTrue(static fn (array $mollie): bool => $mollie['enabled'] === true && trim((string) $mollie['api_key']) === '')
+                                        ->thenInvalid('Mollie is enabled but "yiggle_form_wizard.commerce.payment.mollie.api_key" is empty. Set the API key, or set "enabled: false".')
+                                    ->end()
+                                    ->children()
+                                        ->booleanNode('enabled')
+                                            ->info('Null enables Mollie when an API key is set.')
+                                            ->defaultNull()
+                                        ->end()
+                                        ->scalarNode('api_key')->defaultNull()->end()
+                                        ->scalarNode('webhook_url_base')
+                                            ->info('Public base URL Mollie calls the webhook on, for example a tunnel to localhost.')
+                                            ->defaultNull()
+                                        ->end()
+                                    ->end()
+                                ->end()
+                                ->arrayNode('fake')
+                                    ->addDefaultsIfNotSet()
+                                    ->children()
+                                        ->booleanNode('enabled')
+                                            ->info('Test provider with "Paid", "Cancelled" and "Failed" buttons. Null enables it in debug mode only.')
+                                            ->defaultNull()
+                                        ->end()
+                                    ->end()
                                 ->end()
                             ->end()
                         ->end()
@@ -325,14 +347,16 @@ final class YiggleFormWizardBundle extends AbstractBundle
         foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts'] as $option) {
             $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
         }
+        $commerce = $config['commerce'];
+        $builder->setParameter('yiggle_form_wizard.commerce.enabled', $commerce['enabled']);
         $builder->setParameter(
             'yiggle_form_wizard.payment.mollie.enabled',
-            $config['payment']['mollie']['enabled'] ?? trim((string) $config['payment']['mollie']['api_key']) !== '',
+            $commerce['payment']['mollie']['enabled'] ?? trim((string) $commerce['payment']['mollie']['api_key']) !== '',
         );
-        $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $config['payment']['mollie']['api_key']);
+        $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $commerce['payment']['mollie']['api_key']);
         $builder->setParameter(
             'yiggle_form_wizard.payment.mollie.webhook_url_base',
-            $config['payment']['mollie']['webhook_url_base']
+            $commerce['payment']['mollie']['webhook_url_base']
         );
 
         $builder->registerAttributeForAutoconfiguration(
@@ -353,11 +377,16 @@ final class YiggleFormWizardBundle extends AbstractBundle
 
         $container->import('../config/services_core.php');
 
+        $container->services()->alias(
+            CompletionGateInterface::class,
+            $commerce['enabled'] ? PaymentCompletionGate::class : DirectCompletionGate::class,
+        );
+
         if (($config['enable_sulu'] ?? true) === true) {
             $container->import('../config/services_sulu.php');
         }
 
-        if ($config['payment']['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug')) {
+        if ($commerce['payment']['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug')) {
             $container->services()
                 ->set(FakePaymentProvider::class)
                 ->autowire()
