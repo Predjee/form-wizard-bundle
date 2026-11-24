@@ -66,6 +66,12 @@ final class MinimalTestKernel extends Kernel
             'uploads' => [
                 'directory' => sys_get_temp_dir() . '/fw_bundle/uploads',
             ],
+            // Functional tests finish wizards instantly and many times from one IP; SpamGuard has its own unit tests.
+            'spam_protection' => [
+                'min_seconds' => 0,
+                'max_completions' => 0,
+                'max_previews' => 0,
+            ],
         ]);
 
         $container->loadFromExtension('doctrine', [

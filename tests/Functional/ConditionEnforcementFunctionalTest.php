@@ -182,7 +182,8 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $details = $crawler->filter('[data-yw-condition-name="details"]');
         self::assertNotNull($details->attr('hidden'));
         self::assertCount(1, $details->filter('input[name="wizard_flow[contact][details]"]'));
-        self::assertCount(0, $details->filter('.yw-errors'));
+        // The error container is always rendered for the JavaScript; a hidden field must not get a message in it.
+        self::assertSame('', trim($details->filter('.yw-errors')->text('')));
     }
 
     public function testAnswersFromEarlierStepsAreEmbeddedForTheController(): void

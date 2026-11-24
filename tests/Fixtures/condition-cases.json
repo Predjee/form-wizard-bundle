@@ -1007,5 +1007,76 @@
       }
     },
     "expected": false
+  },
+
+  {
+    "name": "contains matches case-insensitively",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "contains",
+          "value": " Gold"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "Gold package"
+      }
+    },
+    "expected": true
+  },
+
+  {
+    "name": "contains is false when the text is missing",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "contains",
+          "value": "silver"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": "Gold package"
+      }
+    },
+    "expected": false
+  },
+
+  {
+    "name": "contains is false for a non-string answer",
+    "conditions": {
+      "match": "all",
+      "rules": [
+        {
+          "field": {
+            "step": "s",
+            "name": "a"
+          },
+          "operator": "contains",
+          "value": "1"
+        }
+      ]
+    },
+    "answers": {
+      "s": {
+        "a": [
+          "1"
+        ]
+      }
+    },
+    "expected": false
   }
 ]

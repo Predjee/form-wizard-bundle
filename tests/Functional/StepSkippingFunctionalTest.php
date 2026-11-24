@@ -27,7 +27,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         self::assertCount(1, $crawler->filter('input[name="wizard_flow[third][notes]"]'));
         self::assertCount(0, $crawler->filter('input[name="wizard_flow[second][extra]"]'));
         self::assertStringContainsString('2 / 2', $crawler->filter('.yw-progress-meta')->text());
-        self::assertSame(['First', 'Third'], $crawler->filter('.yw-stepper-label')->each(static fn (Crawler $label): string => trim($label->text())));
+        self::assertSame(['Done: First', 'Third'], $crawler->filter('.yw-stepper-label')->each(static fn (Crawler $label): string => trim($label->text())));
 
         $crawler = $this->client->submit($crawler->filter('button[name$="[back]"]')->form());
 

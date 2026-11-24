@@ -46,9 +46,10 @@ final class ConditionOperatorSupportTest extends TestCase
     public static function handlers(): iterable
     {
         $text = ['is', 'is_not', 'is_filled', 'is_empty'];
-        foreach ([TextFieldTypeHandler::class, TextareaFieldTypeHandler::class, EmailFieldTypeHandler::class, TelFieldTypeHandler::class, DateFieldTypeHandler::class] as $class) {
-            yield $class => [$class, $text];
+        foreach ([TextFieldTypeHandler::class, TextareaFieldTypeHandler::class, EmailFieldTypeHandler::class, TelFieldTypeHandler::class] as $class) {
+            yield $class => [$class, [...$text, 'contains']];
         }
+        yield DateFieldTypeHandler::class => [DateFieldTypeHandler::class, $text];
         foreach ([NumberFieldTypeHandler::class, IntegerFieldTypeHandler::class] as $class) {
             yield $class => [$class, [...$text, 'greater_than', 'less_than']];
         }

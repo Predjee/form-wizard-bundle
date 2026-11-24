@@ -41,11 +41,28 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     {
         $submission = $this->createSubmission(PaymentStatus::Completed);
 
-        $this->client->request('POST', $this->url($submission));
+        $this->client->request('POST', $this->url($submission), server: [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
 
         self::assertResponseIsSuccessful();
         self::assertSelectorNotExists('button');
         self::assertSelectorTextContains('main', 'already been paid');
+        self::assertSame([], $this->provider()->startedSubmissions);
+    }
+
+    public function testPostFromAnotherSiteIsRefused(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Failed);
+
+        // Without origin first: the browser sends the previous page as Referer on later requests.
+        $this->client->request('POST', $this->url($submission));
+        self::assertResponseStatusCodeSame(403);
+
+        $this->client->request('POST', $this->url($submission), server: [
+            'HTTP_ORIGIN' => 'https://evil.example',
+        ]);
+        self::assertResponseStatusCodeSame(403);
         self::assertSame([], $this->provider()->startedSubmissions);
     }
 
@@ -68,7 +85,9 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $submission->getForm()->setStatusMail(StatusMailType::PaymentReminder, new StatusMail(true, afterHours: 2));
         $this->em->flush();
 
-        $this->client->request('POST', $this->url($submission));
+        $this->client->request('POST', $this->url($submission), server: [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
 
         self::assertResponseRedirects('https://payments.example/checkout', 303);
         self::assertTrue($this->log()->claim($submission, StatusMailType::PaymentReminder->value));
