@@ -1,0 +1,15 @@
+<bg=blue;fg=white>                                     </>
+<bg=blue;fg=white>   Yiggle Form Wizard Bundle installed   </>
+<bg=blue;fg=white>                                     </>
+
+  * <fg=yellow>Database</>: generate and run a migration
+    <comment>bin/console doctrine:migrations:diff && bin/console doctrine:migrations:migrate</comment>
+
+  * <fg=yellow>Sulu admin</>: rebuild the admin assets
+    <comment>bin/adminconsole sulu:admin:update-build</comment>
+
+  * <fg=yellow>Stimulus</>: enable the controllers of "@yiggle/form-wizard-bundle" in assets/controllers.json
+
+  * <fg=yellow>Messenger</>: route the Yiggle\FormWizardBundle\Message\* messages to an async transport
+
+  * Read the docs: <comment>https://github.com/yiggle/form-wizard-bundle</comment>

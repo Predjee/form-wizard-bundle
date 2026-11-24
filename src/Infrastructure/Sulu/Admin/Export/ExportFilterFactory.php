@@ -183,8 +183,14 @@ final readonly class ExportFilterFactory
     {
         if ($kind === 'yes_no') {
             return [
-                ['value' => '1', 'label' => \is_string($config['yesLabel'] ?? null) && $config['yesLabel'] !== '' ? $config['yesLabel'] : ''],
-                ['value' => '0', 'label' => \is_string($config['noLabel'] ?? null) && $config['noLabel'] !== '' ? $config['noLabel'] : ''],
+                [
+                    'value' => '1',
+                    'label' => \is_string($config['yesLabel'] ?? null) && $config['yesLabel'] !== '' ? $config['yesLabel'] : '',
+                ],
+                [
+                    'value' => '0',
+                    'label' => \is_string($config['noLabel'] ?? null) && $config['noLabel'] !== '' ? $config['noLabel'] : '',
+                ],
             ];
         }
         if ($kind !== 'options' || ! \is_array($config['options'] ?? null)) {
@@ -195,7 +201,10 @@ final readonly class ExportFilterFactory
         foreach ($config['options'] as $option) {
             if (\is_array($option) && isset($option['value']) && \is_scalar($option['value']) && (string) $option['value'] !== '') {
                 $label = \is_string($option['label'] ?? null) && $option['label'] !== '' ? $option['label'] : (string) $option['value'];
-                $choices[] = ['value' => (string) $option['value'], 'label' => $label];
+                $choices[] = [
+                    'value' => (string) $option['value'],
+                    'label' => $label,
+                ];
             }
         }
 

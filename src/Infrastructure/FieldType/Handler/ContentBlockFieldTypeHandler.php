@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\FormWizardBundle\Application\Contract\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardContentBlockType;
@@ -93,15 +94,15 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $image = $config['image'] ?? null;
+        $image = FieldConfig::of($config)->get('image');
         $mediaId = \is_array($image) && \is_int($image['id'] ?? null) ? $image['id'] : null;
         $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en';
 
         return [
-            'content' => \is_string($config['content'] ?? null) ? $config['content'] : null,
+            'content' => FieldConfig::of($config)->nullableString('content'),
             'image_url' => $mediaId !== null ? $this->media?->resolve($mediaId, $locale) : null,
-            'image_alt' => \is_string($config['imageAlt'] ?? null) ? $config['imageAlt'] : '',
-            'show_label' => ($config['showLabel'] ?? false) === true,
+            'image_alt' => FieldConfig::of($config)->string('imageAlt'),
+            'show_label' => FieldConfig::of($config)->bool('showLabel'),
         ];
     }
 }

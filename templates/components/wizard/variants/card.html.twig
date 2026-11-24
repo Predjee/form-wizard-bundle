@@ -1,6 +1,6 @@
 {% set hasReceipt = wizard.getShowReceipt() %}
 <div class="{{ yw_class('card') }}">
-    {{ form_start(form, { attr: yw_form_attributes(wizardId) }) }}
+    {{ form_start(form, formAction|default(null) ? { action: formAction, attr: yw_form_attributes(wizardId) } : { attr: yw_form_attributes(wizardId) }) }}
 
     {% if stepCount > 1 %}
         {% include '@YiggleFormWizard/components/wizard/_header.html.twig' with { stepIndex: stepIndex, stepCount: stepCount, stepsView: stepsView, wizard: wizard } only %}
@@ -10,7 +10,7 @@
         <div class="{{ yw_class('main') }}">
             {% include '@YiggleFormWizard/components/wizard/_step_intro.html.twig' with { step: currentStepEntity } only %}
             {% include '@YiggleFormWizard/components/wizard/_fields.html.twig' with { form: form } only %}
-            {% include '@YiggleFormWizard/components/wizard/_actions.html.twig' with { form: form } only %}
+            {% include '@YiggleFormWizard/components/wizard/_actions.html.twig' with { form: form, wizard: wizard } only %}
         </div>
 
         {% if hasReceipt %}

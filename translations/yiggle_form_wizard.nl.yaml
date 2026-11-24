@@ -4,6 +4,9 @@ yiggle_form_wizard:
       min: "De minimale leeftijd is %age% jaar."
       max: "De maximale leeftijd is %age% jaar."
     rate_limited: "Er zijn vanaf deze verbinding te veel inschrijvingen verstuurd. Probeer het later opnieuw."
+    discount_invalid: "Deze kortingscode is niet geldig."
+    discount_rate_limited: "Er zijn te veel kortingscodes geprobeerd. Probeer het later opnieuw."
+    captcha: "Bevestig dat je geen robot bent en probeer het opnieuw."
     file:
       type: "\"%name%\" is geen toegestaan bestandstype."
       size: "Een bestand mag maximaal %size% MB zijn."
@@ -81,11 +84,17 @@ yiggle_form_wizard:
     progress: "Voortgang: stap %current% van %count%"
     step_done: "Afgerond:"
     remove_row: "Verwijder rij"
+    discount_code: "Kortingscode"
+    discount_code_help: "Heb je een kortingscode? Vul die hier in."
     receipt:
       title: "Overzicht"
       total: "Totaal"
       empty: 'Nog niets toegevoegd.'
       mobile_toggle: "Overzicht"
+      discount: "Korting (%code%)"
+      subtotal: "Subtotaal excl. btw"
+      vat_rate: "Btw %rate%%"
+      vat_exempt: "Vrijgesteld van btw"
     success:
       title: "Gelukt!"
       text: "Bedankt voor je inschrijving."
@@ -148,6 +157,19 @@ yiggle_form_wizard:
       failed: 'Mislukt'
       expired: 'Verlopen'
       refunded: 'Terugbetaald'
+  capacity:
+    closed_title: 'De inschrijving is gesloten'
+    closed_text: 'Je kunt je hiervoor niet meer inschrijven.'
+    full_title: 'Volgeboekt'
+    full_text: 'Alle plekken zijn bezet.'
+    option_full: 'Deze keuze is vol. Kies een andere.'
+    option_full_label: 'vol'
+  payment_fake:
+    title: 'Testbetaling'
+    intro: 'Dit is een testbetaling voor %form%. Er wordt geen geld afgeschreven. Kies de uitkomst:'
+    paid: 'Betaald'
+    cancelled: 'Geannuleerd'
+    failed: 'Mislukt'
   payment_retry:
     intro: 'Je aanmelding is ontvangen, maar nog niet betaald. Klik op de knop om te betalen.'
     button: 'Betalen'
@@ -162,6 +184,8 @@ yiggle_form_wizard:
     date: 'Indiendatum'
     reference_id: 'Referentie ID'
     total_paid: 'Totaal Betaald'
+    total_excl_vat: "Totaal excl. btw"
+    vat: "Btw"
     payment_status: 'Betaalstatus'
     row_price: 'Regel Prijs'
     yes: 'Ja'

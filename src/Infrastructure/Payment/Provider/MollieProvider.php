@@ -12,6 +12,8 @@ use Mollie\Api\Http\Requests\CreatePaymentRequest;
 use Mollie\Api\Http\Requests\GetPaymentRequest;
 use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
@@ -33,6 +35,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
         private ReturnUrlServiceInterface $returnUrlService,
         private bool $enabled = true,
         private ?string $webhookUrlBase = null,
+        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -63,9 +66,14 @@ final readonly class MollieProvider implements PaymentProviderInterface
         }
 
         $webhookUrl = $this->buildWebhookUrl();
-        $redirectUrl = $this->buildRedirectUrl($submission);
+        if ($webhookUrl === null) {
+            $this->logger->error('Mollie cannot reach the payment webhook on localhost: set yiggle_form_wizard.payment.mollie.webhook_url_base.');
 
-        if (! $webhookUrl || ! $redirectUrl || str_contains($webhookUrl, 'localhost')) {
+            throw new \LogicException('Mollie cannot call a webhook on localhost. Set "yiggle_form_wizard.payment.mollie.webhook_url_base" to a public tunnel URL, or use the "fake" payment provider for local testing.');
+        }
+
+        $redirectUrl = $this->buildRedirectUrl($submission);
+        if ($redirectUrl === null) {
             return null;
         }
 

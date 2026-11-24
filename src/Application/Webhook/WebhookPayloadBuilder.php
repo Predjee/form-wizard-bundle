@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Application\Webhook;
+
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
+use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
+
+/**
+ * The JSON document a webhook receives; its schema is documented in docs/webhooks.md.
+ *
+ * @internal
+ */
+final readonly class WebhookPayloadBuilder
+{
+    public const int VERSION = 1;
+
+    public function __construct(
+        private ConditionEvaluatorInterface $conditions,
+        private PriceCalculatorInterface $prices,
+        private FieldValueMapperInterface $values,
+        private WizardFieldTypeRegistryInterface $fieldTypes,
+        private TranslatorInterface $translator,
+    ) {
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function build(WizardSubmissionInterface $submission, WebhookEvent $event, string $deliveryId): array
+    {
+        $form = $submission->getForm();
+        $data = $submission->getData();
+        $visible = $this->conditions->visibleFields($form, $data)->filter($data);
+
+        $answers = [];
+        foreach ($form->getOrderedSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if ($this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof DisplayOnlyFieldTypeInterface) {
+                    continue;
+                }
+                $value = $visible[$step->getUuid()][$field->getName()] ?? null;
+                $answers[] = [
+                    'step' => $step->getUuid(),
+                    'name' => $field->getName(),
+                    'label' => $field->getLabel() ?: $field->getName(),
+                    'type' => $field->getType(),
+                    'value' => $this->scalarize($value),
+                    'display' => $this->scalarize($this->values->map($field, $value)),
+                ];
+            }
+        }
+
+        $receipt = $this->prices->getReceipt($form, $visible);
+
+        return [
+            'version' => self::VERSION,
+            'id' => $deliveryId,
+            'event' => $event->value,
+            'occurredAt' => new \DateTimeImmutable()->format(\DATE_ATOM),
+            'form' => [
+                'id' => $form->getUuid(),
+                'title' => $form->getTitle(),
+            ],
+            'submission' => [
+                'reference' => $submission->getUuid(),
+                'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
+                'status' => $submission->getStatus()->value,
+                'currency' => $submission->getCurrency(),
+                'totalCents' => $submission->getTotalAmountCents() ?? $receipt->getTotalCents(),
+            ],
+            'answers' => $answers,
+            'receipt' => [
+                'currency' => $receipt->getCurrency(),
+                'lines' => array_map(static fn (\Yiggle\FormWizardBundle\Domain\Model\ReceiptLine $line): array => [
+                    'label' => $line->label,
+                    'description' => $line->description,
+                    'group' => $line->groupTitle,
+                    'item' => $line->itemTitle,
+                    'amountCents' => $line->amountCents,
+                ], $receipt->getLines()),
+                'subtotalCents' => $receipt->getSubtotalCents(),
+                'vat' => array_map(static fn (array $vat): array => [
+                    'rate' => $vat['rate']->value,
+                    'netCents' => $vat['net'],
+                    'vatCents' => $vat['vat'],
+                ], $receipt->getVatBreakdown()),
+                'totalCents' => $receipt->getTotalCents(),
+            ],
+        ];
+    }
+
+    private function scalarize(mixed $value): mixed
+    {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+        if ($value instanceof TranslatableInterface) {
+            return $value->trans($this->translator);
+        }
+        if (\is_array($value)) {
+            return array_map($this->scalarize(...), $value);
+        }
+        if (\is_object($value)) {
+            return $value instanceof \JsonSerializable ? $value : (method_exists($value, '__toString') ? (string) $value : null);
+        }
+
+        return $value;
+    }
+}

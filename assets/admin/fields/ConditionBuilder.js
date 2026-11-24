@@ -8,18 +8,24 @@ import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsO
 const h = React.createElement;
 const t = (key) => translate(`yiggle_form_wizard.admin.condition.${key}`);
 
+// Sulu's admin palette: borders #e1e1e1, muted text #666, errors #cf3839, radius 3px, 8px spacing grid.
 const styles = {
-  choice: { display: 'flex', gap: 24, marginBottom: 12 },
+  choice: { display: 'flex', flexWrap: 'wrap', gap: '8px 24px', marginBottom: 16 },
+  choiceLabel: { display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', lineHeight: '20px' },
   // The field picker gets its own row; operator and value share a row and wrap below each other
   // when a nested block is too narrow, so no select gets squeezed into a truncated label.
-  rule: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 4 },
-  ruleSource: { flex: '1 1 calc(100% - 56px)', minWidth: 0 },
-  ruleRemove: { flex: '0 0 auto' },
-  rulePart: { flex: '1 1 160px', minWidth: 0 },
-  disabled: { color: '#999' },
-  match: { display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12 },
-  issue: { color: '#c0392b', fontSize: 12, margin: '0 0 12px' },
+  card: { border: '1px solid #e1e1e1', borderRadius: 3, background: '#fafafa', padding: 12 },
+  rule: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
+  ruleSource: { flex: '1 1 calc(100% - 48px)', minWidth: 0 },
+  ruleRemove: { flex: '0 0 40px', display: 'flex', justifyContent: 'center' },
+  rulePart: { flex: '1 1 180px', minWidth: 0 },
+  joiner: { margin: '6px 0 6px 12px', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#666' },
+  disabled: { color: '#999', cursor: 'not-allowed' },
+  match: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 },
+  matchSelect: { flex: '0 1 260px', minWidth: 180 },
+  issue: { color: '#cf3839', fontSize: 12, margin: '8px 0 0' },
   hint: { color: '#666', fontSize: 12, margin: '0 0 12px' },
+  footer: { marginTop: 12 },
 };
 
 class ConditionBuilder extends React.Component {
@@ -100,9 +106,8 @@ class ConditionBuilder extends React.Component {
     const radio = (checked, mode, label, disabled = false) =>
       h(
         'label',
-        { style: disabled ? styles.disabled : undefined },
+        { style: disabled ? { ...styles.choiceLabel, ...styles.disabled } : styles.choiceLabel },
         h('input', { checked, disabled, name, onChange: () => this.handleMode(mode), type: 'radio' }),
-        ' ',
         label,
       );
 
@@ -184,12 +189,12 @@ class ConditionBuilder extends React.Component {
 
     return h(
       'div',
-      { key: index },
+      { key: index, style: styles.card },
       h(
         'div',
         { style: styles.rule },
         h('div', { style: styles.ruleSource }, this.renderSourceSelect(index, rule, groups, sourcesByKey)),
-        h('div', { style: styles.ruleRemove }, h(Button, { icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' })),
+        h('div', { style: styles.ruleRemove, title: t('remove_rule') }, h(Button, { icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' })),
         h('div', { style: styles.rulePart }, this.renderOperatorSelect(index, rule, source)),
         h('div', { style: styles.rulePart }, this.renderValueInput(index, rule, source)),
       ),
@@ -221,15 +226,22 @@ class ConditionBuilder extends React.Component {
           { style: styles.match },
           h('span', null, this.label('match_prefix')),
           h(
-            SingleSelect,
-            { onChange: this.handleMatch, value: conditions.match },
-            h(SingleSelect.Option, { value: 'all' }, t('match_all')),
-            h(SingleSelect.Option, { value: 'any' }, t('match_any')),
+            'div',
+            { style: styles.matchSelect },
+            h(
+              SingleSelect,
+              { onChange: this.handleMatch, value: conditions.match },
+              h(SingleSelect.Option, { value: 'all' }, t('match_all')),
+              h(SingleSelect.Option, { value: 'any' }, t('match_any')),
+            ),
           ),
         ),
-      ...conditions.rules.map((rule, index) => this.renderRule(rule, index, groups, sourcesByKey, issues[index])),
-      canNeverMatch(conditions, issues) && h('p', { style: styles.issue }, this.label('never_visible')),
-      h(Button, { icon: 'su-plus', onClick: this.handleAddRule, skin: 'link' }, t('add_rule')),
+      ...conditions.rules.flatMap((rule, index) => [
+        index > 0 && h('div', { key: `joiner-${index}`, style: styles.joiner, 'aria-hidden': true }, t(conditions.match === 'any' ? 'joiner_any' : 'joiner_all')),
+        this.renderRule(rule, index, groups, sourcesByKey, issues[index]),
+      ]),
+      canNeverMatch(conditions, issues) && h('p', { style: styles.issue, role: 'alert' }, this.label('never_visible')),
+      h('div', { style: styles.footer }, h(Button, { icon: 'su-plus', onClick: this.handleAddRule, skin: 'link' }, t('add_rule'))),
     );
   }
 }

@@ -63,3 +63,32 @@ export function insertAt(value, insertion, start, end) {
 
   return { value: text.slice(0, from) + insertion + text.slice(to), cursor: from + insertion.length };
 }
+
+// Simple variables ({{name}}, {{name.count}}, {{name|fallback}}); repeat block markers ({{#…}}, {{/…}}) stay text.
+const SIMPLE_TOKEN = /\{\{\s*([A-Za-z0-9_.-]+(?:\|[^{}<>]*)?)\s*\}\}/g;
+const CHIP = /<span data-fw-variable="[^"]*">[^<]*<\/span>/g;
+
+// Stored texts from before the chips hold bare tokens; wrap them so the editor shows them as chips.
+export function wrapTokens(html) {
+  const value = String(html ?? '');
+  const chips = [];
+  const masked = value.replace(CHIP, (chip) => `\u0000${chips.push(chip) - 1}\u0000`);
+  const wrapped = masked.replace(SIMPLE_TOKEN, (match, inner) => `<span data-fw-variable="${escapeAttribute(inner.trim())}">${match}</span>`);
+
+  return wrapped.replace(/\u0000(\d+)\u0000/g, (match, index) => chips[Number(index)]);
+}
+
+// Label per variable name for the chips: the picker label without its step prefix.
+export function variableLabels(variables) {
+  const labels = new Map();
+  variables.forEach((variable) => {
+    const match = /^\{\{([^#/][^{}]*)\}\}$/.exec(variable.token);
+    if (match && !labels.has(match[1])) {
+      labels.set(match[1], variable.label.replace(/^[^·]*·\s*/, ''));
+    }
+  });
+
+  return labels;
+}
+
+const escapeAttribute = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

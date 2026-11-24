@@ -99,7 +99,7 @@
                                                 {{ line.label }}
                                                 {% if line.description %}<br><span style="font-size:12px; color:{{ c.muted }};">{{ line.description }}</span>{% endif %}
                                             </td>
-                                            <td align="right" style="padding:10px 16px; border-bottom:1px solid {{ c.border }}; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}</td>
+                                            <td align="right" style="padding:10px 16px; border-bottom:1px solid {{ c.border }}; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}</td>
                                         </tr>
                                     {% endfor %}
                                     {% for group in receipt.groupedLines %}
@@ -114,14 +114,26 @@
                                                         {{ line.label }}
                                                         {% if line.description %}<span style="font-size:12px; color:{{ c.muted }};"> – {{ line.description }}</span>{% endif %}
                                                     </td>
-                                                    <td align="right" style="padding:6px 16px; border-bottom:1px solid {{ c.border }}; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}</td>
+                                                    <td align="right" style="padding:6px 16px; border-bottom:1px solid {{ c.border }}; white-space:nowrap;">{{ (line.amountCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}</td>
                                                 </tr>
                                             {% endfor %}
                                         {% endfor %}
                                     {% endfor %}
+                                    {% if receipt.hasVat %}
+                                        <tr>
+                                            <td style="padding:8px 16px 2px; color:{{ c.muted }};">{{ 'yiggle_form_wizard.wizard.receipt.subtotal'|trans({}, 'yiggle_form_wizard') }}</td>
+                                            <td align="right" style="padding:8px 16px 2px; color:{{ c.muted }}; white-space:nowrap;">{{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}</td>
+                                        </tr>
+                                        {% for vat in receipt.vatBreakdown %}
+                                            <tr>
+                                                <td style="padding:2px 16px; color:{{ c.muted }};">{{ ('yiggle_form_wizard.wizard.receipt.vat_' ~ (vat.rate.value == 'exempt' ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.value}, 'yiggle_form_wizard') }}</td>
+                                                <td align="right" style="padding:2px 16px; color:{{ c.muted }}; white-space:nowrap;">{{ (vat.vat / 100)|format_currency(receipt.currency) }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% endif %}
                                     <tr>
                                         <td style="padding:12px 16px; font-weight:700;">{{ 'yiggle_form_wizard.email.total'|trans({}, 'yiggle_form_wizard') }}</td>
-                                        <td align="right" style="padding:12px 16px; font-weight:700; white-space:nowrap;">{{ (receipt.totalCents / 100)|format_currency(currency|default('EUR')) }}</td>
+                                        <td align="right" style="padding:12px 16px; font-weight:700; white-space:nowrap;">{{ (receipt.totalCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}</td>
                                     </tr>
                                 {% endif %}
                                 <tr>

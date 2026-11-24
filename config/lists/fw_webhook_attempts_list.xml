@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<list xmlns="http://schemas.sulu.io/list-builder/list">
+    <key>fw_webhook_attempts_list</key>
+
+    <properties>
+        <property name="attemptedAt" translation="yiggle_form_wizard.webhook_attempts.time" visibility="always" sortable="false" type="datetime" width="shrink"/>
+        <property name="event" translation="yiggle_form_wizard.webhook_attempts.event" visibility="always" sortable="false"/>
+        <property name="url" translation="yiggle_form_wizard.webhook_attempts.url" visibility="always" sortable="false"/>
+        <property name="result" translation="yiggle_form_wizard.webhook_attempts.result" visibility="always" sortable="false"/>
+        <property name="reference" translation="yiggle_form_wizard.webhook_attempts.reference" visibility="yes" sortable="false"/>
+        <property name="duration" translation="yiggle_form_wizard.webhook_attempts.duration" visibility="yes" sortable="false" width="shrink"/>
+    </properties>
+</list>

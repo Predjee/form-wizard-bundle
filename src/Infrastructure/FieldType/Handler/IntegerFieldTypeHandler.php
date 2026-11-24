@@ -7,7 +7,9 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -15,7 +17,7 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType]
-final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler
+final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
     public function __construct(
         private readonly TranslatorInterface $translator
@@ -76,8 +78,8 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler
     {
         $constraints = parent::getConstraints($config);
 
-        $min = isset($config['min']) ? (int) $config['min'] : null;
-        $max = isset($config['max']) ? (int) $config['max'] : null;
+        $min = FieldConfig::of($config)->nullableInt('min');
+        $max = FieldConfig::of($config)->nullableInt('max');
 
         if ($min !== null || $max !== null) {
             $constraints[] = new Assert\Range(
@@ -98,16 +100,31 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler
             'inputmode' => 'numeric',
         ];
 
-        if (isset($config['min'])) {
-            $attr['min'] = (int) $config['min'];
+        if (FieldConfig::of($config)->has('min')) {
+            $attr['min'] = FieldConfig::of($config)->int('min');
         }
-        if (isset($config['max'])) {
-            $attr['max'] = (int) $config['max'];
+        if (FieldConfig::of($config)->has('max')) {
+            $attr['max'] = FieldConfig::of($config)->int('max');
         }
 
         return [
-            'required' => (bool) ($config['required'] ?? false),
+            'required' => FieldConfig::of($config)->bool('required'),
             'attr' => $attr,
         ];
+    }
+
+    #[\Override]
+    public function prefillValue(array $config, string $raw): mixed
+    {
+        $raw = trim($raw);
+        if (preg_match('/^-?\d{1,9}$/D', $raw) !== 1) {
+            return null;
+        }
+        $value = (int) $raw;
+        if ((FieldConfig::of($config)->has('min') && $value < FieldConfig::of($config)->int('min')) || (FieldConfig::of($config)->has('max') && $value > FieldConfig::of($config)->int('max'))) {
+            return null;
+        }
+
+        return $value;
     }
 }

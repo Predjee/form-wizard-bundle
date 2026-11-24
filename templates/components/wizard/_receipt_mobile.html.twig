@@ -2,7 +2,7 @@
 <details class="{{ yw_class('receipt_mobile') }}">
     <summary class="{{ yw_class('receipt_mobile_summary') }}">
         <span>{{ 'yiggle_form_wizard.wizard.receipt.mobile_toggle'|trans }}</span>
-        <span class="{{ yw_class('receipt_total_value') }}" id="wizard-receipt-container-mobile">{{ (receipt.totalInCents / 100)|format_currency('EUR') }}</span>
+        <span class="{{ yw_class('receipt_total_value') }}" id="wizard-receipt-container-mobile">{{ (receipt.totalInCents / 100)|format_currency(receipt.currency) }}</span>
     </summary>
     <div class="{{ yw_class('receipt_mobile_body') }}" id="wizard-receipt-mobile-body">
         {% include '@YiggleFormWizard/components/wizard/_receipt.html.twig' with { receipt: receipt, compact: true } only %}

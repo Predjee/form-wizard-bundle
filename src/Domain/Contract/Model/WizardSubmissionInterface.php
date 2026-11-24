@@ -51,4 +51,20 @@ interface WizardSubmissionInterface
     public function getReturnUrlSigned(): ?string;
 
     public function setReturnUrlSigned(?string $returnUrlSigned): static;
+
+    public function getPaymentStartedAt(): ?\DateTimeImmutable;
+
+    public function setPaymentStartedAt(?\DateTimeImmutable $paymentStartedAt): static;
+
+    public function getPaidAt(): ?\DateTimeImmutable;
+
+    public function setPaidAt(?\DateTimeImmutable $paidAt): static;
+
+    public function getHandledAt(): ?\DateTimeImmutable;
+
+    public function setHandledAt(?\DateTimeImmutable $handledAt): static;
+
+    public function getInternalNote(): ?string;
+
+    public function setInternalNote(?string $internalNote): static;
 }

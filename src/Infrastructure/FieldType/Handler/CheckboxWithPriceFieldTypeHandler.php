@@ -7,9 +7,11 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
@@ -18,7 +20,7 @@ use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType]
-final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface
+final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
 {
     use ConvertsMoney;
 
@@ -90,7 +92,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     #[\Override]
     public function getConstraints(array $config): array
     {
-        return (($config['required'] ?? false) === true) ? [new IsTrue()] : [];
+        return FieldConfig::of($config)->bool('required') ? [new IsTrue()] : [];
     }
 
     #[\Override]
@@ -98,7 +100,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     {
         return [
             'required' => false,
-            'data' => (bool) ($config['defaultChecked'] ?? false),
+            'data' => FieldConfig::of($config)->bool('defaultChecked'),
         ];
     }
 
@@ -110,19 +112,25 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
             return 0;
         }
 
-        return $this->eurosToCents($config['price'] ?? 0);
+        return $this->eurosToCents(FieldConfig::of($config)->get('price'));
     }
 
     #[\Override]
     public function getReceiptDescription(array $config, mixed $value): ?string
     {
-        return $value ? $config['receiptLabel'] ?? $this->translator->trans('yiggle_form_wizard.field.checkbox.receipt.default_label', [], 'yiggle_form_wizard') : null;
+        return $value ? FieldConfig::of($config)->nullableString('receiptLabel') ?? $this->translator->trans('yiggle_form_wizard.field.checkbox.receipt.default_label', [], 'yiggle_form_wizard') : null;
     }
 
     #[\Override]
     public function shouldTriggerReceiptUpdate(array $config): bool
     {
-        return $this->eurosToCents($config['price'] ?? 0) > 0;
+        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
+    }
+
+    #[\Override]
+    public function prefillValue(array $config, string $raw): mixed
+    {
+        return $this->prefillBool($raw);
     }
 
     #[\Override]

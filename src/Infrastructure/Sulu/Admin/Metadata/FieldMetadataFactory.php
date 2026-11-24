@@ -9,7 +9,10 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Support\PHPStan\Types;
 
@@ -27,7 +30,7 @@ final readonly class FieldMetadataFactory
     ) {
     }
 
-    public function createFromHandler(WizardFieldTypeHandlerInterface $handler, string $locale): FormMetadata
+    public function createFromHandler(WizardFieldTypeHandlerInterface $handler, string $locale, bool $prefillable = true): FormMetadata
     {
         $key = $handler->getKey();
         $fieldType = new FormMetadata();
@@ -42,6 +45,14 @@ final readonly class FieldMetadataFactory
 
         foreach ($handler->getSuluProperties() as $propertyConfig) {
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
+        }
+
+        if ($handler instanceof PriceAwareFieldTypeHandlerInterface) {
+            $this->addVatFields($fieldType, $locale);
+        }
+
+        if ($prefillable && $handler instanceof PrefillableFieldTypeInterface) {
+            $this->addPrefillFields($fieldType, $locale, $key !== HiddenFieldTypeHandler::KEY);
         }
 
         return $fieldType;
@@ -86,7 +97,7 @@ final readonly class FieldMetadataFactory
             }
             foreach ($config['types'] as $typeName => $typeConfig) {
                 if ($this->registry->has((string) $typeName)) {
-                    $type = $this->createFromHandler($this->registry->get((string) $typeName), $locale);
+                    $type = $this->createFromHandler($this->registry->get((string) $typeName), $locale, $name !== 'rowFields');
                     if ($name === 'rowFields') {
                         $type->addItem($this->conditionFields->createConditionField('row', $locale));
                     }
@@ -143,6 +154,59 @@ final readonly class FieldMetadataFactory
             $cb->setColSpan(4);
             $typeForm->addItem($cb);
         }
+    }
+
+    private function addVatFields(FormMetadata $typeForm, string $locale): void
+    {
+        $rate = new FieldMetadata('vatRate');
+        $rate->setType('single_select');
+        $rate->setLabel($this->translator->trans('yiggle_form_wizard.admin.field.vat.rate', [], 'admin', $locale), $locale);
+        $rate->setColSpan(6);
+        $values = new OptionMetadata();
+        $values->setName('values');
+        $values->setType('collection');
+        foreach ([
+            '' => 'none',
+            '21' => 'standard',
+            '9' => 'reduced',
+            '0' => 'zero',
+            'exempt' => 'exempt',
+        ] as $value => $key) {
+            $option = new OptionMetadata();
+            $option->setName((string) $value);
+            $option->setTitle($this->translator->trans('yiggle_form_wizard.admin.field.vat.' . $key, [], 'admin', $locale), $locale);
+            $values->addValueOption($option);
+        }
+        $rate->addOption($values);
+        $typeForm->addItem($rate);
+
+        $exclusive = new FieldMetadata('pricesExcludeVat');
+        $exclusive->setType('checkbox');
+        $exclusive->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.admin.field.vat.excludes', [], 'admin', $locale), $locale));
+        $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "0"');
+        $exclusive->setColSpan(6);
+        $typeForm->addItem($exclusive);
+    }
+
+    private function addPrefillFields(FormMetadata $typeForm, string $locale, bool $lockable): void
+    {
+        $param = new FieldMetadata('prefillParam');
+        $param->setType('text_line');
+        $param->setLabel($this->translator->trans('yiggle_form_wizard.admin.field.prefill.param', [], 'admin', $locale), $locale);
+        $param->setDescription($this->translator->trans('yiggle_form_wizard.admin.field.prefill.param_info', [], 'admin', $locale), $locale);
+        $param->setColSpan(6);
+        $typeForm->addItem($param);
+
+        if (! $lockable) {
+            return;
+        }
+
+        $locked = new FieldMetadata('prefillLocked');
+        $locked->setType('checkbox');
+        $locked->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.admin.field.prefill.locked', [], 'admin', $locale), $locale));
+        $locked->setDisabledCondition('!prefillParam');
+        $locked->setColSpan(6);
+        $typeForm->addItem($locked);
     }
 
     /**

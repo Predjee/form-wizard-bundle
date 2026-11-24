@@ -42,6 +42,148 @@
                 </property>
             </properties>
         </section>
+        <section name="registration">
+            <meta>
+                <title>yiggle_form_wizard.admin.registration</title>
+            </meta>
+            <properties>
+                <property name="retentionMonths" type="single_select" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.retention.title</title>
+                        <info_text>yiggle_form_wizard.admin.retention.info</info_text>
+                    </meta>
+                    <params>
+                        <param name="default_value" value="12"/>
+                        <param name="values" type="collection">
+                            <param name="default">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.retention.default</title>
+                                </meta>
+                            </param>
+                            <param name="3">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.retention.m3</title>
+                                </meta>
+                            </param>
+                            <param name="6">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.retention.m6</title>
+                                </meta>
+                            </param>
+                            <param name="12">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.retention.m12</title>
+                                </meta>
+                            </param>
+                            <param name="24">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.retention.m24</title>
+                                </meta>
+                            </param>
+                            <param name="0">
+                                <meta>
+                                    <title>yiggle_form_wizard.admin.retention.forever</title>
+                                </meta>
+                            </param>
+                        </param>
+                    </params>
+                </property>
+                <property name="maxRegistrations" type="number" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.max_registrations</title>
+                        <info_text>yiggle_form_wizard.admin.max_registrations_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="min" value="1"/>
+                    </params>
+                </property>
+                <property name="openUntil" type="datetime" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.open_until</title>
+                        <info_text>yiggle_form_wizard.admin.open_until_info</info_text>
+                    </meta>
+                </property>
+                <property name="closedMessage" type="text_editor" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.closed_message</title>
+                        <info_text>yiggle_form_wizard.admin.closed_message_info</info_text>
+                    </meta>
+                </property>
+                <property name="discountCodesEnabled" type="checkbox" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.discount_codes_enabled</title>
+                        <info_text>yiggle_form_wizard.admin.discount_codes_enabled_info</info_text>
+                    </meta>
+                </property>
+                <property name="captchaEnabled" type="checkbox" colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.captcha</title>
+                        <info_text>yiggle_form_wizard.admin.captcha_info</info_text>
+                    </meta>
+                </property>
+            </properties>
+        </section>
+        <section name="webhooks">
+            <meta>
+                <title>yiggle_form_wizard.admin.webhooks.title</title>
+                <info_text>yiggle_form_wizard.admin.webhooks.info</info_text>
+            </meta>
+            <properties>
+                <property name="webhooks" type="block" default-type="webhook">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.webhooks.title</title>
+                    </meta>
+                    <types>
+                        <type name="webhook">
+                            <meta>
+                                <title>yiggle_form_wizard.admin.webhooks.webhook</title>
+                            </meta>
+                            <properties>
+                                <property name="url" type="url" mandatory="true" colspan="12">
+                                    <meta>
+                                        <title>yiggle_form_wizard.admin.webhooks.url</title>
+                                    </meta>
+                                    <params>
+                                        <param name="schemes" type="collection">
+                                            <param name="https://"/>
+                                        </param>
+                                        <param name="defaults" type="collection">
+                                            <param name="scheme" value="https://"/>
+                                        </param>
+                                    </params>
+                                </property>
+                                <property name="events" type="select" mandatory="true" colspan="6">
+                                    <meta>
+                                        <title>yiggle_form_wizard.admin.webhooks.events</title>
+                                    </meta>
+                                    <params>
+                                        <param name="values" type="collection">
+                                            <param name="submission.created">
+                                                <meta>
+                                                    <title>yiggle_form_wizard.admin.webhooks.event_created</title>
+                                                </meta>
+                                            </param>
+                                            <param name="submission.completed">
+                                                <meta>
+                                                    <title>yiggle_form_wizard.admin.webhooks.event_completed</title>
+                                                </meta>
+                                            </param>
+                                        </param>
+                                    </params>
+                                </property>
+                                <property name="secret" type="text_line" colspan="6" disabledCondition="true">
+                                    <meta>
+                                        <title>yiggle_form_wizard.admin.webhooks.secret</title>
+                                        <info_text>yiggle_form_wizard.admin.webhooks.secret_info</info_text>
+                                    </meta>
+                                </property>
+                                <property name="id" type="text_line" visibleCondition="false"/>
+                            </properties>
+                        </type>
+                    </types>
+                </property>
+            </properties>
+        </section>
         <section name="website">
             <meta>
                 <title>yiggle_form_wizard.admin.website_configuration</title>
@@ -86,6 +228,56 @@
                     </meta>
                     <params>
                         <param name="values" type="expression" value="service('Yiggle\\FormWizardBundle\\Infrastructure\\Sulu\\Admin\\Provider\\PaymentProviderValuesProvider').getValues()"/>
+                    </params>
+                </property>
+                <property name="currency" type="single_select" visibleCondition='paymentMode != "none"' colspan="6">
+                    <meta>
+                        <title>yiggle_form_wizard.admin.currency</title>
+                    </meta>
+                    <params>
+                        <param name="default_value" value="EUR"/>
+                        <param name="values" type="collection">
+                            <param name="EUR">
+                                <meta>
+                                    <title>EUR</title>
+                                </meta>
+                            </param>
+                            <param name="USD">
+                                <meta>
+                                    <title>USD</title>
+                                </meta>
+                            </param>
+                            <param name="GBP">
+                                <meta>
+                                    <title>GBP</title>
+                                </meta>
+                            </param>
+                            <param name="CHF">
+                                <meta>
+                                    <title>CHF</title>
+                                </meta>
+                            </param>
+                            <param name="SEK">
+                                <meta>
+                                    <title>SEK</title>
+                                </meta>
+                            </param>
+                            <param name="NOK">
+                                <meta>
+                                    <title>NOK</title>
+                                </meta>
+                            </param>
+                            <param name="DKK">
+                                <meta>
+                                    <title>DKK</title>
+                                </meta>
+                            </param>
+                            <param name="PLN">
+                                <meta>
+                                    <title>PLN</title>
+                                </meta>
+                            </param>
+                        </param>
                     </params>
                 </property>
 

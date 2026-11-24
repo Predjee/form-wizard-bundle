@@ -75,6 +75,25 @@ final readonly class ConditionRowAttributes
     }
 
     /**
+     * Rules of the later steps, so the browser can show "Finish" instead of "Next" when all of them are skipped.
+     *
+     * @param list<ConditionSet> $laterSteps
+     * @param array<string, array<string, mixed>> $visibleAnswers
+     */
+    public function forLaterSteps(string $ownStep, array $laterSteps, array $visibleAnswers): string
+    {
+        $external = [];
+        foreach ($laterSteps as $conditions) {
+            $external = array_replace_recursive($external, $this->externalAnswers($ownStep, $conditions, $visibleAnswers));
+        }
+
+        return json_encode([
+            'steps' => array_map(static fn (ConditionSet $conditions): array => $conditions->toArray(), $laterSteps),
+            'external' => $external,
+        ], \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION);
+    }
+
+    /**
      * @param array<string, array<string, mixed>> $visibleAnswers
      * @return array<string, string|bool>
      */

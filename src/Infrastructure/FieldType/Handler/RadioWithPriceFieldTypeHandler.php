@@ -6,9 +6,11 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
@@ -17,7 +19,7 @@ use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType]
-final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface
+final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
 {
     use ConvertsMoney;
 
@@ -104,11 +106,11 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $yesLabel = (string) ($config['yesLabel'] ?? $this->translator->trans('yiggle_form_wizard.export.yes', [], 'yiggle_form_wizard'));
-        $noLabel = (string) ($config['noLabel'] ?? $this->translator->trans('yiggle_form_wizard.export.no', [], 'yiggle_form_wizard'));
+        $yesLabel = (FieldConfig::of($config)->nullableString('yesLabel') ?? $this->translator->trans('yiggle_form_wizard.export.yes', [], 'yiggle_form_wizard'));
+        $noLabel = (FieldConfig::of($config)->nullableString('noLabel') ?? $this->translator->trans('yiggle_form_wizard.export.no', [], 'yiggle_form_wizard'));
 
         return [
-            'required' => (bool) ($config['required'] ?? false),
+            'required' => FieldConfig::of($config)->bool('required'),
             'choices' => [
                 $yesLabel => '1',
                 $noLabel => '0',
@@ -121,7 +123,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     #[\Override]
     public function calculatePriceInCents(array $config, mixed $value): int
     {
-        return (string) $value === '1' ? $this->eurosToCents($config['price'] ?? 0) : 0;
+        return (string) $value === '1' ? $this->eurosToCents(FieldConfig::of($config)->get('price')) : 0;
     }
 
     #[\Override]
@@ -134,10 +136,10 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     public function getReceiptDescription(array $config, mixed $value): ?string
     {
         if ((string) $value === '1') {
-            return (string) ($config['receiptLabelYes'] ?? $this->translator->trans('yiggle_form_wizard.field.radio.receipt.true_label', [], 'yiggle_form_wizard'));
+            return FieldConfig::of($config)->nullableString('receiptLabelYes') ?? $this->translator->trans('yiggle_form_wizard.field.radio.receipt.true_label', [], 'yiggle_form_wizard');
         }
         if ((string) $value === '0') {
-            return (string) ($config['receiptLabelNo'] ?? $this->translator->trans('yiggle_form_wizard.field.radio.receipt.false_label', [], 'yiggle_form_wizard'));
+            return FieldConfig::of($config)->nullableString('receiptLabelNo') ?? $this->translator->trans('yiggle_form_wizard.field.radio.receipt.false_label', [], 'yiggle_form_wizard');
         }
         return null;
     }
@@ -145,6 +147,14 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     #[\Override]
     public function shouldTriggerReceiptUpdate(array $config): bool
     {
-        return $this->eurosToCents($config['price'] ?? 0) > 0;
+        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
+    }
+
+    #[\Override]
+    public function prefillValue(array $config, string $raw): mixed
+    {
+        $value = $this->prefillBool($raw);
+
+        return $value === null ? null : ($value ? '1' : '0');
     }
 }

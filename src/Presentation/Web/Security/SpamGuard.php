@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Presentation\Web\Security;
 
-use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
+use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
 
 /**
  * Keeps bots out of public wizards without a captcha or an extra package: a hidden honeypot field,
@@ -20,8 +20,7 @@ final readonly class SpamGuard
     public const string HONEYPOT = '_fw_hp';
 
     public function __construct(
-        #[Autowire(service: 'cache.app')]
-        private CacheItemPoolInterface $cache,
+        private AttemptLimiter $limiter,
         #[Autowire(param: 'yiggle_form_wizard.spam_protection.honeypot')]
         private bool $honeypot = true,
         #[Autowire(param: 'yiggle_form_wizard.spam_protection.min_seconds')]
@@ -30,6 +29,8 @@ final readonly class SpamGuard
         private int $maxCompletions = 20,
         #[Autowire(param: 'yiggle_form_wizard.spam_protection.interval')]
         private int $interval = 3600,
+        #[Autowire(param: 'yiggle_form_wizard.spam_protection.max_previews')]
+        private int $maxPreviews = 600,
     ) {
     }
 
@@ -90,36 +91,22 @@ final readonly class SpamGuard
      */
     public function isLimited(Request $request): bool
     {
-        return $this->maxCompletions > 0 && $this->count($request) >= $this->maxCompletions;
+        return $this->limiter->isExhausted('limit', (string) $request->getClientIp(), $this->maxCompletions);
     }
 
     public function countCompletion(Request $request): void
     {
-        if ($this->maxCompletions <= 0) {
-            return;
+        if ($this->maxCompletions > 0) {
+            $this->limiter->hit('limit', (string) $request->getClientIp(), $this->interval);
         }
-        $item = $this->cache->getItem($this->limitKey($request));
-        $value = $item->isHit() && \is_array($item->get()) ? $item->get() : ['count' => 0, 'until' => time() + $this->interval];
-        $value['count'] = (int) ($value['count'] ?? 0) + 1;
-        $item->set($value);
-        $item->expiresAt(new \DateTimeImmutable('@' . (int) ($value['until'] ?? time() + $this->interval)));
-        $this->cache->save($item);
     }
 
-    private function count(Request $request): int
+    /**
+     * Receipt previews and live validation per IP address; false when the limit is reached.
+     */
+    public function allowPreview(Request $request): bool
     {
-        $item = $this->cache->getItem($this->limitKey($request));
-        $value = $item->isHit() ? $item->get() : null;
-        if (! \is_array($value) || (int) ($value['until'] ?? 0) < time()) {
-            return 0;
-        }
-
-        return (int) ($value['count'] ?? 0);
-    }
-
-    private function limitKey(Request $request): string
-    {
-        return 'yiggle_fw_limit_' . hash('sha256', (string) $request->getClientIp());
+        return $this->limiter->attempt('preview', (string) $request->getClientIp(), $this->maxPreviews, $this->interval);
     }
 
     private function key(string $name, string $wizardId): string

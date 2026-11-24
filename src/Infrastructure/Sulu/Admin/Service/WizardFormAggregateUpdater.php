@@ -11,6 +11,7 @@ use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardStepFieldInput;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardStepInput;
 use Yiggle\FormWizardBundle\Application\Exception\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
+use Yiggle\FormWizardBundle\Application\Webhook\WebhookUrlPolicy;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardFieldFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFactoryInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Factory\WizardStepFieldFactoryInterface;
@@ -19,6 +20,8 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
+use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
@@ -26,6 +29,8 @@ use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 final readonly class WizardFormAggregateUpdater
 {
     private const string FIELD_NAME = '/^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$/D';
+
+    private const array RESERVED_QUERY_PARAMS = ['return_to', 'fw_submission', 'fw_wizard_id', 'fw_sig', 'fw_expires', '_expiration', 'id'];
 
     public function __construct(
         private EntityManagerInterface $em,
@@ -42,6 +47,16 @@ final readonly class WizardFormAggregateUpdater
 
         // null = keep existing
         $form->setPublished($input->published ?? $form->isPublished());
+        if ($input->webhooks !== null) {
+            $form->setWebhooks($this->webhooks($input->webhooks, $form->getWebhooks()));
+        }
+        $form->setCurrency($input->currency !== null && preg_match('/^[A-Z]{3}$/D', $input->currency) === 1 ? $input->currency : $form->getCurrency());
+        $form->setOpenUntil($this->dateTime($input->openUntil));
+        $form->setClosedMessage(trim(strip_tags((string) $input->closedMessage)) === '' ? null : $input->closedMessage);
+        $form->setMaxRegistrations($input->maxRegistrations !== null && $input->maxRegistrations > 0 ? $input->maxRegistrations : null);
+        $form->setDiscountCodesEnabled($input->discountCodesEnabled ?? $form->isDiscountCodesEnabled());
+        $form->setRetentionMonths($this->retentionMonths($input->retentionMonths, $form->getRetentionMonths()));
+        $form->setCaptchaEnabled($input->captchaEnabled ?? $form->isCaptchaEnabled());
         $form->setEnabled($input->enabled ?? $form->isEnabled());
         $form->setShowSummary($input->showSummary ?? $form->getShowSummary());
         $form->setShowReceipt($input->showReceipt ?? $form->getShowReceipt());
@@ -211,6 +226,74 @@ final readonly class WizardFormAggregateUpdater
         );
     }
 
+    /**
+     * "default" follows `yiggle_form_wizard.retention.months`, "0" keeps submissions forever.
+     */
+    private function retentionMonths(?string $choice, ?int $current): ?int
+    {
+        return match (true) {
+            $choice === null => $current,
+            $choice === 'default' => null,
+            \in_array((int) $choice, WizardFormInterface::RETENTION_CHOICES, true) => (int) $choice,
+            default => $current,
+        };
+    }
+
+    private function dateTime(?string $value): ?\DateTimeImmutable
+    {
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
+
+        try {
+            return new \DateTimeImmutable($value);
+        } catch (\Exception) {
+            throw new InvalidWizardDefinition(\sprintf('"%s" is not a valid date and time.', $value));
+        }
+    }
+
+    /**
+     * Secrets are generated here and never taken from the request, so an editor cannot choose a weak one.
+     *
+     * @param list<array<string, mixed>> $inputs
+     * @param list<Webhook> $existing
+     * @return list<Webhook>
+     */
+    private function webhooks(array $inputs, array $existing): array
+    {
+        $secrets = [];
+        foreach ($existing as $webhook) {
+            $secrets[$webhook->id] = $webhook->secret;
+        }
+
+        $webhooks = [];
+        foreach ($inputs as $input) {
+            $url = \is_string($input['url'] ?? null) ? trim($input['url']) : '';
+            if ($url === '') {
+                continue;
+            }
+            if (! WebhookUrlPolicy::isAllowed($url)) {
+                throw new InvalidWizardDefinition(\sprintf('"%s" cannot be used for a webhook: use an https address on the internet.', $url));
+            }
+
+            $events = [];
+            foreach (\is_array($input['events'] ?? null) ? $input['events'] : [] as $event) {
+                $known = \is_string($event) ? WebhookEvent::tryFrom($event) : null;
+                if ($known !== null) {
+                    $events[] = $known;
+                }
+            }
+            if ($events === []) {
+                throw new InvalidWizardDefinition(\sprintf('Choose when the webhook "%s" is called.', $url));
+            }
+
+            $id = \is_string($input['id'] ?? null) && isset($secrets[$input['id']]) ? $input['id'] : Uuid::v7()->toRfc4122();
+            $webhooks[] = new Webhook($id, $url, array_values(array_unique($events, \SORT_REGULAR)), $secrets[$id] ?? bin2hex(random_bytes(32)));
+        }
+
+        return $webhooks;
+    }
+
     private function ensureUuid(?string $id): string
     {
         return ($id !== null && $id !== '') ? $id : Uuid::v7()->toRfc4122();
@@ -221,6 +304,8 @@ final readonly class WizardFormAggregateUpdater
      */
     private function syncSteps(WizardFormInterface $form, array $stepInputs): void
     {
+        $this->assertUniquePrefillParams($stepInputs);
+
         /** @var array<string, WizardStepInterface> $existingByUuid */
         $existingByUuid = [];
         foreach ($form->getSteps() as $existingStep) {
@@ -339,6 +424,32 @@ final readonly class WizardFormAggregateUpdater
                 throw new InvalidWizardDefinition(\sprintf('The name (key) "%s" is used more than once in "%s". Every field needs its own name.', $name, $owner));
             }
             $seen[$name] = true;
+        }
+    }
+
+    /**
+     * A link parameter fills exactly one field, and must survive in a URL without encoding.
+     *
+     * @param list<WizardStepInput> $stepInputs
+     */
+    private function assertUniquePrefillParams(array $stepInputs): void
+    {
+        $seen = [];
+        foreach ($stepInputs as $stepInput) {
+            foreach ($stepInput->fields as $fieldInput) {
+                $param = $fieldInput->getExtraData()['prefillParam'] ?? null;
+                if (! \is_string($param) || trim($param) === '') {
+                    continue;
+                }
+                $param = trim($param);
+                if (preg_match(self::FIELD_NAME, $param) !== 1 || \in_array($param, self::RESERVED_QUERY_PARAMS, true)) {
+                    throw new InvalidWizardDefinition(\sprintf('"%s" cannot be used as a name in the link. Use letters, digits, - and _ only, without spaces.', $param));
+                }
+                if (isset($seen[$param])) {
+                    throw new InvalidWizardDefinition(\sprintf('The name in the link "%s" is used by more than one field. Every field needs its own name.', $param));
+                }
+                $seen[$param] = true;
+            }
         }
     }
 

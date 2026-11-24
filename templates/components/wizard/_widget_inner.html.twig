@@ -3,6 +3,8 @@
 <div class="{{ yw_class('shell') }}">
     {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
         {% include '@YiggleFormWizard/components/wizard/_payment_result.html.twig' with { wizard: wizard, completionStatus: completionStatus, retryToken: retryToken } only %}
+    {% elseif unavailable|default(null) %}
+        {% include '@YiggleFormWizard/components/wizard/_unavailable.html.twig' with { wizard: wizard, reason: unavailable } only %}
     {% elseif isCompleted %}
         {% include '@YiggleFormWizard/components/wizard/_success.html.twig' with { wizard: wizard, wizardId: wizardId, receipt: receipt } only %}
     {% else %}
@@ -24,7 +26,8 @@
             stepCount: stepCount,
             stepsView: stepsView,
             currentStepEntity: currentStepEntity,
-            showReceipt: showReceipt|default(false)
+            showReceipt: showReceipt|default(false),
+            formAction: formAction|default(null)
         } only %}
     {% endif %}
 </div>

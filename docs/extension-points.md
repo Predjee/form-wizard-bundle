@@ -220,11 +220,13 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `receipt_lines` | `yw-receipt-lines` |
 | `receipt_line` | `yw-receipt-line` |
 | `receipt_line_description` | `yw-receipt-line-description` |
+| `receipt_vat` | `yw-receipt-vat` |
 | `receipt_total` | `yw-receipt-total` |
 | `receipt_total_value` | `yw-receipt-total-value` |
 | `receipt_mobile` | `yw-receipt-mobile` |
 | `receipt_mobile_summary` | `yw-mobile-header` |
 | `receipt_mobile_body` | `yw-mobile-body` |
+| `captcha` | `yw-captcha` |
 | `status` | `yw-success` |
 | `status_card` | `yw-success-card` |
 | `status_title` | `yw-success-title` |

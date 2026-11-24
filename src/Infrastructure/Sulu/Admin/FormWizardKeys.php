@@ -45,4 +45,20 @@ final class FormWizardKeys
     public const string FORM_STEPS = 'fw_form_steps';
 
     public const string FORM_EMAIL = 'fw_form_email';
+
+    public const string RESOURCE_KEY_WEBHOOK_ATTEMPTS = 'fw_webhook_attempts';
+
+    public const string LIST_KEY_WEBHOOK_ATTEMPTS = 'fw_webhook_attempts_list';
+
+    public const string RESOURCE_KEY_DISCOUNT_CODES = 'fw_discount_codes';
+
+    public const string LIST_KEY_DISCOUNT_CODES = 'fw_discount_codes_list';
+
+    public const string FORM_DISCOUNT_CODE = 'fw_discount_code_details';
+
+    public const string DISCOUNT_LIST_VIEW = 'yiggle_form_wizard.discount_codes_list';
+
+    public const string DISCOUNT_ADD_VIEW = 'yiggle_form_wizard.discount_code_add';
+
+    public const string DISCOUNT_EDIT_VIEW = 'yiggle_form_wizard.discount_code_edit';
 }

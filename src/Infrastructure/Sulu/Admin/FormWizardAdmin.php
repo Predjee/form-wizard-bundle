@@ -25,6 +25,11 @@ final class FormWizardAdmin extends Admin
         FormWizardKeys::EDIT_VIEW . '.steps',
         FormWizardKeys::EDIT_VIEW . '.email',
         FormWizardKeys::EDIT_VIEW . '.submissions',
+        FormWizardKeys::EDIT_VIEW . '.webhooks',
+        FormWizardKeys::DISCOUNT_ADD_VIEW,
+        FormWizardKeys::DISCOUNT_ADD_VIEW . '.details',
+        FormWizardKeys::DISCOUNT_EDIT_VIEW,
+        FormWizardKeys::DISCOUNT_EDIT_VIEW . '.details',
     ];
 
     public function __construct(
@@ -150,13 +155,30 @@ final class FormWizardAdmin extends Admin
                 ->setResourceKey(FormWizardKeys::RESOURCE_KEY_FORMS)
                 ->setFormKey(FormWizardKeys::FORM_EMAIL)
                 ->setTabTitle('yiggle_form_wizard.tabs.email')
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.test_mail')])
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.mail_preview'), new ToolbarAction('yiggle_form_wizard.test_mail')])
                 ->setParent(FormWizardKeys::EDIT_VIEW)
                 ->setOption('routerAttributesToFormRequest', ['id'])
                 ->setOption('routerAttributesToFormMetadata', ['id'])
         );
 
         $this->addSubmissionsTab($viewCollection, FormWizardKeys::EDIT_VIEW);
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(FormWizardKeys::EDIT_VIEW . '.webhooks', '/webhook-log')
+                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_WEBHOOK_ATTEMPTS)
+                ->setListKey(FormWizardKeys::LIST_KEY_WEBHOOK_ATTEMPTS)
+                ->setTabTitle('yiggle_form_wizard.webhook_attempts.tab')
+                ->addListAdapters(['table'])
+                ->addRouterAttributesToListRequest(['id'])
+                ->disableSearching()
+                ->disablePagination()
+                ->disableColumnOptions()
+                ->disableSelection()
+                ->setParent(FormWizardKeys::EDIT_VIEW)
+        );
+
+        $this->configureDiscountCodeViews($viewCollection);
     }
 
     #[\Override]
@@ -174,6 +196,7 @@ final class FormWizardAdmin extends Admin
                     FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
                         PermissionTypes::EDIT,
+                        PermissionTypes::DELETE,
                     ],
                     FormWizardKeys::PROCESSING_SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
@@ -189,6 +212,62 @@ final class FormWizardAdmin extends Admin
     public function getConfigKey(): string
     {
         return 'yiggle_form_wizard';
+    }
+
+    private function configureDiscountCodeViews(ViewCollection $viewCollection): void
+    {
+        $listActions = [];
+        if ($this->securityChecker->hasPermission(FormWizardKeys::SECURITY_CONTEXT, PermissionTypes::ADD)) {
+            $listActions[] = new ToolbarAction('sulu_admin.add');
+        }
+        if ($this->securityChecker->hasPermission(FormWizardKeys::SECURITY_CONTEXT, PermissionTypes::DELETE)) {
+            $listActions[] = new ToolbarAction('sulu_admin.delete');
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(FormWizardKeys::DISCOUNT_LIST_VIEW, '/discount-codes')
+                ->setResourceKey(FormWizardKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                ->setListKey(FormWizardKeys::LIST_KEY_DISCOUNT_CODES)
+                ->setTabTitle('yiggle_form_wizard.discount_codes.title')
+                ->addListAdapters(['table'])
+                ->addToolbarActions($listActions)
+                ->setAddView(FormWizardKeys::DISCOUNT_ADD_VIEW)
+                ->setEditView(FormWizardKeys::DISCOUNT_EDIT_VIEW)
+                ->disableColumnOptions()
+                ->setParent(FormWizardKeys::ROOT_VIEW)
+        );
+
+        foreach ([
+            FormWizardKeys::DISCOUNT_ADD_VIEW => '/discount-codes/add',
+            FormWizardKeys::DISCOUNT_EDIT_VIEW => '/discount-codes/:id',
+        ] as $view => $path) {
+            $viewCollection->add(
+                $this->viewBuilderFactory
+                    ->createViewBuilder($view, $path, 'sulu_admin.resource_tabs')
+                    ->setOption('resourceKey', FormWizardKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                    ->setOption('backView', FormWizardKeys::DISCOUNT_LIST_VIEW)
+                    ->setOption('titleProperty', 'code')
+            );
+
+            $actions = [new ToolbarAction('sulu_admin.save')];
+            if ($view === FormWizardKeys::DISCOUNT_EDIT_VIEW && $this->securityChecker->hasPermission(FormWizardKeys::SECURITY_CONTEXT, PermissionTypes::DELETE)) {
+                $actions[] = new ToolbarAction('sulu_admin.delete');
+            }
+
+            $details = $this->viewBuilderFactory->createFormViewBuilder($view . '.details', '/details');
+            if ($view === FormWizardKeys::DISCOUNT_ADD_VIEW) {
+                $details->setEditView(FormWizardKeys::DISCOUNT_EDIT_VIEW);
+            }
+            $viewCollection->add(
+                $details
+                    ->setResourceKey(FormWizardKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                    ->setFormKey(FormWizardKeys::FORM_DISCOUNT_CODE)
+                    ->setTabTitle('sulu_admin.details')
+                    ->addToolbarActions($actions)
+                    ->setParent($view)
+            );
+        }
     }
 
     // Outside the /form-wizard path, so the "manage forms" item is not marked active on the dashboard.
@@ -263,9 +342,18 @@ final class FormWizardAdmin extends Admin
             return;
         }
 
-        $toolbarActions = $this->securityChecker->hasPermission(FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT, PermissionTypes::EDIT)
-            ? [new ToolbarAction('yiggle_form_wizard.resend_confirmation')]
-            : [];
+        $canEdit = $this->securityChecker->hasPermission(FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT, PermissionTypes::EDIT);
+        $canDelete = $this->securityChecker->hasPermission(FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT, PermissionTypes::DELETE);
+
+        $listActions = [new ToolbarAction('yiggle_form_wizard.open_submission', [
+            'editable' => $canEdit,
+        ])];
+        if ($canEdit) {
+            $listActions[] = new ToolbarAction('yiggle_form_wizard.resend_confirmation');
+        }
+        if ($canDelete) {
+            $listActions[] = new ToolbarAction('sulu_admin.delete');
+        }
 
         $viewCollection->add(
             $this->viewBuilderFactory
@@ -275,9 +363,10 @@ final class FormWizardAdmin extends Admin
                 ->setTabTitle('yiggle_form_wizard.submissions.tab')
                 ->addListAdapters(['table'])
                 ->addRouterAttributesToListRequest(['id'])
-                ->addToolbarActions($toolbarActions)
+                ->addToolbarActions($listActions)
                 ->disableColumnOptions()
                 ->setParent($parent)
         );
+
     }
 }

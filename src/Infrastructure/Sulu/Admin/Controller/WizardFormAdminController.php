@@ -15,8 +15,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\DTO\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Application\Exception\InvalidWizardDefinition;
+use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
@@ -33,6 +35,8 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private readonly RestHelperInterface $restHelper,
+        private readonly CapacityService $capacity,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -47,7 +51,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         $this->restHelper->initializeListBuilder($listBuilder, $fieldDescriptors);
 
         $representation = new PaginatedRepresentation(
-            $listBuilder->execute(),
+            array_map($this->withPlaces(...), $listBuilder->execute()),
             'fw_forms',
             (int) $listBuilder->getCurrentPage(),
             (int) $listBuilder->getLimit(),
@@ -135,5 +139,29 @@ final class WizardFormAdminController extends AbstractController implements Secu
     public function getLocale(Request $request): ?string
     {
         return null;
+    }
+
+    /**
+     * "12 of 50 places taken" for forms with a maximum, the number of registrations otherwise.
+     *
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private function withPlaces(array $row): array
+    {
+        $form = \is_string($row['id'] ?? null) ? $this->forms->find($row['id']) : null;
+        if ($form === null) {
+            return $row;
+        }
+
+        $places = $this->capacity->places($form);
+        $row['places'] = $places['max'] === null
+            ? (string) $places['taken']
+            : $this->translator->trans('yiggle_form_wizard.admin.places_taken', [
+                '{taken}' => $places['taken'],
+                '{max}' => $places['max'],
+            ], 'admin');
+
+        return $row;
     }
 }

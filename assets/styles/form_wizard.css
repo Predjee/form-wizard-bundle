@@ -646,6 +646,25 @@
     font-variant-numeric: tabular-nums;
 }
 
+.yw-shell .yw-receipt-vat {
+    margin: 0 0 0.75rem;
+    color: var(--yw-muted);
+}
+
+.yw-shell .yw-receipt-vat .yw-receipt-line {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.yw-shell .yw-receipt-vat dt,
+.yw-shell .yw-receipt-vat dd {
+    margin: 0;
+}
+
+.yw-shell .yw-receipt-vat dd {
+    font-variant-numeric: tabular-nums;
+}
+
 .yw-shell .yw-receipt-line small {
     display: block;
     margin-top: 2px;

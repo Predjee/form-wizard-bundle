@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
@@ -20,10 +21,18 @@ use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
+use Yiggle\FormWizardBundle\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
+use Yiggle\FormWizardBundle\Infrastructure\Maker\MakeWizardFieldType;
+use Yiggle\FormWizardBundle\Infrastructure\Maker\MakeWizardPaymentProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Payment\Attribute\AsPaymentProvider;
+use Yiggle\FormWizardBundle\Infrastructure\Payment\Fake\FakePaymentProvider;
+use Yiggle\FormWizardBundle\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
+use Yiggle\FormWizardBundle\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
+use Yiggle\FormWizardBundle\Presentation\Web\Twig\Component\FormWizard;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 final class YiggleFormWizardBundle extends AbstractBundle
 {
@@ -153,13 +162,27 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         ->scalarNode('failure_transport')->defaultValue('failed')->cannotBeEmpty()->end()
                     ->end()
                 ->end()
+                ->arrayNode('capacity')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('reservation_minutes')
+                            ->info('How long an open payment holds a place on a form with a maximum.')
+                            ->defaultValue(30)
+                            ->min(1)
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('retention')
                     ->addDefaultsIfNotSet()
                     ->children()
                         ->integerNode('months')
-                            ->info('Default retention for yiggle:form-wizard:purge-submissions; null keeps submissions until you pass --older-than.')
+                            ->info('Retention for forms set to "default"; null keeps their submissions until you pass --older-than.')
                             ->defaultNull()
                             ->min(1)
+                        ->end()
+                        ->booleanNode('anonymize_paid')
+                            ->info('Keep paid and refunded submissions without answers and files instead of deleting them.')
+                            ->defaultFalse()
                         ->end()
                     ->end()
                 ->end()
@@ -182,6 +205,37 @@ final class YiggleFormWizardBundle extends AbstractBundle
                             ->defaultValue(3600)
                             ->min(60)
                         ->end()
+                        ->integerNode('max_previews')
+                            ->info('Receipt previews and live validations per IP address per interval; 0 disables the limit.')
+                            ->defaultValue(600)
+                            ->min(0)
+                        ->end()
+                        ->integerNode('max_discount_attempts')
+                            ->info('Wrong discount codes per IP address per interval; 0 disables the limit.')
+                            ->defaultValue(10)
+                            ->min(0)
+                        ->end()
+                        ->integerNode('max_customer_mails')
+                            ->info('Customer mails to one e-mail address per interval; 0 disables the limit.')
+                            ->defaultValue(5)
+                            ->min(0)
+                        ->end()
+                        ->arrayNode('captcha')
+                            ->addDefaultsIfNotSet()
+                            ->validate()
+                                ->ifTrue(static fn (array $captcha): bool => $captcha['provider'] !== null && (trim((string) $captcha['site_key']) === '' || trim((string) $captcha['secret_key']) === ''))
+                                ->thenInvalid('The captcha needs "site_key" and "secret_key".')
+                            ->end()
+                            ->children()
+                                ->enumNode('provider')
+                                    ->info('Captcha for forms with "Ask for a captcha". Null: register your own CaptchaVerifierInterface service, or none.')
+                                    ->values([null, 'turnstile'])
+                                    ->defaultNull()
+                                ->end()
+                                ->scalarNode('site_key')->defaultNull()->end()
+                                ->scalarNode('secret_key')->defaultNull()->end()
+                            ->end()
+                        ->end()
                     ->end()
                 ->end()
                 ->arrayNode('payment')
@@ -189,10 +243,29 @@ final class YiggleFormWizardBundle extends AbstractBundle
                     ->children()
                         ->arrayNode('mollie')
                             ->addDefaultsIfNotSet()
+                            ->validate()
+                                ->ifTrue(static fn (array $mollie): bool => $mollie['enabled'] === true && trim((string) $mollie['api_key']) === '')
+                                ->thenInvalid('Mollie is enabled but "yiggle_form_wizard.payment.mollie.api_key" is empty. Set the API key, or set "enabled: false".')
+                            ->end()
                             ->children()
-                                ->booleanNode('enabled')->defaultTrue()->end()
+                                ->booleanNode('enabled')
+                                    ->info('Null enables Mollie when an API key is set.')
+                                    ->defaultNull()
+                                ->end()
                                 ->scalarNode('api_key')->defaultNull()->end()
-                                ->scalarNode('webhook_url_base')->defaultNull()->end()
+                                ->scalarNode('webhook_url_base')
+                                    ->info('Public base URL Mollie calls the webhook on, for example a tunnel to localhost.')
+                                    ->defaultNull()
+                                ->end()
+                            ->end()
+                        ->end()
+                        ->arrayNode('fake')
+                            ->addDefaultsIfNotSet()
+                            ->children()
+                                ->booleanNode('enabled')
+                                    ->info('Test provider with "Paid", "Cancelled" and "Failed" buttons. Null enables it in debug mode only.')
+                                    ->defaultNull()
+                                ->end()
                             ->end()
                         ->end()
                     ->end()
@@ -206,6 +279,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
     #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        $builder->setParameter('yiggle_form_wizard.config', $config);
         $builder->setParameter(
             'yiggle_form_wizard.notifiers.email.default_from_email',
             $config['notifiers']['email']['default_from_email']
@@ -240,16 +314,21 @@ final class YiggleFormWizardBundle extends AbstractBundle
             'yiggle_form_wizard.limits.max_repeatable_rows',
             $config['limits']['max_repeatable_rows']
         );
+        $builder->setParameter('yiggle_form_wizard.capacity.reservation_minutes', $config['capacity']['reservation_minutes']);
         $builder->setParameter('yiggle_form_wizard.retention.months', $config['retention']['months']);
+        $builder->setParameter('yiggle_form_wizard.retention.anonymize_paid', $config['retention']['anonymize_paid']);
         $builder->setParameter('yiggle_form_wizard.processing.queue_transport', $config['processing']['queue_transport']);
         $builder->setParameter('yiggle_form_wizard.processing.failure_transport', $config['processing']['failure_transport']);
         $builder->setParameter('yiggle_form_wizard.theme.classes', array_map(strval(...), $config['theme']['classes']));
         $builder->setParameter('yiggle_form_wizard.theme.heading_level', $config['theme']['heading_level']);
         $builder->setParameter('yiggle_form_wizard.theme.page_template', $config['theme']['page_template']);
-        foreach (['honeypot', 'min_seconds', 'max_completions', 'interval'] as $option) {
+        foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts'] as $option) {
             $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
         }
-        $builder->setParameter('yiggle_form_wizard.payment.mollie.enabled', $config['payment']['mollie']['enabled']);
+        $builder->setParameter(
+            'yiggle_form_wizard.payment.mollie.enabled',
+            $config['payment']['mollie']['enabled'] ?? trim((string) $config['payment']['mollie']['api_key']) !== '',
+        );
         $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $config['payment']['mollie']['api_key']);
         $builder->setParameter(
             'yiggle_form_wizard.payment.mollie.webhook_url_base',
@@ -276,6 +355,41 @@ final class YiggleFormWizardBundle extends AbstractBundle
 
         if (($config['enable_sulu'] ?? true) === true) {
             $container->import('../config/services_sulu.php');
+        }
+
+        if ($config['payment']['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug')) {
+            $container->services()
+                ->set(FakePaymentProvider::class)
+                ->autowire()
+                ->arg('$uriSigner', service('yiggle_form_wizard.uri_signer'))
+                ->tag('yiggle_form_wizard.payment_provider', [
+                    'alias' => FakePaymentProvider::ALIAS,
+                ]);
+        }
+
+        if (class_exists(\Symfony\UX\TwigComponent\Attribute\AsTwigComponent::class)) {
+            $container->services()->set(FormWizard::class)->autoconfigure();
+        }
+
+        if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
+            $container->services()->set(RetentionScheduleProvider::class)->autoconfigure();
+            $container->services()->set(PurgeExpiredSubmissionsHandler::class)->autowire()->autoconfigure();
+        }
+
+        $captcha = $config['spam_protection']['captcha'];
+        if ($captcha['provider'] === 'turnstile') {
+            $container->services()
+                ->set(TurnstileCaptchaVerifier::class)
+                ->autowire()
+                ->arg('$siteKey', (string) $captcha['site_key'])
+                ->arg('$secretKey', (string) $captcha['secret_key']);
+            $container->services()->alias(CaptchaVerifierInterface::class, TurnstileCaptchaVerifier::class);
+        }
+
+        if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
+            foreach ([MakeWizardFieldType::class, MakeWizardPaymentProvider::class] as $maker) {
+                $container->services()->set($maker)->tag('maker.command');
+            }
         }
 
         if (class_exists(\Mollie\Api\MollieApiClient::class)) {
@@ -343,6 +457,22 @@ final class YiggleFormWizardBundle extends AbstractBundle
 
         $builder->prependExtensionConfig('sulu_admin', [
             'field_type_options' => [
+                'selection' => [
+                    'wizard_selection' => [
+                        'default_type' => 'list_overlay',
+                        'resource_key' => FormWizardKeys::RESOURCE_KEY_FORMS,
+                        'types' => [
+                            'list_overlay' => [
+                                'adapter' => 'table',
+                                'list_key' => FormWizardKeys::LIST_KEY_FORMS,
+                                'display_properties' => ['title'],
+                                'icon' => 'su-forms',
+                                'label' => 'yiggle_form_wizard.discount_codes.forms_label',
+                                'overlay_title' => 'yiggle_form_wizard.select_form',
+                            ],
+                        ],
+                    ],
+                ],
                 'single_selection' => [
                     'single_wizard_selection' => [
                         'default_type' => 'list_overlay',
@@ -385,9 +515,21 @@ final class YiggleFormWizardBundle extends AbstractBundle
                         'list' => 'fw_processing_unconfirmed',
                     ],
                 ],
+                FormWizardKeys::RESOURCE_KEY_WEBHOOK_ATTEMPTS => [
+                    'routes' => [
+                        'list' => 'fw_webhook_attempts_list',
+                    ],
+                ],
+                FormWizardKeys::RESOURCE_KEY_DISCOUNT_CODES => [
+                    'routes' => [
+                        'list' => 'fw_discount_codes_list',
+                        'detail' => 'fw_discount_codes_detail',
+                    ],
+                ],
                 FormWizardKeys::RESOURCE_KEY_SUBMISSIONS => [
                     'routes' => [
                         'list' => 'fw_submissions_list',
+                        'detail' => 'fw_submissions_detail',
                     ],
                 ],
             ],

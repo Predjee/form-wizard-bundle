@@ -37,7 +37,7 @@ final class WizardContentController extends ContentController
             $wizardId = $payload['_wizard_id'] ?? null;
 
             if (\is_string($wizardId) && $wizardId !== '') {
-                $result = $this->wizardRuntime->run($request, $wizardId, 'EUR');
+                $result = $this->wizardRuntime->run($request, $wizardId);
 
                 if ($result->response) {
                     return $result->response;
@@ -90,7 +90,7 @@ final class WizardContentController extends ContentController
                 continue;
             }
 
-            $result = $this->wizardRuntime->run($request, $uuid, 'EUR');
+            $result = $this->wizardRuntime->run($request, $uuid);
             if (! $result->notFound && ! $result->response) {
                 $wizardViews[$key] = $result->viewData;
             }

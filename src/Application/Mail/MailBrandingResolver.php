@@ -45,7 +45,9 @@ final readonly class MailBrandingResolver
         #[Autowire(param: 'yiggle_form_wizard.mail.footer_text')]
         private ?string $footerText = null,
         private ?MailLogoUrlResolverInterface $logoUrls = null,
-        /** @var array<string, mixed> */
+        /**
+         * @var array<string, mixed>
+         */
         #[Autowire(param: 'yiggle_form_wizard.mail.theme')]
         private array $theme = [],
     ) {

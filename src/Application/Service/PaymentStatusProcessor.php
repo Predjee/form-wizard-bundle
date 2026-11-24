@@ -54,6 +54,9 @@ final readonly class PaymentStatusProcessor
 
         if ($oldStatus !== $newStatus) {
             $submission->setStatus($newStatus);
+            if ($newStatus === PaymentStatus::Completed) {
+                $submission->setPaidAt(new \DateTimeImmutable());
+            }
             $this->submissions->save($submission);
         }
 

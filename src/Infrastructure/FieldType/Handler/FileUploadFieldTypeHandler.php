@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileKind;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
@@ -135,13 +136,13 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $maxSize = (int) ($config['maxSizeMb'] ?? 0);
+        $maxSize = FieldConfig::of($config)->int('maxSizeMb', 0);
 
         return [
-            'kinds' => \is_array($config['kinds'] ?? null) ? $config['kinds'] : [],
+            'kinds' => FieldConfig::of($config)->strings('kinds'),
             'max_size_mb' => $maxSize > 0 ? min($maxSize, $this->maxFileSizeMb) : $this->maxFileSizeMb,
-            'max_files' => max(1, (int) ($config['maxFiles'] ?? 1)),
-            'help' => $config['help'] ?? null,
+            'max_files' => max(1, FieldConfig::of($config)->int('maxFiles', 1)),
+            'help' => FieldConfig::of($config)->nullableString('help'),
         ];
     }
 
@@ -150,7 +151,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
      */
     public static function sendsAttachments(array $config): bool
     {
-        return ($config['adminMail'] ?? self::ADMIN_MAIL_LINK) === self::ADMIN_MAIL_ATTACHMENT;
+        return FieldConfig::of($config)->string('adminMail', self::ADMIN_MAIL_LINK) === self::ADMIN_MAIL_ATTACHMENT;
     }
 
     #[\Override]

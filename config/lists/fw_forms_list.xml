@@ -13,6 +13,11 @@
             <entity-name>Yiggle\FormWizardBundle\Domain\Entity\WizardForm</entity-name>
         </property>
 
+        <property name="places" translation="yiggle_form_wizard.admin.places" visibility="yes" sortable="false">
+            <field-name>maxRegistrations</field-name>
+            <entity-name>Yiggle\FormWizardBundle\Domain\Entity\WizardForm</entity-name>
+        </property>
+
         <property name="enabled" translation="yiggle_form_wizard.admin.enabled" visibility="yes" type="bool">
             <field-name>enabled</field-name>
             <entity-name>Yiggle\FormWizardBundle\Domain\Entity\WizardForm</entity-name>

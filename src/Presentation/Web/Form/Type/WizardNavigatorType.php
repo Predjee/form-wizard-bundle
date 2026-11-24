@@ -6,11 +6,14 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Flow\FormFlowCursor;
+use Symfony\Component\Form\Flow\FormFlowInterface;
 use Symfony\Component\Form\Flow\Type\FinishFlowType;
 use Symfony\Component\Form\Flow\Type\NextFlowType;
 use Symfony\Component\Form\Flow\Type\PreviousFlowType;
 use Symfony\Component\Form\Flow\Type\ResetFlowType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -47,6 +50,14 @@ final class WizardNavigatorType extends AbstractType
     }
 
     #[\Override]
+    public function buildView(FormView $view, FormInterface $form, array $options): void
+    {
+        $root = $form->getRoot();
+        $view->vars['label_finish'] = $options['label_finish'];
+        $view->vars['finish_hint'] = $root instanceof FormFlowInterface ? ($options['finish_hint'])($root->getCursor()) : null;
+    }
+
+    #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
@@ -60,6 +71,7 @@ final class WizardNavigatorType extends AbstractType
             'label_finish' => 'yiggle_form_wizard.wizard.finish',
             'is_last_step' => static fn (FormFlowCursor $cursor): bool => $cursor->isLastStep(),
             'can_move_back' => static fn (FormFlowCursor $cursor): bool => ! $cursor->isFirstStep(),
+            'finish_hint' => static fn (FormFlowCursor $cursor): ?string => null,
         ]);
 
         $resolver->setAllowedTypes('label_reset', 'string');
@@ -68,5 +80,6 @@ final class WizardNavigatorType extends AbstractType
         $resolver->setAllowedTypes('label_finish', 'string');
         $resolver->setAllowedTypes('is_last_step', 'callable');
         $resolver->setAllowedTypes('can_move_back', 'callable');
+        $resolver->setAllowedTypes('finish_hint', 'callable');
     }
 }

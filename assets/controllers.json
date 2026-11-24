@@ -16,6 +16,10 @@
       "repeatable": {
         "enabled": true,
         "fetch": "eager"
+      },
+      "captcha": {
+        "enabled": true,
+        "fetch": "lazy"
       }
     }
   },

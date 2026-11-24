@@ -35,6 +35,8 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         private EventBusInterface $eventBus,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private ?UploadFinalizer $uploads = null,
+        private DiscountResolver $discounts = new DiscountResolver(),
+        private ?CapacityService $capacity = null,
     ) {
     }
 
@@ -43,7 +45,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
      */
     public function create(WizardFormInterface $wizard, WizardFlowData $data, string $currency): array
     {
-        $submittedData = $this->conditionEvaluator->visibleFields($wizard, $data->steps)->filter($data->steps);
+        $submittedData = $this->discounts->snapshot($wizard, $this->conditionEvaluator->visibleFields($wizard, $data->steps)->filter($data->steps));
         $request = $this->requestStack->getCurrentRequest();
         $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
 
@@ -65,7 +67,12 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         $noPaymentRequired = $wizard->getPaymentMode() === PaymentMode::None || $receipt->getTotalCents() <= 0;
         $submission->setStatus($noPaymentRequired ? PaymentStatus::Completed : PaymentStatus::Pending);
 
-        $this->submissions->save($submission);
+        $save = fn () => $this->submissions->save($submission);
+        if ($this->capacity !== null) {
+            $this->capacity->guard($wizard, $submittedData, $save);
+        } else {
+            $save();
+        }
         $this->eventBus->dispatch(new WizardSubmissionCreatedEvent($wizard, $submission, $submittedData));
 
         return [

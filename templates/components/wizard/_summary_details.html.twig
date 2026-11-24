@@ -19,7 +19,7 @@
                 {% for line in ungrouped %}
                     <div class="{{ yw_class('summary_row') }}">
                         <dt>{{ line.label ?? '-' }}</dt>
-                        <dd>{{ (line.amountCents / 100)|format_currency('EUR') }}</dd>
+                        <dd>{{ (line.amountCents / 100)|format_currency(receipt.currency|default('EUR')) }}</dd>
                     </div>
                 {% endfor %}
             </dl>
@@ -37,7 +37,7 @@
                             <span class="{{ yw_class('summary_badge') }}">
                                  {{ line.label ?? line.name }}
                                 {% if line.amountCents > 0 %}
-                                    <span class="{{ yw_class('summary_price') }}">(+{{ (line.amountCents / 100)|format_currency('EUR') }})</span>
+                                    <span class="{{ yw_class('summary_price') }}">(+{{ (line.amountCents / 100)|format_currency(receipt.currency|default('EUR')) }})</span>
                                 {% endif %}
                             </span>
                         {% endfor %}

@@ -16,19 +16,25 @@ use Yiggle\FormWizardBundle\Application\Export\ExportAmount;
 final class XlsxWriter
 {
     private const int STYLE_HEADER = 1;
+
     private const int STYLE_DATE = 2;
+
     private const int STYLE_AMOUNT = 3;
 
-    /** @var resource */
+    /**
+     * @var resource
+     */
     private $rows;
 
-    private string $rowsPath;
+    private readonly string $rowsPath;
 
     private int $rowCount = 0;
 
     private int $columnCount = 0;
 
-    /** @var array<int, int> */
+    /**
+     * @var array<int, int>
+     */
     private array $widths = [];
 
     public function __construct(

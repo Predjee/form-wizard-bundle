@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -40,15 +41,15 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
 
         $constraints[] = new Assert\Type(\DateTimeInterface::class);
 
-        if (! empty($config['min']) && is_string($config['min'])) {
-            $min = \DateTimeImmutable::createFromFormat('Y-m-d', $config['min']) ?: null;
+        if (FieldConfig::of($config)->has('min')) {
+            $min = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('min')) ?: null;
             if ($min) {
                 $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_form_wizard.admin.field.date.min', [], 'yiggle_form_wizard'));
             }
         }
 
-        if (! empty($config['max']) && is_string($config['max'])) {
-            $max = \DateTimeImmutable::createFromFormat('Y-m-d', $config['max']) ?: null;
+        if (FieldConfig::of($config)->has('max')) {
+            $max = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('max')) ?: null;
             if ($max) {
                 $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_form_wizard.admin.field.date.max', [], 'yiggle_form_wizard'));
             }
@@ -56,27 +57,26 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
 
         // Ages are counted on the day the form is filled in, e.g. a date of birth for children of 4 to 12.
         $today = new \DateTimeImmutable('today');
-        $minAge = $this->years($config['minAge'] ?? null);
+        $minAge = $this->years(FieldConfig::of($config)->get('minAge'));
         if ($minAge !== null) {
             $constraints[] = new Assert\LessThanOrEqual(
                 value: $today->modify(\sprintf('-%d years', $minAge)),
-                message: $this->translator->trans('yiggle_form_wizard.validation.age.min', ['%age%' => $minAge], 'yiggle_form_wizard'),
+                message: $this->translator->trans('yiggle_form_wizard.validation.age.min', [
+                    '%age%' => $minAge,
+                ], 'yiggle_form_wizard'),
             );
         }
-        $maxAge = $this->years($config['maxAge'] ?? null);
+        $maxAge = $this->years(FieldConfig::of($config)->get('maxAge'));
         if ($maxAge !== null) {
             $constraints[] = new Assert\GreaterThan(
                 value: $today->modify(\sprintf('-%d years', $maxAge + 1)),
-                message: $this->translator->trans('yiggle_form_wizard.validation.age.max', ['%age%' => $maxAge], 'yiggle_form_wizard'),
+                message: $this->translator->trans('yiggle_form_wizard.validation.age.max', [
+                    '%age%' => $maxAge,
+                ], 'yiggle_form_wizard'),
             );
         }
 
         return $constraints;
-    }
-
-    private function years(mixed $value): ?int
-    {
-        return is_numeric($value) && (int) $value >= 0 && (int) $value <= 150 ? (int) $value : null;
     }
 
     #[\Override]
@@ -106,7 +106,13 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                     'title' => 'yiggle_form_wizard.admin.field.date.min_age',
                 ],
                 'colspan' => 6,
-                'params' => [['name' => 'min', 'value' => '0'], ['name' => 'step', 'value' => '1']],
+                'params' => [[
+                    'name' => 'min',
+                    'value' => '0',
+                ], [
+                    'name' => 'step',
+                    'value' => '1',
+                ]],
             ],
             [
                 'name' => 'maxAge',
@@ -115,7 +121,13 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
                     'title' => 'yiggle_form_wizard.admin.field.date.max_age',
                 ],
                 'colspan' => 6,
-                'params' => [['name' => 'min', 'value' => '0'], ['name' => 'step', 'value' => '1']],
+                'params' => [[
+                    'name' => 'min',
+                    'value' => '0',
+                ], [
+                    'name' => 'step',
+                    'value' => '1',
+                ]],
             ],
         ];
     }
@@ -125,18 +137,23 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
     {
         $attr = [];
 
-        if (! empty($config['min'])) {
-            $attr['min'] = (string) $config['min'];
+        if (FieldConfig::of($config)->has('min')) {
+            $attr['min'] = FieldConfig::of($config)->string('min');
         }
-        if (! empty($config['max'])) {
-            $attr['max'] = (string) $config['max'];
+        if (FieldConfig::of($config)->has('max')) {
+            $attr['max'] = FieldConfig::of($config)->string('max');
         }
 
         return [
-            'required' => (bool) ($config['required'] ?? false),
+            'required' => FieldConfig::of($config)->bool('required'),
             'widget' => 'single_text',
             'html5' => true,
             'attr' => $attr,
         ];
+    }
+
+    private function years(mixed $value): ?int
+    {
+        return is_numeric($value) && (int) $value >= 0 && (int) $value <= 150 ? (int) $value : null;
     }
 }

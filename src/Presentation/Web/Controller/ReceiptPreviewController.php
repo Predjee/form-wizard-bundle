@@ -11,6 +11,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
 use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository;
+use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
+use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
 
 /**
  * @internal Controller that returns a Turbo Stream updating the receipt preview.
@@ -21,6 +23,8 @@ final class ReceiptPreviewController extends AbstractController
     public function __construct(
         private readonly WizardFormRepository $wizardFormRepository,
         private readonly ReceiptResolver $receiptResolver,
+        private readonly WizardPrefill $prefill,
+        private readonly ?SpamGuard $spamGuard = null,
     ) {
     }
 
@@ -32,8 +36,17 @@ final class ReceiptPreviewController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        if ($this->spamGuard?->allowPreview($request) === false) {
+            return new Response('', Response::HTTP_TOO_MANY_REQUESTS);
+        }
+
         $savedArray = $request->getSession()->get('wizard_' . $wizard->getUuid());
         $postData = $request->request->all('wizard_flow');
+        // Locked and hidden fields are disabled, so the browser does not post them.
+        foreach ($this->prefill->enforced($request, $wizard) as $stepUuid => $values) {
+            $posted = $postData[$stepUuid] ?? [];
+            $postData[$stepUuid] = array_replace(\is_array($posted) ? $posted : [], $values);
+        }
 
         $receipt = $this->receiptResolver->fromSessionWithPost(
             wizard: $wizard,

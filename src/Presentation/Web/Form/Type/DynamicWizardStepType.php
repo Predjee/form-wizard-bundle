@@ -13,7 +13,12 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
+use Yiggle\FormWizardBundle\Application\Service\CapacityService;
+use Yiggle\FormWizardBundle\Application\Service\DiscountResolver;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
@@ -21,7 +26,9 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
+use Yiggle\FormWizardBundle\Presentation\Web\Form\Discount\DiscountCodeField;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Receipt\ReceiptTriggerDecider;
+use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
 
 /**
  * @extends AbstractType<mixed>
@@ -35,6 +42,10 @@ final class DynamicWizardStepType extends AbstractType
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
         private readonly ConditionRowAttributes $conditionRowAttributes,
         private readonly ConditionalFieldOptions $conditionalFieldOptions,
+        private readonly WizardPrefill $prefill,
+        private readonly DiscountCodeField $discountCodeField,
+        private readonly ?CapacityService $capacity = null,
+        private readonly ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -50,6 +61,8 @@ final class DynamicWizardStepType extends AbstractType
         $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $savedAnswers);
         $visibleAnswers = $visibility->filter($savedAnswers);
         $context = new ConditionContext($visibleAnswers);
+        [$suggested, $enforced] = $this->prefilledValues($step);
+        $fullOptions = $this->capacity?->fullOptions($step->getForm())[$step->getUuid()] ?? [];
 
         foreach ($stepFields as $stepField) {
             $wizardField = $stepField->getField();
@@ -71,8 +84,19 @@ final class DynamicWizardStepType extends AbstractType
                 'data-yw-width' => $col,
             ]);
 
+            if (\array_key_exists($name, $enforced)) {
+                $fieldOptions['data'] = $enforced[$name];
+                $fieldOptions['disabled'] = true;
+            } elseif (\array_key_exists($name, $suggested) && ! \array_key_exists($name, $savedAnswers[$step->getUuid()] ?? [])) {
+                $fieldOptions['data'] = $suggested[$name];
+            }
+
             if ($this->receiptTriggerDecider->shouldAttach($handler, $config)) {
                 $fieldOptions['attr'] = $this->receiptTriggerDecider->withReceiptTriggerAttr($fieldOptions['attr'] ?? []);
+            }
+
+            if (($fullOptions[$name] ?? []) !== []) {
+                $fieldOptions = $this->withFullOptions($fieldOptions, $fullOptions[$name]);
             }
 
             /** @var class-string<FormTypeInterface<mixed>> $type */
@@ -80,15 +104,23 @@ final class DynamicWizardStepType extends AbstractType
             $definitions[$name] = [$type, $fieldOptions, $stepField];
 
             $hidden = ! $visibility->isVisible($step->getUuid(), $name);
-            $builder->add($name, $type, $this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden));
+            $builder->add($name, $type, $this->disableFull($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden), $fullOptions[$name] ?? []));
+        }
+
+        $wizard = $step->getForm();
+        if ($wizard->isDiscountCodesEnabled() && $this->isLastStep($step)) {
+            [$type, $options] = $this->discountCodeField->definition($wizard);
+            $builder->add(DiscountResolver::CODE_FIELD, $type, $options);
         }
 
         $hiddenOnSubmit = [];
-        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($step, $definitions, $context, &$hiddenOnSubmit): void {
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($step, $definitions, $context, $enforced, $fullOptions, &$hiddenOnSubmit): void {
             $data = $event->getData();
             if (! \is_array($data)) {
                 $data = [];
             }
+            // Disabled fields are not posted; their enforced value still drives the conditions.
+            $data = array_replace($data, $enforced);
 
             $form = $event->getForm();
             $answers = $this->savedAnswers($step);
@@ -104,14 +136,16 @@ final class DynamicWizardStepType extends AbstractType
                 }
 
                 $form->remove($name);
-                $form->add($name, $type, $this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden));
+                $form->add($name, $type, $this->disableFull($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden), $fullOptions[$name] ?? []));
             }
 
             $event->setData($data);
         });
-        $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) use (&$hiddenOnSubmit): void {
+        $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) use ($enforced, &$hiddenOnSubmit): void {
             $data = $event->getData();
             if (\is_array($data)) {
+                // Symfony does not map disabled fields back, so the enforced values are written here.
+                $data = array_replace($data, $enforced);
                 foreach ($hiddenOnSubmit as $name) {
                     unset($data[$name]);
                 }
@@ -155,6 +189,79 @@ final class DynamicWizardStepType extends AbstractType
             $context->answers,
             static fn (): array => $context->answers,
         );
+    }
+
+    /**
+     * Full options stay visible but cannot be chosen, and the server refuses them whatever is posted.
+     *
+     * @param array<string, mixed> $fieldOptions
+     * @param list<string> $full
+     * @return array<string, mixed>
+     */
+    private function withFullOptions(array $fieldOptions, array $full): array
+    {
+        $suffix = $this->translator?->trans('yiggle_form_wizard.capacity.option_full_label', [], 'yiggle_form_wizard') ?? 'Full';
+        $fieldOptions['choice_label'] = static fn (mixed $choice, string $label, string $value): string => \in_array($value, $full, true) ? $label . ' – ' . $suffix : $label;
+        $fieldOptions['constraints'][] = new Assert\Callback(function (mixed $value, ExecutionContextInterface $context) use ($full): void {
+            foreach (\is_array($value) ? $value : [$value] as $chosen) {
+                if (\is_scalar($chosen) && \in_array((string) $chosen, $full, true)) {
+                    $context->addViolation($this->translator?->trans('yiggle_form_wizard.capacity.option_full', [], 'yiggle_form_wizard') ?? 'This option is full.');
+
+                    return;
+                }
+            }
+        });
+
+        return $fieldOptions;
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     * @param list<string> $full
+     * @return array<string, mixed>
+     */
+    private function disableFull(array $options, array $full): array
+    {
+        if ($full === []) {
+            return $options;
+        }
+
+        $attributes = $options['choice_attr'] ?? [];
+        $options['choice_attr'] = static function (mixed $choice, string $label, string $value) use ($attributes, $full): array {
+            $attr = \is_callable($attributes) ? $attributes($choice, $label, $value) : ($attributes[$label] ?? []);
+            if (\in_array($value, $full, true)) {
+                $attr['disabled'] = 'disabled';
+            }
+
+            return \is_array($attr) ? $attr : [];
+        };
+
+        return $options;
+    }
+
+    private function isLastStep(WizardStepInterface $step): bool
+    {
+        $positions = array_map(static fn (WizardStepInterface $other): int => $other->getPosition(), iterator_to_array($step->getForm()->getSteps(), false));
+
+        return $positions === [] || $step->getPosition() >= max($positions);
+    }
+
+    /**
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>}
+     */
+    private function prefilledValues(WizardStepInterface $step): array
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request === null) {
+            return [[], []];
+        }
+
+        $wizard = $step->getForm();
+
+        return [
+            $this->prefill->suggested($request, $wizard)[$step->getUuid()] ?? [],
+            $this->prefill->enforced($request, $wizard)[$step->getUuid()] ?? [],
+        ];
     }
 
     /**

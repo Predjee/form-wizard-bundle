@@ -4,6 +4,8 @@
   "description": "Yiggle Form Wizard Bundle with Sulu Admin integration",
   "license": "MIT",
   "peerDependencies": {
+    "@ckeditor/ckeditor5-core": "*",
+    "@ckeditor/ckeditor5-widget": "*",
     "mobx": "^4.0.0 || ^5.0.0",
     "mobx-react": "^5.0.0",
     "react": "^16.8.0 || ^17.0.0",

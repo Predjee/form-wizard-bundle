@@ -26,6 +26,11 @@
         "name": "yw-repeatable",
         "fetch": "eager",
         "enabled": true
+      },
+      "captcha": {
+        "main": "controllers/captcha_controller.js",
+        "fetch": "lazy",
+        "enabled": true
       }
     },
     "importmap": {

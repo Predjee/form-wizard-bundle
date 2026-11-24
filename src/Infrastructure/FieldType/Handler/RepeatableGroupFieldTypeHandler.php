@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\WizardFieldTypeRegistry;
@@ -134,8 +135,8 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
     {
         return [
             'fields_config' => $config,
-            'label' => $config['label'] ?? null,
-            'required' => (bool) ($config['required'] ?? false),
+            'label' => FieldConfig::of($config)->nullableString('label'),
+            'required' => FieldConfig::of($config)->bool('required'),
             'translation_domain' => 'yiggle_form_wizard',
             'data_class' => null,
             'error_bubbling' => false,
@@ -146,8 +147,8 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
     public function getConstraints(array $config): array
     {
         $constraints = parent::getConstraints($config);
-        $minimum = max(0, (int) ($config['minRows'] ?? 0));
-        $configuredMaximum = (int) ($config['maxRows'] ?? 0);
+        $minimum = max(0, FieldConfig::of($config)->int('minRows', 0));
+        $configuredMaximum = FieldConfig::of($config)->int('maxRows', 0);
         $globalMaximum = max(1, $this->maxRepeatableRows);
         $maximum = $configuredMaximum > 0
             ? min($configuredMaximum, $globalMaximum)

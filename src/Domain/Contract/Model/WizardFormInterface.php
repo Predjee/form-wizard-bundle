@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Domain\Contract\Model;
 
 use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
+use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
@@ -12,6 +13,11 @@ use Yiggle\FormWizardBundle\Domain\Payment\PaymentMode;
 
 interface WizardFormInterface
 {
+    /**
+     * Retention choices in months; 0 keeps submissions forever.
+     */
+    public const array RETENTION_CHOICES = [3, 6, 12, 24, 0];
+
     public function getUuid(): string;
 
     public static function getResourceKey(): string;
@@ -21,6 +27,47 @@ interface WizardFormInterface
     public function getTitle(): string;
 
     public function setTitle(string $title): self;
+
+    public function isCaptchaEnabled(): bool;
+
+    public function setCaptchaEnabled(bool $captchaEnabled): self;
+
+    /**
+     * Months to keep submissions: null follows the bundle default, 0 keeps them forever.
+     */
+    public function getRetentionMonths(): ?int;
+
+    public function setRetentionMonths(?int $retentionMonths): self;
+
+    public function isDiscountCodesEnabled(): bool;
+
+    public function setDiscountCodesEnabled(bool $discountCodesEnabled): self;
+
+    public function getMaxRegistrations(): ?int;
+
+    public function setMaxRegistrations(?int $maxRegistrations): self;
+
+    public function getClosedMessage(): ?string;
+
+    public function setClosedMessage(?string $closedMessage): self;
+
+    public function getOpenUntil(): ?\DateTimeImmutable;
+
+    public function setOpenUntil(?\DateTimeImmutable $openUntil): self;
+
+    public function getCurrency(): string;
+
+    public function setCurrency(string $currency): self;
+
+    /**
+     * @return list<Webhook>
+     */
+    public function getWebhooks(): array;
+
+    /**
+     * @param list<Webhook> $webhooks
+     */
+    public function setWebhooks(array $webhooks): self;
 
     public function isPublished(): bool;
 

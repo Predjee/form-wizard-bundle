@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -61,21 +62,21 @@ final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler
     #[\Override]
     public function getConstraints(array $config): array
     {
-        return (($config['required'] ?? false) === true) ? [new IsTrue()] : [];
+        return FieldConfig::of($config)->bool('required') ? [new IsTrue()] : [];
     }
 
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
         $options = [
-            'required' => (bool) ($config['required'] ?? false),
+            'required' => FieldConfig::of($config)->bool('required'),
             // Consent must be an active choice, so never pre-ticked.
             'data' => false,
         ];
 
-        $url = \is_string($config['linkUrl'] ?? null) ? trim($config['linkUrl']) : '';
+        $url = trim(FieldConfig::of($config)->string('linkUrl'));
         if ($url !== '' && preg_match('#^(https?://|/)#i', $url) === 1 && ! str_starts_with($url, '//')) {
-            $text = \is_string($config['linkText'] ?? null) && trim($config['linkText']) !== '' ? trim($config['linkText']) : $url;
+            $text = trim(FieldConfig::of($config)->string('linkText')) ?: $url;
             $options['help'] = \sprintf(
                 '<a href="%s" target="_blank" rel="noopener">%s</a>',
                 htmlspecialchars($url, \ENT_QUOTES | \ENT_HTML5),

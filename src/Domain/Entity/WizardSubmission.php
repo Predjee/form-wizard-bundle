@@ -52,6 +52,18 @@ class WizardSubmission implements WizardSubmissionInterface
     #[ORM\Column(type: 'string', length: 2048, nullable: true)]
     private ?string $returnUrlSigned = null;
 
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $paymentStartedAt = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $paidAt = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $handledAt = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $internalNote = null;
+
     public function __construct(?string $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
@@ -170,6 +182,54 @@ class WizardSubmission implements WizardSubmissionInterface
     public function setReturnUrlSigned(?string $returnUrlSigned): static
     {
         $this->returnUrlSigned = $returnUrlSigned;
+        return $this;
+    }
+
+    public function getPaymentStartedAt(): ?\DateTimeImmutable
+    {
+        return $this->paymentStartedAt;
+    }
+
+    public function setPaymentStartedAt(?\DateTimeImmutable $paymentStartedAt): static
+    {
+        $this->paymentStartedAt = $paymentStartedAt;
+
+        return $this;
+    }
+
+    public function getPaidAt(): ?\DateTimeImmutable
+    {
+        return $this->paidAt;
+    }
+
+    public function setPaidAt(?\DateTimeImmutable $paidAt): static
+    {
+        $this->paidAt = $paidAt;
+
+        return $this;
+    }
+
+    public function getHandledAt(): ?\DateTimeImmutable
+    {
+        return $this->handledAt;
+    }
+
+    public function setHandledAt(?\DateTimeImmutable $handledAt): static
+    {
+        $this->handledAt = $handledAt;
+
+        return $this;
+    }
+
+    public function getInternalNote(): ?string
+    {
+        return $this->internalNote;
+    }
+
+    public function setInternalNote(?string $internalNote): static
+    {
+        $this->internalNote = $internalNote;
+
         return $this;
     }
 }

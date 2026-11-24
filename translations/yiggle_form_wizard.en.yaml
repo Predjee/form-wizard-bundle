@@ -4,6 +4,9 @@ yiggle_form_wizard:
       min: "The minimum age is %age% years."
       max: "The maximum age is %age% years."
     rate_limited: "Too many submissions were sent from this connection. Please try again later."
+    discount_invalid: "This discount code is not valid."
+    discount_rate_limited: "Too many discount codes were tried. Please try again later."
+    captcha: "Please confirm that you are not a robot and try again."
     file:
       type: "\"%name%\" is not an allowed file type."
       size: "A file can be at most %size% MB."
@@ -81,11 +84,17 @@ yiggle_form_wizard:
     progress: "Progress: step %current% of %count%"
     step_done: "Done:"
     remove_row: "Remove row"
+    discount_code: "Discount code"
+    discount_code_help: "Have a discount code? Enter it here."
     receipt:
       title: "Overview"
       total: "Total"
       empty: 'Nothing added yet.'
       mobile_toggle: "Overview"
+      discount: "Discount (%code%)"
+      subtotal: "Subtotal excl. VAT"
+      vat_rate: "VAT %rate%%"
+      vat_exempt: "Exempt from VAT"
     success:
       title: "Success!"
       text: "Thank you for your registration."
@@ -148,6 +157,19 @@ yiggle_form_wizard:
       failed: 'Failed'
       expired: 'Expired'
       refunded: 'Refunded'
+  capacity:
+    closed_title: 'Registration is closed'
+    closed_text: 'You can no longer register for this.'
+    full_title: 'Fully booked'
+    full_text: 'All places have been taken.'
+    option_full: 'This option is full. Please choose another one.'
+    option_full_label: 'full'
+  payment_fake:
+    title: 'Test payment'
+    intro: 'This is a test payment for %form%. No money is charged. Choose the outcome:'
+    paid: 'Paid'
+    cancelled: 'Cancelled'
+    failed: 'Failed'
   payment_retry:
     intro: 'We received your registration, but it has not been paid yet. Click the button to pay.'
     button: 'Pay'
@@ -162,6 +184,8 @@ yiggle_form_wizard:
     date: 'Submission Date'
     reference_id: 'Reference ID'
     total_paid: 'Total Paid'
+    total_excl_vat: "Total excl. VAT"
+    vat: "VAT"
     payment_status: 'Payment status'
     row_price: 'Row Price'
     yes: 'Yes'

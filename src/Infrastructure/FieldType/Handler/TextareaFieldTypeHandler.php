@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 
@@ -13,7 +15,7 @@ use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType]
-final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler
+final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
     #[\Override]
     public function getKey(): string
@@ -57,24 +59,33 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler
     public function buildSymfonyOptions(array $config): array
     {
         return [
-            'required' => (bool) ($config['required'] ?? false),
+            'required' => FieldConfig::of($config)->bool('required'),
             'attr' => [
-                'placeholder' => (string) ($config['placeholder'] ?? ''),
-                'rows' => (int) ($config['rows'] ?? 4),
+                'placeholder' => FieldConfig::of($config)->string('placeholder'),
+                'rows' => FieldConfig::of($config)->int('rows', 4),
             ],
-            'help' => $config['help'] ?? null,
+            'help' => FieldConfig::of($config)->nullableString('help'),
         ];
-    }
-
-    #[\Override]
-    protected function maxLength(): ?int
-    {
-        return 5000;
     }
 
     #[\Override]
     public function getSupportedConditionOperators(): array
     {
         return [...parent::getSupportedConditionOperators(), ConditionOperator::Contains];
+    }
+
+    #[\Override]
+    public function prefillValue(array $config, string $raw): mixed
+    {
+        return $this->prefillText($raw);
+    }
+
+    /**
+     * @return positive-int
+     */
+    #[\Override]
+    protected function maxLength(): int
+    {
+        return 5000;
     }
 }

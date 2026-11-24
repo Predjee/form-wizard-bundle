@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Service;
 
+use Symfony\Component\Translation\TranslatableMessage;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Model\File\FileReference;
 
 final class FieldValueMapper implements FieldValueMapperInterface
 {
-    private const string TRANS_PREFIX = '__trans__:';
+    private const string DOMAIN = 'yiggle_form_wizard';
 
     public function map(WizardFieldInterface $field, mixed $value): mixed
     {
@@ -91,9 +92,7 @@ final class FieldValueMapper implements FieldValueMapperInterface
                 return (string) $noLabel;
             }
 
-            return $isTruthy
-                ? self::TRANS_PREFIX . 'export.yes'
-                : self::TRANS_PREFIX . 'export.no';
+            return new TranslatableMessage($isTruthy ? 'yiggle_form_wizard.export.yes' : 'yiggle_form_wizard.export.no', [], self::DOMAIN);
         }
 
         return $value;

@@ -1,6 +1,79 @@
 # Upgrading
 
 
+## Unreleased: roadmap phases 4 to 6
+
+### Database
+
+The bundle ships no migrations. Generate one in the host (`bin/console doctrine:migrations:diff`) and check
+that it contains:
+
+| Table | Change |
+|-------|--------|
+| `fw_forms` | `captchaEnabled` boolean, default false |
+| `fw_forms` | `retentionMonths` integer, nullable (existing forms: null = site default; new forms: 12) |
+| `fw_forms` | `discountCodesEnabled` boolean, default false |
+| `fw_forms` | `maxRegistrations` integer, `openUntil` datetime_immutable, `closedMessage` text, all nullable |
+| `fw_forms` | `currency` string(3), default 'EUR' |
+| `fw_forms` | `webhooks` json, nullable |
+| `fw_submission` | `paymentStartedAt`, `paidAt`, `handledAt` datetime_immutable and `internalNote` text, all nullable |
+| new | `fw_discount_codes` |
+| new | `fw_webhook_attempts` |
+
+Column names follow your Doctrine naming strategy. Then rebuild the Sulu admin
+(`bin/adminconsole sulu:admin:update-build`).
+
+### Configuration
+
+- `payment.mollie.enabled` now defaults to "enabled when `api_key` is set". `enabled: true` without an
+  `api_key` is a configuration error; set the key or `enabled: false`.
+- Starting a Mollie payment on `localhost` without `payment.mollie.webhook_url_base` throws a
+  `LogicException` instead of returning no payment URL. Use the `fake` provider locally (on by default in
+  debug mode; `payment.fake.enabled: false` hides it).
+- `yiggle:form-wizard:purge-submissions` is now `yiggle:form-wizard:purge` (the old name is an alias).
+  Without `--older-than` it applies each form's own retention period; `--form` now requires `--older-than`.
+- Route the new message `Yiggle\FormWizardBundle\Message\SendWebhook` to an asynchronous transport.
+
+### Contracts
+
+Custom implementations of these interfaces must add the new methods (the bundle's entities and models
+already do):
+
+- `WizardFormInterface`: `isCaptchaEnabled()`, `getRetentionMonths()`, `isDiscountCodesEnabled()`,
+  `getMaxRegistrations()`, `getOpenUntil()`, `getClosedMessage()`, `getCurrency()`, `getWebhooks()` and
+  their setters; constant `RETENTION_CHOICES`.
+- `WizardSubmissionInterface`: `getPaymentStartedAt()`, `getPaidAt()`, `getHandledAt()`,
+  `getInternalNote()` and their setters.
+- `WizardReceiptInterface`: `getCurrency()`, `hasVat()`, `getVatBreakdown()`, `getVatCents()`,
+  `getSubtotalCents()`.
+
+### Behaviour
+
+- `FieldValueMapperInterface::map()` returns a `Symfony\Component\Translation\TranslatableMessage` for
+  yes/no answers instead of the string `__trans__:export.yes`. Translate it with
+  `$value->trans($translator)`.
+- `WizardRuntime::run()` takes the currency from the form; its third argument is an optional override.
+  The `/_wizard/{id}` route no longer has a `currency` default.
+- `WizardPaymentInitiator::startPayment()` marks the submission `pending` (and reserves its place) before
+  calling the provider, and `failed` when the provider throws.
+- The quantity-with-price description no longer contains a currency sign (`3 × 15,00`).
+- `VisibilityMap::filter()` keeps keys that start with `fw:` (system values such as the discount).
+- The submissions permission `yiggle.dynamic_form_wizard_submissions` gained `DELETE`; grant it to roles
+  that may delete submissions.
+
+### Templates
+
+If you override these templates, compare them with the new versions:
+
+- `components/wizard/_actions.html.twig` needs `wizard` (for the captcha) and renders the "Finish" hint on
+  "Next"; the variants pass `wizard` to it.
+- `components/wizard/variants/*.html.twig` pass `formAction` to `form_start` when it is set.
+- `components/wizard/_widget.html.twig` and `_widget_inner.html.twig` pass `completionStatus`,
+  `retryToken`, `unavailable` and `formAction`; `_widget_inner` renders `_unavailable.html.twig` for
+  closed or full forms.
+- `components/wizard/_receipt.html.twig` and the mail templates show the VAT breakdown and use
+  `receipt.currency` instead of `EUR`.
+
 ## Unreleased: framework-agnostic templates
 
 - Templates render `yw-*` hook classes plus `yiggle_form_wizard.theme.classes`. If you copied templates only to change classes, delete the overrides and configure the classes instead (see `docs/extension-points.md`).

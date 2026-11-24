@@ -40,9 +40,29 @@ export default class extends Controller {
       answers[step][row.dataset.ywConditionName] = this.valueOf(row);
     });
 
+    this.updateNextLabel(answers);
+
     if (changed && !initial) {
       this.dispatch('change');
     }
+  }
+
+  // "Next" finishes the wizard when every later step is skipped; the server decides, this only shows it.
+  updateNextLabel(answers) {
+    this.element.querySelectorAll('[data-yw-finish-hint]').forEach((button) => {
+      const hint = this.parse(button.dataset.ywFinishHint);
+      if (!hint || !Array.isArray(hint.steps)) {
+        return;
+      }
+
+      const context = { ...answers };
+      this.mergeExternal(context, hint);
+      const finishes = hint.steps.every((conditions) => !isSatisfied(conditions, context));
+      const label = finishes ? button.dataset.ywFinishLabel : button.dataset.ywNextLabel;
+      if (label && button.textContent.trim() !== label) {
+        button.textContent = label;
+      }
+    });
   }
 
   refreshRepeatableRows(groupRow, answers) {

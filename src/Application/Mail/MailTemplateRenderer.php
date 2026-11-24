@@ -12,7 +12,9 @@ final readonly class MailTemplateRenderer
 {
     private const string VARIABLE = '/\{\{\s*([A-Za-z0-9_.-]+)\s*(?:\|([^{}]*))?\}\}/';
 
-    /** {{#group}} … {{/group}}: repeated once per row of a repeatable group. */
+    /**
+     * {{#group}} … {{/group}}: repeated once per row of a repeatable group.
+     */
     private const string LOOP = '/\{\{\s*#\s*([A-Za-z0-9_-]+)\s*\}\}(.*?)\{\{\s*\/\s*\1\s*\}\}/s';
 
     /**

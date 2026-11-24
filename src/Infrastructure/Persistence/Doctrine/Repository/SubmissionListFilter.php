@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository;
+
+use Yiggle\FormWizardBundle\Domain\Payment\PaymentStatus;
+
+/**
+ * @internal Filters of the submissions list in the Sulu admin.
+ */
+final readonly class SubmissionListFilter
+{
+    /**
+     * @param list<PaymentStatus> $statuses
+     */
+    public function __construct(
+        public array $statuses = [],
+        public ?\DateTimeImmutable $from = null,
+        public ?\DateTimeImmutable $until = null,
+        public ?bool $handled = null,
+    ) {
+    }
+
+    /**
+     * Sulu sends `filter[status]=a,b`, `filter[createdAt][from|to]=Y-m-d` and `filter[handled]=true|false`.
+     *
+     * @param array<string, mixed> $filter
+     */
+    public static function fromQuery(array $filter): self
+    {
+        $statuses = [];
+        if (\is_string($filter['status'] ?? null)) {
+            foreach (explode(',', $filter['status']) as $value) {
+                $status = PaymentStatus::tryFrom(trim($value));
+                if ($status !== null) {
+                    $statuses[] = $status;
+                }
+            }
+        }
+
+        $period = \is_array($filter['createdAt'] ?? null) ? $filter['createdAt'] : [];
+        $handled = $filter['handled'] ?? null;
+
+        return new self(
+            $statuses,
+            self::day($period['from'] ?? null),
+            self::day($period['to'] ?? null)?->modify('+1 day'),
+            match (true) {
+                $handled === true, $handled === 'true', $handled === '1' => true,
+                $handled === false, $handled === 'false', $handled === '0' => false,
+                default => null,
+            },
+        );
+    }
+
+    private static function day(mixed $value): ?\DateTimeImmutable
+    {
+        if (! \is_string($value) || $value === '') {
+            return null;
+        }
+
+        try {
+            return new \DateTimeImmutable(substr($value, 0, 10) . ' 00:00:00');
+        } catch (\Exception) {
+            return null;
+        }
+    }
+}

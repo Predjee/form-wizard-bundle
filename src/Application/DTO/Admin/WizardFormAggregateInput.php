@@ -76,6 +76,17 @@ final readonly class WizardFormAggregateInput
         public ?string $paymentFailedTitle = null,
         public ?string $failedMailText = null,
         public ?bool $published = null,
+        /**
+         * @var list<array<string, mixed>>|null
+         */
+        public ?array $webhooks = null,
+        public ?string $currency = null,
+        public ?string $openUntil = null,
+        public ?string $closedMessage = null,
+        public ?int $maxRegistrations = null,
+        public ?bool $discountCodesEnabled = null,
+        public ?string $retentionMonths = null,
+        public ?bool $captchaEnabled = null,
     ) {
     }
 }

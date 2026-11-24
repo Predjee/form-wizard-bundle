@@ -28,6 +28,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         private WizardSubmissionRepositoryInterface $submissions,
         private EventBusInterface $eventBus,
         private MessageBusInterface $bus,
+        private ?CapacityService $capacity = null,
     ) {
     }
 
@@ -42,13 +43,31 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         }
 
         $provider = $this->providers->get($alias);
-        $paymentUrl = $provider->startPayment($submission);
 
-        if (! is_string($paymentUrl) || trim($paymentUrl) === '') {
-            throw new \RuntimeException(sprintf('Payment provider "%s" returned an empty paymentUrl.', $alias));
+        // The place is reserved before the payment starts, outside the lock so the provider call never holds it.
+        $reserve = function () use ($submission): void {
+            $submission->setStatus(PaymentStatus::Pending);
+            $submission->setPaymentStartedAt(new \DateTimeImmutable());
+            $this->submissions->save($submission);
+        };
+        if ($this->capacity !== null) {
+            $this->capacity->guard($wizard, $submission->getData(), $reserve, $submission->getUuid());
+        } else {
+            $reserve();
         }
 
-        $submission->setStatus(PaymentStatus::Pending);
+        try {
+            $paymentUrl = $provider->startPayment($submission);
+            if (! is_string($paymentUrl) || trim($paymentUrl) === '') {
+                throw new \RuntimeException(sprintf('Payment provider "%s" returned an empty paymentUrl.', $alias));
+            }
+        } catch (\Throwable $exception) {
+            $submission->setStatus(PaymentStatus::Failed);
+            $this->submissions->save($submission);
+
+            throw $exception;
+        }
+
         $this->submissions->save($submission);
         $this->eventBus->dispatch(new WizardPaymentInitiatedEvent($wizard, $submission, $paymentUrl));
         $this->scheduleReminder($wizard, $submission);

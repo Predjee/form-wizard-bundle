@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Application\View\WizardRenderVariant;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Notification\MailBranding;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMail;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
@@ -38,6 +39,33 @@ class WizardForm implements WizardFormInterface
         'default' => true,
     ])]
     private bool $published = true;
+
+    #[ORM\Column(type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $captchaEnabled = false;
+
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $retentionMonths = 12;
+
+    #[ORM\Column(type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $discountCodesEnabled = false;
+
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $maxRegistrations = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $closedMessage = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $openUntil = null;
+
+    #[ORM\Column(type: 'string', length: 3, options: [
+        'default' => 'EUR',
+    ])]
+    private string $currency = 'EUR';
 
     #[ORM\Column(type: 'boolean')]
     private bool $showSummary = false;
@@ -138,6 +166,12 @@ class WizardForm implements WizardFormInterface
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $receivers = null;
 
+    /**
+     * @var list<array<string, mixed>>|null
+     */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $webhooks = null;
+
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $customerEmailToField = null;
 
@@ -208,6 +242,108 @@ class WizardForm implements WizardFormInterface
             throw new \InvalidArgumentException('Title cannot be empty.');
         }
         $this->title = $title;
+        return $this;
+    }
+
+    public function isCaptchaEnabled(): bool
+    {
+        return $this->captchaEnabled;
+    }
+
+    public function setCaptchaEnabled(bool $captchaEnabled): self
+    {
+        $this->captchaEnabled = $captchaEnabled;
+
+        return $this;
+    }
+
+    public function getRetentionMonths(): ?int
+    {
+        return $this->retentionMonths;
+    }
+
+    public function setRetentionMonths(?int $retentionMonths): self
+    {
+        $this->retentionMonths = $retentionMonths;
+
+        return $this;
+    }
+
+    public function isDiscountCodesEnabled(): bool
+    {
+        return $this->discountCodesEnabled;
+    }
+
+    public function setDiscountCodesEnabled(bool $discountCodesEnabled): self
+    {
+        $this->discountCodesEnabled = $discountCodesEnabled;
+
+        return $this;
+    }
+
+    public function getMaxRegistrations(): ?int
+    {
+        return $this->maxRegistrations;
+    }
+
+    public function setMaxRegistrations(?int $maxRegistrations): self
+    {
+        $this->maxRegistrations = $maxRegistrations;
+
+        return $this;
+    }
+
+    public function getClosedMessage(): ?string
+    {
+        return $this->closedMessage;
+    }
+
+    public function setClosedMessage(?string $closedMessage): self
+    {
+        $this->closedMessage = $closedMessage;
+
+        return $this;
+    }
+
+    public function getOpenUntil(): ?\DateTimeImmutable
+    {
+        return $this->openUntil;
+    }
+
+    public function setOpenUntil(?\DateTimeImmutable $openUntil): self
+    {
+        $this->openUntil = $openUntil;
+
+        return $this;
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    public function setCurrency(string $currency): self
+    {
+        $this->currency = $currency;
+
+        return $this;
+    }
+
+    /**
+     * @return list<Webhook>
+     */
+    public function getWebhooks(): array
+    {
+        return array_values(array_filter(array_map(Webhook::fromArray(...), $this->webhooks ?? [])));
+    }
+
+    /**
+     * @param list<Webhook> $webhooks
+     */
+    public function setWebhooks(array $webhooks): self
+    {
+        $this->webhooks = $webhooks === [] ? null : array_map(static fn (Webhook $webhook): array => $webhook->toArray(), $webhooks);
+
         return $this;
     }
 

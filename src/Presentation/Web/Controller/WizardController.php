@@ -21,9 +21,9 @@ final class WizardController extends AbstractController
     ) {
     }
 
-    public function __invoke(Request $request, string $id, string $currency = 'EUR'): Response
+    public function __invoke(Request $request, string $id): Response
     {
-        $result = $this->wizardRuntime->run($request, $id, $currency);
+        $result = $this->wizardRuntime->run($request, $id);
 
         if ($result->notFound) {
             throw $this->createNotFoundException();
@@ -37,6 +37,11 @@ final class WizardController extends AbstractController
             ? '@YiggleFormWizard/components/wizard/_widget.html.twig'
             : '@YiggleFormWizard/components/wizard/_widget_inner.html.twig';
 
-        return $this->render($template, $result->viewData, new Response(null, $result->status));
+        return $this->render($template, [
+            ...$result->viewData,
+            'formAction' => $this->generateUrl('fw_wizard', [
+                'id' => $id,
+            ]),
+        ], new Response(null, $result->status));
     }
 }

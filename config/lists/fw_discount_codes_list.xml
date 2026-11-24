@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<list xmlns="http://schemas.sulu.io/list-builder/list">
+    <key>fw_discount_codes_list</key>
+
+    <properties>
+        <property name="code" translation="yiggle_form_wizard.discount_codes.code" visibility="always" searchability="yes" sortable="false"/>
+        <property name="discount" translation="yiggle_form_wizard.discount_codes.discount" visibility="always" sortable="false" width="shrink"/>
+        <property name="validUntil" translation="yiggle_form_wizard.discount_codes.valid_until" visibility="always" sortable="false" type="datetime" width="shrink"/>
+        <property name="uses" translation="yiggle_form_wizard.discount_codes.uses" visibility="always" sortable="false" width="shrink"/>
+        <property name="forms" translation="yiggle_form_wizard.discount_codes.forms" visibility="always" sortable="false" width="shrink"/>
+        <property name="active" translation="yiggle_form_wizard.discount_codes.active" visibility="always" sortable="false" type="bool" width="shrink"/>
+    </properties>
+</list>

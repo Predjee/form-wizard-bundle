@@ -23,13 +23,16 @@
 {% endif %}
 {%- if receipt or paymentStatus %}{{ 'yiggle_form_wizard.email.receipt_title'|trans }}
 {% if receipt %}
-{% for line in receipt.ungroupedLines %}{{ line.label }}: {{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}
+{% for line in receipt.ungroupedLines %}{{ line.label }}: {{ (line.amountCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}
 {% endfor %}
 {% for group in receipt.groupedLines %}{{ group.title }}
-{% for item in group.items %}{% for line in item.lines %}  {{ item.title }} {{ line.label }}: {{ (line.amountCents / 100)|format_currency(currency|default('EUR')) }}
+{% for item in group.items %}{% for line in item.lines %}  {{ item.title }} {{ line.label }}: {{ (line.amountCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}
 {% endfor %}{% endfor %}
 {% endfor %}
-{{ 'yiggle_form_wizard.email.total'|trans }}: {{ (receipt.totalCents / 100)|format_currency(currency|default('EUR')) }}
+{% if receipt.hasVat %}{{ 'yiggle_form_wizard.wizard.receipt.subtotal'|trans }}: {{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}
+{% for vat in receipt.vatBreakdown %}{{ ('yiggle_form_wizard.wizard.receipt.vat_' ~ (vat.rate.value == 'exempt' ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.value}) }}: {{ (vat.vat / 100)|format_currency(receipt.currency) }}
+{% endfor %}{% endif %}
+{{ 'yiggle_form_wizard.email.total'|trans }}: {{ (receipt.totalCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}
 {% endif %}
 {{ 'yiggle_form_wizard.email.reference'|trans }}: {{ reference }}
 {% if paymentStatus %}{{ 'yiggle_form_wizard.email.payment_status'|trans }}: {{ ('yiggle_form_wizard.email.status.' ~ paymentStatus)|trans }}

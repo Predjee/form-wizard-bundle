@@ -17,7 +17,54 @@ final readonly class WizardReceipt implements WizardReceiptInterface
         public array $lines,
         #[Assert\GreaterThanOrEqual(0)]
         public int $totalInCents,
+        public string $currency = 'EUR',
     ) {
+    }
+
+    #[\Override]
+    public function getCurrency(): string
+    {
+        return $this->currency;
+    }
+
+    #[\Override]
+    public function hasVat(): bool
+    {
+        return $this->getVatBreakdown() !== [];
+    }
+
+    #[\Override]
+    public function getVatBreakdown(): array
+    {
+        $rates = [];
+        foreach ($this->lines as $line) {
+            foreach ($line->vatParts as $part) {
+                $key = $part->rate->value;
+                $rates[$key] ??= [
+                    'rate' => $part->rate,
+                    'net' => 0,
+                    'vat' => 0,
+                    'gross' => 0,
+                ];
+                $rates[$key]['net'] += $part->netCents();
+                $rates[$key]['vat'] += $part->vatCents;
+                $rates[$key]['gross'] += $part->grossCents;
+            }
+        }
+
+        return array_values($rates);
+    }
+
+    #[\Override]
+    public function getVatCents(): int
+    {
+        return array_sum(array_column($this->getVatBreakdown(), 'vat'));
+    }
+
+    #[\Override]
+    public function getSubtotalCents(): int
+    {
+        return $this->totalInCents - $this->getVatCents();
     }
 
     public function getTotalCents(): int

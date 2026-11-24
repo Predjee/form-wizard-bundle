@@ -4,10 +4,29 @@
 
     <properties>
         <property name="id" translation="yiggle_form_wizard.submissions.reference" visibility="yes" searchability="yes" sortable="false"/>
-        <property name="createdAt" translation="yiggle_form_wizard.submissions.date" visibility="always" sortable="false" type="datetime" width="shrink"/>
+        <property name="createdAt" translation="yiggle_form_wizard.submissions.date" visibility="always" sortable="false" type="datetime" width="shrink">
+            <filter type="date"/>
+        </property>
         <property name="email" translation="yiggle_form_wizard.submissions.email" visibility="always" searchability="yes" sortable="false"/>
         <property name="total" translation="yiggle_form_wizard.submissions.total" visibility="yes" sortable="false" width="shrink"/>
-        <property name="status" translation="yiggle_form_wizard.submissions.status" visibility="always" sortable="false" width="shrink"/>
+        <property name="status" translation="yiggle_form_wizard.submissions.status" visibility="always" sortable="false" width="shrink">
+            <filter type="select">
+                <params>
+                    <param name="options" type="collection">
+                        <param name="open" value="yiggle_form_wizard.submissions.filter.status.open"/>
+                        <param name="pending" value="yiggle_form_wizard.submissions.filter.status.pending"/>
+                        <param name="completed" value="yiggle_form_wizard.submissions.filter.status.completed"/>
+                        <param name="cancelled" value="yiggle_form_wizard.submissions.filter.status.cancelled"/>
+                        <param name="failed" value="yiggle_form_wizard.submissions.filter.status.failed"/>
+                        <param name="expired" value="yiggle_form_wizard.submissions.filter.status.expired"/>
+                        <param name="refunded" value="yiggle_form_wizard.submissions.filter.status.refunded"/>
+                    </param>
+                </params>
+            </filter>
+        </property>
         <property name="confirmation" translation="yiggle_form_wizard.submissions.confirmation.title" visibility="always" sortable="false"/>
+        <property name="handled" translation="yiggle_form_wizard.submissions.handled" visibility="always" sortable="false" type="bool" width="shrink">
+            <filter type="boolean"/>
+        </property>
     </properties>
 </list>

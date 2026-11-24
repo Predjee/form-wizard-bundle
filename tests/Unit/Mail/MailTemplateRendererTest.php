@@ -43,15 +43,27 @@ final class MailTemplateRendererTest extends TestCase
 
     public function testRepeatsABlockPerRow(): void
     {
-        $lists = ['participants' => [
-            ['nr' => '1', 'firstName' => 'Jan', 'distance' => '5 km'],
-            ['nr' => '2', 'firstName' => '<b>Piet</b>', 'distance' => '10 km'],
-        ]];
+        $lists = [
+            'participants' => [
+                [
+                    'nr' => '1',
+                    'firstName' => 'Jan',
+                    'distance' => '5 km',
+                ],
+                [
+                    'nr' => '2',
+                    'firstName' => '<b>Piet</b>',
+                    'distance' => '10 km',
+                ],
+            ],
+        ];
         $text = '<p>Hi {{parent}}</p><p>{{#participants}}</p><p>{{nr}}. {{firstName}} – {{distance}} ({{parent}})</p><p>{{/participants}}</p>';
 
         self::assertSame(
             '<p>Hi Anna</p><p>1. Jan – 5 km (Anna)</p><p>2. &lt;b&gt;Piet&lt;/b&gt; – 10 km (Anna)</p>',
-            new MailTemplateRenderer()->render($text, ['parent' => 'Anna'], true, $lists),
+            new MailTemplateRenderer()->render($text, [
+                'parent' => 'Anna',
+            ], true, $lists),
         );
     }
 

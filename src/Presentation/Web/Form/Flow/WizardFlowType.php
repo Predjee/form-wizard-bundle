@@ -17,8 +17,10 @@ use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\VisibilityMap;
 use Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage;
+use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardNavigatorType;
 use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
@@ -28,6 +30,7 @@ final class WizardFlowType extends AbstractFlowType
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
+        private readonly ConditionRowAttributes $conditionRowAttributes,
         private readonly ?SpamGuard $spamGuard = null,
     ) {
     }
@@ -99,6 +102,7 @@ final class WizardFlowType extends AbstractFlowType
             'label_finish' => $wizard->getSubmitLabel() ?: 'yiggle_form_wizard.wizard.finish',
             'is_last_step' => fn (FormFlowCursor $cursor): bool => $this->isLastVisibleStep($cursor, $steps, $options['data_storage']),
             'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $wizard, $options['data_storage']),
+            'finish_hint' => fn (FormFlowCursor $cursor): ?string => $this->finishHint($cursor, $steps, $options['data_storage']),
         ]);
     }
 
@@ -139,6 +143,26 @@ final class WizardFlowType extends AbstractFlowType
         }
 
         return true;
+    }
+
+    /**
+     * Only when every later step has a rule (and could be skipped) can "Next" turn out to finish the wizard.
+     *
+     * @param list<WizardStepInterface> $steps
+     */
+    private function finishHint(FormFlowCursor $cursor, array $steps, DataStorageInterface $storage): ?string
+    {
+        $current = $cursor->getStepIndex();
+        $later = \array_slice($steps, $current + 1);
+        $conditions = array_values(array_filter(array_map(static fn (WizardStepInterface $step): ?ConditionSet => $step->getConditions(), $later)));
+        if ($later === [] || \count($conditions) !== \count($later)) {
+            return null;
+        }
+
+        $stored = $storage->load();
+        $answers = $this->visibility($steps[0]->getForm(), $stored)->filter(WizardFlowData::fromArray(\is_array($stored) ? $stored : [])->steps);
+
+        return $this->conditionRowAttributes->forLaterSteps($steps[$current]->getUuid(), $conditions, $answers);
     }
 
     private function hasVisiblePreviousStep(FormFlowCursor $cursor, WizardFormInterface $wizard, DataStorageInterface $storage): bool

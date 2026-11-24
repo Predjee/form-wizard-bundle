@@ -39,13 +39,9 @@ final class WizardSubmissionExportController extends AbstractController implemen
     ) {
     }
 
-    #[Route('/admin/api/fw/forms/{id}/export-options', name: 'fw_admin_export_options', methods: ['GET'])]
-    public function options(string $id, Request $request): JsonResponse
-    {
-        return new JsonResponse($this->filters->options($this->form($id), $request->getLocale()));
-    }
-
-    #[Route('/admin/api/fw/forms/{id}/submissions.{format}', name: 'fw_admin_export_submissions_csv', requirements: ['format' => 'csv|xlsx'], methods: ['GET'])]
+    #[Route('/admin/api/fw/forms/{id}/submissions.{format}', name: 'fw_admin_export_submissions_csv', requirements: [
+        'format' => 'csv|xlsx',
+    ], methods: ['GET'])]
     public function __invoke(string $id, string $format, Request $request): Response
     {
         $form = $this->form($id);
@@ -56,7 +52,9 @@ final class WizardSubmissionExportController extends AbstractController implemen
                 ? $this->filters->fromQuery($form, $request->query->all())
                 : $this->defaultFilter($form);
         } catch (\InvalidArgumentException $exception) {
-            return new JsonResponse(['message' => $exception->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return new JsonResponse([
+                'message' => $exception->getMessage(),
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         if ($format === 'xlsx' && XlsxWriter::isSupported()) {
@@ -64,6 +62,24 @@ final class WizardSubmissionExportController extends AbstractController implemen
         }
 
         return $this->csv($form, $filter);
+    }
+
+    #[Route('/admin/api/fw/forms/{id}/export-options', name: 'fw_admin_export_options', methods: ['GET'])]
+    public function options(string $id, Request $request): JsonResponse
+    {
+        return new JsonResponse($this->filters->options($this->form($id), $request->getLocale()));
+    }
+
+    #[\Override]
+    public function getSecurityContext(): string
+    {
+        return FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT;
+    }
+
+    #[\Override]
+    public function getLocale(Request $request): ?string
+    {
+        return null;
     }
 
     private function form(string $id): WizardFormInterface
@@ -75,10 +91,12 @@ final class WizardSubmissionExportController extends AbstractController implemen
     {
         $options = $this->filters->options($form, 'en');
 
-        return $this->filters->fromQuery($form, ['statuses' => $options['defaultStatuses']]);
+        return $this->filters->fromQuery($form, [
+            'statuses' => $options['defaultStatuses'],
+        ]);
     }
 
-    private function xlsx(WizardFormInterface $form, SubmissionExportFilter $filter): Response
+    private function xlsx(WizardFormInterface $form, SubmissionExportFilter $filter): \Symfony\Component\HttpFoundation\BinaryFileResponse
     {
         $headers = $this->exporter->buildHeaders($form);
         $writer = new XlsxWriter($form->getTitle());
@@ -136,17 +154,5 @@ final class WizardSubmissionExportController extends AbstractController implemen
         $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $form->getTitle()))), '-');
 
         return \sprintf('export_%s_%s.%s', $slug !== '' ? $slug : $form->getUuid(), date('Ymd'), $extension);
-    }
-
-    #[\Override]
-    public function getSecurityContext(): string
-    {
-        return FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
     }
 }

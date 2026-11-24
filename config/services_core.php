@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
+use Yiggle\FormWizardBundle\Application\Contract\WizardFormProviderInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardCompletionInterface;
 use Yiggle\FormWizardBundle\Application\Payment\PaymentProviderRegistry;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlService;
@@ -21,6 +22,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardFieldFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardStepFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Factory\WizardStepFieldFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
+use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\DoctrineWizardFormProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\SymfonyEventBus;
 use Yiggle\FormWizardBundle\Presentation\Web\WizardMount\HybridWizardMountResolver;
 use Yiggle\FormWizardBundle\Presentation\Web\WizardMount\WizardMountResolverInterface;
@@ -41,10 +43,17 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/DependencyInjection/',
             __DIR__ . '/../src/Infrastructure/Sulu/',
             __DIR__ . '/../src/Infrastructure/Payment/Mollie/',
+            __DIR__ . '/../src/Infrastructure/Payment/Fake/',
+            __DIR__ . '/../src/Infrastructure/Maker/',
+            __DIR__ . '/../src/Infrastructure/Captcha/',
+            __DIR__ . '/../src/Infrastructure/Scheduler/',
+            __DIR__ . '/../src/Presentation/Web/Twig/Component/',
             __DIR__ . '/../src/Infrastructure/Payment/Provider/MollieProvider.php',
             __DIR__ . '/../src/Presentation/Web/Form/EventListener/',
             __DIR__ . '/../src/Presentation/Web/Controller/WizardContentController.php'
         ]);
+
+    $services->alias(WizardFormProviderInterface::class, DoctrineWizardFormProvider::class)->public();
 
     $services->set('yiggle_form_wizard.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), 'fw_sig']);

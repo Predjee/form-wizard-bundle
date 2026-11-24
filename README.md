@@ -48,22 +48,13 @@ A **Sulu 3** bundle that provides a configurable **multi-step form wizard** with
 
 ## Installation
 
-### 1. Enable the Yiggle recipe repository
-
-The bundle ships its Symfony Flex recipes in a custom repository.
-
-```bash
-composer config --no-plugins --json extra.symfony.endpoint \
-'["https://api.github.com/repos/Predjee/symfony-recipes/contents/index.json?ref=main","flex://defaults"]'
-```
-
-### 2. Install the bundle
+### Install the bundle
 
 ```bash
 composer require yiggle/form-wizard-bundle
 ```
 
-The Flex recipe will automatically install:
+The Flex recipe from `symfony/recipes-contrib` installs (no custom recipe endpoint is needed):
 
 - Routes
 - Default configuration
@@ -131,6 +122,12 @@ With `VIEW` on `yiggle.dynamic_form_wizard_submissions`, a form gets a **Submiss
 
 - never sent (still queued or failed): the mail to the customer and the mail to us go out and are logged, so the queue will not send them a second time;
 - sent before: only the customer gets it again.
+
+Filter the list by payment status, period and *Handled*. **Open** (one selected submission) shows all
+answers by label per step, the costs and the history: submitted, payment started, paid, every mail
+sent and when it was marked as handled. With `EDIT`, editors tick *Mark as handled* and keep an
+*Internal note* that is never shown to the customer. With `DELETE` on the same permission,
+submissions can be deleted (with confirmation), including their uploaded files.
 
 Rebuild the Sulu admin after updating the bundle.
 
@@ -293,6 +290,32 @@ No `asset_mapper.yaml` path, importmap entry or `app.register()` call is needed.
 
 The honeypot, minimum fill time and per-IP limit work out of the box (`yiggle_form_wizard.spam_protection`). Behind a load balancer or TLS proxy, configure `framework.trusted_proxies` and `trusted_headers`, otherwise every visitor has the proxy's IP address and they share one limit.
 
+Limits per interval (`spam_protection.interval`, one hour by default):
+
+| Option | Default | Counts |
+|--------|---------|--------|
+| `max_completions` | 20 | finished wizards per IP address |
+| `max_previews` | 600 | receipt previews per IP address |
+| `max_customer_mails` | 5 | confirmation mails to one e-mail address (the address is typed in by the visitor) |
+
+Blocked attempts are logged and never stored as a submission.
+
+**Captcha.** Editors switch on *Ask for a captcha* per form; the widget then appears on the last
+step and the server verifies it before anything is stored. The bundle ships Cloudflare Turnstile:
+
+```yaml
+yiggle_form_wizard:
+    spam_protection:
+        captcha:
+            provider: turnstile
+            site_key: '%env(TURNSTILE_SITE_KEY)%'
+            secret_key: '%env(TURNSTILE_SECRET_KEY)%'
+```
+
+Enable the lazy `captcha` Stimulus controller in `assets/controllers.json`. For another service
+(Friendly Captcha, hCaptcha), implement `Application\Contract\CaptchaVerifierInterface` and
+register it as that interface's service; its `widgetTemplate()` renders the widget.
+
 ### Personal data requests
 
 ```bash
@@ -329,6 +352,96 @@ app.register('yiggle--form-wizard-bundle--condition', ConditionController);
 Steps with a rule are skipped while it is not met; the progress bar only counts visible steps. Hidden fields are disabled, so their values are never posted, and the receipt refreshes when
 a priced field appears or disappears. The server re-evaluates every rule on submit, so the
 controller is a convenience, not a security boundary.
+
+### Capacity and closing date
+
+Under **Registrations and protection** a form gets a *Maximum number of registrations*, an *Open until*
+moment and a *Message when full or closed* (a standard text otherwise). Options of a *Choice field
+(with price)* get *Places*: a full option stays visible with "– full" but cannot be chosen.
+
+Paid and completed submissions hold a place. A submission waiting for its payment holds one for
+`capacity.reservation_minutes` (30) after the payment started, so abandoned payments free their place.
+The server checks the places when the form is finished and again when a payment starts, inside a
+database lock on the form, so two visitors can never take the last place. The forms list shows
+*Places taken* ("12 of 50"). Option places count top-level choice fields, not fields inside a
+repeatable group.
+
+### VAT and currency
+
+Every price field gets a **VAT rate** (21%, 9%, 0% or exempt) and *Prices are entered excluding VAT*.
+Without a rate nothing changes. With rates, the receipt and the mails show the subtotal excluding
+VAT, the VAT per rate and the total; the CSV/XLSX export adds *Total excl. VAT* and *VAT*.
+
+Amounts are integer cents. **Rounding rule:** VAT is calculated per receipt line and rounded half
+up to whole cents. For a price including VAT, the VAT is `price − round(price × 100 / (100 + rate))`;
+for a price excluding VAT, `round(price × rate / 100)` is added. A discount lowers each rate in
+proportion to its share of the total.
+
+The **currency** is set per form (EUR by default) and used for the receipt, mails, export and payment.
+
+### Discount codes
+
+Manage codes under **Yiggle Form Wizard → Forms → Discount codes** (permission
+`yiggle.dynamic_form_wizard`): a percentage of the total or a fixed amount, valid from/until, a maximum
+number of uses and optionally only certain forms. Switch on **Show a discount code field** on a form
+to add the field to its last step.
+
+- The receipt, mail and payment show the discount as its own line; the total never goes below zero.
+  Percentages round half up on the whole order.
+- Unknown, expired and used-up codes all get the same message, so trying codes reveals nothing.
+  Wrong codes are limited per IP address (`spam_protection.max_discount_attempts`, 10 per interval).
+- A use is counted when the submission is paid, or completed without payment, with one atomic
+  database update. The submission stores the discount it got, so later changes to the code never
+  change an existing receipt.
+
+### Webhooks
+
+Forms can send every submission to another system: see [docs/webhooks.md](docs/webhooks.md) for the
+events, the JSON payload, the `X-Form-Wizard-Signature` HMAC signature and retries. Route
+`Yiggle\FormWizardBundle\Message\SendWebhook` to an asynchronous transport.
+
+### Outside Sulu content
+
+Place a wizard in any Twig template, for example a custom controller's page:
+
+```twig
+{{ form_wizard('0193f5c2-…') }}
+
+{# or, with symfony/ux-twig-component #}
+<twig:FormWizard id="0193f5c2-…" class="my-wizard" />
+```
+
+The form posts to `/_wizard/{id}` inside its Turbo frame, so the embedding page needs no code for it;
+after finishing, the visitor returns to the embedding page.
+
+### Reading forms and submissions
+
+Inject `Yiggle\FormWizardBundle\Application\Contract\WizardFormProviderInterface` (a public service)
+to read forms and submissions from your own code:
+
+```php
+public function __construct(private WizardFormProviderInterface $forms) {}
+
+$paid = $this->forms->getSubmissions($formUuid, [PaymentStatus::Completed], limit: 50);
+$count = $this->forms->countSubmissions($formUuid, [PaymentStatus::Completed]);
+```
+
+It is the stable read API; the Doctrine repositories are internal.
+
+### Prefill via link
+
+Give a field a **Prefill via link** name, for example `package`, and the link
+`/order?package=gold` fills it in. Use it for a campaign source (`?utm_source=newsletter`) or
+for an *Order this package* button. Values are checked by the field type when the link is
+opened: choice fields only accept their own option values (comma-separated for multiple
+choices), numbers must lie within their bounds, and prices always come from the form
+configuration, never from the link. Invalid values are ignored.
+
+By default the visitor can change a prefilled answer. With **Visitor may not change a value
+from the link** the field is shown disabled and the server keeps the link value, whatever is
+posted. The field type **Hidden value** is never shown: it stores the link value, or its
+fixed value when the link has none. Names must be unique per form; `return_to` and the
+bundle's own parameters are reserved.
 
 ### Return location
 
@@ -379,17 +492,30 @@ The bundle is designed to be extensible without modifying core code. See [docs/e
 
 ### Retention (GDPR)
 
-Delete old submissions, including uploads, from cron or the scheduler:
+Every form has **Keep submissions**: 3, 6, 12 or 24 months, forever, or the site default
+(`yiggle_form_wizard.retention.months`; unset keeps them). New forms keep submissions for 12
+months. Delete expired submissions, including uploads, daily:
 
 ```bash
-bin/console yiggle:form-wizard:purge-submissions --older-than=12 --anonymize-paid
+bin/console yiggle:form-wizard:purge --anonymize-paid
 ```
 
-`--anonymize-paid` keeps paid and refunded submissions for the bookkeeping (amount, status, date, reference) without answers or files. Use `--dry-run` to see the numbers first, `--form=<uuid>` for one form, or set a default with `yiggle_form_wizard.retention.months`.
+`--anonymize-paid` (or `retention.anonymize_paid: true`) keeps paid and refunded submissions for the
+bookkeeping (amount, status, date, reference) without answers, files or internal note. Use
+`--dry-run` to see the numbers first. `--older-than=<months>` overrides every form's period, and
+`--form=<uuid>` then limits it to one form. The old name `yiggle:form-wizard:purge-submissions`
+still works.
+
+With `symfony/scheduler` installed the bundle adds the schedule `yiggle_form_wizard`, which runs the
+purge every night at 03:17. Run its consumer from cron like any other transport:
+
+```bash
+bin/console messenger:consume scheduler_yiggle_form_wizard --time-limit=55
+```
 
 ### Field Types
 
-Built in: text, multi-line text, e-mail, phone, date, whole and decimal number, checkbox, checkbox with price, choice with price (select, radio or checkboxes), yes/no with price, **quantity with price** (unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00"), repeatable group, file upload and text / image block. Free-text fields are limited server-side to 255 (text), 254 (e-mail), 40 (phone) and 5000 (multi-line) characters.
+Built in: text, multi-line text, e-mail, phone, date, whole and decimal number, checkbox, checkbox with price, choice with price (select, radio or checkboxes), yes/no with price, **quantity with price** (unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00"), repeatable group, file upload, text / image block and hidden value. Field types that implement `PrefillableFieldTypeInterface` can be prefilled from the link. Free-text fields are limited server-side to 255 (text), 254 (e-mail), 40 (phone) and 5000 (multi-line) characters.
 
 Register your own type:
 
@@ -432,6 +558,30 @@ final class AcmeProvider implements PaymentProviderInterface
 }
 ```
 
+### Testing payments locally
+
+Mollie cannot call a webhook on `localhost`, so starting a Mollie payment there fails with a
+clear error instead of silently. Two ways to test:
+
+- **Fake provider** (no account needed). In debug mode the provider *Test payment* is
+  available; choose it as the form's payment provider. Its checkout page offers *Paid*,
+  *Cancelled* and *Failed* and runs the normal webhook processing, so mails, status screens and
+  events behave as in production. Enable it outside debug mode, for example in CI, with:
+
+  ```yaml
+  yiggle_form_wizard:
+      payment:
+          fake:
+              enabled: true
+  ```
+
+- **Mollie through a tunnel**. Expose your local site with a tunnel (ngrok, Cloudflare Tunnel,
+  Expose) and set `payment.mollie.webhook_url_base` to its public URL, for example
+  `https://abc123.ngrok.app`. Use a Mollie *test* API key.
+
+Mollie is enabled when an API key is set. `enabled: true` without an `api_key` is rejected when
+the container is built.
+
 ### Notifications
 
 ```php
@@ -456,6 +606,18 @@ The bundle dispatches Symfony events throughout the wizard lifecycle. See [docs/
 
 ---
 
+## Console commands
+
+| Command | Purpose |
+|---------|---------|
+| `debug:form-wizard` | Registered field types, payment providers, notifiers and the current configuration (secrets masked). |
+| `yiggle:form-wizard:validate [--form=<uuid>]` | Checks every form for rules pointing to deleted fields or options, mails without receivers and prices that cannot be charged. Exits with 1 when a form has problems, so it can run in CI or after a deploy. |
+| `make:wizard-field-type <Name>` | With `symfony/maker-bundle`: a field type handler in `src/FormWizard/FieldType/`, its admin label in `translations/admin.{en,nl}.yaml` and a PHPUnit test. |
+| `make:wizard-payment-provider <Name>` | With `symfony/maker-bundle`: a payment provider skeleton with `#[AsPaymentProvider]`. |
+| `yiggle:form-wizard:purge-submissions`, `yiggle:form-wizard:personal-data` | Retention and personal data requests, see above. |
+
+---
+
 ## Development
 
 ```bash
@@ -477,6 +639,7 @@ QA tools include:
 - [Mental Model](docs/mental-model.md)
 - [Extension Points](docs/extension-points.md)
 - [Payment Lifecycle](docs/payment-lifecycle.md)
+- [Webhooks](docs/webhooks.md)
 - [Architectural Decision Records](docs/adr/)
 
 ---

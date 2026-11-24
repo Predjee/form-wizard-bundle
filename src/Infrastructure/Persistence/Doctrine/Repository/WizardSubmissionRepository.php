@@ -101,11 +101,24 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
      *
      * @return array{items: list<WizardSubmission>, total: int}
      */
-    public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search): array
+    public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array
     {
         $qb = $this->createQueryBuilder('s')
             ->andWhere('IDENTITY(s.form) = :formUuid')
             ->setParameter('formUuid', $formUuid);
+
+        if ($filter->statuses !== []) {
+            $qb->andWhere('s.status IN (:statuses)')->setParameter('statuses', $filter->statuses);
+        }
+        if ($filter->from !== null) {
+            $qb->andWhere('s.createdAt >= :from')->setParameter('from', $filter->from);
+        }
+        if ($filter->until !== null) {
+            $qb->andWhere('s.createdAt < :until')->setParameter('until', $filter->until);
+        }
+        if ($filter->handled !== null) {
+            $qb->andWhere($filter->handled ? 's.handledAt IS NOT NULL' : 's.handledAt IS NULL');
+        }
 
         if ($search !== null && $search !== '') {
             $qb->andWhere('s.uuid LIKE :search OR s.data LIKE :search')
@@ -125,6 +138,24 @@ final class WizardSubmissionRepository extends ServiceEntityRepository implement
             'items' => $items,
             'total' => $total,
         ];
+    }
+
+    /**
+     * @return array<string, \DateTimeImmutable> when each notification type was sent for one submission
+     */
+    public function notificationsFor(string $submissionUuid): array
+    {
+        /** @var list<array{type: string, sentAt: \DateTimeImmutable}> $rows */
+        $rows = $this->getEntityManager()->createQueryBuilder()
+            ->select('n.type AS type', 'n.sentAt AS sentAt')
+            ->from(SentNotification::class, 'n')
+            ->andWhere('n.submission = :uuid')
+            ->setParameter('uuid', $submissionUuid)
+            ->orderBy('n.sentAt', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'sentAt', 'type');
     }
 
     /**

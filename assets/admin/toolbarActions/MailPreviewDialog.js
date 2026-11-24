@@ -1,0 +1,109 @@
+import React, { useMemo, useState } from 'react';
+import { toJS } from 'mobx';
+import { Checkbox, Dialog, Input, SingleSelect } from 'sulu-admin-bundle/components';
+import { translate } from 'sulu-admin-bundle/utils';
+import { earlierSources, sourceKey } from '../fields/conditionSources';
+import { isSatisfied } from '../../controllers/condition_rules.js';
+
+const h = React.createElement;
+const t = (key) => translate(`yiggle_form_wizard.admin.mail_preview.${key}`);
+const tc = (key) => translate(`yiggle_form_wizard.admin.condition.${key}`);
+
+const YES_NO_TYPES = ['checkbox', 'checkbox_with_price', 'consent'];
+
+const styles = {
+  intro: { margin: '0 0 16px', color: '#666' },
+  grid: { display: 'grid', gridTemplateColumns: 'minmax(140px, 40%) 1fr', gap: '8px 16px', alignItems: 'center', marginBottom: 24 },
+  heading: { fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#666', margin: '16px 0 8px' },
+  list: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 },
+  item: (active) => ({ display: 'flex', gap: 8, alignItems: 'baseline', color: active ? '#222' : '#999' }),
+  mark: (active) => ({ flex: '0 0 16px', fontWeight: 700, color: active ? '#4caf50' : '#999' }),
+  empty: { color: '#666', margin: 0 },
+};
+
+const strip = (html) => {
+  const text = String(html ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  return text.length > 90 ? `${text.slice(0, 89)}…` : text;
+};
+
+const hasRules = (conditions) => conditions && Array.isArray(conditions.rules) && conditions.rules.length > 0;
+
+function AnswerInput({ source, value, onChange }) {
+  if (YES_NO_TYPES.includes(source.type)) {
+    return h(Checkbox, { checked: value === true, onChange: (checked) => onChange(checked) }, tc('yes'));
+  }
+
+  const options = source.type === 'radio_with_price'
+    ? [{ value: '1', label: source.data.yesLabel || tc('yes') }, { value: '0', label: source.data.noLabel || tc('no') }]
+    : (Array.isArray(source.data.options) ? source.data.options : [])
+      .filter((option) => option && option.value !== undefined && String(option.value) !== '')
+      .map((option) => ({ value: String(option.value), label: option.label || String(option.value) }));
+
+  if (options.length > 0) {
+    return h(
+      SingleSelect,
+      { onChange, value: value ?? undefined },
+      options.map((option) => h(SingleSelect.Option, { key: option.value, value: option.value }, option.label)),
+    );
+  }
+
+  return h(Input, { onChange: (next) => onChange(next ?? null), placeholder: tc('choose_value'), value: value ?? '' });
+}
+
+// Evaluates the same rules as the server (shared condition_rules.js) on example answers, before saving.
+export default function MailPreviewDialog({ data, open, onClose }) {
+  const [answers, setAnswers] = useState({});
+
+  const { receivers, blocks, used } = useMemo(() => {
+    const plain = toJS(data) ?? {};
+    const sources = new Map(
+      earlierSources(plain.steps ?? [], { step: Number.MAX_SAFE_INTEGER, field: null, row: null, option: false })
+        .flatMap((group) => group.sources.map((source) => [source.key, source])),
+    );
+    const receiverList = Array.isArray(plain.receivers) ? plain.receivers : [];
+    const blockList = Array.isArray(plain.customerTextBlocks) ? plain.customerTextBlocks : [];
+    const keys = new Set();
+    [...receiverList, ...blockList].forEach((item) => {
+      (hasRules(item?.conditions) ? item.conditions.rules : []).forEach((rule) => keys.add(sourceKey(rule.field)));
+    });
+
+    return {
+      receivers: receiverList,
+      blocks: blockList,
+      used: [...keys].map((key) => sources.get(key)).filter(Boolean),
+    };
+  }, [data, open]);
+
+  const context = {};
+  used.forEach((source) => {
+    context[source.reference.step] ??= {};
+    context[source.reference.step][source.reference.name] = answers[source.key] ?? null;
+  });
+  const applies = (item) => !hasRules(item?.conditions) || isSatisfied(item.conditions, context);
+
+  const row = (key, active, label) =>
+    h('li', { key, style: styles.item(active) }, h('span', { style: styles.mark(active), 'aria-hidden': true }, active ? '✓' : '–'), h('span', null, label));
+
+  return h(
+    Dialog,
+    { cancelText: translate('sulu_admin.close'), confirmText: t('reset'), onCancel: onClose, onConfirm: () => setAnswers({}), open, size: 'large', title: t('title') },
+    h('p', { style: styles.intro }, used.length > 0 ? t('intro') : t('no_rules')),
+    used.length > 0 && h(
+      'div',
+      { style: styles.grid },
+      ...used.flatMap((source) => [
+        h('span', { key: `l-${source.key}` }, source.label),
+        h('div', { key: `i-${source.key}` }, h(AnswerInput, { source, value: answers[source.key], onChange: (value) => setAnswers({ ...answers, [source.key]: value }) })),
+      ]),
+    ),
+    h('h3', { style: styles.heading }, t('receivers')),
+    receivers.length > 0
+      ? h('ul', { style: styles.list }, receivers.map((receiver, index) => row(`r${index}`, applies(receiver), `${(receiver.receiverType || 'to').toUpperCase()}: ${receiver.email || '–'}${receiver.name ? ` (${receiver.name})` : ''}`)))
+      : h('p', { style: styles.empty }, t('no_receivers')),
+    h('h3', { style: styles.heading }, t('texts')),
+    blocks.length > 0
+      ? h('ul', { style: styles.list }, blocks.map((block, index) => row(`b${index}`, applies(block), strip(block.text) || `#${index + 1}`)))
+      : h('p', { style: styles.empty }, t('no_texts')),
+  );
+}

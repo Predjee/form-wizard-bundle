@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Export;
 
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
@@ -38,7 +39,7 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * @return string[]
+     * @return list<string>
      */
     public function buildHeaders(WizardFormInterface $wizard): array
     {
@@ -51,6 +52,8 @@ final readonly class SubmissionCsvExporter
 
         if ($hasPayment) {
             $headers[] = $this->trans('export.total_paid');
+            $headers[] = $this->trans('export.total_excl_vat');
+            $headers[] = $this->trans('export.vat');
             $headers[] = $this->trans('export.payment_status');
         }
 
@@ -134,6 +137,8 @@ final readonly class SubmissionCsvExporter
 
         if ($hasPayment && $receipt !== null) {
             $staticRow[$this->trans('export.total_paid')] = new ExportAmount($receipt->getTotalCents());
+            $staticRow[$this->trans('export.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
+            $staticRow[$this->trans('export.vat')] = new ExportAmount($receipt->getVatCents());
             $staticRow[$this->trans('export.payment_status')] = $this->trans('email.status.' . $submission->getStatus()->value);
         }
 
@@ -286,7 +291,10 @@ final readonly class SubmissionCsvExporter
             $matching = [];
             foreach (\is_array($rows) ? array_values($rows) : [] as $index => $row) {
                 /** @var array<string, array<string, mixed>> $context */
-                $context = [...$data, ConditionFieldReference::CURRENT_ROW => \is_array($row) ? $row : []];
+                $context = [
+                    ...$data,
+                    ConditionFieldReference::CURRENT_ROW => \is_array($row) ? $row : [],
+                ];
                 if ($this->conditionEvaluator->isSatisfied($set, $context)) {
                     $matching[] = $index;
                 }
@@ -303,8 +311,8 @@ final readonly class SubmissionCsvExporter
 
     private function translateValue(mixed $value): string
     {
-        if (is_string($value) && str_starts_with($value, '__trans__:')) {
-            return $this->trans(substr($value, strlen('__trans__:')));
+        if ($value instanceof TranslatableInterface) {
+            return $value->trans($this->translator);
         }
 
         if (is_array($value)) {

@@ -65,6 +65,8 @@ final class WizardThemeExtension extends AbstractExtension
         'choice_input' => 'yw-selection-input',
         'choice_label' => 'yw-selection-label',
         'actions' => 'yw-actions',
+        'captcha' => 'yw-captcha',
+        'receipt_vat' => 'yw-receipt-vat',
         'actions_start' => 'yw-actions-left',
         'actions_end' => 'yw-actions-right',
         'button_primary' => 'yw-btn yw-btn-primary',
@@ -169,7 +171,9 @@ final class WizardThemeExtension extends AbstractExtension
         return [
             ...$attr,
             'data-controller' => trim($receipt . ' yiggle--form-wizard-bundle--field-validation ' . $condition . ' ' . ($attr['data-controller'] ?? '')),
-            'data-' . $receipt . '-url-value' => $this->urls->generate('fw_wizard_preview', ['id' => $wizardId]),
+            'data-' . $receipt . '-url-value' => $this->urls->generate('fw_wizard_preview', [
+                'id' => $wizardId,
+            ]),
             'data-' . $receipt . '-target' => 'form',
             'data-action' => trim(\sprintf(
                 'turbo:submit-end->%1$s#submitEnd input->%2$s#refresh change->%2$s#refresh %2$s:change->%1$s#update %3$s',

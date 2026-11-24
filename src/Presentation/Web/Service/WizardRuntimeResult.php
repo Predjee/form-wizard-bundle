@@ -46,6 +46,7 @@ final readonly class WizardRuntimeResult
         int $status = Response::HTTP_OK,
         ?PaymentStatus $completionStatus = null,
         ?string $retryToken = null,
+        ?string $unavailable = null,
     ): self {
         return new self(false, null, [
             'wizard' => $wizard,
@@ -57,6 +58,7 @@ final readonly class WizardRuntimeResult
             'retryToken' => $retryToken,
             'variantTemplate' => $variantTemplate,
             'showReceipt' => $showReceipt,
+            'unavailable' => $unavailable,
         ], $status);
     }
 }

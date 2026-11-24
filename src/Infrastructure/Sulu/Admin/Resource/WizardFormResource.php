@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Resource;
 
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Domain\Notification\StatusMailType;
 use Yiggle\FormWizardBundle\Support\PHPStan\Types;
 
@@ -23,6 +24,17 @@ final readonly class WizardFormResource
         public string $title,
         public bool $enabled,
         public bool $published,
+        /**
+         * @var list<array{type: string, id: string, url: string, events: list<string>, secret: string}>
+         */
+        public array $webhooks,
+        public string $currency,
+        public ?string $openUntil,
+        public ?string $closedMessage,
+        public ?int $maxRegistrations,
+        public bool $discountCodesEnabled,
+        public string $retentionMonths,
+        public bool $captchaEnabled,
         public bool $showSummary,
         public bool $showReceipt,
         public string $paymentMode,
@@ -105,6 +117,17 @@ final readonly class WizardFormResource
             title: $form->getTitle(),
             enabled: $form->isEnabled(),
             published: $form->isPublished(),
+            webhooks: array_map(static fn (Webhook $webhook): array => [
+                'type' => 'webhook',
+                ...$webhook->toArray(),
+            ], $form->getWebhooks()),
+            currency: $form->getCurrency(),
+            openUntil: $form->getOpenUntil()?->format('Y-m-d\\TH:i:s'),
+            closedMessage: $form->getClosedMessage(),
+            maxRegistrations: $form->getMaxRegistrations(),
+            discountCodesEnabled: $form->isDiscountCodesEnabled(),
+            retentionMonths: $form->getRetentionMonths() === null ? 'default' : (string) $form->getRetentionMonths(),
+            captchaEnabled: $form->isCaptchaEnabled(),
             showSummary: $form->getShowSummary(),
             showReceipt: $form->getShowReceipt(),
             paymentMode: $form->getPaymentMode()->value,

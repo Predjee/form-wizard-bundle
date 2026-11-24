@@ -1,4 +1,9 @@
 {% set nav = form.navigator ?? null %}
+{% set finishHint = nav.vars.finish_hint ?? null %}
+{% set captcha = nav.finish is defined or finishHint ? yw_captcha(wizard ?? null) : null %}
+{% if captcha %}
+    {% include captcha.template with { site_key: captcha.site_key } only %}
+{% endif %}
 <footer class="{{ yw_class('actions') }}">
     <div class="{{ yw_class('actions_start') }}">
         {% if nav.back is defined %}
@@ -7,7 +12,15 @@
     </div>
     <div class="{{ yw_class('actions_end') }}">
         {% if nav.next is defined %}
-            {{ form_widget(nav.next, { attr: nav.next.vars.attr|merge({ class: yw_class('button_primary') }) }) }}
+            {% set nextAttr = nav.next.vars.attr|merge({ class: yw_class('button_primary') }) %}
+            {% if finishHint %}
+                {% set nextAttr = nextAttr|merge({
+                    'data-yw-finish-hint': finishHint,
+                    'data-yw-finish-label': nav.vars.label_finish|trans({}, 'yiggle_form_wizard'),
+                    'data-yw-next-label': nav.next.vars.label|trans({}, 'yiggle_form_wizard'),
+                }) %}
+            {% endif %}
+            {{ form_widget(nav.next, { attr: nextAttr }) }}
         {% endif %}
         {% if nav.finish is defined %}
             {{ form_widget(nav.finish, { attr: nav.finish.vars.attr|merge({ class: yw_class('button_primary') }) }) }}

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\Notification;
 
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
@@ -18,6 +21,7 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Application\Mail\MailBrandingResolver;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Application\Mail\MailTemplateRenderer;
+use Yiggle\FormWizardBundle\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Application\Service\FieldValueMapperInterface;
 use Yiggle\FormWizardBundle\Application\Service\PriceCalculatorInterface;
@@ -54,6 +58,12 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         private MailBrandingResolver $branding = new MailBrandingResolver(new MailTemplateRegistry()),
         private ?WizardFileStorageInterface $files = null,
         private ?FileDownloadUrlGeneratorInterface $downloads = null,
+        private ?AttemptLimiter $limiter = null,
+        #[Autowire(param: 'yiggle_form_wizard.spam_protection.max_customer_mails')]
+        private int $maxCustomerMails = 0,
+        #[Autowire(param: 'yiggle_form_wizard.spam_protection.interval')]
+        private int $interval = 3600,
+        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -70,7 +80,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
             $this->sendAdminMail($wizard, $submission);
         }
 
-        if (! $wizard->isDisableCustomerMails()) {
+        if (! $wizard->isDisableCustomerMails() && $this->mayMailCustomer($wizard, $submission)) {
             $this->mailCustomer($wizard, $submission);
         }
     }
@@ -128,6 +138,12 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         }
 
         return $sent;
+    }
+
+    #[\Override]
+    public function sendCustomerMail(WizardSubmissionInterface $submission): bool
+    {
+        return $this->mailCustomer($submission->getForm(), $submission);
     }
 
     /**
@@ -190,10 +206,21 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         return \is_string($customerEmail) && filter_var($customerEmail, \FILTER_VALIDATE_EMAIL) ? $customerEmail : null;
     }
 
-    #[\Override]
-    public function sendCustomerMail(WizardSubmissionInterface $submission): bool
+    /**
+     * The customer address is typed in by the visitor, so the form must not become a way to flood someone's inbox.
+     */
+    private function mayMailCustomer(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool
     {
-        return $this->mailCustomer($submission->getForm(), $submission);
+        $address = $this->customerEmail($wizard, $submission);
+        if ($address === null || $this->limiter === null || $this->limiter->attempt('customer_mail', mb_strtolower($address), $this->maxCustomerMails, $this->interval)) {
+            return true;
+        }
+
+        $this->logger->warning('Form wizard: customer mail not sent, too many mails to this address.', [
+            'submission' => $submission->getUuid(),
+        ]);
+
+        return false;
     }
 
     private function mailCustomer(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool
@@ -298,6 +325,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
     /**
      * @param array<string, string> $variables
+     * @param array<string, list<array<string, string>>> $lists
      * @param array<string, array<string, mixed>> $visibleData
      */
     private function introText(WizardFormInterface $wizard, ?string $mainText, array $variables, array $lists, array $visibleData, bool $mainTextOnly): string
@@ -486,7 +514,9 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         ));
         $rows = [];
         foreach (\is_array($value) ? array_values($value) : [] as $index => $entry) {
-            $row = ['nr' => (string) ($index + 1)];
+            $row = [
+                'nr' => (string) ($index + 1),
+            ];
             foreach ($rowFields as $rowField) {
                 $options = \is_array($rowField['options'] ?? null) ? $rowField['options'] : [];
                 $row[$rowField['name']] = $this->stringify($this->translateValue(
@@ -540,8 +570,8 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
     private function translateValue(mixed $value): mixed
     {
-        if (is_string($value) && str_starts_with($value, '__trans__:')) {
-            return $this->trans(substr($value, strlen('__trans__:')));
+        if ($value instanceof TranslatableInterface) {
+            return $value->trans($this->translator);
         }
 
         if (is_array($value)) {

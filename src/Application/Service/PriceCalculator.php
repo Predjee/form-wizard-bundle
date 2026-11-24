@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Application\Service;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptAwareFieldTypeHandlerInterface;
@@ -12,6 +13,8 @@ use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardStepFieldInterface;
 use Yiggle\FormWizardBundle\Domain\Model\ReceiptLine;
+use Yiggle\FormWizardBundle\Domain\Model\Vat\VatPart;
+use Yiggle\FormWizardBundle\Domain\Model\Vat\VatRate;
 use Yiggle\FormWizardBundle\Domain\Model\WizardReceipt;
 use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
 use Yiggle\FormWizardBundle\Support\PHPStan\Types;
@@ -28,6 +31,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     public function __construct(
         private WizardFieldTypeRegistryInterface $registry,
         private ConditionEvaluatorInterface $conditionEvaluator,
+        private DiscountResolver $discounts = new DiscountResolver(),
+        private ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -105,7 +110,17 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             }
         }
 
-        return new WizardReceipt($lines, $totalCents);
+        $discount = $this->discounts->resolve($form, $submittedData);
+        $discountCents = $discount?->amountFor($totalCents) ?? 0;
+        if ($discount !== null && $discountCents > 0) {
+            $label = $this->translator?->trans('yiggle_form_wizard.wizard.receipt.discount', [
+                '%code%' => $discount->code,
+            ], 'yiggle_form_wizard') ?? 'Discount ' . $discount->code;
+            $lines[] = new ReceiptLine($label, -$discountCents, vatParts: $this->discountVat($lines, $discountCents, $totalCents));
+            $totalCents -= $discountCents;
+        }
+
+        return new WizardReceipt($lines, $totalCents, $form->getCurrency());
     }
 
     /**
@@ -222,15 +237,17 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             $cents = $handler->calculatePriceInCents($config, $value);
 
             if ($cents > 0) {
-                $totalCents += $cents;
+                [$gross, $vatParts] = $this->withVat($cents, $config);
+                $totalCents += $gross;
 
                 $lines[] = new ReceiptLine(
                     label: $label,
-                    amountCents: $cents,
+                    amountCents: $gross,
                     description: $description,
                     groupKey: $groupKey,
                     groupTitle: $groupTitle,
-                    itemTitle: $itemTitle
+                    itemTitle: $itemTitle,
+                    vatParts: $vatParts,
                 );
             }
         }
@@ -253,16 +270,69 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $baseCents = $this->eurosToCents($base);
 
         if ($baseCents > 0) {
-            $totalCents += $baseCents;
+            [$gross, $vatParts] = $this->withVat($baseCents, $config);
+            $totalCents += $gross;
 
             $label = (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback);
             $lines[] = new ReceiptLine(
                 label: $label,
-                amountCents: $baseCents,
+                amountCents: $gross,
                 groupKey: $groupKey,
-                groupTitle: $groupTitle
+                groupTitle: $groupTitle,
+                vatParts: $vatParts,
             );
         }
+    }
+
+    /**
+     * The amount the customer pays for a price, and the VAT in it when the field has a rate.
+     *
+     * @param Config $config
+     * @return array{0: int, 1: list<VatPart>}
+     */
+    private function withVat(int $cents, array $config): array
+    {
+        $rate = VatRate::tryFrom(\is_scalar($config['vatRate'] ?? null) ? (string) $config['vatRate'] : '');
+        if ($rate === null) {
+            return [$cents, []];
+        }
+
+        $part = VatPart::forLine($rate, $cents, ($config['pricesExcludeVat'] ?? false) !== true);
+
+        return [$part->grossCents, [$part]];
+    }
+
+    /**
+     * A discount lowers every VAT rate in proportion to its share of the total; the last rate takes the rounding rest.
+     *
+     * @param list<ReceiptLine> $lines
+     * @return list<VatPart>
+     */
+    private function discountVat(array $lines, int $discountCents, int $totalCents): array
+    {
+        $grossPerRate = [];
+        foreach ($lines as $line) {
+            foreach ($line->vatParts as $part) {
+                $grossPerRate[$part->rate->value] = ($grossPerRate[$part->rate->value] ?? 0) + $part->grossCents;
+            }
+        }
+        if ($grossPerRate === [] || $totalCents <= 0) {
+            return [];
+        }
+
+        $parts = [];
+        $assigned = 0;
+        $last = array_key_last($grossPerRate);
+        foreach ($grossPerRate as $rate => $gross) {
+            $share = $rate === $last
+                ? (int) round($discountCents * array_sum($grossPerRate) / $totalCents) - $assigned
+                : intdiv($discountCents * $gross + intdiv($totalCents, 2), $totalCents);
+            $assigned += $share;
+            $part = VatPart::forLine(VatRate::from((string) $rate), $share, true);
+            $parts[] = new VatPart($part->rate, -$part->grossCents, -$part->vatCents);
+        }
+
+        return $parts;
     }
 
     private function isEmptyValue(mixed $value): bool

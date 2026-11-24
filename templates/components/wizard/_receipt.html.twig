@@ -1,12 +1,12 @@
 {# The one receipt partial: sidebar, mobile overview and stream updates all render this. #}
 {% trans_default_domain 'yiggle_form_wizard' %}
-{% macro line(line) %}
+{% macro line(line, currency) %}
     <li class="{{ yw_class('receipt_line') }}">
         <span>
             {{- line.label -}}
             {%- if line.description %} <small class="{{ yw_class('receipt_line_description') }}">{{ line.description }}</small>{% endif -%}
         </span>
-        <span>{{ (line.amountCents / 100)|format_currency('EUR') }}</span>
+        <span>{{ (line.amountCents / 100)|format_currency(currency) }}</span>
     </li>
 {% endmacro %}
 
@@ -20,7 +20,7 @@
     {% else %}
         {% if receipt.ungroupedLines|length > 0 %}
             <ul class="{{ yw_class('receipt_lines') }}">
-                {% for line in receipt.ungroupedLines %}{{ _self.line(line) }}{% endfor %}
+                {% for line in receipt.ungroupedLines %}{{ _self.line(line, receipt.currency) }}{% endfor %}
             </ul>
         {% endif %}
 
@@ -30,17 +30,32 @@
                 {% for item in group.items %}
                     <div class="{{ yw_class('receipt_item_title') }}">{{ item.title }}</div>
                     <ul class="{{ yw_class('receipt_lines') }}">
-                        {% for line in item.lines %}{{ _self.line(line) }}{% endfor %}
+                        {% for line in item.lines %}{{ _self.line(line, receipt.currency) }}{% endfor %}
                     </ul>
                 {% endfor %}
             </div>
         {% endfor %}
     {% endif %}
 
+    {% if receipt.hasVat and not receipt.isEmpty() %}
+        <dl class="{{ yw_class('receipt_vat') }}">
+            <div class="{{ yw_class('receipt_line') }}">
+                <dt>{{ 'yiggle_form_wizard.wizard.receipt.subtotal'|trans }}</dt>
+                <dd>{{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}</dd>
+            </div>
+            {% for vat in receipt.vatBreakdown %}
+                <div class="{{ yw_class('receipt_line') }}">
+                    <dt>{{ ('yiggle_form_wizard.wizard.receipt.vat_' ~ (vat.rate.value == 'exempt' ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.value}) }}</dt>
+                    <dd>{{ (vat.vat / 100)|format_currency(receipt.currency) }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+    {% endif %}
+
     {% if not compact|default(false) %}
         <div class="{{ yw_class('receipt_total') }}">
             <span>{{ 'yiggle_form_wizard.wizard.receipt.total'|trans }}</span>
-            <span class="{{ yw_class('receipt_total_value') }}">{{ (receipt.totalInCents / 100)|format_currency('EUR') }}</span>
+            <span class="{{ yw_class('receipt_total_value') }}">{{ (receipt.totalInCents / 100)|format_currency(receipt.currency) }}</span>
         </div>
     {% endif %}
 </div>

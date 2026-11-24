@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 
 /**
  * @internal Base implementation for wizard field type handlers.
@@ -24,7 +25,7 @@ abstract class AbstractWizardFieldTypeHandler implements WizardFieldTypeHandlerI
     {
         $constraints = [];
 
-        if (($config['required'] ?? false) === true && $this->shouldUseNotBlankForRequired()) {
+        if (FieldConfig::of($config)->bool('required') && $this->shouldUseNotBlankForRequired()) {
             $constraints[] = new Assert\NotBlank();
         }
 
@@ -44,10 +45,37 @@ abstract class AbstractWizardFieldTypeHandler implements WizardFieldTypeHandlerI
 
     /**
      * Maximum number of characters for free-text fields; null for other fields.
+     *
+     * @return positive-int|null
      */
     protected function maxLength(): ?int
     {
         return null;
+    }
+
+    /**
+     * A link value as plain text: trimmed, without control characters and within the field's length limit.
+     */
+    protected function prefillText(string $raw): ?string
+    {
+        $value = trim((string) preg_replace('/[\x00-\x1F\x7F]/u', '', $raw));
+        if ($value === '' || mb_strlen($value) > ($this->maxLength() ?? 255)) {
+            return null;
+        }
+
+        return $value;
+    }
+
+    /**
+     * A link value as a yes/no answer; anything else is not acceptable.
+     */
+    protected function prefillBool(string $raw): ?bool
+    {
+        return match (mb_strtolower(trim($raw))) {
+            '1', 'true', 'yes', 'on' => true,
+            '0', 'false', 'no', 'off' => false,
+            default => null,
+        };
     }
 
     protected function shouldUseNotBlankForRequired(): bool

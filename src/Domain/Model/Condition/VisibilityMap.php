@@ -41,7 +41,10 @@ final readonly class VisibilityMap
             }
             $filtered[$stepUuid] = [];
             foreach ($fields as $name => $value) {
-                if ($this->fields[$stepUuid][$name] ?? false) {
+                // System values ("fw:" keys, such as the discount) are not fields and have no rules.
+                if (str_starts_with((string) $name, 'fw:')) {
+                    $filtered[$stepUuid][$name] = $value;
+                } elseif ($this->fields[$stepUuid][$name] ?? false) {
                     $filtered[$stepUuid][$name] = \array_key_exists($name, $this->answers[$stepUuid] ?? []) ? $this->answers[$stepUuid][$name] : $value;
                 }
             }

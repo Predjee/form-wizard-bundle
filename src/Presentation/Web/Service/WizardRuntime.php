@@ -7,20 +7,23 @@ namespace Yiggle\FormWizardBundle\Presentation\Web\Service;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Form\Flow\ButtonFlowInterface;
-use Symfony\Component\Form\FormError;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Form\Flow\FormFlowInterface;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Application\Contract\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Application\Contract\EventBusInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Event\WizardPaymentFailedEvent;
+use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
 use Yiggle\FormWizardBundle\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Application\Service\PaymentInitiationFailed;
 use Yiggle\FormWizardBundle\Application\Service\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
@@ -50,22 +53,30 @@ final readonly class WizardRuntime
         private WizardSubmissionRepositoryInterface $submissions,
         private WizardPaymentInitiatorInterface $paymentInitiator,
         private EventBusInterface $events,
+        private WizardPrefill $prefill,
         private ?SpamGuard $spamGuard = null,
         private ?TranslatorInterface $translator = null,
         private LoggerInterface $logger = new NullLogger(),
+        private ?CaptchaVerifierInterface $captcha = null,
+        private ?CapacityService $capacity = null,
     ) {
     }
 
-    public function run(Request $request, string $id, string $currency = 'EUR'): WizardRuntimeResult
+    /**
+     * @param string|null $currency overrides the form's currency
+     */
+    public function run(Request $request, string $id, ?string $currency = null): WizardRuntimeResult
     {
         $wizard = $this->wizardFormRepository->findByUuid($id);
         if (! $wizard || ! $wizard->isPublished()) {
             return WizardRuntimeResult::notFound();
         }
+        $currency ??= $wizard->getCurrency();
 
         $variantTemplate = $wizard->getRenderVariant()->template();
 
         $this->persistReturnUrl($request, $id);
+        $this->prefill->capture($request, $wizard);
 
         if ($this->completionState->getSubmissionUuid($id) !== null) {
             return $this->renderPaymentResult($request, $wizard);
@@ -85,6 +96,11 @@ final readonly class WizardRuntime
             );
         }
 
+        $unavailable = $this->capacity?->unavailability($wizard);
+        if ($unavailable !== null) {
+            return $this->renderUnavailable($wizard, $id, $variantTemplate, $unavailable);
+        }
+
         /** @var FormFlowInterface $flow */
         $flow = $this->formFactory->create(WizardFlowType::class, [], [
             'wizard' => $wizard,
@@ -92,7 +108,10 @@ final readonly class WizardRuntime
 
         $this->spamGuard?->observe($request, $id);
         if ($request->isMethod('POST') && $this->spamGuard?->isLimited($request) === true) {
-            $this->logger->warning('Form wizard: rate limit reached, request not processed.', ['wizard' => $id, 'ip' => $request->getClientIp()]);
+            $this->logger->warning('Form wizard: rate limit reached, request not processed.', [
+                'wizard' => $id,
+                'ip' => $request->getClientIp(),
+            ]);
             $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.validation.rate_limited', [], 'yiggle_form_wizard') ?? 'Too many submissions, please try again later.'));
 
             return WizardRuntimeResult::render(
@@ -121,12 +140,35 @@ final readonly class WizardRuntime
             $finalArray = array_replace(\is_array($stored) ? $stored : [], \is_array($current) ? $current : []);
             $finalData = WizardFlowData::fromArray($finalArray);
 
+            if (! $this->passesCaptcha($request, $wizard)) {
+                $this->logger->warning('Form wizard: captcha failed, submission not processed.', [
+                    'wizard' => $id,
+                    'ip' => $request->getClientIp(),
+                ]);
+                $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.validation.captcha', [], 'yiggle_form_wizard') ?? 'Please confirm that you are not a robot.'));
+
+                return WizardRuntimeResult::render(
+                    wizard: $wizard,
+                    wizardId: $id,
+                    form: $flow->createView(),
+                    receipt: $receipt,
+                    isCompleted: false,
+                    variantTemplate: $variantTemplate,
+                    showReceipt: $showReceipt,
+                    status: Response::HTTP_UNPROCESSABLE_ENTITY,
+                );
+            }
             $suspicion = $this->spamGuard?->suspicion($request, $id);
             $this->spamGuard?->forget($request, $id);
             if ($suspicion !== null) {
                 // Looks like the normal success to the sender, but nothing is stored or mailed.
-                $this->logger->warning('Form wizard: submission blocked as spam.', ['wizard' => $id, 'reason' => $suspicion, 'ip' => $request->getClientIp()]);
+                $this->logger->warning('Form wizard: submission blocked as spam.', [
+                    'wizard' => $id,
+                    'reason' => $suspicion,
+                    'ip' => $request->getClientIp(),
+                ]);
                 $flow->getConfig()->getDataStorage()->clear();
+                $this->prefill->forget($request, $wizard);
                 $this->completionState->markCompleted($id);
 
                 return WizardRuntimeResult::response(new RedirectResponse($this->resolveHostUrl($request, $id), Response::HTTP_SEE_OTHER));
@@ -139,9 +181,32 @@ final readonly class WizardRuntime
                     data: $finalData,
                     currency: $currency,
                 ));
+            } catch (CapacityExceeded $exception) {
+                $this->logger->notice('Form wizard: submission refused, no places left.', [
+                    'wizard' => $id,
+                    'reason' => $exception->reason,
+                ]);
+                if ($exception->reason === CapacityService::OPTION_FULL) {
+                    $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.capacity.option_full', [], 'yiggle_form_wizard') ?? 'A chosen option is full.'));
+
+                    return WizardRuntimeResult::render(
+                        wizard: $wizard,
+                        wizardId: $id,
+                        form: $flow->createView(),
+                        receipt: $receipt,
+                        isCompleted: false,
+                        variantTemplate: $variantTemplate,
+                        showReceipt: $showReceipt,
+                        status: Response::HTTP_CONFLICT,
+                    );
+                }
+                $flow->getConfig()->getDataStorage()->clear();
+
+                return $this->renderUnavailable($wizard, $id, $variantTemplate, $exception->reason, Response::HTTP_CONFLICT);
             } catch (PaymentInitiationFailed $exception) {
                 $this->completionState->markPaymentResult($id, $exception->submissionUuid, PaymentStatus::Failed);
                 $flow->getConfig()->getDataStorage()->clear();
+                $this->prefill->forget($request, $wizard);
 
                 return $this->renderPaymentResult($request, $wizard);
             }
@@ -151,6 +216,7 @@ final readonly class WizardRuntime
             }
 
             $flow->getConfig()->getDataStorage()->clear();
+            $this->prefill->forget($request, $wizard);
 
             if ($result->requiresPaymentRedirect()) {
                 $paymentUrl = (string) $result->paymentUrl;
@@ -265,6 +331,32 @@ final readonly class WizardRuntime
                 $session->set($key, $hostUrl);
             }
         }
+    }
+
+    private function renderUnavailable(WizardFormInterface $wizard, string $id, string $variantTemplate, string $reason, int $status = Response::HTTP_OK): WizardRuntimeResult
+    {
+        return WizardRuntimeResult::render(
+            wizard: $wizard,
+            wizardId: $id,
+            form: null,
+            receipt: null,
+            isCompleted: false,
+            variantTemplate: $variantTemplate,
+            showReceipt: false,
+            status: $status,
+            unavailable: $reason,
+        );
+    }
+
+    private function passesCaptcha(Request $request, WizardFormInterface $wizard): bool
+    {
+        if ($this->captcha === null || ! $wizard->isCaptchaEnabled()) {
+            return true;
+        }
+
+        $token = $request->request->get($this->captcha->responseField());
+
+        return \is_string($token) && $this->captcha->verify($token, $request->getClientIp());
     }
 
     private function resolveHostUrl(Request $request, string $id): string

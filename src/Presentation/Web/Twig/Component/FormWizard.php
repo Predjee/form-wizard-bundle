@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Presentation\Web\Twig\Component;
+
+use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
+
+/**
+ * `<twig:FormWizard id="<uuid>" />`; registered only when symfony/ux-twig-component is installed.
+ */
+#[AsTwigComponent('FormWizard', template: '@YiggleFormWizard/components/FormWizard.html.twig')]
+final class FormWizard
+{
+    public string $id = '';
+}

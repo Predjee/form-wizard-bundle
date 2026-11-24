@@ -6,9 +6,11 @@ namespace Yiggle\FormWizardBundle\Infrastructure\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Contract\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Domain\Model\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Infrastructure\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
@@ -17,7 +19,7 @@ use Yiggle\FormWizardBundle\Support\Money\ConvertsMoney;
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType]
-final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface
+final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
 {
     use ConvertsMoney;
 
@@ -132,6 +134,25 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                                     ],
                                 ],
                             ],
+                            [
+                                'name' => 'capacity',
+                                'type' => 'number',
+                                'mandatory' => false,
+                                'colspan' => 4,
+                                'meta' => [
+                                    'title' => 'yiggle_form_wizard.admin.field.choice.capacity',
+                                ],
+                                'params' => [
+                                    [
+                                        'name' => 'min',
+                                        'value' => '0',
+                                    ],
+                                    [
+                                        'name' => 'step',
+                                        'value' => '1',
+                                    ],
+                                ],
+                            ],
                         ],
                     ],
                 ],
@@ -142,21 +163,17 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
+        $settings = FieldConfig::of($config);
         $choices = [];
-        foreach (($config['options'] ?? []) as $opt) {
-            if (! isset($opt['label'], $opt['value'])) {
-                continue;
-            }
-            $choices[(string) $opt['label']] = (string) $opt['value'];
+        foreach ($settings->options() as $option) {
+            $choices[(string) $option['label']] = (string) $option['value'];
         }
 
-        $presentation = (string) ($config['presentation'] ?? 'select');
-
         return [
-            'required' => (bool) ($config['required'] ?? false),
+            'required' => $settings->bool('required'),
             'choices' => $choices,
-            'multiple' => (bool) ($config['multiple'] ?? false),
-            'expanded' => $presentation === 'radio',
+            'multiple' => $settings->bool('multiple'),
+            'expanded' => $settings->string('presentation', 'select') === 'radio',
             'placeholder' => $this->translator->trans(
                 'yiggle_form_wizard.field.choice.select_option',
                 [],
@@ -169,21 +186,16 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
     #[\Override]
     public function calculatePriceInCents(array $config, mixed $value): int
     {
-        $options = $config['options'] ?? [];
-        if (! is_array($options) || $value === null || $value === '') {
+        if ($value === null || $value === '') {
             return 0;
         }
 
-        $selected = is_array($value) ? $value : [$value];
+        $selected = array_map(strval(...), is_array($value) ? $value : [$value]);
 
         $sum = 0;
-        foreach ($options as $opt) {
-            if (! is_array($opt) || ! isset($opt['value'])) {
-                continue;
-            }
-
-            if (in_array((string) $opt['value'], array_map(strval(...), $selected), true)) {
-                $sum += $this->eurosToCents($opt['price'] ?? 0);
+        foreach (FieldConfig::of($config)->options() as $option) {
+            if (in_array((string) $option['value'], $selected, true)) {
+                $sum += $this->eurosToCents($option['price'] ?? 0);
             }
         }
 
@@ -193,20 +205,16 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
     #[\Override]
     public function getReceiptDescription(array $config, mixed $value): ?string
     {
-        $options = $config['options'] ?? [];
-        if (! is_array($options) || $value === null || $value === '') {
+        if ($value === null || $value === '') {
             return null;
         }
 
         $selected = is_array($value) ? array_map(strval(...), $value) : [(string) $value];
 
         $labels = [];
-        foreach ($options as $opt) {
-            if (! is_array($opt) || ! isset($opt['value'], $opt['label'])) {
-                continue;
-            }
-            if (in_array((string) $opt['value'], $selected, true)) {
-                $labels[] = (string) $opt['label'];
+        foreach (FieldConfig::of($config)->options() as $option) {
+            if (in_array((string) $option['value'], $selected, true)) {
+                $labels[] = (string) $option['label'];
             }
         }
 
@@ -216,23 +224,23 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
     #[\Override]
     public function shouldTriggerReceiptUpdate(array $config): bool
     {
-        $options = $config['options'] ?? null;
-        if (! \is_array($options) || $options === []) {
-            return false;
+        return array_any(FieldConfig::of($config)->options(), fn (array $option): bool => $this->eurosToCents($option['price'] ?? 0) > 0);
+    }
+
+    #[\Override]
+    public function prefillValue(array $config, string $raw): mixed
+    {
+        $allowed = array_map(static fn (array $option): string => (string) $option['value'], FieldConfig::of($config)->options());
+
+        $values = array_values(array_unique(array_filter(array_map(trim(...), explode(',', $raw)), static fn (string $value): bool => $value !== '')));
+        if ($values === [] || array_diff($values, $allowed) !== []) {
+            return null;
         }
 
-        foreach ($options as $opt) {
-
-            if (! \is_array($opt)) {
-                continue;
-            }
-
-            $cents = $this->eurosToCents($opt['price'] ?? 0);
-            if ($cents > 0) {
-                return true;
-            }
+        if (FieldConfig::of($config)->bool('multiple')) {
+            return $values;
         }
 
-        return false;
+        return \count($values) === 1 ? $values[0] : null;
     }
 }
