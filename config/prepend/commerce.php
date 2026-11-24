@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+
+return static function (ContainerBuilder $builder): void {
+    // Mapped even while the module is off, so switching it does not make schema tools drop the commerce tables
+    // that the bundle migrations create.
+    $builder->prependExtensionConfig('doctrine', [
+        'orm' => [
+            'mappings' => [
+                'YiggleFormWizardBundleCommerce' => [
+                    'is_bundle' => false,
+                    'type' => 'attribute',
+                    'dir' => \dirname(__DIR__, 2) . '/src/Commerce/Domain/Model',
+                    'prefix' => 'Yiggle\FormWizardBundle\Commerce\Domain\Model',
+                ],
+            ],
+        ],
+    ]);
+
+    if (! $builder->hasExtension('sulu_admin')) {
+        return;
+    }
+
+    $builder->prependExtensionConfig('sulu_admin', [
+        'resources' => [
+            FormWizardKeys::RESOURCE_KEY_DISCOUNT_CODES => [
+                'routes' => [
+                    'list' => 'fw_discount_codes_list',
+                    'detail' => 'fw_discount_codes_detail',
+                ],
+            ],
+        ],
+    ]);
+};

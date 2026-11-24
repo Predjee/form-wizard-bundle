@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Symfony\Component\DependencyInjection\Loader\Configurator;
+
+use Symfony\Component\DependencyInjection\ChildDefinition;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\EmailFieldProvider;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
+
+/*
+ * Form context: form definitions, steps, fields and field types.
+ */
+return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
+    /** @var array{enable_sulu: bool, limits: array{max_repeatable_rows: int}} $config */
+    $config = $builder->getParameter('yiggle_form_wizard.config');
+    $builder->setParameter('yiggle_form_wizard.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
+
+    $builder->registerAttributeForAutoconfiguration(
+        AsWizardFieldType::class,
+        static function (ChildDefinition $definition, AsWizardFieldType $attribute): void {
+            $definition->addTag(AsWizardFieldType::TAG, [
+                'key' => $attribute->key,
+            ]);
+        }
+    );
+
+    $services = $container->services();
+
+    $services->defaults()
+        ->autowire()
+        ->autoconfigure();
+
+    // The admin use case, the Sulu parts and the maker have their own registration.
+    $services->load('Yiggle\\FormWizardBundle\\Form\\', '../../src/Form/')
+        ->exclude([
+            __DIR__ . '/../../src/Form/Application/Admin/',
+            __DIR__ . '/../../src/Form/Infrastructure/Maker/',
+            __DIR__ . '/../../src/Form/Infrastructure/Sulu/',
+            __DIR__ . '/../../src/Form/UserInterface/Admin/Resource/',
+            __DIR__ . '/../../src/Form/UserInterface/Controller/Admin/',
+        ]);
+
+    // Commerce replaces this alias with its price calculator.
+    $services->alias(PriceCalculatorInterface::class, NullPriceCalculator::class);
+    $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
+
+    if ($config['enable_sulu']) {
+        $services->load('Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/');
+        $services->load(
+            'Yiggle\\FormWizardBundle\\Form\\UserInterface\\Controller\\Admin\\',
+            '../../src/Form/UserInterface/Controller/Admin/'
+        );
+        // The admin use case lives with its input DTOs, which the context service set excludes.
+        $services->set(WizardFormAdminSections::class);
+        $services->set(WizardFormAggregateUpdater::class);
+
+        $services->get(EmailFieldProvider::class)->public();
+        $services->get(RenderVariantProviderValuesProvider::class)->public();
+    }
+
+    if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
+        $container->services()->set(MakeWizardFieldType::class)->tag('maker.command');
+    }
+};

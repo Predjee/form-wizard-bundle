@@ -26,7 +26,7 @@ return static function (ContainerConfigurator $container): void {
             'alias' => 'test',
         ]);
 
-    // The test kernel does not load services_sulu.php, which discovers the interface's #[AutoconfigureTag].
+    // The test kernel runs with enable_sulu off, so nothing discovers the interface's #[AutoconfigureTag].
     $services->set(PaymentSettingsAdminSection::class)
         ->tag(WizardFormAdminSectionInterface::TAG);
     $services->set(PaymentMailsAdminSection::class)
