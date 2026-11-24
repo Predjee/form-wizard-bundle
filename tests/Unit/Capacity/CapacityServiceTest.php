@@ -1,0 +1,222 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Capacity;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Yiggle\FormWizardBundle\Application\Exception\CapacityExceeded;
+use Yiggle\FormWizardBundle\Application\Service\CapacityService;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardField;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardForm;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStep;
+use Yiggle\FormWizardBundle\Domain\Entity\WizardStepField;
+
+final class CapacityServiceTest extends TestCase
+{
+    private const string NOW = '2026-06-01 12:00:00';
+
+    private WizardForm $form;
+
+    protected function setUp(): void
+    {
+        $this->form = new WizardForm('form');
+    }
+
+    public function testFormWithoutLimitsRunsTheOperationWithoutLocking(): void
+    {
+        $counter = new InMemoryCapacityCounter();
+        $service = $this->service($counter);
+
+        self::assertFalse($service->hasLimits($this->form));
+        self::assertSame('saved', $service->guard($this->form, [], static fn (): string => 'saved'));
+        self::assertSame(0, $counter->exclusiveRuns);
+    }
+
+    public function testClosingMomentInThePastClosesTheForm(): void
+    {
+        $service = $this->service(new InMemoryCapacityCounter());
+
+        $this->form->setOpenUntil(new \DateTimeImmutable('2026-06-01 11:59:59'));
+        self::assertTrue($service->hasLimits($this->form));
+        self::assertSame(CapacityService::CLOSED, $service->unavailability($this->form));
+
+        $this->form->setOpenUntil(new \DateTimeImmutable('2026-06-01 12:00:01'));
+        self::assertNull($service->unavailability($this->form));
+    }
+
+    public function testFormIsFullOnceTheMaximumIsTaken(): void
+    {
+        $service = $this->service(new InMemoryCapacityCounter([[], []]));
+
+        $this->form->setMaxRegistrations(3);
+        self::assertNull($service->unavailability($this->form));
+
+        $this->form->setMaxRegistrations(2);
+        self::assertSame(CapacityService::FULL, $service->unavailability($this->form));
+    }
+
+    public function testOpenPaymentsAreReservedForTheConfiguredMinutes(): void
+    {
+        $this->form->setMaxRegistrations(10);
+
+        $default = new InMemoryCapacityCounter();
+        $this->service($default)->unavailability($this->form);
+        self::assertEquals(new \DateTimeImmutable('2026-06-01 11:30:00'), $default->reservedSince);
+
+        $configured = new InMemoryCapacityCounter();
+        new CapacityService($configured, 5, new MockClock(self::NOW))->unavailability($this->form);
+        self::assertEquals(new \DateTimeImmutable('2026-06-01 11:55:00'), $configured->reservedSince);
+    }
+
+    public function testPlacesReportTakenAndMaximum(): void
+    {
+        $service = $this->service(new InMemoryCapacityCounter([[], [], []]));
+
+        self::assertSame([
+            'taken' => 3,
+            'max' => null,
+        ], $service->places($this->form));
+
+        $this->form->setMaxRegistrations(20);
+        self::assertSame([
+            'taken' => 3,
+            'max' => 20,
+        ], $service->places($this->form));
+    }
+
+    public function testFullOptionsListsOnlyOptionsWithoutPlacesLeft(): void
+    {
+        $this->addWorkshops();
+        $service = $this->service(new InMemoryCapacityCounter([
+            $this->choose('pottery', ['early']),
+            $this->choose('pottery', ['early', 'late']),
+            $this->choose('painting', []),
+        ]));
+
+        self::assertTrue($service->hasLimits($this->form));
+        self::assertSame([
+            'step' => [
+                'workshop' => ['pottery'],
+                'slots' => ['early'],
+            ],
+        ], $service->fullOptions($this->form));
+    }
+
+    public function testOwnChoiceBeyondTheLastPlaceIsRefused(): void
+    {
+        $this->addWorkshops();
+        $service = $this->service(new InMemoryCapacityCounter([$this->choose('pottery', ['early'])]));
+
+        // One pottery place and one early slot are left: taking exactly those is fine.
+        $service->assertAvailable($this->form, $this->choose('pottery', ['early', 'late']));
+
+        $full = $this->service(new InMemoryCapacityCounter([
+            $this->choose('pottery', ['early']),
+            $this->choose('painting', ['early']),
+        ]));
+
+        $this->expectExceptionObject(new CapacityExceeded(CapacityService::OPTION_FULL));
+        $full->assertAvailable($this->form, $this->choose('painting', ['early']));
+    }
+
+    public function testGuardChecksInsideTheLockAndSkipsTheOperationWhenFull(): void
+    {
+        $counter = new InMemoryCapacityCounter([[]]);
+        $this->form->setMaxRegistrations(1);
+        $ran = false;
+
+        try {
+            $this->service($counter)->guard($this->form, [], static function () use (&$ran): void {
+                $ran = true;
+            });
+            self::fail('Expected the form to be full.');
+        } catch (CapacityExceeded $exception) {
+            self::assertSame(CapacityService::FULL, $exception->reason);
+        }
+
+        self::assertFalse($ran);
+        self::assertSame(1, $counter->exclusiveRuns);
+    }
+
+    public function testExcludedSubmissionIsPassedToTheCounter(): void
+    {
+        $this->addWorkshops();
+        $this->form->setMaxRegistrations(5);
+        $counter = new InMemoryCapacityCounter();
+
+        self::assertSame('started', $this->service($counter)->guard(
+            $this->form,
+            $this->choose('pottery', []),
+            static fn (): string => 'started',
+            'own-submission',
+        ));
+        self::assertSame('own-submission', $counter->excluded);
+    }
+
+    private function service(InMemoryCapacityCounter $counter): CapacityService
+    {
+        return new CapacityService($counter, clock: new MockClock(self::NOW));
+    }
+
+    /**
+     * A single-choice workshop (pottery 2 places, painting unlimited) and multiple-choice slots (early 2, late 3).
+     */
+    private function addWorkshops(): void
+    {
+        $step = new WizardStep('step');
+        $this->form->addStep($step);
+        $this->addChoice($step, 'workshop', [
+            [
+                'label' => 'Pottery',
+                'value' => 'pottery',
+                'capacity' => 2,
+            ],
+            [
+                'label' => 'Painting',
+                'value' => 'painting',
+            ],
+        ]);
+        $this->addChoice($step, 'slots', [
+            [
+                'label' => 'Early',
+                'value' => 'early',
+                'capacity' => '2',
+            ],
+            [
+                'label' => 'Late',
+                'value' => 'late',
+                'capacity' => 3,
+            ],
+        ]);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $options
+     */
+    private function addChoice(WizardStep $step, string $name, array $options): void
+    {
+        $field = new WizardField($name);
+        $field->setName($name);
+        $field->setType('choice_with_price');
+        $field->setConfig([
+            'options' => $options,
+        ]);
+        $step->addStepField(new WizardStepField($step, $field));
+    }
+
+    /**
+     * @param list<string> $slots
+     * @return array<string, mixed>
+     */
+    private function choose(string $workshop, array $slots): array
+    {
+        return [
+            'step' => [
+                'workshop' => $workshop,
+                'slots' => $slots,
+            ],
+        ];
+    }
+}
