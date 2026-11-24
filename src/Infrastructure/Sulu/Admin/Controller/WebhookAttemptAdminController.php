@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WebhookAttempt;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WebhookAttemptRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 
@@ -22,7 +22,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 final class WebhookAttemptAdminController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardFormRepository $forms,
+        private readonly WizardFormRepositoryInterface $forms,
         private readonly WebhookAttemptRepository $attempts,
         private readonly TranslatorInterface $translator,
     ) {
@@ -31,7 +31,7 @@ final class WebhookAttemptAdminController extends AbstractController implements 
     #[Route('/admin/api/fw/forms/{id}/webhook-attempts', name: 'fw_webhook_attempts_list', methods: ['GET'])]
     public function list(string $id, Request $request): JsonResponse
     {
-        $form = $this->forms->find($id) ?? throw new NotFoundHttpException();
+        $form = $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
         $locale = $request->getLocale();
         $rows = array_map(fn (WebhookAttempt $attempt): array => [
             'id' => (string) $attempt->getId(),

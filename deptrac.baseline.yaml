@@ -15,35 +15,9 @@ deptrac:
       - Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys
     Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\FakePaymentController:
       - Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider
-    Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\ReceiptPreviewController:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository
     Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission:
       - Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository
-    Yiggle\FormWizardBundle\Form\Domain\Model\WizardField:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFieldRepository
-    Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository
-    Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardStepFieldRepository
-    Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\ContentBlockFieldTypeHandler:
-      - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardContentBlockType
-    Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler:
-      - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardFileUploadType
-    Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\RepeatableGroupFieldTypeHandler:
-      - Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableGroupType
-    Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\WizardFormAdminSections
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\WizardFormAggregateUpdater
-      - Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Resource\WizardFormResource
-      - Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys
     Yiggle\FormWizardBundle\Presentation\Web\Form\Flow\WizardFlowType:
       - Yiggle\FormWizardBundle\Infrastructure\DataStorage\MergingSessionDataStorage
-    Yiggle\FormWizardBundle\Presentation\Web\Form\Type\DynamicWizardStepType:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry
-    Yiggle\FormWizardBundle\Presentation\Web\Form\Type\WizardRepeatableRowType:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry
-    Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill:
-      - Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler
     Yiggle\FormWizardBundle\Presentation\Web\WizardMount\HybridWizardMountResolver:
       - Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader

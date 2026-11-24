@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook;
 
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 final class WebhookAdminSettingsTest extends TestCase
 {
@@ -20,7 +20,7 @@ final class WebhookAdminSettingsTest extends TestCase
     protected function setUp(): void
     {
         $this->updater = new WizardFormAggregateUpdater(
-            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(WizardFormRepositoryInterface::class),
         );
     }
 

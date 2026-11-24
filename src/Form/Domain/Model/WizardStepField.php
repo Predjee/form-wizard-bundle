@@ -7,9 +7,8 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardStepFieldRepository;
 
-#[ORM\Entity(repositoryClass: WizardStepFieldRepository::class)]
+#[ORM\Entity]
 #[ORM\Table(name: 'fw_step_fields')]
 class WizardStepField
 {
@@ -51,7 +50,7 @@ class WizardStepField
         #[ORM\ManyToOne(targetEntity: WizardStep::class, inversedBy: 'stepFields')]
         #[ORM\JoinColumn(name: 'step_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
         private readonly WizardStep $step,
-        #[ORM\OneToOne(targetEntity: WizardField::class)]
+        #[ORM\OneToOne(targetEntity: WizardField::class, cascade: ['persist'])]
         #[ORM\JoinColumn(name: 'field_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'RESTRICT')]
         private readonly WizardField $field,
         ?string $uuid = null

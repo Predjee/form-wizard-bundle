@@ -33,9 +33,10 @@ use Yiggle\FormWizardBundle\Domain\Notification\LifecycleMailTypeInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\FileUploadFieldTypeHandler;
 
 #[AutoconfigureTag('yiggle_form_wizard.wizard_notifier')]
 final readonly class EmailNotifier implements WizardNotifierInterface, StatusMailerInterface, CustomerMailerInterface
@@ -382,7 +383,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
 
         return array_map(fn (FileReference $file): array => [
             'name' => $file->name,
-            'url' => $isAdmin && ! FileUploadFieldTypeHandler::sendsAttachments($config) ? $this->downloads?->generate($submission->getUuid(), $file->id, $origin) : null,
+            'url' => $isAdmin && FileUploadAdminMail::fromConfig($config) !== FileUploadAdminMail::Attachment ? $this->downloads?->generate($submission->getUuid(), $file->id, $origin) : null,
         ], FileReference::listFrom($value));
     }
 
@@ -400,7 +401,7 @@ final readonly class EmailNotifier implements WizardNotifierInterface, StatusMai
         foreach ($wizard->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                if ($field->getType() !== 'file_upload' || ! FileUploadFieldTypeHandler::sendsAttachments($field->getConfig())) {
+                if ($field->getType() !== CoreFieldType::FILE_UPLOAD || FileUploadAdminMail::fromConfig($field->getConfig()) !== FileUploadAdminMail::Attachment) {
                     continue;
                 }
 

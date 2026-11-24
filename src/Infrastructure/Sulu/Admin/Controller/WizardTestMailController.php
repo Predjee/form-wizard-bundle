@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Application\Mail\SampleSubmissionFactory;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 
@@ -27,7 +27,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 final class WizardTestMailController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardFormRepository $forms,
+        private readonly WizardFormRepositoryInterface $forms,
         private readonly AdminMailRecipientInterface $recipient,
         private readonly SampleSubmissionFactory $samples,
         private readonly EmailNotifier $notifier,
@@ -37,7 +37,7 @@ final class WizardTestMailController extends AbstractController implements Secur
 
     public function __invoke(Request $request, string $id): JsonResponse
     {
-        $form = $this->forms->find($id) ?? throw new NotFoundHttpException();
+        $form = $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
         $to = $this->recipient->current();
         if ($to === null) {
             return $this->json([

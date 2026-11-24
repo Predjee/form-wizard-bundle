@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
 use Yiggle\FormWizardBundle\Application\Service\ReceiptResolver;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Presentation\Web\Security\SpamGuard;
 use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
 
@@ -21,7 +21,7 @@ use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
 final class ReceiptPreviewController extends AbstractController
 {
     public function __construct(
-        private readonly WizardFormRepository $wizardFormRepository,
+        private readonly WizardFormRepositoryInterface $wizardFormRepository,
         private readonly ReceiptResolver $receiptResolver,
         private readonly WizardPrefill $prefill,
         private readonly ?SpamGuard $spamGuard = null,
@@ -30,7 +30,7 @@ final class ReceiptPreviewController extends AbstractController
 
     public function __invoke(Request $request, string $id): Response
     {
-        $wizard = $this->wizardFormRepository->find($id) ?? throw $this->createNotFoundException();
+        $wizard = $this->wizardFormRepository->findByUuid($id) ?? throw $this->createNotFoundException();
 
         if (! $wizard->isPublished()) {
             throw $this->createNotFoundException();

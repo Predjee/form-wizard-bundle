@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Provider;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 final readonly class EmailFieldProvider
 {
     public function __construct(
-        private WizardFormRepository $repository,
+        private WizardFormRepositoryInterface $repository,
         private RequestStack $requestStack,
     ) {
     }
@@ -30,7 +30,7 @@ final readonly class EmailFieldProvider
             return [];
         }
 
-        $wizard = $this->repository->find($id);
+        $wizard = $this->repository->findByUuid($id);
         if (! $wizard) {
             return [];
         }

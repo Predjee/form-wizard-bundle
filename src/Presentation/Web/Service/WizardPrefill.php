@@ -9,7 +9,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**

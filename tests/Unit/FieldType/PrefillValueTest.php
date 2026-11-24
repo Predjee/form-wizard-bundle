@@ -7,8 +7,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\FieldType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
 
 final class PrefillValueTest extends TestCase
 {

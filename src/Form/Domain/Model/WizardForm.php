@@ -11,9 +11,8 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Domain\Contract\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Model\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 
-#[ORM\Entity(repositoryClass: WizardFormRepository::class)]
+#[ORM\Entity]
 #[ORM\Table(name: 'fw_forms')]
 class WizardForm implements WizardFormInterface
 {

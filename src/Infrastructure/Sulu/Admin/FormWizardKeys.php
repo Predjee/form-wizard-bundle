@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin;
 
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+
 final class FormWizardKeys
 {
-    public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard';
+    public const string SECURITY_CONTEXT = FormAdminPermissions::SECURITY_CONTEXT;
 
     public const string SUBMISSIONS_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_submissions';
 

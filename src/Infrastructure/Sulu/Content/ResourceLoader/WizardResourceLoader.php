@@ -5,29 +5,27 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader;
 
 use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 class WizardResourceLoader implements ResourceLoaderInterface
 {
     public const RESOURCE_LOADER_KEY = 'fw_forms';
 
     public function __construct(
-        private readonly WizardFormRepository $wizardFormRepository,
+        private readonly WizardFormRepositoryInterface $wizardFormRepository,
     ) {
     }
 
     #[\Override]
     public function load(array $ids, ?string $locale, array $params = []): array
     {
-        $cleanIds = array_values($ids);
+        $cleanIds = array_map(static fn (int|string $id): string => (string) $id, array_values($ids));
 
         if (empty($cleanIds)) {
             return [];
         }
 
-        $results = $this->wizardFormRepository->findBy([
-            'uuid' => $ids,
-        ]);
+        $results = $this->wizardFormRepository->findByUuids($cleanIds);
 
         $mappedResults = [];
         foreach ($results as $wizard) {

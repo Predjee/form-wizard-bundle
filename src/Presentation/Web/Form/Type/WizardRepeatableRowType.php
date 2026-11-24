@@ -13,7 +13,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
@@ -24,7 +24,7 @@ use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttribut
 final class WizardRepeatableRowType extends AbstractType
 {
     public function __construct(
-        private readonly WizardFieldTypeRegistry $registry,
+        private readonly WizardFieldTypeRegistryInterface $registry,
         private readonly ConditionEvaluatorInterface $evaluator,
         private readonly ConditionRowAttributes $attributes,
         private readonly ConditionalFieldOptions $fieldOptions,

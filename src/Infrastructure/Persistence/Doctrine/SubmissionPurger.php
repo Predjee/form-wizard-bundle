@@ -8,7 +8,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 
 /**
@@ -22,7 +22,7 @@ final readonly class SubmissionPurger
 
     public function __construct(
         private WizardSubmissionRepository $submissions,
-        private WizardFormRepository $forms,
+        private WizardFormRepositoryInterface $forms,
         private WizardFileStorageInterface $storage,
         private EntityManagerInterface $em,
         #[Autowire(param: 'yiggle_form_wizard.retention.months')]

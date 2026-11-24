@@ -50,12 +50,15 @@
 | `Application\Service\WizardDefinitionValidator`, `PriceValueProblems`, `Application\Contract\WizardDefinitionCheckInterface`, `Application\Exception\InvalidWizardDefinition` | `Form\Application\Validation\…` |
 | `Application\DTO\Admin\…` | `Form\Application\Admin\…` |
 | `Infrastructure\Sulu\Admin\Service\WizardFormAdminSectionInterface` | `Form\Application\Admin\WizardFormAdminSectionInterface` |
-| `Infrastructure\FieldType\…` (`AsWizardFieldType`, `AbstractWizardFieldTypeHandler`, registry, handlers) | `Form\Infrastructure\FieldType\…` |
+| `Infrastructure\FieldType\AsWizardFieldType`, `WizardFieldTypeRegistry` | `Form\Application\FieldType\…` |
+| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler`, `Infrastructure\FieldType\Handler\…` | `Form\UserInterface\FieldType\…` |
 | `Infrastructure\Maker\MakeWizardFieldType` | `Form\Infrastructure\Maker\MakeWizardFieldType` |
-| `Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository`, `WizardStepRepository`, `WizardFieldRepository`, `WizardStepFieldRepository` | `Form\Infrastructure\Doctrine\…` |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository` | `Form\Infrastructure\Doctrine\WizardFormRepository` (`@internal`, inject `WizardFormRepositoryInterface`) |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardStepRepository`, `WizardFieldRepository`, `WizardStepFieldRepository` | removed, see FW-703c3 |
 | `Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory`, `FieldMetadataFactory`, `WizardFieldMetadataVisitor` | `Form\Infrastructure\Sulu\Metadata\…` |
-| `Infrastructure\Sulu\Admin\Resource\…` | `Form\Infrastructure\Sulu\Resource\…` |
-| `Infrastructure\Sulu\Admin\Service\WizardFormAdminSections`, `WizardFormAggregateUpdater`, `Infrastructure\Sulu\Admin\Provider\RenderVariantProviderValuesProvider` | `Form\Infrastructure\Sulu\Admin\…` |
+| `Infrastructure\Sulu\Admin\Resource\…` | `Form\UserInterface\Admin\Resource\…` |
+| `Infrastructure\Sulu\Admin\Service\WizardFormAdminSections`, `WizardFormAggregateUpdater` | `Form\Application\Admin\…` |
+| `Infrastructure\Sulu\Admin\Provider\RenderVariantProviderValuesProvider` | `Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider` |
 | `Infrastructure\Sulu\Admin\Controller\WizardFormAdminController` | `Form\UserInterface\Controller\Admin\WizardFormAdminController` |
 | `Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` | `Form\Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` |
 
@@ -71,6 +74,17 @@ Step, field and step field are plain entities of the form aggregate (ADR 013 §5
 | --- | --- |
 | `Domain\Contract\Model\WizardStepInterface`, `WizardFieldInterface`, `WizardStepFieldInterface` | `Form\Domain\Model\WizardStep`, `WizardField`, `WizardStepField` |
 | `Domain\Contract\Factory\WizardStepFactoryInterface`, `WizardFieldFactoryInterface`, `WizardStepFieldFactoryInterface` and `Infrastructure\Factory\WizardStepFactory`, `WizardFieldFactory`, `WizardStepFieldFactory` (and their service aliases) | `new WizardStep($uuid)`, `new WizardField($uuid)`, `new WizardStepField($step, $field, $uuid)` |
+
+### Form repository and field type keys (FW-703c3)
+
+Only the form aggregate has a repository. Inject `Form\Domain\Repository\WizardFormRepositoryInterface`
+(`findByUuid()`, `findByUuids()`, `findWithStructure()`, `findAll()`, `add()`, `save()`, `remove()`); the entities no
+longer declare a `repositoryClass`, so `EntityManager::getRepository()` returns Doctrine's default repository for them.
+The step, field and step field repositories are removed: load them through their form.
+
+Code outside the handlers recognises a bundled field type by `Form\Domain\FieldType\CoreFieldType::*` instead of the
+handler's `KEY`. `FileUploadFieldTypeHandler::ADMIN_MAIL_LINK`, `ADMIN_MAIL_ATTACHMENT` and `sendsAttachments()` are
+replaced by `Form\Domain\FieldType\FileUploadAdminMail` (`fromConfig($config)`).
 
 ### Field types and payment providers
 

@@ -10,7 +10,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\MailConditionMetadataVisitor;
 

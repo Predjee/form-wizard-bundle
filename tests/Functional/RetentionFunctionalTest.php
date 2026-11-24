@@ -14,7 +14,7 @@ use Yiggle\FormWizardBundle\Application\Contract\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\SubmissionPurger;
 use Yiggle\FormWizardBundle\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
@@ -280,10 +280,10 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     {
         $container = self::getContainer();
         $submissions = $container->get(WizardSubmissionRepository::class);
-        $forms = $container->get(WizardFormRepository::class);
+        $forms = $container->get(WizardFormRepositoryInterface::class);
         $storage = $container->get(WizardFileStorageInterface::class);
         self::assertInstanceOf(WizardSubmissionRepository::class, $submissions);
-        self::assertInstanceOf(WizardFormRepository::class, $forms);
+        self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
         self::assertInstanceOf(WizardFileStorageInterface::class, $storage);
 
         return new SubmissionPurger($submissions, $forms, $storage, $this->em, $defaultMonths);

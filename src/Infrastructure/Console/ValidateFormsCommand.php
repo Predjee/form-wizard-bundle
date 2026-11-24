@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\FormWizardBundle\Form\Application\Validation\WizardDefinitionValidator;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
  * @internal
@@ -21,7 +21,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 final class ValidateFormsCommand extends Command
 {
     public function __construct(
-        private readonly WizardFormRepository $forms,
+        private readonly WizardFormRepositoryInterface $forms,
         private readonly WizardDefinitionValidator $validator,
     ) {
         parent::__construct();

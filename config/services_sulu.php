@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Application\Contract\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Application\Contract\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Application\Contract\MailLogoUrlResolverInterface;
 use Yiggle\FormWizardBundle\Application\Contract\MediaUrlResolverInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
@@ -36,6 +38,9 @@ return static function (ContainerConfigurator $container): void {
         'Yiggle\\FormWizardBundle\\Form\\UserInterface\\Controller\\Admin\\',
         '../src/Form/UserInterface/Controller/Admin/'
     );
+    // The admin use case lives with its input DTOs, which the core service set excludes.
+    $services->set(WizardFormAdminSections::class);
+    $services->set(WizardFormAggregateUpdater::class);
 
     $services->get(FormWizardAdmin::class)
         ->tag('sulu.admin');

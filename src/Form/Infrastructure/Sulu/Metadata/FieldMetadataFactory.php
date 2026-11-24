@@ -9,12 +9,12 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\HiddenFieldTypeHandler;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
@@ -30,7 +30,7 @@ final readonly class FieldMetadataFactory
     private const array PRICE_PROPERTIES = ['price', 'receiptLabel'];
 
     public function __construct(
-        private WizardFieldTypeRegistry $registry,
+        private WizardFieldTypeRegistryInterface $registry,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
         private CommerceFeature $commerce,
@@ -58,7 +58,7 @@ final readonly class FieldMetadataFactory
         }
 
         if ($prefillable && $handler instanceof PrefillableFieldTypeInterface) {
-            $this->addPrefillFields($fieldType, $locale, $key !== HiddenFieldTypeHandler::KEY);
+            $this->addPrefillFields($fieldType, $locale, $key !== CoreFieldType::HIDDEN);
         }
 
         return $fieldType;

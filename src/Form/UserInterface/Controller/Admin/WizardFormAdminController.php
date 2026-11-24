@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilderFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
@@ -17,21 +16,20 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\WizardFormAdminSections;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\WizardFormAggregateUpdater;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Resource\WizardFormResource;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
 
 #[Route('/admin/api/fw/forms')]
 final class WizardFormAdminController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
-        private readonly WizardFormRepository $forms,
+        private readonly WizardFormRepositoryInterface $forms,
         private readonly WizardFormAggregateUpdater $updater,
         private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
@@ -71,7 +69,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     {
         // Persisted first: sections of other contexts store entities that take the form's identity.
         $form = new WizardForm();
-        $this->em->persist($form);
+        $this->forms->add($form);
         try {
             $this->updater->apply($form, $input, $request->toArray());
         } catch (InvalidWizardDefinition $exception) {
@@ -80,7 +78,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
             ], 422);
         }
 
-        $this->em->flush();
+        $this->forms->save($form);
 
         return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)), 201);
     }
@@ -115,7 +113,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
                 'message' => $exception->getMessage(),
             ], 422);
         }
-        $this->em->flush();
+        $this->forms->save($form);
 
         return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)));
     }
@@ -123,10 +121,9 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('/{id}', name: 'fw_forms_delete', methods: ['DELETE'])]
     public function delete(string $id): JsonResponse
     {
-        $form = $this->forms->find($id);
+        $form = $this->forms->findByUuid($id);
         if ($form) {
-            $this->em->remove($form);
-            $this->em->flush();
+            $this->forms->remove($form);
         }
 
         return $this->json(null, 204);
@@ -135,7 +132,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[\Override]
     public function getSecurityContext(): string
     {
-        return FormWizardKeys::SECURITY_CONTEXT;
+        return FormAdminPermissions::SECURITY_CONTEXT;
     }
 
     #[\Override]
@@ -152,7 +149,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
      */
     private function withPlaces(array $row): array
     {
-        $form = \is_string($row['id'] ?? null) ? $this->forms->find($row['id']) : null;
+        $form = \is_string($row['id'] ?? null) ? $this->forms->findByUuid($row['id']) : null;
         if ($form === null) {
             return $row;
         }

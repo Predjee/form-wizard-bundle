@@ -21,7 +21,7 @@ use Yiggle\FormWizardBundle\Application\MessageHandler\ProcessSubmissionHandler;
 use Yiggle\FormWizardBundle\Application\Service\ConfirmationResender;
 use Yiggle\FormWizardBundle\Domain\Entity\WizardSubmission;
 use Yiggle\FormWizardBundle\Domain\Submission\SubmissionStatus;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
@@ -41,7 +41,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     private const string DOMAIN = 'admin';
 
     public function __construct(
-        private readonly WizardFormRepository $forms,
+        private readonly WizardFormRepositoryInterface $forms,
         private readonly WizardSubmissionRepository $submissions,
         private readonly CustomerMailerInterface $customerMailer,
         private readonly ConfirmationResender $resender,
@@ -56,7 +56,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     #[Route('/admin/api/fw/forms/{id}/submissions', name: 'fw_submissions_list', methods: ['GET'])]
     public function list(string $id, Request $request): JsonResponse
     {
-        $form = $this->forms->find($id) ?? throw new NotFoundHttpException();
+        $form = $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));

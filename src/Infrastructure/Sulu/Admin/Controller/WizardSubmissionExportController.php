@@ -18,7 +18,7 @@ use Yiggle\FormWizardBundle\Application\Export\CsvCellSanitizer;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Application\Export\SubmissionExportFilter;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Export\XlsxWriter;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Export\ExportFilterFactory;
@@ -31,7 +31,7 @@ use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 final class WizardSubmissionExportController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardFormRepository $forms,
+        private readonly WizardFormRepositoryInterface $forms,
         private readonly WizardSubmissionRepository $submissions,
         private readonly SubmissionCsvExporter $exporter,
         private readonly CsvCellSanitizer $cellSanitizer,
@@ -84,7 +84,7 @@ final class WizardSubmissionExportController extends AbstractController implemen
 
     private function form(string $id): WizardFormInterface
     {
-        return $this->forms->find($id) ?? throw new NotFoundHttpException();
+        return $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
     }
 
     private function defaultFilter(WizardFormInterface $form): SubmissionExportFilter

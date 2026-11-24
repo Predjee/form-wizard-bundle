@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Infrastructure\Notification\EmailNotifier;
 use Yiggle\FormWizardBundle\Infrastructure\Persistence\Doctrine\DoctrineWizardFormProvider;
 use Yiggle\FormWizardBundle\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
@@ -38,6 +40,7 @@ return static function (ContainerConfigurator $container): void {
             __DIR__ . '/../src/Infrastructure/Sulu/',
             __DIR__ . '/../src/Form/Infrastructure/Sulu/',
             __DIR__ . '/../src/Form/UserInterface/Controller/Admin/',
+            __DIR__ . '/../src/Form/UserInterface/Admin/Resource/',
             __DIR__ . '/../src/Commerce/',
             __DIR__ . '/../src/Form/Infrastructure/Maker/',
             __DIR__ . '/../src/Infrastructure/Captcha/',
@@ -48,6 +51,7 @@ return static function (ContainerConfigurator $container): void {
         ]);
 
     $services->alias(WizardFormProviderInterface::class, DoctrineWizardFormProvider::class)->public();
+    $services->alias(WizardFormRepositoryInterface::class, WizardFormRepository::class);
 
     $services->set('yiggle_form_wizard.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), 'fw_sig']);

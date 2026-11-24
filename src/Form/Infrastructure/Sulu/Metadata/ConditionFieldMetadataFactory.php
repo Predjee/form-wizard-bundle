@@ -12,9 +12,9 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\Handler\RadioWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
  * @internal Admin metadata for the condition builder (`fw_condition`) and client-generated ids (`fw_uuid`).
@@ -22,7 +22,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistr
 final readonly class ConditionFieldMetadataFactory
 {
     public function __construct(
-        private WizardFieldTypeRegistry $registry,
+        private WizardFieldTypeRegistryInterface $registry,
         private TranslatorInterface $translator,
     ) {
     }
@@ -82,7 +82,7 @@ final readonly class ConditionFieldMetadataFactory
         $symfonyType = $handler->getSymfonyType();
 
         return match (true) {
-            $key === RadioWithPriceFieldTypeHandler::KEY => 'yes_no',
+            $key === CoreFieldType::RADIO_WITH_PRICE => 'yes_no',
             is_a($symfonyType, ChoiceType::class, true) => 'options',
             is_a($symfonyType, NumberType::class, true), is_a($symfonyType, IntegerType::class, true) => 'number',
             is_a($symfonyType, DateType::class, true) => 'date',

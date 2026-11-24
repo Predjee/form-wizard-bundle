@@ -8,12 +8,12 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorInterface
 {
     public function __construct(
-        private WizardFieldTypeRegistry $registry,
+        private WizardFieldTypeRegistryInterface $registry,
         private FieldMetadataFactory $fieldFactory,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,

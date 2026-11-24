@@ -19,9 +19,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Data\WizardFlowData;
 use Yiggle\FormWizardBundle\Application\Service\CapacityService;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Infrastructure\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionalFieldOptions;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionContext;
 use Yiggle\FormWizardBundle\Presentation\Web\Form\Condition\ConditionRowAttributes;
@@ -33,7 +33,7 @@ use Yiggle\FormWizardBundle\Presentation\Web\Service\WizardPrefill;
 final class DynamicWizardStepType extends AbstractType
 {
     public function __construct(
-        private readonly WizardFieldTypeRegistry $registry,
+        private readonly WizardFieldTypeRegistryInterface $registry,
         private readonly RequestStack $requestStack,
         private readonly ConditionEvaluatorInterface $conditionEvaluator,
         private readonly ConditionRowAttributes $conditionRowAttributes,
