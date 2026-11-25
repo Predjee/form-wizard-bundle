@@ -23,6 +23,11 @@ return $config
         'symfony/ux-twig-component',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
 
+    // Optional, guarded by class_exists() and listed under "suggest": the bundle maps its assets only when the host uses AssetMapper.
+    ->ignoreUnknownClasses([\Symfony\Component\AssetMapper\AssetMapper::class])
+    // Optional, guarded by class_exists(\ZipArchive::class) and listed under "suggest": only the XLSX export needs it.
+    ->ignoreErrorsOnExtension('ext-zip', [ErrorType::SHADOW_DEPENDENCY])
+
     // Declared inside the no-dev smoke script, which runs without the autoload-dev class map.
     ->ignoreUnknownClasses(['NoDevSmokeKernel'])
 
