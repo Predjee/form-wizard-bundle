@@ -64,12 +64,32 @@ The Flex recipe from `symfony/recipes-contrib` installs (no custom recipe endpoi
 
 ## Database
 
-The bundle ships Doctrine entities and expects your project to manage migrations.
+The bundle owns its tables (`fw_*`) and ships the migrations for them. Register the bundle's migrations path
+once:
+
+```yaml
+# config/packages/doctrine_migrations.yaml
+doctrine_migrations:
+    migrations_paths:
+        'Yiggle\FormWizardBundle\Migrations': '%kernel.project_dir%/vendor/yiggle/form-wizard-bundle/migrations'
+```
+
+Then migrate as usual:
 
 ```bash
-php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
+
+- **Fresh database:** the baseline migration creates the tables, the next ones bring them up to date.
+- **Existing install:** the baseline sees `fw_forms` and skips itself; the upgrade migrations check what the
+  database already has and only apply what is missing.
+
+Never generate migrations for the bundle tables in your project. `doctrine:migrations:diff` would only produce
+noise or, worse, drop columns before a bundle migration has copied their data. Once the bundle migrations ran,
+a diff contains no `fw_*` changes; if it does, remove them from the generated migration and report it.
+
+Every bundle column has an explicit name, so the schema does not depend on your Doctrine naming strategy.
+`bin/console doctrine:schema:validate` should report the mapping and database in sync after migrating.
 
 ---
 

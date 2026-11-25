@@ -25,11 +25,28 @@ hold the details.
 
 3. **Configuration.** Move `payment` under `commerce` and set `commerce.enabled` explicitly (FW-702). Replacing the
    form or submission entity is optional (`objects.{form,submission}`, FW-703f).
-4. **Database.** Register the bundle's migrations path once (FW-701) and run `doctrine:migrations:migrate`; back up
-   first. It runs `Version20261124000000` (payment attempts), `Version20261125000000` (form payment settings) and
-   `Version20261125000001` (hold start). Every bundle column now has an explicit snake_case name (FW-801), so
-   the schema no longer follows your Doctrine naming strategy. On `underscore_number_aware` (the Symfony and Sulu
-   default) nothing changes; on Doctrine's `default` strategy the old camelCase columns must be renamed first.
+4. **Database.** Back up first. Register the bundle's migrations path once (see README, *Database*) and run
+   `doctrine:migrations:migrate`. Do not run `doctrine:migrations:diff` for the bundle tables, before or after:
+   the bundle migrations own them (FW-800). Two migrations run:
+   - `Version20260401000000`, the v0.4.2 baseline: skips itself because `fw_forms` exists;
+   - `Version20261125120000`, the upgrade to 0.5.0: renames camelCase columns (Doctrine's `default` naming
+     strategy) to the explicit snake_case names (FW-801), adds the new columns and tables, moves the payment and
+     lifecycle data (details below) and drops the old payment columns. Each step checks the database first, so it
+     also completes a schema you partly generated yourself. It cannot be rolled back: restore the backup instead.
+
+   **Pre-release installs only.** If you ran the unreleased bundle migrations `Version20261124000000`,
+   `Version20261125000000` or `Version20261125000001`, `doctrine:migrations:status` lists them as *executed
+   unavailable*. Remove their version rows (the upgrade migration skips what they already did):
+
+   ```bash
+   bin/console doctrine:migrations:version 'Yiggle\FormWizardBundle\Migrations\Version20261124000000' --delete --no-interaction
+   bin/console doctrine:migrations:version 'Yiggle\FormWizardBundle\Migrations\Version20261125000000' --delete --no-interaction
+   bin/console doctrine:migrations:version 'Yiggle\FormWizardBundle\Migrations\Version20261125000001' --delete --no-interaction
+   ```
+
+   A host migration that touches `fw_*` tables runs before the bundle ones (`DoctrineMigrations\` sorts before
+   `Yiggle\`), so on a fresh database it must skip when `fw_forms` does not exist yet. Afterwards
+   `doctrine:schema:validate` reports the mapping and database in sync.
 5. **PHP code.** Update imports with the class mapping below; check *Removed* and the changed interfaces per step.
    Run `composer dump-autoload` (an optimized classmap still points to the old paths) and clear the cache.
 6. **Sulu page templates.** Point `<controller>` to the new `WizardContentController` (see below).
@@ -518,8 +535,8 @@ Core reads payment data only through tagged hooks; Commerce implements each of t
 
 ### Payments leave the submission (FW-703b2b)
 
-Run `doctrine:migrations:migrate`: `Version20261125000001` adds `fw_submission.hold_started_at` and fills it with
-the latest payment start of each submission. `fw_submission_payment` itself is unchanged.
+The upgrade migration (step 4) adds `fw_submission.hold_started_at` and fills it with the latest payment start of
+each submission. `fw_submission_payment` itself is unchanged.
 
 - `WizardSubmissionInterface::getPayments()`, `getLatestPayment()` and `addPayment()` are removed. Use
   `Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface` (`paymentsOf()`, `latestOf()`, `add()`).
@@ -536,8 +553,8 @@ the latest payment start of each submission. `fw_submission_payment` itself is u
 
 ### Payment settings leave the form (FW-703b2a)
 
-Run `doctrine:migrations:migrate`: `Version20261125000000` creates `fw_form_payment_settings` (one row per form,
-primary key `form_uuid`), copies the payment columns of `fw_forms` and drops them there.
+The upgrade migration (step 4) creates `fw_form_payment_settings` (one row per form, primary key `form_uuid`),
+copies the payment columns of `fw_forms` and drops them there.
 
 - `WizardFormInterface::getPaymentSettings()` / `setPaymentSettings()` are removed. Read and store the settings
   through `Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface` (`settingsFor($form)`,
@@ -632,16 +649,7 @@ A submission no longer carries a payment status. `WizardSubmission::getStatus()`
 
 ### Database
 
-This release ships a migration, because the data has to be copied. Register the bundle's migrations once:
-
-```yaml
-# config/packages/doctrine_migrations.yaml
-doctrine_migrations:
-    migrations_paths:
-        'Yiggle\FormWizardBundle\Migrations': '%kernel.project_dir%/vendor/yiggle/form-wizard-bundle/migrations'
-```
-
-Then run `bin/console doctrine:migrations:migrate`. Back up the database first. The migration:
+The data moves in the upgrade migration (step 4 of the 0.7.0 upgrade steps). For payments it:
 
 - creates `fw_submission_payment` and adds `completed_at` and `return_url` to `fw_submission`;
 - copies one payment row per submission with a payment reference (reference, provider, amount, currency, old
@@ -651,8 +659,7 @@ Then run `bin/console doctrine:migrations:migrate`. Back up the database first. 
   `cancelled` → `cancelled`;
 - drops `payment_reference`, `provider`, `return_url_signed`, `payment_started_at` and `paid_at`.
 
-It expects the snake_case column names (see step 4 of the upgrade steps) and skips old columns a host never
-created. `down()` restores the old columns from the latest payment per submission; earlier attempts are lost.
+Old columns a host never created are skipped. The migration cannot be rolled back; restore the backup instead.
 
 ### Removed and changed API
 
@@ -720,8 +727,8 @@ config, also map `src/Domain/Model/Form` with prefix `Yiggle\FormWizardBundle\Do
 
 ### Database
 
-The bundle ships no migrations. Generate one in the host (`bin/console doctrine:migrations:diff`) and check
-that it contains:
+These columns and tables are part of the bundle's upgrade migration (0.7.0 upgrade steps, step 4); do not
+generate a host migration for them. For reference, it adds:
 
 | Table | Change |
 |-------|--------|
@@ -735,7 +742,8 @@ that it contains:
 | new | `fw_discount_codes` |
 | new | `fw_webhook_attempts` |
 
-Since 0.7.0 the column names are fixed in the mapping (snake_case). Then rebuild the Sulu admin
+The column names above are the old camelCase property names; since 0.7.0 every column has an explicit
+snake_case name. Then rebuild the Sulu admin
 (`bin/adminconsole sulu:admin:update-build`).
 
 ### Configuration
