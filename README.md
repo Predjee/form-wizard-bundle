@@ -613,14 +613,16 @@ to another system. The bundle's own mails are sent by `Mail\Application\Port\Sub
 
 ## Events
 
-The bundle dispatches Symfony events throughout the wizard lifecycle. See [docs/payment-lifecycle.md](docs/payment-lifecycle.md) for the full flow.
+The bundle dispatches synchronous Symfony events at each step of a submission. See
+[docs/extension-points.md](docs/extension-points.md#events) for payload and timing, and
+[docs/payment-lifecycle.md](docs/payment-lifecycle.md) for the full flow.
 
-| Event | Description |
-|-------|-------------|
-| `WizardSubmissionCreatedEvent` | Dispatched when a user starts a new wizard |
-| `WizardPaymentInitiatedEvent` | Dispatched when the user is redirected to a PSP |
-| `WizardPaymentFailedEvent` | Dispatched if a payment transaction fails |
-| `WizardSubmissionCompletedEvent` | Dispatched when the wizard is fully finished |
+| Event | Dispatched |
+|-------|------------|
+| `WizardSubmissionCreatedEvent` | When a submission is stored |
+| `WizardPaymentInitiatedEvent` | When the user is redirected to the payment provider |
+| `WizardPaymentFailedEvent` | When starting a payment fails |
+| `WizardSubmissionCompletedEvent` | When a submission is completed (paid, or nothing to pay) |
 
 ---
 

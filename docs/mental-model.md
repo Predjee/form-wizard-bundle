@@ -89,7 +89,7 @@ Coordinates the business workflows without containing domain logic itself.
 
 - Manages submission completion logic.
 - Initiates and confirms payments.
-- Dispatches domain events (e.g., `WizardSubmissionCompletedEvent`).
+- Dispatches domain events (e.g., `WizardSubmissionCompletedEvent`), defined in each context's `Domain/Event`.
 
 ### Infrastructure Layer
 *The bridge to external systems.*

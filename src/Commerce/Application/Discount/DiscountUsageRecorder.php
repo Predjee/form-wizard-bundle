@@ -9,7 +9,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
+use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
 
 /**
  * Counts a discount code once its submission is paid or completed without payment, never earlier.

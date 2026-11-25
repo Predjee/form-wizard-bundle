@@ -228,11 +228,11 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Application\DTO\Admin\WizardReceiverInput` | `Form\Application\Admin\WizardReceiverInput` |
 | `Application\DTO\Admin\WizardStepFieldInput` | `Form\Application\Admin\WizardStepFieldInput` |
 | `Application\DTO\Admin\WizardStepInput` | `Form\Application\Admin\WizardStepInput` |
-| `Application\Event\WizardCompletedEvent` | `Submission\Application\Event\WizardCompletedEvent` |
+| `Application\Event\WizardCompletedEvent` | removed: it was never dispatched |
 | `Application\Event\WizardPaymentFailedEvent` | `Commerce\Domain\Event\WizardPaymentFailedEvent` |
 | `Application\Event\WizardPaymentInitiatedEvent` | `Commerce\Domain\Event\WizardPaymentInitiatedEvent` |
-| `Application\Event\WizardSubmissionCompletedEvent` | `Submission\Application\Event\WizardSubmissionCompletedEvent` |
-| `Application\Event\WizardSubmissionCreatedEvent` | `Submission\Application\Event\WizardSubmissionCreatedEvent` |
+| `Application\Event\WizardSubmissionCompletedEvent` | `Submission\Domain\Event\WizardSubmissionCompletedEvent` |
+| `Application\Event\WizardSubmissionCreatedEvent` | `Submission\Domain\Event\WizardSubmissionCreatedEvent` |
 | `Application\Export\SubmissionCsvExporter` | `Submission\Application\Export\SubmissionCsvExporter` |
 | `Application\MessageHandler\ProcessSubmissionHandler` | `Mail\Application\MessageHandler\SendConfirmationMailsHandler` |
 | `Application\Payment\PaymentProviderRegistry` | `Commerce\Application\Payment\PaymentProviderRegistry` |
@@ -435,13 +435,12 @@ Admin (`translations/admin.*.yaml`):
 
 ### Events
 
-The event names are the same; only the namespaces moved (see Classes). Listeners that type-hint the class only need the new `use` statement.
+The event names are the same; only the namespaces moved (see Classes). `WizardCompletedEvent` is removed: v0.4.2 never dispatched it. Listeners that type-hint the class only need the new `use` statement.
 
 | Event (0.5.0) | Payload change since v0.4.2 |
 | --- | --- |
-| `Submission\Application\Event\WizardSubmissionCreatedEvent` | none |
-| `Submission\Application\Event\WizardSubmissionCompletedEvent` | none |
-| `Submission\Application\Event\WizardCompletedEvent` | none |
+| `Submission\Domain\Event\WizardSubmissionCreatedEvent` | none |
+| `Submission\Domain\Event\WizardSubmissionCompletedEvent` | none |
 | `Commerce\Domain\Event\WizardPaymentInitiatedEvent` | adds `SubmissionPayment $payment` |
 | `Commerce\Domain\Event\WizardPaymentFailedEvent` | adds `?SubmissionPayment $payment` (default `null`) |
 

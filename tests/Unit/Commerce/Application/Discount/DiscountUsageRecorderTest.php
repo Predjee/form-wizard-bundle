@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
+use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryDiscountCodes;
 

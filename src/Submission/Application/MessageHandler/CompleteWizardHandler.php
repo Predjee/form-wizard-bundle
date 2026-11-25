@@ -9,10 +9,10 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizardResult;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreatorInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
 
 /**
  * Stores the submission and either completes it right away or hands it to the completion gate.

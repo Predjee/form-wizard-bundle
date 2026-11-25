@@ -41,7 +41,8 @@ flowchart TD
     E --> F[Webhook / redirect return]
     F --> H[Payment confirmation]
     H -->|Success| G[Completion]
-    H -->|Failed| I[WizardPaymentFailedEvent]
+    D -->|Start fails| I[WizardPaymentFailedEvent]
+    H -->|Failed| J[Payment-failed status mail]
 ```
 
 ---

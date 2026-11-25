@@ -12,6 +12,7 @@ reopen settled questions without new arguments.
 | ADR | Title | Status | Contexts |
 |-----|-------|--------|----------|
 | [001](001-one-language-per-form.md) | One language per form, without draft/live stages | Accepted | `Form`, `Mail`, `Submission`, `Commerce`, `Webhook` |
+| [002](002-domain-events.md) | Publish lifecycle facts as synchronous domain events in `<Context>/Domain/Event` | Accepted | `Submission`, `Commerce`, `Webhook` |
 
 ## Status legend
 

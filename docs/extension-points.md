@@ -176,7 +176,7 @@ final readonly class CostCenterListColumn implements WizardFormListColumnInterfa
 
 ## Reacting to finished submissions
 
-The notifier tag is gone (FW-703e1). Listen to `WizardSubmissionCompletedEvent` for CRM integrations or other side
+Listen to `WizardSubmissionCompletedEvent` (see [Events](#events)) for CRM integrations or other side
 effects, or configure a webhook per form. The organisation and confirmation mails are sent by
 `Mail\Application\Port\SubmissionMailerInterface`.
 
@@ -184,16 +184,44 @@ effects, or configure a webhook per form. The organisation and confirmation mail
 
 ## Events
 
-The bundle dispatches standard Symfony events throughout the wizard lifecycle:
+The bundle dispatches these events with Symfony's event dispatcher. All are `@api`, live in `<Context>/Domain/Event`
+and are dispatched synchronously, after the state they describe is saved ([ADR 002](adr/002-domain-events.md)).
 
-| Event | Description |
-|-------|-------------|
-| `WizardSubmissionCreatedEvent` | Dispatched when a user starts a new wizard. |
-| `WizardPaymentInitiatedEvent` | Dispatched when the user is redirected to a PSP. |
-| `WizardPaymentFailedEvent` | Dispatched if a payment transaction fails. |
-| `WizardSubmissionCompletedEvent` | Dispatched when the wizard is fully finished. |
+| Event | Dispatched | Payload |
+|-------|------------|---------|
+| `Submission\Domain\Event\WizardSubmissionCreatedEvent` | Once per submission, right after it is stored; before mails, webhooks and payment start | `form`, `submission` (status `completed` or `awaiting_payment`), `payload` (submitted data as entered) |
+| `Submission\Domain\Event\WizardSubmissionCompletedEvent` | Once per submission, when it reaches `completed`: right after it is stored when nothing holds it, or when its payment completes | `wizard`, `submission` |
+| `Commerce\Domain\Event\WizardPaymentInitiatedEvent` | Per payment attempt (also retries), just before the user is redirected to the provider | `form`, `submission`, `paymentUrl`, `payment` |
+| `Commerce\Domain\Event\WizardPaymentFailedEvent` | When *starting* a payment attempt fails; the error is rethrown after the listeners ran | `wizard`, `submission`, `error`, `payment` (null when no attempt was created, e.g. no places left) |
 
-These allow developers to hook into the lifecycle without modifying the core bundle.
+A payment the provider later reports as failed or expired does not dispatch an event; the submission stays
+`awaiting_payment` and the payment-failed status mail covers it.
+
+```php
+// src/EventListener/PushToCrm.php
+namespace App\EventListener;
+
+use App\Message\SyncSubmissionToCrm;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+
+#[AsEventListener]
+final readonly class PushToCrm
+{
+    public function __construct(private MessageBusInterface $bus)
+    {
+    }
+
+    public function __invoke(WizardSubmissionCompletedEvent $event): void
+    {
+        $this->bus->dispatch(new SyncSubmissionToCrm($event->submission->getUuid()));
+    }
+}
+```
+
+Listeners run inside the request (or the payment webhook): an exception breaks it. Dispatch a Messenger message for
+anything slow or failure-prone, as above. Do not change and save the submission from a listener.
 
 ---
 
