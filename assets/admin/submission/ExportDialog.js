@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Dialog, Form, Input, Loader, MultiSelect, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { VALUE_INPUT } from '../fields/conditionSources';
+import { VALUE_INPUT } from '../form/conditionSources';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_form_wizard.submission.export.${key}`);

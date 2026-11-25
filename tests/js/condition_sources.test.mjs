@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canNeverMatch, earlierSources, locate, optionsOf, ruleIssue } from '../../assets/admin/fields/conditionSources.js';
+import { canNeverMatch, earlierSources, locate, optionsOf, ruleIssue } from '../../assets/admin/form/conditionSources.js';
 
 const steps = [
   { id: 'one', title: 'Contact', fields: [{ name: 'kind', label: 'Kind of request', type: 'choice_with_price', options: [{ label: 'Quote', value: 'quote' }] }, { name: 'email', label: 'Email', type: 'email' }] },

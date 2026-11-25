@@ -100,6 +100,22 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### Sulu admin JavaScript per context (FW-703h3)
+
+`admin/index.js` stays the entry point and registers everything, so hosts that import it need no change; rebuild the
+admin (refresh a copied `file:` package first). Registry keys (`fw_condition`, `yiggle_form_wizard.export`, …) do not
+change. Each context now exports its own `register<Context>()` (`registerForm`, `registerSubmission`, `registerMail`,
+`registerProcessing`) from `admin/<context>/index.js`. Only direct imports of single modules need the new paths:
+
+| Before | Now |
+| --- | --- |
+| `admin/fields/ConditionBuilder.js`, `conditionSources.js`, `UuidField.js` | `admin/form/…` |
+| `admin/blockPreviewTransformers/ConditionBlockPreviewTransformer.js` | `admin/form/…` |
+| `admin/fields/Mail*.js`, `VariablePicker.js`, `mailVariables.js` | `admin/mail/…` |
+| `admin/toolbarActions/TestMailToolbarAction.js`, `MailPreview*.js` | `admin/mail/…` |
+| `admin/toolbarActions/Export*.js`, `OpenSubmissionToolbarAction.js`, `SubmissionOverlay.js`, `ResendConfirmationToolbarAction.js` | `admin/submission/…` |
+| `admin/toolbarActions/RetryFailedMessageToolbarAction.js`, `admin/views/ProcessingOverview.js` | `admin/processing/…` |
+
 ### Stimulus controllers per context (FW-703h2)
 
 Controller identifiers do not change, so markup and `assets/controllers.json` keep working. Only direct imports

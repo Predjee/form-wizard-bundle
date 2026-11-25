@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { toJS } from 'mobx';
 import { Checkbox, Dialog, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { earlierSources, sourceKey } from '../fields/conditionSources';
+import { earlierSources, sourceKey } from '../form/conditionSources';
 import { isSatisfied } from '../shared/condition_rules.js';
 
 const h = React.createElement;

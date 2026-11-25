@@ -1,33 +1,11 @@
-import { formToolbarActionRegistry, listToolbarActionRegistry } from 'sulu-admin-bundle/views';
-import { initializer } from 'sulu-admin-bundle/services';
-import { blockPreviewTransformerRegistry, ckeditorPluginRegistry, fieldRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
-import ExportToolbarAction from './toolbarActions/ExportToolbarAction';
-import TestMailToolbarAction from './toolbarActions/TestMailToolbarAction';
-import MailPreviewToolbarAction from './toolbarActions/MailPreviewToolbarAction';
-import ResendConfirmationToolbarAction from './toolbarActions/ResendConfirmationToolbarAction';
-import OpenSubmissionToolbarAction from './toolbarActions/OpenSubmissionToolbarAction';
-import RetryFailedMessageToolbarAction from './toolbarActions/RetryFailedMessageToolbarAction';
-import ProcessingOverview from './views/ProcessingOverview';
-import ConditionBuilder from './fields/ConditionBuilder';
-import UuidField from './fields/UuidField';
-import MailSubjectField from './fields/MailSubjectField';
-import MailTextField from './fields/MailTextField';
-import MailVariablePlugin from './fields/MailVariablePlugin';
-import { setCommerceEnabled } from './fields/mailVariables';
-import ConditionBlockPreviewTransformer from './blockPreviewTransformers/ConditionBlockPreviewTransformer';
+// Sulu admin entry point: each bounded context registers its own admin parts.
+// Shared, context-neutral modules live in ./shared.
+import { registerForm } from './form';
+import { registerMail } from './mail';
+import { registerProcessing } from './processing';
+import { registerSubmission } from './submission';
 
-formToolbarActionRegistry.add('yiggle_form_wizard.export', ExportToolbarAction);
-formToolbarActionRegistry.add('yiggle_form_wizard.test_mail', TestMailToolbarAction);
-formToolbarActionRegistry.add('yiggle_form_wizard.mail_preview', MailPreviewToolbarAction);
-listToolbarActionRegistry.add('yiggle_form_wizard.resend_confirmation', ResendConfirmationToolbarAction);
-listToolbarActionRegistry.add('yiggle_form_wizard.open_submission', OpenSubmissionToolbarAction);
-listToolbarActionRegistry.add('yiggle_form_wizard.retry_failed_message', RetryFailedMessageToolbarAction);
-viewRegistry.add('yiggle_form_wizard.processing_overview', ProcessingOverview);
-fieldRegistry.add('fw_condition', ConditionBuilder);
-fieldRegistry.add('fw_uuid', UuidField);
-fieldRegistry.add('fw_mail_subject', MailSubjectField);
-fieldRegistry.add('fw_mail_text', MailTextField);
-ckeditorPluginRegistry.add(MailVariablePlugin);
-blockPreviewTransformerRegistry.add('fw_condition', new ConditionBlockPreviewTransformer(), 2048);
-
-initializer.addUpdateConfigHook('yiggle_form_wizard', (config) => setCommerceEnabled(config?.commerceEnabled));
+registerForm();
+registerSubmission();
+registerMail();
+registerProcessing();
