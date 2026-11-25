@@ -656,7 +656,8 @@ QA tools include:
 - [Extension Points](docs/extension-points.md)
 - [Payment Lifecycle](docs/payment-lifecycle.md)
 - [Webhooks](docs/webhooks.md)
-- [Architectural Decision Records](docs/adr/)
+- [Architectural Decision Records](docs/adr/README.md)
+- [Documentation map](docs/README.md)
 
 ---
 
@@ -797,7 +798,7 @@ Field handlers expose `getSupportedConditionOperators()`. The base handler offer
 and empty/filled operators; numeric handlers add comparisons, choice handlers add membership,
 checkbox handlers offer checked/unchecked and empty/filled, and repeatable groups offer only
 empty/filled. Custom handlers can override this list. See
-[ADR 008](docs/adr/008-shared-condition-evaluation.md) for the evaluation contract.
+[ADR 008](https://github.com/Predjee/form-wizard-bundle/blob/e15f370dfecf83cc6098a24e1531a3445730a7f9/docs/adr/008-shared-condition-evaluation.md) for the evaluation contract.
 
 ### Server-side enforcement
 
@@ -817,4 +818,4 @@ customer-email field as a recipient. CSV keeps every configured column but leave
 cells empty; hidden repeatable groups add no rows and have empty child/price cells. Historical
 submission exports and notifications use the current wizard conditions without changing the
 stored submission. Conditions remain off by default because existing condition columns are
-null. See [ADR 009](docs/adr/009-server-side-condition-enforcement.md) for the enforcement flow.
+null. See [ADR 009](https://github.com/Predjee/form-wizard-bundle/blob/e15f370dfecf83cc6098a24e1531a3445730a7f9/docs/adr/009-server-side-condition-enforcement.md) for the enforcement flow.

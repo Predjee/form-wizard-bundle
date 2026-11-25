@@ -1,0 +1,59 @@
+# Architecture Decision Records
+
+> **Who is this for:** contributors and integrators who want to know *why* the bundle is built the way it is.
+> **What you will know:** which decisions are in force, where each one is enforced, and when a change needs a new ADR.
+
+An ADR records one architectural decision: the problem, the choice, what it costs and what keeps it true. The code
+shows *what* the bundle does; the ADRs explain *why*, so the reasoning survives refactors and new contributors do not
+reopen settled questions without new arguments.
+
+## Index
+
+| ADR | Title | Status | Contexts |
+|-----|-------|--------|----------|
+| –   | *No ADRs yet; the 0.5.0 log is being written.* | | |
+
+## Status legend
+
+| Status     | Meaning                                                                      |
+|------------|------------------------------------------------------------------------------|
+| Proposed   | Under discussion; the code may not follow it yet.                            |
+| Accepted   | In force. The code follows it and its Enforcement section keeps it that way. |
+| Superseded | Replaced by a later ADR, linked from the Status line. Kept for the history.  |
+| Deprecated | No longer applies and has no successor (the concern itself went away).       |
+
+An accepted ADR is not edited to change its decision. Write a new ADR that supersedes it and update the Status line of
+the old one; fixing typos, links and renamed classes is fine.
+
+## When to write an ADR
+
+Write one when a change:
+
+- adds, removes or merges a bounded context, or changes which context may depend on which;
+- changes the public API boundary (`@api` / `@internal`) or the backward compatibility promise;
+- adds an extension mechanism (attribute, tag, registry, object configuration, template block) or changes how one works;
+- changes how data is persisted or migrated, or how work moves between requests (Messenger, events);
+- picks one approach over a reasonable alternative that a future contributor would likely propose again.
+
+Do not write one for a bug fix, a new field type or option that uses an existing extension point, or a refactor that
+stays inside the rules of an existing ADR.
+
+## How to write one
+
+1. Copy [`template.md`](template.md) to `NNN-short-kebab-title.md` with the next free number.
+2. Fill every section. *Enforcement* names the deptrac rule, test or PHPStan rule that fails when the decision is
+   broken; "code review" is only acceptable when no tool can check it, and then say why.
+3. Add a Mermaid diagram when the decision is about structure or flow (see [CONVENTIONS](../CONVENTIONS.md#diagrams)).
+4. Add the ADR to the index above in the same commit as the code it describes.
+
+## Earlier decision logs
+
+0.5.0 starts a new log. The earlier ADRs described the layer-first layout and decisions that no longer match the code,
+so they were removed instead of patched:
+
+- ADR 001–007 as released: [tag `v0.4.2`](https://github.com/Predjee/form-wizard-bundle/tree/v0.4.2/docs/adr).
+- ADR 001–013 as last written before the reset (never released):
+  [commit `e15f370`](https://github.com/Predjee/form-wizard-bundle/tree/e15f370dfecf83cc6098a24e1531a3445730a7f9/docs/adr).
+
+Code comments that still cite an old number (for example "ADR 013 §5") refer to that last log until they are pointed
+at the new ADRs.
