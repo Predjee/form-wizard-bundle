@@ -760,7 +760,6 @@ snake_case name. Then rebuild the Sulu admin
 - Starting a Mollie payment on `localhost` without `payment.mollie.webhook_url_base` throws a
   `LogicException` instead of returning no payment URL. Use the `fake` provider locally (on by default in
   debug mode; `payment.fake.enabled: false` hides it).
-- `yiggle:form-wizard:purge-submissions` is now `yiggle:form-wizard:purge` (the old name is an alias).
   Without `--older-than` it applies each form's own retention period; `--form` now requires `--older-than`.
 - Route the new message `Yiggle\FormWizardBundle\Message\SendWebhook` to an asynchronous transport.
 

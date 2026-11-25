@@ -22,7 +22,6 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
 #[AsCommand(
     name: 'yiggle:form-wizard:purge',
     description: 'Delete or anonymise submissions older than their retention period.',
-    aliases: ['yiggle:form-wizard:purge-submissions'],
 )]
 final class PurgeSubmissionsCommand extends Command
 {

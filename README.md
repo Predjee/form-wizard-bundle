@@ -523,8 +523,7 @@ bin/console yiggle:form-wizard:purge --anonymize-paid
 `--anonymize-paid` (or `retention.anonymize_paid: true`) keeps paid and refunded submissions for the
 bookkeeping (amount, status, date, reference) without answers, files or internal note. Use
 `--dry-run` to see the numbers first. `--older-than=<months>` overrides every form's period, and
-`--form=<uuid>` then limits it to one form. The old name `yiggle:form-wizard:purge-submissions`
-still works.
+`--form=<uuid>` then limits it to one form.
 
 With `symfony/scheduler` installed the bundle adds the schedule `yiggle_form_wizard`, which runs the
 purge every night at 03:17. Run its consumer from cron like any other transport:
@@ -620,7 +619,7 @@ The bundle dispatches Symfony events throughout the wizard lifecycle. See [docs/
 | `yiggle:form-wizard:validate [--form=<uuid>]` | Checks every form for rules pointing to deleted fields or options, mails without receivers and prices that cannot be charged. Exits with 1 when a form has problems, so it can run in CI or after a deploy. |
 | `make:wizard-field-type <Name>` | With `symfony/maker-bundle`: a field type handler in `src/FormWizard/FieldType/`, its admin label in `translations/admin.{en,nl}.yaml` and a PHPUnit test. |
 | `make:wizard-payment-provider <Name>` | With `symfony/maker-bundle`: a payment provider skeleton with `#[AsPaymentProvider]`. |
-| `yiggle:form-wizard:purge-submissions`, `yiggle:form-wizard:personal-data` | Retention and personal data requests, see above. |
+| `yiggle:form-wizard:purge`, `yiggle:form-wizard:personal-data` | Retention and personal data requests, see above. |
 
 ---
 
