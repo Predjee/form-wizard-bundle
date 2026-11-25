@@ -18,6 +18,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\DiscountVat;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
@@ -122,7 +123,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             $label = $this->translator?->trans('yiggle_form_wizard.commerce.receipt.discount', [
                 '%code%' => $discount->code,
             ], 'yiggle_form_wizard') ?? 'Discount ' . $discount->code;
-            $lines[] = new ReceiptLine($label, -$discountCents, vatParts: $this->discountVat($lines, $discountCents, $totalCents));
+            $lines[] = new ReceiptLine($label, -$discountCents, vatParts: DiscountVat::parts($lines, $discountCents, $totalCents));
             $totalCents -= $discountCents;
         }
 
@@ -306,39 +307,6 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $part = VatPart::forLine($rate, $cents, ($config['pricesExcludeVat'] ?? false) !== true);
 
         return [$part->grossCents, [$part]];
-    }
-
-    /**
-     * A discount lowers every VAT rate in proportion to its share of the total; the last rate takes the rounding rest.
-     *
-     * @param list<ReceiptLine> $lines
-     * @return list<VatPart>
-     */
-    private function discountVat(array $lines, int $discountCents, int $totalCents): array
-    {
-        $grossPerRate = [];
-        foreach ($lines as $line) {
-            foreach ($line->vatParts as $part) {
-                $grossPerRate[$part->rate->value] = ($grossPerRate[$part->rate->value] ?? 0) + $part->grossCents;
-            }
-        }
-        if ($grossPerRate === [] || $totalCents <= 0) {
-            return [];
-        }
-
-        $parts = [];
-        $assigned = 0;
-        $last = array_key_last($grossPerRate);
-        foreach ($grossPerRate as $rate => $gross) {
-            $share = $rate === $last
-                ? (int) round($discountCents * array_sum($grossPerRate) / $totalCents) - $assigned
-                : intdiv($discountCents * $gross + intdiv($totalCents, 2), $totalCents);
-            $assigned += $share;
-            $part = VatPart::forLine(VatRate::from((string) $rate), $share, true);
-            $parts[] = new VatPart($part->rate, -$part->grossCents, -$part->vatCents);
-        }
-
-        return $parts;
     }
 
     private function isEmptyValue(mixed $value): bool

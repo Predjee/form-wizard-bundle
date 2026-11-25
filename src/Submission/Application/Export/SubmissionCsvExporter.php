@@ -10,8 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
@@ -28,6 +27,8 @@ final readonly class SubmissionCsvExporter
     private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
 
     private const string CONTENT_BLOCK = 'content_block';
+
+    private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
 
     /**
      * @param iterable<SubmissionExportColumnsInterface> $columns
@@ -73,22 +74,7 @@ final readonly class SubmissionCsvExporter
                 if ($field->getType() === self::CONTENT_BLOCK) {
                     continue;
                 }
-                $label = $field->getLabel() ?: $field->getName();
-
-                /** @var array{rowFields?: array<int, array{name: string, label?: string}>} $config */
-                $config = $field->getConfig();
-
-                if ($field->getType() === 'wizard_repeatable_group') {
-                    foreach ($config['rowFields'] ?? [] as $rf) {
-                        $headers[] = sprintf('%s - %s', $label, $rf['label'] ?? $rf['name']);
-                    }
-
-                    if ($hasPayment) {
-                        $headers[] = sprintf('%s - %s', $label, $this->trans('submission.csv.row_price'));
-                    }
-                } else {
-                    $headers[] = $label;
-                }
+                array_push($headers, ...$this->fieldColumns($field, $hasPayment));
             }
         }
 
@@ -126,7 +112,7 @@ final readonly class SubmissionCsvExporter
         $visibility = $this->conditionEvaluator->visibleFields($wizard, $data);
         $data = $visibility->filter($data);
 
-        $allowedRows = $this->matchingRows($filter, $data);
+        $allowedRows = $filter->matchingRows($this->conditionEvaluator, $data);
         if ($allowedRows === false) {
             return [];
         }
@@ -181,23 +167,15 @@ final readonly class SubmissionCsvExporter
                 $cfg = $field->getConfig();
 
                 if (! $visibility->isVisible($step->getUuid(), $name)) {
-                    $label = $field->getLabel() ?: $name;
-                    if ($field->getType() === 'wizard_repeatable_group') {
-                        foreach ($cfg['rowFields'] ?? [] as $rowField) {
-                            $staticRow[sprintf('%s - %s', $label, $rowField['label'] ?? $rowField['name'])] = '';
-                        }
-                        if ($hasPayment) {
-                            $staticRow[sprintf('%s - %s', $label, $this->trans('submission.csv.row_price'))] = '';
-                        }
-                    } else {
-                        $staticRow[$label] = '';
+                    foreach ($this->fieldColumns($field, $hasPayment) as $column) {
+                        $staticRow[$column] = '';
                     }
                     continue;
                 }
                 $val = $stepData[$name] ?? null;
                 $lbl = $field->getLabel() ?: $name;
 
-                if ($field->getType() === 'wizard_repeatable_group' && is_array($val)) {
+                if ($field->getType() === self::REPEATABLE_GROUP && is_array($val)) {
                     $receiptGroup = null;
 
                     if ($hasPayment) {
@@ -213,7 +191,7 @@ final readonly class SubmissionCsvExporter
                         $itemTitle = '# ' . ($idx + 1);
 
                         foreach ($cfg['rowFields'] ?? [] as $rf) {
-                            $col = sprintf('%s - %s', $lbl, $rf['label'] ?? $rf['name']);
+                            $col = $this->columnName($lbl, $rf['label'] ?? $rf['name']);
                             $options = is_array($rf['options'] ?? null) ? $rf['options'] : [];
 
                             $nestedRows[$idx][$col] = $this->translateValue(
@@ -226,18 +204,8 @@ final readonly class SubmissionCsvExporter
                         }
 
                         if ($hasPayment && $receiptGroup !== null) {
-                            $rowPrice = 0;
-
-                            foreach ($receiptGroup->items as $item) {
-                                if ($item->title === $itemTitle) {
-                                    foreach ($item->lines as $line) {
-                                        $rowPrice += $line->amountCents;
-                                    }
-                                    break;
-                                }
-                            }
-
-                            $nestedRows[$idx][sprintf('%s - %s', $lbl, $this->trans('submission.csv.row_price'))] = new ExportAmount($rowPrice);
+                            $column = $this->columnName($lbl, $this->trans('submission.csv.row_price'));
+                            $nestedRows[$idx][$column] = new ExportAmount($receiptGroup->itemTotalCents($itemTitle));
                         }
                     }
                 } elseif ($field->getType() === 'file_upload') {
@@ -280,46 +248,34 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * Applies the answer filters. Returns false when the submission does not match, null when every
-     * repeatable group row may stay, or the row indexes that match every row filter.
+     * The export columns of one field: its label, or one column per row field (plus the row price) for a
+     * repeatable group.
      *
-     * @param array<string, mixed> $data visible answers per step
-     * @return list<int>|false|null
+     * @return list<string>
      */
-    private function matchingRows(SubmissionExportFilter $filter, array $data): array|false|null
+    private function fieldColumns(WizardField $field, bool $hasPayment): array
     {
-        $allowed = null;
-        foreach ($filter->fields as $field) {
-            $set = new ConditionSet('all', [$field->rule]);
-
-            if (! $field->isRowFilter()) {
-                /** @var array<string, array<string, mixed>> $data */
-                if (! $this->conditionEvaluator->isSatisfied($set, $data)) {
-                    return false;
-                }
-                continue;
-            }
-
-            $rows = $data[$field->stepUuid][$field->group] ?? [];
-            $matching = [];
-            foreach (\is_array($rows) ? array_values($rows) : [] as $index => $row) {
-                /** @var array<string, array<string, mixed>> $context */
-                $context = [
-                    ...$data,
-                    ConditionFieldReference::CURRENT_ROW => \is_array($row) ? $row : [],
-                ];
-                if ($this->conditionEvaluator->isSatisfied($set, $context)) {
-                    $matching[] = $index;
-                }
-            }
-
-            $allowed = $allowed === null ? $matching : array_values(array_intersect($allowed, $matching));
-            if ($allowed === []) {
-                return false;
-            }
+        $label = $field->getLabel() ?: $field->getName();
+        if ($field->getType() !== self::REPEATABLE_GROUP) {
+            return [$label];
         }
 
-        return $allowed;
+        /** @var array{rowFields?: array<int, array{name: string, label?: string}>} $config */
+        $config = $field->getConfig();
+        $columns = array_map(
+            fn (array $rowField): string => $this->columnName($label, $rowField['label'] ?? $rowField['name']),
+            array_values($config['rowFields'] ?? []),
+        );
+        if ($hasPayment) {
+            $columns[] = $this->columnName($label, $this->trans('submission.csv.row_price'));
+        }
+
+        return $columns;
+    }
+
+    private function columnName(string $fieldLabel, string $subLabel): string
+    {
+        return sprintf('%s - %s', $fieldLabel, $subLabel);
     }
 
     private function translateValue(mixed $value): string
