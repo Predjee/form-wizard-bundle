@@ -4,7 +4,23 @@
    - Everything is scoped to .yw-shell to prevent Bootstrap (or other CSS) from overriding.
    - Avoids heavy "*" font forcing; only sets font on the shell root.
    - Adds "reset-proof" button/input styling.
+   ==========================================================================
+
+   Sections, grouped by bounded context (ADR 013 §7). One file on purpose:
+   AssetMapper does not inline CSS @import, so a split would add requests.
+   Order matters for equal-specificity rules: append new blocks to their
+   context, do not reorder existing ones.
+   - Shared:     tokens, base scope; standalone pages (last)
+   - Submission: card/layout, progress + stepper, main/aside grid, field grid,
+                 inputs, selection, help + errors, field error states,
+                 row actions, actions + buttons, repeatables, checkbox card,
+                 variants, success/summary
+   - Commerce:   aside/receipt, mobile receipt
    ========================================================================== */
+
+/* ##########################################################################
+   Shared – tokens and base scope
+   ########################################################################## */
 
 :root {
     --yw-bg: #f8fafc;
@@ -46,6 +62,22 @@
     background: var(--yw-bg);
     padding: 0;
 }
+
+.yw-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ##########################################################################
+   Submission – wizard shell, steps, fields, actions, summary
+   ########################################################################## */
 
 /* ==========================================================================
    Card / layout
@@ -257,6 +289,32 @@
     font-weight: 600;
 }
 
+.yw-shell .yw-col-1 { --yw-col: 1; }
+.yw-shell .yw-col-2 { --yw-col: 2; }
+.yw-shell .yw-col-3 { --yw-col: 3; }
+.yw-shell .yw-col-4 { --yw-col: 4; }
+.yw-shell .yw-col-5 { --yw-col: 5; }
+.yw-shell .yw-col-6 { --yw-col: 6; }
+.yw-shell .yw-col-7 { --yw-col: 7; }
+.yw-shell .yw-col-8 { --yw-col: 8; }
+.yw-shell .yw-col-9 { --yw-col: 9; }
+.yw-shell .yw-col-10 { --yw-col: 10; }
+.yw-shell .yw-col-11 { --yw-col: 11; }
+.yw-shell .yw-col-12 { --yw-col: 12; }
+
+.yw-shell .yw-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.yw-shell .yw-legend {
+    float: none;
+    width: 100%;
+    padding: 0;
+}
+
 /* ==========================================================================
    Inputs (Bootstrap-safe)
    ========================================================================== */
@@ -420,6 +478,10 @@
     font-size: 0.75rem;
     font-weight: 700;
     flex-shrink: 0;
+}
+
+.yw-shell .yw-errors:empty {
+    display: none;
 }
 
 /* ==========================================================================
@@ -592,235 +654,6 @@
 }
 
 /* ==========================================================================
-   Aside / receipt
-   ========================================================================== */
-
-.yw-shell .yw-aside {
-    display: none;
-    background: #fcfcfd;
-    border-left: 1px solid var(--yw-border);
-    padding: 40px 32px;
-}
-
-@media (min-width: 1024px) {
-    .yw-shell .yw-aside {
-        display: block;
-    }
-}
-
-.yw-shell .yw-aside-card {
-    position: sticky;
-    top: 40px;
-}
-
-.yw-shell .yw-receipt-lines {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.yw-shell .yw-receipt-title {
-    font-size: 12px;
-    text-transform: uppercase;
-    font-weight: 700;
-    color: var(--yw-muted);
-    margin-bottom: 24px;
-}
-
-.yw-shell .yw-receipt-line {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 12px;
-    font-size: 15px;
-}
-
-.yw-shell .yw-aside .yw-receipt-line {
-    margin-bottom: 10px;
-    font-size: 14px;
-}
-
-.yw-shell .yw-receipt-line > div:last-child,
-.yw-shell .yw-receipt-total-value,
-.yw-shell .yw-mobile-total-value {
-    font-variant-numeric: tabular-nums;
-}
-
-.yw-shell .yw-receipt-vat {
-    margin: 0 0 0.75rem;
-    color: var(--yw-muted);
-}
-
-.yw-shell .yw-receipt-vat .yw-receipt-line {
-    margin-bottom: 4px;
-    font-size: 13px;
-}
-
-.yw-shell .yw-receipt-vat dt,
-.yw-shell .yw-receipt-vat dd {
-    margin: 0;
-}
-
-.yw-shell .yw-receipt-vat dd {
-    font-variant-numeric: tabular-nums;
-}
-
-.yw-shell .yw-receipt-line small {
-    display: block;
-    margin-top: 2px;
-    color: var(--yw-muted);
-    font-size: 12px;
-    line-height: 1.3;
-}
-
-.yw-shell .yw-receipt > .yw-receipt-lines {
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid var(--yw-border);
-}
-
-.yw-shell .yw-receipt-total {
-    margin-top: 24px;
-    padding-top: 24px;
-    border-top: 2px solid var(--yw-border);
-    display: flex;
-    justify-content: space-between;
-    font-weight: 800;
-    font-size: 18px;
-}
-
-.yw-shell .yw-receipt-group {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--yw-border);
-}
-
-.yw-shell .yw-receipt-group-title {
-    font-weight: 700;
-    font-size: 14px;
-    margin: 0 0 0.5rem;
-}
-
-.yw-shell .yw-receipt-group-item {
-    margin: 0.25rem 0 0.5rem;
-}
-
-.yw-shell .yw-receipt-group-item-title {
-    opacity: 0.85;
-    font-weight: 600;
-    font-size: 13px;
-    margin: 0.5rem 0 0.25rem;
-}
-
-.yw-shell .yw-receipt-group .yw-receipt-lines {
-    margin-top: 0.25rem;
-    padding-left: 0;
-}
-
-/* ==========================================================================
-   Mobile receipt
-   ========================================================================== */
-
-.yw-shell .yw-receipt-mobile {
-    display: block;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1000;
-    background: #ffffff;
-    border-top: 1px solid var(--yw-border);
-    box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
-}
-
-@media (min-width: 1024px) {
-    .yw-shell .yw-receipt-mobile {
-        display: none;
-    }
-}
-
-.yw-shell .yw-mobile-header {
-    padding: 16px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    cursor: pointer;
-    user-select: none;
-    list-style: none;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--yw-muted);
-}
-
-.yw-shell .yw-mobile-header::-webkit-details-marker {
-    display: none;
-}
-
-.yw-shell .yw-mobile-header .yw-receipt-total-value {
-    font-size: 16px;
-    color: var(--yw-primary);
-}
-
-.yw-shell .yw-mobile-body {
-    max-height: 65vh;
-    overflow-y: auto;
-    padding: 0 20px 24px;
-}
-
-.yw-shell .yw-mobile-body .yw-receipt {
-    padding: 0;
-    border: 0;
-    box-shadow: none;
-}
-
-.yw-shell .yw-mobile-line {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 12px 0;
-    border-bottom: 1px solid #f1f5f9;
-    font-size: 14px;
-}
-
-.yw-shell .yw-mobile-line span:first-child {
-    color: var(--yw-text);
-}
-
-.yw-shell .yw-mobile-line small {
-    display: block;
-    color: var(--yw-muted);
-    font-size: 12px;
-    margin-top: 2px;
-}
-
-.yw-shell .yw-mobile-group-title {
-    margin-top: 20px;
-    padding-bottom: 8px;
-    font-weight: 700;
-    font-size: 15px;
-    border-bottom: 2px solid #f1f5f9;
-}
-
-.yw-shell .yw-mobile-item-title {
-    margin-top: 12px;
-    font-weight: 600;
-    font-size: 13px;
-    color: var(--yw-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-}
-
-.yw-shell .yw-mobile-body::-webkit-scrollbar {
-    width: 4px;
-}
-
-.yw-shell .yw-mobile-body::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
-    border-radius: 10px;
-}
-
-/* ==========================================================================
    Repeatable groups
    ========================================================================== */
 
@@ -949,6 +782,13 @@
     }
 }
 
+/* Error coloring inside repeatables (framework overrides) */
+.yw-shell .yw-repeatable-row .form-error-message,
+.yw-shell .yw-repeatable-row .invalid-feedback,
+.yw-shell .yw-repeatable-row ul li {
+    color: var(--yw-danger);
+}
+
 /* ==========================================================================
    Checkbox card
    ========================================================================== */
@@ -967,13 +807,6 @@
     font-weight: 700;
     color: var(--yw-text);
     cursor: pointer;
-}
-
-/* Error coloring inside repeatables (framework overrides) */
-.yw-shell .yw-repeatable-row .form-error-message,
-.yw-shell .yw-repeatable-row .invalid-feedback,
-.yw-shell .yw-repeatable-row ul li {
-    color: var(--yw-danger);
 }
 
 /* ==========================================================================
@@ -1159,39 +992,134 @@
     font-weight: 800;
 }
 
+/* ##########################################################################
+   Commerce – receipt (only rendered when commerce is enabled)
+   ########################################################################## */
 
 /* ==========================================================================
-   Markup contract helpers (framework-agnostic templates)
+   Aside / receipt
    ========================================================================== */
 
-.yw-shell .yw-col-1 { --yw-col: 1; }
-.yw-shell .yw-col-2 { --yw-col: 2; }
-.yw-shell .yw-col-3 { --yw-col: 3; }
-.yw-shell .yw-col-4 { --yw-col: 4; }
-.yw-shell .yw-col-5 { --yw-col: 5; }
-.yw-shell .yw-col-6 { --yw-col: 6; }
-.yw-shell .yw-col-7 { --yw-col: 7; }
-.yw-shell .yw-col-8 { --yw-col: 8; }
-.yw-shell .yw-col-9 { --yw-col: 9; }
-.yw-shell .yw-col-10 { --yw-col: 10; }
-.yw-shell .yw-col-11 { --yw-col: 11; }
-.yw-shell .yw-col-12 { --yw-col: 12; }
-
-.yw-shell .yw-errors:empty {
+.yw-shell .yw-aside {
     display: none;
+    background: #fcfcfd;
+    border-left: 1px solid var(--yw-border);
+    padding: 40px 32px;
 }
 
-.yw-shell .yw-fieldset {
+@media (min-width: 1024px) {
+    .yw-shell .yw-aside {
+        display: block;
+    }
+}
+
+.yw-shell .yw-aside-card {
+    position: sticky;
+    top: 40px;
+}
+
+.yw-shell .yw-receipt-lines {
+    list-style: none;
     margin: 0;
     padding: 0;
-    border: 0;
-    min-width: 0;
 }
 
-.yw-shell .yw-legend {
-    float: none;
-    width: 100%;
-    padding: 0;
+.yw-shell .yw-receipt-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--yw-muted);
+    margin-bottom: 24px;
+}
+
+.yw-shell .yw-receipt-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.yw-shell .yw-aside .yw-receipt-line {
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.yw-shell .yw-receipt-line > div:last-child,
+.yw-shell .yw-receipt-total-value,
+.yw-shell .yw-mobile-total-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.yw-shell .yw-receipt-vat {
+    margin: 0 0 0.75rem;
+    color: var(--yw-muted);
+}
+
+.yw-shell .yw-receipt-vat .yw-receipt-line {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.yw-shell .yw-receipt-vat dt,
+.yw-shell .yw-receipt-vat dd {
+    margin: 0;
+}
+
+.yw-shell .yw-receipt-vat dd {
+    font-variant-numeric: tabular-nums;
+}
+
+.yw-shell .yw-receipt-line small {
+    display: block;
+    margin-top: 2px;
+    color: var(--yw-muted);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.yw-shell .yw-receipt > .yw-receipt-lines {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--yw-border);
+}
+
+.yw-shell .yw-receipt-total {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 2px solid var(--yw-border);
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    font-size: 18px;
+}
+
+.yw-shell .yw-receipt-group {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--yw-border);
+}
+
+.yw-shell .yw-receipt-group-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin: 0 0 0.5rem;
+}
+
+.yw-shell .yw-receipt-group-item {
+    margin: 0.25rem 0 0.5rem;
+}
+
+.yw-shell .yw-receipt-group-item-title {
+    opacity: 0.85;
+    font-weight: 600;
+    font-size: 13px;
+    margin: 0.5rem 0 0.25rem;
+}
+
+.yw-shell .yw-receipt-group .yw-receipt-lines {
+    margin-top: 0.25rem;
+    padding-left: 0;
 }
 
 .yw-shell .yw-receipt-line-description {
@@ -1199,17 +1127,116 @@
     color: var(--yw-muted);
 }
 
-.yw-sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+/* ==========================================================================
+   Mobile receipt
+   ========================================================================== */
+
+.yw-shell .yw-receipt-mobile {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+    background: #ffffff;
+    border-top: 1px solid var(--yw-border);
+    box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.1);
 }
+
+@media (min-width: 1024px) {
+    .yw-shell .yw-receipt-mobile {
+        display: none;
+    }
+}
+
+.yw-shell .yw-mobile-header {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--yw-muted);
+}
+
+.yw-shell .yw-mobile-header::-webkit-details-marker {
+    display: none;
+}
+
+.yw-shell .yw-mobile-header .yw-receipt-total-value {
+    font-size: 16px;
+    color: var(--yw-primary);
+}
+
+.yw-shell .yw-mobile-body {
+    max-height: 65vh;
+    overflow-y: auto;
+    padding: 0 20px 24px;
+}
+
+.yw-shell .yw-mobile-body .yw-receipt {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.yw-shell .yw-mobile-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+}
+
+.yw-shell .yw-mobile-line span:first-child {
+    color: var(--yw-text);
+}
+
+.yw-shell .yw-mobile-line small {
+    display: block;
+    color: var(--yw-muted);
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.yw-shell .yw-mobile-group-title {
+    margin-top: 20px;
+    padding-bottom: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.yw-shell .yw-mobile-item-title {
+    margin-top: 12px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--yw-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.yw-shell .yw-mobile-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.yw-shell .yw-mobile-body::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 10px;
+}
+
+/* ##########################################################################
+   Shared – standalone pages
+   ########################################################################## */
+
+/* ==========================================================================
+   Standalone pages (payment result / retry)
+   ========================================================================== */
 
 .yw-page {
     padding: 32px 16px;
