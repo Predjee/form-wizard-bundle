@@ -101,7 +101,9 @@ Between contexts:
 - `Commerce` may depend on every core context. **No core context depends on `Commerce`.** Commerce plugs into
   the core's extension points (§4).
 - A context uses another context's `Domain` and `Application` only, never its `Infrastructure` or
-  `UserInterface`.
+  `UserInterface`. One exception: `Commerce\UserInterface` may use `Submission\UserInterface`, because Commerce
+  extends the website wizard (form type extensions on the step and row types, the receipt preview reusing prefill
+  and spam guard) and those types have no meaning outside that UI (amended 2026-11-25).
 - The owner of a contract owns the types in its signature.
 
 Inside a context:

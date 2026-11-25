@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
 
-use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
@@ -12,32 +12,32 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    public const string KEY = CoreFieldType::EMAIL;
+    public const string KEY = CoreFieldType::TEL;
 
     public function __construct(
-        private readonly TranslatorInterface $translator
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
     #[\Override]
     public function getSymfonyType(): string
     {
-        return EmailType::class;
+        return TelType::class;
     }
 
     #[\Override]
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.email'),
+            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.tel'),
         ];
     }
 
@@ -45,7 +45,12 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
     public function getConstraints(array $config): array
     {
         $constraints = parent::getConstraints($config);
-        $constraints[] = new Assert\Email(message: $this->translator->trans('yiggle_form_wizard.form.validation.email_format', [], 'yiggle_form_wizard'));
+
+        $constraints[] = new Assert\Regex(
+            pattern: '/^\+?[0-9\s().-]{7,}$/',
+            message: $this->translator->trans('yiggle_form_wizard.form.validation.tel_format', [], 'yiggle_form_wizard'),
+        );
+
         return $constraints;
     }
 
@@ -56,8 +61,9 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
             'required' => FieldConfig::of($config)->bool('required'),
             'attr' => [
                 'placeholder' => FieldConfig::of($config)->string('placeholder'),
-                'inputmode' => 'email',
-                'autocomplete' => 'email',
+                'inputmode' => 'tel',
+                'autocomplete' => 'tel',
+                'pattern' => '^\+?[0-9 \-\(\)\.]{4,20}$',
             ],
             'help' => FieldConfig::of($config)->nullableString('help'),
         ];
@@ -72,9 +78,7 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
     #[\Override]
     public function prefillValue(array $config, string $raw): mixed
     {
-        $value = $this->prefillText($raw);
-
-        return $value !== null && filter_var($value, \FILTER_VALIDATE_EMAIL) !== false ? $value : null;
+        return $this->prefillText($raw);
     }
 
     /**
@@ -83,6 +87,6 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
     #[\Override]
     protected function maxLength(): int
     {
-        return 254;
+        return 40;
     }
 }

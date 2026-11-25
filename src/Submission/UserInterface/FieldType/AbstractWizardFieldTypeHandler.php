@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\UserInterface\FieldType;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType;
 
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;

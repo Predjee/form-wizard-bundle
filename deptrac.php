@@ -51,6 +51,16 @@ return static function (DeptracConfig $config): void {
         'Legacy' => $core,
     ];
 
+    /**
+     * Context => [layer => [other context, its non-public layer]] allowed on top of the rules above (ADR 013 §3):
+     * Commerce extends the website wizard, so its UI builds on Submission's form types and flow services.
+     */
+    $extraAccesses = [
+        'Commerce' => [
+            'UserInterface' => [['Submission', 'UserInterface']],
+        ],
+    ];
+
     $legacyNamespaces = [
         'Domain' => 'Domain\\',
         'Application' => '(?:Application|Message)\\',
@@ -108,6 +118,9 @@ return static function (DeptracConfig $config): void {
                         $accesses[] = $layers[$other][$target];
                     }
                 }
+            }
+            foreach ($extraAccesses[$context][$layer] ?? [] as [$other, $target]) {
+                $accesses[] = $layers[$other][$target];
             }
             $rulesets[] = Ruleset::forLayer($definition)->accesses(...$accesses);
         }

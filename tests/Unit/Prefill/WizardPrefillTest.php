@@ -15,8 +15,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill;
 
 final class WizardPrefillTest extends TestCase

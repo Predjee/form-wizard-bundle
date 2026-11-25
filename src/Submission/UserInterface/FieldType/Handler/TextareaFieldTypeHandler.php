@@ -2,35 +2,53 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
 
-use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    public const string KEY = CoreFieldType::TEXT;
+    public const string KEY = CoreFieldType::TEXTAREA;
 
     #[\Override]
     public function getSymfonyType(): string
     {
-        return TextType::class;
+        return TextareaType::class;
     }
 
     #[\Override]
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.text'),
+            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.textarea'),
+            [
+                'name' => 'rows',
+                'type' => 'number',
+                'meta' => [
+                    'title' => 'yiggle_form_wizard.form.field.textarea.rows',
+                ],
+                'colspan' => 6,
+                'params' => [
+                    [
+                        'name' => 'min',
+                        'value' => '1',
+                    ],
+                    [
+                        'name' => 'step',
+                        'value' => '1',
+                    ],
+                ],
+            ],
         ];
     }
 
@@ -41,6 +59,7 @@ final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
             'required' => FieldConfig::of($config)->bool('required'),
             'attr' => [
                 'placeholder' => FieldConfig::of($config)->string('placeholder'),
+                'rows' => FieldConfig::of($config)->int('rows', 4),
             ],
             'help' => FieldConfig::of($config)->nullableString('help'),
         ];
@@ -64,6 +83,6 @@ final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
     #[\Override]
     protected function maxLength(): int
     {
-        return 255;
+        return 5000;
     }
 }

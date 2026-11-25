@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
 
 final class RepeatableGroupFieldTypeHandlerTest extends TestCase
 {

@@ -2,54 +2,51 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
 
-use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    public const string KEY = CoreFieldType::TEXTAREA;
+    public const string KEY = CoreFieldType::EMAIL;
+
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
 
     #[\Override]
     public function getSymfonyType(): string
     {
-        return TextareaType::class;
+        return EmailType::class;
     }
 
     #[\Override]
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.textarea'),
-            [
-                'name' => 'rows',
-                'type' => 'number',
-                'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.textarea.rows',
-                ],
-                'colspan' => 6,
-                'params' => [
-                    [
-                        'name' => 'min',
-                        'value' => '1',
-                    ],
-                    [
-                        'name' => 'step',
-                        'value' => '1',
-                    ],
-                ],
-            ],
+            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.email'),
         ];
+    }
+
+    #[\Override]
+    public function getConstraints(array $config): array
+    {
+        $constraints = parent::getConstraints($config);
+        $constraints[] = new Assert\Email(message: $this->translator->trans('yiggle_form_wizard.form.validation.email_format', [], 'yiggle_form_wizard'));
+        return $constraints;
     }
 
     #[\Override]
@@ -59,7 +56,8 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
             'required' => FieldConfig::of($config)->bool('required'),
             'attr' => [
                 'placeholder' => FieldConfig::of($config)->string('placeholder'),
-                'rows' => FieldConfig::of($config)->int('rows', 4),
+                'inputmode' => 'email',
+                'autocomplete' => 'email',
             ],
             'help' => FieldConfig::of($config)->nullableString('help'),
         ];
@@ -74,7 +72,9 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
     #[\Override]
     public function prefillValue(array $config, string $raw): mixed
     {
-        return $this->prefillText($raw);
+        $value = $this->prefillText($raw);
+
+        return $value !== null && filter_var($value, \FILTER_VALIDATE_EMAIL) !== false ? $value : null;
     }
 
     /**
@@ -83,6 +83,6 @@ final class TextareaFieldTypeHandler extends AbstractWizardFieldTypeHandler impl
     #[\Override]
     protected function maxLength(): int
     {
-        return 5000;
+        return 254;
     }
 }

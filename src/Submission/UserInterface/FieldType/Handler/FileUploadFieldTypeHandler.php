@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
@@ -11,7 +11,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FileKind;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardFileUploadType;
 
 /**

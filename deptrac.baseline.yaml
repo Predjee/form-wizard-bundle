@@ -1,22 +1,8 @@
 deptrac:
   skip_violations:
-    Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\ReceiptPreviewController:
-      - Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill
-      - Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard
-    Yiggle\FormWizardBundle\Commerce\UserInterface\Form\DiscountCodeStepTypeExtension:
-      - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType
-    Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerTypeExtension:
-      - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType
-      - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableRowType
     Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm:
       - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
     Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm:
       - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
     Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface:
       - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
-    Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\ContentBlockFieldTypeHandler:
-      - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardContentBlockType
-    Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\FileUploadFieldTypeHandler:
-      - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardFileUploadType
-    Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler:
-      - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableGroupType

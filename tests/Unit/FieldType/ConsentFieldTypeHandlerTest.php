@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\FieldType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\IsTrue;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\ConsentFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ConsentFieldTypeHandler;
 
 final class ConsentFieldTypeHandlerTest extends TestCase
 {

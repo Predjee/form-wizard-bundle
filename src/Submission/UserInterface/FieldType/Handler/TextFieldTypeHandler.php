@@ -2,56 +2,36 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler;
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
 
-use Symfony\Component\Form\Extension\Core\Type\TelType;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
-use Yiggle\FormWizardBundle\Form\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+final class TextFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    public const string KEY = CoreFieldType::TEL;
-
-    public function __construct(
-        private readonly TranslatorInterface $translator,
-    ) {
-    }
+    public const string KEY = CoreFieldType::TEXT;
 
     #[\Override]
     public function getSymfonyType(): string
     {
-        return TelType::class;
+        return TextType::class;
     }
 
     #[\Override]
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.tel'),
+            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.text'),
         ];
-    }
-
-    #[\Override]
-    public function getConstraints(array $config): array
-    {
-        $constraints = parent::getConstraints($config);
-
-        $constraints[] = new Assert\Regex(
-            pattern: '/^\+?[0-9\s().-]{7,}$/',
-            message: $this->translator->trans('yiggle_form_wizard.form.validation.tel_format', [], 'yiggle_form_wizard'),
-        );
-
-        return $constraints;
     }
 
     #[\Override]
@@ -61,9 +41,6 @@ final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler implement
             'required' => FieldConfig::of($config)->bool('required'),
             'attr' => [
                 'placeholder' => FieldConfig::of($config)->string('placeholder'),
-                'inputmode' => 'tel',
-                'autocomplete' => 'tel',
-                'pattern' => '^\+?[0-9 \-\(\)\.]{4,20}$',
             ],
             'help' => FieldConfig::of($config)->nullableString('help'),
         ];
@@ -87,6 +64,6 @@ final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler implement
     #[\Override]
     protected function maxLength(): int
     {
-        return 40;
+        return 255;
     }
 }

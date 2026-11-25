@@ -51,7 +51,7 @@
 | `Application\DTO\Admin\…` | `Form\Application\Admin\…` |
 | `Infrastructure\Sulu\Admin\Service\WizardFormAdminSectionInterface` | `Form\Application\Admin\WizardFormAdminSectionInterface` |
 | `Infrastructure\FieldType\AsWizardFieldType`, `WizardFieldTypeRegistry` | `Form\Application\FieldType\…` |
-| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler`, `Infrastructure\FieldType\Handler\…` | `Form\UserInterface\FieldType\…` |
+| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler`, `Infrastructure\FieldType\Handler\…` | `Submission\UserInterface\FieldType\…` (the website form they build belongs to Submission) |
 | `Infrastructure\Maker\MakeWizardFieldType` | `Form\Infrastructure\Maker\MakeWizardFieldType` |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository` | `Form\Infrastructure\Doctrine\WizardFormRepository` (`@internal`, inject `WizardFormRepositoryInterface`) |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardStepRepository`, `WizardFieldRepository`, `WizardStepFieldRepository` | removed, see FW-703c3 |
