@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Domain\FieldType;
 
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
+use Yiggle\FormWizardBundle\Shared\Domain\Types;
 
 /**
  * @phpstan-import-type Config from Types

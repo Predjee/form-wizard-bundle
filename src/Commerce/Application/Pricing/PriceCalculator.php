@@ -22,7 +22,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Vat\DiscountVat;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
-use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
+use Yiggle\FormWizardBundle\Shared\Domain\Types;
 
 /**
  * @internal Calculates wizard pricing during submission processing.

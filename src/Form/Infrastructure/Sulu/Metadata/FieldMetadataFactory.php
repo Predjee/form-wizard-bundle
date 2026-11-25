@@ -15,12 +15,20 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
- * @phpstan-import-type SuluPropertyConfig from Types
- * @phpstan-import-type SuluParam from Types
- * @phpstan-import-type SuluPropertyMeta from Types
+ * @phpstan-type SuluParam array{name: string, type?: string, value?: mixed}
+ * @phpstan-type SuluPropertyMeta array{title?: string}
+ * @phpstan-type SuluPropertyConfig array{
+ *   name?: string,
+ *   type?: string,
+ *   colspan?: int,
+ *   meta?: SuluPropertyMeta,
+ *   visibleCondition?: string,
+ *   disabledCondition?: string,
+ *   params?: list<SuluParam>,
+ *   types?: array<string, array{meta?: SuluPropertyMeta, properties?: list<mixed>}>
+ * }
  *
  * @internal
  */

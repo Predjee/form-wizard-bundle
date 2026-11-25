@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource;
 
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
- * @phpstan-import-type SuccessLink from Types
+ * @phpstan-import-type SuccessLink from WizardFormAggregateInput
  *
  * @internal
  */

@@ -10,7 +10,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
+use Yiggle\FormWizardBundle\Shared\Domain\Types;
 
 /**
  * Answers filled in from the page link (`?package=gold`). Values are validated by their field type when the

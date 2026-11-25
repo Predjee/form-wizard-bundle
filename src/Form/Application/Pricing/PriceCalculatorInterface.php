@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Form\Application\Pricing;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
+use Yiggle\FormWizardBundle\Shared\Domain\Types;
 
 /**
  * @phpstan-import-type SubmittedData from Types

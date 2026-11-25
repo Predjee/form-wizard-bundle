@@ -6,10 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardRenderVariant;
-use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
- * @phpstan-import-type SuccessLink from Types
+ * @phpstan-type SuccessLink array{route?: string, url?: string, label?: string, target?: string}
  *
  * @internal
  */

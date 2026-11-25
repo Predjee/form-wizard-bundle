@@ -10,8 +10,7 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "Yiggle\\FormWizardBundle\\Tests\\": "tests/",
-      "Yiggle\\FormWizardBundle\\Tools\\": "tools/"
+      "Yiggle\\FormWizardBundle\\Tests\\": "tests/"
     }
   },
   "require": {

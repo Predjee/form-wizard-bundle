@@ -8,8 +8,8 @@ use Symfony\Component\Form\Flow\FormFlowInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Shared\Domain\Types;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @internal Resolves receipt models for completed submissions.
