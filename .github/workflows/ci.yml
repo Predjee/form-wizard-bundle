@@ -54,6 +54,9 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
+      - name: Composer dependencies
+        run: composer deps
+
       - name: Coding Standard
         run: composer cs
 

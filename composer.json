@@ -36,12 +36,47 @@
     "league/flysystem": "^3.0",
     "league/flysystem-local": "^3.0",
     "symfony/http-client": "^7.4 || ^8.0",
-    "symfony/clock": "^7.4 || ^8.0"
+    "symfony/clock": "^7.4 || ^8.0",
+    "ext-ctype": "*",
+    "ext-filter": "*",
+    "ext-iconv": "*",
+    "ext-intl": "*",
+    "ext-mbstring": "*",
+    "doctrine/collections": "^2.2",
+    "doctrine/migrations": "^3.8",
+    "doctrine/persistence": "^3.4 || ^4.0",
+    "psr/cache": "^2.0 || ^3.0",
+    "psr/clock": "^1.0",
+    "psr/container": "^2.0",
+    "psr/log": "^3.0",
+    "twig/twig": "^3.12",
+    "symfony/config": "^7.4 || ^8.0",
+    "symfony/console": "^7.4 || ^8.0",
+    "symfony/dependency-injection": "^7.4 || ^8.0",
+    "symfony/event-dispatcher": "^7.4 || ^8.0",
+    "symfony/http-foundation": "^7.4 || ^8.0",
+    "symfony/http-kernel": "^7.4 || ^8.0",
+    "symfony/messenger": "^7.4 || ^8.0",
+    "symfony/options-resolver": "^7.4 || ^8.0",
+    "symfony/routing": "^7.4 || ^8.0",
+    "symfony/security-core": "^7.4 || ^8.0",
+    "symfony/serializer": "^7.4 || ^8.0",
+    "symfony/twig-bridge": "^7.4 || ^8.0",
+    "symfony/uid": "^7.4 || ^8.0",
+    "symfony/yaml": "^7.4 || ^8.0",
+    "symfony/event-dispatcher-contracts": "^3.5",
+    "symfony/http-client-contracts": "^3.5",
+    "symfony/service-contracts": "^3.5",
+    "symfony/translation-contracts": "^3.5",
+    "symfony/deprecation-contracts": "^3.5"
   },
   "suggest": {
     "symfony/asset-mapper": "Optional: required to use the bundle's CSS stylesheet.",
     "mollie/mollie-api-php": "Optional: required only if you use the Mollie payment integration.",
-    "symfony/maker-bundle": "Optional: enables make:wizard-field-type and make:wizard-payment-provider."
+    "symfony/maker-bundle": "Optional: enables make:wizard-field-type and make:wizard-payment-provider.",
+    "ext-zip": "Optional: required for the XLSX submission export (CSV works without it).",
+    "symfony/scheduler": "Optional: schedules the submission retention purge.",
+    "symfony/ux-twig-component": "Optional: enables the FormWizard Twig component."
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3.70",
@@ -60,7 +95,13 @@
     "symfony/maker-bundle": "^1.60",
     "symfony/scheduler": "^7.4 || ^8.0",
     "symfony/ux-twig-component": "^2.32",
-    "deptrac/deptrac": "^4.7"
+    "deptrac/deptrac": "^4.7",
+    "shipmonk/composer-dependency-analyser": "^1.8",
+    "ext-tokenizer": "*",
+    "symfony/cache": "^7.4 || ^8.0",
+    "symfony/dom-crawler": "^7.4 || ^8.0",
+    "symfony/filesystem": "^7.4 || ^8.0",
+    "doctrine/event-manager": "^2.0"
   },
   "extra": {
     "symfony": {
@@ -78,6 +119,7 @@
     "deptrac": "vendor/bin/deptrac analyse --config-file=deptrac.php --no-progress",
     "qa": [
       "@cs",
+      "@deps",
       "@rector-check",
       "@deptrac",
       "@analyse",
@@ -86,7 +128,8 @@
     ],
     "rector": "vendor/bin/rector process",
     "test": "vendor/bin/phpunit -c phpunit.xml.dist",
-    "test-js": "node --test 'tests/js/*.test.mjs'"
+    "test-js": "node --test 'tests/js/*.test.mjs'",
+    "deps": "vendor/bin/composer-dependency-analyser"
   },
   "config": {
     "allow-plugins": {

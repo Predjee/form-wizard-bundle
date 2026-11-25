@@ -28,3 +28,4 @@ __MACOSX/
 /tests/Kernel/var/
 composer.lock
 
+/config/reference.php
