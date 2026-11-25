@@ -44,6 +44,17 @@ A **Sulu 3** bundle that provides a configurable **multi-step form wizard** with
 | Sulu         | 3.x            |
 | Doctrine ORM | 2.20+ / 3.x    |
 
+### Known limitation: one language per form
+
+A form has one language. Everything an editor enters (form and step titles, field labels, options,
+help texts, success screen, mail subjects and texts) is stored once, not per Sulu locale, and forms
+have no draft/live stages. Only the fixed texts the bundle ships (buttons, validation messages,
+defaults for empty settings) come from the translation files (English and Dutch) and follow the
+request locale.
+
+For a multilingual site, create one form per language and select it on the page of that locale.
+Submissions, exports and the processing dashboard then stay separate per form.
+
 ---
 
 ## Installation
