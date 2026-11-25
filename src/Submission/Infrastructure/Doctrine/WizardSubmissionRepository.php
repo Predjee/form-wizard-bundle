@@ -7,7 +7,6 @@ namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportFilter;
@@ -144,53 +143,6 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
             'items' => $items,
             'total' => $total,
         ];
-    }
-
-    /**
-     * @return array<string, \DateTimeImmutable> when each notification type was sent for one submission
-     */
-    public function notificationsFor(string $submissionUuid): array
-    {
-        /** @var list<array{type: string, sentAt: \DateTimeImmutable}> $rows */
-        $rows = $this->getEntityManager()->createQueryBuilder()
-            ->select('n.type AS type', 'n.sentAt AS sentAt')
-            ->from(SentMail::class, 'n')
-            ->andWhere('n.submission = :uuid')
-            ->setParameter('uuid', $submissionUuid)
-            ->orderBy('n.sentAt', 'ASC')
-            ->getQuery()
-            ->getArrayResult();
-
-        return array_column($rows, 'sentAt', 'type');
-    }
-
-    /**
-     * @param list<string> $submissionUuids
-     * @return array<string, \DateTimeImmutable> when the notification type was sent, per submission uuid
-     */
-    public function sentAt(array $submissionUuids, string $type): array
-    {
-        if ($submissionUuids === []) {
-            return [];
-        }
-
-        /** @var list<array{uuid: string, sentAt: \DateTimeImmutable}> $rows */
-        $rows = $this->getEntityManager()->createQueryBuilder()
-            ->select('IDENTITY(n.submission) AS uuid', 'n.sentAt AS sentAt')
-            ->from(SentMail::class, 'n')
-            ->andWhere('n.submission IN (:uuids)')
-            ->andWhere('n.type = :type')
-            ->setParameter('uuids', $submissionUuids)
-            ->setParameter('type', $type)
-            ->getQuery()
-            ->getArrayResult();
-
-        $sent = [];
-        foreach ($rows as $row) {
-            $sent[$row['uuid']] = $row['sentAt'];
-        }
-
-        return $sent;
     }
 
     /**

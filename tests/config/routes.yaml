@@ -33,3 +33,7 @@ admin_processing_controller:
 admin_submission_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/WizardSubmissionAdminController.php
     type: attribute
+
+admin_confirmation_resend_controller:
+    resource: ../../src/Mail/UserInterface/Controller/Admin/ConfirmationResendAdminController.php
+    type: attribute

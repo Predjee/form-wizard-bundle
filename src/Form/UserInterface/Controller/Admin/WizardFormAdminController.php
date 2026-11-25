@@ -15,17 +15,16 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormFactoryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 
 #[Route('/admin/api/fw/forms')]
 final class WizardFormAdminController extends AbstractController implements SecuredControllerInterface
@@ -39,10 +38,9 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private readonly RestHelperInterface $restHelper,
-        private readonly CapacityService $capacity,
-        private readonly TranslatorInterface $translator,
         private readonly WizardFormAdminSections $sections,
         private readonly WizardFormFactoryInterface $factory,
+        private readonly WizardFormListColumns $columns,
         #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
         private readonly string $formClass,
     ) {
@@ -60,7 +58,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         $this->restHelper->initializeListBuilder($listBuilder, $fieldDescriptors);
 
         $representation = new PaginatedRepresentation(
-            array_map($this->withPlaces(...), $listBuilder->execute()),
+            array_map($this->withColumns(...), $listBuilder->execute()),
             'fw_forms',
             (int) $listBuilder->getCurrentPage(),
             (int) $listBuilder->getLimit(),
@@ -151,26 +149,13 @@ final class WizardFormAdminController extends AbstractController implements Secu
     }
 
     /**
-     * "12 of 50 places taken" for forms with a maximum, the number of registrations otherwise.
-     *
      * @param array<string, mixed> $row
      * @return array<string, mixed>
      */
-    private function withPlaces(array $row): array
+    private function withColumns(array $row): array
     {
         $form = \is_string($row['id'] ?? null) ? $this->forms->findByUuid($row['id']) : null;
-        if ($form === null) {
-            return $row;
-        }
 
-        $places = $this->capacity->places($form);
-        $row['places'] = $places['max'] === null
-            ? (string) $places['taken']
-            : $this->translator->trans('yiggle_form_wizard.form.places_taken', [
-                '{taken}' => $places['taken'],
-                '{max}' => $places['max'],
-            ], 'admin');
-
-        return $row;
+        return $form === null ? $row : [...$row, ...$this->columns->for($form)];
     }
 }

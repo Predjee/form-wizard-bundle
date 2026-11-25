@@ -8,9 +8,11 @@ use Sulu\Bundle\SecurityBundle\EventListener\SuluSecurityListener;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
+use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\ConfirmationResendAdminController;
 use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\WizardTestMailController;
 use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
@@ -62,6 +64,9 @@ return static function (ContainerConfigurator $container): void {
     $services->set(WizardFormAdminSections::class)
         ->autowire();
 
+    $services->set(WizardFormListColumns::class)
+        ->autowire();
+
     $services->set(WizardFormAggregateUpdater::class)
         ->autowire();
 
@@ -94,6 +99,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ProcessingAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(WizardSubmissionAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(ConfirmationResendAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(WebhookAttemptAdminController::class)
         ->tag('controller.service_arguments');

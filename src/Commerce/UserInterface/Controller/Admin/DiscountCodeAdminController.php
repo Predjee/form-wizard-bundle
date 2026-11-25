@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin;
 
-use Doctrine\ORM\EntityManagerInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -17,7 +16,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 
 /**
@@ -30,8 +29,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     private const int MAX_LIMIT = 100;
 
     public function __construct(
-        private readonly DiscountCodeRepository $codes,
-        private readonly EntityManagerInterface $em,
+        private readonly DiscountCodeRepositoryInterface $codes,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -68,8 +66,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     {
         $code = new DiscountCode();
         $this->apply($code, $request->toArray());
-        $this->em->persist($code);
-        $this->em->flush();
+        $this->codes->save($code);
 
         return new JsonResponse($this->serialize($code), Response::HTTP_CREATED);
     }
@@ -79,7 +76,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     {
         $code = $this->find($id);
         $this->apply($code, $request->toArray());
-        $this->em->flush();
+        $this->codes->save($code);
 
         return new JsonResponse($this->serialize($code));
     }
@@ -87,8 +84,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_delete', methods: ['DELETE'])]
     public function delete(string $id): JsonResponse
     {
-        $this->em->remove($this->find($id));
-        $this->em->flush();
+        $this->codes->remove($this->find($id));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
@@ -107,7 +103,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
 
     private function find(string $id): DiscountCode
     {
-        return $this->codes->find($id) ?? throw new NotFoundHttpException();
+        return $this->codes->findByUuid($id) ?? throw new NotFoundHttpException();
     }
 
     /**

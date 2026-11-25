@@ -155,6 +155,23 @@ final readonly class CostCenterAdminSection implements WizardFormAdminSectionInt
 Clear the admin cache after adding the XML (`bin/adminconsole cache:clear`). The bundle tests run this setup in
 `tests/Kernel/ExtendedModelTestKernel.php`.
 
+### Own columns in the admin lists
+
+Add values to the forms list with a `Form\Application\Admin\WizardFormListColumnInterface` service and to the
+submissions list with a `Submission\Application\Admin\SubmissionListColumnInterface` service (both autoconfigured).
+The submissions hook gets a whole page at once, so it can load its data in one query; it returns the fields per
+submission uuid. Declare the matching `<property>` in a list XML with the key `fw_forms_list` or `fw_submissions_list`.
+
+```php
+final readonly class CostCenterListColumn implements WizardFormListColumnInterface
+{
+    public function columns(WizardFormInterface $form): array
+    {
+        return ['costCenter' => $form instanceof WizardForm ? $form->getCostCenter() : null];
+    }
+}
+```
+
 ---
 
 ## Reacting to finished submissions

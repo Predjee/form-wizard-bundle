@@ -17,15 +17,4 @@ interface SubmissionAdminQueryInterface
      * @return array{items: list<WizardSubmissionInterface>, total: int}
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array;
-
-    /**
-     * @return array<string, \DateTimeImmutable> when each notification type was sent for one submission
-     */
-    public function notificationsFor(string $submissionUuid): array;
-
-    /**
-     * @param list<string> $submissionUuids
-     * @return array<string, \DateTimeImmutable> when the notification type was sent, per submission uuid
-     */
-    public function sentAt(array $submissionUuids, string $type): array;
 }

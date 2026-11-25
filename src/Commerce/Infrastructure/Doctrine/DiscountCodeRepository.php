@@ -22,6 +22,26 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
     }
 
     #[\Override]
+    public function save(DiscountCode $code): void
+    {
+        $this->getEntityManager()->persist($code);
+        $this->getEntityManager()->flush();
+    }
+
+    #[\Override]
+    public function remove(DiscountCode $code): void
+    {
+        $this->getEntityManager()->remove($code);
+        $this->getEntityManager()->flush();
+    }
+
+    #[\Override]
+    public function findByUuid(string $uuid): ?DiscountCode
+    {
+        return $this->find($uuid);
+    }
+
+    #[\Override]
     public function findByCode(string $code): ?DiscountCode
     {
         $code = DiscountCode::normalize($code);
@@ -47,9 +67,7 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
         return $updated === 1;
     }
 
-    /**
-     * @return array{items: list<DiscountCode>, total: int}
-     */
+    #[\Override]
     public function findPage(int $page, int $limit, ?string $search): array
     {
         $qb = $this->createQueryBuilder('d');

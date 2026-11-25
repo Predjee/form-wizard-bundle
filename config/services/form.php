@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
@@ -62,6 +63,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
         // The admin use case lives with its input DTOs, which the context service set excludes.
         $services->set(WizardFormAdminSections::class);
+        $services->set(WizardFormListColumns::class);
         $services->set(WizardFormAggregateUpdater::class);
 
         $services->get(EmailFieldProvider::class)->public();

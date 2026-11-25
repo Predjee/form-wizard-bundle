@@ -1,9 +1,5 @@
 deptrac:
   skip_violations:
-    Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController:
-      - Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository
-    Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\FakePaymentController:
-      - Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider
     Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\ReceiptPreviewController:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill
       - Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard
@@ -18,17 +14,9 @@ deptrac:
       - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
     Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface:
       - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
-    Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController:
-      - Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService
     Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\ContentBlockFieldTypeHandler:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardContentBlockType
     Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\FileUploadFieldTypeHandler:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardFileUploadType
     Yiggle\FormWizardBundle\Form\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler:
       - Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableGroupType
-    Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository:
-      - Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail
-    Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController:
-      - Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationResender
-      - Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler
-      - Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface

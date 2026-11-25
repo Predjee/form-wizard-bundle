@@ -22,6 +22,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentReposito
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentController;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieClientFactory;
@@ -49,9 +50,15 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $config = $builder->getParameter('yiggle_form_wizard.config');
     $commerce = $config['commerce'];
     $builder->setParameter('yiggle_form_wizard.commerce.enabled', $commerce['enabled']);
+    $payment = $commerce['payment'];
+    $fakeEnabled = $commerce['enabled'] && ($payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug'));
+
     // Controller directories per route set of FormWizardRouteLoader.
     $builder->setParameter('yiggle_form_wizard.routing.module_directories', $commerce['enabled'] ? [
-        'website' => ['@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Website/'],
+        'website' => [
+            '@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Website/',
+            ...($fakeEnabled ? ['@YiggleFormWizardBundle/src/Commerce/Infrastructure/Fake/'] : []),
+        ],
         'admin' => ['@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Admin/'],
     ] : []);
 
@@ -59,7 +66,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         return;
     }
 
-    $payment = $commerce['payment'];
     $builder->setParameter(
         'yiggle_form_wizard.payment.mollie.enabled',
         $payment['mollie']['enabled'] ?? trim((string) $payment['mollie']['api_key']) !== '',
@@ -120,7 +126,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $providers = $container->services();
 
-    if ($payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug')) {
+    if ($fakeEnabled) {
         $providers
             ->set(FakePaymentProvider::class)
             ->autowire()
@@ -128,6 +134,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->tag(AsPaymentProvider::TAG, [
                 'alias' => FakePaymentProvider::ALIAS,
             ]);
+        $providers
+            ->set(FakePaymentController::class)
+            ->autowire()
+            ->autoconfigure()
+            ->tag('controller.service_arguments');
     }
 
     if (class_exists(MollieApiClient::class)) {

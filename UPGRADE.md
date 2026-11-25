@@ -100,6 +100,23 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### Admin hooks instead of cross-context calls (FW-703i2a1)
+
+- `Submission\Application\Admin\SubmissionAdminQueryInterface` lost `notificationsFor()` and `sentAt()`; they
+  moved to `Mail\Application\Port\SentMailQueryInterface` (`sentFor()`, `sentAt()`).
+- `SubmissionDetailBuilder::build()` no longer takes the `$notifications` argument. Sent mails reach the timeline
+  through `Mail\Application\Admin\SentMailDetailContributor`, a `SubmissionDetailContributorInterface`.
+- The `email` and `confirmation` columns of the submissions list come from the new tagged hook
+  `Submission\Application\Admin\SubmissionListColumnInterface`; the `places` column of the forms list from
+  `Form\Application\Admin\WizardFormListColumnInterface`. Both are autoconfigured.
+- `POST /admin/api/fw/submissions/{uuid}/resend-confirmation` (route `fw_submissions_resend_confirmation`) moved to
+  `Mail\UserInterface\Controller\Admin\ConfirmationResendAdminController`; path, name and permission are unchanged.
+- `Commerce\UserInterface\Controller\Website\FakePaymentController` moved to
+  `Commerce\Infrastructure\Fake\FakePaymentController` and is only registered and routed when the fake provider is
+  enabled.
+- `Commerce\Domain\Repository\DiscountCodeRepositoryInterface` gained `save()`, `remove()`, `findByUuid()` and
+  `findPage()`; custom implementations must add them.
+
 ### PHPStan level 8 (FW-703i1)
 
 - `Commerce\Application\Payment\WizardPaymentInitiatorInterface::startPayment()` returns `string` (the checkout

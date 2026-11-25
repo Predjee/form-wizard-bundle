@@ -15,20 +15,18 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationResender;
-use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
-use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailBuilder;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListColumns;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
- * Lists the submissions of a form with their confirmation status (VIEW) and sends a confirmation again (EDIT).
+ * Lists, shows, updates and deletes the submissions of a form; other contexts add list columns and detail
+ * fields through tagged hooks.
  *
  * @internal
  */
@@ -38,14 +36,11 @@ final class WizardSubmissionAdminController extends AbstractController implement
 
     private const int MAX_LIMIT = 100;
 
-    private const string DOMAIN = 'admin';
-
     public function __construct(
         private readonly WizardFormRepositoryInterface $forms,
         private readonly WizardSubmissionRepositoryInterface $submissions,
         private readonly SubmissionAdminQueryInterface $queries,
-        private readonly CustomerMailerInterface $customerMailer,
-        private readonly ConfirmationResender $resender,
+        private readonly SubmissionListColumns $columns,
         private readonly TranslatorInterface $translator,
         private readonly SubmissionDetailBuilder $details,
         private readonly WizardFileStorageInterface $files,
@@ -63,14 +58,13 @@ final class WizardSubmissionAdminController extends AbstractController implement
 
         $filter = SubmissionListFilter::fromQuery($request->query->all('filter'));
         $result = $this->queries->findPageForForm($form->getUuid(), $page, $limit, $search !== '' ? $search : null, $filter);
-        $uuids = array_map(static fn (WizardSubmissionInterface $submission): string => $submission->getUuid(), $result['items']);
-        $sentAt = $this->queries->sentAt($uuids, SendConfirmationMailsHandler::TYPE);
         $locale = $request->getLocale();
+        $columns = $this->columns->for($result['items'], $locale);
 
         return new JsonResponse([
             '_embedded' => [
                 SubmissionAdminKeys::RESOURCE_KEY => array_map(
-                    fn (WizardSubmissionInterface $submission): array => $this->row($submission, $sentAt[$submission->getUuid()] ?? null, $locale),
+                    fn (WizardSubmissionInterface $submission): array => [...$this->row($submission, $locale), ...$columns[$submission->getUuid()] ?? []],
                     $result['items'],
                 ),
             ],
@@ -86,7 +80,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     {
         $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
 
-        return new JsonResponse($this->details->build($submission, $this->queries->notificationsFor($uuid), $request->getLocale()));
+        return new JsonResponse($this->details->build($submission, $request->getLocale()));
     }
 
     #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_update', methods: ['PUT'])]
@@ -116,18 +110,6 @@ final class WizardSubmissionAdminController extends AbstractController implement
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/admin/api/fw/submissions/{uuid}/resend-confirmation', name: 'fw_submissions_resend_confirmation', methods: ['POST'])]
-    public function resendConfirmation(string $uuid, Request $request): JsonResponse
-    {
-        $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
-        $result = $this->resender->resend($submission);
-
-        return new JsonResponse([
-            'result' => $result->value,
-            'message' => $this->trans('yiggle_form_wizard.submission.resend.' . $result->value, $request->getLocale()),
-        ], $result->isSent() ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
-    }
-
     #[\Override]
     public function getSecurityContext(): string
     {
@@ -143,36 +125,16 @@ final class WizardSubmissionAdminController extends AbstractController implement
     /**
      * @return array<string, string|bool|null>
      */
-    private function row(WizardSubmissionInterface $submission, ?\DateTimeImmutable $confirmedAt, string $locale): array
+    private function row(WizardSubmissionInterface $submission, string $locale): array
     {
         $cents = $submission->getTotalAmountCents();
 
         return [
             'id' => $submission->getUuid(),
             'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
-            'email' => $this->customerMailer->customerAddress($submission),
             'total' => $cents !== null && $cents > 0 ? \sprintf('%s %s', $submission->getCurrency() === 'EUR' ? '€' : $submission->getCurrency(), number_format($cents / 100, 2, ',', '.')) : null,
             'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
-            'confirmation' => $this->confirmation($submission, $confirmedAt, $locale),
             'handled' => $submission->getHandledAt() !== null,
         ];
-    }
-
-    private function confirmation(WizardSubmissionInterface $submission, ?\DateTimeImmutable $confirmedAt, string $locale): string
-    {
-        if ($confirmedAt !== null) {
-            return $this->translator->trans('yiggle_form_wizard.submission.confirmation.sent', [
-                '%date%' => $confirmedAt->format('d-m-Y H:i'),
-            ], self::DOMAIN, $locale);
-        }
-
-        return $this->trans($submission->getStatus() === SubmissionStatus::Completed
-            ? 'yiggle_form_wizard.submission.confirmation.unsent'
-            : 'yiggle_form_wizard.submission.confirmation.not_applicable', $locale);
-    }
-
-    private function trans(string $key, string $locale): string
-    {
-        return $this->translator->trans($key, [], self::DOMAIN, $locale);
     }
 }

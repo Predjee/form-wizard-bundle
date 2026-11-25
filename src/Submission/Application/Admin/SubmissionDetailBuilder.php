@@ -38,10 +38,9 @@ final readonly class SubmissionDetailBuilder
     }
 
     /**
-     * @param array<string, \DateTimeImmutable> $notifications sent mails by notification type
      * @return array<string, mixed>
      */
-    public function build(WizardSubmissionInterface $submission, array $notifications, string $locale): array
+    public function build(WizardSubmissionInterface $submission, string $locale): array
     {
         $form = $submission->getForm();
         $data = $submission->getData();
@@ -87,31 +86,30 @@ final readonly class SubmissionDetailBuilder
                     ], $receipt->getLines()),
                     'total' => $this->money($receipt->getTotalCents(), $submission->getCurrency(), $locale),
                 ],
-                'timeline' => $this->timeline($submission, $notifications, $locale),
+                'timeline' => $this->timeline($submission, $locale),
             ],
         ];
     }
 
     /**
-     * @param array<string, \DateTimeImmutable> $notifications
      * @return list<array{label: string, at: string}>
      */
-    private function timeline(WizardSubmissionInterface $submission, array $notifications, string $locale): array
+    private function timeline(WizardSubmissionInterface $submission, string $locale): array
     {
-        $events = [['created', $submission->getCreatedAt()]];
+        // [label key, moment, rank]; the rank orders events of the same second in their natural sequence.
+        $events = [['created', $submission->getCreatedAt(), 0]];
         foreach ($this->contributors as $contributor) {
-            array_push($events, ...$contributor->timeline($submission));
+            foreach ($contributor->timeline($submission) as [$key, $at]) {
+                $events[] = [$key, $at, str_starts_with($key, 'mail.') ? 3 : 1];
+            }
         }
         if ($submission->getCompletedAt() !== null) {
-            $events[] = ['completed', $submission->getCompletedAt()];
-        }
-        foreach ($notifications as $type => $sentAt) {
-            $events[] = ['mail.' . $type, $sentAt];
+            $events[] = ['completed', $submission->getCompletedAt(), 2];
         }
         if ($submission->getHandledAt() !== null) {
-            $events[] = ['handled', $submission->getHandledAt()];
+            $events[] = ['handled', $submission->getHandledAt(), 4];
         }
-        usort($events, static fn (array $a, array $b): int => $a[1] <=> $b[1]);
+        usort($events, static fn (array $a, array $b): int => [$a[1], $a[2]] <=> [$b[1], $b[2]]);
 
         return array_map(fn (array $event): array => [
             'label' => $this->label('yiggle_form_wizard.submission.timeline.' . $event[0], $locale),

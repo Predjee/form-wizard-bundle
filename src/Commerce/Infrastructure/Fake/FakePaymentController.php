@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website;
+namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -13,11 +13,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 
 /**
- * @internal Checkout page of the fake payment provider (development and CI only).
+ * @internal Checkout page of the fake payment provider (development and CI only). Part of that adapter: it is
+ *           only registered and routed when the fake provider is enabled.
  */
 final class FakePaymentController extends AbstractController
 {
@@ -27,14 +27,14 @@ final class FakePaymentController extends AbstractController
         private readonly ReturnUrlServiceInterface $returnUrlService,
         #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
         private readonly UriSigner $uriSigner,
-        private readonly ?FakePaymentProvider $provider = null,
+        private readonly FakePaymentProvider $provider,
     ) {
     }
 
     #[Route('/_wizard/fake-payment/{reference}', name: 'fw_fake_payment', methods: ['GET', 'POST'])]
     public function __invoke(Request $request, string $reference): Response
     {
-        $payment = $this->provider !== null && $this->uriSigner->checkRequest($request)
+        $payment = $this->uriSigner->checkRequest($request)
             ? $this->payments->findByProviderReference($reference)
             : null;
         if ($payment === null || $payment->getProvider() !== FakePaymentProvider::ALIAS) {
@@ -44,7 +44,7 @@ final class FakePaymentController extends AbstractController
 
         $outcome = FakePaymentProvider::OUTCOMES[(string) $request->request->get('outcome')] ?? null;
         if ($request->isMethod('POST') && $outcome !== null) {
-            $this->provider?->choose($reference, $outcome);
+            $this->provider->choose($reference, $outcome);
             $this->processor->processByTransactionId(FakePaymentProvider::ALIAS, $reference);
 
             $returnUrl = $submission->getReturnUrl();
