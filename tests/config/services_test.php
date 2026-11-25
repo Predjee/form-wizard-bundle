@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\SecurityBundle\EventListener\SuluSecurityListener;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
@@ -65,6 +66,9 @@ return static function (ContainerConfigurator $container): void {
         ->autowire();
 
     $services->set(WizardFormListColumns::class)
+        ->autowire();
+
+    $services->set(FormStructureSynchronizer::class)
         ->autowire();
 
     $services->set(WizardFormAggregateUpdater::class)

@@ -6,6 +6,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormSettingsMapper;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
@@ -64,6 +67,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // The admin use case lives with its input DTOs, which the context service set excludes.
         $services->set(WizardFormAdminSections::class);
         $services->set(WizardFormListColumns::class);
+        $services->set(AdminConditionParser::class);
+        $services->set(FormSettingsMapper::class);
+        $services->set(FormStructureSynchronizer::class);
         $services->set(WizardFormAggregateUpdater::class);
 
         $services->get(EmailFieldProvider::class)->public();

@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
@@ -21,7 +22,7 @@ final class WizardPublicationTest extends TestCase
         self::assertTrue($wizard->isPublished());
         $wizard->setPublished($initial);
         $updater = new WizardFormAggregateUpdater(
-            $this->createStub(WizardFormRepositoryInterface::class),
+            new FormStructureSynchronizer($this->createStub(WizardFormRepositoryInterface::class)),
         );
         $updater->apply($wizard, new WizardFormAggregateInput(title: 'Wizard', published: $input));
         self::assertSame($expected, $wizard->isPublished());
