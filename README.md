@@ -53,7 +53,9 @@ defaults for empty settings) come from the translation files (English and Dutch)
 request locale.
 
 For a multilingual site, create one form per language and select it on the page of that locale.
-Submissions, exports and the processing dashboard then stay separate per form.
+Submissions, exports and the processing dashboard then stay separate per form. Set the form's
+*Locale* so mails sent in the background use the same language. Why the bundle works this way:
+[ADR 001](docs/adr/001-one-language-per-form.md).
 
 ---
 

@@ -11,7 +11,7 @@ reopen settled questions without new arguments.
 
 | ADR | Title | Status | Contexts |
 |-----|-------|--------|----------|
-| –   | *No ADRs yet; the 0.5.0 log is being written.* | | |
+| [001](001-one-language-per-form.md) | One language per form, without draft/live stages | Accepted | `Form`, `Mail`, `Submission`, `Commerce`, `Webhook` |
 
 ## Status legend
 
