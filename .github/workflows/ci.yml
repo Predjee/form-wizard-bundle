@@ -83,3 +83,7 @@ jobs:
           SYMFONY_DEPRECATIONS_HELPER: weak
           FW_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3306/fw_bundle_migration_test?serverVersion=8.0.32&charset=utf8mb4
         run: composer test
+
+      # Last: dumps the autoloader without autoload-dev and require-dev, so runtime code importing a dev-only class fails here.
+      - name: Runtime without dev autoload
+        run: composer smoke-no-dev

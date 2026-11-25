@@ -23,6 +23,9 @@ return $config
         'symfony/ux-twig-component',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
 
+    // Declared inside the no-dev smoke script, which runs without the autoload-dev class map.
+    ->ignoreUnknownClasses(['NoDevSmokeKernel'])
+
     // Loaded by doctrine/migrations from the migrations path, not by the Composer autoloader.
     ->ignoreUnknownClassesRegex('~^Yiggle\\\\FormWizardBundle\\\\Migrations\\\\~')
 

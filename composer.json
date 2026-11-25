@@ -101,7 +101,8 @@
     "symfony/cache": "^7.4 || ^8.0",
     "symfony/dom-crawler": "^7.4 || ^8.0",
     "symfony/filesystem": "^7.4 || ^8.0",
-    "doctrine/event-manager": "^2.0"
+    "doctrine/event-manager": "^2.0",
+    "symfony/type-info": "^7.4 || ^8.0"
   },
   "extra": {
     "symfony": {
@@ -129,7 +130,12 @@
     "rector": "vendor/bin/rector process",
     "test": "vendor/bin/phpunit -c phpunit.xml.dist",
     "test-js": "node --test 'tests/js/*.test.mjs'",
-    "deps": "vendor/bin/composer-dependency-analyser"
+    "deps": "vendor/bin/composer-dependency-analyser",
+    "smoke-no-dev": [
+      "@composer dump-autoload --no-dev",
+      "@php tests/Smoke/no-dev-autoload.php",
+      "@composer dump-autoload"
+    ]
   },
   "config": {
     "allow-plugins": {
