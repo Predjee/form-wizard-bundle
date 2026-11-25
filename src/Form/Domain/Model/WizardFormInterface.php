@@ -38,6 +38,13 @@ interface WizardFormInterface
     public function setRetentionMonths(?int $retentionMonths): self;
 
     /**
+     * The form's language (ADR 001): null means the application's default locale.
+     */
+    public function getLocale(): ?string;
+
+    public function setLocale(?string $locale): self;
+
+    /**
      * @return list<Webhook>
      */
     public function getWebhooks(): array;

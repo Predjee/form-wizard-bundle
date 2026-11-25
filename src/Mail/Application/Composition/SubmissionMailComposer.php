@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Mail\Application\Composition;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
@@ -37,7 +37,7 @@ final readonly class SubmissionMailComposer
         private MailConditions $conditions,
         private MailVariableBuilder $variables,
         private PriceCalculatorInterface $priceCalculator,
-        private TranslatorInterface $translator,
+        private FormLocale $locale,
         #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_email')]
         private string $defaultFromEmail,
         #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_name')]
@@ -70,7 +70,7 @@ final readonly class SubmissionMailComposer
         $lists = $this->variables->lists($wizard, $submissionData);
         $introText = $statusMail['text'] ?? ($isAdmin ? $settings->getMailTextAdmin() : $settings->getMailTextCustomer());
         $subject = $statusMail['subject'] ?? $this->subjectFor($wizard, $isAdmin);
-        $branding = $this->branding->resolve($wizard, UrlOrigin::of($submission->getReturnUrl()), $this->translator->getLocale());
+        $branding = $this->branding->resolve($wizard, UrlOrigin::of($submission->getReturnUrl()), $this->locale->of($wizard));
         $intro = $this->introText($wizard, $introText, $variables, $lists, $submissionData, $isAdmin || $statusMail !== null);
 
         return new ComposedMail(

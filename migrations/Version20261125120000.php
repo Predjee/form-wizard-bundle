@@ -98,6 +98,11 @@ final class Version20261125120000 extends AbstractMigration
                 Types::INTEGER, [
                     'notnull' => false,
                 ]],
+            'locale' => [
+                Types::STRING, [
+                    'length' => 15,
+                    'notnull' => false,
+                ]],
             'webhooks' => [
                 Types::JSON, [
                     'notnull' => false,

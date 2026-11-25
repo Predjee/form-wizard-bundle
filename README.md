@@ -49,12 +49,12 @@ A **Sulu 3** bundle that provides a configurable **multi-step form wizard** with
 A form has one language. Everything an editor enters (form and step titles, field labels, options,
 help texts, success screen, mail subjects and texts) is stored once, not per Sulu locale, and forms
 have no draft/live stages. Only the fixed texts the bundle ships (buttons, validation messages,
-defaults for empty settings) come from the translation files (English and Dutch) and follow the
-request locale.
+defaults for empty settings) come from the translation files (English and Dutch): on the page they
+follow the request locale, in mails, receipts and webhooks the form's *Language*.
 
 For a multilingual site, create one form per language and select it on the page of that locale.
 Submissions, exports and the processing dashboard then stay separate per form. Set the form's
-*Locale* so mails sent in the background use the same language. Why the bundle works this way:
+*Language* (on the *Details* tab) so mails sent in the background use the same language. Why the bundle works this way:
 [ADR 001](docs/adr/001-one-language-per-form.md).
 
 ---

@@ -259,6 +259,9 @@ yiggle_form_wizard:
     registration: 'Registrations and protection'
     captcha: 'Ask for a captcha'
     captcha_info: 'Visitors confirm on the last step that they are not a robot. Only works when the developer has set up a captcha.'
+    locale: Language
+    locale_info: 'Mails, receipts and other texts sent for this form use this language. Make one form per language.'
+    locale_default: 'Site default: %locale%'
     max_registrations: 'Maximum number of registrations'
     max_registrations_info: 'Paid and completed registrations count; an open payment holds a place for a while. Leave empty for unlimited.'
     open_until: 'Open until'

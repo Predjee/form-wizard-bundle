@@ -72,6 +72,7 @@ final readonly class WizardFormAggregateInput
         public ?int $maxRegistrations = null,
         public ?string $retentionMonths = null,
         public ?bool $captchaEnabled = null,
+        public ?string $locale = null,
     ) {
     }
 }

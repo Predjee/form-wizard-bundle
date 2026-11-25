@@ -8,6 +8,8 @@ use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
+use Symfony\Component\Translation\LocaleSwitcher;
+use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
@@ -185,7 +187,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
         /** @var WebhookAttemptRepository $attempts */
         $attempts = $container->get(WebhookAttemptRepository::class);
 
-        return new SendWebhookHandler($client, $submissions, $payloads, $attempts);
+        return new SendWebhookHandler($client, $submissions, $payloads, $attempts, new FormLocale(new LocaleSwitcher('en', []), 'en'));
     }
 
     /**

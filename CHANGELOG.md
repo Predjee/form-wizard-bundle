@@ -32,6 +32,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - `yiggle:form-wizard:personal-data <email>` finds, exports or deletes every submission containing an e-mail address.
 - Spam protection without extra packages (honeypot, minimum time, rate limits under `spam_protection`) plus an optional Cloudflare Turnstile captcha per form.
 - Published flag per form; unpublished forms are not rendered, submitted or previewed.
+- Language per form (*Details* tab, empty = the default locale): mails, receipts, the test mail and webhook labels are rendered in the form's language, also from a Messenger worker (ADR 001).
 - `{{ form_wizard('<uuid>') }}` and `<twig:FormWizard id="…" />` (with `symfony/ux-twig-component`) place a wizard outside Sulu content.
 - Framework-agnostic markup: stable `yw-*` hook classes plus classes from `theme.classes`, and the options `theme.heading_level` and `theme.page_template`; the markup contract is in `docs/extension-points.md`.
 - UX package metadata: the host only adds `"@yiggle/form-wizard-bundle"` to `assets/controllers.json`.

@@ -43,6 +43,9 @@ abstract class BaseWizardForm implements WizardFormInterface
     #[ORM\Column(name: 'retention_months', type: 'integer', nullable: true)]
     private ?int $retentionMonths = 12;
 
+    #[ORM\Column(name: 'locale', type: 'string', length: 15, nullable: true)]
+    private ?string $locale = null;
+
     #[ORM\Column(name: 'show_summary', type: 'boolean')]
     private bool $showSummary = false;
 
@@ -135,6 +138,18 @@ abstract class BaseWizardForm implements WizardFormInterface
     public function setRetentionMonths(?int $retentionMonths): self
     {
         $this->retentionMonths = $retentionMonths;
+
+        return $this;
+    }
+
+    public function getLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function setLocale(?string $locale): self
+    {
+        $this->locale = $locale;
 
         return $this;
     }

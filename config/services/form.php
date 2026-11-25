@@ -20,6 +20,7 @@ use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\EmailFieldProvider;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
@@ -77,6 +78,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
         $services->get(EmailFieldProvider::class)->public();
         $services->get(RenderVariantProviderValuesProvider::class)->public();
+        $services->get(FormLocaleValuesProvider::class)->public();
 
         $services->get(WizardSelectionPropertyResolver::class)
             ->tag('sulu.property_resolver', [

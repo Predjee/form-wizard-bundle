@@ -111,6 +111,9 @@ and at most 20 finished wizards per IP address per interval (`spam_protection.*`
 - Every field renders an empty `.yw-errors` container; hide it when empty (`.yw-errors:empty { display: none }`).
 - Mails get a plain-text part; mail colours come from `mail.theme`.
 - Yes/no answers in exports and mails are `TranslatableMessage`s instead of `__trans__:export.yes` strings.
+- Mails, receipts, the test mail and webhook labels use the form's new *Language* setting instead of the locale of
+  the request or worker. Upgraded forms have none, so they use `kernel.default_locale`; set it on forms in another
+  language. The upgrade migration adds the nullable `fw_forms.locale` column; nothing else to do.
 
 **Retention.** Forms without their own retention period use `retention.months`, which defaults to `null`: nothing is
 purged until you configure it or pass `--older-than`.
@@ -159,6 +162,7 @@ templates receive a `showReceipt` variable instead of `wizard.showReceipt`; over
 `objects.form` / `objects.submission` instead of implementing the interfaces from scratch; create instances through
 `WizardFormFactoryInterface` / `WizardSubmissionFactoryInterface`. Steps, fields and step fields are plain classes
 (`Form\Domain\Model\WizardStep`, `WizardField`, `WizardStepField`) without interfaces or factories.
+`WizardFormInterface` gained `getLocale()` / `setLocale()`; `BaseWizardForm` implements them.
 
 **Field types.** The key moves to the attribute and `getKey()` is gone. Direct implementations of
 `WizardFieldTypeHandlerInterface` add `getSupportedConditionOperators()`; `AbstractWizardFieldTypeHandler` provides

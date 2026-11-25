@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Support\Mail;
 
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Composition\MailConditions;
@@ -41,6 +43,7 @@ trait BuildsSubmissionMailer
         iterable $contextProviders = [],
     ): SubmissionMailer {
         $conditions = new MailConditions($conditionEvaluator);
+        $locale = new FormLocale(new LocaleSwitcher('en', []), 'en');
 
         return new SubmissionMailer(
             $mailer,
@@ -48,7 +51,7 @@ trait BuildsSubmissionMailer
                 $conditions,
                 new MailVariableBuilder($fieldValueMapper, $translator, $commerce, $contextProviders),
                 $priceCalculator,
-                $translator,
+                $locale,
                 $defaultFromEmail,
                 $defaultFromName,
                 downloads: $downloads,
@@ -57,6 +60,7 @@ trait BuildsSubmissionMailer
             new CustomerRecipientResolver($conditions),
             $conditions,
             $translator,
+            $locale,
             $files,
         );
     }

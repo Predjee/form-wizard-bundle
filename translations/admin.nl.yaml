@@ -259,6 +259,9 @@ yiggle_form_wizard:
     registration: 'Inschrijvingen en beveiliging'
     captcha: 'Vraag om een captcha'
     captcha_info: 'Bezoekers bevestigen bij de laatste stap dat ze geen robot zijn. Werkt alleen als de ontwikkelaar een captcha heeft ingesteld.'
+    locale: Taal
+    locale_info: 'Mails, bonnen en andere teksten voor dit formulier gebruiken deze taal. Maak per taal een eigen formulier.'
+    locale_default: 'Standaard van de site: %locale%'
     max_registrations: 'Maximaal aantal inschrijvingen'
     max_registrations_info: 'Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast. Leeg laten voor onbeperkt.'
     open_until: 'Open tot'

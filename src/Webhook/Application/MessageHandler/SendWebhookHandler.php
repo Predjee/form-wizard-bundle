@@ -11,6 +11,7 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
@@ -37,6 +38,7 @@ final readonly class SendWebhookHandler
         private WizardSubmissionRepositoryInterface $submissions,
         private WebhookPayloadBuilder $payloads,
         private WebhookAttemptRepositoryInterface $attempts,
+        private FormLocale $locale,
         private LoggerInterface $logger = new NullLogger(),
     ) {
         // Refuses private and reserved addresses after DNS resolution, also on redirects.
@@ -64,7 +66,8 @@ final readonly class SendWebhookHandler
         }
 
         $deliveryId = hash('sha256', $message->submissionUuid . '|' . $message->webhookId . '|' . $message->event);
-        $body = json_encode($this->payloads->build($submission, $event, $deliveryId), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
+        $payload = $this->locale->run($submission->getForm(), fn (): array => $this->payloads->build($submission, $event, $deliveryId));
+        $body = json_encode($payload, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
         $timestamp = time();
 
         $started = hrtime(true);

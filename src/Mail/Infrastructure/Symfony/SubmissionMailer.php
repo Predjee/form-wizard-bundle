@@ -7,7 +7,9 @@ namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Composition\ComposedMail;
@@ -22,6 +24,7 @@ use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterfac
 
 /**
  * Sends composed submission mails through Symfony Mailer: adds receivers, attaches files.
+ * Composes and renders every mail in the form's locale (ADR 001), also when Mailer itself is asynchronous.
  *
  * @internal
  */
@@ -33,20 +36,24 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
         private CustomerRecipientResolver $customers,
         private MailConditions $conditions,
         private TranslatorInterface $translator,
+        private FormLocale $locale,
         private ?WizardFileStorageInterface $files = null,
+        private ?BodyRendererInterface $renderer = null,
     ) {
     }
 
     #[\Override]
     public function sendSubmissionMails(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
     {
-        if (! $wizard->getMailSettings()->isDisableAdminMails()) {
-            $this->sendAdminMail($wizard, $submission);
-        }
+        $this->locale->run($wizard, function () use ($wizard, $submission): void {
+            if (! $wizard->getMailSettings()->isDisableAdminMails()) {
+                $this->sendAdminMail($wizard, $submission);
+            }
 
-        if (! $wizard->getMailSettings()->isDisableCustomerMails() && $this->customers->mayMail($wizard, $submission)) {
-            $this->mailCustomer($wizard, $submission);
-        }
+            if (! $wizard->getMailSettings()->isDisableCustomerMails() && $this->customers->mayMail($wizard, $submission)) {
+                $this->mailCustomer($wizard, $submission);
+            }
+        });
     }
 
     #[\Override]
@@ -57,6 +64,23 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
 
     #[\Override]
     public function sendStatusMail(WizardSubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
+    {
+        return $this->locale->run($submission->getForm(), fn (): bool => $this->statusMail($submission, $type));
+    }
+
+    #[\Override]
+    public function sendTestMails(WizardSubmissionInterface $sample, string $to): int
+    {
+        return $this->locale->run($sample->getForm(), fn (): int => $this->testMails($sample, $to));
+    }
+
+    #[\Override]
+    public function sendCustomerMail(WizardSubmissionInterface $submission): bool
+    {
+        return $this->locale->run($submission->getForm(), fn (): bool => $this->mailCustomer($submission->getForm(), $submission));
+    }
+
+    private function statusMail(WizardSubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
         $wizard = $submission->getForm();
         $customerEmail = $this->customers->address($wizard, $submission);
@@ -81,8 +105,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
         return true;
     }
 
-    #[\Override]
-    public function sendTestMails(WizardSubmissionInterface $sample, string $to): int
+    private function testMails(WizardSubmissionInterface $sample, string $to): int
     {
         $wizard = $sample->getForm();
         $sent = 0;
@@ -99,12 +122,6 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
         }
 
         return $sent;
-    }
-
-    #[\Override]
-    public function sendCustomerMail(WizardSubmissionInterface $submission): bool
-    {
-        return $this->mailCustomer($submission->getForm(), $submission);
     }
 
     private function sendAdminMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
@@ -171,6 +188,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
             ->htmlTemplate($mail->htmlTemplate)
             ->textTemplate($mail->textTemplate)
             ->context($mail->context);
+        $this->renderer?->render($email);
 
         if ($this->files === null) {
             return $email;

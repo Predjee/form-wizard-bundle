@@ -13,10 +13,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\SubmissionMailerInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Preview\SampleSubmissionFactory;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Sends both mails of a form, filled with example answers, to the admin who asks for it.
@@ -32,6 +34,7 @@ final class WizardTestMailController extends AbstractController implements Secur
         private readonly SampleSubmissionFactory $samples,
         private readonly SubmissionMailerInterface $mailer,
         private readonly TranslatorInterface $translator,
+        private readonly FormLocale $locale,
     ) {
     }
 
@@ -45,7 +48,8 @@ final class WizardTestMailController extends AbstractController implements Secur
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $sent = $this->mailer->sendTestMails($this->samples->create($form, $to, $request->getSchemeAndHttpHost()), $to);
+        $sample = $this->locale->run($form, fn (): WizardSubmissionInterface => $this->samples->create($form, $to, $request->getSchemeAndHttpHost()));
+        $sent = $this->mailer->sendTestMails($sample, $to);
         if ($sent === 0) {
             return $this->json([
                 'message' => $this->translator->trans('yiggle_form_wizard.mail.test_mail.no_sender', [], 'admin'),

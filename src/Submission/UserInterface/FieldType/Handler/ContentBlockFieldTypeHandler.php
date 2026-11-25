@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
 
-use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
@@ -22,7 +22,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
     public const string KEY = CoreFieldType::CONTENT_BLOCK;
 
     public function __construct(
-        private readonly RequestStack $requestStack,
+        private readonly LocaleSwitcher $locales,
         private readonly ?MediaUrlResolverInterface $media = null,
     ) {
     }
@@ -93,7 +93,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
     {
         $image = FieldConfig::of($config)->get('image');
         $mediaId = \is_array($image) && \is_int($image['id'] ?? null) ? $image['id'] : null;
-        $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en';
+        $locale = $this->locales->getLocale();
 
         return [
             'content' => FieldConfig::of($config)->nullableString('content'),

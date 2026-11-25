@@ -22,6 +22,16 @@
                         <title>yiggle_form_wizard.form.enabled</title>
                     </meta>
                 </property>
+                <property name="locale" type="single_select" colspan="8">
+                    <meta>
+                        <title>yiggle_form_wizard.form.locale</title>
+                        <info_text>yiggle_form_wizard.form.locale_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="default_value" value="default"/>
+                        <param name="values" type="expression" value="service('Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Sulu\\Admin\\FormLocaleValuesProvider').getValues()"/>
+                    </params>
+                </property>
             </properties>
         </section>
         <section name="display_settings">

@@ -41,6 +41,7 @@ final readonly class FormSettingsMapper
         }
         $form->setRetentionMonths($this->retentionMonths($input->retentionMonths, $form->getRetentionMonths()));
         $form->setCaptchaEnabled($input->captchaEnabled ?? $form->isCaptchaEnabled());
+        $form->setLocale($this->locale($input->locale, $form->getLocale()));
         $form->setEnabled($input->enabled ?? $form->isEnabled());
         $form->setShowSummary($input->showSummary ?? $form->getShowSummary());
         if ($input->renderVariant !== null) {
@@ -146,6 +147,19 @@ final readonly class FormSettingsMapper
             $choice === 'default' => null,
             \in_array((int) $choice, WizardFormInterface::RETENTION_CHOICES, true) => (int) $choice,
             default => $current,
+        };
+    }
+
+    /**
+     * "default" (or empty) follows the application's default locale.
+     */
+    private function locale(?string $choice, ?string $current): ?string
+    {
+        return match (true) {
+            $choice === null => $current,
+            $choice === 'default', trim($choice) === '' => null,
+            preg_match('/^[a-z]{2,3}(?:_[a-z0-9]{2,8})*$/i', $choice) === 1 => $choice,
+            default => throw new InvalidWizardDefinition(\sprintf('"%s" is not a language.', $choice)),
         };
     }
 
