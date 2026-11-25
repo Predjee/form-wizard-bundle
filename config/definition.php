@@ -46,7 +46,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->beforeNormalization()
             ->ifTrue(static fn (mixed $config): bool => \is_array($config) && \array_key_exists('payment', $config))
             ->then(static function (array $config): array {
-                trigger_deprecation('yiggle/form-wizard-bundle', '0.7', 'The "yiggle_form_wizard.payment" option is deprecated, use "yiggle_form_wizard.commerce.payment" instead.');
+                trigger_deprecation('yiggle/form-wizard-bundle', '0.5', 'The "yiggle_form_wizard.payment" option is deprecated, use "yiggle_form_wizard.commerce.payment" instead.');
                 $commerce = \is_array($config['commerce'] ?? null) ? $config['commerce'] : [];
                 $commerce['payment'] ??= $config['payment'];
                 $config['commerce'] = $commerce;
