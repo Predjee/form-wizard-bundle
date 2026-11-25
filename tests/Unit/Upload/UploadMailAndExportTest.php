@@ -17,16 +17,18 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Tests\Unit\Mail\BuildsSubmissionMailer;
 use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 final class UploadMailAndExportTest extends TestCase
 {
+    use BuildsSubmissionMailer;
+
     private FileReference $file;
 
     #[\Override]
@@ -82,7 +84,7 @@ final class UploadMailAndExportTest extends TestCase
         $storage = $this->createStub(WizardFileStorageInterface::class);
         $storage->method('readStream')->willReturnCallback(static fn () => fopen('php://memory', 'rb'));
 
-        new SubmissionMailer($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->prices(), files: $storage, downloads: $this->downloads())
+        self::submissionMailer($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->prices(), files: $storage, downloads: $this->downloads())
             ->sendSubmissionMails($this->wizard($delivery), $this->submission());
 
         self::assertCount(2, $sent);

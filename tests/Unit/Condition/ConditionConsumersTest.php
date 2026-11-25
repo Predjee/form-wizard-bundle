@@ -26,7 +26,6 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 use Yiggle\FormWizardBundle\Submission\Application\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
@@ -39,9 +38,12 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionF
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\BuildsPaymentCompletionGate;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\FormWizardBundle\Tests\Unit\Mail\BuildsSubmissionMailer;
 
 final class ConditionConsumersTest extends TestCase
 {
+    use BuildsSubmissionMailer;
+
     use BuildsPaymentCompletionGate;
 
     private InMemoryFormPaymentSettings $paymentSettings;
@@ -113,7 +115,7 @@ final class ConditionConsumersTest extends TestCase
 
             return true;
         }));
-        $notifier = new SubmissionMailer($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
+        $notifier = self::submissionMailer($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
         $notifier->sendSubmissionMails($wizard, $submission);
     }
 

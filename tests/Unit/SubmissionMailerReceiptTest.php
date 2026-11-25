@@ -25,15 +25,17 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemoryFormPaymentSettings;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
+use Yiggle\FormWizardBundle\Tests\Unit\Mail\BuildsSubmissionMailer;
 
 final class SubmissionMailerReceiptTest extends TestCase
 {
+    use BuildsSubmissionMailer;
+
     #[DataProvider('switches')]
     public function testReceiptFollowsTheMailSwitch(bool $enabled, bool $expectReceipt): void
     {
@@ -66,7 +68,7 @@ final class SubmissionMailerReceiptTest extends TestCase
 
         $commerce = new CommerceFeature(true, new FormPaymentProfile($paymentSettings));
         $translator = $this->createStub(TranslatorInterface::class);
-        new SubmissionMailer($mailer, new FieldValueMapper(), $translator, 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, commerce: $commerce, contextProviders: [
+        self::submissionMailer($mailer, new FieldValueMapper(), $translator, 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, commerce: $commerce, contextProviders: [
             new PaymentMailContextProvider(InMemorySubmissionPayments::with($payment), $commerce, $translator),
         ])
             ->sendSubmissionMails($wizard, $submission);
@@ -116,7 +118,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $calculator = $this->createStub(PriceCalculatorInterface::class);
         $calculator->method('getReceipt')->willReturn(new WizardReceipt([], 0));
 
-        new SubmissionMailer($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
+        self::submissionMailer($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
             ->sendSubmissionMails($wizard, $submission);
 
         self::assertInstanceOf(TemplatedEmail::class, $sent[0]);
@@ -160,7 +162,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $calculator = $this->createStub(PriceCalculatorInterface::class);
         $calculator->method('getReceipt')->willReturn(new WizardReceipt([], 0));
 
-        new SubmissionMailer($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
+        self::submissionMailer($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
             ->sendSubmissionMails($wizard, $submission);
 
         self::assertCount(2, $sent);

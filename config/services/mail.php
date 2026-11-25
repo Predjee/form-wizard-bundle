@@ -10,7 +10,6 @@ use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluAdminMailRecipient;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluMailLogoUrlResolver;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 
 /*
  * Mail context: sender, branding and the mail templates editors choose from.
@@ -51,10 +50,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Mail/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Mail/UserInterface/Controller/Admin/',
         ]);
-
-    $services->get(SubmissionMailer::class)
-        ->arg('$defaultFromEmail', param('yiggle_form_wizard.notifiers.email.default_from_email'))
-        ->arg('$defaultFromName', param('yiggle_form_wizard.notifiers.email.default_from_name'));
 
     if (! $config['enable_sulu']) {
         return;

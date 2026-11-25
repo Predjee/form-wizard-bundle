@@ -22,14 +22,16 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\InMemorySubmissionPayments;
+use Yiggle\FormWizardBundle\Tests\Unit\Mail\BuildsSubmissionMailer;
 
 final class SubmissionMailerStatusMailTest extends TestCase
 {
+    use BuildsSubmissionMailer;
+
     public function testOwnSubjectAndTextWithPayButtonAndCosts(): void
     {
         [$sent, $result] = $this->send(new StatusMail(true, 'Still open, {{name}}', '<p>Please pay {{totaal}}</p>'));
@@ -111,7 +113,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
         $urls = $this->createStub(PaymentRetryUrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('https://example.test/_wizard/pay/sub?fw_sig=x');
 
-        $notifier = new SubmissionMailer($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
+        $notifier = self::submissionMailer($mailer, new FieldValueMapper(), new IdentityTranslator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, contextProviders: [
             new PaymentMailContextProvider(new InMemorySubmissionPayments(), new CommerceFeature(true), new IdentityTranslator(), $urls),
         ]);
         $result = $notifier->sendStatusMail($submission, StatusMailType::PaymentReminder);
