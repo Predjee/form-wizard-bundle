@@ -38,7 +38,7 @@ final class Version20261124000000 extends AbstractMigration
         $old = static fn (string $column): string => $has($column) ? $column : 'NULL';
 
         $this->abortIf($schema->hasTable(self::PAYMENT), 'Table fw_submission_payment already exists.');
-        $this->abortIf(! $has('payment_reference') || ! $has('status'), 'fw_submission has no payment_reference/status columns: the migration expects the underscore naming strategy.');
+        $this->abortIf(! $has('payment_reference') || ! $has('status'), 'fw_submission has no payment_reference/status columns (renamed by a naming strategy other than underscore_number_aware?).');
 
         $added = clone $schema;
         $table = $added->getTable(self::SUBMISSION);

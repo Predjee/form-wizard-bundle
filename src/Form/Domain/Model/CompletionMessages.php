@@ -18,21 +18,21 @@ final class CompletionMessages
      * @param array<string, mixed>|null $successLink
      */
     public function __construct(
-        #[ORM\Column(type: 'string', length: 150, nullable: true)]
+        #[ORM\Column(name: 'submit_label', type: 'string', length: 150, nullable: true)]
         private ?string $submitLabel = null,
-        #[ORM\Column(type: 'string', length: 255, nullable: true)]
+        #[ORM\Column(name: 'success_title', type: 'string', length: 255, nullable: true)]
         private ?string $successTitle = null,
-        #[ORM\Column(type: 'text', nullable: true)]
+        #[ORM\Column(name: 'success_text', type: 'text', nullable: true)]
         private ?string $successText = null,
-        #[ORM\Column(type: 'json', nullable: true)]
+        #[ORM\Column(name: 'success_link', type: 'json', nullable: true)]
         private ?array $successLink = null,
-        #[ORM\Column(type: 'string', length: 255, nullable: true)]
+        #[ORM\Column(name: 'payment_pending_title', type: 'string', length: 255, nullable: true)]
         private ?string $paymentPendingTitle = null,
-        #[ORM\Column(type: 'text', nullable: true)]
+        #[ORM\Column(name: 'payment_pending_text', type: 'text', nullable: true)]
         private ?string $paymentPendingText = null,
-        #[ORM\Column(type: 'string', length: 255, nullable: true)]
+        #[ORM\Column(name: 'payment_failed_title', type: 'string', length: 255, nullable: true)]
         private ?string $paymentFailedTitle = null,
-        #[ORM\Column(type: 'text', nullable: true)]
+        #[ORM\Column(name: 'payment_failed_text', type: 'text', nullable: true)]
         private ?string $paymentFailedText = null
     ) {
     }

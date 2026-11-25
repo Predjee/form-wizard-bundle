@@ -16,26 +16,26 @@ final class PaymentSettings
 {
     private const string CURRENCY_PATTERN = '/^[A-Z]{3}$/D';
 
-    #[ORM\Column(type: 'string', length: 3, options: [
+    #[ORM\Column(name: 'currency', type: 'string', length: 3, options: [
         'default' => 'EUR',
     ])]
     private string $currency;
 
-    #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    #[ORM\Column(name: 'fixed_amount', type: 'decimal', precision: 10, scale: 2, nullable: true)]
     private ?string $fixedAmount;
 
     public function __construct(
-        #[ORM\Column(length: 50, enumType: PaymentMode::class)]
+        #[ORM\Column(name: 'payment_mode', length: 50, enumType: PaymentMode::class)]
         private PaymentMode $paymentMode = PaymentMode::None,
-        #[ORM\Column(type: 'string', length: 255, nullable: true)]
+        #[ORM\Column(name: 'payment_provider', type: 'string', length: 255, nullable: true)]
         private ?string $paymentProvider = null,
         string $currency = 'EUR',
         ?string $fixedAmount = null,
-        #[ORM\Column(type: 'boolean', options: [
+        #[ORM\Column(name: 'discount_codes_enabled', type: 'boolean', options: [
             'default' => false,
         ])]
         private bool $discountCodesEnabled = false,
-        #[ORM\Column(type: 'boolean')]
+        #[ORM\Column(name: 'show_receipt', type: 'boolean')]
         private bool $showReceipt = false,
     ) {
         $this->currency = self::currency($currency);

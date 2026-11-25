@@ -18,7 +18,7 @@ class WebhookAttempt
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
     #[ORM\Column(name: 'attempted_at', type: 'datetime_immutable')]
@@ -31,13 +31,13 @@ class WebhookAttempt
         private string $webhookId,
         #[ORM\Column(name: 'submission_uuid', type: 'string', length: 36)]
         private string $submissionUuid,
-        #[ORM\Column(type: 'string', length: 40)]
+        #[ORM\Column(name: 'event', type: 'string', length: 40)]
         private string $event,
-        #[ORM\Column(type: 'string', length: 2048)]
+        #[ORM\Column(name: 'url', type: 'string', length: 2048)]
         private string $url,
         #[ORM\Column(name: 'status_code', type: 'integer', nullable: true)]
         private ?int $statusCode,
-        #[ORM\Column(type: 'string', length: 500, nullable: true)]
+        #[ORM\Column(name: 'error', type: 'string', length: 500, nullable: true)]
         private ?string $error,
         #[ORM\Column(name: 'duration_ms', type: 'integer')]
         private int $durationMs,

@@ -20,59 +20,59 @@ use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 #[ORM\Embeddable]
 final class MailSettings
 {
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'from_email', type: 'string', length: 255, nullable: true)]
     private ?string $fromEmail = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'from_name', type: 'string', length: 255, nullable: true)]
     private ?string $fromName = null;
 
     /**
      * @var array<int, Receiver>|null
      */
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(name: 'receivers', type: 'json', nullable: true)]
     private ?array $receivers = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'customer_email_to_field', type: 'string', length: 255, nullable: true)]
     private ?string $customerEmailToField = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'subject', type: 'string', length: 255, nullable: true)]
     private ?string $subject = null;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(name: 'customer_subject', type: 'string', length: 255, nullable: true)]
     private ?string $customerSubject = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(name: 'mail_text_admin', type: 'text', nullable: true)]
     private ?string $mailTextAdmin = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(name: 'mail_text_customer', type: 'text', nullable: true)]
     private ?string $mailTextCustomer = null;
 
     /**
      * @var list<TextBlock>|null
      */
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(name: 'customer_text_blocks', type: 'json', nullable: true)]
     private ?array $customerTextBlocks = null;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(name: 'disable_admin_mails', type: 'boolean')]
     private bool $disableAdminMails = false;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(name: 'disable_customer_mails', type: 'boolean')]
     private bool $disableCustomerMails = false;
 
-    #[ORM\Column(type: 'boolean', options: [
+    #[ORM\Column(name: 'include_form_copy_in_admin_mail', type: 'boolean', options: [
         'default' => true,
     ])]
     private bool $includeFormCopyInAdminMail = true;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(name: 'include_form_copy_in_customer_mail', type: 'boolean')]
     private bool $includeFormCopyInCustomerMail = false;
 
-    #[ORM\Column(type: 'boolean', options: [
+    #[ORM\Column(name: 'include_receipt_in_admin_mail', type: 'boolean', options: [
         'default' => false,
     ])]
     private bool $includeReceiptInAdminMail = false;
 
-    #[ORM\Column(type: 'boolean', options: [
+    #[ORM\Column(name: 'include_receipt_in_customer_mail', type: 'boolean', options: [
         'default' => false,
     ])]
     private bool $includeReceiptInCustomerMail = false;
@@ -80,13 +80,13 @@ final class MailSettings
     /**
      * @var array<string, array<string, mixed>>|null
      */
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(name: 'status_mails', type: 'json', nullable: true)]
     private ?array $statusMails = null;
 
     /**
      * @var array<string, mixed>|null
      */
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(name: 'mail_branding', type: 'json', nullable: true)]
     private ?array $mailBranding = null;
 
     public function getFromEmail(): ?string

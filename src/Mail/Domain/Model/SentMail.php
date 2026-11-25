@@ -19,7 +19,7 @@ class SentMail
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
     #[ORM\Column(name: 'sent_at', type: 'datetime_immutable')]
@@ -29,7 +29,7 @@ class SentMail
         #[ORM\ManyToOne(targetEntity: WizardSubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
         private WizardSubmissionInterface $submission,
-        #[ORM\Column(type: 'string', length: 40)]
+        #[ORM\Column(name: 'type', type: 'string', length: 40)]
         private string $type,
     ) {
         $this->sentAt = new \DateTimeImmutable();

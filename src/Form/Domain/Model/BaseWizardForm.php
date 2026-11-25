@@ -21,35 +21,35 @@ abstract class BaseWizardForm implements WizardFormInterface
     public const string RESOURCE_KEY = 'fw_forms';
 
     #[ORM\Id]
-    #[ORM\Column(type: 'string', length: 36)]
+    #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
-    #[ORM\Column(type: 'string', length: 255)]
+    #[ORM\Column(name: 'title', type: 'string', length: 255)]
     private string $title = '';
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(name: 'enabled', type: 'boolean')]
     private bool $enabled = true;
 
-    #[ORM\Column(type: 'boolean', options: [
+    #[ORM\Column(name: 'published', type: 'boolean', options: [
         'default' => true,
     ])]
     private bool $published = true;
 
-    #[ORM\Column(type: 'boolean', options: [
+    #[ORM\Column(name: 'captcha_enabled', type: 'boolean', options: [
         'default' => false,
     ])]
     private bool $captchaEnabled = false;
 
-    #[ORM\Column(type: 'integer', nullable: true)]
+    #[ORM\Column(name: 'retention_months', type: 'integer', nullable: true)]
     private ?int $retentionMonths = 12;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(name: 'show_summary', type: 'boolean')]
     private bool $showSummary = false;
 
     /**
      * @var list<array<string, mixed>>|null
      */
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(name: 'webhooks', type: 'json', nullable: true)]
     private ?array $webhooks = null;
 
     #[ORM\Embedded(class: MailSettings::class, columnPrefix: false)]
@@ -70,10 +70,10 @@ abstract class BaseWizardForm implements WizardFormInterface
     ])]
     private Collection $steps;
 
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'revision', type: 'integer')]
     private int $revision = 1;
 
-    #[ORM\Column(length: 50, enumType: WizardRenderVariant::class)]
+    #[ORM\Column(name: 'render_variant', length: 50, enumType: WizardRenderVariant::class)]
     private WizardRenderVariant $renderVariant = WizardRenderVariant::Card;
 
     public function __construct(?string $uuid = null)

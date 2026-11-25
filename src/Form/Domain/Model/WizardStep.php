@@ -18,17 +18,17 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 class WizardStep
 {
     #[ORM\Id]
-    #[ORM\Column(type: 'string', length: 36)]
+    #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
     #[ORM\ManyToOne(targetEntity: WizardFormInterface::class, inversedBy: 'steps')] // Interface!
     #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
     private WizardFormInterface $form;
 
-    #[ORM\Column(type: 'string', length: 255)]
+    #[ORM\Column(name: 'title', type: 'string', length: 255)]
     private string $title = '';
 
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'position', type: 'integer')]
     private int $position = 0;
 
     /**
@@ -40,13 +40,13 @@ class WizardStep
     ])]
     private Collection $stepFields;
 
-    #[ORM\Column(type: 'text')]
+    #[ORM\Column(name: 'step_instruction', type: 'text')]
     private string $stepInstruction = '';
 
     /**
      * @var array<string, mixed>|null
      */
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(name: 'conditions', type: 'json', nullable: true)]
     private ?array $conditions = null;
 
     public function __construct(?string $uuid = null)

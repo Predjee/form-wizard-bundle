@@ -29,7 +29,7 @@ final class Version20261125000000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf($schema->hasTable(self::SETTINGS), 'Table fw_form_payment_settings already exists.');
-        $this->abortIf(! $schema->getTable(self::FORM)->hasColumn('payment_mode'), 'fw_forms has no payment_mode column: the migration expects the underscore naming strategy.');
+        $this->abortIf(! $schema->getTable(self::FORM)->hasColumn('payment_mode'), 'fw_forms has no payment_mode column (renamed by a naming strategy other than underscore_number_aware?).');
 
         $created = clone $schema;
         $this->createSettingsTable($created);

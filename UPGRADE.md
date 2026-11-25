@@ -27,7 +27,9 @@ hold the details.
    form or submission entity is optional (`objects.{form,submission}`, FW-703f).
 4. **Database.** Register the bundle's migrations path once (FW-701) and run `doctrine:migrations:migrate`; back up
    first. It runs `Version20261124000000` (payment attempts), `Version20261125000000` (form payment settings) and
-   `Version20261125000001` (hold start).
+   `Version20261125000001` (hold start). Every bundle column now has an explicit snake_case name (FW-801), so
+   the schema no longer follows your Doctrine naming strategy. On `underscore_number_aware` (the Symfony and Sulu
+   default) nothing changes; on Doctrine's `default` strategy the old camelCase columns must be renamed first.
 5. **PHP code.** Update imports with the class mapping below; check *Removed* and the changed interfaces per step.
    Run `composer dump-autoload` (an optimized classmap still points to the old paths) and clear the cache.
 6. **Sulu page templates.** Point `<controller>` to the new `WizardContentController` (see below).
@@ -649,7 +651,7 @@ Then run `bin/console doctrine:migrations:migrate`. Back up the database first. 
   `cancelled` → `cancelled`;
 - drops `payment_reference`, `provider`, `return_url_signed`, `payment_started_at` and `paid_at`.
 
-It expects the underscore naming strategy (the Symfony and Sulu default) and skips old columns a host never
+It expects the snake_case column names (see step 4 of the upgrade steps) and skips old columns a host never
 created. `down()` restores the old columns from the latest payment per submission; earlier attempts are lost.
 
 ### Removed and changed API
@@ -733,7 +735,7 @@ that it contains:
 | new | `fw_discount_codes` |
 | new | `fw_webhook_attempts` |
 
-Column names follow your Doctrine naming strategy. Then rebuild the Sulu admin
+Since 0.7.0 the column names are fixed in the mapping (snake_case). Then rebuild the Sulu admin
 (`bin/adminconsole sulu:admin:update-build`).
 
 ### Configuration

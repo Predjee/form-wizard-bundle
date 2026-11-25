@@ -17,7 +17,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 abstract class BaseWizardSubmission implements WizardSubmissionInterface
 {
     #[ORM\Id]
-    #[ORM\Column(type: 'string', length: 36)]
+    #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
     #[ORM\ManyToOne(targetEntity: WizardFormInterface::class)]
@@ -27,22 +27,22 @@ abstract class BaseWizardSubmission implements WizardSubmissionInterface
     /**
      * @var array<string, mixed> $data
      */
-    #[ORM\Column(type: 'json')]
+    #[ORM\Column(name: 'data', type: 'json')]
     private array $data = [];
 
-    #[ORM\Column(type: 'datetime_immutable')]
+    #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
-    #[ORM\Column(length: 20, enumType: SubmissionStatus::class)]
+    #[ORM\Column(name: 'status', length: 20, enumType: SubmissionStatus::class)]
     private SubmissionStatus $status;
 
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(name: 'completed_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $completedAt = null;
 
-    #[ORM\Column(type: 'integer', nullable: true)]
+    #[ORM\Column(name: 'total_amount_cents', type: 'integer', nullable: true)]
     private ?int $totalAmountCents = null;
 
-    #[ORM\Column(type: 'string', length: 3, options: [
+    #[ORM\Column(name: 'currency', type: 'string', length: 3, options: [
         'default' => 'EUR',
     ])]
     private string $currency = 'EUR';
@@ -53,10 +53,10 @@ abstract class BaseWizardSubmission implements WizardSubmissionInterface
     #[ORM\Column(name: 'hold_started_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $holdStartedAt = null;
 
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(name: 'handled_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $handledAt = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(name: 'internal_note', type: 'text', nullable: true)]
     private ?string $internalNote = null;
 
     public function __construct(?string $uuid = null)

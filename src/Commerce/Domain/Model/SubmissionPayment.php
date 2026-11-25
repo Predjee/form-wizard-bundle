@@ -19,16 +19,16 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 class SubmissionPayment
 {
     #[ORM\Id]
-    #[ORM\Column(type: 'string', length: 36)]
+    #[ORM\Column(name: 'id', type: 'string', length: 36)]
     private string $id;
 
-    #[ORM\Column(type: 'string', length: 3)]
+    #[ORM\Column(name: 'currency', type: 'string', length: 3)]
     private string $currency;
 
     #[ORM\Column(name: 'provider_reference', type: 'string', length: 255, nullable: true)]
     private ?string $providerReference = null;
 
-    #[ORM\Column(length: 20, enumType: PaymentStatus::class)]
+    #[ORM\Column(name: 'status', length: 20, enumType: PaymentStatus::class)]
     private PaymentStatus $status = PaymentStatus::Open;
 
     #[ORM\Column(name: 'return_url', type: 'string', length: 2048, nullable: true)]
@@ -53,7 +53,7 @@ class SubmissionPayment
         #[ORM\Column(name: 'amount_cents', type: 'integer')]
         private int $amountCents,
         string $currency,
-        #[ORM\Column(type: 'string', length: 50)]
+        #[ORM\Column(name: 'provider', type: 'string', length: 50)]
         private string $provider,
         ?string $id = null
     ) {

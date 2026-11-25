@@ -15,22 +15,22 @@ use Symfony\Component\Uid\Uuid;
 class WizardField
 {
     #[ORM\Id]
-    #[ORM\Column(type: 'string', length: 36)]
+    #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
-    #[ORM\Column(type: 'string', length: 255)]
+    #[ORM\Column(name: 'name', type: 'string', length: 255)]
     private string $name = '';
 
-    #[ORM\Column(type: 'string', length: 255)]
+    #[ORM\Column(name: 'label', type: 'string', length: 255)]
     private string $label = '';
 
-    #[ORM\Column(type: 'string', length: 64)]
+    #[ORM\Column(name: 'type', type: 'string', length: 64)]
     private string $type = 'text_line';
 
     /**
      * @var array<string, mixed>
      */
-    #[ORM\Column(type: 'json')]
+    #[ORM\Column(name: 'config', type: 'json')]
     private array $config = [];
 
     public function __construct(?string $uuid = null)

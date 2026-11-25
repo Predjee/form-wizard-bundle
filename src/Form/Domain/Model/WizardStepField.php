@@ -16,37 +16,37 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 class WizardStepField
 {
     #[ORM\Id]
-    #[ORM\Column(type: 'string', length: 36)]
+    #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'position', type: 'integer')]
     private int $position = 0;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(name: 'required', type: 'boolean')]
     private bool $required = false;
 
     /**
      * @var array<string, mixed>|null
      */
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(name: 'overrides', type: 'json', nullable: true)]
     private ?array $overrides = null;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(name: 'include_in_admin_mail', type: 'boolean')]
     private bool $includeInAdminMail = true;
 
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(name: 'include_in_customer_mail', type: 'boolean')]
     private bool $includeInCustomerMail = true;
 
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'width', type: 'integer')]
     private int $width = 100;
 
-    #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    #[ORM\Column(name: 'base_price', type: 'decimal', precision: 10, scale: 2, nullable: true)]
     private ?string $basePrice = null;
 
     /**
      * @var array<string, mixed>|null
      */
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(name: 'conditions', type: 'json', nullable: true)]
     private ?array $conditions = null;
 
     public function __construct(

@@ -16,31 +16,31 @@ use Symfony\Component\Uid\Uuid;
 class DiscountCode
 {
     #[ORM\Id]
-    #[ORM\Column(type: 'string', length: 36)]
+    #[ORM\Column(name: 'uuid', type: 'string', length: 36)]
     private string $uuid;
 
-    #[ORM\Column(type: 'string', length: 64)]
+    #[ORM\Column(name: 'code', type: 'string', length: 64)]
     private string $code = '';
 
-    #[ORM\Column(length: 20, enumType: DiscountType::class)]
+    #[ORM\Column(name: 'type', length: 20, enumType: DiscountType::class)]
     private DiscountType $type = DiscountType::Percentage;
 
     /**
      * Percentage (1–100) or a fixed amount in cents.
      */
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(name: 'value', type: 'integer')]
     private int $value = 0;
 
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(name: 'valid_from', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $validFrom = null;
 
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(name: 'valid_until', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $validUntil = null;
 
-    #[ORM\Column(type: 'integer', nullable: true)]
+    #[ORM\Column(name: 'max_uses', type: 'integer', nullable: true)]
     private ?int $maxUses = null;
 
-    #[ORM\Column(type: 'integer', options: [
+    #[ORM\Column(name: 'uses', type: 'integer', options: [
         'default' => 0,
     ])]
     private int $uses = 0;
@@ -50,15 +50,15 @@ class DiscountCode
      *
      * @var list<string>
      */
-    #[ORM\Column(type: 'json')]
+    #[ORM\Column(name: 'forms', type: 'json')]
     private array $forms = [];
 
-    #[ORM\Column(type: 'boolean', options: [
+    #[ORM\Column(name: 'active', type: 'boolean', options: [
         'default' => true,
     ])]
     private bool $active = true;
 
-    #[ORM\Column(type: 'datetime_immutable')]
+    #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
     public function __construct(?string $uuid = null)

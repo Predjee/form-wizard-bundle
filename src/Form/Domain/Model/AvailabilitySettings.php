@@ -14,14 +14,14 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Embeddable]
 final class AvailabilitySettings
 {
-    #[ORM\Column(type: 'integer', nullable: true)]
+    #[ORM\Column(name: 'max_registrations', type: 'integer', nullable: true)]
     private ?int $maxRegistrations;
 
     public function __construct(
         ?int $maxRegistrations = null,
-        #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+        #[ORM\Column(name: 'open_until', type: 'datetime_immutable', nullable: true)]
         private ?\DateTimeImmutable $openUntil = null,
-        #[ORM\Column(type: 'text', nullable: true)]
+        #[ORM\Column(name: 'closed_message', type: 'text', nullable: true)]
         private ?string $closedMessage = null,
     ) {
         $this->maxRegistrations = self::capacity($maxRegistrations);
