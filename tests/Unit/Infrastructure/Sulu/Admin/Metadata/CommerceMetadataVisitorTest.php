@@ -15,7 +15,7 @@ use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormAdmin;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\Metadata\CommerceMetadataVisitor;
-use Yiggle\FormWizardBundle\Tests\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 final class CommerceMetadataVisitorTest extends TestCase
 {

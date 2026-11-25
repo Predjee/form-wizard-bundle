@@ -25,8 +25,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model\PaymentStatusTest;
 
 final class PaymentStatusProcessorTest extends TestCase

@@ -11,7 +11,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSectionInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
-use Yiggle\FormWizardBundle\Tests\Payment\TestPaymentProvider;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();

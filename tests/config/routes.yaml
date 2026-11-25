@@ -1,9 +1,9 @@
 test_export_controller:
-    resource: ../Controller/TestExportController.php
+    resource: ../Support/Kernel/Controller/TestExportController.php
     type: attribute
 
 test_wizard_controller:
-    resource: ../Controller/TestWizardController.php
+    resource: ../Support/Kernel/Controller/TestWizardController.php
     type: attribute
 
 admin_form_controller:

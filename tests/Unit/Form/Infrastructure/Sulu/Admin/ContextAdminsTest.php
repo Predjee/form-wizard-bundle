@@ -20,7 +20,7 @@ use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
-use Yiggle\FormWizardBundle\Tests\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Admin\WebhookAdmin;
 
 /**

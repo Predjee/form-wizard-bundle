@@ -22,13 +22,13 @@ use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
-use Yiggle\FormWizardBundle\Tests\Controller\TestAdminControllerFactory;
-use Yiggle\FormWizardBundle\Tests\Controller\TestExportController;
-use Yiggle\FormWizardBundle\Tests\Controller\TestWizardController;
-use Yiggle\FormWizardBundle\Tests\Controller\UnavailableListServices;
-use Yiggle\FormWizardBundle\Tests\Mail\TestAdminMailRecipient;
-use Yiggle\FormWizardBundle\Tests\Security\TestAccessDeniedListener;
-use Yiggle\FormWizardBundle\Tests\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestAdminControllerFactory;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestExportController;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestWizardController;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\UnavailableListServices;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListener;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookAttemptAdminController;
 
 return static function (ContainerConfigurator $container): void {
