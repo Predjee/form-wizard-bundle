@@ -5,6 +5,37 @@
 
 `src/` moves to bounded contexts as vertical slices (ADR 013). Each step adds its classes to the mapping below.
 
+### Upgrade steps
+
+Upgrading from 0.6 to 0.7.0 covers FW-701, FW-702 and FW-703. Work through the list in order; the sections below
+hold the details.
+
+1. **Drain Messenger before deploying.** Stop the workers and let the async transports run empty
+   (`bin/console messenger:stats` shows 0), including `failed`. Old message class names stay deliverable through
+   `class_alias` until 0.8, but handlers, routing and payloads changed in this release; an empty queue avoids
+   replaying 0.6 messages against 0.7 code. Restart the workers after the deploy.
+2. **Messenger routing.** Route the new class names; routing matches the real class, so old names no longer route:
+
+   | Before (`Yiggle\FormWizardBundle\…`) | Now |
+   | --- | --- |
+   | `Message\ProcessSubmission` | `Submission\Application\Message\ProcessSubmission` |
+   | `Message\PurgeExpiredSubmissions` | `Submission\Application\Message\PurgeExpiredSubmissions` |
+   | `Message\SendStatusMail` | `Mail\Application\Message\SendStatusMail` |
+   | `Message\SendWebhook` | `Webhook\Application\Message\SendWebhook` |
+
+3. **Configuration.** Move `payment` under `commerce` and set `commerce.enabled` explicitly (FW-702). Replacing the
+   form or submission entity is optional (`objects.{form,submission}`, FW-703f).
+4. **Database.** Register the bundle's migrations path once (FW-701) and run `doctrine:migrations:migrate`; back up
+   first. It runs `Version20261124000000` (payment attempts), `Version20261125000000` (form payment settings) and
+   `Version20261125000001` (hold start).
+5. **PHP code.** Update imports with the class mapping below; check *Removed* and the changed interfaces per step.
+   Run `composer dump-autoload` (an optimized classmap still points to the old paths) and clear the cache.
+6. **Sulu page templates.** Point `<controller>` to the new `WizardContentController` (see below).
+7. **Templates.** Move overrides in `templates/bundles/YiggleFormWizardBundle/` to the per-context paths (FW-703h1)
+   and rename website translation keys (FW-703g3b). Admin translation keys changed too (FW-703g3a).
+8. **Frontend.** Stimulus identifiers are unchanged; only direct imports move (FW-703h2). Rebuild the Sulu admin,
+   refreshing a copied `file:` package first (FW-703h3).
+
 ### Moved classes
 
 | Before | Now |
