@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;

@@ -7,7 +7,6 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Mollie\Api\MollieApiClient;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Application\Contract\FormPaymentProfileInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
@@ -30,6 +29,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
+use Yiggle\FormWizardBundle\Form\Application\Commerce\FormPaymentProfileInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 

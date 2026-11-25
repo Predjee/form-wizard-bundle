@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Export;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;

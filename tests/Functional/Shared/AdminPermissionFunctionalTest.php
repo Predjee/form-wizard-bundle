@@ -7,7 +7,9 @@ namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -46,79 +48,79 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
         yield 'form list requires view' => [
             'GET',
             '/admin/api/fw/forms',
-            FormWizardKeys::SECURITY_CONTEXT,
+            FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'form detail requires view' => [
             'GET',
             '/admin/api/fw/forms/form-id',
-            FormWizardKeys::SECURITY_CONTEXT,
+            FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'form creation requires add' => [
             'POST',
             '/admin/api/fw/forms',
-            FormWizardKeys::SECURITY_CONTEXT,
+            FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::ADD,
         ];
         yield 'form update requires edit' => [
             'PUT',
             '/admin/api/fw/forms/form-id',
-            FormWizardKeys::SECURITY_CONTEXT,
+            FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'form deletion requires delete' => [
             'DELETE',
             '/admin/api/fw/forms/form-id',
-            FormWizardKeys::SECURITY_CONTEXT,
+            FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::DELETE,
         ];
         yield 'submission export requires separate view' => [
             'GET',
             '/admin/api/fw/forms/form-id/submissions.csv',
-            FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT,
+            SubmissionAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'submission list requires submission view' => [
             'GET',
             '/admin/api/fw/forms/form-id/submissions',
-            FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT,
+            SubmissionAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'resending a confirmation requires submission edit' => [
             'POST',
             '/admin/api/fw/submissions/submission-id/resend-confirmation',
-            FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT,
+            SubmissionAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'processing overview requires processing view' => [
             'GET',
             '/admin/api/fw/processing',
-            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
+            ProcessingAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'failed messages require processing view' => [
             'GET',
             '/admin/api/fw/processing/failed-messages',
-            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
+            ProcessingAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'missing confirmations require processing view' => [
             'GET',
             '/admin/api/fw/processing/unconfirmed',
-            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
+            ProcessingAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'retrying a failed message requires processing edit' => [
             'POST',
             '/admin/api/fw/processing/failed-messages/1/retry',
-            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
+            ProcessingAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
         yield 'removing a failed message requires processing delete' => [
             'DELETE',
             '/admin/api/fw/processing/failed-messages/1',
-            FormWizardKeys::PROCESSING_SECURITY_CONTEXT,
+            ProcessingAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::DELETE,
         ];
     }

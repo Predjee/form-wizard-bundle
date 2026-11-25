@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
@@ -36,11 +36,11 @@ return static function (ContainerBuilder $builder): void {
             'selection' => [
                 'wizard_selection' => [
                     'default_type' => 'list_overlay',
-                    'resource_key' => FormWizardKeys::RESOURCE_KEY_FORMS,
+                    'resource_key' => FormAdminKeys::RESOURCE_KEY,
                     'types' => [
                         'list_overlay' => [
                             'adapter' => 'table',
-                            'list_key' => FormWizardKeys::LIST_KEY_FORMS,
+                            'list_key' => FormAdminKeys::LIST_KEY,
                             'display_properties' => ['title'],
                             'icon' => 'su-forms',
                             'label' => 'yiggle_form_wizard.commerce.discount_codes.forms_label',
@@ -52,7 +52,7 @@ return static function (ContainerBuilder $builder): void {
             'single_selection' => [
                 'single_wizard_selection' => [
                     'default_type' => 'list_overlay',
-                    'resource_key' => FormWizardKeys::RESOURCE_KEY_FORMS,
+                    'resource_key' => FormAdminKeys::RESOURCE_KEY,
                     'view' => [
                         'name' => 'fw_forms_list',
                         'result_to_view' => [
@@ -74,7 +74,7 @@ return static function (ContainerBuilder $builder): void {
             ],
         ],
         'resources' => [
-            FormWizardKeys::RESOURCE_KEY_FORMS => [
+            FormAdminKeys::RESOURCE_KEY => [
                 'routes' => [
                     'list' => 'fw_forms_list',
                     'detail' => 'fw_forms_detail',

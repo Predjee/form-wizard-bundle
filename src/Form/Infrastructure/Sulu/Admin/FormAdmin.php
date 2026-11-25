@@ -13,9 +13,9 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 
 /**
  * Owns the shared "Forms" menu item and the form views. Other contexts run after it (lower priority) and hang their

@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Console;
 
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Infrastructure\Console\DebugSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Debug\DebugSectionInterface;
 
 /**
  * @internal

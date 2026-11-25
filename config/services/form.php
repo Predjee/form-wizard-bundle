@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormSettingsMapper;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
@@ -20,6 +21,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\EmailFieldProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
 
 /*
  * Form context: form definitions, steps, fields and field types.
@@ -74,6 +77,15 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
         $services->get(EmailFieldProvider::class)->public();
         $services->get(RenderVariantProviderValuesProvider::class)->public();
+
+        $services->get(WizardSelectionPropertyResolver::class)
+            ->tag('sulu.property_resolver', [
+                'type' => 'single_wizard_selection',
+            ]);
+        $services->get(WizardResourceLoader::class)
+            ->tag('sulu.resource_loader', [
+                'alias' => FormAdminKeys::RESOURCE_KEY,
+            ]);
     }
 
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {

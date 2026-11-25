@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
@@ -25,7 +25,7 @@ return static function (ContainerBuilder $builder): void {
 
     $builder->prependExtensionConfig('sulu_admin', [
         'resources' => [
-            FormWizardKeys::RESOURCE_KEY_SUBMISSIONS => [
+            SubmissionAdminKeys::RESOURCE_KEY => [
                 'routes' => [
                     'list' => 'fw_submissions_list',
                     'detail' => 'fw_submissions_detail',

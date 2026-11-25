@@ -6,7 +6,7 @@ namespace Yiggle\FormWizardBundle\Submission\UserInterface\Twig;
 
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
-use Yiggle\FormWizardBundle\Application\Service\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 
 /**
  * `{{ form_wizard('<uuid>') }}`, plus `form_wizard_commerce_enabled()` and `form_wizard_shows_receipt(wizard)` for templates that show prices or receipts.

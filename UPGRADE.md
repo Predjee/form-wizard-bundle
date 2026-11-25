@@ -140,6 +140,14 @@ hold the details.
 | `Presentation\Web\Service\WizardPrefill`, `WizardRuntime`, `WizardRuntimeResult` | `Submission\UserInterface\Flow\…` |
 | `Presentation\Web\Twig\…` | `Submission\UserInterface\Twig\…` |
 | `Presentation\Web\WizardMount\…` | `Submission\UserInterface\WizardMount\…` |
+| `Application\Service\CommerceFeature`, `Application\Contract\FormPaymentProfileInterface` | `Form\Application\Commerce\…` |
+| `Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader`, `…\PropertyResolver\WizardSelectionPropertyResolver` | `Form\Infrastructure\Sulu\Content\…` |
+| `Infrastructure\Sulu\Admin\Metadata\CommerceMetadataVisitor` | split into `Form\Infrastructure\Sulu\Metadata\CommerceFormMetadataVisitor` and `Submission\Infrastructure\Sulu\Metadata\CommerceSubmissionListMetadataVisitor` |
+| `Infrastructure\Sulu\Admin\FormWizardKeys` | removed: use `FormAdminKeys`, `FormAdminPermissions`, `SubmissionAdminKeys`, `ProcessingAdminKeys`, `WebhookAdminKeys` (`<Context>\Application\Admin`) |
+| `Infrastructure\Console\DebugFormWizardCommand`, `ValidateFormsCommand` | `Form\Infrastructure\Console\…` (command names unchanged) |
+| `Infrastructure\Console\DebugSectionInterface` | `Form\Application\Debug\DebugSectionInterface` |
+| `Infrastructure\Symfony\Routing\FormWizardRouteLoader` | `Shared\Infrastructure\Symfony\Routing\FormWizardRouteLoader` |
+| `Infrastructure\Symfony\DependencyInjection\Compiler\…` | `Shared\Infrastructure\Symfony\DependencyInjection\Compiler\…` |
 
 Custom payment providers: update the `AsPaymentProvider`, `PaymentProviderInterface`, `SubmissionPayment` and
 `PaymentStatus` imports. Custom field types: update the `AsWizardFieldType`, `AbstractWizardFieldTypeHandler` and
@@ -326,8 +334,7 @@ it (`npm install` or a sync) before rebuilding the Sulu admin.
   `yiggle_form_wizard` admin config. Hosts that decorated or replaced `FormWizardAdmin` must target the new class.
 - View, navigation and metadata keys moved to `Form\Application\Admin\FormAdminKeys`,
   `Commerce\Application\Admin\CommerceAdminKeys` and `ProcessingAdminKeys::VIEW` / `OVERVIEW_VIEW_TYPE`.
-  `FormWizardKeys` keeps its core constants as aliases; its `*DISCOUNT*` constants are removed (core may not use
-  Commerce): use `CommerceAdminKeys`.
+  `FormWizardKeys` is removed (see Moved classes); its `*DISCOUNT*` constants live in `CommerceAdminKeys`.
 
 ### Extensible form and submission entities (FW-703f)
 
@@ -449,7 +456,7 @@ now returns Doctrine's default repository; inject one of the interfaces below in
 | `Submission\Infrastructure\Sulu\Admin\ExportFilterFactory` | `Submission\Application\Export\ExportFilterFactory` |
 | `XlsxWriter::isSupported()` / `new XlsxWriter()` in callers | `Submission\Application\Export\SpreadsheetExportWriterInterface` |
 | `ConditionFieldMetadataFactory::fieldTypes()` | `Form\Application\Condition\ConditionFieldTypes::all()` |
-| `FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT`, `RESOURCE_KEY_SUBMISSIONS`, `LIST_KEY_SUBMISSIONS` | `Submission\Application\Admin\SubmissionAdminKeys` (the old constants remain and point there) |
+| `FormWizardKeys::SUBMISSIONS_SECURITY_CONTEXT`, `RESOURCE_KEY_SUBMISSIONS`, `LIST_KEY_SUBMISSIONS` | `Submission\Application\Admin\SubmissionAdminKeys` |
 
 ### Single-implementation submission interfaces removed, completion as a message (FW-703d2)
 

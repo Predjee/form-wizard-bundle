@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Infrastructure\Sulu\Admin\FormWizardKeys;
+use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
@@ -25,7 +25,7 @@ return static function (ContainerBuilder $builder): void {
 
     $builder->prependExtensionConfig('sulu_admin', [
         'resources' => [
-            FormWizardKeys::RESOURCE_KEY_WEBHOOK_ATTEMPTS => [
+            WebhookAdminKeys::RESOURCE_KEY_ATTEMPTS => [
                 'routes' => [
                     'list' => 'fw_webhook_attempts_list',
                 ],

@@ -14,7 +14,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Infrastructure\Console\DebugFormWizardCommand;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Console\DebugFormWizardCommand;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 
 final class FormWizardCommandsFunctionalTest extends FunctionalTestCase

@@ -5,9 +5,8 @@ declare(strict_types=1);
 /*
  * Dependency rules of ADR 013 §3, checked by `composer deptrac`.
  *
- * Every class is in one context layer named `<Context><Layer>`. Code that has not moved into a context yet sits in
- * the `Legacy*` layers, mapped by its technical layer; it follows the layer rules of ADR 001 and may not use
- * `Commerce` (ADR 012). `deptrac.baseline.yaml` holds today's violations and must be empty before 0.7.0 is tagged.
+ * Every class is in one context layer named `<Context><Layer>`; `src/Message` only holds the v0.4.2 class_alias of
+ * `ProcessSubmission` and declares no class. `deptrac.baseline.yaml` must stay empty.
  */
 
 use Deptrac\Deptrac\Contract\Config\Collector\BoolConfig;
@@ -35,20 +34,18 @@ return static function (DeptracConfig $config): void {
     $publicLayers = ['Domain', 'Application'];
 
     $core = ['Shared', 'Form', 'Submission', 'Upload', 'Mail', 'Webhook', 'Processing'];
-    $legacy = ['Legacy'];
 
-    /** Context => contexts it may use besides itself. Between legacy and new code only the layer rules apply. */
+    /** Context => contexts it may use besides itself. */
     $contextRules = [
         'Shared' => [],
-        'Form' => ['Shared', 'Legacy'],
-        'Submission' => ['Form', 'Upload', 'Shared', 'Legacy'],
-        'Upload' => ['Form', 'Shared', 'Legacy'],
-        'Mail' => ['Submission', 'Form', 'Upload', 'Shared', 'Legacy'],
-        'Webhook' => ['Submission', 'Form', 'Upload', 'Shared', 'Legacy'],
+        'Form' => ['Shared'],
+        'Submission' => ['Form', 'Upload', 'Shared'],
+        'Upload' => ['Form', 'Shared'],
+        'Mail' => ['Submission', 'Form', 'Upload', 'Shared'],
+        'Webhook' => ['Submission', 'Form', 'Upload', 'Shared'],
         // Reads every core context; Commerce adds its signals through tagged providers.
-        'Processing' => [...$core, ...$legacy],
-        'Commerce' => [...$core, ...$legacy],
-        'Legacy' => $core,
+        'Processing' => $core,
+        'Commerce' => $core,
     ];
 
     /**
@@ -61,22 +58,12 @@ return static function (DeptracConfig $config): void {
         ],
     ];
 
-    $legacyNamespaces = [
-        'Domain' => 'Domain\\',
-        'Application' => '(?:Application|Message)\\',
-        'Infrastructure' => 'Infrastructure\\',
-        'UserInterface' => 'Presentation\\',
-    ];
-
     $layers = [];
     foreach ([...$core, 'Commerce'] as $context) {
         foreach (array_keys($layerRules) as $layer) {
             $layers[$context][$layer] = Layer::withName($context . $layer)
                 ->collectors($regex($ns . $context . '\\' . $layer . '\\'));
         }
-    }
-    foreach ($legacyNamespaces as $layer => $namespace) {
-        $layers['Legacy'][$layer] = Layer::withName('Legacy' . $layer)->collectors($regex($ns . $namespace));
     }
 
     // The bundle class is the composition root: it only wires and may use everything, including Commerce.
@@ -112,9 +99,8 @@ return static function (DeptracConfig $config): void {
                 }
             }
             foreach ($contextRules[$context] as $other) {
-                $layerRulesOnly = \in_array($context, $legacy, true) || \in_array($other, $legacy, true);
                 foreach ($layerRules[$layer] as $target) {
-                    if ($layerRulesOnly || \in_array($target, $publicLayers, true)) {
+                    if (\in_array($target, $publicLayers, true)) {
                         $accesses[] = $layers[$other][$target];
                     }
                 }
