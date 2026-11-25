@@ -24,6 +24,9 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStep
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardNavigatorType;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
+/**
+ * @internal
+ */
 final class WizardFlowType extends AbstractFlowType
 {
     public function __construct(

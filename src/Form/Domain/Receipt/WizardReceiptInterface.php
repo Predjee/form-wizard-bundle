@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Receipt;
 
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 
+/**
+ * @internal
+ */
 interface WizardReceiptInterface
 {
     public function getTotalCents(): int;

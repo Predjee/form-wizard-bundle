@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterfac
  * Removes a form's submissions together with the form, so their uploaded files go too and
  * the Form context needs no association to Submission. Payments and sent mails follow through
  * their own ON DELETE CASCADE.
+ *
+ * @internal
  */
 #[AsDoctrineListener(event: Events::preRemove)]
 final readonly class RemoveFormSubmissionsListener

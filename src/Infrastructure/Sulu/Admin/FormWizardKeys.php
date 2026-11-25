@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 /**
  * Aliases of the admin keys that now live in their context (`<Context>\Application\Admin`).
+ *
+ * @internal
  */
 final class FormWizardKeys
 {

@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Vat;
 
 /**
  * The part of a receipt line at one VAT rate: the amount paid (gross) and the VAT in it, in cents.
+ *
+ * @internal
  */
 final readonly class VatPart
 {

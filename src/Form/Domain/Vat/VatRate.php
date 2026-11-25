@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Domain\Vat;
 
+/**
+ * @internal
+ */
 enum VatRate: string
 {
     case Standard = '21';

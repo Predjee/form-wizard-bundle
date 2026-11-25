@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookSubmissionFieldsI
 
 /**
  * `submission.paymentStatus`: status of the latest payment, null when none was started.
+ *
+ * @internal
  */
 final readonly class PaymentStatusWebhookFields implements WebhookSubmissionFieldsInterface
 {

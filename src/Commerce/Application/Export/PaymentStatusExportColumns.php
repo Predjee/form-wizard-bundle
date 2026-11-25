@@ -13,6 +13,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Status of the latest payment, for forms that collect a payment.
+ *
+ * @internal
  */
 final readonly class PaymentStatusExportColumns implements SubmissionExportColumnsInterface
 {

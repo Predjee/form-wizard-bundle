@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 
+/**
+ * @api
+ */
 interface WizardSubmissionFactoryInterface
 {
     public function createNew(): WizardSubmissionInterface;

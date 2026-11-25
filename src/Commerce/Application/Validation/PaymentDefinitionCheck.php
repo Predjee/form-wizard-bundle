@@ -13,6 +13,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * A form that collects payment needs an installed, enabled provider and something to charge.
+ *
+ * @internal
  */
 final readonly class PaymentDefinitionCheck implements WizardDefinitionCheckInterface
 {

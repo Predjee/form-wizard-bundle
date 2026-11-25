@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Domain\Condition;
 
+/**
+ * @api
+ */
 enum ConditionOperator: string
 {
     case Is = 'is';

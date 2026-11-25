@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
 
 /**
  * Sulu security context and resource keys of the submissions views in the admin.
+ *
+ * @internal
  */
 final class SubmissionAdminKeys
 {

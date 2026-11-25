@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Receipt;
 use Symfony\Component\Validator\Constraints as Assert;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
 
+/**
+ * @internal
+ */
 final readonly class ReceiptLine
 {
     public function __construct(

@@ -53,7 +53,7 @@
 | `Infrastructure\FieldType\AsWizardFieldType`, `WizardFieldTypeRegistry` | `Form\Application\FieldType\…` |
 | `Infrastructure\FieldType\AbstractWizardFieldTypeHandler`, `Infrastructure\FieldType\Handler\…` | `Submission\UserInterface\FieldType\…` (the website form they build belongs to Submission) |
 | `Infrastructure\Maker\MakeWizardFieldType` | `Form\Infrastructure\Maker\MakeWizardFieldType` |
-| `Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository` | `Form\Infrastructure\Doctrine\WizardFormRepository` (`@internal`, inject `WizardFormRepositoryInterface`) |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository` | `Form\Infrastructure\Doctrine\WizardFormRepository` (inject `WizardFormRepositoryInterface`) |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardStepRepository`, `WizardFieldRepository`, `WizardStepFieldRepository` | removed, see FW-703c3 |
 | `Infrastructure\Sulu\Admin\Metadata\ConditionFieldMetadataFactory`, `FieldMetadataFactory`, `WizardFieldMetadataVisitor` | `Form\Infrastructure\Sulu\Metadata\…` |
 | `Infrastructure\Sulu\Admin\Resource\…` | `Form\UserInterface\Admin\Resource\…` |
@@ -99,6 +99,31 @@ Sulu page templates that use the wizard content controller must point `<controll
 `Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController::indexAction`.
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
+
+### Public API marked (FW-703i4)
+
+Every class, interface and enum is now tagged `@api` or `@internal` (ADR 007, ADR 013 §6). `@api` covers what
+`docs/extension-points.md` tells hosts to use, plus each bundle type that appears in those types' public signatures:
+
+- attributes and keys: `AsWizardFieldType`, `AsPaymentProvider`, `CoreFieldType`;
+- field types: `WizardFieldTypeHandlerInterface`, its capability interfaces (`Prefillable…`, `DisplayOnly…`,
+  `FixedValue…`, `PriceAware…`, `ReceiptAware…`, `ReceiptTriggering…`, `AdminComplexityAwareInterface`) and
+  `AbstractWizardFieldTypeHandler`;
+- `PaymentProviderInterface`;
+- models: `WizardFormInterface`, `WizardSubmissionInterface`, `BaseWizardForm`, `BaseWizardSubmission`, their factory
+  and repository interfaces, the default repositories `WizardFormRepository` / `WizardSubmissionRepository` (to
+  extend), and the value objects and enums those return (steps, fields, settings, conditions, webhooks, statuses);
+- hooks: `WizardFormAdminSectionInterface`, `WizardFormListColumnInterface`, `SubmissionListColumnInterface`,
+  `CompletionGateInterface`, `LifecycleMailTypeProviderInterface`, `LifecycleMailTypeInterface`,
+  `SubmissionMailerInterface`, `PersonalDataSectionInterface`, `CaptchaVerifierInterface`,
+  `ConditionEvaluatorInterface`, `WizardFormProviderInterface`;
+- events: `WizardSubmissionCreatedEvent`, `WizardSubmissionCompletedEvent`, `WizardPaymentInitiatedEvent`,
+  `WizardPaymentFailedEvent` (and `SubmissionPayment`, which it carries).
+
+Everything else is `@internal` and may change in any release, including the tagged hooks that only the bundle's own
+contexts implement (export columns, webhook fields, detail contributors, processing signals, mail context, definition
+checks). `PaymentProviderValuesProvider`, `RenderVariantProviderValuesProvider`, `WizardResourceLoader` and
+`ProcessSubmission` are now `final`.
 
 ### Form no longer holds its submissions (FW-703i2b)
 

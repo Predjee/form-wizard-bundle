@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @phpstan-import-type Config from Types
+ *
+ * @internal
  */
 final readonly class WizardStepFieldInput
 {

@@ -27,6 +27,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSource
 /**
  * Exports the submissions of one form as Excel (.xlsx, needs ext-zip) or CSV, filtered by period,
  * payment status, total and answers. Without filters a form with payments exports paid submissions only.
+ *
+ * @internal
  */
 final class WizardSubmissionExportController extends AbstractController implements SecuredControllerInterface
 {

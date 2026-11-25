@@ -18,6 +18,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @extends AbstractType<mixed>
+ *
+ * @internal
  */
 final class WizardNavigatorType extends AbstractType
 {

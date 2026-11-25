@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Security;
 /**
  * Optional captcha on the last step of forms that have "Ask for a captcha" switched on. Register one
  * implementation as a service; the bundle ships Cloudflare Turnstile (`spam_protection.captcha`).
+ *
+ * @api
  */
 interface CaptchaVerifierInterface
 {

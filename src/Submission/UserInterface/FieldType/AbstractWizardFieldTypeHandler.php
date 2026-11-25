@@ -10,7 +10,9 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterfac
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 
 /**
- * @internal Base implementation for wizard field type handlers.
+ * Base implementation for wizard field type handlers; extend it for own field types.
+ *
+ * @api
  */
 abstract class AbstractWizardFieldTypeHandler implements WizardFieldTypeHandlerInterface
 {

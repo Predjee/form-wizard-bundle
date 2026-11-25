@@ -16,6 +16,10 @@ use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface
  * Default repository of the configured form model (`yiggle_form_wizard.objects.form`).
  *
  * @extends ServiceEntityRepository<BaseWizardForm>
+ *
+ * Extend it for own queries (`objects.*.repository`); inject the repository interface, not this class.
+ *
+ * @api
  */
 class WizardFormRepository extends ServiceEntityRepository implements WizardFormRepositoryInterface
 {

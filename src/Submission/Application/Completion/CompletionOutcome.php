@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
 
 /**
  * What happened when a finished wizard was submitted, free of HTTP concerns.
+ *
+ * @internal
  */
 final readonly class CompletionOutcome
 {

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
 
+/**
+ * @internal
+ */
 enum SignalStatus: string
 {
     case Ok = 'ok';

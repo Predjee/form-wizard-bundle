@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 /**
  * Sends the mails of a finished submission: the organisation mail and the customer confirmation, each unless the form
  * disables it.
+ *
+ * @api
  */
 interface SubmissionMailerInterface
 {

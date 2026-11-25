@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Read model of the processing dashboard: submissions and the mails sent for them.
+ *
+ * @internal
  */
 interface ProcessingQueryInterface
 {

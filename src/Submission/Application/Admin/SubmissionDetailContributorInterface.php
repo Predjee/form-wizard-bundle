@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Adds overview fields and timeline events to the submission detail in the admin.
+ *
+ * @internal
  */
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionDetailContributorInterface

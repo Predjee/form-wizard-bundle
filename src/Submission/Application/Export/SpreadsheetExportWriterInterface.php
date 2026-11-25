@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Export;
 
 /**
  * Writes an export as a spreadsheet file (.xlsx).
+ *
+ * @internal
  */
 interface SpreadsheetExportWriterInterface
 {

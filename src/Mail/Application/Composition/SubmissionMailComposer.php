@@ -25,6 +25,8 @@ use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 /**
  * Composes the admin, customer and status mail of a submission: sender, subject, branding,
  * field overview, intro text, receipt and the files to attach.
+ *
+ * @internal
  */
 final readonly class SubmissionMailComposer
 {

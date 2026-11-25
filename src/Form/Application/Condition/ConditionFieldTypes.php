@@ -16,6 +16,8 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterfa
 /**
  * Per field type: the condition operators it supports and the kind of value a rule compares against
  * (`options`, `yes_no`, `number`, `date` or `text`). Shared by the condition builder and the export filters.
+ *
+ * @internal
  */
 final readonly class ConditionFieldTypes
 {

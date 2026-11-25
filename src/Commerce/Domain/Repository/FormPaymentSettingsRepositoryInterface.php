@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
+/**
+ * @internal
+ */
 interface FormPaymentSettingsRepositoryInterface
 {
     /**

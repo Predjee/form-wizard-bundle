@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
+/**
+ * @internal
+ */
 final readonly class EmailFieldProvider
 {
     public function __construct(

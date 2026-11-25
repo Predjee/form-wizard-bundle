@@ -313,7 +313,7 @@ yiggle_form_wizard:
 ```
 
 Enable the lazy `captcha` Stimulus controller in `assets/controllers.json`. For another service
-(Friendly Captcha, hCaptcha), implement `Application\Contract\CaptchaVerifierInterface` and
+(Friendly Captcha, hCaptcha), implement `Submission\Application\Security\CaptchaVerifierInterface` and
 register it as that interface's service; its `widgetTemplate()` renders the widget.
 
 ### Personal data requests
@@ -416,7 +416,7 @@ after finishing, the visitor returns to the embedding page.
 
 ### Reading forms and submissions
 
-Inject `Yiggle\FormWizardBundle\Application\Contract\WizardFormProviderInterface` (a public service)
+Inject `Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface` (a public service)
 to read forms and submissions from your own code:
 
 ```php

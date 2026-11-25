@@ -8,6 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * One delivery attempt of a webhook, for the admin overview. Only the most recent attempts are kept.
+ *
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_webhook_attempts')]

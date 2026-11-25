@@ -17,6 +17,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Turns submitted values into the {{variables}}, {{#lists}} and display values mail templates use.
+ *
+ * @internal
  */
 final readonly class MailVariableBuilder
 {

@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 /**
  * Mails only see the fields a visitor could see, and conditional receivers and text blocks
  * are evaluated against that same data.
+ *
+ * @internal
  */
 final readonly class MailConditions
 {

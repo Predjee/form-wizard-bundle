@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
 /**
  * Consent (GDPR, terms): a checkbox that is never ticked beforehand, with a link to the privacy statement
  * or terms. The moment of consent is the submission date; the answer is stored as "yes".
+ *
+ * @internal
  */
 #[AsWizardFieldType(self::KEY)]
 final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler

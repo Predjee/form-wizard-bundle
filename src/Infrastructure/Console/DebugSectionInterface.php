@@ -9,6 +9,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
  * Adds a section of another context (for example the payment providers) to `debug:form-wizard`.
+ *
+ * @internal
  */
 #[AutoconfigureTag(self::TAG)]
 interface DebugSectionInterface

@@ -7,7 +7,10 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
 
-readonly class PaymentProviderValuesProvider
+/**
+ * @internal
+ */
+final readonly class PaymentProviderValuesProvider
 {
     public function __construct(
         private PaymentProviderRegistry $registry,

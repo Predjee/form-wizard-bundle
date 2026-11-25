@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Domain\Mail;
 
+/**
+ * @api
+ */
 final readonly class StatusMail
 {
     public const int DEFAULT_AFTER_HOURS = 24;

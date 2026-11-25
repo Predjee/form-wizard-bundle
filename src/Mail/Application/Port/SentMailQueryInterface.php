@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Mail\Application\Port;
 
 /**
  * Reads which notifications were sent, for the admin.
+ *
+ * @internal
  */
 interface SentMailQueryInterface
 {

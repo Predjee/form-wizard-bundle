@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Webhook\Domain\Repository;
 
 use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
 
+/**
+ * @internal
+ */
 interface WebhookAttemptRepositoryInterface
 {
     /**

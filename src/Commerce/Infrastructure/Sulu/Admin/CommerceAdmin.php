@@ -19,6 +19,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 
 /**
  * Discount codes tab next to the form list, guarded by the form permission. Only registered with commerce enabled.
+ *
+ * @internal
  */
 #[AutoconfigureTag('sulu.admin')]
 final class CommerceAdmin extends Admin

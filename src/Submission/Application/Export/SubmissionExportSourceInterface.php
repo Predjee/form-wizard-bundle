@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Streams the submissions of one form that match an export filter.
+ *
+ * @internal
  */
 interface SubmissionExportSourceInterface
 {

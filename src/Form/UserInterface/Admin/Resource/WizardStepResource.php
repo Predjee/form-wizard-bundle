@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 
+/**
+ * @internal
+ */
 final readonly class WizardStepResource
 {
     /**

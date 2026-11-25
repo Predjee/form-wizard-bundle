@@ -19,6 +19,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionReposit
 /**
  * Decides availability, captcha, completion and held results of a website wizard. The flow driver in
  * UserInterface translates the neutral outcomes into responses.
+ *
+ * @internal
  */
 final readonly class WizardCompletionService
 {

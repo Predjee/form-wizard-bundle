@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 /**
  * Transport-neutral mail content: the mailer adds receivers, reads the attachments and sends it.
+ *
+ * @internal
  */
 final readonly class ComposedMail
 {

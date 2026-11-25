@@ -18,6 +18,8 @@ use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 /**
  * Webhook log tab on a form, guarded by the form permission.
+ *
+ * @internal
  */
 #[AutoconfigureTag('sulu.admin')]
 final class WebhookAdmin extends Admin

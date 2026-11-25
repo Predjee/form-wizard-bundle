@@ -13,6 +13,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @extends AbstractType<mixed>
+ *
+ * @internal
  */
 final class WizardRepeatableGroupType extends AbstractType
 {

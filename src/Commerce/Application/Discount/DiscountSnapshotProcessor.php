@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Flow\SubmittedDataProcessorIn
 
 /**
  * Stores the discount a typed code gave instead of the code, see DiscountResolver::snapshot().
+ *
+ * @internal
  */
 final readonly class DiscountSnapshotProcessor implements SubmittedDataProcessorInterface
 {

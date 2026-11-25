@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 
 /**
  * Sulu security context guarding the form definitions in the admin.
+ *
+ * @internal
  */
 final class FormAdminPermissions
 {

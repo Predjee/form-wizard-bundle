@@ -8,6 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes and receipt.
+ *
+ * @internal
  */
 #[ORM\Embeddable]
 final class PaymentSettings

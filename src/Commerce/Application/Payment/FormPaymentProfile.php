@@ -9,6 +9,9 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
+/**
+ * @internal
+ */
 final readonly class FormPaymentProfile implements FormPaymentProfileInterface
 {
     public function __construct(

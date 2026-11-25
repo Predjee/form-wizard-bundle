@@ -16,7 +16,7 @@ use Yiggle\FormWizardBundle\Submission\Application\Message\PurgeExpiredSubmissio
  * @internal
  */
 #[AsSchedule('yiggle_form_wizard')]
-final class RetentionScheduleProvider implements ScheduleProviderInterface
+final readonly class RetentionScheduleProvider implements ScheduleProviderInterface
 {
     #[\Override]
     public function getSchedule(): Schedule

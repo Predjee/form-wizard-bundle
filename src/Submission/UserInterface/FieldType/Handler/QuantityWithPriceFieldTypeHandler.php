@@ -20,6 +20,8 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
 /**
  * "Quantity × price", e.g. three tickets at € 15. The price always comes from the configuration and is
  * calculated in cents: quantity × unit price. The quantity is validated against minimum, maximum and step.
+ *
+ * @internal
  */
 #[AsWizardFieldType(self::KEY)]
 final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface

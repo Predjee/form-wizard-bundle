@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Records that a notification of a type went out for a submission; the unique key keeps it to once.
+ *
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_sent_notifications')]

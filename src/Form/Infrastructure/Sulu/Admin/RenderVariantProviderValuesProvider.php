@@ -6,7 +6,10 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardRenderVariant;
 
-readonly class RenderVariantProviderValuesProvider
+/**
+ * @internal
+ */
+final readonly class RenderVariantProviderValuesProvider
 {
     /**
      * @return array<int<0, max>, array<string, string>>

@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Condition;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
+/**
+ * @api
+ */
 interface ConditionEvaluatorInterface
 {
     /**

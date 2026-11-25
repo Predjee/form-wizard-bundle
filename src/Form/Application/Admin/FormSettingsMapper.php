@@ -19,6 +19,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
 /**
  * Maps the admin editor's form settings (publication, availability, completion texts, mails, webhooks)
  * onto the form. A null input keeps the stored value.
+ *
+ * @internal
  */
 final readonly class FormSettingsMapper
 {

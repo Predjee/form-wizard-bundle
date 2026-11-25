@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @phpstan-import-type SuccessLink from Types
+ *
+ * @internal
  */
 final readonly class WizardFormAggregateInput
 {

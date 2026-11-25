@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Commerce gate: holds a submission with a positive total on a form that takes payments, then starts the payment.
+ *
+ * @internal
  */
 final readonly class PaymentCompletionGate implements CompletionGateInterface
 {

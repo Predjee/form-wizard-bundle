@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface
 /**
  * Synchronizes the form's steps and fields with the admin editor's structure. New steps and step fields
  * are persisted through the aggregate's cascades and removed ones through orphan removal.
+ *
+ * @internal
  */
 final readonly class FormStructureSynchronizer
 {

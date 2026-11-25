@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
 /**
  * Commerce lifecycle mails, sent for a payment status other than "paid"; the paid confirmation is the regular
  * customer mail.
+ *
+ * @internal
  */
 enum StatusMailType: string implements LifecycleMailTypeInterface
 {

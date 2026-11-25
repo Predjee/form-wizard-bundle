@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 /**
  * Read access to forms and submissions for host code (reports, integrations, custom pages).
  * Inject this interface; it is the stable public API, the Doctrine repositories are not.
+ *
+ * @api
  */
 interface WizardFormProviderInterface
 {

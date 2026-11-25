@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 /**
  * Adds data that another context stores for a submission (for example its payments) to the personal-data
  * command, so the submission itself does not need to know it.
+ *
+ * @api
  */
 #[AutoconfigureTag(self::TAG)]
 interface PersonalDataSectionInterface

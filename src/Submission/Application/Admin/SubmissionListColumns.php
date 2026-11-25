@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
+/**
+ * @internal
+ */
 final readonly class SubmissionListColumns
 {
     /**

@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 /**
  * Sulu navigation, view and metadata keys of the form admin. Other contexts hang their tabs and navigation entries
  * onto these.
+ *
+ * @internal
  */
 final class FormAdminKeys
 {

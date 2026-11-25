@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Processing\Application\Queue;
 /**
  * The queue and failure transports of the background processing. A figure that cannot be read is null rather than an
  * error, because the dashboard must keep working when a transport is down.
+ *
+ * @internal
  */
 interface MessageQueueInterface
 {

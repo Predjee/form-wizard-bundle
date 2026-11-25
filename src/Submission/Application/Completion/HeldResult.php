@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**
  * Result page state of a submission held by the completion gate, free of HTTP concerns.
+ *
+ * @internal
  */
 final readonly class HeldResult
 {

@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Decides whether a new submission completes directly or is held until something else happens, such as a payment.
+ *
+ * @api
  */
 interface CompletionGateInterface
 {

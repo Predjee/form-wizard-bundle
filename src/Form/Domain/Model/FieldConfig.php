@@ -9,6 +9,8 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Model;
  * keys and wrong types (the JSON is edited by people), so handlers never repeat `$config['x'] ?? …` casts.
  *
  * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed}
+ *
+ * @internal
  */
 final readonly class FieldConfig
 {

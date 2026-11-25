@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 /**
  * @phpstan-import-type SubmittedData from Types
  * @phpstan-import-type Config from Types
+ *
+ * @internal
  */
 interface PriceCalculatorInterface
 {

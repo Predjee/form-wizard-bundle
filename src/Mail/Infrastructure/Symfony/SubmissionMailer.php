@@ -22,6 +22,8 @@ use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterfac
 
 /**
  * Sends composed submission mails through Symfony Mailer: adds receivers, attaches files.
+ *
+ * @internal
  */
 final readonly class SubmissionMailer implements SubmissionMailerInterface, StatusMailerInterface, CustomerMailerInterface
 {

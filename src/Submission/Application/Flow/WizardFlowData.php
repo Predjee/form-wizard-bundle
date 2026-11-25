@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @phpstan-import-type SubmittedData from Types
+ *
+ * @internal
  */
 final class WizardFlowData
 {

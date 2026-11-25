@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Read queries behind the submissions views in the admin.
+ *
+ * @internal
  */
 interface SubmissionAdminQueryInterface
 {

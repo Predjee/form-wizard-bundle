@@ -19,6 +19,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * Processing dashboard: a sub item of the shared "Forms" menu item with its own permission.
+ *
+ * @internal
  */
 #[AutoconfigureTag('sulu.admin')]
 final class ProcessingAdmin extends Admin

@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
 
 /**
  * @phpstan-import-type Config from Types
+ *
+ * @api
  */
 interface PriceAwareFieldTypeHandlerInterface extends ReceiptAwareFieldTypeHandlerInterface
 {

@@ -16,6 +16,8 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
  * GDPR retention: deletes submissions (and their uploads) older than the retention period. Paid submissions
  * can be anonymised instead, so amount, status, date and reference stay available for the bookkeeping.
  * Run it daily from cron or the scheduler.
+ *
+ * @internal
  */
 #[AsCommand(
     name: 'yiggle:form-wizard:purge',

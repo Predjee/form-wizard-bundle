@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Extend this class to add data to the submission; do not implement the interface yourself.
+ *
+ * @api
  */
 #[ORM\MappedSuperclass]
 abstract class BaseWizardSubmission implements WizardSubmissionInterface

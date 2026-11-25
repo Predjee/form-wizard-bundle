@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 /**
  * Adds fields that another context stores (for example the payment setup) to the form admin API, so the form
  * itself does not need to know them.
+ *
+ * @api
  */
 #[AutoconfigureTag(self::TAG)]
 interface WizardFormAdminSectionInterface

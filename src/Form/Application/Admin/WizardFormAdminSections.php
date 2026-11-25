@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
+/**
+ * @internal
+ */
 final readonly class WizardFormAdminSections
 {
     /**

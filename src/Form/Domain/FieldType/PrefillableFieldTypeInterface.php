@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
  * The link is untrusted input: return only values the field itself could have produced.
  *
  * @phpstan-import-type Config from Types
+ *
+ * @api
  */
 interface PrefillableFieldTypeInterface
 {

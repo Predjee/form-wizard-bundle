@@ -8,6 +8,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Console\DebugSectionInterface;
 
+/**
+ * @internal
+ */
 final readonly class PaymentProvidersDebugSection implements DebugSectionInterface
 {
     public function __construct(

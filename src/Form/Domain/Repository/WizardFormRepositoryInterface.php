@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Repository;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
+/**
+ * @api
+ */
 interface WizardFormRepositoryInterface
 {
     /**

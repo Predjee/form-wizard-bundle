@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
+/**
+ * @internal
+ */
 interface PaymentRetryUrlGeneratorInterface
 {
     /**

@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Security;
 
 /**
  * Validates and signs the URLs a visitor returns to. Takes plain values, so the caller reads them from the request.
+ *
+ * @internal
  */
 interface ReturnUrlServiceInterface
 {

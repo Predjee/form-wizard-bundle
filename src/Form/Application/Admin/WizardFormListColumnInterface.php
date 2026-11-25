@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Adds columns to the forms list in the admin, so other contexts can show their figures there.
+ *
+ * @api
  */
 #[AutoconfigureTag(self::TAG)]
 interface WizardFormListColumnInterface

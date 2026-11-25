@@ -8,7 +8,10 @@ use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
 use Yiggle\FormWizardBundle\Form\Application\Content\FormContentKeys;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
-class WizardResourceLoader implements ResourceLoaderInterface
+/**
+ * @internal
+ */
+final class WizardResourceLoader implements ResourceLoaderInterface
 {
     public const RESOURCE_LOADER_KEY = FormContentKeys::RESOURCE_LOADER;
 

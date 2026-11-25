@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @internal
+ */
 final readonly class WizardReceiverInput
 {
     public function __construct(

@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Payment status in the submission overview and the start, payment and refund of every payment in its timeline.
+ *
+ * @internal
  */
 final readonly class PaymentSubmissionDetailContributor implements SubmissionDetailContributorInterface
 {

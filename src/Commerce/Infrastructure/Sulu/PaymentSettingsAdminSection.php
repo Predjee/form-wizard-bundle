@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The payment fields of the form admin (mode, provider, currency, fixed amount, discount codes, receipt).
+ *
+ * @internal
  */
 final readonly class PaymentSettingsAdminSection implements WizardFormAdminSectionInterface
 {

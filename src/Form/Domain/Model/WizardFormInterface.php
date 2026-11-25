@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Model;
 
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
 
+/**
+ * @api
+ */
 interface WizardFormInterface
 {
     /**

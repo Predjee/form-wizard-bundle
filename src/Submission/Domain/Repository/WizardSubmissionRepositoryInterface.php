@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  * Application-level abstraction over submission persistence.
  *
  * This prevents Application services from depending directly on Doctrine.
+ *
+ * @api
  */
 interface WizardSubmissionRepositoryInterface
 {

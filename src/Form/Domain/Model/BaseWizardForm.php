@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
 
 /**
  * Extend this class to add data to the form; do not implement the interface yourself.
+ *
+ * @api
  */
 #[ORM\MappedSuperclass]
 abstract class BaseWizardForm implements WizardFormInterface

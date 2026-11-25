@@ -8,6 +8,9 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
+/**
+ * @api
+ */
 final readonly class WizardPaymentInitiatedEvent
 {
     public function __construct(

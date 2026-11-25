@@ -8,6 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Default entity; hosts that need own columns configure a subclass of {@see BaseWizardForm} instead.
+ *
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_forms')]

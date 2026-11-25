@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
 /**
  * The discount as it was when the submission was made; stored with the answers so later changes to the code
  * (or its expiry) never change an existing receipt.
+ *
+ * @internal
  */
 final readonly class AppliedDiscount
 {

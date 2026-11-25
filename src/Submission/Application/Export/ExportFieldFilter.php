@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
 /**
  * One answer filter of an export. A filter on a field inside a repeatable group ($group set) keeps only
  * the rows of that group that match; its rule then refers to the row through ConditionFieldReference::CURRENT_ROW.
+ *
+ * @internal
  */
 final readonly class ExportFieldFilter
 {

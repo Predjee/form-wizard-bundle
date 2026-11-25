@@ -8,6 +8,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
  * Adds signals to the processing dashboard, after the signals of the background processing itself.
+ *
+ * @internal
  */
 #[AutoconfigureTag(self::TAG)]
 interface ProcessingSignalProviderInterface

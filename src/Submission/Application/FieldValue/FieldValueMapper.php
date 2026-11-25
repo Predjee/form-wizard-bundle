@@ -8,7 +8,10 @@ use Symfony\Component\Translation\TranslatableMessage;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
-final class FieldValueMapper
+/**
+ * @internal
+ */
+final readonly class FieldValueMapper
 {
     private const string DOMAIN = 'yiggle_form_wizard';
 

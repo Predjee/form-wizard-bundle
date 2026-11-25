@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Processing\Application\Admin;
 
+/**
+ * @internal
+ */
 final class ProcessingAdminKeys
 {
     public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_processing';

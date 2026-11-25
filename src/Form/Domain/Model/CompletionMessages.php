@@ -8,6 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Texts around submitting: the submit button and the success, payment pending and payment failed pages.
+ *
+ * @api
  */
 #[ORM\Embeddable]
 final class CompletionMessages

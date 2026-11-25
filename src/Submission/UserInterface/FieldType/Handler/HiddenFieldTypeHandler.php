@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
 /**
  * A value the visitor never sees or changes: a fixed value, or the value of the field's link parameter
  * (for example the campaign source). The server always sets it; a posted value is ignored.
+ *
+ * @internal
  */
 #[AsWizardFieldType(self::KEY)]
 final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FixedValueFieldTypeInterface

@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 
 /**
  * A discount lowers every VAT rate in proportion to its share of the total; the last rate takes the rounding rest.
+ *
+ * @internal
  */
 final class DiscountVat
 {

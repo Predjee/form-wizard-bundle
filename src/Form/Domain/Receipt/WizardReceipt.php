@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Receipt;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * @internal
+ */
 final readonly class WizardReceipt implements WizardReceiptInterface
 {
     public function __construct(

@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 /**
  * Rewrites the visible answers before a submission is stored and priced, for example to replace a typed
  * discount code by the discount it gave.
+ *
+ * @internal
  */
 #[AutoconfigureTag(self::TAG)]
 interface SubmittedDataProcessorInterface

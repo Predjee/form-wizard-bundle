@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Mail\Application\Port;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
+/**
+ * @internal
+ */
 interface StatusMailerInterface
 {
     /**

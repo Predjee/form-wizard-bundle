@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
 /**
  * Remembers which uploads belong to the current visitor, so a posted file id can only refer to their own upload.
+ *
+ * @internal
  */
 interface UploadOwnershipInterface
 {

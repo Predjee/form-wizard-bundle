@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The payment attempts of a submission in personal-data requests.
+ *
+ * @internal
  */
 final readonly class PaymentPersonalDataSection implements PersonalDataSectionInterface
 {

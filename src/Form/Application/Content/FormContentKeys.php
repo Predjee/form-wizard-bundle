@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Form\Application\Content;
 
 /**
  * Keys under which forms are referenced from CMS content.
+ *
+ * @internal
  */
 final class FormContentKeys
 {

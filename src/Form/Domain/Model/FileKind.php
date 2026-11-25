@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Model;
 
 /**
  * File kinds an editor can allow; the content of each upload must match one of the MIME types.
+ *
+ * @internal
  */
 enum FileKind: string
 {

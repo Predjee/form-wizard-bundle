@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Processing\Application\Monitoring\SignalStatus;
 
 /**
  * Warns about recent payments that stay open, which usually means the provider's webhook did not arrive.
+ *
+ * @internal
  */
 final readonly class OpenPaymentsSignalProvider implements ProcessingSignalProviderInterface
 {

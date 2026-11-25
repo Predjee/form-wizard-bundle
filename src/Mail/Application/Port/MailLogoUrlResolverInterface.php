@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Form\Application\Media\MediaUrlResolverInterface;
 
 /**
  * Turns the logo an editor picked (a media id) into a URL; relative URLs are made absolute by the caller.
+ *
+ * @internal
  */
 interface MailLogoUrlResolverInterface extends MediaUrlResolverInterface
 {

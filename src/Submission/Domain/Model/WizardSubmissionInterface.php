@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
+/**
+ * @api
+ */
 interface WizardSubmissionInterface
 {
     public function getUuid(): string;

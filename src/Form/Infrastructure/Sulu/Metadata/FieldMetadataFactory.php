@@ -21,6 +21,8 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
  * @phpstan-import-type SuluPropertyConfig from Types
  * @phpstan-import-type SuluParam from Types
  * @phpstan-import-type SuluPropertyMeta from Types
+ *
+ * @internal
  */
 final readonly class FieldMetadataFactory
 {

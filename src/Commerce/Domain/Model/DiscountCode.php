@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * @internal
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_discount_codes')]
 #[ORM\UniqueConstraint(name: 'fw_discount_codes_code', columns: ['code'])]

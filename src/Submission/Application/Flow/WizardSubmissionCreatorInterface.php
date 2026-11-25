@@ -8,6 +8,9 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
+/**
+ * @internal
+ */
 interface WizardSubmissionCreatorInterface
 {
     /**

@@ -13,6 +13,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Commerce mails: payment failed and payment reminder.
+ *
+ * @internal
  */
 final readonly class PaymentMailTypes implements LifecycleMailTypeProviderInterface
 {

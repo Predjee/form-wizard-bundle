@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 /**
  * Single answer to "does commerce play a part here", so admin, export, mails, webhooks and the
  * frontend hide payment data the same way when `yiggle_form_wizard.commerce.enabled` is false.
+ *
+ * @internal
  */
 final readonly class CommerceFeature
 {

@@ -26,6 +26,9 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
 
+/**
+ * @internal
+ */
 #[Route('/admin/api/fw/forms')]
 final class WizardFormAdminController extends AbstractController implements SecuredControllerInterface
 {

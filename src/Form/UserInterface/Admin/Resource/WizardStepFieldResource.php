@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource;
 
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 
+/**
+ * @internal
+ */
 final readonly class WizardStepFieldResource implements \JsonSerializable
 {
     /**

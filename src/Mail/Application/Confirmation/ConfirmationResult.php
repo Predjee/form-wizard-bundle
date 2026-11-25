@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Mail\Application\Confirmation;
 
+/**
+ * @internal
+ */
 enum ConfirmationResult: string
 {
     case SentAll = 'sent_all';

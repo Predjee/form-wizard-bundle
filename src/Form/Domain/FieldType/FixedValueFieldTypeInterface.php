@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Tools\PHPStan\Types;
  * A posted value is ignored.
  *
  * @phpstan-import-type Config from Types
+ *
+ * @api
  */
 interface FixedValueFieldTypeInterface extends PrefillableFieldTypeInterface
 {

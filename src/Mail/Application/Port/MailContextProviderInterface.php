@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Adds template context and text variables to submission mails.
+ *
+ * @internal
  */
 #[AutoconfigureTag(self::TAG)]
 interface MailContextProviderInterface

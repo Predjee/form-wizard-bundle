@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Contributes lifecycle mail types to the registry; implement it to add mails for your own lifecycle states.
+ *
+ * @api
  */
 #[AutoconfigureTag(self::TAG)]
 interface LifecycleMailTypeProviderInterface

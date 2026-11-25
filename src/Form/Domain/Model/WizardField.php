@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
+/**
+ * @api
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_fields')]
 class WizardField

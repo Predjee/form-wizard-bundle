@@ -20,6 +20,10 @@ use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionReposit
  * Default repository of the configured submission model (`yiggle_form_wizard.objects.submission`).
  *
  * @extends ServiceEntityRepository<BaseWizardSubmission>
+ *
+ * Extend it for own queries (`objects.*.repository`); inject the repository interface, not this class.
+ *
+ * @api
  */
 class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface
 {

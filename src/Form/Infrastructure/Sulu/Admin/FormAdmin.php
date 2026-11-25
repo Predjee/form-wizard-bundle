@@ -20,6 +20,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 /**
  * Owns the shared "Forms" menu item and the form views. Other contexts run after it (lower priority) and hang their
  * sub items and tabs onto it.
+ *
+ * @internal
  */
 #[AutoconfigureTag('sulu.admin')]
 final class FormAdmin extends Admin

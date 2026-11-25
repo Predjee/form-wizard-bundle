@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 
+/**
+ * @internal
+ */
 interface DiscountCodeRepositoryInterface
 {
     /**

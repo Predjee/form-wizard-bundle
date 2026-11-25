@@ -7,7 +7,10 @@ namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 
-final class ReceiptTriggerDecider
+/**
+ * @internal
+ */
+final readonly class ReceiptTriggerDecider
 {
     /**
      * @param array<string,mixed> $config

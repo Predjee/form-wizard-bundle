@@ -216,7 +216,7 @@ With commerce disabled the container has no payment, discount or pricing service
 
 ### `CompletionGateInterface`
 
-`Application\Contract\CompletionGateInterface` decides whether a finished wizard completes right away or is *held* until something else happens:
+`Submission\Application\Completion\CompletionGateInterface` decides whether a finished wizard completes right away or is *held* until something else happens:
 
 - `holds($wizard, $submission)` runs before the submission is stored. Return `true` to store it as `awaiting_payment` instead of `completed`.
 - `start($wizard, $submission)` runs after a held submission is stored. Start what it waits for and return the URL to send the visitor to, or `null` to show the regular finish page.
@@ -225,7 +225,7 @@ Core aliases it to `DirectCompletionGate` (never holds). The commerce module ali
 
 ```yaml
 # config/services.yaml
-Yiggle\FormWizardBundle\Application\Contract\CompletionGateInterface: '@App\FormWizard\ApprovalGate'
+Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface: '@App\FormWizard\ApprovalGate'
 ```
 
 Replacing the alias replaces the payment gate too; decorate `PaymentCompletionGate` instead when you need both.
@@ -236,7 +236,7 @@ Status mails come from `Mail\Application\Type\LifecycleMailTypeProviderInterface
 
 ### Personal data
 
-`yiggle:form-wizard:personal-data` shows and exports what other contexts store for a submission through `Application\Privacy\PersonalDataSectionInterface` (autoconfigured): `key()` for the JSON export, `label()` and `summarize()` for the overview table, `export()` for the data. The commerce module adds the payment attempts.
+`yiggle:form-wizard:personal-data` shows and exports what other contexts store for a submission through `Submission\Application\Privacy\PersonalDataSectionInterface` (autoconfigured): `key()` for the JSON export, `label()` and `summarize()` for the overview table, `export()` for the data. The commerce module adds the payment attempts.
 
 
 ## Styling and markup contract

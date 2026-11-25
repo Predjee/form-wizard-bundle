@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Mail;
 /**
  * A customer mail that follows the submission lifecycle, configured per form under its key (see MailSettings).
  * Whether it still fits a submission is decided by the provider that registers it.
+ *
+ * @api
  */
 interface LifecycleMailTypeInterface
 {

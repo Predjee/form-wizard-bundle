@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * One payment attempt for a submission. A retry or a new attempt is a new row; refunds update the row.
+ *
+ * @api
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_submission_payment')]

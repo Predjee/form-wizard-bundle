@@ -20,6 +20,8 @@ use Twig\TwigFunction;
  *                 button_primary: 'btn btn-primary'
  *
  * Templates call `yw_class('button_primary')`; unknown elements only return the configured classes.
+ *
+ * @internal
  */
 final class WizardThemeExtension extends AbstractExtension
 {

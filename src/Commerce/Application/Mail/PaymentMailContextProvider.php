@@ -14,6 +14,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Payment link of status mails, payment status in the receipt and the `payment_status` (`betaalstatus`) variable.
+ *
+ * @internal
  */
 final readonly class PaymentMailContextProvider implements MailContextProviderInterface
 {

@@ -19,6 +19,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * Submissions tab on a form. The list shows personal data, so it has its own permission next to managing forms.
+ *
+ * @internal
  */
 #[AutoconfigureTag('sulu.admin')]
 final class SubmissionAdmin extends Admin

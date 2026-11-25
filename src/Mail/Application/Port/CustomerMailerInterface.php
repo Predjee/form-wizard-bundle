@@ -6,6 +6,9 @@ namespace Yiggle\FormWizardBundle\Mail\Application\Port;
 
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
+/**
+ * @internal
+ */
 interface CustomerMailerInterface
 {
     /**

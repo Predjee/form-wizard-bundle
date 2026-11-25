@@ -8,7 +8,10 @@ use Sulu\Content\Application\ContentResolver\Value\ContentView;
 use Sulu\Content\Application\PropertyResolver\Resolver\PropertyResolverInterface;
 use Yiggle\FormWizardBundle\Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader;
 
-final class WizardSelectionPropertyResolver implements PropertyResolverInterface
+/**
+ * @internal
+ */
+final readonly class WizardSelectionPropertyResolver implements PropertyResolverInterface
 {
     #[\Override]
     public function resolve(mixed $data, string $locale, array $params = []): ContentView

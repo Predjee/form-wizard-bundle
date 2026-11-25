@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Mail\Application\Branding;
 
+/**
+ * @internal
+ */
 final readonly class ResolvedMailBranding
 {
     public function __construct(

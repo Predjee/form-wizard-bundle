@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The payment setup of one form, owned by Commerce so the form itself knows nothing about payments.
+ *
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_form_payment_settings')]

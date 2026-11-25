@@ -8,6 +8,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
+/**
+ * @internal
+ */
 final class LifecycleMailTypeRegistry
 {
     /**

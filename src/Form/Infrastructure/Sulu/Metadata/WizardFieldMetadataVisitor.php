@@ -10,6 +10,9 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
+/**
+ * @internal
+ */
 final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorInterface
 {
     public function __construct(

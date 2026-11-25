@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Mail;
 
 /**
  * Per-form overrides of the mail look; null means "use the bundle configuration".
+ *
+ * @api
  */
 final readonly class MailBranding
 {

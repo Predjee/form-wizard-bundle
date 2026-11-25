@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 /**
  * The admin form editor's save use case: settings, structure, then the sections of other contexts.
  * The caller only saves the form.
+ *
+ * @internal
  */
 final readonly class WizardFormAggregateUpdater
 {

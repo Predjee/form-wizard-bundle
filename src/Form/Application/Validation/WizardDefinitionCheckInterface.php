@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Adds configuration problems of another context (for example the payment setup) to WizardDefinitionValidator.
+ *
+ * @internal
  */
 #[AutoconfigureTag(self::TAG)]
 interface WizardDefinitionCheckInterface

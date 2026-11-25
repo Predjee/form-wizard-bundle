@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
 
 /**
  * Sulu view and metadata keys of the discount code admin.
+ *
+ * @internal
  */
 final class CommerceAdminKeys
 {

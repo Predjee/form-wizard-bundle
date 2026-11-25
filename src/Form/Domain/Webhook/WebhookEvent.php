@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Domain\Webhook;
 
+/**
+ * @api
+ */
 enum WebhookEvent: string
 {
     /**

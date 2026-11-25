@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Counts the places a form has given out: completed submissions plus open payments started after a moment.
+ *
+ * @internal
  */
 interface CapacityCounterInterface
 {

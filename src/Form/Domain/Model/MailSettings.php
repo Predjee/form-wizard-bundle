@@ -14,6 +14,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
  *
  * @phpstan-type Receiver array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}
  * @phpstan-type TextBlock array{text: string, conditions?: array<string, mixed>}
+ *
+ * @api
  */
 #[ORM\Embeddable]
 final class MailSettings

@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Upload\Application\Storage;
 /**
  * Stores uploads outside the webroot: first as temporary files while the form is being filled in,
  * then per submission.
+ *
+ * @internal
  */
 interface WizardFileStorageInterface
 {

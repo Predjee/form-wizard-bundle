@@ -10,6 +10,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 
+/**
+ * @api
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_steps')]
 class WizardStep

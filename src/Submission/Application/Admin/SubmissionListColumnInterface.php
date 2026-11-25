@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Adds columns to the submissions list in the admin, so other contexts can show their state there.
+ *
+ * @api
  */
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionListColumnInterface

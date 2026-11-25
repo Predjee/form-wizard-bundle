@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 /**
  * The customer address is typed in by the visitor: read it from the configured field and
  * limit how often one address can be mailed, so a form cannot be used to flood an inbox.
+ *
+ * @internal
  */
 final readonly class CustomerRecipientResolver
 {

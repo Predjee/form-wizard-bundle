@@ -29,6 +29,8 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRow
 
 /**
  * @extends AbstractType<mixed>
+ *
+ * @internal
  */
 final class DynamicWizardStepType extends AbstractType
 {

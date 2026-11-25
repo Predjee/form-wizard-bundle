@@ -21,6 +21,8 @@ use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterfac
 /**
  * GDPR access and erasure requests: finds every submission, over all forms, that contains the given
  * e-mail address as an answer. Shows them, writes them as JSON, or deletes them including uploads.
+ *
+ * @internal
  */
 #[AsCommand(name: 'yiggle:form-wizard:personal-data', description: 'Find, export or delete the submissions that contain an e-mail address.')]
 final class PersonalDataCommand extends Command

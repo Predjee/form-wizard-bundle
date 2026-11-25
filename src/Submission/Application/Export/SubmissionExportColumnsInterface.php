@@ -10,6 +10,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Adds columns to the submission export, after the fixed columns and before the answers.
+ *
+ * @internal
  */
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionExportColumnsInterface

@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 
 /**
  * Lifecycle of a submission, independent of any payment attempt (see ADR 012).
+ *
+ * @api
  */
 enum SubmissionStatus: string
 {

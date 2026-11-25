@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 
 /**
  * Turns the visibility rules the admin editor sends into condition sets, naming the owner on errors.
+ *
+ * @internal
  */
 final readonly class AdminConditionParser
 {

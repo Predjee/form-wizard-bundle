@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Mail\Application\Template;
 /**
  * Replaces `{{name}}` and `{{name|fallback}}` variables in admin-written mail subjects and texts.
  * Admin text is never evaluated as a template; only known variables are replaced.
+ *
+ * @internal
  */
 final readonly class MailTemplateRenderer
 {

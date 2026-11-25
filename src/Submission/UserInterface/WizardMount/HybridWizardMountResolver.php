@@ -10,7 +10,7 @@ use Yiggle\FormWizardBundle\Form\Application\Content\FormContentKeys;
 /**
  * @internal Internal resolver used to determine wizard mount configuration.
  */
-final class HybridWizardMountResolver
+final readonly class HybridWizardMountResolver
 {
     /**
      * @param array<string, mixed> $suluParameters

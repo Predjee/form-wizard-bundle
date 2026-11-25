@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Core default: every submission completes directly.
+ *
+ * @internal
  */
 final readonly class DirectCompletionGate implements CompletionGateInterface
 {

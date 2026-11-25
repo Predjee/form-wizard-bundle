@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 
+/**
+ * @api
+ */
 interface PaymentProviderInterface
 {
     public function isEnabled(): bool;

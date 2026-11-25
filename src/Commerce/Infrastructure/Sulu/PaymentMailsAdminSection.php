@@ -13,6 +13,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 /**
  * The payment failed and payment reminder mails of the form admin. They are stored in the form's mail settings
  * under their lifecycle mail key, so only the admin fields live here.
+ *
+ * @internal
  */
 final readonly class PaymentMailsAdminSection implements WizardFormAdminSectionInterface
 {

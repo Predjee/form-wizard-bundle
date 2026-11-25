@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 /**
  * Which submissions (and which repeatable group rows) an export contains.
  * Period, status and total are applied in the query; answer filters per submission.
+ *
+ * @internal
  */
 final readonly class SubmissionExportFilter
 {
