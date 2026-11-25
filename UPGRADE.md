@@ -1,5 +1,269 @@
 # Upgrading
 
+## 0.4 to 0.5: reference
+
+These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code, configuration, templates or translations. Every name is relative to `Yiggle\FormWizardBundle\` (classes) or `@YiggleFormWizard/` (templates).
+
+### Classes
+
+| v0.4.2 | 0.5.0 |
+| --- | --- |
+| `Application\Contract\EventBusInterface` | removed: inject `Symfony\Contracts\EventDispatcher\EventDispatcherInterface` |
+| `Application\Contract\NotificationDispatcherInterface` | `Mail\Application\Port\SubmissionMailerInterface` (`sendSubmissionMails()`) |
+| `Application\Contract\WizardCompletionInterface` | removed: dispatch `Submission\Application\Message\CompleteWizard` on the message bus |
+| `Application\Contract\WizardFormRepositoryInterface` | `Form\Domain\Repository\WizardFormRepositoryInterface` |
+| `Application\Contract\WizardPaymentInitiatorInterface` | `Commerce\Application\Payment\WizardPaymentInitiatorInterface` |
+| `Application\Contract\WizardSubmissionCreatorInterface` | `Submission\Application\Flow\WizardSubmissionCreatorInterface` |
+| `Application\Contract\WizardSubmissionRepositoryInterface` | `Submission\Domain\Repository\WizardSubmissionRepositoryInterface` |
+| `Application\Data\WizardFlowData` | `Submission\Application\Flow\WizardFlowData` |
+| `Application\DTO\Admin\WizardFormAggregateInput` | `Form\Application\Admin\WizardFormAggregateInput` |
+| `Application\DTO\Admin\WizardReceiverInput` | `Form\Application\Admin\WizardReceiverInput` |
+| `Application\DTO\Admin\WizardStepFieldInput` | `Form\Application\Admin\WizardStepFieldInput` |
+| `Application\DTO\Admin\WizardStepInput` | `Form\Application\Admin\WizardStepInput` |
+| `Application\Event\WizardCompletedEvent` | `Submission\Application\Event\WizardCompletedEvent` |
+| `Application\Event\WizardPaymentFailedEvent` | `Commerce\Domain\Event\WizardPaymentFailedEvent` |
+| `Application\Event\WizardPaymentInitiatedEvent` | `Commerce\Domain\Event\WizardPaymentInitiatedEvent` |
+| `Application\Event\WizardSubmissionCompletedEvent` | `Submission\Application\Event\WizardSubmissionCompletedEvent` |
+| `Application\Event\WizardSubmissionCreatedEvent` | `Submission\Application\Event\WizardSubmissionCreatedEvent` |
+| `Application\Export\SubmissionCsvExporter` | `Submission\Application\Export\SubmissionCsvExporter` |
+| `Application\MessageHandler\ProcessSubmissionHandler` | `Mail\Application\MessageHandler\SendConfirmationMailsHandler` |
+| `Application\Payment\PaymentProviderRegistry` | `Commerce\Application\Payment\PaymentProviderRegistry` |
+| `Application\Payment\PaymentProviderRegistryInterface` | `Commerce\Application\Payment\PaymentProviderRegistryInterface` |
+| `Application\Security\ReturnUrlService` | `Submission\Infrastructure\Security\ReturnUrlService` |
+| `Application\Security\ReturnUrlServiceInterface` | `Submission\Application\Security\ReturnUrlServiceInterface` |
+| `Application\Service\FieldValueMapper` | `Submission\Application\FieldValue\FieldValueMapper` |
+| `Application\Service\FieldValueMapperInterface` | `Submission\Application\FieldValue\FieldValueMapper` (no interface) |
+| `Application\Service\NotificationService` | removed: listen to `WizardSubmissionCompletedEvent` or add a webhook |
+| `Application\Service\PaymentStatusProcessor` | `Commerce\Application\Payment\PaymentStatusProcessor` |
+| `Application\Service\PriceCalculator` | `Commerce\Application\Pricing\PriceCalculator` |
+| `Application\Service\PriceCalculatorInterface` | `Form\Application\Pricing\PriceCalculatorInterface` |
+| `Application\Service\ReceiptResolver` | `Submission\Application\Receipt\ReceiptResolver` |
+| `Application\Service\WizardCompletionState` | `Submission\Application\Completion\WizardCompletionStateInterface` |
+| `Application\Service\WizardManager` | removed: dispatch `Submission\Application\Message\CompleteWizard` on the message bus |
+| `Application\Service\WizardPaymentInitiator` | `Commerce\Application\Payment\WizardPaymentInitiator` |
+| `Application\Service\WizardSubmissionCreator` | `Submission\Application\Flow\WizardSubmissionCreator` |
+| `Application\UseCase\CompleteWizard\CompleteWizard` | removed: this service is now the message `Submission\Application\Message\CompleteWizard`, handled by `CompleteWizardHandler` |
+| `Application\UseCase\CompleteWizard\CompleteWizardRequest` | removed: dispatch `Submission\Application\Message\CompleteWizard` on the message bus |
+| `Application\UseCase\CompleteWizard\CompleteWizardResult` | `Submission\Application\Completion\CompleteWizardResult` |
+| `Application\View\WizardRenderVariant` | `Form\Domain\Model\WizardRenderVariant` |
+| `Domain\Contract\Factory\WizardFieldFactoryInterface` | removed: `new WizardField($uuid)` |
+| `Domain\Contract\Factory\WizardStepFactoryInterface` | removed: `new WizardStep($uuid)` |
+| `Domain\Contract\Factory\WizardStepFieldFactoryInterface` | removed: `new WizardStepField($step, $field, $uuid)` |
+| `Domain\Contract\Factory\WizardSubmissionFactoryInterface` | `Submission\Domain\Model\WizardSubmissionFactoryInterface` |
+| `Domain\Contract\FieldType\AdminComplexityAwareInterface` | `Form\Domain\FieldType\AdminComplexityAwareInterface` |
+| `Domain\Contract\FieldType\PriceAwareFieldTypeHandlerInterface` | `Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface` |
+| `Domain\Contract\FieldType\ReceiptAwareFieldTypeHandlerInterface` | `Form\Domain\FieldType\ReceiptAwareFieldTypeHandlerInterface` |
+| `Domain\Contract\FieldType\ReceiptTriggeringFieldTypeHandlerInterface` | `Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface` |
+| `Domain\Contract\FieldType\WizardFieldTypeHandlerInterface` | `Form\Domain\FieldType\WizardFieldTypeHandlerInterface` |
+| `Domain\Contract\FieldType\WizardFieldTypeRegistryInterface` | `Form\Domain\FieldType\WizardFieldTypeRegistryInterface` |
+| `Domain\Contract\Model\WizardFieldInterface` | `Form\Domain\Model\WizardField` (no interface) |
+| `Domain\Contract\Model\WizardFormInterface` | `Form\Domain\Model\WizardFormInterface` |
+| `Domain\Contract\Model\WizardReceiptInterface` | `Form\Domain\Receipt\WizardReceiptInterface` |
+| `Domain\Contract\Model\WizardStepFieldInterface` | `Form\Domain\Model\WizardStepField` (no interface) |
+| `Domain\Contract\Model\WizardStepInterface` | `Form\Domain\Model\WizardStep` (no interface) |
+| `Domain\Contract\Model\WizardSubmissionInterface` | `Submission\Domain\Model\WizardSubmissionInterface` |
+| `Domain\Contract\Payment\PaymentProviderInterface` | `Commerce\Application\Payment\PaymentProviderInterface` |
+| `Domain\Contract\WizardNotifierInterface` | removed, also the tag `yiggle_form_wizard.wizard_notifier`: listen to `WizardSubmissionCompletedEvent` or add a webhook |
+| `Domain\Entity\WizardField` | `Form\Domain\Model\WizardField` |
+| `Domain\Entity\WizardForm` | `Form\Domain\Model\WizardForm` |
+| `Domain\Entity\WizardStep` | `Form\Domain\Model\WizardStep` |
+| `Domain\Entity\WizardStepField` | `Form\Domain\Model\WizardStepField` |
+| `Domain\Entity\WizardSubmission` | `Submission\Domain\Model\BaseWizardSubmission` (mapped superclass); the entity is `Submission\Domain\Model\WizardSubmission` |
+| `Domain\Model\ReceiptGroup` | `Form\Domain\Receipt\ReceiptGroup` |
+| `Domain\Model\ReceiptGroupItem` | `Form\Domain\Receipt\ReceiptGroupItem` |
+| `Domain\Model\ReceiptLine` | `Form\Domain\Receipt\ReceiptLine` |
+| `Domain\Model\WizardReceipt` | `Form\Domain\Receipt\WizardReceipt` |
+| `Domain\Payment\PaymentMode` | `Commerce\Domain\Model\PaymentMode` |
+| `Domain\Payment\PaymentStatus` | `Commerce\Domain\Model\PaymentStatus` |
+| `Infrastructure\DataStorage\MergingSessionDataStorage` | `Submission\UserInterface\Form\Flow\MergingSessionDataStorage` |
+| `Infrastructure\Factory\WizardFieldFactory` | removed: `new WizardField($uuid)` |
+| `Infrastructure\Factory\WizardStepFactory` | removed: `new WizardStep($uuid)` |
+| `Infrastructure\Factory\WizardStepFieldFactory` | removed: `new WizardStepField($step, $field, $uuid)` |
+| `Infrastructure\Factory\WizardSubmissionFactory` | `Submission\Infrastructure\Doctrine\WizardSubmissionFactory` |
+| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler` | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` |
+| `Infrastructure\FieldType\AsWizardFieldType` | `Form\Application\FieldType\AsWizardFieldType` |
+| `Infrastructure\FieldType\Handler\CheckboxFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\ChoiceWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\DateFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\DateFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\EmailFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\IntegerFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\IntegerFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\NumberFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\NumberFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\RadioWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\RadioWithPriceFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\RepeatableGroupFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\TelFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\TelFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\TextareaFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\TextareaFieldTypeHandler` |
+| `Infrastructure\FieldType\Handler\TextFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler` |
+| `Infrastructure\FieldType\WizardFieldTypeRegistry` | `Form\Application\FieldType\WizardFieldTypeRegistry` |
+| `Infrastructure\Notification\EmailNotifier` | `Mail\Infrastructure\Symfony\SubmissionMailer` (inject `SubmissionMailerInterface`) |
+| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` |
+| `Infrastructure\Payment\Mollie\MollieClientFactory` | `Commerce\Infrastructure\Mollie\MollieClientFactory` |
+| `Infrastructure\Payment\Provider\MollieProvider` | `Commerce\Infrastructure\Mollie\MollieProvider` |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardFieldRepository` | removed: load fields through `Form\Domain\Repository\WizardFormRepositoryInterface` |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardFormRepository` | `Form\Infrastructure\Doctrine\WizardFormRepository` |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardStepFieldRepository` | removed: load step fields through `Form\Domain\Repository\WizardFormRepositoryInterface` |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardStepRepository` | removed: load steps through `Form\Domain\Repository\WizardFormRepositoryInterface` |
+| `Infrastructure\Persistence\Doctrine\Repository\WizardSubmissionRepository` | `Submission\Infrastructure\Doctrine\WizardSubmissionRepository` |
+| `Infrastructure\Sulu\Admin\Controller\WizardFormAdminController` | `Form\UserInterface\Controller\Admin\WizardFormAdminController` |
+| `Infrastructure\Sulu\Admin\Controller\WizardSubmissionExportController` | `Submission\UserInterface\Controller\Admin\WizardSubmissionExportController` |
+| `Infrastructure\Sulu\Admin\FormWizardAdmin` | `Form\Infrastructure\Sulu\Admin\FormAdmin`, plus one `Admin` per context |
+| `Infrastructure\Sulu\Admin\FormWizardKeys` | `Form\Application\Admin\FormAdminKeys`, plus one `<Context>AdminKeys` per context |
+| `Infrastructure\Sulu\Admin\Metadata\FieldMetadataFactory` | `Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory` |
+| `Infrastructure\Sulu\Admin\Metadata\WizardFieldMetadataVisitor` | `Form\Infrastructure\Sulu\Metadata\WizardFieldMetadataVisitor` |
+| `Infrastructure\Sulu\Admin\Provider\EmailFieldProvider` | `Form\Infrastructure\Sulu\Admin\EmailFieldProvider` |
+| `Infrastructure\Sulu\Admin\Provider\PaymentProviderValuesProvider` | `Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider` |
+| `Infrastructure\Sulu\Admin\Provider\RenderVariantProviderValuesProvider` | `Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider` |
+| `Infrastructure\Sulu\Admin\Resource\WizardFormResource` | `Form\UserInterface\Admin\Resource\WizardFormResource` |
+| `Infrastructure\Sulu\Admin\Resource\WizardStepFieldResource` | `Form\UserInterface\Admin\Resource\WizardStepFieldResource` |
+| `Infrastructure\Sulu\Admin\Resource\WizardStepResource` | `Form\UserInterface\Admin\Resource\WizardStepResource` |
+| `Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater` | `Form\Application\Admin\WizardFormAggregateUpdater` |
+| `Infrastructure\Sulu\Content\PropertyResolver\WizardSelectionPropertyResolver` | `Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver` |
+| `Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader` | `Form\Infrastructure\Sulu\Content\WizardResourceLoader` |
+| `Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` | `Form\Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` |
+| `Infrastructure\Symfony\SymfonyEventBus` | removed: inject `Symfony\Contracts\EventDispatcher\EventDispatcherInterface` |
+| `Message\ProcessSubmission` | `Submission\Application\Message\ProcessSubmission` (old name kept as `class_alias`, removed in 0.6) |
+| `Presentation\Web\Controller\PaymentWebhookController` | `Commerce\UserInterface\Controller\Website\PaymentWebhookController` |
+| `Presentation\Web\Controller\ReceiptPreviewController` | `Commerce\UserInterface\Controller\Website\ReceiptPreviewController` |
+| `Presentation\Web\Controller\WizardContentController` | `Submission\UserInterface\Controller\Website\WizardContentController` |
+| `Presentation\Web\Controller\WizardController` | `Submission\UserInterface\Controller\Website\WizardController` |
+| `Presentation\Web\EventSubscriber\WizardReturnListener` | `Commerce\UserInterface\EventSubscriber\WizardReturnListener` |
+| `Presentation\Web\Form\Flow\WizardFlowType` | `Submission\UserInterface\Form\Flow\WizardFlowType` |
+| `Presentation\Web\Form\Receipt\ReceiptTriggerDecider` | `Commerce\UserInterface\Form\ReceiptTriggerDecider` |
+| `Presentation\Web\Form\Type\DynamicWizardStepType` | `Submission\UserInterface\Form\Type\DynamicWizardStepType` |
+| `Presentation\Web\Form\Type\WizardNavigatorType` | `Submission\UserInterface\Form\Type\WizardNavigatorType` |
+| `Presentation\Web\Form\Type\WizardRepeatableGroupType` | `Submission\UserInterface\Form\Type\WizardRepeatableGroupType` |
+| `Presentation\Web\Form\Type\WizardRepeatableRowType` | `Submission\UserInterface\Form\Type\WizardRepeatableRowType` |
+| `Presentation\Web\Service\WizardRuntime` | `Submission\UserInterface\Flow\WizardRuntime` |
+| `Presentation\Web\Service\WizardRuntimeResult` | `Submission\UserInterface\Flow\WizardRuntimeResult` |
+| `Presentation\Web\WizardMount\HybridWizardMountResolver` | `Submission\UserInterface\WizardMount\HybridWizardMountResolver` |
+| `Presentation\Web\WizardMount\WizardMount` | `Submission\UserInterface\WizardMount\WizardMount` |
+| `Presentation\Web\WizardMount\WizardMountResolverInterface` | `Submission\UserInterface\WizardMount\HybridWizardMountResolver` (no interface) |
+| `Support\Money\ConvertsMoney` | `Shared\Domain\Money\ConvertsMoney` |
+| `Support\PHPStan\Types` | `Shared\Domain\Types` |
+
+`YiggleFormWizardBundle` stays where it is.
+
+### Configuration (`yiggle_form_wizard`)
+
+| v0.4.2 | 0.5.0 |
+| --- | --- |
+| `enable_sulu` | unchanged |
+| `notifiers.email.default_from_email`, `default_from_name` | unchanged |
+| `payment.mollie.api_key`, `webhook_url_base` | `commerce.payment.mollie.…`; the old path is deprecated but still read |
+| `payment.mollie.enabled` (default `true`) | `commerce.payment.mollie.enabled` (default `null`: on when an API key is set; `true` without a key is a configuration error) |
+
+New options, all with defaults: `objects`, `mail`, `uploads`, `limits`, `theme`, `page_template`, `processing`, `capacity`, `retention`, `spam_protection` (honeypot and rate limits on by default), `captcha`, `commerce.enabled`, `commerce.payment.fake`. Run `bin/console config:dump-reference yiggle_form_wizard` for the full tree.
+
+### Templates
+
+| v0.4.2 | 0.5.0 |
+| --- | --- |
+| `components/wizard/_widget.html.twig`, `_widget_inner.html.twig`, `_header.html.twig`, `_fields.html.twig`, `_actions.html.twig`, `_sidebar.html.twig`, `_success.html.twig`, `_summary_details.html.twig` | `submission/wizard/…` |
+| `components/wizard/_content.html.twig` | removed: `submission/wizard/_step_intro.html.twig` renders the step title and intro |
+| `components/wizard/variants/card.html.twig`, `inline.html.twig` | `submission/wizard/variants/…` |
+| `components/wizard/_receipt.html.twig` | `commerce/wizard/_receipt.html.twig` |
+| `components/wizard/_receipt_mobile_body.html.twig` | `commerce/wizard/_receipt_mobile.html.twig` |
+| `form/wizard_theme.html.twig` | `submission/form/wizard_theme.html.twig` |
+| `pages/wizard_page.html.twig` | `submission/pages/wizard_page.html.twig` |
+| `streams/validation/field.stream.html.twig` | `submission/streams/validation/field.stream.html.twig` |
+| `streams/receipt/update.stream.html.twig` | `commerce/streams/receipt/update.stream.html.twig` |
+| `emails/wizard_mail.html.twig` | `mail/emails/wizard_mail.html.twig` (plus a new `wizard_mail.txt.twig`) |
+
+The markup changed with the move: copy the new template and apply your changes again instead of renaming your override. These CSS classes are gone: `yw-content`, `yw-header-top`, `yw-progress-fill`, `yw-receipt-head`, `yw-receipt-toggle`, `yw-mobile-total-label`.
+
+### Translation keys
+
+Every key got a context prefix. Apply the first row that matches, in this order. The domain names (`yiggle_form_wizard`, `admin`) and the `yiggle_form_wizard.` root stay the same.
+
+Website (`translations/yiggle_form_wizard.*.yaml`):
+
+| v0.4.2 (`yiggle_form_wizard.`) | 0.5.0 (`yiggle_form_wizard.`) |
+| --- | --- |
+| `wizard.receipt.discount` | `commerce.receipt.discount` |
+| `wizard.discount_code`, `wizard.discount_code_help` | `commerce.discount_code.label`, `commerce.discount_code.help` |
+| `wizard.receipt.*` | `form.receipt.*` |
+| `wizard.*` | `submission.wizard.*` |
+| `validation.age.*`, `validation.repeatable_group.*` | `form.validation.age.*`, `form.validation.repeatable_group.*` |
+| `validation.file.*` | `upload.validation.*` |
+| `validation.discount_*` | `commerce.validation.discount_*` |
+| `validation.*` | `submission.validation.*` |
+| `capacity.*` | `submission.capacity.*` |
+| `submission_status.*` | `submission.status.*` |
+| `export.yes`, `export.no` | `form.value.yes`, `form.value.no` |
+| `export.payment_status` | `commerce.csv.payment_status` |
+| `export.*` | `submission.csv.*` |
+| `admin.field.tel.invalid_format`, `admin.field.email.invalid_format` | `form.validation.tel_format`, `form.validation.email_format` |
+| `admin.field.date.*`, `admin.field.range.*` | `form.validation.date.*`, `form.validation.range.*` |
+| `field.checkbox.receipt.default_label` | `form.receipt.checkbox_label` |
+| `field.radio.receipt.true_label`, `false_label` | `form.receipt.radio_yes`, `form.receipt.radio_no` |
+| `field.choice.select_option` | `form.choice.select_option` |
+| `file_upload.*` | `upload.*` |
+| `email.status.*`, `email.status_mail.*` | `commerce.payment_status.*`, `commerce.status_mail.*` |
+| `email.pay_now`, `email.payment_status` | `commerce.mail.pay_now`, `commerce.mail.payment_status` |
+| `email.*` | `mail.*` |
+| `payment.*`, `payment_fake.*`, `payment_retry.*` | `commerce.payment.*`, `commerce.payment_fake.*`, `commerce.payment_retry.*` |
+
+Removed without a successor: the text now comes from the form settings, the validator or the admin domain:
+`choice.placeholder`, `current_step`, `dynamic_form_wizard`, `enabled`, `field.expanded`, `field.max`, `field.min`, `field.multiple`, `field.options`, `field.placeholder`, `field.rows`, `field.type.checkbox`, `field.type.choice`, `field.type.date`, `field.type.email`, `field.type.integer`, `field.type.tel`, `field.type.text`, `field.type.textarea`, `field.width`, `fields`, `form_wizard.navigation`, `form_wizard.success`, `mail.admin.default_subject`, `navigation.forms`, `payment_mode`, `payment.redirecting`, `receipt.empty`, `receipt.success.cta`, `receipt.title`, `receipt.total`, `step`, `step_title`, `steps`, `submit_label`, `success_text`, `success.link_label`, `title`, `validation.email_invalid`, `validation.max_number`, `validation.min_number`, `validation.must_accept`, `website_configuration`, `webspace`, `wizard.back_home`, `wizard.current_step`, `wizard.default_title`, `wizard.payment.redirecting`, `wizard.step`, `wizard.step_instruction`, `wizard.steps`, `wizard.success_default_text`, `wizard.success_title`, `wizard.success.cta`, `wizard.success.text`, `wizard.success.title`, `wizard.summary.subtitle`, `wizard.summary.title`.
+
+Admin (`translations/admin.*.yaml`):
+
+| v0.4.2 (`yiggle_form_wizard.`) | 0.5.0 (`yiggle_form_wizard.`) |
+| --- | --- |
+| `admin.choices.*` | `form.email.choices.*` |
+| `admin.field.*`, `admin.email.*`, `admin.condition.*`, `admin.mail_variables.*` | `form.field.*`, `form.email.*`, `form.condition.*`, `form.mail_variables.*` |
+| `admin.show_receipt`, `admin.payment_mode`, `admin.payment_provider*`, `admin.fixed_amount`, `admin.currency`, `admin.payment_pending*`, `admin.payment_failed*`, `admin.discount_codes_enabled*` | `commerce.` + the same rest |
+| `admin.retention.*` | `submission.retention.*` |
+| `admin.test_mail.*`, `admin.mail_preview.*` | `mail.test_mail.*`, `mail.preview.*` |
+| `admin.webhooks.*` | `webhook.settings.*` |
+| other `admin.*` | `form.*` |
+| `discount_codes.*` | `commerce.discount_codes.*` |
+| `submissions.*` | `submission.*` |
+| `export.*` | `submission.export.*` |
+| `webhook_attempts.*` | `webhook.attempts.*` |
+| `navigation.processing` | `processing.navigation` |
+| `forms`, `navigation.*`, `tabs.*`, `choices.*` | `form.` + the same key |
+| `processing.*` | unchanged |
+
+### Events
+
+The event names are the same; only the namespaces moved (see Classes). Listeners that type-hint the class only need the new `use` statement.
+
+| Event (0.5.0) | Payload change since v0.4.2 |
+| --- | --- |
+| `Submission\Application\Event\WizardSubmissionCreatedEvent` | none |
+| `Submission\Application\Event\WizardSubmissionCompletedEvent` | none |
+| `Submission\Application\Event\WizardCompletedEvent` | none |
+| `Commerce\Domain\Event\WizardPaymentInitiatedEvent` | adds `SubmissionPayment $payment` |
+| `Commerce\Domain\Event\WizardPaymentFailedEvent` | adds `?SubmissionPayment $payment` (default `null`) |
+
+### Messenger
+
+| Message (0.5.0) | v0.4.2 | Routing |
+| --- | --- | --- |
+| `Submission\Application\Message\ProcessSubmission` | `Message\ProcessSubmission` (alias until 0.6, so queued messages still arrive) | async; rename the class in your `routing` |
+| `Mail\Application\Message\SendStatusMail` | new | async (the payment reminder is a delayed message) |
+| `Webhook\Application\Message\SendWebhook` | new | async |
+| `Submission\Application\Message\CompleteWizard` | new; replaces `WizardManager` | must stay synchronous: do not route it, also not through `'*'` |
+| `Submission\Application\Message\PurgeExpiredSubmissions` | new | Scheduler message; leave it on the scheduler transport |
+
+v0.4.2 handled `ProcessSubmission` in `Application\MessageHandler\ProcessSubmissionHandler`. 0.5.0 sends the mails in `Mail\Application\MessageHandler\SendConfirmationMailsHandler`.
+
+### Stimulus controllers
+
+| v0.4.2 | 0.5.0 |
+| --- | --- |
+| `controllers.json`: `form-validation` and `receipt-trigger`, both `enabled: false` | `condition`, `field-validation`, `receipt-trigger`, `repeatable` (eager) and `captcha` (lazy), all enabled |
+| `controllers/field_validation_controller.js` | `controllers/submission/field_validation_controller.js` |
+| `controllers/receipt_trigger_controller.js` | `controllers/commerce/receipt_trigger_controller.js` |
+| `controllers/yw_repeatable_controller.js` | `controllers/submission/repeatable_controller.js` |
+
+In v0.4.2, `controllers.json` named the validation controller `form-validation` while the templates used `field-validation`. Hosts that patched this by hand can drop the patch. Hosts that registered controllers themselves with `app.register()` can remove that, because Symfony UX loads them from `controllers.json`.
+
+### Sulu admin JavaScript
+
+`admin/index.js` stays the entry point and the registry key `yiggle_form_wizard.export` is unchanged. `admin/toolbarActions/ExportToolbarAction.js` moved to `admin/submission/ExportToolbarAction.js`. New registrations: field types `fw_condition`, `fw_uuid`, `fw_mail_subject`, `fw_mail_text`; toolbar actions `yiggle_form_wizard.test_mail`, `mail_preview`, `open_submission`, `resend_confirmation`, `retry_failed_message`; view `yiggle_form_wizard.processing_overview`; a CKEditor plugin for mail variables. Rebuild the admin after upgrading.
+
 
 ## 0.7.0: bounded contexts (FW-703)
 
