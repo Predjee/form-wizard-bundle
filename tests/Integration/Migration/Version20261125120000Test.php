@@ -274,8 +274,8 @@ final class Version20261125120000Test extends TestCase
     {
         $tables = [];
         foreach ($this->connection->createSchemaManager()->introspectSchema()->getTables() as $table) {
-            if (str_starts_with($table->getName(), 'fw_')) {
-                $tables[$table->getName()] = self::describe($table->getColumns());
+            if (str_starts_with($table->getObjectName()->toString(), 'fw_')) {
+                $tables[$table->getObjectName()->toString()] = self::describe($table->getColumns());
             }
         }
         ksort($tables);
@@ -296,8 +296,8 @@ final class Version20261125120000Test extends TestCase
             self::assertInstanceOf(EntityManagerInterface::class, $em);
             $tables = [];
             foreach (new SchemaTool($em)->getSchemaFromMetadata($em->getMetadataFactory()->getAllMetadata())->getTables() as $table) {
-                if (str_starts_with($table->getName(), 'fw_')) {
-                    $tables[$table->getName()] = self::describe($table->getColumns());
+                if (str_starts_with($table->getObjectName()->toString(), 'fw_')) {
+                    $tables[$table->getObjectName()->toString()] = self::describe($table->getColumns());
                 }
             }
             ksort($tables);
@@ -317,7 +317,7 @@ final class Version20261125120000Test extends TestCase
      */
     private static function describe(array $columns): array
     {
-        $described = array_map(static fn (Column $column): string => $column->getName() . ($column->getNotnull() ? '' : ' NULL'), $columns);
+        $described = array_map(static fn (Column $column): string => $column->getObjectName()->toString() . ($column->getNotnull() ? '' : ' NULL'), $columns);
         sort($described);
 
         return $described;

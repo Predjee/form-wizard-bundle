@@ -8,6 +8,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
+use Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
  * FW-800b: upgrades the v0.4.2 schema to 0.5.0 in one migration.
@@ -24,6 +25,9 @@ use Doctrine\Migrations\AbstractMigration;
  * New columns default existing forms to `published = true` and `include_form_copy_in_admin_mail = true`,
  * which is how v0.4.2 behaved. Each statement goes through addSql() in order, so `--dry-run` and
  * `--write-sql` show the full migration.
+ *
+ * @phpstan-import-type ColumnSpec from MigrationSchema
+ * @phpstan-import-type TableSpec from MigrationSchema
  */
 final class Version20261125120000 extends AbstractMigration
 {
@@ -78,7 +82,7 @@ final class Version20261125120000 extends AbstractMigration
     /**
      * Columns added to the v0.4.2 tables since v0.4.2.
      *
-     * @var array<string, array<string, array{0: string, 1: array<string, mixed>}>>
+     * @var array<non-empty-string, array<non-empty-string, ColumnSpec>>
      */
     private const array NEW_COLUMNS = [
         self::FORM => [
@@ -198,13 +202,7 @@ final class Version20261125120000 extends AbstractMigration
     /**
      * Tables added since v0.4.2. Index and foreign key names are the ones the ORM mapping generates.
      *
-     * @var array<string, array{
-     *     columns: array<string, array{0: string, 1: array<string, mixed>}>,
-     *     primary: non-empty-list<string>,
-     *     unique?: array<string, non-empty-list<string>>,
-     *     indexes?: array<string, non-empty-list<string>>,
-     *     foreignKeys?: array<string, array{0: string, 1: string, 2: string}>,
-     * }>
+     * @var array<non-empty-string, TableSpec>
      */
     private const array NEW_TABLES = [
         'fw_discount_codes' => [
@@ -327,7 +325,7 @@ final class Version20261125120000 extends AbstractMigration
             ],
             'primary' => ['form_uuid'],
             'foreignKeys' => [
-                'FK_1F09CD38455E54B1' => ['form_uuid', self::FORM, 'uuid'],
+                'FK_1F09CD38455E54B1' => ['form_uuid', self::FORM, 'uuid', 'CASCADE'],
             ],
         ],
         self::PAYMENT => [
@@ -383,7 +381,7 @@ final class Version20261125120000 extends AbstractMigration
                 'IDX_C191C4B543793BC9' => ['submission_uuid'],
             ],
             'foreignKeys' => [
-                'FK_C191C4B543793BC9' => ['submission_uuid', self::SUBMISSION, 'uuid'],
+                'FK_C191C4B543793BC9' => ['submission_uuid', self::SUBMISSION, 'uuid', 'CASCADE'],
             ],
         ],
         'fw_sent_notifications' => [
@@ -410,7 +408,7 @@ final class Version20261125120000 extends AbstractMigration
                 'IDX_C8EEAB5243793BC9' => ['submission_uuid'],
             ],
             'foreignKeys' => [
-                'FK_C8EEAB5243793BC9' => ['submission_uuid', self::SUBMISSION, 'uuid'],
+                'FK_C8EEAB5243793BC9' => ['submission_uuid', self::SUBMISSION, 'uuid', 'CASCADE'],
             ],
         ],
     ];
@@ -436,13 +434,12 @@ final class Version20261125120000 extends AbstractMigration
     {
         $this->abortIf(! $schema->hasTable(self::FORM), 'fw_forms does not exist: the baseline migration Version20260401000000 has not run.');
 
-        $renamed = clone $schema;
+        $renamed = $schema;
         foreach (self::CAMEL_CASE_COLUMNS as $tableName => $columns) {
-            $table = $renamed->getTable($tableName);
-            foreach ($columns as $camelCase => $snakeCase) {
-                if ($table->hasColumn($camelCase) && ! $table->hasColumn($snakeCase)) {
-                    $table->renameColumn($camelCase, $snakeCase);
-                }
+            $table = $schema->getTable($tableName);
+            $renames = array_filter($columns, static fn (string $snakeCase, string $camelCase): bool => $table->hasColumn($camelCase) && ! $table->hasColumn($snakeCase), \ARRAY_FILTER_USE_BOTH);
+            if ($renames !== []) {
+                $renamed = MigrationSchema::withRenamedColumns($renamed, $tableName, $renames);
             }
         }
         $this->addSchemaChange($schema, $renamed);
@@ -453,20 +450,19 @@ final class Version20261125120000 extends AbstractMigration
         $movesPayments = $submissions->hasColumn('payment_reference');
         $fillsHoldStart = ! $submissions->hasColumn('hold_started_at');
 
-        $added = clone $renamed;
+        $added = $renamed;
         foreach (self::NEW_COLUMNS as $tableName => $columns) {
-            $table = $added->getTable($tableName);
-            foreach ($columns as $name => [$type, $options]) {
-                if (! $table->hasColumn($name)) {
-                    $table->addColumn($name, $type, $options);
-                }
+            $table = $renamed->getTable($tableName);
+            $missing = array_filter($columns, static fn (string $name): bool => ! $table->hasColumn($name), \ARRAY_FILTER_USE_KEY);
+            if ($missing !== []) {
+                $added = MigrationSchema::withColumns($added, $tableName, $missing);
             }
         }
-        foreach (self::NEW_TABLES as $tableName => $definition) {
-            if (! $added->hasTable($tableName)) {
-                self::createTable($added, $tableName, $definition);
-            }
-        }
+        $added = MigrationSchema::withTables(
+            $added,
+            array_filter(self::NEW_TABLES, static fn (string $name): bool => ! $renamed->hasTable($name), \ARRAY_FILTER_USE_KEY),
+            $this->newTableOptions($renamed),
+        );
         $this->addSchemaChange($renamed, $added);
 
         if ($movesSettings) {
@@ -483,16 +479,15 @@ final class Version20261125120000 extends AbstractMigration
             ));
         }
 
-        $dropped = clone $added;
+        $dropped = $added;
         foreach ([
             self::FORM => self::OLD_FORM_COLUMNS,
             self::SUBMISSION => self::OLD_SUBMISSION_COLUMNS,
         ] as $tableName => $columns) {
-            $table = $dropped->getTable($tableName);
-            foreach ($columns as $column) {
-                if ($table->hasColumn($column)) {
-                    $table->dropColumn($column);
-                }
+            $table = $added->getTable($tableName);
+            $present = array_values(array_filter($columns, $table->hasColumn(...)));
+            if ($present !== []) {
+                $dropped = MigrationSchema::withoutColumns($dropped, $tableName, $present);
             }
         }
         $this->addSchemaChange($added, $dropped);
@@ -565,46 +560,28 @@ final class Version20261125120000 extends AbstractMigration
     }
 
     /**
-     * @param array{
-     *     columns: array<string, array{0: string, 1: array<string, mixed>}>,
-     *     primary: non-empty-list<string>,
-     *     unique?: array<string, non-empty-list<string>>,
-     *     indexes?: array<string, non-empty-list<string>>,
-     *     foreignKeys?: array<string, array{0: string, 1: string, 2: string}>,
-     * } $definition
+     * The connection's default table options, with the charset and collation of the existing bundle tables:
+     * MySQL rejects a foreign key between string columns that differ, and the server default
+     * (e.g. utf8mb4_0900_ai_ci) need not match the host's tables.
+     *
+     * @return array<string, mixed>
      */
-    private static function createTable(Schema $schema, string $name, array $definition): void
+    private function newTableOptions(Schema $schema): array
     {
-        $table = $schema->createTable($name);
-        // Same charset/collation as the existing bundle tables: MySQL rejects a foreign key between string
-        // columns that differ, and the server default (e.g. utf8mb4_0900_ai_ci) need not match the host's tables.
-        $source = $schema->getTable(self::FORM);
+        $options = $this->sm->createSchemaConfig()->getDefaultTableOptions();
+        $forms = $schema->getTable(self::FORM);
         foreach (['charset', 'collation'] as $option) {
-            if ($source->hasOption($option)) {
-                $table->addOption($option, $source->getOption($option));
+            if ($forms->hasOption($option)) {
+                $options[$option] = $forms->getOption($option);
             }
         }
-        foreach ($definition['columns'] as $column => [$type, $options]) {
-            $table->addColumn($column, $type, $options);
-        }
-        $table->setPrimaryKey($definition['primary']);
-        foreach ($definition['unique'] ?? [] as $index => $columns) {
-            $table->addUniqueIndex($columns, $index);
-        }
-        foreach ($definition['indexes'] ?? [] as $index => $columns) {
-            $table->addIndex($columns, $index);
-        }
-        foreach ($definition['foreignKeys'] ?? [] as $foreignKey => [$column, $foreignTable, $foreignColumn]) {
-            $table->addForeignKeyConstraint($foreignTable, [$column], [$foreignColumn], [
-                'onDelete' => 'CASCADE',
-            ], $foreignKey);
-        }
+
+        return $options;
     }
 
     private function addSchemaChange(Schema $from, Schema $to): void
     {
-        $diff = $this->sm->createComparator()->compareSchemas($from, $to);
-        foreach ($this->platform->getAlterSchemaSQL($diff) as $sql) {
+        foreach (MigrationSchema::diffSql($this->sm, $this->platform, $from, $to) as $sql) {
             $this->addSql($sql);
         }
     }
