@@ -1,0 +1,265 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Validation;
+
+use PHPUnit\Framework\TestCase;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Validation\PaymentDefinitionCheck;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Form\Application\Validation\WizardDefinitionValidator;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
+use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+
+final class WizardDefinitionValidatorTest extends TestCase
+{
+    private InMemoryFormPaymentSettings $paymentSettings;
+
+    #[\Override]
+    protected function setUp(): void
+    {
+        $this->paymentSettings = new InMemoryFormPaymentSettings();
+    }
+
+    public function testAValidFormHasNoProblems(): void
+    {
+        self::assertSame([], $this->validator()->validate($this->validForm()));
+    }
+
+    public function testAFieldWithAnUnknownTypeIsReported(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'mystery', 'nope');
+
+        self::assertSame(['Field "mystery" in step "Details" has the unknown type "nope".'], $this->validator()->validate($form));
+    }
+
+    public function testReceiverAndMailProblemsAreReported(): void
+    {
+        $form = $this->validForm();
+        $form->setMailSettings($form->getMailSettings()->withReceivers([[
+            'type' => 'to',
+            'email' => 'not-an-address',
+        ]]));
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
+
+        self::assertSame([
+            'Receiver 1 (not-an-address) is not a valid e-mail address.',
+            'The mail to the customer is enabled, but no e-mail field is chosen to send it to.',
+        ], $this->validator()->validate($form));
+
+        $form->setMailSettings($form->getMailSettings()->withReceivers([]));
+
+        self::assertContains('The mail to us is enabled, but there are no receivers.', $this->validator()->validate($form));
+    }
+
+    public function testDisabledMailsNeedNoReceivers(): void
+    {
+        $form = $this->validForm();
+        $form->setMailSettings($form->getMailSettings()->withReceivers([]));
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
+        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+
+        self::assertSame([], $this->validator()->validate($form));
+    }
+
+    public function testPaymentWithoutProviderOrPricesIsReported(): void
+    {
+        $form = $this->validForm();
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
+
+        self::assertSame([
+            'Payment is enabled, but no payment provider is chosen.',
+            'Payment is enabled, but the form has no prices or fixed amount.',
+        ], $this->validator()->validate($form));
+    }
+
+    public function testPaymentProviderMustBeInstalledAndEnabled(): void
+    {
+        $form = $this->validForm();
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withFixedAmount('10,00'));
+
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('unknown'));
+        self::assertSame(['The payment provider "unknown" is not installed.'], $this->validator()->validate($form));
+
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('disabled'));
+        self::assertSame(['The payment provider "disabled" is not enabled.'], $this->validator()->validate($form));
+
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('enabled'));
+        self::assertSame([], $this->validator()->validate($form));
+    }
+
+    public function testAPriceAwareFieldCountsAsPrice(): void
+    {
+        $form = $this->validForm();
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('enabled'));
+        $this->addField($form, 'tickets', 'priced');
+
+        self::assertSame([], $this->validator()->validate($form));
+    }
+
+    public function testInvalidPricesAreReported(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'size', 'choice', [
+            'options' => [
+                [
+                    'label' => 'Small',
+                    'value' => 's',
+                    'price' => 'free',
+                ],
+                [
+                    'label' => 'Large',
+                    'value' => 'l',
+                    'price' => '-1',
+                ],
+            ],
+        ]);
+
+        self::assertSame([
+            'The price of option "Small" of field "size" in step "Details" is not a number.',
+            'The price of option "Large" of field "size" in step "Details" is negative.',
+        ], $this->validator()->validate($form));
+    }
+
+    public function testRulesPointingToRemovedFieldsOptionsAndRowFieldsAreReported(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'size', 'choice', [
+            'options' => [[
+                'label' => 'Small',
+                'value' => 's',
+            ]],
+        ]);
+        $this->addField($form, 'people', 'text', [
+            'rowFields' => [
+                [
+                    'name' => 'age',
+                    'type' => 'text',
+                    'conditions' => $this->rule(ConditionFieldReference::CURRENT_ROW, 'gone')->toArray(),
+                ],
+            ],
+        ]);
+
+        $step = new WizardStep('step-2');
+        $step->setTitle('Extra');
+        $step->setPosition(1);
+        $step->setConditions(new ConditionSet(rules: [
+            new ConditionRule(new ConditionFieldReference('step-1', 'removed'), ConditionOperator::Is, 'x'),
+            new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 'xl'),
+            new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 's'),
+        ]));
+        $form->addStep($step);
+
+        self::assertSame([
+            'A rule of row field "age" of field "people" in step "Details" refers to the row field "gone", which no longer exists.',
+            'A rule of step "Extra" refers to the field "removed", which no longer exists.',
+            'A rule of step "Extra" refers to the option "xl" of "size", which no longer exists.',
+        ], $this->validator()->validate($form));
+    }
+
+    public function testReceiverConditionsAreChecked(): void
+    {
+        $form = $this->validForm();
+        $form->setMailSettings($form->getMailSettings()->withReceivers([
+            [
+                'type' => 'to',
+                'email' => 'office@example.com',
+                'conditions' => $this->rule('step-1', 'removed')->toArray(),
+            ],
+        ]));
+
+        self::assertSame(
+            ['A rule of receiver 1 (office@example.com) refers to the field "removed", which no longer exists.'],
+            $this->validator()->validate($form),
+        );
+    }
+
+    private function validator(): WizardDefinitionValidator
+    {
+        $plain = $this->createStub(WizardFieldTypeHandlerInterface::class);
+        $priced = $this->pricedHandler();
+        $handlers = [
+            'text' => $plain,
+            'email' => $plain,
+            'choice' => $plain,
+            'priced' => $priced,
+        ];
+
+        $fieldTypes = $this->createStub(WizardFieldTypeRegistryInterface::class);
+        $fieldTypes->method('has')->willReturnCallback(static fn (string $key): bool => isset($handlers[$key]));
+        $fieldTypes->method('get')->willReturnCallback(static fn (string $key): WizardFieldTypeHandlerInterface => $handlers[$key]);
+
+        $provider = $this->createStub(PaymentProviderInterface::class);
+        $providers = $this->createConfiguredStub(PaymentProviderRegistryInterface::class, [
+            'all' => [
+                'enabled' => $provider,
+                'disabled' => $provider,
+            ],
+            'enabled' => [
+                'enabled' => $provider,
+            ],
+        ]);
+
+        return new WizardDefinitionValidator($fieldTypes, [new PaymentDefinitionCheck($providers, $this->paymentSettings)]);
+    }
+
+    private function pricedHandler(): WizardFieldTypeHandlerInterface
+    {
+        $handler = $this->createStubForIntersectionOfInterfaces([WizardFieldTypeHandlerInterface::class, PriceAwareFieldTypeHandlerInterface::class]);
+        self::assertInstanceOf(WizardFieldTypeHandlerInterface::class, $handler);
+
+        return $handler;
+    }
+
+    private function validForm(): WizardForm
+    {
+        $form = new WizardForm('form-1');
+        $form->setTitle('Registration');
+        $step = new WizardStep('step-1');
+        $step->setTitle('Details');
+        $form->addStep($step);
+        $this->addField($form, 'email', 'email');
+        $form->setMailSettings($form->getMailSettings()->withReceivers([[
+            'type' => 'to',
+            'email' => 'office@example.com',
+        ]]));
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+
+        return $form;
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function addField(WizardForm $form, string $name, string $type, array $config = []): void
+    {
+        $step = $form->getOrderedSteps()[0];
+        self::assertInstanceOf(WizardStep::class, $step);
+        $field = new WizardField($name);
+        $field->setName($name);
+        $field->setType($type);
+        $field->setConfig($config);
+        $step->addStepField(new WizardStepField($step, $field, $name . '-link'));
+    }
+
+    private function rule(string $stepUuid, string $fieldName): ConditionSet
+    {
+        return new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference($stepUuid, $fieldName), ConditionOperator::IsFilled)]);
+    }
+}

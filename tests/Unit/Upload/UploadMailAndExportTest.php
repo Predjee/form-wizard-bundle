@@ -20,7 +20,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Tests\Unit\Mail\BuildsSubmissionMailer;
+use Yiggle\FormWizardBundle\Tests\Support\Mail\BuildsSubmissionMailer;
 use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
 use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;

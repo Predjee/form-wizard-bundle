@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model;
+
+use PHPUnit\Framework\TestCase;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+
+final class SubmissionPaymentTest extends TestCase
+{
+    public function testNewPaymentIsOpenAndCopiesTheAmount(): void
+    {
+        $payment = new SubmissionPayment(new WizardSubmission('s'), 1250, 'eur', 'mollie');
+
+        self::assertSame(PaymentStatus::Open, $payment->getStatus());
+        self::assertSame('12.50', $payment->getAmount());
+        self::assertSame('EUR', $payment->getCurrency());
+        self::assertNull($payment->getStartedAt());
+    }
+
+    public function testCompletionStampsPaidAtOnce(): void
+    {
+        $payment = new SubmissionPayment(new WizardSubmission('s'), 1000, 'EUR', 'test');
+        $paidAt = new \DateTimeImmutable('2026-01-01 10:00');
+
+        self::assertTrue($payment->transitionTo(PaymentStatus::Completed, $paidAt));
+        self::assertFalse($payment->transitionTo(PaymentStatus::Completed, new \DateTimeImmutable('2026-01-02')));
+        self::assertSame($paidAt, $payment->getPaidAt());
+    }
+
+    public function testCompletedPaymentCanOnlyBeRefunded(): void
+    {
+        $payment = new SubmissionPayment(new WizardSubmission('s'), 1000, 'EUR', 'test');
+        $payment->transitionTo(PaymentStatus::Completed);
+
+        self::assertFalse($payment->transitionTo(PaymentStatus::Failed));
+        self::assertSame(PaymentStatus::Completed, $payment->getStatus());
+        self::assertTrue($payment->transitionTo(PaymentStatus::Refunded));
+        self::assertNotNull($payment->getRefundedAt());
+        self::assertFalse($payment->transitionTo(PaymentStatus::Completed));
+    }
+
+    public function testStartingAHoldReplacesThePreviousOne(): void
+    {
+        $submission = new WizardSubmission('s');
+        self::assertNull($submission->getHoldStartedAt());
+
+        $submission->startHold(new \DateTimeImmutable('2026-01-01 10:00'))->startHold(new \DateTimeImmutable('2026-01-01 11:00'));
+
+        self::assertEquals(new \DateTimeImmutable('2026-01-01 11:00'), $submission->getHoldStartedAt());
+    }
+
+    public function testCompletingTheSubmissionStampsCompletedAtOnce(): void
+    {
+        $submission = new WizardSubmission('s');
+        self::assertSame(SubmissionStatus::Submitted, $submission->getStatus());
+
+        $submission->setStatus(SubmissionStatus::Completed);
+        $completedAt = $submission->getCompletedAt();
+        $submission->setStatus(SubmissionStatus::Completed);
+
+        self::assertNotNull($completedAt);
+        self::assertSame($completedAt, $submission->getCompletedAt());
+    }
+}
