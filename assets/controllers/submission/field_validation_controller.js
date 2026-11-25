@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { isGroupValid, isPristine, showsValid } from "./field_validation_rules.js"
 
 export default class extends Controller {
   connect() {
@@ -37,97 +38,60 @@ export default class extends Controller {
   }
 
   validate(input) {
-    if (this.isCheckboxGroup(input)) {
+    if (this.isCheckboxGroup(input) || this.isRadioGroup(input)) {
       const field = this.getGroupField(input)
       if (!field || !this.element.contains(field)) return true
-      return this.validateCheckboxGroup(field, input)
-    }
-
-    if (this.isRadioGroup(input)) {
-      const field = this.getGroupField(input)
-      if (!field || !this.element.contains(field)) return true
-      return this.validateRadioGroup(field, input)
+      return this.validateGroup(field, input)
     }
 
     const field = input.closest(".yw-field")
     if (!field || !this.element.contains(field)) return true
 
-    const hasExistingError = this.hasErrors(field)
-    const isTouched = input.dataset.touched === "1"
-    const isDirty = input.dataset.dirty === "1"
     const hasValue = (input.value ?? "").trim() !== ""
+    const state = {
+      hasExistingError: this.hasErrors(field),
+      hasValue,
+      touched: input.dataset.touched === "1",
+      dirty: input.dataset.dirty === "1",
+    }
 
-    if (!hasExistingError && !hasValue && !isTouched && !isDirty) return true
+    if (isPristine(state)) return true
 
     const valid = input.checkValidity()
 
     input.toggleAttribute("aria-invalid", !valid)
-    input.classList.toggle("yw-input--valid", valid && hasValue)
+    input.classList.toggle("yw-input--valid", showsValid(valid, hasValue))
 
-    field.classList.toggle("yw-field--invalid", !valid)
-    field.classList.toggle("yw-field--valid", valid && hasValue)
-
-    if (valid) {
-      this.clearFieldErrors(field)
-    }
-
-    return valid
+    return this.markField(field, valid, hasValue)
   }
 
-  validateCheckboxGroup(field, input) {
-    const checkboxes = this.getGroupInputs(field, input, "checkbox")
-    if (!checkboxes.length) return true
+  // Checkbox and radio groups share one name and are validated as a whole.
+  validateGroup(field, input) {
+    const inputs = this.getGroupInputs(field, input, input.type)
+    if (!inputs.length) return true
 
-    const hasExistingError = this.hasErrors(field)
-    const isTouched = checkboxes.some((cb) => cb.dataset.touched === "1")
-    const isDirty = checkboxes.some((cb) => cb.dataset.dirty === "1")
-    const checkedCount = checkboxes.filter((cb) => cb.checked).length
+    const checkedCount = inputs.filter((el) => el.checked).length
     const hasValue = checkedCount > 0
-    const required =
-      field.dataset.requiredGroup === "1" ||
-      checkboxes.some((cb) => cb.required)
-
-    if (!hasExistingError && !hasValue && !isTouched && !isDirty) return true
-
-    const valid = !required || hasValue
-
-    checkboxes.forEach((cb) => {
-      cb.toggleAttribute("aria-invalid", !valid)
-    })
-
-    field.classList.toggle("yw-field--invalid", !valid)
-    field.classList.toggle("yw-field--valid", valid && hasValue)
-
-    if (valid) {
-      this.clearFieldErrors(field)
+    const state = {
+      hasExistingError: this.hasErrors(field),
+      hasValue,
+      touched: inputs.some((el) => el.dataset.touched === "1"),
+      dirty: inputs.some((el) => el.dataset.dirty === "1"),
     }
 
-    return valid
+    if (isPristine(state)) return true
+
+    const required = field.dataset.requiredGroup === "1" || inputs.some((el) => el.required)
+    const valid = isGroupValid({ required, checkedCount })
+
+    inputs.forEach((el) => el.toggleAttribute("aria-invalid", !valid))
+
+    return this.markField(field, valid, hasValue)
   }
 
-  validateRadioGroup(field, input) {
-    const radios = this.getGroupInputs(field, input, "radio")
-    if (!radios.length) return true
-
-    const hasExistingError = this.hasErrors(field)
-    const isTouched = radios.some((radio) => radio.dataset.touched === "1")
-    const isDirty = radios.some((radio) => radio.dataset.dirty === "1")
-    const checkedCount = radios.filter((radio) => radio.checked).length
-    const hasValue = checkedCount > 0
-    const required =
-      field.dataset.requiredGroup === "1" ||
-      radios.some((radio) => radio.required)
-
-    if (!hasExistingError && !hasValue && !isTouched && !isDirty) return true
-
-    const valid = !required || hasValue
-
-    radios.forEach((radio) => {
-      radio.toggleAttribute("aria-invalid", !valid)
-    })
-
+  markField(field, valid, hasValue) {
     field.classList.toggle("yw-field--invalid", !valid)
-    field.classList.toggle("yw-field--valid", valid && hasValue)
+    field.classList.toggle("yw-field--valid", showsValid(valid, hasValue))
 
     if (valid) {
       this.clearFieldErrors(field)

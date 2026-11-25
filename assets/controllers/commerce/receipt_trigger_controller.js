@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { renderStreamMessage } from "@hotwired/turbo";
+import { isRowMutation, withoutFiles } from "./receipt_preview.js";
 
 export default class extends Controller {
   static targets = ["form"]
@@ -37,20 +38,14 @@ export default class extends Controller {
     const submitter = event.detail?.formSubmission?.submitter;
     if (!submitter) return;
 
-    const name = submitter.getAttribute("name") || "";
-
-    if (!name.includes("[add_row]") && !name.includes("[remove_row]")) {
-      return;
+    if (isRowMutation(submitter.getAttribute("name"))) {
+      this.update();
     }
-
-    this.update();
   }
 
-  // Prices never depend on uploads, so files are not sent along with every preview.
   previewData(formElement) {
-    const data = new FormData(formElement);
-    formElement.querySelectorAll('input[type="file"][name]').forEach((input) => data.delete(input.name));
+    const fileInputs = formElement.querySelectorAll('input[type="file"][name]');
 
-    return data;
+    return withoutFiles(new FormData(formElement), Array.from(fileInputs, (input) => input.name));
   }
 }

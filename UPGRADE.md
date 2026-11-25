@@ -100,6 +100,19 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### Stimulus controllers per context (FW-703h2)
+
+Controller identifiers do not change, so markup and `assets/controllers.json` keep working. Only direct imports
+(manual `app.register()`) need the new paths:
+
+| Before | Now |
+| --- | --- |
+| `controllers/condition_controller.js`, `condition_rules.js` | `controllers/submission/…` |
+| `controllers/field_validation_controller.js` | `controllers/submission/field_validation_controller.js` |
+| `controllers/captcha_controller.js` | `controllers/submission/captcha_controller.js` |
+| `controllers/yw_repeatable_controller.js` | `controllers/submission/repeatable_controller.js` |
+| `controllers/receipt_trigger_controller.js` | `controllers/commerce/receipt_trigger_controller.js` |
+
 ### Templates per context (FW-703h1)
 
 Bundle templates live under `templates/<context>/`. Move overrides in `templates/bundles/YiggleFormWizardBundle/` and update `@YiggleFormWizard/…` includes:

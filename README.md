@@ -344,7 +344,7 @@ Stimulus bridge, enable it in `assets/controllers.json`:
 When registering controllers manually:
 
 ```javascript
-import ConditionController from '@yiggle-form-wizard/controllers/condition_controller';
+import ConditionController from '@yiggle-form-wizard/controllers/submission/condition_controller';
 
 app.register('yiggle--form-wizard-bundle--condition', ConditionController);
 ```

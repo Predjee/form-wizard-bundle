@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { isSatisfied } from '../../assets/controllers/condition_rules.js';
+import { isSatisfied } from '../../assets/controllers/submission/condition_rules.js';
 
 const cases = JSON.parse(readFileSync(new URL('../Fixtures/condition-cases.json', import.meta.url), 'utf8'));
 

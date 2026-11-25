@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { nextRowIndex, rowTitle } from "./repeatable_rows.js"
 
 export default class extends Controller {
   static targets = ["container", "row", "title", "prototype"]
@@ -51,16 +52,7 @@ export default class extends Controller {
   }
 
   nextIndex() {
-    let max = -1
-
-    this.containerTarget.querySelectorAll("[name]").forEach((el) => {
-      const match = el.name.match(/\[(\d+)\](?=\[[^\]]+\]$)/)
-      if (match) {
-        max = Math.max(max, Number(match[1]))
-      }
-    })
-
-    return max + 1
+    return nextRowIndex(Array.from(this.containerTarget.querySelectorAll("[name]"), (el) => el.name))
   }
 
   clearRowValues(row) {
@@ -93,7 +85,7 @@ export default class extends Controller {
       const title = row.querySelector("[data-yw-repeatable-target='title']")
       if (!title) return
 
-      title.textContent = `${this.rowLabelValue} ${index + 1}`
+      title.textContent = rowTitle(this.rowLabelValue, index)
     })
   }
 }

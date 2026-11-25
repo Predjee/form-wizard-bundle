@@ -7,28 +7,28 @@
   "symfony": {
     "controllers": {
       "condition": {
-        "main": "controllers/condition_controller.js",
+        "main": "controllers/submission/condition_controller.js",
         "fetch": "eager",
         "enabled": true
       },
       "field-validation": {
-        "main": "controllers/field_validation_controller.js",
+        "main": "controllers/submission/field_validation_controller.js",
         "fetch": "eager",
         "enabled": true
       },
       "receipt-trigger": {
-        "main": "controllers/receipt_trigger_controller.js",
+        "main": "controllers/commerce/receipt_trigger_controller.js",
         "fetch": "eager",
         "enabled": true
       },
       "repeatable": {
-        "main": "controllers/yw_repeatable_controller.js",
+        "main": "controllers/submission/repeatable_controller.js",
         "name": "yw-repeatable",
         "fetch": "eager",
         "enabled": true
       },
       "captcha": {
-        "main": "controllers/captcha_controller.js",
+        "main": "controllers/submission/captcha_controller.js",
         "fetch": "lazy",
         "enabled": true
       }
