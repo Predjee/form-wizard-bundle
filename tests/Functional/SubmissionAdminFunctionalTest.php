@@ -75,7 +75,9 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame('sent_to_customer', $this->json()['result']);
         self::assertEmailCount(1);
-        self::assertEmailAddressContains(self::getMailerMessage(), 'To', 'sent@example.test');
+        $message = self::getMailerMessage();
+        self::assertNotNull($message);
+        self::assertEmailAddressContains($message, 'To', 'sent@example.test');
     }
 
     public function testUnpaidSubmissionIsRefused(): void

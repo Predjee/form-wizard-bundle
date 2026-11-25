@@ -85,7 +85,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
             );
 
             /** @var Payment $molliePayment */
-            $molliePayment = $this->mollie->send($request);
+            $molliePayment = $this->client()->send($request);
 
             $checkoutUrl = $molliePayment->getCheckoutUrl();
             if (! $checkoutUrl) {
@@ -110,7 +110,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
         }
 
         try {
-            $payment = $this->mollie->send(new GetPaymentRequest($transactionId));
+            $payment = $this->client()->send(new GetPaymentRequest($transactionId));
 
             return match (true) {
                 $this->isFullyRefunded($payment) => PaymentStatus::Refunded,
@@ -125,6 +125,11 @@ final readonly class MollieProvider implements PaymentProviderInterface
         } catch (ApiException $exception) {
             throw new \RuntimeException('Could not refresh payment status.', 0, $exception);
         }
+    }
+
+    private function client(): MollieApiClient
+    {
+        return $this->mollie ?? throw new \LogicException('Mollie is not configured: no API client.');
     }
 
     private function isFullyRefunded(Payment $payment): bool

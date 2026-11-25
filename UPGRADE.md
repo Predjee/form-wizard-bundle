@@ -100,6 +100,13 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### PHPStan level 8 (FW-703i1)
+
+- `Commerce\Application\Payment\WizardPaymentInitiatorInterface::startPayment()` returns `string` (the checkout
+  URL) instead of `?string`; it already threw on failure. Custom implementations must return a URL or throw.
+- `MollieProvider` throws a `LogicException` instead of a fatal error when it is used without an API client.
+- A field without a label falls back to its name on receipt lines and in the admin step field resource.
+
 ### Sulu admin JavaScript per context (FW-703h3)
 
 `admin/index.js` stays the entry point and registers everything, so hosts that import it need no change; rebuild the

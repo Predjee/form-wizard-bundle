@@ -31,7 +31,7 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
             && ($submission->getTotalAmountCents() ?? 0) > 0;
     }
 
-    public function start(WizardFormInterface $wizard, WizardSubmissionInterface $submission): ?string
+    public function start(WizardFormInterface $wizard, WizardSubmissionInterface $submission): string
     {
         try {
             return $this->paymentInitiator->startPayment($wizard, $submission);

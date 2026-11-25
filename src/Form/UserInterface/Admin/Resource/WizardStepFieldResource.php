@@ -40,7 +40,7 @@ final readonly class WizardStepFieldResource implements \JsonSerializable
             $stepField->getUuid(),
             $field->getType(),
             $field->getName(),
-            $field->getLabel(),
+            $field->getLabel() ?? $field->getName(),
             $stepField->getWidth(),
             $stepField->isRequired(),
             $stepField->isIncludeInAdminMail(),

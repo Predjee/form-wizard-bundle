@@ -9,8 +9,11 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 interface WizardPaymentInitiatorInterface
 {
+    /**
+     * @return string the checkout URL to redirect the visitor to
+     */
     public function startPayment(
         WizardFormInterface $wizard,
         WizardSubmissionInterface $submission
-    ): ?string;
+    ): string;
 }

@@ -51,7 +51,8 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('', name: 'fw_forms_list', methods: ['GET'])]
     public function list(): JsonResponse
     {
-        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('fw_forms_list');
+        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('fw_forms_list')
+            ?? throw new \LogicException('The fw_forms_list list metadata is missing.');
         $listBuilder = $this->listBuilderFactory->create($this->formClass);
         /** @phpstan-ignore-next-line */
         $listBuilder->setIdField($fieldDescriptors['id']);

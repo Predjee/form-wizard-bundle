@@ -67,7 +67,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 if (! $visibility->isVisible($stepUuid, $fieldName)) {
                     continue;
                 }
-                $fallback = $field->getLabel();
+                $fallback = $field->getLabel() ?? $fieldName;
                 $config = $field->getConfig();
                 $typeKey = $field->getType();
 

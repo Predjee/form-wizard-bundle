@@ -90,7 +90,7 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
     public function retry(string $id): bool
     {
         [$receiver, $envelope] = $this->findFailed($id);
-        if ($envelope === null) {
+        if ($receiver === null || $envelope === null) {
             return false;
         }
 
@@ -104,7 +104,7 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
     public function remove(string $id): bool
     {
         [$receiver, $envelope] = $this->findFailed($id);
-        if ($envelope === null) {
+        if ($receiver === null || $envelope === null) {
             return false;
         }
 

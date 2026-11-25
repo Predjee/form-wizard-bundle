@@ -195,13 +195,19 @@ final readonly class WizardFormAggregateUpdater
             ));
 
         if ($input->receivers !== null) {
-            $settings = $settings->withReceivers(array_map(fn ($r): array => array_filter([
-                'email' => $r->email,
-                'name' => $r->name,
-                'receiverType' => $r->receiverType,
-                'type' => $r->type,
-                'conditions' => $this->conditions($r->conditions, $r->email)?->toArray(),
-            ], static fn (mixed $value, string $key): bool => $key !== 'conditions' || $value !== null, \ARRAY_FILTER_USE_BOTH), $input->receivers));
+            $settings = $settings->withReceivers(array_values(array_map(function ($r): array {
+                $receiver = [
+                    'email' => $r->email,
+                    'name' => $r->name,
+                    'receiverType' => $r->receiverType,
+                    'type' => $r->type,
+                ];
+                $conditions = $this->conditions($r->conditions, $r->email)?->toArray();
+
+                return $conditions === null ? $receiver : $receiver + [
+                    'conditions' => $conditions,
+                ];
+            }, $input->receivers)));
         }
 
         if ($input->customerTextBlocks !== null) {

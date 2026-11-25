@@ -46,7 +46,9 @@ final class VatReceiptTest extends TestCase
     public function testFormWithoutRatesHasNoVat(): void
     {
         $form = $this->form();
-        foreach ($form->getSteps()[0]->getStepFields() as $stepField) {
+        $step = $form->getSteps()[0];
+        self::assertNotNull($step);
+        foreach ($step->getStepFields() as $stepField) {
             $stepField->getField()->setConfig([]);
         }
 
