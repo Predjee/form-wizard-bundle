@@ -100,6 +100,15 @@ Sulu page templates that use the wizard content controller must point `<controll
 Messenger routing must use the new class name of `ProcessSubmission`: routing matches the object's real class, so the
 old name no longer routes it. The alias only keeps already queued messages deliverable.
 
+### Form no longer holds its submissions (FW-703i2b)
+
+- `WizardFormInterface`/`BaseWizardForm` lost `getSubmissions()`, `addSubmission()` and `removeSubmission()`, and
+  `BaseWizardSubmission::$form` is no longer `inversedBy`. Query submissions through
+  `WizardSubmissionRepositoryInterface::iterateByFormUuid()` or `WizardFormProviderInterface::getSubmissions()`.
+- Removing a form still removes its submissions, now through
+  `Submission\Infrastructure\Doctrine\RemoveFormSubmissionsListener` (Doctrine `preRemove`), which also deletes
+  their uploaded files. No schema change.
+
 ### Admin hooks instead of cross-context calls (FW-703i2a1)
 
 - `Submission\Application\Admin\SubmissionAdminQueryInterface` lost `notificationsFor()` and `sentAt()`; they

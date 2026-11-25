@@ -1,8 +1,2 @@
 deptrac:
-  skip_violations:
-    Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm:
-      - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
-    Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm:
-      - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
-    Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface:
-      - Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface
+  skip_violations: {}

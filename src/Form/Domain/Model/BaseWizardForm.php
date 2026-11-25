@@ -9,7 +9,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Extend this class to add data to the form; do not implement the interface yourself.
@@ -69,15 +68,6 @@ abstract class BaseWizardForm implements WizardFormInterface
     ])]
     private Collection $steps;
 
-    /**
-     * @var Collection<int, WizardSubmissionInterface>
-     */
-    #[ORM\OneToMany(targetEntity: WizardSubmissionInterface::class, mappedBy: 'form', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[ORM\OrderBy([
-        'createdAt' => 'DESC',
-    ])]
-    private Collection $submissions;
-
     #[ORM\Column(type: 'integer')]
     private int $revision = 1;
 
@@ -88,7 +78,6 @@ abstract class BaseWizardForm implements WizardFormInterface
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->steps = new ArrayCollection();
-        $this->submissions = new ArrayCollection();
         $this->mailSettings = new MailSettings();
         $this->availabilitySettings = new AvailabilitySettings();
         $this->completionMessages = new CompletionMessages();
@@ -289,29 +278,6 @@ abstract class BaseWizardForm implements WizardFormInterface
     public function clearSteps(): self
     {
         $this->steps->clear();
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, WizardSubmissionInterface>
-     */
-    public function getSubmissions(): Collection
-    {
-        return $this->submissions;
-    }
-
-    public function addSubmission(WizardSubmissionInterface $submission): self
-    {
-        if (! $this->submissions->contains($submission)) {
-            $this->submissions->add($submission);
-            $submission->setForm($this);
-        }
-        return $this;
-    }
-
-    public function removeSubmission(WizardSubmissionInterface $submission): self
-    {
-        $this->submissions->removeElement($submission);
         return $this;
     }
 

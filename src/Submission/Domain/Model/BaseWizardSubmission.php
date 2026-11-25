@@ -18,7 +18,7 @@ abstract class BaseWizardSubmission implements WizardSubmissionInterface
     #[ORM\Column(type: 'string', length: 36)]
     private string $uuid;
 
-    #[ORM\ManyToOne(targetEntity: WizardFormInterface::class, inversedBy: 'submissions')]
+    #[ORM\ManyToOne(targetEntity: WizardFormInterface::class)]
     #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
     private WizardFormInterface $form;
 
