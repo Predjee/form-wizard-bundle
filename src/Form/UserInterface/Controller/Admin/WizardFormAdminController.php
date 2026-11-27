@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin;
 
+use Sulu\Component\Rest\Exception\ReferencingResourcesFoundExceptionInterface;
 use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilderFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
@@ -19,6 +20,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\HandleTrait;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\CreateWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\ModifyWizardFormMessage;
@@ -30,6 +32,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
 use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
 
 /**
@@ -56,6 +59,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly WizardFormListColumns $columns,
         #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
         private readonly string $formClass,
+        private readonly WizardFormReferences $references = new WizardFormReferences(),
     ) {
         $this->messageBus = $messageBus;
     }
@@ -128,9 +132,30 @@ final class WizardFormAdminController extends AbstractController implements Secu
         return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)));
     }
 
+    /**
+     * A form still embedded in pages answers 409 with Sulu's referencing resources payload, which the admin turns into
+     * its "delete anyway?" dialog; that dialog repeats the request with `force=true` (ADR 004).
+     */
     #[Route('/{id}', name: 'fw_forms_delete', methods: ['DELETE'])]
-    public function delete(string $id): JsonResponse
+    public function delete(Request $request, string $id): JsonResponse
     {
+        if (! $request->query->getBoolean('force')) {
+            $referencing = $this->references->referencingResources($id);
+            if ($referencing !== []) {
+                return $this->json([
+                    'code' => ReferencingResourcesFoundExceptionInterface::EXCEPTION_CODE_REFERENCING_RESOURCES_FOUND,
+                    'message' => \sprintf('Found %d referencing resources.', \count($referencing)),
+                    'resource' => [
+                        'id' => $id,
+                        'resourceKey' => FormAdminKeys::RESOURCE_KEY,
+                        'title' => $this->forms->findByUuid($id)?->getTitle(),
+                    ],
+                    'referencingResources' => $referencing,
+                    'referencingResourcesCount' => \count($referencing),
+                ], 409);
+            }
+        }
+
         $this->handle(new Envelope(new RemoveWizardFormMessage($id), [new EnableFlushStamp()]));
 
         return $this->json(null, 204);

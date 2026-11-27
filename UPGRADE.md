@@ -70,6 +70,8 @@ describe what works differently.
     and `captcha`. Drop any `app.register()` calls or `form-validation` → `field-validation` patches you added for
     the bundle.
 14. **Sulu admin.** Refresh a copied `file:` admin package first, then run `bin/adminconsole sulu:admin:update-build`.
+15. **References.** Run `bin/adminconsole sulu:reference:refresh` once, so pages saved before the upgrade show up on
+    a form's *Insights → References* tab and in the delete warning.
 15. **Cache and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
 
 ## 0.4 to 0.5: behaviour changes
@@ -81,6 +83,9 @@ and at most 20 finished wizards per IP address per interval (`spam_protection.*`
 payments and mails stay until the trash item is removed, which deletes them as before; retention keeps running for
 trashed forms. Trashed forms are hidden from the admin, the website and content selection. Sulu hosts need
 `SuluTrashBundle` and `SuluActivityBundle` registered, as in the Sulu skeleton.
+
+**Forms in use.** A form's *Insights* tab lists its activity and the pages, snippets and articles that embed it.
+Removing a form that is still embedded first shows Sulu's "referenced by" dialog; the editor can still remove it.
 
 **Payments**
 

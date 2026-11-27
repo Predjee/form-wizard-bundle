@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin;
 
+use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
+use Sulu\Bundle\ReferenceBundle\Infrastructure\Sulu\Admin\View\ReferenceViewBuilderFactoryInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
@@ -33,12 +35,19 @@ final class FormAdmin extends Admin
         FormAdminKeys::EDIT_VIEW . '.details',
         FormAdminKeys::EDIT_VIEW . '.steps',
         FormAdminKeys::EDIT_VIEW . '.email',
+        self::INSIGHTS_VIEW,
+        self::INSIGHTS_VIEW . '.activity',
+        self::INSIGHTS_VIEW . '.reference',
     ];
+
+    private const string INSIGHTS_VIEW = FormAdminKeys::EDIT_VIEW . '.insights';
 
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly CommerceFeature $commerce = new CommerceFeature(true),
+        private readonly ?ActivityViewBuilderFactoryInterface $activityViewBuilderFactory = null,
+        private readonly ?ReferenceViewBuilderFactoryInterface $referenceViewBuilderFactory = null,
     ) {
     }
 
@@ -157,6 +166,8 @@ final class FormAdmin extends Admin
                 ->setOption('routerAttributesToFormRequest', ['id'])
                 ->setOption('routerAttributesToFormMetadata', ['id'])
         );
+
+        $this->configureInsightsViews($viewCollection);
     }
 
     #[\Override]
@@ -198,5 +209,49 @@ final class FormAdmin extends Admin
     private function canView(): bool
     {
         return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
+    }
+
+    /**
+     * Sulu's "Insights" tab, as on media: who changed the form (ADR 004 activity) and which pages embed it
+     * (FW-822 references). Last tab, after the tabs other contexts add; hidden without either bundle or permission.
+     */
+    private function configureInsightsViews(ViewCollection $viewCollection): void
+    {
+        $activity = $this->activityViewBuilderFactory?->hasActivityListPermission() === true
+            ? $this->activityViewBuilderFactory
+            : null;
+        $references = $this->referenceViewBuilderFactory?->hasReferenceListPermission() === true
+            ? $this->referenceViewBuilderFactory
+            : null;
+
+        if ($activity === null && $references === null) {
+            return;
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createResourceTabViewBuilder(self::INSIGHTS_VIEW, '/insights')
+                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                ->setTabOrder(6144)
+                ->setTabTitle('sulu_admin.insights')
+                ->setTitleProperty('')
+                ->setParent(FormAdminKeys::EDIT_VIEW)
+        );
+
+        if ($activity !== null) {
+            $viewCollection->add(
+                $activity
+                    ->createActivityListViewBuilder(self::INSIGHTS_VIEW . '.activity', '/activities', FormAdminKeys::RESOURCE_KEY)
+                    ->setParent(self::INSIGHTS_VIEW)
+            );
+        }
+
+        if ($references !== null) {
+            $viewCollection->add(
+                $references
+                    ->createReferenceListViewBuilder(self::INSIGHTS_VIEW . '.reference', '/references', FormAdminKeys::RESOURCE_KEY)
+                    ->setParent(self::INSIGHTS_VIEW)
+            );
+        }
     }
 }

@@ -38,6 +38,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - UX package metadata: the host only adds `"@yiggle/form-wizard-bundle"` to `assets/controllers.json`.
 - Console: `debug:form-wizard`, `yiggle:form-wizard:validate`, `yiggle:form-wizard:purge-uploads` and, with `symfony/maker-bundle`, `make:wizard-field-type` and `make:wizard-payment-provider`.
 - Sulu activity log and trash for forms: creating, changing, removing and restoring a form appears in the activity log; a removed form goes to Sulu's trash with its submissions and files kept, and is deleted for good only when the trash item is removed (ADR 004).
+- Sulu references for forms: the *Insights* tab shows the form's activity and the pages, snippets and articles that embed it, and removing a form that is still embedded asks for confirmation first (ADR 004).
 - Database migrations shipped with the bundle: a baseline for fresh installs and one upgrade migration from 0.4.2 (see UPGRADE.md).
 - Extension points documented in `docs/extension-points.md`: replaceable form and submission entities (`objects.form`, `objects.submission`), `#[AsWizardFieldType]`, `#[AsPaymentProvider]`, completion gates, lifecycle mail types, admin form sections, list columns, captcha verifiers, personal-data sections and the read API `WizardFormProviderInterface`.
 - Flex recipe 0.6 for `symfony/recipes-contrib` in `docs/recipe/`.
