@@ -17,7 +17,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\HandleTrait;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
@@ -34,6 +33,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
 use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
+use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
 
 /**
  * Writes go as messages over `sulu_message_bus`, like Sulu's own admin controllers (ADR 003).
@@ -43,7 +44,7 @@ use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource
 #[Route('/admin/api/fw/forms')]
 final class WizardFormAdminController extends AbstractController implements SecuredControllerInterface
 {
-    use HandleTrait;
+    use HandlesSynchronously;
 
     /**
      * @param class-string<WizardFormInterface> $formClass
@@ -68,7 +69,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     public function list(): JsonResponse
     {
         $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('fw_forms_list')
-            ?? throw new \LogicException('The fw_forms_list list metadata is missing.');
+            ?? throw Misconfiguration::missingListMetadata('fw_forms_list');
         $listBuilder = $this->listBuilderFactory->create($this->formClass);
         /** @phpstan-ignore-next-line */
         $listBuilder->setIdField($fieldDescriptors['id']);
@@ -156,7 +157,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
             }
         }
 
-        $this->handle(new Envelope(new RemoveWizardFormMessage($id), [new EnableFlushStamp()]));
+        $this->handleSynchronously(new Envelope(new RemoveWizardFormMessage($id), [new EnableFlushStamp()]));
 
         return $this->json(null, 204);
     }
@@ -178,7 +179,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
      */
     private function write(CreateWizardFormMessage|ModifyWizardFormMessage $message): WizardFormInterface
     {
-        $form = $this->handle(new Envelope($message, [new EnableFlushStamp()]));
+        $form = $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
         if (! $form instanceof WizardFormInterface) {
             throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the form.', $message::class));
         }

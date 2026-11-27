@@ -14,6 +14,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
+use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -85,7 +86,7 @@ final class MollieProviderTest extends TestCase
 
         $provider = new MollieProvider($client, $urlGenerator, $this->createStub(ReturnUrlServiceInterface::class), logger: $logger);
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(Misconfiguration::class);
         $this->expectExceptionMessage('webhook_url_base');
         $provider->startPayment($payment);
     }

@@ -14,7 +14,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
-use Symfony\Component\Messenger\HandleTrait;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -28,6 +27,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
 
 /**
  * @internal Discount codes in the Sulu admin; managed by everyone who may manage forms. Writes go as messages over
@@ -35,7 +35,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
  */
 final class DiscountCodeAdminController extends AbstractController implements SecuredControllerInterface
 {
-    use HandleTrait;
+    use HandlesSynchronously;
 
     private const int DEFAULT_LIMIT = 20;
 
@@ -97,7 +97,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     public function delete(string $id): JsonResponse
     {
         try {
-            $this->handle(new Envelope(new RemoveDiscountCodeMessage($id), [new EnableFlushStamp()]));
+            $this->handleSynchronously(new Envelope(new RemoveDiscountCodeMessage($id), [new EnableFlushStamp()]));
         } catch (DiscountCodeNotFound) {
             throw new NotFoundHttpException();
         }
@@ -128,7 +128,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     private function write(CreateDiscountCodeMessage|ModifyDiscountCodeMessage $message): DiscountCode
     {
         try {
-            $code = $this->handle(new Envelope($message, [new EnableFlushStamp()]));
+            $code = $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
         } catch (DiscountCodeNotFound) {
             throw new NotFoundHttpException();
         } catch (InvalidDiscountCode $exception) {

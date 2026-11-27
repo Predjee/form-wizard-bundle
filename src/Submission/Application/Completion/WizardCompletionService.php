@@ -9,6 +9,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
@@ -176,7 +177,7 @@ final readonly class WizardCompletionService
 
         $result = $envelope->last(HandledStamp::class)?->getResult();
         if (! $result instanceof CompleteWizardResult) {
-            throw new \LogicException(\sprintf('"%s" must be handled synchronously by exactly one handler.', CompleteWizard::class));
+            throw Misconfiguration::synchronousMessage(CompleteWizard::class);
         }
 
         return $result;

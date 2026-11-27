@@ -18,6 +18,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
@@ -64,7 +65,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
         if ($webhookUrl === null) {
             $this->logger->error('Mollie cannot reach the payment webhook on localhost: set yiggle_form_wizard.commerce.payment.mollie.webhook_url_base.');
 
-            throw new \LogicException('Mollie cannot call a webhook on localhost. Set "yiggle_form_wizard.commerce.payment.mollie.webhook_url_base" to a public tunnel URL, or use the "fake" payment provider for local testing.');
+            throw Misconfiguration::mollieWebhookOnLocalhost();
         }
 
         $redirectUrl = $this->buildRedirectUrl($submission);
@@ -129,7 +130,7 @@ final readonly class MollieProvider implements PaymentProviderInterface
 
     private function client(): MollieApiClient
     {
-        return $this->mollie ?? throw new \LogicException('Mollie is not configured: no API client.');
+        return $this->mollie ?? throw Misconfiguration::mollieNotConfigured();
     }
 
     private function isFullyRefunded(Payment $payment): bool

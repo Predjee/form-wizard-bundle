@@ -71,14 +71,15 @@ The Flex recipe from `symfony/recipes-contrib` installs (no custom recipe endpoi
 
 - Routes
 - Default configuration
-- Post-install instructions
+- The bundle migrations path (see [Database](#database))
+- Post-install instructions: migrate, build the Sulu admin, route Messenger and run `bin/console yiggle:form-wizard:check`
 
 ---
 
 ## Database
 
-The bundle owns its tables (`fw_*`) and ships the migrations for them. Register the bundle's migrations path
-once:
+The bundle owns its tables (`fw_*`) and ships the migrations for them. The recipe registers the bundle's migrations path; without
+the recipe, register it once:
 
 ```yaml
 # config/packages/doctrine_migrations.yaml
