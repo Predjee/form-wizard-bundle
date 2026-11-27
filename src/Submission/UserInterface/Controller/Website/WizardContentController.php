@@ -13,10 +13,15 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
 use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
 
 /**
- * @internal Controller used by Sulu content rendering.
+ * Sulu page controller for pages that mount a wizard.
+ *
+ * @api class name and `indexAction` are referenced from host page templates (`<controller>`); the rest is internal
  */
 final class WizardContentController extends ContentController
 {
+    /**
+     * @internal
+     */
     public function __construct(
         private readonly WizardRuntime $wizardRuntime,
         private readonly HybridWizardMountResolver $mountResolver,

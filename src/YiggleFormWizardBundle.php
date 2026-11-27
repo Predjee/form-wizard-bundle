@@ -29,6 +29,8 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionR
 /**
  * Composition root: only wires. The configuration tree lives in config/definition.php, services and prepended
  * configuration per context in config/services/ and config/prepend/ (ADR 013 §6).
+ *
+ * @api registered by the host in config/bundles.php
  */
 final class YiggleFormWizardBundle extends AbstractBundle
 {

@@ -203,9 +203,8 @@ handlers with the same key fail the container build.
 `_expiration` parameter.
 
 **Completion.** `WizardCompletionInterface` and `WizardManager` are gone: dispatch
-`Submission\Application\Message\CompleteWizard` on the message bus. `WizardSubmissionCreatorInterface::create()`
-returns `['submission' => …, 'held' => bool]`; `held` is true when a completion gate (`CompletionGateInterface`)
-holds the submission for payment.
+`Submission\Application\Message\CompleteWizard` on the message bus. Creating the submission is internal; a completion
+gate (`CompletionGateInterface`) decides whether it is held for payment.
 
 **Notifications.** `WizardNotifierInterface`, `NotificationService` and the `yiggle_form_wizard.wizard_notifier` tag
 are gone: listen to `WizardSubmissionCompletedEvent` or configure a webhook. Send mails through
@@ -215,10 +214,9 @@ are gone: listen to `WizardSubmissionCompletedEvent` or configure a webhook. Sen
 
 - `EventBusInterface` is gone: inject `Symfony\Contracts\EventDispatcher\EventDispatcherInterface`.
 - Services read the time from `Psr\Clock\ClockInterface`; tests can pass a `MockClock`.
-- `FieldValueMapperInterface::map()` and `WizardMountResolverInterface` lost their interfaces; type-hint
-  `FieldValueMapper` and `HybridWizardMountResolver` if you must.
-- `WizardReceiptInterface` gained `getCurrency()`, `hasVat()`, `getVatBreakdown()`, `getVatCents()` and
-  `getSubtotalCents()`.
+- `FieldValueMapperInterface` and `WizardMountResolverInterface` are gone; mapping answers and resolving the wizard
+  mount are internal.
+- The receipt model is internal now.
 - `WizardPaymentInitiatedEvent` and `WizardPaymentFailedEvent` carry the `SubmissionPayment`.
 - `EntityManager::getRepository()` for the bundle entities returns Doctrine's default repository; inject the
   repository interfaces instead.

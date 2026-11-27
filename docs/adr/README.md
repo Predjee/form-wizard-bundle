@@ -15,6 +15,7 @@ reopen settled questions without new arguments.
 | [002](002-domain-events.md) | Publish lifecycle facts as synchronous domain events in `<Context>/Domain/Event` | Accepted | `Submission`, `Commerce`, `Webhook` |
 | [003](003-admin-writes-via-sulu-message-bus.md) | Send admin writes as messages over `sulu_message_bus` | Accepted | `Form`, `Commerce` |
 | [004](004-sulu-activity-trash-references.md) | Integrate forms with Sulu Activity, Trash and References | Accepted | `Form`, `Submission` |
+| [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
 
 ## Status legend
 

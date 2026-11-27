@@ -77,6 +77,8 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
 
     /**
      * @return iterable<WizardSubmissionInterface>
+     *
+     * @internal port of the CSV export, not part of the repository's public API
      */
     public function iterateForExport(string $formUuid, SubmissionExportFilter $filter): iterable
     {
@@ -109,6 +111,8 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
      * Newest first. The search matches the reference or any answer, e.g. an email address or a name.
      *
      * @return array{items: list<WizardSubmissionInterface>, total: int}
+     *
+     * @internal port of the admin submission list, not part of the repository's public API
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array
     {

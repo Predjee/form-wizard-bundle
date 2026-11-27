@@ -7,7 +7,9 @@ namespace Yiggle\FormWizardBundle\Form\Application\Validation;
 /**
  * Thrown when an admin submits a wizard definition that cannot be stored.
  *
- * @internal
+ * Throw it from a `WizardFormAdminSectionInterface::write()` to answer with a readable 422.
+ *
+ * @api
  */
 final class InvalidWizardDefinition extends \InvalidArgumentException
 {

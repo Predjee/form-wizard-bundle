@@ -53,10 +53,11 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Live validation keeps an empty `#{id}_errors` container per field and its streams use `update`; the Stimulus identifier is `field-validation`.
 - Fields are ordered by position on the website.
 - Yes/no answers are `TranslatableMessage` objects instead of `__trans__:` strings.
-- Receipts carry currency and VAT (`WizardReceiptInterface::getCurrency()`, `getVatBreakdown()`, …) and quantity lines no longer contain a currency sign.
+- Receipts carry currency and VAT and quantity lines no longer contain a currency sign.
 - Payment provider webhooks answer an empty HTTP 200 for known and unknown transactions and HTTP 404 on a provider mismatch.
 - Admin, export and submission data are protected by the Sulu contexts `yiggle.dynamic_form_wizard_submissions` and `yiggle.dynamic_form_wizard_processing`; grant them to your roles.
 - Doctrine ORM 2 is no longer supported; ORM 3 with DBAL 4.5+ is required. Symfony 8 works with `doctrine/doctrine-bundle` 3.
+- Public API: every class is either `@api` or `@internal`, and `@api` signatures expose only `@api` types. Newly `@api`: `SubmissionPaymentRepositoryInterface`, `FormPaymentSettingsRepositoryInterface`, `PaymentSettings`, `PaymentMode`, `ReturnUrlServiceInterface`, `InvalidWizardDefinition` and the bundle class; the async messages and `WizardContentController` by class name only. The receipt model, submission creation and the admin write messages are `@internal`.
 - New requirements: `doctrine/migrations`, `symfony/messenger`, `symfony/html-sanitizer`, `symfony/http-client`, `symfony/clock`, `twig/intl-extra`, `league/flysystem` and `league/flysystem-local`.
 
 ### Deprecated

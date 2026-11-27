@@ -81,8 +81,8 @@ sequenceDiagram
 - Admin writes need `sulu/messenger`. That is already a dependency of `sulu/sulu`, and the admin only exists with Sulu.
 - Code calling `WizardFormRepositoryInterface::remove()` outside the bus must flush itself. The method is new in
   0.5.0, so no released caller relies on the old behaviour.
-- The messages are `@internal` for now. Whether hosts may dispatch them is decided with the public API markers
-  (FW-838).
+- The messages are `@internal`; hosts change forms through the repositories and models
+  ([ADR 005](005-public-api-boundary.md)).
 
 ## Alternatives considered
 

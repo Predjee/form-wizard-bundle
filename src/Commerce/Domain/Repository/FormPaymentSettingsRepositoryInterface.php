@@ -8,7 +8,9 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
- * @internal
+ * Payment settings per form; the form itself does not know them.
+ *
+ * @api
  */
 interface FormPaymentSettingsRepositoryInterface
 {
