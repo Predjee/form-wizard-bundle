@@ -1,0 +1,134 @@
+# ADR 006: Treat every website request as untrusted visitor input and secure each surface on the server
+
+## Status
+
+Accepted (2026-11-27)
+
+## Context
+
+0.5.0 is the first release recommended for production hosts. The website side of the bundle accepts anonymous input:
+wizard steps, file uploads, page links that fill in answers, discount codes, receipt previews and payment callbacks.
+The admin side is reached through Sulu's admin API, and outgoing webhooks post submission data to third parties.
+
+Before 0.5.0 the controls existed, but nobody had written down which party is trusted for what. A review of the
+public surface (uploads, webhooks, payment callbacks, discount codes, spam guard, CSRF, admin authorisation, mail
+headers, Twig escaping and exports) found four real gaps: a race between two payment callbacks, discount codes that
+the receipt preview applied without the step's checks, mail templates that expanded placeholders inside answers, and
+CSV exports that left full-width formula prefixes active. They are fixed; this ADR records the model they were fixed
+against, so the next feature does not reopen it.
+
+## Decision
+
+1. **Trust boundaries.** There are four parties, and only the server decides:
+
+   ```mermaid
+   flowchart LR
+       V[Visitor browser<br/>untrusted] -->|wizard, uploads, previews, links| W[Website kernel]
+       P[Payment provider<br/>trusted only via its API] -->|callback with transaction id| W
+       W -->|fetchStatus| P
+       E[Editor in Sulu admin<br/>trusted per permission] -->|/admin/api/fw| A[Admin kernel]
+       W --> D[(fw_* tables, upload storage)]
+       A --> D
+       D -->|Messenger worker| R[Webhook receiver<br/>verifies signature]
+   ```
+
+2. **Visitor input is validated per field on the server.** Every step is a Symfony form built by
+   `DynamicWizardStepType`, with CSRF protection from `framework.csrf_protection`. Field type handlers validate the
+   value; client-side checks are a convenience only. Values from a page link (`WizardPrefill`) pass the same field
+   validation. Fixed-value and locked fields are *enforced*: the server writes the configured or linked value and
+   ignores what the browser posts.
+3. **Spam and abuse limits run per session and per IP address.** `SpamGuard` combines a honeypot field
+   (`_fw_hp`), a minimum time between opening and finishing a wizard, and fixed-window limits in the application
+   cache (`AttemptLimiter`) for finished wizards, receipt previews and live validation. `DiscountCodeCheck` limits
+   wrong discount codes per IP address and is the only place that decides whether a code applies, for both the step
+   and the receipt preview. A captcha (`yiggle_form_wizard.spam_protection.captcha`) is opt-in per form.
+4. **Uploads are private files.** Files are checked against the field's `FileKind` MIME types and its size limit
+   (capped by `yiggle_form_wizard.uploads.max_file_size_mb`), stored through `WizardFileStorageInterface` outside the
+   web root, and never served by a public URL. During the wizard, `SessionUploadOwnership` ties each file to the
+   visitor's session; afterwards only `SubmissionFileDownloadController` serves it, behind the Sulu security context
+   `SubmissionAdminKeys::SECURITY_CONTEXT`, with a `Content-Disposition` attachment header built by `HeaderUtils`.
+5. **Payments follow a pull model.** `PaymentWebhookController` accepts only a transaction id. `PaymentStatusProcessor`
+   asks the provider for the status (`PaymentProviderInterface::fetchStatus`) instead of trusting the callback body,
+   and `SubmissionPaymentRepositoryInterface::claimTransition` moves the status with a compare-and-set, so two
+   concurrent callbacks complete a submission once. The amount is set by the server when the payment is created and
+   never read from the browser or the callback.
+6. **Admin access goes through Sulu permissions.** Every admin controller implements `SecuredControllerInterface`
+   with one of three security contexts in the *Form Wizard* group:
+   - `FormAdminPermissions::SECURITY_CONTEXT`: forms, discount codes, webhook attempts and test mails;
+   - `SubmissionAdminKeys::SECURITY_CONTEXT`: submissions, exports, file downloads and resent confirmations;
+   - `ProcessingAdminKeys::SECURITY_CONTEXT`: the processing dashboard.
+
+   The admin classes (`FormAdmin`, `SubmissionAdmin`, `ProcessingAdmin`, `CommerceAdmin`, `WebhookAdmin`) only
+   register views the user has permission for. Form settings, webhook secrets included, are readable with view
+   permission on forms; answers need view permission on submissions.
+7. **Output is escaped where it is rendered.** Twig auto-escaping stays on for mails and admin templates; answers are
+   never marked safe. `MailTemplateRenderer` replaces placeholders in a single pass, so a placeholder typed into an
+   answer stays literal text. Mail headers are built through Symfony Mime, which rejects line breaks in addresses and
+   subjects. CSV and spreadsheet exports prefix values that start with a formula character, full-width forms included.
+8. **Outgoing webhooks are signed, and receivers verify.** `SendWebhookHandler` sends
+   `X-Form-Wizard-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<body>">` with the webhook's secret, plus
+   `X-Form-Wizard-Event` and an `X-Form-Wizard-Delivery` id derived from submission, webhook and event, so retries
+   repeat it. Replay protection is the receiver's job: it checks
+   the signature, rejects old timestamps and ignores a delivery id it has already seen. Deliveries go through
+   `NoPrivateNetworkHttpClient`, so a webhook URL cannot reach private or loopback addresses (no SSRF into the host's
+   network); such a delivery fails once and is not retried.
+
+### Accepted risks
+
+- **Prefilled and locked values are visitor input.** Anyone can change a page link. A locked field stops the visitor
+  from editing the value in the wizard, not from opening a link with another value. Never put a price, a discount or
+  an access decision in a link parameter; use a discount code or a separate form instead.
+- **IP-based limits need `trusted_proxies`.** Behind a load balancer or CDN every visitor shares the proxy's address
+  unless `framework.trusted_proxies` and `trusted_headers` are set. The limits then hit all visitors at once, or none
+  when the proxy rotates addresses.
+- **The fake payment provider can be forced on.** It is enabled in debug mode only, unless a host sets
+  `yiggle_form_wizard.commerce.payment.fake.enabled: true`. Its `fw_fake_payment` route lets anyone mark a payment as
+  paid, so that setting must never reach production. The bundle does not refuse it, because staging environments
+  without a provider account need it.
+- **Webhook secrets are stored in plain text.** HMAC needs the secret itself, so it lives in the form's webhook
+  settings in `fw_forms`. Anyone with database access or view permission on forms can read it. Rotate a secret by
+  changing it in the admin and in the receiver.
+- **Limits are best effort.** The fixed-window counters live in the application cache; clearing the cache or using
+  a per-server cache on several servers resets or splits them. They stop casual abuse, not a distributed attack.
+
+## Consequences
+
+*Positive.* A feature that adds a website surface has a checklist: validate per field on the server, limit per IP or
+session, keep files private, read state from the provider, escape on output. Hosts know exactly which settings they
+own (`trusted_proxies`, the fake provider, secrets, captcha).
+
+*Negative.* Some protection depends on host configuration the bundle cannot check, such as proxies and cache
+sharing. Webhook receivers must implement timestamp and delivery-id checks themselves.
+
+## Alternatives considered
+
+- **Sign prefill links.** Makes links tamper-proof but forces editors to generate them through the admin and breaks
+  links shared by hand. Links stay convenience only; anything that must not be changed does not go in a link.
+- **Symfony RateLimiter.** Adds `symfony/rate-limiter` and lock configuration for counters the cache already holds.
+  `AttemptLimiter` keeps the dependency list and hosting requirements small; hosts that need more can put a limiter
+  or WAF in front.
+- **Encrypt webhook secrets at rest.** Moves the problem to a key the same server must read; it protects against a
+  leaked database dump only, at the cost of a key-management step for every host.
+- **Refuse the fake provider when `kernel.debug` is false.** Blocks staging environments that run without debug and
+  without a provider account.
+
+## Affected contexts
+
+`Submission` (UserInterface: flow, field types, spam guard, file download), `Upload`, `Commerce` (payment
+processing, discount codes), `Mail` (templates), `Webhook` (delivery), `Form` (webhook settings, admin permissions).
+
+## Enforcement
+
+- `tests/Unit/Submission/UserInterface/Security/SpamGuardTest.php` and
+  `tests/Functional/Submission/SpamProtectionFunctionalTest.php`: honeypot, timing and per-IP limits.
+- `tests/Unit/Submission/UserInterface/Flow/WizardPrefillTest.php` and
+  `tests/Functional/Submission/WizardPrefillFunctionalTest.php`: link values are validated and locked fields
+  enforced.
+- `tests/Unit/Commerce/UserInterface/Discount/DiscountCodeCheckTest.php`: one decision and limit for discount codes.
+- `tests/Unit/Mail/Application/Template/MailTemplateRendererTest.php`: placeholders inside answers stay literal.
+- `tests/Unit/Submission/Infrastructure/Export/XlsxWriterTest.php` and
+  `tests/Functional/Submission/ExportControllerFunctionalTest.php`: formula prefixes and export access.
+- `tests/Functional/Webhook/WebhookDeliveryFunctionalTest.php`: signature header format and private addresses
+  refused.
+- Code review for the rest: CSRF and auto-escaping are framework defaults a test cannot meaningfully lock, and a new
+  admin controller must implement `SecuredControllerInterface`, which reviewers check against this ADR.
