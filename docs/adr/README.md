@@ -20,6 +20,10 @@ reopen settled questions without new arguments.
 | [007](007-bounded-contexts-as-vertical-slices.md) | Split the bundle into bounded contexts as vertical slices with one-way dependencies | Accepted | all |
 | [008](008-extension-model.md) | Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only | Accepted | `Form`, `Submission`, `Mail`, `Commerce`, `Shared` |
 | [009](009-forms-core-commerce-optional.md) | Keep forms and mails as the core and make Commerce an optional context the core never depends on | Accepted | `Commerce`, `Form`, `Submission` |
+| [010](010-asynchronous-submission-processing.md) | Store the submission in the request and send mails and webhooks through Messenger afterwards | Accepted | `Submission`, `Mail`, `Webhook`, `Processing`, `Commerce` |
+| [011](011-one-condition-evaluator.md) | Evaluate visibility conditions with one evaluator on the server and a tested port in the browser | Accepted | `Form`, `Submission`, `Mail`, `Webhook`, `Commerce` |
+| [012](012-bundle-owned-migrations.md) | Ship the schema as bundle migrations with explicit column names and keep Doctrine behind repository interfaces | Accepted | all with persistence |
+| [013](013-frontend-assets-per-context.md) | Ship website assets for AssetMapper without a build and admin assets as a Sulu admin package | Accepted | `Submission`, `Commerce`, `Form`, `Mail`, `Processing`, `Shared` |
 
 ## Status legend
 

@@ -1,0 +1,87 @@
+# ADR 012: Ship the schema as bundle migrations with explicit column names and keep Doctrine behind repository interfaces
+
+## Status
+
+Accepted (2026-11-27)
+
+## Context
+
+Up to 0.4 the bundle shipped entity mappings only; hosts created the tables with `doctrine:migrations:diff`.
+The result depended on the host's naming strategy (camelCase columns on Doctrine's default, snake_case on the
+underscore strategy), every host owned a slightly different migration, and an upgrade that moves data (payment
+attempts, statuses) could not be shipped at all.
+
+Hosts can also replace models (`yiggle_form_wizard.objects`, [ADR 008](008-extension-model.md)), run MySQL or
+MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.4.2 with the same command.
+
+## Decision
+
+1. **The bundle owns its migrations.** `migrations/` holds them under the namespace
+   `Yiggle\FormWizardBundle\Migrations`; the Flex recipe adds that path to `doctrine_migrations.migrations_paths`.
+   Hosts run `doctrine:migrations:migrate` and never diff the bundle tables.
+
+2. **A baseline and guarded upgrades.** `Version20260401000000` is the v0.4.2 schema and is skipped when
+   `fw_forms` exists. Every later migration checks what the database already has before each step, so one path
+   serves a fresh install, a v0.4.2 host on either naming strategy and a host that created part of the schema
+   itself (`Version20261125120000` renames camelCase columns, adds what is missing, moves data, then drops old
+   columns). Table specs are declared through `Shared\Infrastructure\Doctrine\Migration\MigrationSchema`, and
+   every statement goes through `addSql()` so `--dry-run` and `--write-sql` show it.
+
+3. **Explicit names in the mapping.** Every `#[ORM\Column]` and `#[ORM\JoinColumn]` of the bundle's models
+   names its column (`name: 'created_at'`), and tables, indexes and foreign keys are named, so the schema is the
+   same on every naming strategy and matches the migrations. Mappings are attribute mappings prepended per
+   context (`config/prepend/*.php`); `ResolveTargetEntitiesPass` resolves the aggregate interfaces to the
+   configured models.
+
+4. **Doctrine stays in Infrastructure.** Aggregates are loaded and stored through repository interfaces in each
+   context's `Domain\Repository` (`WizardFormRepositoryInterface`, `WizardSubmissionRepositoryInterface`,
+   `WebhookAttemptRepositoryInterface`, the Commerce repositories); read models and logs the application needs
+   are ports in `Application` (`SentMailLogInterface`, `SubmissionAdminQueryInterface`,
+   `ProcessingQueryInterface`). Implementations live in `<Context>\Infrastructure\Doctrine`. Domain models may
+   carry mapping attributes, nothing more of Doctrine.
+
+```mermaid
+flowchart TD
+    Migrate[doctrine:migrations:migrate] --> Has{fw_forms exists?}
+    Has -->|no| Baseline[Version20260401000000 creates v0.4.2 schema]
+    Has -->|yes| Skip[baseline skipped]
+    Baseline --> Upgrade[Version20261125120000]
+    Skip --> Upgrade
+    Upgrade --> Steps[each step guarded: rename, add, move data, drop]
+    Steps --> Mapping[schema equals ORM mapping]
+```
+
+## Consequences
+
+*Positive.* Every host gets the same schema; upgrades that move data ship with the release; a fresh install and
+an upgrade are tested against the ORM mapping. Application code can be tested without a database.
+
+*Negative.* Every mapping change needs a hand-written, guarded migration and a test, and the explicit names make
+attributes longer. A host that replaces a model and adds columns writes its own migration for those columns.
+Guards make migrations longer than a generated diff.
+
+## Alternatives considered
+
+- **Keep `migrations:diff` in the host.** Rejected: schemas drift per host and data moves cannot be shipped.
+- **Require the underscore naming strategy.** Rejected: hosts on Doctrine's default would have to change their
+  own tables; explicit names cost nothing at runtime.
+- **One migration per release without guards.** Rejected: hosts that already created part of the 0.5 schema, or
+  installed fresh after the baseline, would fail halfway.
+- **Doctrine repositories injected directly.** Rejected: ties application code to the ORM and makes the
+  `@api` repository contracts depend on Doctrine's API.
+
+## Affected contexts
+
+All contexts with persistence: `Form`, `Submission`, `Mail`, `Webhook`, `Processing`, `Commerce`; `Shared`
+(`MigrationSchema`, `ResolveTargetEntitiesPass`); `migrations/`.
+
+## Enforcement
+
+- `tests/Integration/Migration/MySqlMigrationTest.php`: a fresh install and a v0.4.2 database both end equal to
+  the ORM mapping.
+- `tests/Integration/Migration/Version20261125120000Test.php`: data moves, camelCase renames, re-running is
+  skipped.
+- `tests/Functional/Shared/NamingStrategyFunctionalTest.php`: the schema is the same on the default and the
+  underscore naming strategy, so a missing explicit name fails.
+- `composer deptrac` (`deptrac.php`): `Domain` and `Application` may use only Doctrine's mapping, DBAL types and
+  collections, not the entity manager.
