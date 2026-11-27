@@ -118,6 +118,26 @@ final class PaymentStatusProcessorTest extends TestCase
         $processor->processByTransactionId('test', 'tr_123');
     }
 
+    public function testConcurrentRequestThatLosesTheClaimLeavesFollowUpsToTheWinner(): void
+    {
+        $payment = $this->payment(PaymentStatus::Pending);
+        $this->payments->claimedElsewhere[] = $payment;
+        $repo = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $repo->expects(self::never())->method('save');
+        $provider = new TestPaymentProvider();
+        $provider->status = PaymentStatus::Completed;
+        $registry = $this->createStub(PaymentProviderRegistryInterface::class);
+        $registry->method('get')->willReturn($provider);
+        $events = $this->createMock(EventDispatcherInterface::class);
+        $events->expects(self::never())->method('dispatch');
+        $bus = $this->createMock(MessageBusInterface::class);
+        $bus->expects(self::never())->method('dispatch');
+        $processor = new PaymentStatusProcessor($repo, $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments));
+
+        self::assertSame(PaymentStatus::Completed, $processor->processByTransactionId('test', 'tr_123'));
+        self::assertSame(PaymentStatus::Pending, $payment->getStatus());
+    }
+
     #[DataProvider('failedTransitions')]
     public function testFailedPaymentQueuesTheFailedMailOnce(PaymentStatus $from, PaymentStatus $to, bool $enabled, bool $expectMail): void
     {

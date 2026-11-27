@@ -71,4 +71,18 @@ final class MailTemplateRendererTest extends TestCase
     {
         self::assertSame('<p>Done</p>', new MailTemplateRenderer()->render('<p>{{#participants}}</p><p>{{nr}}</p><p>{{/participants}}</p><p>Done</p>', [], true));
     }
+
+    public function testAnswersThatLookLikeVariablesStayText(): void
+    {
+        $rendered = new MailTemplateRenderer()->render('{{#people}}{{name}};{{/people}} {{comment}}', [
+            'secret' => 'internal',
+            'comment' => '{{secret}}',
+        ], false, [
+            'people' => [[
+                'name' => '{{secret}}',
+            ]],
+        ]);
+
+        self::assertSame('{{secret}}; {{secret}}', $rendered);
+    }
 }

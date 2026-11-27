@@ -44,10 +44,12 @@ final class SubmissionFileDownloadController extends AbstractController implemen
         });
         // Always a download with a neutral type, so an uploaded file is never rendered in the admin's browser.
         $response->headers->set('Content-Type', 'application/octet-stream');
+        // The header rejects "/" and "\\" in names and "%" or non-ASCII in the fallback; "100%.pdf" must still download.
+        $name = str_replace(['/', '\\'], '_', $reference->name);
         $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(
             HeaderUtils::DISPOSITION_ATTACHMENT,
-            $reference->name,
-            preg_replace('/[^\x20-\x7E]/', '_', $reference->name) ?: 'file',
+            $name,
+            preg_replace('/[^\x20-\x7E]|%/u', '_', $name) ?: 'file',
         ));
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 

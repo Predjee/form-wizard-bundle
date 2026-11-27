@@ -68,6 +68,23 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
+    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool
+    {
+        $changed = $this->createQueryBuilder('p')
+            ->update()
+            ->set('p.status', ':to')
+            ->andWhere('p.id = :id')
+            ->andWhere('p.status = :from')
+            ->setParameter('to', $to->value)
+            ->setParameter('id', $payment->getId())
+            ->setParameter('from', $from->value)
+            ->getQuery()
+            ->execute();
+
+        return $changed === 1;
+    }
+
+    #[\Override]
     public function countOpen(\DateTimeImmutable $createdAfter, \DateTimeImmutable $createdBefore): int
     {
         return (int) $this->createQueryBuilder('p')

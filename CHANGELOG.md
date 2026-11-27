@@ -80,6 +80,8 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Payment return screens follow the provider status, payment initiation failures no longer show success, and failed payments can be retried on the same submission.
 - Completed and refunded submissions are protected from stale payment status updates.
 - A confirmation is not sent twice when `ProcessSubmission` is handled twice.
+- A payment webhook and the customer's return arriving at the same moment complete the submission once, so a discount use and the completed webhook are no longer counted or sent twice.
+- Uploaded files whose name contains `%` download again instead of failing.
 
 ### Security
 - Signed payment return URLs sign the submission and expire after 24 hours; older links no longer complete a wizard.
@@ -91,6 +93,9 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Text inputs have a server-side maximum length, repeatable groups a row limit (`limits.max_repeatable_rows`, 50) and upload fields a file count limit.
 - CSV and Excel exports are protected against formula injection.
 - Webhooks only call public https addresses, checked on save and after DNS resolution on send.
+- The live receipt counts unknown discount codes against the same attempt limit as the form step, so codes cannot be guessed through it; the discount field refreshes the receipt when the code is finished, not on every keystroke.
+- Answers inside a repeatable group block in a mail text are no longer read as `{{variables}}`.
+- CSV exports also neutralise the full-width formula characters `＝＋－＠`.
 
 ## [0.2.0] - 2026-03-06
 

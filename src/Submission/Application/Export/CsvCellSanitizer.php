@@ -9,14 +9,13 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Export;
  */
 final readonly class CsvCellSanitizer
 {
-    private const array FORMULA_PREFIXES = ['=', '+', '-', '@', "\t", "\r"];
+    /**
+     * Excel also reads the full-width forms of = + - @ as formula starts.
+     */
+    private const string FORMULA_START = '/^[=+\-@\t\r\x{FF1D}\x{FF0B}\x{FF0D}\x{FF20}]/u';
 
     public function sanitize(string $value): string
     {
-        if ($value === '' || ! \in_array($value[0], self::FORMULA_PREFIXES, true)) {
-            return $value;
-        }
-
-        return "'" . $value;
+        return preg_match(self::FORMULA_START, $value) === 1 ? "'" . $value : $value;
     }
 }

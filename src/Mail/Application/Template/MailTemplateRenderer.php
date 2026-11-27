@@ -15,9 +15,10 @@ final readonly class MailTemplateRenderer
     private const string VARIABLE = '/\{\{\s*([A-Za-z0-9_.-]+)\s*(?:\|([^{}]*))?\}\}/';
 
     /**
-     * {{#group}} … {{/group}}: repeated once per row of a repeatable group.
+     * A {{#group}} … {{/group}} loop (repeated once per row of a repeatable group) or a single variable, matched in
+     * one pass so a replaced value is never scanned again: an answer that reads "{{other}}" stays text.
      */
-    private const string LOOP = '/\{\{\s*#\s*([A-Za-z0-9_-]+)\s*\}\}(.*?)\{\{\s*\/\s*\1\s*\}\}/s';
+    private const string TOKEN = '/\{\{\s*#\s*(?<loop>[A-Za-z0-9_-]+)\s*\}\}(?<body>.*?)\{\{\s*\/\s*\k<loop>\s*\}\}|\{\{\s*(?<name>[A-Za-z0-9_.-]+)\s*(?:\|(?<fallback>[^{}]*))?\}\}/s';
 
     /**
      * @param array<string, string> $variables
@@ -29,17 +30,18 @@ final readonly class MailTemplateRenderer
             return '';
         }
 
-        // Loops first: inside a loop, row fields (and "nr") take precedence over form-wide variables.
-        $text = (string) preg_replace_callback(self::LOOP, function (array $match) use ($variables, $html, $lists): string {
-            $rows = $lists[$match[1]] ?? [];
+        $rendered = (string) preg_replace_callback(self::TOKEN, function (array $match) use ($variables, $html, $lists): string {
+            if ($match['loop'] === null) {
+                return $this->value($variables, (string) $match['name'], $match['fallback'], $html);
+            }
 
+            // Inside a loop, row fields (and "nr") take precedence over form-wide variables.
             return implode('', array_map(
-                fn (array $row): string => $this->replace($match[2], [...$variables, ...$row], $html),
-                $rows,
+                fn (array $row): string => $this->replace((string) $match['body'], [...$variables, ...$row], $html),
+                $lists[$match['loop']] ?? [],
             ));
-        }, $text);
+        }, $text, flags: \PREG_UNMATCHED_AS_NULL);
 
-        $rendered = $this->replace($text, $variables, $html);
         if ($html) {
             // A loop around editor paragraphs leaves empty <p></p> pairs behind.
             return (string) preg_replace('#<p>(\s|&nbsp;)*</p>#i', '', $rendered);
@@ -53,13 +55,23 @@ final readonly class MailTemplateRenderer
      */
     private function replace(string $text, array $variables, bool $html): string
     {
-        return (string) preg_replace_callback(self::VARIABLE, static function (array $match) use ($variables, $html): string {
-            $value = $variables[$match[1]] ?? '';
-            if (trim($value) === '') {
-                $value = trim($match[2] ?? '');
-            }
+        return (string) preg_replace_callback(
+            self::VARIABLE,
+            fn (array $match): string => $this->value($variables, $match[1], $match[2] ?? null, $html),
+            $text,
+        );
+    }
 
-            return $html ? htmlspecialchars($value, \ENT_QUOTES | \ENT_HTML5) : $value;
-        }, $text);
+    /**
+     * @param array<string, string> $variables
+     */
+    private function value(array $variables, string $name, ?string $fallback, bool $html): string
+    {
+        $value = $variables[$name] ?? '';
+        if (trim($value) === '') {
+            $value = trim($fallback ?? '');
+        }
+
+        return $html ? htmlspecialchars($value, \ENT_QUOTES | \ENT_HTML5) : $value;
     }
 }

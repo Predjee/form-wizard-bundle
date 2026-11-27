@@ -15,8 +15,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeCheck;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\DiscountCodeField;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\ReceiptTriggerDecider;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryDiscountCodes;
@@ -94,7 +94,7 @@ final class DiscountCodeFieldTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnArgument(0);
 
-        $field = new DiscountCodeField($resolver, $this->limiter, $requests, new ReceiptTriggerDecider(), $translator, $maxAttempts, 3600);
+        $field = new DiscountCodeField($resolver, new DiscountCodeCheck($resolver, $this->limiter, $requests, $maxAttempts, 3600), $translator);
         $definition = $field->definition($form);
         self::assertNotNull($definition);
         $options = $definition[1];

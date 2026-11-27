@@ -57,9 +57,15 @@ final readonly class PaymentStatusProcessor
         $newStatus = $provider->fetchStatus($transactionId);
         $oldStatus = $payment->getStatus();
 
-        if (! $payment->transitionTo($newStatus)) {
-            return $payment->getStatus();
+        if ($newStatus === $oldStatus || ! $oldStatus->canTransitionTo($newStatus)) {
+            return $oldStatus;
         }
+        // The webhook and the customer's return often arrive together; only the request that claims the change
+        // completes the submission, so follow-ups (discount use, webhooks, mails) run once.
+        if (! $this->payments->claimTransition($payment, $oldStatus, $newStatus)) {
+            return $newStatus;
+        }
+        $payment->transitionTo($newStatus);
 
         $submission = $payment->getSubmission();
         // A cancelled submission stays cancelled, even when an old attempt is paid after all.

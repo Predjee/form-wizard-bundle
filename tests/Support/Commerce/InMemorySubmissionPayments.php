@@ -12,6 +12,13 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInterface
 {
     /**
+     * Payments listed here lose the claim, as if a concurrent request changed their status first.
+     *
+     * @var list<SubmissionPayment>
+     */
+    public array $claimedElsewhere = [];
+
+    /**
      * @var list<SubmissionPayment>
      */
     private array $payments = [];
@@ -55,6 +62,12 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
     public function findByProviderReference(string $providerReference): ?SubmissionPayment
     {
         return array_find($this->payments, static fn (SubmissionPayment $payment): bool => $payment->getProviderReference() === $providerReference);
+    }
+
+    #[\Override]
+    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool
+    {
+        return $payment->getStatus() === $from && ! \in_array($payment, $this->claimedElsewhere, true);
     }
 
     #[\Override]

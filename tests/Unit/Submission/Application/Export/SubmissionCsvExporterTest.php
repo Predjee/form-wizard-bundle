@@ -46,6 +46,10 @@ final class SubmissionCsvExporterTest extends TestCase
         yield 'at sign' => ['@SUM(1, 1)'];
         yield 'tab' => ["\t=SUM(1, 1)"];
         yield 'carriage return' => ["\r=SUM(1, 1)"];
+        yield 'full-width equals' => ['＝HYPERLINK("https://evil.tld")'];
+        yield 'full-width plus' => ['＋SUM(1, 1)'];
+        yield 'full-width minus' => ['－SUM(1, 1)'];
+        yield 'full-width at sign' => ['＠SUM(1, 1)'];
     }
 
     #[DataProvider('safeGeneratedCellProvider')]

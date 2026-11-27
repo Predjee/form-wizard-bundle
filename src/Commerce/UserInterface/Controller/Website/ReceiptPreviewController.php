@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
+use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeCheck;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill;
@@ -24,6 +25,7 @@ final class ReceiptPreviewController extends AbstractController
         private readonly WizardFormRepositoryInterface $wizardFormRepository,
         private readonly ReceiptResolver $receiptResolver,
         private readonly WizardPrefill $prefill,
+        private readonly DiscountCodeCheck $discountCodes,
         private readonly ?SpamGuard $spamGuard = null,
     ) {
     }
@@ -51,7 +53,7 @@ final class ReceiptPreviewController extends AbstractController
         $receipt = $this->receiptResolver->fromSessionWithPost(
             wizard: $wizard,
             savedArray: is_array($savedArray) ? $savedArray : null,
-            postData: $postData,
+            postData: $this->discountCodes->withoutRejectedCodes($wizard, $postData),
         );
 
         return $this->render('@YiggleFormWizard/commerce/streams/receipt/update.stream.html.twig', [

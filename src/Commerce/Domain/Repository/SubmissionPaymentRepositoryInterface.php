@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
 
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
@@ -30,6 +31,14 @@ interface SubmissionPaymentRepositoryInterface
     public function latestOf(WizardSubmissionInterface $submission): ?SubmissionPayment;
 
     public function findByProviderReference(string $providerReference): ?SubmissionPayment;
+
+    /**
+     * Moves the stored status from $from to $to only while it still is $from, so a webhook and the customer's
+     * return that see the same provider change at the same moment apply it once.
+     *
+     * @return bool false when another request changed the status first
+     */
+    public function claimTransition(SubmissionPayment $payment, PaymentStatus $from, PaymentStatus $to): bool;
 
     /**
      * Payments started in the window that never got a final status, which usually means a missed webhook.
