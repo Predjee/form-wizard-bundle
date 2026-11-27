@@ -64,20 +64,32 @@ final readonly class MailBrandingResolver
     {
         $theme = self::THEME;
         foreach ($this->theme as $key => $value) {
-            if (! \array_key_exists($key, self::THEME)) {
-                continue;
-            }
-            $valid = match (true) {
-                $key === 'font_family' => \is_string($value) && preg_match('/^[A-Za-z0-9 ,\'"-]{1,120}$/D', $value) === 1,
-                str_starts_with($key, 'radius') => \is_int($value) && $value >= 0 && $value <= 40,
-                default => \is_string($value) && preg_match(MailBranding::COLOR_PATTERN, $value) === 1,
-            };
-            if ($valid) {
+            if (\is_string($key) && self::themeTokenError($key, $value) === null) {
                 $theme[$key] = $value;
             }
         }
 
         return $theme;
+    }
+
+    /**
+     * Why a theme token is rejected, or null when it is valid. Shared with the configuration tree, so a wrong
+     * token fails at container build time instead of silently falling back to the default.
+     */
+    public static function themeTokenError(string $key, mixed $value): ?string
+    {
+        if (! \array_key_exists($key, self::THEME)) {
+            return \sprintf('unknown token "%s"; allowed: %s', $key, implode(', ', array_keys(self::THEME)));
+        }
+
+        return match (true) {
+            $key === 'font_family' => \is_string($value) && preg_match('/^[A-Za-z0-9 ,\'"-]{1,120}$/D', $value) === 1
+                ? null : '"font_family" must be a plain font list of at most 120 letters, digits, spaces, commas, quotes or dashes',
+            str_starts_with($key, 'radius') => \is_int($value) && $value >= 0 && $value <= 40
+                ? null : \sprintf('"%s" must be a whole number of pixels between 0 and 40', $key),
+            default => \is_string($value) && preg_match(MailBranding::COLOR_PATTERN, $value) === 1
+                ? null : \sprintf('"%s" must be a hex color like "#0f172a"', $key),
+        };
     }
 
     /**
