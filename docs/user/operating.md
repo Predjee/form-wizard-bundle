@@ -3,7 +3,74 @@
 > **Who is this for:** whoever keeps the site running.
 > **What you will know:** what to monitor, how to handle failed messages and spam, and how to fix common problems.
 
-*Monitoring, failed messages and troubleshooting are being written for 0.5.0.*
+## Monitoring
+
+Open *Yiggle Form Wizard > Processing* (needs `VIEW` on `yiggle.dynamic_form_wizard_processing`). The screen is meant
+for developers and hosting support, uses technical terms and shows no answers or e-mail addresses. The **Overview**
+refreshes every 30 seconds and shows one status per signal:
+
+| Signal | Needs attention when | Usually means |
+|--------|----------------------|---------------|
+| Queue | Messages wait while the consumer is silent (error) | The worker does not run. |
+| Consumer last active | Not active in the last 5 minutes (error) | The worker or its cron line stopped. |
+| Missing confirmation | Paid or free submissions older than 15 minutes without a confirmation (warning) | Mails fail, or the worker does not run. |
+| Open payments | Payments of the last 7 days still open or pending after 60 minutes (warning) | The provider's webhook does not reach the site. |
+
+Below the signals, **Throughput** compares the last 24 hours with the last 7 days: registrations started, paid or
+free, open, failed, cancelled or expired, and mails sent per type.
+
+The dashboard reads the transports named in `processing.queue_transport` and `processing.failure_transport`. A figure
+it cannot read shows as unknown.
+
+Outside the admin, run these after a deploy or from your monitoring:
+
+```bash
+bin/console yiggle:form-wizard:check      # host setup
+bin/console yiggle:form-wizard:validate   # broken rules, mails without receivers, prices that cannot be charged
+bin/console messenger:stats               # messages waiting per transport
+```
+
+Both bundle commands exit with 1 when they find a problem.
+
+## Failed messages
+
+A mail or webhook that keeps failing after Messenger's retries ends up in the failure transport. **Failed messages**
+on the processing dashboard lists them (up to 100): when it failed, which mail or webhook, the form reference, the
+number of retries and the error.
+
+- **Retry** (needs `EDIT`) dispatches the message again and removes it from the failure transport.
+- **Delete** (needs `DELETE`) removes it.
+
+A mail that was already sent is never sent twice, so retrying is always safe. Fix the cause first (see below), then
+retry. **Missing confirmation** lists the submissions without a confirmation; with `EDIT` on
+`yiggle.dynamic_form_wizard_submissions` you can **Send confirmation again** from there.
+
+From the command line:
+
+```bash
+bin/console messenger:failed:show
+bin/console messenger:failed:retry
+```
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| No mails arrive, *Consumer last active* is red | The worker does not run. | Start `messenger:consume async`, or check its cron line, see [Installation](installation.md#6-run-the-worker-and-the-scheduled-commands). |
+| No mails arrive, the worker runs | Mailer DSN wrong, or mails rejected. | Look at **Failed messages** for the error; check `MAILER_DSN`. |
+| Mails end up as spam | The sender address is not allowed by SPF/DKIM of its domain. | Set `notifiers.email.default_from_email` to an address of your own domain. |
+| Payments stay *open*, *Open payments* is orange | Mollie cannot reach the webhook. | Make sure `/_wizard/…` is publicly reachable and not behind a login or firewall; locally, use a tunnel and `webhook_url_base`. |
+| Starting a payment fails on `localhost` | Mollie cannot call `localhost`. | Use the *Test payment* provider or a tunnel, see [Configuration](configuration.md#testing-payments-locally). |
+| Every visitor is blocked by the spam limits | Behind a proxy all visitors share its IP address. | Set `framework.trusted_proxies`, see [Before you go live](#before-you-go-live). |
+| Visitors are rejected as too fast | Autofill finishes the form within `min_seconds`. | Lower `spam_protection.min_seconds`. |
+| The form shows nothing on the page | The form is not published, closed or full, or the Stimulus controllers are not enabled. | Tick *Published*; check *Registrations protection*; check `assets/controllers.json`. |
+| Conditional fields never appear | The `condition` controller is not loaded. | Enable it in `assets/controllers.json`. |
+| The admin misses the form wizard screens or shows old ones | The admin was not rebuilt after an update. | `npm install` in `assets/admin`, then `bin/adminconsole sulu:admin:update-build`. |
+| Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
+| A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See the **Webhook log** tab; ask the receiver to answer `2xx` quickly. |
+| A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:form-wizard:validate` and fix the rule. |
+| `doctrine:migrations:diff` shows `fw_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
+| *Missing confirmation* stays above 0 | Failed mails, or submissions from before the worker ran. | Retry the failed messages, or **Send confirmation again**. |
 
 ## Security
 

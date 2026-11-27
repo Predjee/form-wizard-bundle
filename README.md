@@ -430,7 +430,7 @@ to add the field to its last step.
 
 ### Webhooks
 
-Forms can send every submission to another system: see [docs/webhooks.md](docs/webhooks.md) for the
+Forms can send every submission to another system: see [Building forms](docs/user/building-forms.md#webhooks) for the
 events, the JSON payload, the `X-Form-Wizard-Signature` HMAC signature and retries. Route
 `Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook` to an asynchronous transport.
 
@@ -660,7 +660,7 @@ QA tools include:
 - [Mental Model](docs/mental-model.md)
 - [Extension Points](docs/extension-points.md)
 - [Payment Lifecycle](docs/payment-lifecycle.md)
-- [Webhooks](docs/webhooks.md)
+- [User guide](docs/user/README.md)
 - [Architectural Decision Records](docs/adr/README.md)
 - [Documentation map](docs/README.md)
 

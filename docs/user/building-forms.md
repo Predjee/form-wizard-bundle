@@ -3,5 +3,277 @@
 > **Who is this for:** editors building forms in the Sulu admin.
 > **What you will know:** how to set up steps, fields, conditions, mails, payments and webhooks, and how a visitor moves through the wizard.
 
-*This page is being written for 0.5.0.*
+Forms live under *Yiggle Form Wizard > Forms*. A form has steps, a step has fields, and every finished form becomes a
+submission:
 
+```mermaid
+flowchart LR
+    Form --> Step --> Field
+    Form --> Mail[Mails]
+    Form --> Webhook[Webhooks]
+    Field -. answers .-> Submission
+```
+
+## The form
+
+The *Details* tab holds what applies to the whole form:
+
+- **Title** and **Language.** A form has one language: everything you type is stored once, not per Sulu locale. Mails
+  sent in the background use this language. For a site in two languages, create one form per language.
+  Why: [ADR 001](../adr/001-one-language-per-form.md).
+- **Published.** An unpublished form shows nothing on the website and accepts no submissions; its submissions stay.
+- **Success screen** (title, message, link) shown after finishing, and the **processing** and **failure** texts shown
+  after a payment. Empty fields use the standard texts.
+- **Registrations protection:** a maximum number of registrations, an *Open until* moment and the *Message when full
+  or closed*, see [Capacity](#capacity-and-closing-date). Also *Ask for a captcha*.
+- **Keep submissions:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging).
+
+## Steps
+
+Each step is one page of the wizard, with a title and optional instructions. Visitors move forward with *Next* and back
+with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see.
+
+## Fields
+
+| Field type | Use it for |
+|------------|------------|
+| Text, Multi-line text | Names, remarks. Limited to 255 and 5000 characters. |
+| E-mail, Phone | Contact details. The e-mail field can receive the customer mail. |
+| Date, Whole number, Decimal number | Birth dates, ages, amounts; numbers can have a minimum and maximum. |
+| Checkbox | Consent, yes/no without a price. |
+| Checkbox with price, Yes/no with price | Optional extras, for example a medal for € 3. |
+| Choice with price | One or more options as a list, radio buttons or checkboxes; every option can have a price and *Places*. |
+| Quantity with price | Unit price × quantity, with minimum, maximum, step and default; the receipt shows "3 × € 15,00". |
+| Repeatable group | The same fields for every participant, see [Repeatable groups](#repeatable-groups). |
+| File upload | Attachments, see [File uploads](#file-uploads). |
+| Text / image | An explanation or image between fields. Takes no input. |
+| Hidden value | A value from the page link, or a fixed value, stored without being shown. |
+
+Every field has a label, an optional help text, *Required* and a width. **Prefill via link** gives the field a name for
+the page link: with name `package`, the link `/order?package=gold` fills the field in. Choice fields only accept their
+own option values, numbers must lie within their bounds, and invalid values are ignored. Tick **Visitor may not change a
+value from the link** to show the field locked. Never use a link to grant a price, discount or access; a visitor can
+edit the link.
+
+### Repeatable groups
+
+A repeatable group repeats its fields per row, for example once per participant. Set the minimum and maximum number of
+rows; the server enforces both, and never allows more than the site limit (50 by default). Visitors add and remove rows
+themselves. Prices inside a group count per row. File uploads cannot be used inside a group.
+
+### File uploads
+
+Choose the allowed kinds (*Images*, *PDF*, *Word/Excel*), the maximum size per file, the maximum number of files, and
+whether the mail to you gets the files as attachments or as download links. The customer mail only lists the file
+names. The type is checked on the file content, not its name; SVG is never accepted. Files are downloaded through the
+admin only.
+
+## Conditions: when is a field or step shown?
+
+Every field, every step, every option of a choice field and every field inside a repeatable group has a **When to
+show?** section. Choose *Always show* or *Only show if…* and build a rule as a sentence: *[field] [is] [value]*. Only
+fields that come earlier in the form are offered. With two or more rules, choose whether *all* or *any* must match.
+Inside a repeatable group, *In this row* lets a participant's *Class* depend on the *School* of the same row.
+
+The builder warns when a rule points to a deleted field or option, or can never match. Collapsed blocks show an *Only
+visible under conditions* badge. Run `bin/console yiggle:form-wizard:validate` to check all forms at once.
+
+This is how a visitor moves through a form with conditions:
+
+```mermaid
+flowchart TD
+    Start([Visitor opens the form]) --> Next{Next step exists?}
+    Next -->|No| Finish([Submission stored])
+    Next -->|Yes| StepRule{Step rule met?}
+    StepRule -->|No| Skip[Step skipped] --> Next
+    StepRule -->|Yes| Show[Show step with its visible fields]
+    Show --> Answer[Visitor answers]
+    Answer --> Live[Fields appear and disappear as rules change]
+    Live --> Validate{Visible required fields filled?}
+    Validate -->|No| Show
+    Validate -->|Yes| Next
+```
+
+What a hidden field means:
+
+- It is not required, and its value is not stored, even if the visitor filled it in before it was hidden.
+- Its price does not count; the form's fixed price always does.
+- Mails leave it out, and the export leaves its cell empty.
+
+The server checks every rule again when the visitor finishes, so changing an earlier answer can never leave hidden
+answers behind.
+
+## Mails
+
+The *E-mail* tab has the **mail to you** (one or more receivers) and the **mail to the customer** (sent to the address
+of an e-mail field). Both have a subject and a text.
+
+### Variables
+
+Use **Insert data** below a subject or text to add a variable:
+
+| Variable | Inserts |
+|----------|---------|
+| `{{field_name}}` | The answer of that field; empty when the field was hidden. |
+| `{{nickname\|friend}}` | The answer, or `friend` when it is empty. |
+| `{{reference}}`, `{{date}}`, `{{form}}` | The submission reference, its date and the form title. |
+| `{{total}}`, `{{payment_status}}` | The amount and payment status, on forms with a price. |
+
+For a repeatable group `participants`:
+
+| Variable | Inserts |
+|----------|---------|
+| *Repeat per row (block)* | `{{#participants}}` … `{{/participants}}`: everything between is repeated per row; `{{firstName}}` inside it is the first name of that row, `{{nr}}` its number. |
+| `{{participants}}` | One line per row, for example `1. Jan, Jansen, 5 km`. |
+| `{{participants.count}}` | The number of rows. |
+| `{{participants.firstName}}` | That field of all rows, for example `Jan, Piet`. |
+
+### Rules in mails
+
+Every receiver of the mail to you has a **When to send to this receiver?** section, for example to copy the route team
+only for 25 km. The customer mail can have **Extra texts**, each with its own **When to show this text?** rule. Mails go
+out after the form is finished, so these rules may use any field of the form.
+
+### Look and testing
+
+Under **Look of the mails** you override the site's color, logo and footer for this form, or pick a registered
+template. **Send test mail to me** in the toolbar sends both mails with example answers to your own address, using the
+saved settings.
+
+## Payments
+
+A form takes a payment when its total is above zero. The total is the form's fixed price plus the prices of the visible
+fields. Choose the payment provider on the form (Mollie, or *Test payment* in debug mode).
+
+### Prices, VAT and currency
+
+Every price field has a **VAT rate** (21%, 9%, 0% or exempt) and *Prices are entered excluding VAT*. With rates set,
+receipts and mails show the subtotal excluding VAT, the VAT per rate and the total. VAT is calculated per receipt line
+and rounded half up to whole cents. The **currency** is set per form (EUR by default).
+
+### Discount codes
+
+Manage codes under *Yiggle Form Wizard > Forms > Discount codes*: an amount or percentage, from/until, a maximum number
+of uses and optionally only certain forms. Switch on **Show a discount code field** on a form to add the field to its
+last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
+codes all get the same message. A use counts when the submission is paid or completed without payment.
+
+### Capacity and closing date
+
+With a *Maximum number of registrations* or *Open until*, the form shows the *Message when full or closed* once it is
+full or past the date. Options of a choice field with price can have *Places*: a full option stays visible as "– full"
+but cannot be chosen. Paid and completed submissions hold a place; a submission waiting for payment holds it for 30
+minutes after its payment started. Two visitors can never take the last place. The forms list shows the places taken.
+
+### What happens to a payment
+
+```mermaid
+stateDiagram-v2
+    [*] --> open: visitor goes to the payment page
+    open --> pending: bank is processing
+    open --> completed: paid
+    pending --> completed: paid
+    open --> cancelled: visitor cancels
+    open --> failed
+    open --> expired: not paid in time
+    cancelled --> open: Retry payment
+    failed --> open: Retry payment
+    expired --> open: Retry payment
+    completed --> refunded: full refund
+    completed --> [*]
+    refunded --> [*]
+```
+
+| Status | The visitor sees | What happens |
+|--------|------------------|--------------|
+| `open`, `pending` | *Processing* screen; refreshing checks again | The submission waits. |
+| `completed` | Success screen | Submission completed, confirmation sent, webhooks fired. |
+| `cancelled`, `failed`, `expired` | Failure screen with **Retry payment** | The same submission gets a new payment attempt. |
+| `refunded` | Refund message | Only full refunds; a partial refund keeps `completed`. |
+
+The bundle never trusts the browser: it asks the provider for the status. Every attempt stays visible in the
+submission's history.
+
+### Payment mails
+
+The customer gets the confirmation after a successful payment. Under **Payment mails to the customer** you can also
+switch on a mail when a payment failed or was cancelled, and a reminder when it is still open after a number of hours
+(24 by default). Both contain a **Pay now** button that opens a page, valid for 14 days, where the customer starts a new
+payment for the same registration. Every mail is sent at most once per registration.
+
+## Webhooks
+
+A webhook sends every submission to another system, for example a CRM or a spreadsheet tool. Add one under *Details >
+Webhooks*: an `https` address, the events, and a secret that is generated on save. Give the receiving developer all
+three. The **Webhook log** tab shows the last 20 attempts per webhook.
+
+### What the receiver gets
+
+| Event | Sent when |
+|-------|-----------|
+| `submission.created` | The submission is stored, before any payment. |
+| `submission.completed` | The payment succeeded, or the form completed without payment. |
+
+A `POST` with `Content-Type: application/json` and these headers:
+
+| Header | Content |
+|--------|---------|
+| `X-Form-Wizard-Event` | The event, for example `submission.completed`. |
+| `X-Form-Wizard-Delivery` | One id per submission and event; a retry sends the same id. |
+| `X-Form-Wizard-Signature` | `t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with the secret>` |
+
+```json
+{
+    "version": 1,
+    "id": "4f1c…",
+    "event": "submission.completed",
+    "occurredAt": "2026-11-23T20:15:00+01:00",
+    "form": { "id": "0193…", "title": "Avondvierdaagse 2027" },
+    "submission": {
+        "reference": "0193…",
+        "createdAt": "2026-11-23T20:14:31+01:00",
+        "status": "completed",
+        "currency": "EUR",
+        "totalCents": 1500
+    },
+    "answers": [
+        { "step": "0193…", "name": "first_name", "label": "First name", "type": "text", "value": "Jan", "display": "Jan" },
+        { "step": "0193…", "name": "distance", "label": "Distance", "type": "choice_with_price", "value": "10", "display": "10 km" }
+    ],
+    "receipt": {
+        "currency": "EUR",
+        "lines": [
+            { "label": "Distance", "description": "10 km", "group": null, "item": null, "amountCents": 1500 }
+        ],
+        "subtotalCents": 1376,
+        "vat": [ { "rate": "9", "netCents": 1376, "vatCents": 124 } ],
+        "totalCents": 1500
+    }
+}
+```
+
+- `answers` lists every input field in form order, also when empty or hidden (`null`). `value` is the stored value
+  (option values, `true`/`false`, `Y-m-d` dates, lists for repeatable groups); `display` is the readable value of the
+  mails.
+- `submission.status` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
+- Amounts are integer cents. `receipt` is `null` when the site has payments switched off; `vat` is empty without
+  VAT rates.
+- New keys may be added within version 1; existing keys keep their meaning.
+
+### Checking the signature
+
+The receiver answers any `2xx` status within 10 seconds; redirects are not followed. Anything else is retried with the
+same delivery id, so the receiver must ignore ids it already processed. It must also check the signature in constant
+time and reject timestamps older than five minutes:
+
+```php
+[$t, $v1] = sscanf($request->headers->get('X-Form-Wizard-Signature'), 't=%d,v1=%s');
+$expected = hash_hmac('sha256', $t . '.' . $request->getContent(), $secret);
+
+if (! hash_equals($expected, (string) $v1) || abs(time() - $t) > 300) {
+    throw new AccessDeniedHttpException();
+}
+```
+
+Only public `https` addresses are accepted. When the secret leaks, change it in the form and in the receiver at the same
+time.

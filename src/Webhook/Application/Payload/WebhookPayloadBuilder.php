@@ -19,7 +19,7 @@ use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * The JSON document a webhook receives; its schema is documented in docs/webhooks.md.
+ * The JSON document a webhook receives; its schema is documented in docs/user/building-forms.md.
  *
  * @internal
  */

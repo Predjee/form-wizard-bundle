@@ -3,5 +3,176 @@
 > **Who is this for:** site builders tuning the bundle for their project.
 > **What you will know:** what every option does, its default, and when to change it.
 
-*This page is being written for 0.5.0.*
+All options live under `yiggle_form_wizard` in `config/packages/yiggle_form_wizard.yaml`. Every option has a working
+default; most sites only set the sender and the payment keys. The full reference with descriptions:
 
+```bash
+bin/console config:dump-reference yiggle_form_wizard
+```
+
+`bin/console debug:form-wizard` shows the configuration that is actually in use, with secrets masked.
+
+## A typical configuration
+
+```yaml
+# config/packages/yiggle_form_wizard.yaml
+yiggle_form_wizard:
+    notifiers:
+        email:
+            default_from_email: '%env(YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL)%'
+            default_from_name: 'Avond4daagse Utrecht'
+    mail:
+        brand_color: '#a3c644'
+        logo_url: '/images/logo-mail.png'
+        footer_text: "Avond4daagse Utrecht\ninfo@example.com"
+    retention:
+        months: 24
+    commerce:
+        payment:
+            mollie:
+                api_key: '%env(YIGGLE_FORM_WIZARD_MOLLIE_API_KEY)%'
+```
+
+## Sender of the mails
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `notifiers.email.default_from_email` | `noreply@domain.tld` | Always. Use an address your mailer may send from (SPF/DKIM), or mails end up as spam. |
+| `notifiers.email.default_from_name` | `Yiggle Form Wizard` | Always; visitors see this name. |
+
+A form can set its own sender on its *Details* tab.
+
+## Look of the mails
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `mail.brand_color` | `#0f172a` | You want buttons and accents in your house color. |
+| `mail.logo_url` | `null` (no logo) | You want a logo above every mail. Absolute, or relative to the site the form was filled in on. |
+| `mail.footer_text` | `null` (none) | You want your address or contact details below every mail. |
+| `mail.theme.<token>` | bundle defaults | The mail must match your house style more closely. Tokens: `text`, `body`, `muted`, `subtle`, `border`, `border_strong`, `background`, `surface`, `on_brand`, `font_family`, `radius_lg`, `radius_md`, `radius_sm`. Colors are hex, radii whole pixels (0–40). |
+| `mail.templates.<name>` | none | Editors need a different mail layout for some forms. |
+
+Editors can override color, logo and footer per form. Templates you register appear as a choice on the form's mail tab:
+
+```yaml
+yiggle_form_wizard:
+    mail:
+        templates:
+            event:
+                label: 'Event mail'
+                html: 'emails/event.html.twig'
+                text: 'emails/event.txt.twig' # optional, defaults to the bundle's plain-text template
+```
+
+To change the default template for the whole site, override it the standard Symfony way: copy
+`templates/mail/emails/wizard_mail.html.twig` (and `wizard_mail.txt.twig`) from the bundle to
+`templates/bundles/YiggleFormWizardBundle/mail/emails/`. A template receives `wizard`, `branding` (`brandColor`,
+`logoUrl`, `footerText`), `senderName`, `introText`, `introPlain`, `fields`, `showData`, `receipt`, `currency` and
+`reference`; with payments also `paymentStatus` and `paymentUrl` (use `|default(null)`, they are absent otherwise).
+
+## Look of the wizard
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `theme.classes.<element>` | none | You use a CSS framework. Adds classes per element, for example `button_primary: 'btn btn-primary'` or `input: 'form-control'`; `width_1` … `width_12` style the field widths. |
+| `theme.heading_level` | `2` | The page around the form already uses `h2` for something else. Sets the step title level (1–5). |
+| `theme.page_template` | `null` (minimal page) | The stand-alone pages, such as *Pay again*, should use your site layout. The template must define a `body` block, for example `base.html.twig`. |
+
+Developers who want to change the markup itself: see the [developer guide](../developer/README.md).
+
+## Uploads
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `uploads.directory` | `%kernel.project_dir%/var/form_wizard_uploads` | The default is not writable or not kept between deploys. Keep it outside the web root. |
+| `uploads.filesystem` | `null` | Files must go to S3 or another storage. Set the service id of a `League\Flysystem\FilesystemOperator`; `directory` is then ignored. |
+| `uploads.max_file_size_mb` | `10` | You allow larger or want smaller files. Editors can only choose a lower limit per field. |
+
+Make sure PHP's `upload_max_filesize` and `post_max_size` are at least as large as `max_file_size_mb`.
+
+## Limits
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `limits.max_repeatable_rows` | `50` | A repeatable group legitimately needs more rows, for example a school registering a whole class. Editors can only choose a lower maximum. |
+
+## Background processing
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `processing.queue_transport` | `async` | Your Messenger config routes the bundle messages to a transport with another name. |
+| `processing.failure_transport` | `failed` | Your `framework.messenger.failure_transport` has another name. |
+
+These only tell the [processing dashboard](operating.md#monitoring) where to look; the routing itself is set in
+`framework.messenger`, see [Installation](installation.md#5-route-the-background-messages).
+
+## Capacity
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `capacity.reservation_minutes` | `30` | Payments regularly take longer, or places of abandoned payments should come free sooner. |
+
+A submission waiting for payment holds its place this long after its payment started.
+
+## Retention
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `retention.months` | `null` (keep) | Your privacy policy sets a period for forms set to *Site default*, for example `24`. |
+| `retention.anonymize_paid` | `false` | Your bookkeeping needs paid and refunded submissions kept. They are then stripped of answers, files and internal note instead of deleted. |
+
+See [Retention and purging](submissions.md#retention-and-purging).
+
+## Spam protection
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `spam_protection.honeypot` | `true` | Never, unless it conflicts with your own spam measure. |
+| `spam_protection.min_seconds` | `3` | Visitors with a password manager or autofill get rejected. `0` switches it off. |
+| `spam_protection.max_completions` | `20` | Many visitors share one IP address, for example a school network. |
+| `spam_protection.max_previews` | `600` | Long forms with many priced fields hit the limit. |
+| `spam_protection.max_discount_attempts` | `10` | You see guessing of discount codes (lower) or visitors complain (higher). |
+| `spam_protection.max_customer_mails` | `5` | One person legitimately registers many times, for example a parent for several children. |
+| `spam_protection.interval` | `3600` | The window the limits above count in, in seconds (at least 60). |
+| `spam_protection.captcha.provider` | `null` | Bots get through the checks above. Set `turnstile`. |
+| `spam_protection.captcha.site_key` | `null` | With `provider: turnstile`. |
+| `spam_protection.captcha.secret_key` | `null` | With `provider: turnstile`. |
+
+Limits count per IP address. Behind a proxy or CDN, configure `framework.trusted_proxies` first, see
+[Operating](operating.md#before-you-go-live).
+
+```yaml
+yiggle_form_wizard:
+    spam_protection:
+        captcha:
+            provider: turnstile
+            site_key: '%env(TURNSTILE_SITE_KEY)%'
+            secret_key: '%env(TURNSTILE_SECRET_KEY)%'
+```
+
+Then tick *Ask for a captcha* on the forms that need it. The widget appears on the last step and the server verifies it
+before anything is stored.
+
+## Payments
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `commerce.enabled` | `true` | You only need forms. `false` removes price fields, payments, discount codes and VAT from the bundle and the admin. |
+| `commerce.payment.mollie.api_key` | `null` | You take payments with Mollie. A `test_` key locally, a `live_` key in production. |
+| `commerce.payment.mollie.enabled` | `null` (on when a key is set) | You want Mollie off while a key is configured. `true` without a key is rejected. |
+| `commerce.payment.mollie.webhook_url_base` | `null` (current URL) | You test locally; Mollie cannot call `localhost`. Set the public URL of a tunnel, for example `https://abc123.ngrok.app`. |
+| `commerce.payment.fake.enabled` | `null` (debug mode only) | You test payments in CI. **Never in production.** |
+
+### Testing payments locally
+
+- **Test payment provider** (no account needed). In debug mode, choose *Test payment* as the form's payment provider.
+  Its checkout page offers *Paid*, *Cancelled* and *Failed* and runs the normal processing, so mails and status screens
+  behave as in production.
+- **Mollie through a tunnel.** Expose your local site with ngrok, Cloudflare Tunnel or Expose, set
+  `webhook_url_base` to its public URL and use a Mollie test key. Without a tunnel, starting a Mollie payment on
+  `localhost` fails with a clear error.
+
+## Developer options
+
+`enable_sulu` and `objects` are for developers who use the bundle without Sulu or extend its entities. They are
+described in the [developer guide](../developer/README.md).

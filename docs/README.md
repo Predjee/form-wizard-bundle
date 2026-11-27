@@ -23,5 +23,4 @@ are still the reference:
 
 - [`extension-points.md`](extension-points.md) → `developer/extending/`
 - [`mental-model.md`](mental-model.md) → `developer/architecture.md`
-- [`payment-lifecycle.md`](payment-lifecycle.md) → `user/building-forms.md`
-- [`webhooks.md`](webhooks.md) → `user/building-forms.md`
+- [`payment-lifecycle.md`](payment-lifecycle.md) → `developer/` (the editor view is in [`user/building-forms.md`](user/building-forms.md#payments))
