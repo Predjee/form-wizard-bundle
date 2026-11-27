@@ -114,6 +114,22 @@ your hosting setup. Go through this list before you go live.
 
 5. **Use a shared cache when you run more than one web server.** The limits are counted in the application cache.
    With a cache per server, each server counts on its own.
+6. **Set trusted hosts.** Return URLs after a payment are checked against the host of the request, so that check is
+   only as strict as the hosts Symfony accepts. Use anchored patterns for the domains that serve the forms:
+
+   ```yaml
+   # config/packages/framework.yaml
+   framework:
+       trusted_hosts: ['^www\.example\.com$', '^example\.com$']
+   ```
+
+7. **Add a rate limit in front of the public routes.** The spam limits cover finished wizards, previews and discount
+   codes. Limit the raw request rate on `/_wizard/…` (including embedded form posts) in the application or the
+   reverse proxy as well, with limits that fit normal form use. Leave the payment provider's webhook route out: it
+   retries on errors and must reach the site.
+8. **Let only trusted editors write formatted text.** Success messages, step instructions and mail introductions
+   accept HTML. The bundle cleans it when rendering (scripts, embeds, event handlers and unsafe links are removed),
+   but give the edit permission only to people you trust with your site's content.
 
 ### Spam protection
 

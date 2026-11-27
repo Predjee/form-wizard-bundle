@@ -47,6 +47,10 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 - `yw_form_attributes(wizardId, attr = {})` – Stimulus wiring of the form.
 - `yw_page_template()` – configured page template or null.
 
+Editor HTML (success message, step instruction, mail introduction) is stored as entered. In an overridden template,
+render it with `{{ value|sanitize_html('yiggle_form_wizard.admin_html') }}` and never with `raw`; submitted answers
+stay auto-escaped.
+
 ## JavaScript contract (keep these when you override)
 
 - Every field row has class `yw-field`; required checkbox/radio groups are `fieldset.yw-field[data-required-group]`.
