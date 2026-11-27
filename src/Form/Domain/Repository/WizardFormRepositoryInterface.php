@@ -16,8 +16,14 @@ interface WizardFormRepositoryInterface
      */
     public function add(WizardFormInterface $wizardForm): void;
 
+    /**
+     * Registers and writes the form immediately.
+     */
     public function save(WizardFormInterface $wizardForm): void;
 
+    /**
+     * Marks the form for removal without writing; the caller flushes (the admin through Sulu's flush middleware).
+     */
     public function remove(WizardFormInterface $wizardForm): void;
 
     public function findWithStructure(string $uuid): ?WizardFormInterface;

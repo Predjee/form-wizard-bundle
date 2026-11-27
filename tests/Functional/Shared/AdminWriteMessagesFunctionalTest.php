@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
+
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+
+/**
+ * Admin writes go over sulu_message_bus and are only written by Sulu's flush middleware (ADR 003): these requests
+ * would leave the database untouched if a controller forgot the EnableFlushStamp.
+ */
+final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
+{
+    public function testFormCreateModifyAndRemoveAreWritten(): void
+    {
+        $this->send('POST', '/admin/api/fw/forms', [
+            'title' => 'Created',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+        self::assertSame('Created', $this->storedForm($id)?->getTitle());
+
+        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+            'title' => 'Modified',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('Modified', $this->storedForm($id)?->getTitle());
+
+        $this->send('DELETE', '/admin/api/fw/forms/' . $id);
+        self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        self::assertNull($this->storedForm($id));
+    }
+
+    public function testModifyingAnUnknownFormIsNotFound(): void
+    {
+        $this->send('PUT', '/admin/api/fw/forms/0192e7a0-0000-7000-8000-00000000dead', [
+            'title' => 'Ghost',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    public function testDiscountCodeCreateModifyAndRemoveAreWritten(): void
+    {
+        $this->send('POST', '/admin/api/fw/discount-codes', [
+            'code' => 'spring',
+            'type' => 'percentage',
+            'value' => '10',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+        self::assertSame(10, $this->storedCode($id)?->getValue());
+
+        $this->send('PUT', '/admin/api/fw/discount-codes/' . $id, [
+            'code' => 'spring',
+            'type' => 'percentage',
+            'value' => '25',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(25, $this->storedCode($id)?->getValue());
+
+        $this->send('DELETE', '/admin/api/fw/discount-codes/' . $id);
+        self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        self::assertNull($this->storedCode($id));
+    }
+
+    public function testInvalidDiscountCodeIsRejectedAndNotWritten(): void
+    {
+        $this->client->catchExceptions(false);
+        try {
+            $this->send('POST', '/admin/api/fw/discount-codes', [
+                'code' => 'x',
+                'value' => '10',
+            ]);
+            self::fail('An invalid code must be rejected.');
+        } catch (BadRequestHttpException) {
+        }
+
+        $this->em->clear();
+        self::assertSame([], $this->em->getRepository(DiscountCode::class)->findAll());
+    }
+
+    /**
+     * @param array<string, mixed>|null $payload
+     */
+    private function send(string $method, string $uri, ?array $payload = null): void
+    {
+        $this->client->disableReboot();
+        $this->client->request($method, $uri, server: [
+            'CONTENT_TYPE' => 'application/json',
+        ], content: $payload === null ? null : json_encode($payload, \JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Reads past the identity map, so only what was flushed counts.
+     */
+    private function storedForm(string $id): ?WizardForm
+    {
+        $this->em->clear();
+
+        return $this->em->find(WizardForm::class, $id);
+    }
+
+    private function storedCode(string $id): ?DiscountCode
+    {
+        $this->em->clear();
+
+        return $this->em->find(DiscountCode::class, $id);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function json(): array
+    {
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+
+        return $data;
+    }
+}

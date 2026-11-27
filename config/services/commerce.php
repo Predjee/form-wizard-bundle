@@ -91,6 +91,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Providers (Fake, Mollie), the maker and the Sulu admin parts have their own conditional registration.
     $services->load('Yiggle\\FormWizardBundle\\Commerce\\', '../../src/Commerce/')
         ->exclude([
+            __DIR__ . '/../../src/Commerce/Application/Admin/Message/',
+            __DIR__ . '/../../src/Commerce/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Commerce/Domain/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Fake/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Mollie/',
@@ -119,6 +121,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->load(
             'Yiggle\\FormWizardBundle\\Commerce\\UserInterface\\Controller\\Admin\\',
             '../../src/Commerce/UserInterface/Controller/Admin/'
+        );
+        // Admin writes are messages on Sulu's bus, which only exists with Sulu.
+        $services->load(
+            'Yiggle\\FormWizardBundle\\Commerce\\Application\\Admin\\MessageHandler\\',
+            '../../src/Commerce/Application/Admin/MessageHandler/'
         );
 
         $services->get(PaymentProviderValuesProvider::class)->public();

@@ -78,7 +78,6 @@ class WizardFormRepository extends ServiceEntityRepository implements WizardForm
     public function remove(WizardFormInterface $wizardForm): void
     {
         $this->getEntityManager()->remove($this->entity($wizardForm));
-        $this->getEntityManager()->flush();
     }
 
     #[\Override]

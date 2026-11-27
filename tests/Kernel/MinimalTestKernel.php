@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Kernel;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
+use Sulu\Messenger\Infrastructure\Symfony\HttpKernel\SuluMessengerBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -23,13 +24,15 @@ class MinimalTestKernel extends Kernel
         yield new FrameworkBundle();
         yield new TwigBundle();
         yield new DoctrineBundle();
+        // The admin writes go over sulu_message_bus, as in a Sulu host.
+        yield new SuluMessengerBundle();
         yield new YiggleFormWizardBundle();
     }
 
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v11' . ($this->commerceEnabled() ? '' : '_nocommerce');
+        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v12' . ($this->commerceEnabled() ? '' : '_nocommerce');
     }
 
     #[\Override]
@@ -60,6 +63,7 @@ class MinimalTestKernel extends Kernel
             'mailer' => [
                 'dsn' => 'null://null',
             ],
+            'lock' => 'flock',
         ]);
 
         $container->loadFromExtension('twig', [
@@ -132,5 +136,8 @@ class MinimalTestKernel extends Kernel
     protected function configureRoutes(RoutingConfigurator $routes): void
     {
         $routes->import(dirname(__DIR__) . '/config/routes.yaml');
+        if ($this->commerceEnabled()) {
+            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/DiscountCodeAdminController.php', 'attribute');
+        }
     }
 }

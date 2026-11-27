@@ -9,44 +9,55 @@ use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
 use Sulu\Component\Rest\RestHelperInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
+use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\HandleTrait;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Message\CreateWizardFormMessage;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Message\ModifyWizardFormMessage;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Message\RemoveWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormFactoryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
 
 /**
+ * Writes go as messages over `sulu_message_bus`, like Sulu's own admin controllers (ADR 003).
+ *
  * @internal
  */
 #[Route('/admin/api/fw/forms')]
 final class WizardFormAdminController extends AbstractController implements SecuredControllerInterface
 {
+    use HandleTrait;
+
     /**
      * @param class-string<WizardFormInterface> $formClass
      */
     public function __construct(
         private readonly WizardFormRepositoryInterface $forms,
-        private readonly WizardFormAggregateUpdater $updater,
+        #[Autowire(service: 'sulu_message_bus')]
+        MessageBusInterface $messageBus,
         private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private readonly RestHelperInterface $restHelper,
         private readonly WizardFormAdminSections $sections,
-        private readonly WizardFormFactoryInterface $factory,
         private readonly WizardFormListColumns $columns,
         #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
         private readonly string $formClass,
     ) {
+        $this->messageBus = $messageBus;
     }
 
     #[Route('', name: 'fw_forms_list', methods: ['GET'])]
@@ -77,18 +88,11 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('', name: 'fw_forms_create', methods: ['POST'])]
     public function postAction(Request $request, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
-        // Persisted first: sections of other contexts store entities that take the form's identity.
-        $form = $this->factory->createNew();
-        $this->forms->add($form);
         try {
-            $this->updater->apply($form, $input, $request->toArray());
+            $form = $this->write(new CreateWizardFormMessage($input, $request->toArray()));
         } catch (InvalidWizardDefinition $exception) {
-            return $this->json([
-                'message' => $exception->getMessage(),
-            ], 422);
+            return $this->invalid($exception);
         }
-
-        $this->forms->save($form);
 
         return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)), 201);
     }
@@ -109,21 +113,15 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('/{id}', name: 'fw_forms_update', methods: ['PUT'])]
     public function update(Request $request, string $id, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
-        $form = $this->forms->findWithStructure($id);
-        if (! $form) {
+        try {
+            $form = $this->write(new ModifyWizardFormMessage($id, $input, $request->toArray()));
+        } catch (WizardFormNotFound) {
             return $this->json([
                 'message' => 'Not found',
             ], 404);
-        }
-
-        try {
-            $this->updater->apply($form, $input, $request->toArray());
         } catch (InvalidWizardDefinition $exception) {
-            return $this->json([
-                'message' => $exception->getMessage(),
-            ], 422);
+            return $this->invalid($exception);
         }
-        $this->forms->save($form);
 
         return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)));
     }
@@ -131,10 +129,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('/{id}', name: 'fw_forms_delete', methods: ['DELETE'])]
     public function delete(string $id): JsonResponse
     {
-        $form = $this->forms->findByUuid($id);
-        if ($form) {
-            $this->forms->remove($form);
-        }
+        $this->handle(new Envelope(new RemoveWizardFormMessage($id), [new EnableFlushStamp()]));
 
         return $this->json(null, 204);
     }
@@ -149,6 +144,26 @@ final class WizardFormAdminController extends AbstractController implements Secu
     public function getLocale(Request $request): ?string
     {
         return null;
+    }
+
+    /**
+     * Sulu's middleware rethrows handler exceptions unwrapped and flushes once the handler succeeded.
+     */
+    private function write(CreateWizardFormMessage|ModifyWizardFormMessage $message): WizardFormInterface
+    {
+        $form = $this->handle(new Envelope($message, [new EnableFlushStamp()]));
+        if (! $form instanceof WizardFormInterface) {
+            throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the form.', $message::class));
+        }
+
+        return $form;
+    }
+
+    private function invalid(InvalidWizardDefinition $exception): JsonResponse
+    {
+        return $this->json([
+            'message' => $exception->getMessage(),
+        ], 422);
     }
 
     /**

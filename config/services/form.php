@@ -75,6 +75,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(FormSettingsMapper::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(WizardFormAggregateUpdater::class);
+        // Admin writes are messages on Sulu's bus, which only exists with Sulu.
+        $services->load(
+            'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',
+            '../../src/Form/Application/Admin/MessageHandler/'
+        );
 
         $services->get(EmailFieldProvider::class)->public();
         $services->get(RenderVariantProviderValuesProvider::class)->public();

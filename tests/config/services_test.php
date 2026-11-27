@@ -74,6 +74,11 @@ return static function (ContainerConfigurator $container): void {
     $services->set(WizardFormAggregateUpdater::class)
         ->autowire();
 
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',
+        '../../src/Form/Application/Admin/MessageHandler/'
+    );
+
     $services->set(WizardFormAdminController::class)
         ->autowire()
         ->arg('$fieldDescriptorFactory', service(UnavailableListServices::class))

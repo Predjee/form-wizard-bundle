@@ -13,6 +13,7 @@ reopen settled questions without new arguments.
 |-----|-------|--------|----------|
 | [001](001-one-language-per-form.md) | One language per form, without draft/live stages | Accepted | `Form`, `Mail`, `Submission`, `Commerce`, `Webhook` |
 | [002](002-domain-events.md) | Publish lifecycle facts as synchronous domain events in `<Context>/Domain/Event` | Accepted | `Submission`, `Commerce`, `Webhook` |
+| [003](003-admin-writes-via-sulu-message-bus.md) | Send admin writes as messages over `sulu_message_bus` | Accepted | `Form`, `Commerce` |
 
 ## Status legend
 

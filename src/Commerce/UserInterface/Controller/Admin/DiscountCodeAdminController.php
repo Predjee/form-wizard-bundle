@@ -5,25 +5,38 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\SecuredControllerInterface;
+use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\HandleTrait;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\DiscountCodeNotFound;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\InvalidDiscountCode;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\CreateDiscountCodeMessage;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\ModifyDiscountCodeMessage;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RemoveDiscountCodeMessage;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 
 /**
- * @internal Discount codes in the Sulu admin; managed by everyone who may manage forms.
+ * @internal Discount codes in the Sulu admin; managed by everyone who may manage forms. Writes go as messages over
+ *           `sulu_message_bus` (ADR 003).
  */
 final class DiscountCodeAdminController extends AbstractController implements SecuredControllerInterface
 {
+    use HandleTrait;
+
     private const int DEFAULT_LIMIT = 20;
 
     private const int MAX_LIMIT = 100;
@@ -31,7 +44,10 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     public function __construct(
         private readonly DiscountCodeRepositoryInterface $codes,
         private readonly TranslatorInterface $translator,
+        #[Autowire(service: 'sulu_message_bus')]
+        MessageBusInterface $messageBus,
     ) {
+        $this->messageBus = $messageBus;
     }
 
     #[Route('/admin/api/fw/discount-codes', name: 'fw_discount_codes_list', methods: ['GET'])]
@@ -64,9 +80,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[Route('/admin/api/fw/discount-codes', name: 'fw_discount_codes_create', methods: ['POST'])]
     public function postAction(Request $request): JsonResponse
     {
-        $code = new DiscountCode();
-        $this->apply($code, $request->toArray());
-        $this->codes->save($code);
+        $code = $this->write(new CreateDiscountCodeMessage($request->toArray()));
 
         return new JsonResponse($this->serialize($code), Response::HTTP_CREATED);
     }
@@ -74,9 +88,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_update', methods: ['PUT'])]
     public function update(string $id, Request $request): JsonResponse
     {
-        $code = $this->find($id);
-        $this->apply($code, $request->toArray());
-        $this->codes->save($code);
+        $code = $this->write(new ModifyDiscountCodeMessage($id, $request->toArray()));
 
         return new JsonResponse($this->serialize($code));
     }
@@ -84,7 +96,11 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_delete', methods: ['DELETE'])]
     public function delete(string $id): JsonResponse
     {
-        $this->codes->remove($this->find($id));
+        try {
+            $this->handle(new Envelope(new RemoveDiscountCodeMessage($id), [new EnableFlushStamp()]));
+        } catch (DiscountCodeNotFound) {
+            throw new NotFoundHttpException();
+        }
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
@@ -107,54 +123,22 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     }
 
     /**
-     * @param array<string, mixed> $data
+     * Sulu's middleware rethrows handler exceptions unwrapped and flushes once the handler succeeded.
      */
-    private function apply(DiscountCode $code, array $data): void
+    private function write(CreateDiscountCodeMessage|ModifyDiscountCodeMessage $message): DiscountCode
     {
-        $value = DiscountCode::normalize(\is_string($data['code'] ?? null) ? $data['code'] : '');
-        if (preg_match('/^[A-Z0-9_-]{3,64}$/D', $value) !== 1) {
-            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.commerce.discount_codes.invalid_code'));
-        }
-        $existing = $this->codes->findByCode($value);
-        if ($existing !== null && $existing->getUuid() !== $code->getUuid()) {
-            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.commerce.discount_codes.duplicate_code'));
-        }
-
-        $type = DiscountType::tryFrom(\is_string($data['type'] ?? null) ? $data['type'] : '') ?? DiscountType::Percentage;
-        $amount = is_numeric($data['value'] ?? null) ? (float) $data['value'] : 0.0;
-        $cents = $type === DiscountType::Percentage ? (int) round($amount) : (int) round($amount * 100);
-        if ($cents <= 0 || ($type === DiscountType::Percentage && $cents > 100)) {
-            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.commerce.discount_codes.invalid_value'));
-        }
-
-        $forms = [];
-        foreach (\is_array($data['forms'] ?? null) ? $data['forms'] : [] as $form) {
-            if (\is_string($form) && $form !== '') {
-                $forms[] = $form;
-            }
-        }
-
-        $code->setCode($value)
-            ->setType($type)
-            ->setValue($cents)
-            ->setValidFrom($this->date($data['validFrom'] ?? null))
-            ->setValidUntil($this->date($data['validUntil'] ?? null))
-            ->setMaxUses(is_numeric($data['maxUses'] ?? null) ? (int) $data['maxUses'] : null)
-            ->setForms($forms)
-            ->setActive(($data['active'] ?? true) !== false);
-    }
-
-    private function date(mixed $value): ?\DateTimeImmutable
-    {
-        if (! \is_string($value) || trim($value) === '') {
-            return null;
-        }
-
         try {
-            return new \DateTimeImmutable($value);
-        } catch (\Exception) {
-            throw new BadRequestHttpException($this->trans('yiggle_form_wizard.commerce.discount_codes.invalid_date'));
+            $code = $this->handle(new Envelope($message, [new EnableFlushStamp()]));
+        } catch (DiscountCodeNotFound) {
+            throw new NotFoundHttpException();
+        } catch (InvalidDiscountCode $exception) {
+            throw new BadRequestHttpException($this->trans($exception->getMessage()));
         }
+        if (! $code instanceof DiscountCode) {
+            throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the code.', $message::class));
+        }
+
+        return $code;
     }
 
     /**

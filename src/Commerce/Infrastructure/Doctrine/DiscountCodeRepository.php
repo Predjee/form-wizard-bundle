@@ -22,17 +22,15 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
     }
 
     #[\Override]
-    public function save(DiscountCode $code): void
+    public function add(DiscountCode $code): void
     {
         $this->getEntityManager()->persist($code);
-        $this->getEntityManager()->flush();
     }
 
     #[\Override]
     public function remove(DiscountCode $code): void
     {
         $this->getEntityManager()->remove($code);
-        $this->getEntityManager()->flush();
     }
 
     #[\Override]

@@ -12,10 +12,13 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 interface DiscountCodeRepositoryInterface
 {
     /**
-     * Writes a new or changed code.
+     * Registers a new code without writing it; the caller flushes (the admin through Sulu's flush middleware).
      */
-    public function save(DiscountCode $code): void;
+    public function add(DiscountCode $code): void;
 
+    /**
+     * Marks the code for removal without writing; the caller flushes.
+     */
     public function remove(DiscountCode $code): void;
 
     public function findByUuid(string $uuid): ?DiscountCode;

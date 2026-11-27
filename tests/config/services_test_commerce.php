@@ -34,6 +34,11 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PaymentSubmissionDetailContributor::class)
         ->tag(SubmissionDetailContributorInterface::TAG);
 
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Commerce\\Application\\Admin\\MessageHandler\\',
+        '../../src/Commerce/Application/Admin/MessageHandler/'
+    );
+
     $services->set(DiscountCodeAdminController::class)
         ->tag('controller.service_arguments');
 };

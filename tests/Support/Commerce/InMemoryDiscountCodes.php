@@ -27,7 +27,7 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
     }
 
     #[\Override]
-    public function save(DiscountCode $code): void
+    public function add(DiscountCode $code): void
     {
         $this->codes[$code->getCode()] = $code;
     }
