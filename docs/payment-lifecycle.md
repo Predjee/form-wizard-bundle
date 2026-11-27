@@ -2,7 +2,7 @@
 
 Payments are optional in the wizard system and only occur when the calculated price of a submission is greater than zero.
 
-A submission and its payments have separate lifecycles (ADR 012). The submission has a `SubmissionStatus`; every
+A submission and its payments have separate lifecycles ([ADR 009](adr/009-forms-core-commerce-optional.md)). The submission has a `SubmissionStatus`; every
 payment attempt is its own `SubmissionPayment` row with a `PaymentStatus`. A retry adds a row instead of
 overwriting the previous attempt, so the history of attempts and refunds stays visible.
 

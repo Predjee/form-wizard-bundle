@@ -17,6 +17,9 @@ reopen settled questions without new arguments.
 | [004](004-sulu-activity-trash-references.md) | Integrate forms with Sulu Activity, Trash and References | Accepted | `Form`, `Submission` |
 | [005](005-public-api-boundary.md) | Mark every type `@api` or `@internal` and let a test keep `@api` signatures closed | Accepted | all |
 | [006](006-security-model.md) | Treat every website request as untrusted visitor input and secure each surface on the server | Accepted | `Submission`, `Upload`, `Commerce`, `Mail`, `Webhook`, `Form` |
+| [007](007-bounded-contexts-as-vertical-slices.md) | Split the bundle into bounded contexts as vertical slices with one-way dependencies | Accepted | all |
+| [008](008-extension-model.md) | Extend the bundle through attributes, autoconfigured interfaces, replaceable models and template overrides only | Accepted | `Form`, `Submission`, `Mail`, `Commerce`, `Shared` |
+| [009](009-forms-core-commerce-optional.md) | Keep forms and mails as the core and make Commerce an optional context the core never depends on | Accepted | `Commerce`, `Form`, `Submission` |
 
 ## Status legend
 
@@ -60,5 +63,4 @@ so they were removed instead of patched:
 - ADR 001–013 as last written before the reset (never released):
   [commit `e15f370`](https://github.com/Predjee/form-wizard-bundle/tree/e15f370dfecf83cc6098a24e1531a3445730a7f9/docs/adr).
 
-Code comments that still cite an old number (for example "ADR 013 §5") refer to that last log until they are pointed
-at the new ADRs.
+Numbers in code, docs and commit messages from before 0.5.0 refer to those logs; the numbers were reused.

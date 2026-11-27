@@ -14,7 +14,7 @@ use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
  * messages say what is allowed, Symfony prefixes them with the option path.
  */
 return static function (DefinitionConfigurator $definition): void {
-    // Aggregate roots hosts may extend with their own data (ADR 013 §5).
+    // Aggregate roots hosts may extend with their own data (ADR 008).
     $objectsNode = static function (): ArrayNodeDefinition {
         $objects = new TreeBuilder('objects')->getRootNode()
             ->info('Entity and repository classes of the aggregate roots. Extend the base class to add data; do not implement the interface yourself.')

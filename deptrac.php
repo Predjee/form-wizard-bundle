@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /*
- * Dependency rules of ADR 013 §3, checked by `composer deptrac`.
+ * Dependency rules of ADR 007, checked by `composer deptrac`.
  *
  * Every class is in one context layer named `<Context><Layer>`; `src/Message` only holds the v0.4.2 class_alias of
  * `ProcessSubmission` and declares no class. `deptrac.baseline.yaml` must stay empty.
@@ -49,7 +49,7 @@ return static function (DeptracConfig $config): void {
     ];
 
     /**
-     * Context => [layer => [other context, its non-public layer]] allowed on top of the rules above (ADR 013 §3):
+     * Context => [layer => [other context, its non-public layer]] allowed on top of the rules above (ADR 007):
      * Commerce extends the website wizard, so its UI builds on Submission's form types and flow services.
      */
     $extraAccesses = [

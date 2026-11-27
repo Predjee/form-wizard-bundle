@@ -227,7 +227,7 @@ anything slow or failure-prone, as above. Do not change and save the submission 
 
 ## Commerce module and completion gate
 
-Prices, payments, discount codes and VAT form an optional module ([ADR 012](adr/012-forms-core-commerce-optional.md)). It is on by default in 0.7; switch it off to use the bundle for forms and mails only:
+Prices, payments, discount codes and VAT form an optional module ([ADR 009](adr/009-forms-core-commerce-optional.md)). It is on by default in 0.7; switch it off to use the bundle for forms and mails only:
 
 ```yaml
 yiggle_form_wizard:
