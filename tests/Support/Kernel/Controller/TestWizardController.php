@@ -21,6 +21,9 @@ final class TestWizardController extends AbstractController
             $request->setSession(new Session(new MockArraySessionStorage()));
         }
         $result = $wizardRuntime->run($request, $id);
+        if ($result->notFound) {
+            return new Response(null, Response::HTTP_NOT_FOUND);
+        }
 
         if ($result->response !== null) {
             return $result->response;

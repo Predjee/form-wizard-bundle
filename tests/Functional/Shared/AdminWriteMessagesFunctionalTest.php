@@ -36,7 +36,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 
         $this->send('DELETE', '/admin/api/fw/forms/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
-        self::assertNull($this->storedForm($id));
+        self::assertTrue($this->storedForm($id)?->isTrashed(), 'Removing goes to the trash (ADR 004).');
 
         $activity = static::getContainer()->get(RecordingDomainEventCollector::class);
         self::assertInstanceOf(RecordingDomainEventCollector::class, $activity);

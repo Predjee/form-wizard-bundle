@@ -31,6 +31,7 @@ final readonly class SubmissionPurger
 
     /**
      * Every form by its own retention period: null follows the bundle default, 0 keeps submissions forever.
+     * Trashed forms too: their submissions stay until the trash item is removed, and retention still applies.
      *
      * @return array{deleted: int, anonymized: int}
      */
@@ -40,7 +41,7 @@ final readonly class SubmissionPurger
             'deleted' => 0,
             'anonymized' => 0,
         ];
-        foreach ($this->forms->findAll() as $form) {
+        foreach ($this->forms->findAllIncludingTrashed() as $form) {
             $months = $form->getRetentionMonths() ?? $this->defaultMonths;
             if ($months === null || $months < 1) {
                 continue;

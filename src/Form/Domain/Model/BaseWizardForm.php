@@ -79,6 +79,9 @@ abstract class BaseWizardForm implements WizardFormInterface
     #[ORM\Column(name: 'render_variant', length: 50, enumType: WizardRenderVariant::class)]
     private WizardRenderVariant $renderVariant = WizardRenderVariant::Card;
 
+    #[ORM\Column(name: 'trashed_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $trashedAt = null;
+
     public function __construct(?string $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
@@ -311,5 +314,25 @@ abstract class BaseWizardForm implements WizardFormInterface
     public function isMultiStep(): bool
     {
         return $this->steps->count() > 1;
+    }
+
+    public function moveToTrash(\DateTimeImmutable $at): void
+    {
+        $this->trashedAt ??= $at;
+    }
+
+    public function restoreFromTrash(): void
+    {
+        $this->trashedAt = null;
+    }
+
+    public function isTrashed(): bool
+    {
+        return $this->trashedAt !== null;
+    }
+
+    public function getTrashedAt(): ?\DateTimeImmutable
+    {
+        return $this->trashedAt;
     }
 }

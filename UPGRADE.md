@@ -77,6 +77,11 @@ describe what works differently.
 **Spam protection** is on by default: a honeypot field, at least 3 seconds between opening and finishing a wizard,
 and at most 20 finished wizards per IP address per interval (`spam_protection.*`). A captcha is optional per form.
 
+**Removing a form** in the Sulu admin moves it to Sulu's trash instead of deleting it. Its submissions, files,
+payments and mails stay until the trash item is removed, which deletes them as before; retention keeps running for
+trashed forms. Trashed forms are hidden from the admin, the website and content selection. Sulu hosts need
+`SuluTrashBundle` and `SuluActivityBundle` registered, as in the Sulu skeleton.
+
 **Payments**
 
 - A submission has its own status (`submitted`, `awaiting_payment`, `completed`, `cancelled`); each payment attempt
@@ -122,6 +127,11 @@ purged until you configure it or pass `--older-than`.
 
 Only code that implements or calls the bundle's classes needs these changes. Classes tagged `@internal` may change
 in any release; `docs/extension-points.md` lists the `@api` surface.
+
+**Trash.** `WizardFormInterface` gained `moveToTrash()`, `restoreFromTrash()`, `isTrashed()` and `getTrashedAt()`
+(implemented by `BaseWizardForm`). `WizardFormRepositoryInterface::findByUuid()`, `findByUuids()`,
+`findWithStructure()` and `findAll()` skip trashed forms; use `findTrashedByUuid()` or `findAllIncludingTrashed()` to
+reach them. Custom repositories must implement the two new methods.
 
 **Form settings.** Settings that had their own getter and setter on `WizardFormInterface` moved into immutable value
 objects. Read through the object, change by passing a new one built with its `with…()` methods:

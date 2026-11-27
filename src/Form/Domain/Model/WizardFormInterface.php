@@ -103,4 +103,15 @@ interface WizardFormInterface
     public function bumpRevision(): void;
 
     public function isMultiStep(): bool;
+
+    /**
+     * Removing a form in the admin trashes it; the data stays until the trash item is removed for good (ADR 004).
+     */
+    public function moveToTrash(\DateTimeImmutable $at): void;
+
+    public function restoreFromTrash(): void;
+
+    public function isTrashed(): bool;
+
+    public function getTrashedAt(): ?\DateTimeImmutable;
 }

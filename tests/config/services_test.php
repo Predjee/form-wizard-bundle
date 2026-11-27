@@ -6,12 +6,16 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Bundle\SecurityBundle\EventListener\SuluSecurityListener;
+use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManager;
+use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
+use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler;
 use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\ConfirmationResendAdminController;
@@ -30,6 +34,7 @@ use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\UnavailableListServi
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListener;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
 use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookAttemptAdminController;
 
@@ -79,6 +84,17 @@ return static function (ContainerConfigurator $container): void {
     $services->set(RecordingDomainEventCollector::class)
         ->public();
     $services->alias(DomainEventCollectorInterface::class, RecordingDomainEventCollector::class);
+
+    // Sulu's own TrashManager over an in-memory trash item repository; the handler is what a Sulu host gets (ADR 004).
+    $services->set(InMemoryTrashItemRepository::class);
+    $services->alias(TrashItemRepositoryInterface::class, InMemoryTrashItemRepository::class);
+    $services->set(WizardFormTrashItemHandler::class);
+    $handlers = service_locator([
+        WizardFormTrashItemHandler::getResourceKey() => service(WizardFormTrashItemHandler::class),
+    ]);
+    $services->set(TrashManager::class)
+        ->args([service(TrashItemRepositoryInterface::class), service(DomainEventCollectorInterface::class), $handlers, $handlers, $handlers]);
+    $services->alias(TrashManagerInterface::class, TrashManager::class);
 
     $services->load(
         'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',

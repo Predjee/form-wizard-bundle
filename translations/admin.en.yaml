@@ -511,3 +511,4 @@ sulu_activity:
       created: '{userFullName} has created the form "{resourceTitle}"'
       modified: '{userFullName} has changed the form "{resourceTitle}"'
       removed: '{userFullName} has removed the form "{resourceTitle}"'
+      restored: '{userFullName} has restored the form "{resourceTitle}" from the trash'

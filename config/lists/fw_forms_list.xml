@@ -22,5 +22,10 @@
             <field-name>enabled</field-name>
             <entity-name>%yiggle_form_wizard.model.form.class%</entity-name>
         </property>
+
+        <property name="trashedAt" visibility="never" searchability="never">
+            <field-name>trashedAt</field-name>
+            <entity-name>%yiggle_form_wizard.model.form.class%</entity-name>
+        </property>
     </properties>
 </list>

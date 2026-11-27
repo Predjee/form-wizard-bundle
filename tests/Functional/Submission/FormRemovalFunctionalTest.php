@@ -29,6 +29,7 @@ final class FormRemovalFunctionalTest extends FunctionalTestCase
         $forms = self::getContainer()->get(WizardFormRepositoryInterface::class);
         self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
         $forms->remove($removed);
+        $this->em->flush();
         $this->em->clear();
 
         self::assertNull($this->em->find(WizardForm::class, 'removed'));

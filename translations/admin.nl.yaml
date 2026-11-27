@@ -511,3 +511,4 @@ sulu_activity:
       created: '{userFullName} heeft het formulier "{resourceTitle}" aangemaakt'
       modified: '{userFullName} heeft het formulier "{resourceTitle}" gewijzigd'
       removed: '{userFullName} heeft het formulier "{resourceTitle}" verwijderd'
+      restored: '{userFullName} heeft het formulier "{resourceTitle}" uit de prullenbak teruggezet'

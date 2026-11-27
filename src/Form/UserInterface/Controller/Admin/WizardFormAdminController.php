@@ -68,6 +68,8 @@ final class WizardFormAdminController extends AbstractController implements Secu
         $listBuilder = $this->listBuilderFactory->create($this->formClass);
         /** @phpstan-ignore-next-line */
         $listBuilder->setIdField($fieldDescriptors['id']);
+        // Trashed forms stay in the table until the trash item is removed (ADR 004).
+        $listBuilder->where($fieldDescriptors['trashedAt'], null);
 
         $this->restHelper->initializeListBuilder($listBuilder, $fieldDescriptors);
 

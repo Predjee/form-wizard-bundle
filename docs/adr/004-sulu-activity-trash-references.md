@@ -2,8 +2,8 @@
 
 ## Status
 
-Accepted (2026-11-27). Activity is implemented (FW-821a); Trash follows in FW-821b and References in FW-822, each
-adding its class names to this record.
+Accepted (2026-11-27). Activity (FW-821a) and Trash (FW-821b) are implemented; References follow in FW-822, adding
+its class names to this record.
 
 ## Context
 
@@ -45,6 +45,14 @@ the handlers are the single place where every admin change to a form passes.
    are filtered out explicitly by the repository queries that serve the admin list, the website and the content
    selection; there is no global Doctrine filter.
 
+   - `BaseWizardForm::$trashedAt` (`fw_forms.trashed_at`) with `moveToTrash()` / `restoreFromTrash()`.
+   - `RemoveWizardFormMessageHandler` trashes the form and calls `TrashManagerInterface::store()`.
+   - `Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler` stores, restores (collecting
+     `WizardFormRestoredActivityEvent`) and removes for good; its restore configuration opens the form's edit view.
+   - `WizardFormRepositoryInterface`'s finders skip trashed forms; `findTrashedByUuid()` and
+     `findAllIncludingTrashed()` (retention) reach them. The admin list filters on the hidden `trashedAt` list
+     property.
+
 ```mermaid
 sequenceDiagram
     participant C as Admin controller
@@ -73,7 +81,8 @@ sequenceDiagram
 - Activity payloads store the raw admin request, which for a large form is a large JSON blob per change. This is what
   Sulu does for its own resources.
 - With Trash, every query that serves a form to the admin list, the website or content selection must exclude trashed
-  forms; a new query that forgets it shows a trashed form. FW-821b adds a test per entry point.
+  forms; a new query that forgets it shows a trashed form. The finders exclude them by default, so only new queries
+  outside them carry this risk.
 - The test kernel does not load Sulu's ActivityBundle; it replaces `DomainEventCollectorInterface` with
   `Tests\Support\Shared\RecordingDomainEventCollector`.
 
@@ -97,5 +106,7 @@ sequenceDiagram
 ## Enforcement
 
 `tests/Functional/Shared/AdminWriteMessagesFunctionalTest` asserts that create, modify and remove each collect the
-matching activity event for `fw_forms`. FW-821b adds the trash round trip: remove, restore, all submissions and files
-back.
+matching activity event for `fw_forms`. `tests/Functional/Form/FormTrashFunctionalTest` runs the trash
+round trip through Sulu's `TrashManager`: remove hides the form from every finder, the admin detail and the website
+while its submissions and files stay; restore brings it back; removing the trash item deletes it with its submissions
+and files.

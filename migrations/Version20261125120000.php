@@ -103,6 +103,10 @@ final class Version20261125120000 extends AbstractMigration
                     'length' => 15,
                     'notnull' => false,
                 ]],
+            'trashed_at' => [
+                Types::DATETIME_IMMUTABLE, [
+                    'notnull' => false,
+                ]],
             'webhooks' => [
                 Types::JSON, [
                     'notnull' => false,

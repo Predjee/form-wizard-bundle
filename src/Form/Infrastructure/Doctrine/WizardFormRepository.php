@@ -37,7 +37,18 @@ class WizardFormRepository extends ServiceEntityRepository implements WizardForm
     #[\Override]
     public function findByUuid(string $uuid): ?WizardFormInterface
     {
-        return $this->find($uuid);
+        return $this->findOneBy([
+            'uuid' => $uuid,
+            'trashedAt' => null,
+        ]);
+    }
+
+    #[\Override]
+    public function findTrashedByUuid(string $uuid): ?WizardFormInterface
+    {
+        $form = $this->find($uuid);
+
+        return $form?->isTrashed() === true ? $form : null;
     }
 
     /**
@@ -49,6 +60,7 @@ class WizardFormRepository extends ServiceEntityRepository implements WizardForm
     {
         return $uuids === [] ? [] : array_values($this->findBy([
             'uuid' => $uuids,
+            'trashedAt' => null,
         ]));
     }
 
@@ -57,6 +69,17 @@ class WizardFormRepository extends ServiceEntityRepository implements WizardForm
      */
     #[\Override]
     public function findAll(): array
+    {
+        return array_values($this->findBy([
+            'trashedAt' => null,
+        ]));
+    }
+
+    /**
+     * @return list<WizardFormInterface>
+     */
+    #[\Override]
+    public function findAllIncludingTrashed(): array
     {
         return array_values(parent::findAll());
     }
@@ -99,6 +122,7 @@ class WizardFormRepository extends ServiceEntityRepository implements WizardForm
             ->leftJoin('s.stepFields', 'sf')
             ->leftJoin('sf.field', 'field')
             ->where('f.uuid = :uuid')
+            ->andWhere('f.trashedAt IS NULL')
             ->setParameter('uuid', $uuid)
             ->getQuery()
             ->getOneOrNullResult();

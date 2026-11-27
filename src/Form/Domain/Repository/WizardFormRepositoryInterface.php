@@ -26,6 +26,10 @@ interface WizardFormRepositoryInterface
      */
     public function remove(WizardFormInterface $wizardForm): void;
 
+    /*
+     * The finders below skip trashed forms (ADR 004): they serve the admin, the website and content selection.
+     */
+
     public function findWithStructure(string $uuid): ?WizardFormInterface;
 
     public function findByUuid(string $uuid): ?WizardFormInterface;
@@ -40,6 +44,18 @@ interface WizardFormRepositoryInterface
      * @return list<WizardFormInterface>
      */
     public function findAll(): array;
+
+    /**
+     * Only a trashed form; for restoring it or removing it for good.
+     */
+    public function findTrashedByUuid(string $uuid): ?WizardFormInterface;
+
+    /**
+     * Trashed forms too; for work that must go on while a form is in the trash, such as retention.
+     *
+     * @return list<WizardFormInterface>
+     */
+    public function findAllIncludingTrashed(): array;
 
     /**
      * Step ids are chosen by the admin, so a new step must not reuse the id of a step of any form.
