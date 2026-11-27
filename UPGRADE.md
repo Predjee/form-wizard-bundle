@@ -15,7 +15,7 @@ describe what works differently.
    `twig/intl-extra` and `league/flysystem`, plus the PHP extensions `intl`, `mbstring`, `iconv`, `ctype` and
    `filter`. Optional: `symfony/scheduler` (nightly retention purge), `symfony/ux-twig-component`
    (`<twig:FormWizard>`), `ext-zip` (Excel export). Run `composer dump-autoload`: an optimized classmap still points
-   to the old paths.
+   to the old paths. Doctrine ORM 2 is no longer supported: the bundle needs ORM 3 with DBAL 4.5 or newer.
 4. **Configuration.** Move `yiggle_form_wizard.payment` under `commerce` (the old key still works until 0.6, with a
    deprecation):
 

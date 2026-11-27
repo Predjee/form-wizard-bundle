@@ -6,11 +6,30 @@ on:
 
 jobs:
   php:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # Covers the edges of composer.json: lowest versions (Symfony 7.4, ORM 3.3, DBAL 4.5, Sulu 3.0),
+      # the Symfony 7.4 line at its newest, and Symfony 8 (doctrine-bundle 3) on the newest PHP.
+      # Code quality tools run once, on the Symfony 7.4 leg.
       matrix:
-        php: ['8.4']
+        include:
+          - name: PHP 8.4 · Symfony 7.4 · lowest
+            php: '8.4'
+            symfony: '7.4.*'
+            dependencies: lowest
+            quality: false
+          - name: PHP 8.4 · Symfony 7.4
+            php: '8.4'
+            symfony: '7.4.*'
+            dependencies: highest
+            quality: true
+          - name: PHP 8.5 · Symfony 8
+            php: '8.5'
+            symfony: '8.*'
+            dependencies: highest
+            quality: false
 
     services:
       mysql:
@@ -44,37 +63,53 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-php-${{ matrix.php }}-composer-${{ hashFiles('**/composer.json') }}
+          key: ${{ runner.os }}-php-${{ matrix.php }}-sf-${{ matrix.symfony }}-${{ matrix.dependencies }}-composer-${{ hashFiles('**/composer.json') }}
           restore-keys: |
-            ${{ runner.os }}-php-${{ matrix.php }}-composer-
+            ${{ runner.os }}-php-${{ matrix.php }}-sf-${{ matrix.symfony }}-${{ matrix.dependencies }}-composer-
 
       - name: Validate composer.json
         run: composer validate --strict
 
+      # Global Symfony Flex makes SYMFONY_REQUIRE pin every symfony/* component to the matrix line.
+      - name: Install Symfony Flex
+        run: |
+          composer global config --no-plugins allow-plugins.symfony/flex true
+          composer global require --no-interaction --no-progress symfony/flex
+
+      # composer.lock is not committed, so update resolves fresh for every leg.
       - name: Install dependencies
-        run: composer install --no-interaction --no-progress --prefer-dist
+        env:
+          SYMFONY_REQUIRE: ${{ matrix.symfony }}
+        run: composer update --no-interaction --no-progress --prefer-dist ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
 
       - name: Composer dependencies
+        if: matrix.quality
         run: composer deps
 
       - name: Coding Standard
+        if: matrix.quality
         run: composer cs
 
       - name: Rector
+        if: matrix.quality
         run: composer rector-check
 
       - name: Dependency rules
+        if: matrix.quality
         run: composer deptrac
 
       - name: Static Analysis
+        if: matrix.quality
         run: composer analyse
 
       - name: Setup Node
+        if: matrix.quality
         uses: actions/setup-node@v4
         with:
           node-version: '24'
 
       - name: JavaScript tests
+        if: matrix.quality
         run: composer test-js
 
       - name: Tests

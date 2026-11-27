@@ -96,8 +96,11 @@ class MinimalTestKernel extends Kernel
                 'url' => 'sqlite:///:memory:',
             ],
             'orm' => [
-                'auto_generate_proxy_classes' => true,
-                'enable_native_lazy_objects' => version_compare(\Composer\InstalledVersions::getVersion('doctrine/orm') ?? '0', '3.4.0', '>='),
+                // doctrine-bundle 3 always uses native lazy objects and rejects both options.
+                ...(version_compare(\Composer\InstalledVersions::getVersion('doctrine/doctrine-bundle') ?? '0', '3.0.0', '>=') ? [] : [
+                    'auto_generate_proxy_classes' => true,
+                    'enable_native_lazy_objects' => version_compare(\Composer\InstalledVersions::getVersion('doctrine/orm') ?? '0', '3.4.0', '>='),
+                ]),
                 'mappings' => [
                     'YiggleFormWizardBundleForm' => [
                         'is_bundle' => false,

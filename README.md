@@ -37,12 +37,12 @@ A **Sulu 3** bundle that provides a configurable **multi-step form wizard** with
 
 ## Compatibility
 
-| Component    | Supported      |
-|--------------|----------------|
-| PHP          | 8.4+           |
-| Symfony      | 7.4 / 8.x      |
-| Sulu         | 3.x            |
-| Doctrine ORM | 2.20+ / 3.x    |
+| Component    | Supported       |
+|--------------|-----------------|
+| PHP          | 8.4+            |
+| Symfony      | 7.4 / 8.x       |
+| Sulu         | 3.x             |
+| Doctrine ORM | 3.x (DBAL 4.5+) |
 
 ### Known limitation: one language per form
 

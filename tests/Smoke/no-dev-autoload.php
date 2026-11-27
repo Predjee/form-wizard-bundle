@@ -101,7 +101,8 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
             'dbal' => [
                 'url' => 'sqlite:///:memory:',
             ],
-            'orm' => [
+            // doctrine-bundle 3 always uses native lazy objects and deprecates the option.
+            'orm' => version_compare(Composer\InstalledVersions::getVersion('doctrine/doctrine-bundle') ?? '0', '3.0.0', '>=') ? [] : [
                 'enable_native_lazy_objects' => version_compare(Composer\InstalledVersions::getVersion('doctrine/orm') ?? '0', '3.4.0', '>='),
             ],
         ]);

@@ -56,6 +56,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Receipts carry currency and VAT (`WizardReceiptInterface::getCurrency()`, `getVatBreakdown()`, …) and quantity lines no longer contain a currency sign.
 - Payment provider webhooks answer an empty HTTP 200 for known and unknown transactions and HTTP 404 on a provider mismatch.
 - Admin, export and submission data are protected by the Sulu contexts `yiggle.dynamic_form_wizard_submissions` and `yiggle.dynamic_form_wizard_processing`; grant them to your roles.
+- Doctrine ORM 2 is no longer supported; ORM 3 with DBAL 4.5+ is required. Symfony 8 works with `doctrine/doctrine-bundle` 3.
 - New requirements: `doctrine/migrations`, `symfony/messenger`, `symfony/html-sanitizer`, `symfony/http-client`, `symfony/clock`, `twig/intl-extra`, `league/flysystem` and `league/flysystem-local`.
 
 ### Deprecated
