@@ -33,16 +33,25 @@ final readonly class MollieProvider implements PaymentProviderInterface
         private ?MollieApiClient $mollie,
         private UrlGeneratorInterface $urlGenerator,
         private ReturnUrlServiceInterface $returnUrlService,
-        private bool $enabled = true,
+        private ?bool $enabled = true,
         private ?string $webhookUrlBase = null,
         private LoggerInterface $logger = new NullLogger(),
+        private ?string $apiKey = null,
     ) {
+    }
+
+    /**
+     * Null enables Mollie when an API key is set. Resolved at runtime, because the key is usually an env variable.
+     */
+    public static function isConfigured(?bool $enabled, ?string $apiKey): bool
+    {
+        return $enabled ?? trim((string) $apiKey) !== '';
     }
 
     #[\Override]
     public function isEnabled(): bool
     {
-        return $this->enabled && $this->mollie !== null;
+        return self::isConfigured($this->enabled, $this->apiKey) && $this->mollie !== null;
     }
 
     #[\Override]

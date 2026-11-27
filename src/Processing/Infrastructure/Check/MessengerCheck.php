@@ -8,6 +8,7 @@ use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
 use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingHealth;
 use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
@@ -19,7 +20,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
 use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
 
 /**
- * The bundle messages are routed to the queue transport, both transports exist and a consumer processes the queue.
+ * The bundle messages are routed to the queue transport, both transports exist and can be read, and a consumer
+ * processes the queue.
  *
  * @internal
  */
@@ -65,6 +67,20 @@ final readonly class MessengerCheck implements SetupCheckInterface
         ));
         if ($missing !== []) {
             return CheckResult::error($label, \sprintf('Transport(s) "%s" not found; define them in framework.messenger.transports or set yiggle_form_wizard.processing.queue_transport / failure_transport.', implode('", "', $missing)));
+        }
+
+        foreach ([$this->queueTransport, $this->failureTransport] as $name) {
+            $receiver = $this->receivers->get($name);
+            if (! $receiver instanceof MessageCountAwareInterface) {
+                continue;
+            }
+
+            try {
+                $receiver->getMessageCount();
+            } catch (\Throwable $exception) {
+                // A Doctrine transport with auto_setup=0 (the Sulu skeleton default) has no table yet.
+                return CheckResult::error($label, \sprintf('Transport "%s" cannot be read (%s); run bin/console messenger:setup-transports.', $name, $exception->getMessage()));
+            }
         }
 
         return CheckResult::ok($label, \sprintf('Queue "%s" and failure transport "%s" exist.', $this->queueTransport, $this->failureTransport));

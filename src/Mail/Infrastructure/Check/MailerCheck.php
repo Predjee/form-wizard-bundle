@@ -65,6 +65,9 @@ final readonly class MailerCheck implements SetupCheckInterface
     {
         $label = 'Mail sender';
         $from = $this->config['notifiers']['email']['default_from_email'];
+        if (trim((string) $from) === '') {
+            return CheckResult::warning($label, 'No default sender is set, so mails of forms without their own sender fail; set YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL or yiggle_form_wizard.notifiers.email.default_from_email.');
+        }
         if ($from === self::PLACEHOLDER_SENDER) {
             return CheckResult::warning($label, \sprintf('The default sender is the placeholder "%s"; set yiggle_form_wizard.notifiers.email.default_from_email to an address your mailer may send from.', $from));
         }

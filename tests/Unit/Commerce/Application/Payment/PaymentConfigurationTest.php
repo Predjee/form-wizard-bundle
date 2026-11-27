@@ -53,7 +53,7 @@ final class PaymentConfigurationTest extends TestCase
             ],
         ]);
 
-        self::assertTrue($builder->getParameter('yiggle_form_wizard.payment.mollie.enabled'));
+        self::assertNull($builder->getParameter('yiggle_form_wizard.payment.mollie.enabled'));
         self::assertSame('test_key', $builder->getParameter('yiggle_form_wizard.payment.mollie.api_key'));
     }
 

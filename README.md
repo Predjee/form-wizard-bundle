@@ -41,6 +41,11 @@ A form has one language; for a multilingual site, create one form per language
 
 ## Quick start
 
+Starting from a new `sulu/skeleton`? Run `composer require symfony/asset-mapper symfony/doctrine-messenger` first and
+load `{{ importmap('app') }}` in your base template; the
+[installation guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md#starting-from-the-sulu-skeleton)
+explains why.
+
 1. Install the bundle; the Flex recipe adds the configuration, routes and migrations path:
 
    ```bash

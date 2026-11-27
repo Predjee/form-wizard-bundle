@@ -145,7 +145,7 @@ reach them.
 | `Form\Domain\Repository\WizardFormRepositoryInterface` | `add()` and `remove()` (register only; the caller flushes), `findByUuids()`, `findAll()`, `findTrashedByUuid()`, `findAllIncludingTrashed()`, `isStepIdInUse()` |
 | `Submission\Domain\Repository\WizardSubmissionRepositoryInterface` | `remove()`; `findOneByPaymentReference()` is gone (see Submissions) |
 
-**Admin writes.** The form admin no longer calls `WizardFormAggregateUpdater` directly: creating, changing and
+**Admin writes.** The form admin no longer calls the form updater service directly: creating, changing and
 removing a form are `Create/Modify/RemoveWizardFormMessage`s on `sulu_message_bus`, flushed by Sulu's middleware
 ([ADR 003](docs/adr/003-admin-writes-via-sulu-message-bus.md)). The messages, their handlers and the updater are
 `@internal`. A host that decorated the v0.4.2 updater or admin controller to store its own form data implements
@@ -351,7 +351,7 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\Sulu\Admin\Resource\WizardFormResource` | `Form\UserInterface\Admin\Resource\WizardFormResource` |
 | `Infrastructure\Sulu\Admin\Resource\WizardStepFieldResource` | `Form\UserInterface\Admin\Resource\WizardStepFieldResource` |
 | `Infrastructure\Sulu\Admin\Resource\WizardStepResource` | `Form\UserInterface\Admin\Resource\WizardStepResource` |
-| `Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater` | `Form\Application\Admin\WizardFormAggregateUpdater` |
+| `Infrastructure\Sulu\Admin\Service\WizardFormAggregateUpdater` | `@internal`; see *Admin writes* above |
 | `Infrastructure\Sulu\Content\PropertyResolver\WizardSelectionPropertyResolver` | `Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver` |
 | `Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader` | `Form\Infrastructure\Sulu\Content\WizardResourceLoader` |
 | `Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` | `Form\Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` |

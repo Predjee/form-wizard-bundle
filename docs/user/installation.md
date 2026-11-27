@@ -15,6 +15,24 @@
 You also need a working Symfony Mailer DSN and a Messenger transport. The Doctrine transport is enough; no Redis or
 RabbitMQ is needed, so the bundle runs on shared hosting.
 
+### Starting from the Sulu skeleton
+
+A new `sulu/skeleton` project has no AssetMapper and no Doctrine Messenger transport, and its base template loads no
+JavaScript. Install both first, so the Stimulus and Turbo recipes the bundle pulls in can register their packages:
+
+```bash
+composer require symfony/asset-mapper symfony/doctrine-messenger
+```
+
+Then load the importmap in the `<head>` of your base template:
+
+```twig
+{# templates/base.html.twig #}
+{% block importmap %}{{ importmap('app') }}{% endblock %}
+```
+
+The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local` while you build locally.
+
 ## 1. Install the bundle
 
 ```bash
@@ -26,9 +44,14 @@ The Flex recipe enables the bundle and adds:
 - `config/packages/yiggle_form_wizard.yaml` with the sender and the Mollie keys read from environment variables;
 - `config/packages/yiggle_form_wizard_migrations.yaml`, which registers the bundle's migrations;
 - the website routes (`/_wizard/…`) and the admin routes;
-- `YIGGLE_FORM_WIZARD_MOLLIE_API_KEY` and `YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE` in `.env`.
+- `YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL`, `YIGGLE_FORM_WIZARD_DEFAULT_FROM_NAME`,
+  `YIGGLE_FORM_WIZARD_MOLLIE_API_KEY` and `YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE` in `.env`.
 
-Without Flex, copy those files from `docs/recipe/0.5/` in the bundle.
+Without Flex, or when Composer reports *From auto-generated recipe* for the bundle (it then only enabled the bundle),
+copy the `config/` files from `docs/recipe/0.5/` in the bundle and add the variables to `.env.local`.
+
+Composer also installs `symfony/stimulus-bundle` and `symfony/ux-turbo`. Check that `assets/app.js` imports
+`./stimulus_bootstrap.js`; the Stimulus recipe adds it only when `assets/app.js` already exists.
 
 ## 2. Create the tables
 
@@ -124,6 +147,13 @@ framework:
 
 Without this routing everything is handled during the request: a slow mail server or webhook receiver then slows down
 the visitor's last step, and payment reminders cannot be delayed. Why: [ADR 010](../adr/010-asynchronous-submission-processing.md).
+
+With the Doctrine transport, create its table once, also on production; the Sulu skeleton sets `auto_setup=0` in
+`MESSENGER_TRANSPORT_DSN`, so Messenger does not create it on its own:
+
+```bash
+bin/console messenger:setup-transports
+```
 
 ## 6. Run the worker and the scheduled commands
 

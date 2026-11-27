@@ -20,6 +20,32 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
 final class MollieProviderTest extends TestCase
 {
+    #[DataProvider('enabledCases')]
+    public function testEnabledFollowsTheRuntimeApiKey(?bool $enabled, ?string $apiKey, bool $expected): void
+    {
+        $provider = new MollieProvider(
+            $this->createStub(MollieApiClient::class),
+            $this->createStub(UrlGeneratorInterface::class),
+            $this->createStub(ReturnUrlServiceInterface::class),
+            enabled: $enabled,
+            apiKey: $apiKey,
+        );
+
+        self::assertSame($expected, $provider->isEnabled());
+    }
+
+    /**
+     * @return iterable<string, array{?bool, ?string, bool}>
+     */
+    public static function enabledCases(): iterable
+    {
+        yield 'auto with key' => [null, 'test_abc', true];
+        yield 'auto with empty env' => [null, '', false];
+        yield 'auto without key' => [null, null, false];
+        yield 'explicitly disabled' => [false, 'test_abc', false];
+        yield 'explicitly enabled' => [true, null, true];
+    }
+
     #[DataProvider('statuses')]
     public function testProviderStatusMapping(string $status, ?string $refunded, bool $paid, PaymentStatus $expected): void
     {

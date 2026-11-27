@@ -17,6 +17,7 @@
     Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail
     Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook
 
+    <comment>bin/console messenger:setup-transports</comment> (Doctrine transport with auto_setup=0)
     <comment>bin/console messenger:consume async</comment>
 
   * <fg=yellow>Stimulus</>: enable the controllers of "@yiggle/form-wizard-bundle" in assets/controllers.json
@@ -25,4 +26,4 @@
 
     <comment>bin/console yiggle:form-wizard:check</comment>
 
-  * Read the docs: <comment>https://github.com/yiggle/form-wizard-bundle</comment>
+  * Read the docs: <comment>https://github.com/Predjee/form-wizard-bundle</comment>

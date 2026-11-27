@@ -24,7 +24,7 @@ final readonly class CommerceCheck implements SetupCheckInterface
     public function __construct(
         private PaymentProviderRegistryInterface $paymentProviders,
         #[Autowire(param: 'yiggle_form_wizard.payment.mollie.enabled')]
-        private bool $mollieEnabled,
+        private ?bool $mollieEnabled,
         #[Autowire(param: 'yiggle_form_wizard.payment.mollie.api_key')]
         private ?string $mollieApiKey,
         #[Autowire(param: 'kernel.debug')]
@@ -35,7 +35,7 @@ final readonly class CommerceCheck implements SetupCheckInterface
     #[\Override]
     public function check(): array
     {
-        if ($this->mollieEnabled && ! class_exists(MollieApiClient::class)) {
+        if (MollieProvider::isConfigured($this->mollieEnabled, $this->mollieApiKey) && ! class_exists(MollieApiClient::class)) {
             return [CheckResult::error(self::LABEL, 'Mollie is enabled but its client is not installed; run composer require mollie/mollie-api-php.')];
         }
 

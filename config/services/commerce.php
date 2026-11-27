@@ -66,10 +66,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         return;
     }
 
-    $builder->setParameter(
-        'yiggle_form_wizard.payment.mollie.enabled',
-        $payment['mollie']['enabled'] ?? trim((string) $payment['mollie']['api_key']) !== '',
-    );
+    // Null decides at runtime: the API key is usually an env placeholder, which is never empty at compile time.
+    $builder->setParameter('yiggle_form_wizard.payment.mollie.enabled', $payment['mollie']['enabled']);
     $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $payment['mollie']['api_key']);
     $builder->setParameter('yiggle_form_wizard.payment.mollie.webhook_url_base', $payment['mollie']['webhook_url_base']);
 
@@ -158,6 +156,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->arg('$mollie', service('yiggle_form_wizard.mollie_client'))
             ->arg('$enabled', param('yiggle_form_wizard.payment.mollie.enabled'))
             ->arg('$webhookUrlBase', param('yiggle_form_wizard.payment.mollie.webhook_url_base'))
+            ->arg('$apiKey', param('yiggle_form_wizard.payment.mollie.api_key'))
             ->tag(AsPaymentProvider::TAG, [
                 'alias' => MollieProvider::ALIAS,
                 'label' => 'Mollie',

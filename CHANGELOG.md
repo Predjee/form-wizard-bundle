@@ -92,6 +92,8 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - A confirmation is not sent twice when `ProcessSubmission` is handled twice.
 - A payment webhook and the customer's return arriving at the same moment complete the submission once, so a discount use and the completed webhook are no longer counted or sent twice.
 - Uploaded files whose name contains `%` download again instead of failing.
+- Mollie set up through an environment variable is only enabled when the variable holds a key; an empty `YIGGLE_FORM_WIZARD_MOLLIE_API_KEY` enabled it before.
+- `yiggle:form-wizard:check` reports a Messenger transport whose table is missing and an empty default sender, instead of passing them.
 
 ### Security
 - Signed payment return URLs sign the submission and expire after 24 hours; older links no longer complete a wizard.
