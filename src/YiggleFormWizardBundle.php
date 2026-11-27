@@ -19,6 +19,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
 use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\ResolveTargetEntitiesPass;
+use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
@@ -69,6 +70,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         // Run after autoconfiguration and before Twig collects its extension services.
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
         $container->addCompilerPass(new ResolveTargetEntitiesPass());
+        $container->addCompilerPass(new SetupCheckFactsPass());
         $container->addCompilerPass(new UniqueTaggedKeysPass([
             AsWizardFieldType::TAG => 'key',
             AsPaymentProvider::TAG => 'alias',

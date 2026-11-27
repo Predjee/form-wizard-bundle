@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\HttpFoundation\UriSigner;
+use Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
 use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
 
 /*
@@ -25,4 +26,8 @@ return static function (ContainerConfigurator $container): void {
         ->args([param('kernel.secret'), 'fw_sig']);
 
     $services->get(FormWizardRouteLoader::class)->tag('routing.loader');
+
+    // DoctrineMigrationsBundle is optional; the check reports it when missing.
+    $services->get(MigrationsCheck::class)
+        ->arg('$migrations', service('doctrine.migrations.dependency_factory')->nullOnInvalid());
 };

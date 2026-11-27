@@ -28,6 +28,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Export dialog for Excel or CSV with filters on payment status, period, total and answers; the Excel file is written by the bundle (needs only ext-zip).
 - Outgoing webhooks per form (new submission and/or payment succeeded) with an HMAC signature, delivered through Messenger, and a *Webhook log* tab (payload schema in `docs/webhooks.md`).
 - Processing dashboard behind the `yiggle.dynamic_form_wizard_processing` permission: queue, consumer, failed messages, missing confirmations and open payments, with retry and delete (`processing.queue_transport`, `processing.failure_transport`).
+- `yiggle:form-wizard:check` checks migrations, Messenger routing, transports and consumer, the Sulu admin build, upload storage, mailer and payment providers, and exits non-zero on a failure (`--strict` also on warnings) for deploy and CI scripts.
 - Retention per form (3/6/12/24 months, forever or the site default `retention.months`), purged by `yiggle:form-wizard:purge` and, with `symfony/scheduler`, a nightly `yiggle_form_wizard` schedule; paid submissions can be anonymised instead (`retention.anonymize_paid`).
 - `yiggle:form-wizard:personal-data <email>` finds, exports or deletes every submission containing an e-mail address.
 - Spam protection without extra packages (honeypot, minimum time, rate limits under `spam_protection`) plus an optional Cloudflare Turnstile captcha per form.
