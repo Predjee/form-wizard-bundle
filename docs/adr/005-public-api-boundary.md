@@ -36,7 +36,7 @@ Without a check, every refactoring of an internal class could silently break a h
    that must stay internal carries its own `@internal` tag. An `@api` class may implement an `@internal` port only
    when it tags every method of that port `@internal`, as `WizardSubmissionRepository` does for the admin list and
    CSV export ports.
-5. **Docs name only `@api` types.** `docs/extension-points.md` and UPGRADE.md up to its class reference name only
+5. **Docs name only `@api` types.** `docs/developer/extending/` and UPGRADE.md up to its class reference name only
    `@api` types. The class reference maps every v0.4.2 name, internal ones included, because host configuration may
    still mention them.
 6. **Admin write messages stay `@internal`.** The messages of [ADR 003](003-admin-writes-via-sulu-message-bus.md)
@@ -68,5 +68,5 @@ All contexts; every layer.
 
 `tests/Unit/Shared/PublicApiTest.php` fails when a type is unmarked or marked twice, when an `@api` type exposes an
 `@internal` bundle type (native and PHPDoc types, resolved through `symfony/type-info`), and when
-`docs/extension-points.md` or the PHP API part of UPGRADE.md names an `@internal` type.
+`docs/developer/extending/` or the PHP API part of UPGRADE.md names an `@internal` type.
 `tests/Unit/Shared/DomainEventsTest.php` keeps every event `@api`.

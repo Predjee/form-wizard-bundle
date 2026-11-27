@@ -19,7 +19,7 @@ there is a short, documented list of places a host may hook into.
 ## Decision
 
 A host extends the bundle in exactly five ways. Every type named below is `@api` ([ADR 005](005-public-api-boundary.md))
-and documented in `docs/extension-points.md`.
+and documented in `docs/developer/extending/`.
 
 1. **Attributes for plug-ins with a key.** A class with `#[AsWizardFieldType('key')]` implementing
    `WizardFieldTypeHandlerInterface` is a field type; a class with `#[AsPaymentProvider('alias')]` implementing
@@ -55,7 +55,7 @@ and documented in `docs/extension-points.md`.
    `theme.heading_level` and `theme.page_template`, adds mail designs through `yiggle_form_wizard.mail.templates`,
    and overrides any template through Symfony's `templates/bundles/YiggleFormWizardBundle/` mechanism. The
    template list, blocks, Twig functions and the JavaScript contract an override must keep are documented in
-   `docs/extension-points.md`.
+   `docs/developer/extending/`.
 
 ```mermaid
 flowchart LR
@@ -102,7 +102,7 @@ providers), `Shared` (object configuration, `UniqueTaggedKeysPass`); `templates/
 ## Enforcement
 
 - `tests/Unit/Shared/PublicApiTest.php` keeps every type named here `@api` and its signatures free of
-  `@internal` types, and fails when `docs/extension-points.md` names an `@internal` type.
+  `@internal` types, and fails when `docs/developer/extending/` names an `@internal` type.
 - `tests/Unit/Shared/Infrastructure/Symfony/DependencyInjection/Compiler/UniqueTaggedKeysPassTest.php` keeps
   duplicate keys a build error.
 - `tests/Functional/Shared/ExtendedModelFunctionalTest.php` (kernel `tests/Kernel/ExtendedModelTestKernel.php`,

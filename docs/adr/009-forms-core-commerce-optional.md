@@ -45,7 +45,7 @@ Payments exist to hold or confirm a submission, not as a product of their own.
 4. **Two lifecycles.** A submission's `SubmissionStatus` (`submitted`, `awaiting_payment`, `completed`,
    `cancelled`) is independent of its payment attempts' `PaymentStatus` in `Commerce`. The only coupling is the
    completion gate: Commerce holds a submission as `awaiting_payment` and completes or cancels it when the
-   payment settles. See `docs/payment-lifecycle.md`.
+   payment settles. See `docs/developer/architecture.md`.
 
 5. **Data survives the switch.** Switching Commerce off does not drop tables or columns. Price fields stored
    earlier still render and complete without a payment; a payment mode stored on a form is ignored while

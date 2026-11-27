@@ -3,5 +3,205 @@
 > **Who is this for:** developers who need a mental model of the bundle before changing or extending it.
 > **What you will know:** the bounded contexts and their dependencies, how requests and messages flow, and which tables hold what.
 
-*This page is being written for 0.5.0.*
+This page names internal classes so you can find your way in `src/`. Extensions use only the `@api` types listed in
+[Extending](extending/README.md) and [Reference](reference.md) ([ADR 005](../adr/005-public-api-boundary.md)).
 
+## Concepts
+
+| Concept | In code | What it is |
+|---------|---------|------------|
+| Form | `WizardFormInterface` | The wizard an editor builds in the Sulu admin: steps, fields, mails, webhooks. One language per form ([ADR 001](../adr/001-one-language-per-form.md)). |
+| Step | `WizardStep` | One page of the wizard, grouping fields. |
+| Field | `WizardField` | One input or content block. Its type is a field type handler, looked up by key. |
+| Submission | `WizardSubmissionInterface` | What one visitor sent, with its `SubmissionStatus`. |
+| Payment | `SubmissionPayment` | One payment attempt for a submission, with its `PaymentStatus`. Commerce only. |
+
+## Context map
+
+`src/` holds eight bounded contexts, each a vertical slice with up to four layers (`Domain`, `Application`,
+`Infrastructure`, `UserInterface`). A context may use another context's `Domain` and `Application` layers only.
+`deptrac.php` enforces both rules ([ADR 007](../adr/007-bounded-contexts-as-vertical-slices.md)).
+
+```mermaid
+flowchart LR
+    subgraph Core
+        Form
+        Submission
+        Upload
+        Mail
+        Webhook
+        Processing
+    end
+    subgraph Optional
+        Commerce
+    end
+    Upload --> Form
+    Submission --> Form
+    Submission --> Upload
+    Mail --> Submission
+    Mail --> Upload
+    Webhook --> Submission
+    Processing --> Mail
+    Processing --> Webhook
+    Commerce --> Submission
+    Commerce --> Mail
+    Commerce --> Webhook
+    Commerce --> Processing
+```
+
+Every context also uses `Shared`, and the arrows into `Form` from `Mail`, `Webhook` and `Processing` are left out.
+No core context depends on `Commerce`: where core code needs a price or a payment, it asks an `Application` port
+that Commerce implements and that has a neutral default without it ([ADR 009](../adr/009-forms-core-commerce-optional.md)).
+
+| Context | Owns |
+|---------|------|
+| `Shared` | Model replacement, compiler passes, setup checks, migration helpers. |
+| `Form` | The form definition: steps, fields, field types, conditions, mail and webhook settings, the form admin. |
+| `Submission` | The website wizard, completion, the submissions admin, export, retention and privacy. |
+| `Upload` | Files sent through file fields, and their storage. |
+| `Mail` | Confirmation, notification and lifecycle mails. |
+| `Webhook` | Outgoing webhooks and their attempts. |
+| `Processing` | Monitoring the asynchronous work after completion. |
+| `Commerce` | Prices, discount codes, VAT and payments. |
+
+`YiggleFormWizardBundle` is the only composition root: it loads `config/definition.php`, then
+`config/services/<context>.php` per context with Commerce last, so Commerce can replace core aliases.
+
+## Website request
+
+The wizard renders inside a Turbo frame. Every step posts back to the same URL; the visitor's answers stay in the
+session until the last step.
+
+```mermaid
+sequenceDiagram
+    participant Visitor
+    participant WizardController
+    participant WizardRuntime
+    participant WizardFlowType
+    participant Conditions as ConditionEvaluatorInterface
+    participant WizardCompletionService
+    Visitor->>WizardController: GET or POST /_wizard/{id}
+    WizardController->>WizardRuntime: run(request, form id)
+    WizardRuntime->>WizardFlowType: build the step from field type handlers
+    WizardFlowType->>Conditions: visible steps, fields and options
+    alt not the last step
+        WizardRuntime-->>Visitor: next step, answers kept in the session
+    else last step valid
+        WizardRuntime->>WizardCompletionService: complete(form, answers)
+        WizardCompletionService-->>WizardRuntime: finished, or a redirect to the payment
+        WizardRuntime-->>Visitor: finish page or redirect
+    end
+```
+
+`WizardContentController` does the same for a wizard placed on a Sulu page. Spam checks (`SpamGuard`) run before
+completion. One condition evaluator decides visibility on the server, and the JavaScript mirrors it
+([ADR 011](../adr/011-one-condition-evaluator.md)).
+
+## Submission processing
+
+The request stores the submission and a Messenger worker does the rest
+([ADR 010](../adr/010-asynchronous-submission-processing.md)).
+
+```mermaid
+sequenceDiagram
+    participant WizardCompletionService
+    participant CompleteWizardHandler
+    participant Gate as CompletionGateInterface
+    participant Queue as Queue transport
+    participant Worker as messenger:consume
+    WizardCompletionService->>CompleteWizardHandler: CompleteWizard (sync)
+    CompleteWizardHandler->>Gate: holds()
+    CompleteWizardHandler->>CompleteWizardHandler: store, WizardSubmissionCreatedEvent
+    alt not held
+        CompleteWizardHandler->>CompleteWizardHandler: WizardSubmissionCompletedEvent
+        CompleteWizardHandler->>Queue: ProcessSubmission, SendWebhook
+    else held by a payment
+        CompleteWizardHandler->>Gate: start()
+        Gate-->>WizardCompletionService: payment URL
+        Note over Queue: PaymentStatusProcessor dispatches the completed event and ProcessSubmission once the payment completes
+    end
+    Worker->>Queue: fetch
+    Worker->>Worker: SendConfirmationMailsHandler, SendWebhookHandler, SendStatusMailHandler
+```
+
+Handlers load what they need by UUID and are idempotent, so a retried message never sends a mail or a webhook
+twice. A failing handler throws, and Messenger retries the message before it moves to the failure transport.
+
+## Payment lifecycle
+
+A submission and its payments have separate lifecycles. Every attempt is its own `SubmissionPayment` row; a
+retry adds a row, so the history of attempts and refunds stays visible.
+
+```mermaid
+stateDiagram-v2
+    [*] --> submitted
+    submitted --> completed: nothing holds it
+    submitted --> awaiting_payment: positive total
+    awaiting_payment --> completed: an attempt is paid
+    awaiting_payment --> cancelled
+    completed --> [*]
+    cancelled --> [*]
+```
+
+| Payment status | Submission |
+|----------------|------------|
+| `completed` | `completed`, unless it was cancelled |
+| `failed`, `expired`, `cancelled` | stays `awaiting_payment`; the visitor can retry |
+| `open`, `pending` | stays `awaiting_payment` |
+| `refunded` | unchanged; a completed submission stays completed |
+
+`SubmissionPayment::transitionTo()` applies `PaymentStatus::canTransitionTo()`: a completed attempt only moves to
+refunded, and a refunded one never moves. The webhook and the return page both go through `PaymentStatusProcessor`,
+so a repeated notification or return never completes a submission twice. Return URLs are signed
+(`ReturnUrlServiceInterface`), and URL parameters never declare a payment successful. How to write a provider is
+in [Payment providers](extending/payment-providers.md).
+
+## Admin writes
+
+The Sulu admin writes through `sulu_message_bus`. Every message has one synchronous handler, and the bus flushes
+once ([ADR 003](../adr/003-admin-writes-via-sulu-message-bus.md)). Activities, trash and references use Sulu's own
+mechanisms ([ADR 004](../adr/004-sulu-activity-trash-references.md)).
+
+```mermaid
+sequenceDiagram
+    participant C as Admin controller
+    participant B as sulu_message_bus
+    participant H as Handler
+    participant R as Repository
+    C->>B: ModifyWizardFormMessage + EnableFlushStamp
+    B->>H: __invoke(message)
+    H->>R: find, add or remove (no flush)
+    H-->>B: form
+    B->>B: DoctrineFlushMiddleware flushes once
+    B-->>C: HandledStamp result
+```
+
+Invalid input throws `InvalidWizardDefinition`, which the controller turns into a 422.
+
+## Data model
+
+The bundle owns its tables and ships their migrations ([ADR 012](../adr/012-bundle-owned-migrations.md)). The
+Commerce tables also exist when Commerce is off, so switching it on needs no migration.
+
+```mermaid
+erDiagram
+    fw_forms ||--o{ fw_steps : has
+    fw_steps ||--o{ fw_step_fields : places
+    fw_step_fields ||--|| fw_fields : configures
+    fw_forms ||--o{ fw_submission : receives
+    fw_submission ||--o{ fw_sent_notifications : "mail log"
+    fw_forms ||--o| fw_form_payment_settings : "Commerce"
+    fw_submission ||--o{ fw_submission_payment : "Commerce attempts"
+    fw_submission ||..o{ fw_webhook_attempts : "by submission_uuid"
+```
+
+| Table | Holds |
+|-------|-------|
+| `fw_forms` | Form settings, locale, revision and webhooks (JSON). Replaceable entity, see [Own data](extending/own-data.md). |
+| `fw_steps`, `fw_step_fields`, `fw_fields` | Steps, the placement of a field on a step (width, order) and the field's configuration. |
+| `fw_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
+| `fw_sent_notifications` | One row per mail type per submission, which keeps mails idempotent. |
+| `fw_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
+| `fw_form_payment_settings`, `fw_submission_payment`, `fw_discount_codes` | Commerce: price settings per form, payment attempts, and discount codes (which list their forms in JSON). |
+
+Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)).

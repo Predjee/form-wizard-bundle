@@ -23,13 +23,15 @@ final class PublicApiTest extends TestCase
     private const string NAMESPACE = 'Yiggle\\FormWizardBundle\\';
 
     /**
-     * Pages a host developer copies from. UPGRADE.md's class reference maps v0.4.2 names, internal ones included,
-     * and is checked only up to that heading.
+     * Pages a host developer copies from. docs/developer/architecture.md is for contributors and names internals.
+     * UPGRADE.md's class reference maps v0.4.2 names, internal ones included, and is checked only up to that heading.
      *
-     * @var array<string, string|null> path => heading where checking stops
+     * @var array<string, string|null> glob pattern => heading where checking stops
      */
     private const array HOST_DOCS = [
-        'docs/extension-points.md' => null,
+        'docs/developer/extending/*.md' => null,
+        'docs/developer/reference.md' => null,
+        'docs/developer/testing.md' => null,
         'UPGRADE.md' => '## 0.4 to 0.5: reference',
     ];
 
@@ -93,7 +95,16 @@ final class PublicApiTest extends TestCase
         }
 
         $internal = [];
-        foreach (self::HOST_DOCS as $path => $stopAt) {
+        $paths = [];
+        foreach (self::HOST_DOCS as $pattern => $stopAt) {
+            $files = glob(self::ROOT . '/' . $pattern) ?: [];
+            self::assertNotSame([], $files, sprintf('No host docs match %s.', $pattern));
+            foreach ($files as $file) {
+                $paths[substr($file, \strlen(self::ROOT) + 1)] = $stopAt;
+            }
+        }
+
+        foreach ($paths as $path => $stopAt) {
             $text = (string) file_get_contents(self::ROOT . '/' . $path);
             if ($stopAt !== null && str_contains($text, $stopAt)) {
                 $text = strstr($text, $stopAt, true);

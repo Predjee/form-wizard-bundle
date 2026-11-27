@@ -522,7 +522,7 @@ YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE
 
 ## Extension Points
 
-The bundle is designed to be extensible without modifying core code. See [docs/extension-points.md](docs/extension-points.md) for full documentation.
+The bundle is designed to be extensible without modifying core code. See [docs/developer/extending/](docs/developer/extending/README.md) for full documentation.
 
 ### Retention (GDPR)
 
@@ -615,8 +615,8 @@ to another system. The bundle's own mails are sent by `Mail\Application\Port\Sub
 ## Events
 
 The bundle dispatches synchronous Symfony events at each step of a submission. See
-[docs/extension-points.md](docs/extension-points.md#events) for payload and timing, and
-[docs/payment-lifecycle.md](docs/payment-lifecycle.md) for the full flow.
+[docs/developer/reference.md](docs/developer/reference.md#events) for payload and timing, and
+[docs/developer/architecture.md](docs/developer/architecture.md#payment-lifecycle) for the full flow.
 
 | Event | Dispatched |
 |-------|------------|
@@ -657,9 +657,9 @@ QA tools include:
 
 ## Documentation
 
-- [Mental Model](docs/mental-model.md)
-- [Extension Points](docs/extension-points.md)
-- [Payment Lifecycle](docs/payment-lifecycle.md)
+- [Architecture](docs/developer/architecture.md)
+- [Extending](docs/developer/extending/README.md)
+- [Reference](docs/developer/reference.md)
 - [User guide](docs/user/README.md)
 - [Architectural Decision Records](docs/adr/README.md)
 - [Documentation map](docs/README.md)

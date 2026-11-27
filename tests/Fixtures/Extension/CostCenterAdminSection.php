@@ -9,7 +9,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
 
 /**
- * Exposes the extra form column to the form admin API, as documented in docs/extension-points.md.
+ * Exposes the extra form column to the form admin API, as documented in docs/developer/extending/own-data.md.
  */
 final readonly class CostCenterAdminSection implements WizardFormAdminSectionInterface
 {

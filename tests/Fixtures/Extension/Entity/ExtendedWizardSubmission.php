@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 
 /**
- * A host submission entity with one extra column, as documented in docs/extension-points.md.
+ * A host submission entity with one extra column, as documented in docs/developer/extending/own-data.md.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_submission')]

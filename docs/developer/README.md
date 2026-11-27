@@ -3,13 +3,13 @@
 > **Who is this for:** developers who extend the bundle or contribute to it.
 > **What you will know:** which page answers your question: how the bundle is built, how to extend it, and what its API is.
 
-*This page is being written for 0.5.0.*
-
 | Page | Covers |
 |------|--------|
-| [Architecture](architecture.md) | Context map, request and message flows, data model |
+| [Architecture](architecture.md) | Concepts, context map, request and message flows, payment lifecycle, data model |
 | [Extending](extending/README.md) | One page per extension point, each with a runnable example |
-| [Reference](reference.md) | Events, messages, services, Twig, console commands, translation domains |
-| [Testing your extension](testing.md) | Test helpers and how the bundle's own tests are set up |
+| [Reference](reference.md) | Events, messages, services, tags, Twig functions, console commands, translation domains, routes |
+| [Testing your extension](testing.md) | Testing extensions, and how the bundle's own tests are set up |
 
-Why things are built this way is in the [ADRs](../adr/README.md).
+Start with [Extending](extending/README.md) to add behaviour, or [Architecture](architecture.md) to change the
+bundle itself. Installing and configuring is in the [user guide](../user/README.md); why things are built this way
+is in the [ADRs](../adr/README.md).

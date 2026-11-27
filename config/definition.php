@@ -204,7 +204,7 @@ return static function (DefinitionConfigurator $definition): void {
                 ->end()
             ->end()
             ->arrayNode('theme')
-                ->info('Framework-agnostic styling of the wizard templates; see docs/extension-points.md.')
+                ->info('Framework-agnostic styling of the wizard templates; see docs/developer/extending/templates.md.')
                 ->addDefaultsIfNotSet()
                 ->children()
                     ->arrayNode('classes')

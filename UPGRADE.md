@@ -131,7 +131,7 @@ purged until you configure it or pass `--older-than`.
 ## 0.4 to 0.5: PHP API
 
 Only code that implements or calls the bundle's classes needs these changes. Classes tagged `@internal` may change
-in any release; `docs/extension-points.md` lists the `@api` surface.
+in any release; `docs/developer/extending/` lists the `@api` surface.
 
 **Trash.** `WizardFormInterface` gained `moveToTrash()`, `restoreFromTrash()`, `isTrashed()` and `getTrashedAt()`
 (implemented by `BaseWizardForm`). `WizardFormRepositoryInterface::findByUuid()`, `findByUuids()`,
