@@ -501,3 +501,13 @@ yiggle_form_wizard:
       queued: 'Het bericht staat weer in de wachtrij.'
       done: 'Opnieuw in de wachtrij: {count}.'
       error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'
+
+# Sulu activity log (ADR 004); Sulu expects these exact keys.
+sulu_activity:
+  resource:
+    fw_forms: Formulier
+  description:
+    fw_forms:
+      created: '{userFullName} heeft het formulier "{resourceTitle}" aangemaakt'
+      modified: '{userFullName} heeft het formulier "{resourceTitle}" gewijzigd'
+      removed: '{userFullName} heeft het formulier "{resourceTitle}" verwijderd'

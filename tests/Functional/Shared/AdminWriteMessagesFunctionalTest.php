@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
 
+use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
  * Admin writes go over sulu_message_bus and are only written by Sulu's flush middleware (ADR 003): these requests
@@ -35,6 +37,20 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         $this->send('DELETE', '/admin/api/fw/forms/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         self::assertNull($this->storedForm($id));
+
+        $activity = static::getContainer()->get(RecordingDomainEventCollector::class);
+        self::assertInstanceOf(RecordingDomainEventCollector::class, $activity);
+        self::assertSame(
+            [['created', 'Created'], ['modified', 'Modified'], ['removed', 'Modified']],
+            array_map(
+                static fn (DomainEvent $event): array => [$event->getEventType(), $event->getResourceTitle()],
+                $activity->collected,
+            ),
+        );
+        foreach ($activity->collected as $event) {
+            self::assertSame('fw_forms', $event->getResourceKey());
+            self::assertSame($id, $event->getResourceId());
+        }
     }
 
     public function testModifyingAnUnknownFormIsNotFound(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Bundle\SecurityBundle\EventListener\SuluSecurityListener;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
@@ -29,6 +30,7 @@ use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\UnavailableListServi
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListener;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
 use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookAttemptAdminController;
 
 return static function (ContainerConfigurator $container): void {
@@ -73,6 +75,10 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(WizardFormAggregateUpdater::class)
         ->autowire();
+
+    $services->set(RecordingDomainEventCollector::class)
+        ->public();
+    $services->alias(DomainEventCollectorInterface::class, RecordingDomainEventCollector::class);
 
     $services->load(
         'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',

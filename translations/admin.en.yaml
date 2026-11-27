@@ -501,3 +501,13 @@ yiggle_form_wizard:
       queued: 'The message is back in the queue.'
       done: 'Back in the queue: {count}.'
       error: 'The message could not be put back in the queue.'
+
+# Sulu activity log (ADR 004); Sulu expects these exact keys.
+sulu_activity:
+  resource:
+    fw_forms: Form
+  description:
+    fw_forms:
+      created: '{userFullName} has created the form "{resourceTitle}"'
+      modified: '{userFullName} has changed the form "{resourceTitle}"'
+      removed: '{userFullName} has removed the form "{resourceTitle}"'
