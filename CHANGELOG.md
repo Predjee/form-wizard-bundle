@@ -48,6 +48,10 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 
 ### Changed
 - Source code is organised by context (`Form`, `Submission`, `Mail`, `Commerce`, `Webhook`, `Upload`, `Processing`, `Shared`); classes, templates, translation keys and admin JavaScript moved accordingly (tables in UPGRADE.md).
+- Events live in `<Context>/Domain/Event` and are dispatched synchronously after the state they describe is saved; the list with payloads is in `docs/developer/extending/events.md` (ADR 002).
+- Admin writes (create, modify, remove form) are messages on `sulu_message_bus`, flushed by Sulu's middleware like Sulu's own packages; `WizardFormAggregateUpdater` is `@internal` (ADR 003).
+- The repository interfaces gained methods (`add()`, `remove()`, trash-aware finders); custom implementations must add them (UPGRADE.md, *Repositories*).
+- Documentation is split into `docs/user/` and `docs/developer/` with a short README as entry point; the ADR log starts again at ADR 001.
 - Database columns are snake_case and payment data lives in `fw_form_payment_settings` and `fw_submission_payment`; the upgrade migration converts a 0.4.2 database.
 - Routes are imported through the `yiggle_form_wizard` route loader (`type: yiggle_form_wizard`).
 - Sulu page templates point to `Submission\UserInterface\Controller\Website\WizardContentController::indexAction`.
@@ -74,6 +78,9 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - `WizardCompletionInterface`, `WizardManager` and `CompleteWizardRequest`: dispatch the `CompleteWizard` message.
 - `FieldValueMapperInterface`, `WizardMountResolverInterface` and the step, field and step-field repositories.
 - Templates `components/wizard/_content.html.twig` and `_receipt_mobile_body.html.twig`.
+- `WizardCompletedEvent`: 0.4.2 never dispatched it; listen to `WizardSubmissionCompletedEvent`.
+- `WizardSubmissionRepositoryInterface::findOneByPaymentReference()`: use `SubmissionPaymentRepositoryInterface::findByProviderReference()`.
+- The ADRs of 0.4.2 (`docs/adr/001..007`); they stay readable at tag `v0.4.2`.
 
 ### Fixed
 - Templates under `templates/bundles/YiggleFormWizardBundle/` override the bundle templates again.

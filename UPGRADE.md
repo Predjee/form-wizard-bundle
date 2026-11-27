@@ -136,7 +136,21 @@ in any release; `docs/developer/extending/` lists the `@api` surface.
 **Trash.** `WizardFormInterface` gained `moveToTrash()`, `restoreFromTrash()`, `isTrashed()` and `getTrashedAt()`
 (implemented by `BaseWizardForm`). `WizardFormRepositoryInterface::findByUuid()`, `findByUuids()`,
 `findWithStructure()` and `findAll()` skip trashed forms; use `findTrashedByUuid()` or `findAllIncludingTrashed()` to
-reach them. Custom repositories must implement the two new methods.
+reach them.
+
+**Repositories.** Custom implementations of the repository interfaces must add the new methods:
+
+| Interface | New in 0.5.0 |
+| --- | --- |
+| `Form\Domain\Repository\WizardFormRepositoryInterface` | `add()` and `remove()` (register only; the caller flushes), `findByUuids()`, `findAll()`, `findTrashedByUuid()`, `findAllIncludingTrashed()`, `isStepIdInUse()` |
+| `Submission\Domain\Repository\WizardSubmissionRepositoryInterface` | `remove()`; `findOneByPaymentReference()` is gone (see Submissions) |
+
+**Admin writes.** The form admin no longer calls `WizardFormAggregateUpdater` directly: creating, changing and
+removing a form are `Create/Modify/RemoveWizardFormMessage`s on `sulu_message_bus`, flushed by Sulu's middleware
+([ADR 003](docs/adr/003-admin-writes-via-sulu-message-bus.md)). The messages, their handlers and the updater are
+`@internal`. A host that decorated the v0.4.2 updater or admin controller to store its own form data implements
+`WizardFormAdminSectionInterface` instead ([Own data](docs/developer/extending/own-data.md)); other code changes forms
+through the repositories and models.
 
 **Form settings.** Settings that had their own getter and setter on `WizardFormInterface` moved into immutable value
 objects. Read through the object, change by passing a new one built with its `with…()` methods:
@@ -448,7 +462,8 @@ Admin (`translations/admin.*.yaml`):
 
 ### Events
 
-The event names are the same; only the namespaces moved (see Classes). `WizardCompletedEvent` is removed: v0.4.2 never dispatched it. Listeners that type-hint the class only need the new `use` statement.
+The event names are the same; only the namespaces moved (see Classes). `WizardCompletedEvent` is removed: v0.4.2 never dispatched it. Listeners that type-hint the class only need the new `use` statement. When each event fires and what it carries:
+[Events](docs/developer/extending/events.md).
 
 | Event (0.5.0) | Payload change since v0.4.2 |
 | --- | --- |
