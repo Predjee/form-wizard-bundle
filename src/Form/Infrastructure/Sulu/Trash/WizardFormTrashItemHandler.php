@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash;
 
-use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Sulu\Bundle\TrashBundle\Application\RestoreConfigurationProvider\RestoreConfiguration;
 use Sulu\Bundle\TrashBundle\Application\RestoreConfigurationProvider\RestoreConfigurationProviderInterface;
 use Sulu\Bundle\TrashBundle\Application\TrashItemHandler\RemoveTrashItemHandlerInterface;
@@ -12,7 +11,8 @@ use Sulu\Bundle\TrashBundle\Application\TrashItemHandler\RestoreTrashItemHandler
 use Sulu\Bundle\TrashBundle\Application\TrashItemHandler\StoreTrashItemHandlerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Model\TrashItemInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Activity\WizardFormRestoredActivityEvent;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivity;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
@@ -33,7 +33,7 @@ final readonly class WizardFormTrashItemHandler implements StoreTrashItemHandler
     public function __construct(
         private TrashItemRepositoryInterface $trashItems,
         private WizardFormRepositoryInterface $forms,
-        private DomainEventCollectorInterface $activity,
+        private FormActivityLogInterface $activity,
     ) {
     }
 
@@ -69,7 +69,7 @@ final readonly class WizardFormTrashItemHandler implements StoreTrashItemHandler
         $form = $this->forms->findTrashedByUuid($trashItem->getResourceId())
             ?? throw WizardFormNotFound::withUuid($trashItem->getResourceId());
         $form->restoreFromTrash();
-        $this->activity->collect(new WizardFormRestoredActivityEvent($form->getUuid(), $form->getTitle()));
+        $this->activity->record(FormActivity::restored($form->getUuid(), $form->getTitle()));
 
         return new RestoredWizardForm($form->getUuid());
     }

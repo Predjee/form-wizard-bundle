@@ -26,19 +26,21 @@ the handlers are the single place where every admin change to a form passes.
 
 ## Decision
 
-1. **Activity.** The form admin message handlers collect one activity event per change:
-   - `Form\Application\Admin\Activity\WizardFormCreatedActivityEvent` in `CreateWizardFormMessageHandler`,
-   - `Form\Application\Admin\Activity\WizardFormModifiedActivityEvent` in `ModifyWizardFormMessageHandler`,
-   - `Form\Application\Admin\Activity\WizardFormRemovedActivityEvent` in `RemoveWizardFormMessageHandler`.
-
-   They extend `Form\Application\Admin\Activity\WizardFormActivityEvent`, which carries the form uuid and title (not
-   the entity, so a removed form can still be described) and the raw admin payload. Resource key is
-   `FormAdminKeys::RESOURCE_KEY` (`fw_forms`), security context `FormAdminPermissions::SECURITY_CONTEXT`. Sulu
-   dispatches them after the flush; the handlers never dispatch themselves. The activity texts are the
-   `sulu_activity.resource.fw_forms` and `sulu_activity.description.fw_forms.*` keys in `translations/admin.*.yaml`.
+1. **Activity.** The form admin message handlers record one `Form\Application\Admin\FormActivity` per change
+   (created, modified, removed; the trash item handler records restored) through the
+   `Form\Application\Admin\FormActivityLogInterface` port. Its Sulu adapter,
+   `Form\Infrastructure\Sulu\Activity\SuluFormActivityLog`, turns each entry into a
+   `Form\Infrastructure\Sulu\Activity\WizardForm*ActivityEvent` and hands it to Sulu's `DomainEventCollectorInterface`.
+   The events extend `WizardFormActivityEvent`, which carries the form uuid and title (not the entity, so a removed
+   form can still be described) and the raw admin payload. Resource key is `FormAdminKeys::RESOURCE_KEY` (`fw_forms`),
+   security context `FormAdminPermissions::SECURITY_CONTEXT`. Sulu dispatches them after the flush; the handlers never
+   dispatch themselves. The activity texts are the `sulu_activity.resource.fw_forms` and
+   `sulu_activity.description.fw_forms.*` keys in `translations/admin.*.yaml`. Trash and references follow the same
+   shape: `FormTrashInterface` (adapter `SuluFormTrash`) and `FormReferencesInterface` (adapter `WizardFormReferences`),
+   so the admin use case and controller depend on no Sulu class (ADR 007).
 2. **These are not bundle domain events.** ADR 002 events are framework-free facts in `<Context>/Domain/Event` that
-   hosts listen to. Activity events are Sulu admin integration: they extend a Sulu class, live next to the admin
-   handlers in `Application/Admin/Activity`, are `@internal`, and are named `*ActivityEvent` so the two never mix.
+   hosts listen to. Activity events are Sulu admin integration: they extend a Sulu class, live in
+   `Infrastructure/Sulu/Activity`, are `@internal`, and are named `*ActivityEvent` so the two never mix.
 3. **Trash keeps the data in place (FW-821b).** Removing a form in the admin marks it trashed instead of deleting it,
    and stores a Sulu trash item that holds only the form uuid. Submissions, files, payments and mails stay where they
    are. Restoring clears the mark. Removing the trash item for good runs today's hard delete, so

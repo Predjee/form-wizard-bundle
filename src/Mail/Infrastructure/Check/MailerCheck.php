@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Check;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
 use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
+use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckParameters;
 
 /**
  * A mailer transport that delivers mail, and a sender address other than the placeholder default.
@@ -23,7 +23,7 @@ final readonly class MailerCheck implements SetupCheckInterface
      * @param array{notifiers: array{email: array{default_from_email: string}}} $config
      */
     public function __construct(
-        #[Autowire(param: SetupCheckFactsPass::MAILER_DSNS)]
+        #[Autowire(param: SetupCheckParameters::MAILER_DSNS)]
         private array $dsns,
         #[Autowire(param: 'yiggle_form_wizard.config')]
         private array $config,

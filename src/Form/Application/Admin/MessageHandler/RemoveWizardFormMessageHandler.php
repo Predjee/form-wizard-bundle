@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Application\Admin\MessageHandler;
 
 use Psr\Clock\ClockInterface;
-use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
-use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Activity\WizardFormRemovedActivityEvent;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivity;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\RemoveWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 
@@ -23,8 +22,8 @@ final readonly class RemoveWizardFormMessageHandler
 {
     public function __construct(
         private WizardFormRepositoryInterface $forms,
-        private TrashManagerInterface $trash,
-        private DomainEventCollectorInterface $activity,
+        private FormTrashInterface $trash,
+        private FormActivityLogInterface $activity,
         private ClockInterface $clock,
     ) {
     }
@@ -37,7 +36,7 @@ final readonly class RemoveWizardFormMessageHandler
         }
 
         $form->moveToTrash($this->clock->now());
-        $this->trash->store(FormAdminKeys::RESOURCE_KEY, $form);
-        $this->activity->collect(new WizardFormRemovedActivityEvent($form->getUuid(), $form->getTitle()));
+        $this->trash->store($form);
+        $this->activity->record(FormActivity::removed($form->getUuid(), $form->getTitle()));
     }
 }

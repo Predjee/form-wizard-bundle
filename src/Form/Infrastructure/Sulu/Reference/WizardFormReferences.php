@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference;
 
 use Sulu\Bundle\ReferenceBundle\Domain\Repository\ReferenceRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 
 /**
  * Lists the pages, snippets and articles that embed a form, as recorded by Sulu's reference refreshers from the
@@ -13,7 +14,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
  *
  * @internal
  */
-final readonly class WizardFormReferences
+final readonly class WizardFormReferences implements FormReferencesInterface
 {
     public function __construct(
         private ?ReferenceRepositoryInterface $references = null,
@@ -21,10 +22,9 @@ final readonly class WizardFormReferences
     }
 
     /**
-     * One entry per referencing resource; Sulu stores a reference per locale and stage.
-     *
-     * @return list<array{id: string, resourceKey: string, title: string}>
+     * Sulu stores a reference per locale and stage; they are folded into one entry per resource.
      */
+    #[\Override]
     public function referencingResources(string $formId): array
     {
         if ($this->references === null) {

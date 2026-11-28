@@ -21,6 +21,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\CreateWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\ModifyWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\RemoveWizardFormMessage;
@@ -31,7 +32,6 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
 use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
 use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
@@ -60,7 +60,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly WizardFormListColumns $columns,
         #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
         private readonly string $formClass,
-        private readonly WizardFormReferences $references = new WizardFormReferences(),
+        private readonly FormReferencesInterface $references,
     ) {
         $this->messageBus = $messageBus;
     }

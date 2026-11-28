@@ -7,9 +7,12 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormSettingsMapper;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
@@ -21,9 +24,12 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\EmailFieldProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 
 /*
  * Form context: form definitions, steps, fields and field types.
@@ -75,6 +81,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(FormSettingsMapper::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(WizardFormAggregateUpdater::class);
+        // Ports of the admin use case, implemented on Sulu's activity log, trash and references (ADR 004).
+        $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
+        $services->alias(FormTrashInterface::class, SuluFormTrash::class);
+        $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
         // Admin writes are messages on Sulu's bus, which only exists with Sulu.
         $services->load(
             'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',

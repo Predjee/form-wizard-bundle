@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Application\Admin\MessageHandler;
 
-use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Activity\WizardFormCreatedActivityEvent;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivity;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\CreateWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormFactoryInterface;
@@ -25,7 +25,7 @@ final readonly class CreateWizardFormMessageHandler
         private WizardFormFactoryInterface $factory,
         private WizardFormRepositoryInterface $forms,
         private WizardFormAggregateUpdater $updater,
-        private DomainEventCollectorInterface $activity,
+        private FormActivityLogInterface $activity,
     ) {
     }
 
@@ -35,9 +35,7 @@ final readonly class CreateWizardFormMessageHandler
         $form = $this->factory->createNew();
         $this->forms->add($form);
         $this->updater->apply($form, $message->input, $message->payload);
-        $this->activity->collect(
-            new WizardFormCreatedActivityEvent($form->getUuid(), $form->getTitle(), $message->payload),
-        );
+        $this->activity->record(FormActivity::created($form->getUuid(), $form->getTitle(), $message->payload));
 
         return $form;
     }

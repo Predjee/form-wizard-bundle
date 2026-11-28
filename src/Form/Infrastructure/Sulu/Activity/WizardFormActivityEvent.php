@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Activity;
+namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;

@@ -15,7 +15,7 @@ use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
 use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
 use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
+use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
 use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
 
@@ -42,7 +42,7 @@ final readonly class MessengerCheck implements SetupCheckInterface
         private ContainerInterface $receivers,
         private MessageQueueInterface $queue,
         private WorkerHeartbeatInterface $heartbeat,
-        #[Autowire(param: SetupCheckFactsPass::MESSENGER_ROUTING)]
+        #[Autowire(param: SetupCheckParameters::MESSENGER_ROUTING)]
         private array $routing,
         #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
         private string $queueTransport,

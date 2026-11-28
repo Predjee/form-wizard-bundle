@@ -10,11 +10,17 @@ use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManager;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler;
 use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
@@ -94,6 +100,14 @@ return static function (ContainerConfigurator $container): void {
     $services->set(TrashManager::class)
         ->args([service(TrashItemRepositoryInterface::class), service(DomainEventCollectorInterface::class), $handlers, $handlers, $handlers]);
     $services->alias(TrashManagerInterface::class, TrashManager::class);
+
+    // The admin ports on the same Sulu services as in a host (config/services/form.php).
+    $services->set(SuluFormActivityLog::class);
+    $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
+    $services->set(SuluFormTrash::class);
+    $services->alias(FormTrashInterface::class, SuluFormTrash::class);
+    $services->set(WizardFormReferences::class);
+    $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
 
     $services->load(
         'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',

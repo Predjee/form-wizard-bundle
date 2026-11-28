@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInject
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckParameters;
 
 /**
  * Records the framework configuration the setup checks need but that the compiled container does not expose: the
@@ -15,15 +16,11 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  */
 final readonly class SetupCheckFactsPass implements CompilerPassInterface
 {
-    public const string MESSENGER_ROUTING = 'yiggle_form_wizard.check.messenger_routing';
-
-    public const string MAILER_DSNS = 'yiggle_form_wizard.check.mailer_dsns';
-
     #[\Override]
     public function process(ContainerBuilder $container): void
     {
-        $container->setParameter(self::MESSENGER_ROUTING, $this->firstArgument($container, 'messenger.senders_locator'));
-        $container->setParameter(self::MAILER_DSNS, $this->firstArgument($container, 'mailer.transports'));
+        $container->setParameter(SetupCheckParameters::MESSENGER_ROUTING, $this->firstArgument($container, 'messenger.senders_locator'));
+        $container->setParameter(SetupCheckParameters::MAILER_DSNS, $this->firstArgument($container, 'mailer.transports'));
     }
 
     /**
