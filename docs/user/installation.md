@@ -99,7 +99,8 @@ run `npm install` in `assets/admin` first so the copy in `node_modules` is refre
 ## 4. Enable the website controllers
 
 The wizard uses Stimulus controllers for conditional fields, live validation, the receipt and repeatable groups. With
-`symfony/stimulus-bundle` and AssetMapper they need no build step. Add them to `assets/controllers.json`:
+`symfony/stimulus-bundle` and AssetMapper they need no build step. Symfony Flex adds them to `assets/controllers.json`
+on install; without Flex, add them yourself:
 
 ```json
 {

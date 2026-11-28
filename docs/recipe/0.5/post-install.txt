@@ -20,7 +20,7 @@
     <comment>bin/console messenger:setup-transports</comment> (Doctrine transport with auto_setup=0)
     <comment>bin/console messenger:consume async</comment>
 
-  * <fg=yellow>Stimulus</>: enable the controllers of "@yiggle/form-wizard-bundle" in assets/controllers.json
+  * <fg=yellow>Stimulus</>: Flex registers the "@yiggle/form-wizard-bundle" controllers in assets/controllers.json
 
   * <fg=yellow>Check</>: verify the setup (non-zero exit code on errors, for CI and deploy scripts)
 

@@ -66,7 +66,7 @@ explains why.
    bin/adminconsole sulu:admin:update-build
    ```
 
-4. Enable the bundle's Stimulus controllers in `assets/controllers.json`.
+4. Check that Flex added the bundle's Stimulus controllers to `assets/controllers.json`.
 5. Route `ProcessSubmission`, `SendStatusMail` and `SendWebhook` to an async Messenger transport and run
    `messenger:consume` (Supervisor, systemd or cron).
 6. Check the setup; every problem comes with its fix:
