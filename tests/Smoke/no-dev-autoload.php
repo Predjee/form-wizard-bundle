@@ -101,10 +101,14 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
             'dbal' => [
                 'url' => 'sqlite:///:memory:',
             ],
-            // doctrine-bundle 3 always uses native lazy objects and deprecates the option.
-            'orm' => version_compare(Composer\InstalledVersions::getVersion('doctrine/doctrine-bundle') ?? '0', '3.0.0', '>=') ? [] : [
-                'enable_native_lazy_objects' => version_compare(Composer\InstalledVersions::getVersion('doctrine/orm') ?? '0', '3.4.0', '>='),
-            ],
+            // doctrine-bundle 3 always uses native lazy objects and deprecates the option;
+            // doctrine-bundle 2.13 (the lowest supported) does not know it yet, so only pass it on ORM 3.4+.
+            'orm' => version_compare(Composer\InstalledVersions::getVersion('doctrine/doctrine-bundle') ?? '0', '3.0.0', '<')
+                && version_compare(Composer\InstalledVersions::getVersion('doctrine/orm') ?? '0', '3.4.0', '>=')
+                ? [
+                    'enable_native_lazy_objects' => true,
+                ]
+                : [],
         ]);
 
         $container->loadFromExtension('yiggle_form_wizard', [

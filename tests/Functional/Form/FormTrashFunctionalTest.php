@@ -157,7 +157,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
      */
     private function uuids(array $forms): array
     {
-        $uuids = array_map(static fn ($form): string => $form->getUuid(), $forms);
+        $uuids = array_map(static fn (\Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface $form): string => $form->getUuid(), $forms);
         sort($uuids);
 
         return $uuids;

@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Tests\Integration\Migration;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\Migrations\Exception\SkipMigration;
@@ -15,8 +16,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
+use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
 use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
 
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
@@ -150,19 +153,15 @@ final class MySqlMigrationTest extends TestCase
      */
     private function schemaDiff(): array
     {
-        $kernel = new MinimalTestKernel('test', false);
-        $kernel->boot();
-
-        try {
+        $target = IsolatedKernel::run(new MinimalTestKernel('test', false), function (KernelInterface $kernel): Schema {
             $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
             self::assertInstanceOf(EntityManagerInterface::class, $em);
             $events = $em->getEventManager();
             self::assertInstanceOf(EventManager::class, $events);
             $mysql = new EntityManager($this->connection, $em->getConfiguration(), $events);
-            $target = new SchemaTool($mysql)->getSchemaFromMetadata($mysql->getMetadataFactory()->getAllMetadata());
-        } finally {
-            $kernel->shutdown();
-        }
+
+            return new SchemaTool($mysql)->getSchemaFromMetadata($mysql->getMetadataFactory()->getAllMetadata());
+        });
 
         foreach ($target->getTables() as $table) {
             $name = $table->getObjectName()->toString();

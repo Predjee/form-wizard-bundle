@@ -32,7 +32,7 @@ final class InMemoryTrashItemRepository implements TrashItemRepositoryInterface
         ?string $resourceSecurityObjectType,
         ?string $resourceSecurityObjectId,
     ): TrashItemInterface {
-        $trashItem = (new TrashItem())
+        $trashItem = new TrashItem()
             ->setResourceKey($resourceKey)
             ->setResourceId($resourceId)
             ->setRestoreData($restoreData)
@@ -56,7 +56,7 @@ final class InMemoryTrashItemRepository implements TrashItemRepositoryInterface
     public function add(TrashItemInterface $trashItem): void
     {
         $id = $this->nextId++;
-        (new \ReflectionProperty(TrashItem::class, 'id'))->setValue($trashItem, $id);
+        new \ReflectionProperty(TrashItem::class, 'id')->setValue($trashItem, $id);
         $this->items[$id] = $trashItem;
     }
 

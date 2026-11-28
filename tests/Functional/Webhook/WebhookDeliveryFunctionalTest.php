@@ -110,7 +110,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
 
     public function testTransportErrorIsRecordedAndThrownForRetry(): void
     {
-        $handler = $this->handler(static fn () => throw new TransportException('Connection refused'));
+        $handler = $this->handler(static fn (): never => throw new TransportException('Connection refused'));
 
         try {
             $handler(new SendWebhook('submission', 'hook', 'submission.created'));

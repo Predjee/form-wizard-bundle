@@ -94,6 +94,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Uploaded files whose name contains `%` download again instead of failing.
 - Mollie set up through an environment variable is only enabled when the variable holds a key; an empty `YIGGLE_FORM_WIZARD_MOLLIE_API_KEY` enabled it before.
 - `yiggle:form-wizard:check` reports a Messenger transport whose table is missing and an empty default sender, instead of passing them.
+- Installing from Packagist registers the bundle's Stimulus controllers in `assets/controllers.json` again; the package was missing the `symfony-ux` keyword Symfony Flex looks for.
 
 ### Security
 - Signed payment return URLs sign the submission and expire after 24 hours; older links no longer complete a wizard.

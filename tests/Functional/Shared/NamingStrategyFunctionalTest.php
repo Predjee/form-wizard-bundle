@@ -9,6 +9,7 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\ORM\Tools\SchemaValidator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
 use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
 use Yiggle\FormWizardBundle\Tests\Kernel\UnderscoreNamingTestKernel;
 
@@ -31,16 +32,12 @@ final class NamingStrategyFunctionalTest extends TestCase
      */
     private function createSchemaSql(KernelInterface $kernel): array
     {
-        $kernel->boot();
-
-        try {
+        return IsolatedKernel::run($kernel, static function (KernelInterface $kernel): array {
             $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
             self::assertInstanceOf(EntityManagerInterface::class, $em);
-            self::assertSame([], (new SchemaValidator($em))->validateMapping());
+            self::assertSame([], new SchemaValidator($em)->validateMapping());
 
-            return (new SchemaTool($em))->getCreateSchemaSql($em->getMetadataFactory()->getAllMetadata());
-        } finally {
-            $kernel->shutdown();
-        }
+            return new SchemaTool($em)->getCreateSchemaSql($em->getMetadataFactory()->getAllMetadata());
+        });
     }
 }

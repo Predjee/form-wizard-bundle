@@ -13,8 +13,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
+use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
 use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
 
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
@@ -288,10 +290,7 @@ final class Version20261125120000Test extends TestCase
      */
     private function mappedColumns(): array
     {
-        $kernel = new MinimalTestKernel('test', false);
-        $kernel->boot();
-
-        try {
+        return IsolatedKernel::run(new MinimalTestKernel('test', false), static function (KernelInterface $kernel): array {
             $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
             self::assertInstanceOf(EntityManagerInterface::class, $em);
             $tables = [];
@@ -303,9 +302,7 @@ final class Version20261125120000Test extends TestCase
             ksort($tables);
 
             return $tables;
-        } finally {
-            $kernel->shutdown();
-        }
+        });
     }
 
     /**

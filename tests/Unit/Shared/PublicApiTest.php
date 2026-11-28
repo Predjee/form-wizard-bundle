@@ -42,7 +42,7 @@ final class PublicApiTest extends TestCase
      */
     private const array UNMARKED = [
         // Used from migrations/, outside the autoloaded source: an @internal tag makes IDEs flag every migration.
-        'Yiggle\\FormWizardBundle\\Shared\\Infrastructure\\Doctrine\\Migration\\MigrationSchema' => 'migrations',
+        \Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\Migration\MigrationSchema::class => 'migrations',
     ];
 
     /**
@@ -74,7 +74,7 @@ final class PublicApiTest extends TestCase
     {
         $resolver = TypeResolver::create();
         $leaks = [];
-        foreach (self::apiTypes() as $class => $reflection) {
+        foreach (self::apiTypes() as $reflection) {
             foreach (self::exposedTypes($reflection, $resolver) as $where => $types) {
                 foreach ($types as $type) {
                     if (! self::isApi($type)) {
@@ -263,7 +263,7 @@ final class PublicApiTest extends TestCase
 
         $types = [];
         self::$api = [];
-        foreach ((new Finder())->files()->in(self::SRC)->name('*.php') as $file) {
+        foreach (new Finder()->files()->in(self::SRC)->name('*.php') as $file) {
             $class = self::NAMESPACE . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
             if (! class_exists($class) && ! interface_exists($class) && ! enum_exists($class) && ! trait_exists($class)) {
                 continue;

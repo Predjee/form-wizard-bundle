@@ -11,12 +11,12 @@ use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface
 /**
  * @internal
  */
-final class WizardResourceLoader implements ResourceLoaderInterface
+final readonly class WizardResourceLoader implements ResourceLoaderInterface
 {
-    public const RESOURCE_LOADER_KEY = FormContentKeys::RESOURCE_LOADER;
+    public const string RESOURCE_LOADER_KEY = FormContentKeys::RESOURCE_LOADER;
 
     public function __construct(
-        private readonly WizardFormRepositoryInterface $wizardFormRepository,
+        private WizardFormRepositoryInterface $wizardFormRepository,
     ) {
     }
 

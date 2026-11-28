@@ -19,7 +19,7 @@ final class DomainEventsTest extends TestCase
     public function testNoEventDirectoryOutsideTheDomainLayer(): void
     {
         $misplaced = [];
-        foreach ((new Finder())->directories()->in(self::SRC)->name('Event') as $directory) {
+        foreach (new Finder()->directories()->in(self::SRC)->name('Event') as $directory) {
             if (! preg_match('#^[A-Za-z]+/Domain/Event$#', $directory->getRelativePathname())) {
                 $misplaced[] = $directory->getRelativePathname();
             }
@@ -48,7 +48,7 @@ final class DomainEventsTest extends TestCase
      */
     public static function events(): iterable
     {
-        $files = (new Finder())->files()->in(self::SRC)->path('#^[A-Za-z]+/Domain/Event/#')->name('*.php');
+        $files = new Finder()->files()->in(self::SRC)->path('#^[A-Za-z]+/Domain/Event/#')->name('*.php');
         foreach ($files as $file) {
             /** @var class-string $class */
             $class = 'Yiggle\\FormWizardBundle\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());

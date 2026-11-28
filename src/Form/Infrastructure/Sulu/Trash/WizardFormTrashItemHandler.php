@@ -64,7 +64,7 @@ final readonly class WizardFormTrashItemHandler implements StoreTrashItemHandler
      * @param array<string, mixed> $restoreFormData
      */
     #[\Override]
-    public function restore(TrashItemInterface $trashItem, array $restoreFormData = []): object
+    public function restore(TrashItemInterface $trashItem, array $restoreFormData = []): \Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\RestoredWizardForm
     {
         $form = $this->forms->findTrashedByUuid($trashItem->getResourceId())
             ?? throw WizardFormNotFound::withUuid($trashItem->getResourceId());
