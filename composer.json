@@ -3,6 +3,12 @@
   "type": "symfony-bundle",
   "description": "Sulu 3 Form Wizard",
   "license": "MIT",
+  "keywords": [
+    "symfony-ux",
+    "sulu",
+    "sulu-bundle",
+    "form-wizard"
+  ],
   "autoload": {
     "psr-4": {
       "Yiggle\\FormWizardBundle\\": "src/"
