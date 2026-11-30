@@ -10,6 +10,22 @@ delivers it; never tick a row without that test.
 
 Status values: **Open**, **Done**.
 
+## The round-trip test
+
+The forms in `tests/Fixtures/RoundTrip/*.json` together use every core field type, step and field conditions
+(`all` and `any`), repeatable groups with row conditions, dependent options, prices, a hidden field filled from
+the link, and the custom `acme_rating` type with config keys the admin does not know. Each fixture holds the admin
+payload (`form`) and sample `answers`.
+
+- `tests/Functional/Form/FormRoundTripFunctionalTest.php` creates each form, sends the admin `GET` body back
+  unchanged with `PUT` and asserts that the stored definition and the `ConditionEvaluator` and `PriceCalculator`
+  results for the sample answers are identical.
+- `tests/js/round_trip.test.mjs` uses `assertRoundTrip(transform)` from `tests/js/support/roundTrip.mjs`. A builder
+  ticket passes its value transformer (load → save) to it; it must return every fixture unchanged.
+
+A new capability gets a case in a fixture (or a new fixture) in the ticket that delivers it. Both tests pick up
+new files on their own.
+
 ## Steps
 
 | Capability | Builder ticket | Status |

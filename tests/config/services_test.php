@@ -33,6 +33,7 @@ use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
+use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\RatingFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestExportController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestWizardController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\UnavailableListServices;
@@ -73,6 +74,8 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_subscriber');
 
     $services->set(UnavailableListServices::class);
+
+    $services->set(RatingFieldTypeHandler::class);
 
     $services->set(WizardFormAdminSections::class)
         ->autowire();
