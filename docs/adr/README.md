@@ -24,6 +24,7 @@ reopen settled questions without new arguments.
 | [011](011-one-condition-evaluator.md) | Evaluate visibility conditions with one evaluator on the server and a tested port in the browser | Accepted | `Form`, `Submission`, `Mail`, `Webhook`, `Commerce` |
 | [012](012-bundle-owned-migrations.md) | Ship the schema as bundle migrations with explicit column names and keep Doctrine behind repository interfaces | Accepted | all with persistence |
 | [013](013-frontend-assets-per-context.md) | Ship website assets for AssetMapper without a build and admin assets as a Sulu admin package | Accepted | `Submission`, `Commerce`, `Form`, `Mail`, `Processing`, `Shared` |
+| [014](014-visual-form-builder.md) | Build the visual form builder as a Sulu field type that edits the existing `steps` value | Accepted | `Form`, `Submission` |
 
 ## Status legend
 
