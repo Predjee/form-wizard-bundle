@@ -9,6 +9,7 @@ use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardContentBlockType;
@@ -17,7 +18,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardContentBloc
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler implements DisplayOnlyFieldTypeInterface
+final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler implements DisplayOnlyFieldTypeInterface, FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::CONTENT_BLOCK;
 
@@ -101,5 +102,17 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
             'image_alt' => FieldConfig::of($config)->string('imageAlt'),
             'show_label' => FieldConfig::of($config)->bool('showLabel'),
         ];
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-newspaper';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_CONTENT;
     }
 }

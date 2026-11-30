@@ -10,6 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
@@ -18,7 +19,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface, FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::INTEGER;
 
@@ -123,5 +124,17 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
         }
 
         return $value;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-list-ol';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 }

@@ -10,6 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
@@ -18,7 +19,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface
+final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface, FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::EMAIL;
 
@@ -75,6 +76,18 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
         $value = $this->prefillText($raw);
 
         return $value !== null && filter_var($value, \FILTER_VALIDATE_EMAIL) !== false ? $value : null;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-envelope';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 
     /**

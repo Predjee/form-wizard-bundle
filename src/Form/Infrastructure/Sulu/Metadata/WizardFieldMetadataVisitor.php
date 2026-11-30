@@ -7,8 +7,11 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TagMetadata;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
@@ -24,6 +27,13 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
      * The builder component receives the same step and field types as the block editor through `schema.types`.
      */
     public const string BUILDER_FIELD_TYPE = 'fw_steps_builder';
+
+    /**
+     * Tag on every field type with the `icon` and `category` the builder palette shows.
+     */
+    public const string PRESENTATION_TAG = 'fw_builder';
+
+    public const string DEFAULT_ICON = 'su-pen';
 
     public function __construct(
         private WizardFieldTypeRegistryInterface $registry,
@@ -66,6 +76,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         foreach ($handlers as $key => $handler) {
             $fieldType = $this->fieldFactory->createFromHandler($key, $handler, $locale);
             $fieldType->addItem($this->conditionFields->createConditionField('field', $locale));
+            $fieldType->addTag($this->presentationTag($handler));
             $fieldsBlock->addType($fieldType);
         }
 
@@ -89,5 +100,26 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
 
         $stepType->addItem($this->conditionFields->createConditionField('step', $locale));
         $stepType->addItem($this->conditionFields->createIdField());
+    }
+
+    private function presentationTag(WizardFieldTypeHandlerInterface $handler): TagMetadata
+    {
+        $icon = self::DEFAULT_ICON;
+        $category = FieldTypePresentationInterface::CATEGORY_ADVANCED;
+        if ($handler instanceof FieldTypePresentationInterface) {
+            $icon = $handler->getAdminIcon() !== '' ? $handler->getAdminIcon() : $icon;
+            $category = \in_array($handler->getAdminCategory(), FieldTypePresentationInterface::CATEGORIES, true)
+                ? $handler->getAdminCategory()
+                : $category;
+        }
+
+        $tag = new TagMetadata();
+        $tag->setName(self::PRESENTATION_TAG);
+        $tag->setAttributes([
+            'icon' => $icon,
+            'category' => $category,
+        ]);
+
+        return $tag;
     }
 }

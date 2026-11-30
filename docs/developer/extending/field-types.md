@@ -137,9 +137,35 @@ Implement these interfaces next to the handler when the field needs them. All li
 | `ReceiptAwareFieldTypeHandlerInterface` | The answer appears on the receipt (`getReceiptDescription()`). |
 | `PriceAwareFieldTypeHandlerInterface` | The answer adds a price in cents (`calculatePriceInCents()`). Commerce only; without Commerce prices are zero. |
 | `ReceiptTriggeringFieldTypeHandlerInterface` | Changing the answer refreshes the receipt in the browser. |
+| `FieldTypePresentationInterface` | You want to choose the icon and group of the field type in the visual form builder palette. |
 
 `isAllowedInsideRepeatableGroup()` (from `AdminComplexityAwareInterface`) returns `true` in the base class;
 return `false` when the field cannot repeat, such as a file upload.
+
+### Palette icon and group
+
+The visual form builder (`yiggle_form_wizard.admin.form_editor: builder`) lists field types by their translated
+name in groups. Without `FieldTypePresentationInterface` a field type appears under *Advanced* with a pen icon, so
+nothing is required. To place it elsewhere:
+
+```php
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
+
+final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
+{
+    public function getAdminIcon(): string
+    {
+        return 'su-heart'; // any Sulu admin icon
+    }
+
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_CHOICE; // basic, choice, price, content or advanced
+    }
+}
+```
+
+An empty icon falls back to the pen icon and an unknown category to *Advanced*.
 
 ## Rendering
 

@@ -10,6 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
@@ -21,7 +22,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface
+final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
 {
     use ConvertsMoney;
 
@@ -128,6 +129,18 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     public function prefillValue(array $config, string $raw): mixed
     {
         return $this->prefillBool($raw);
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-euro';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_PRICE;
     }
 
     #[\Override]

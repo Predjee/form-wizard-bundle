@@ -92,6 +92,15 @@ yiggle_form_wizard:
       delete_dialog_title: 'Stap "{title}" verwijderen?'
       delete_dialog_fields: '{count, plural, =0 {Deze stap heeft geen velden.} one {Het veld in deze stap wordt ook verwijderd.} other {De # velden in deze stap worden ook verwijderd.}}'
       delete_dialog_conditions: 'Deze onderdelen van het formulier worden alleen getoond afhankelijk van antwoorden in deze stap. Controleer na het verwijderen hun zichtbaarheidsregels:'
+      add_field: 'Veld toevoegen'
+      search_field_types: 'Veldtypes zoeken'
+      no_field_types_found: 'Geen veldtype gevonden voor je zoekopdracht.'
+      field_category:
+        basic: Basis
+        choice: Keuzes
+        price: Prijzen
+        content: 'Tekst & media'
+        advanced: Geavanceerd
     title: Titel
     enabled: Ingeschakeld
     display_settings: 'Weergave instellingen'

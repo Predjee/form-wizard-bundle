@@ -11,6 +11,7 @@ use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableGroupType;
@@ -19,7 +20,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableG
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandler
+final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::REPEATABLE_GROUP;
 
@@ -178,5 +179,17 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
     public function isAllowedInsideRepeatableGroup(): bool
     {
         return false;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-th-list';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_ADVANCED;
     }
 }

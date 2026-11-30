@@ -16,6 +16,8 @@ use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\WizardFieldMetadataVisitor;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
+use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\RatingFieldTypeHandler;
 
 final class WizardFieldMetadataVisitorTest extends TestCase
 {
@@ -44,6 +46,29 @@ final class WizardFieldMetadataVisitorTest extends TestCase
         self::assertSame('block', $fields->getType());
     }
 
+    public function testEveryFieldTypeCarriesItsPaletteIconAndCategory(): void
+    {
+        $translator = $this->createStub(TranslatorInterface::class);
+        $steps = $this->visit(WizardFieldMetadataVisitor::EDITOR_BUILDER, [
+            EmailFieldTypeHandler::KEY => static fn (): EmailFieldTypeHandler => new EmailFieldTypeHandler($translator),
+            RatingFieldTypeHandler::KEY => static fn (): RatingFieldTypeHandler => new RatingFieldTypeHandler(),
+        ]);
+        $fields = $steps->getTypes()['step']->getItems()['fields'];
+        self::assertInstanceOf(FieldMetadata::class, $fields);
+
+        $presentation = static fn (string $key): array => $fields->getTypes()[$key]
+            ->findTag(WizardFieldMetadataVisitor::PRESENTATION_TAG)?->getAttributes() ?? [];
+
+        self::assertSame([
+            'icon' => 'su-envelope',
+            'category' => 'basic',
+        ], $presentation(EmailFieldTypeHandler::KEY));
+        self::assertSame([
+            'icon' => WizardFieldMetadataVisitor::DEFAULT_ICON,
+            'category' => 'advanced',
+        ], $presentation(RatingFieldTypeHandler::KEY));
+    }
+
     public function testOtherFormsAreLeftAlone(): void
     {
         $form = new FormMetadata();
@@ -54,12 +79,15 @@ final class WizardFieldMetadataVisitorTest extends TestCase
         self::assertSame([], $form->getItems());
     }
 
-    private function visit(string $editor): FieldMetadata
+    /**
+     * @param array<string, callable(): object> $handlers
+     */
+    private function visit(string $editor, array $handlers = []): FieldMetadata
     {
         $form = new FormMetadata();
         $form->setKey('fw_form_steps');
 
-        $this->visitor($editor)->visitFormMetadata($form, 'en');
+        $this->visitor($editor, $handlers)->visitFormMetadata($form, 'en');
 
         $steps = $form->getItems()['steps'];
         self::assertInstanceOf(FieldMetadata::class, $steps);
@@ -67,9 +95,12 @@ final class WizardFieldMetadataVisitorTest extends TestCase
         return $steps;
     }
 
-    private function visitor(string $editor): WizardFieldMetadataVisitor
+    /**
+     * @param array<string, callable(): object> $handlers
+     */
+    private function visitor(string $editor, array $handlers = []): WizardFieldMetadataVisitor
     {
-        $registry = new WizardFieldTypeRegistry(new ServiceLocator([]));
+        $registry = new WizardFieldTypeRegistry(new ServiceLocator($handlers));
         $translator = $this->createStub(TranslatorInterface::class);
         $conditionFields = new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator);
 

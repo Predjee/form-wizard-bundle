@@ -93,7 +93,7 @@ new files on their own.
 
 | Capability | Builder ticket | Status |
 |------------|----------------|--------|
-| Custom field type appears in the palette without implementing the presentation interface | FW-904 | Open |
+| Custom field type appears in the palette without implementing the presentation interface | FW-904 | Done |
 | Custom field type properties from `getSuluProperties()` editable | FW-906 | Open |
 | Unknown config keys on steps, fields, row fields and options survive a save | FW-901, FW-906 | Open |
 | Open and save without changes leaves the stored definition identical | FW-901, FW-902 | Done |

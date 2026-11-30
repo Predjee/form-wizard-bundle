@@ -4,9 +4,10 @@ import { toJS } from 'mobx';
 import { Button, Dialog, Form, Grid, Icon, Input, TextArea } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import {
-  addStep, canRemoveStep, fieldRows, fieldTypeTitles, load, moveStep, removeStep, save, selectedStep, selectStep,
+  addStep, canRemoveStep, fieldRows, fieldTypeCatalog, load, moveStep, removeStep, save, selectedStep, selectStep,
   stepDeleteImpact, stepTitle, updateStep,
 } from './builderState';
+import FieldPalette from './FieldPalette';
 import { uuidV7 } from './uuid';
 
 const h = React.createElement;
@@ -60,7 +61,9 @@ const iconButton = (name, label, onClick, disabled = false) =>
  * `steps` value, so Sulu's form view keeps handling dirty state, validation and saving.
  */
 class StepsBuilder extends React.Component {
-  state = { selectedStep: 0, deleteIndex: null, dragIndex: null, dropIndex: null };
+  state = { selectedStep: 0, deleteIndex: null, dragIndex: null, dropIndex: null, paletteOpen: false };
+
+  addFieldButton = null;
 
   get builder() {
     return selectStep(load(toJS(this.props.value)), this.state.selectedStep);
@@ -100,6 +103,16 @@ class StepsBuilder extends React.Component {
   }
 
   handleStepBlur = () => this.props.onFinish?.();
+
+  handlePaletteToggle = () => this.setState(({ paletteOpen }) => ({ paletteOpen: !paletteOpen }));
+
+  handlePaletteClose = () => {
+    this.setState({ paletteOpen: false });
+    this.addFieldButton?.focus();
+  };
+
+  // Adding the chosen field type to the step follows in FW-905.
+  handleFieldTypeSelect = () => this.handlePaletteClose();
 
   dragProps(index) {
     return {
@@ -166,7 +179,7 @@ class StepsBuilder extends React.Component {
 
   renderFields(builder) {
     const step = selectedStep(builder);
-    const rows = fieldRows(step, fieldTypeTitles(this.props.types));
+    const rows = fieldRows(step, fieldTypeCatalog(this.props.types));
     if (rows.length === 0) {
       return empty(step ? t('no_fields') : t('no_steps'));
     }
@@ -237,7 +250,20 @@ class StepsBuilder extends React.Component {
             h(Button, { skin: 'link', icon: 'su-plus-circle', onClick: this.handleAdd }, t('add_step'))),
           this.renderSteps(builder))),
         h(Grid.Item, { colSpan: 5 }, h('section', { 'aria-labelledby': 'fw-builder-fields', style: styles.column },
-          h('div', { style: styles.header }, h('h3', { id: 'fw-builder-fields', style: styles.heading }, t('fields'))),
+          h('div', { style: styles.header },
+            h('h3', { id: 'fw-builder-fields', style: styles.heading }, t('fields')),
+            h(Button, {
+              skin: 'link',
+              icon: 'su-plus-circle',
+              active: this.state.paletteOpen,
+              disabled: !selectedStep(builder),
+              showDropdownIcon: true,
+              buttonRef: (button) => { this.addFieldButton = button; },
+              onClick: this.handlePaletteToggle,
+            }, t('add_field'))),
+          this.state.paletteOpen && selectedStep(builder)
+            ? h(FieldPalette, { catalog: fieldTypeCatalog(this.props.types), onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
+            : null,
           this.renderFields(builder))),
         h(Grid.Item, { colSpan: 4 }, h('section', { 'aria-labelledby': 'fw-builder-settings', style: styles.column },
           h('div', { style: styles.header }, h('h3', { id: 'fw-builder-settings', style: styles.heading }, t('settings'))),

@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraints\IsTrue;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
@@ -19,7 +20,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
  * @internal
  */
 #[AsWizardFieldType(self::KEY)]
-final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler
+final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::CONSENT;
 
@@ -85,6 +86,18 @@ final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler
         }
 
         return $options;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-lock-check';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_CHOICE;
     }
 
     #[\Override]

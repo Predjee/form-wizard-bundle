@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FileKind;
@@ -18,7 +19,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardFileUploadT
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
+final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::FILE_UPLOAD;
 
@@ -138,6 +139,18 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler
             'max_files' => max(1, FieldConfig::of($config)->int('maxFiles', 1)),
             'help' => FieldConfig::of($config)->nullableString('help'),
         ];
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-upload';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_ADVANCED;
     }
 
     #[\Override]

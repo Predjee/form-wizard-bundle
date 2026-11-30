@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
@@ -16,7 +17,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
+final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::DATE;
 
@@ -147,6 +148,18 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler
             'html5' => true,
             'attr' => $attr,
         ];
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-calendar';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
     }
 
     private function years(mixed $value): ?int

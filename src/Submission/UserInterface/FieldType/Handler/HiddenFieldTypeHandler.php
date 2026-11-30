@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FixedValueFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
@@ -19,7 +20,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFie
  * @internal
  */
 #[AsWizardFieldType(self::KEY)]
-final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FixedValueFieldTypeInterface
+final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FixedValueFieldTypeInterface, FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::HIDDEN;
 
@@ -82,6 +83,18 @@ final class HiddenFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
     public function isAllowedInsideRepeatableGroup(): bool
     {
         return false;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-hide';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_ADVANCED;
     }
 
     /**

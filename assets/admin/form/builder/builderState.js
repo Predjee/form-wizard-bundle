@@ -134,25 +134,64 @@ export function fieldsOf(step) {
   return Array.isArray(step?.fields) ? step.fields : [];
 }
 
+// Mirrors FieldTypePresentationInterface::CATEGORIES; the order is the order of the palette groups.
+export const FIELD_TYPE_CATEGORIES = ['basic', 'choice', 'price', 'content', 'advanced'];
+const FALLBACK_CATEGORY = 'advanced';
+const PRESENTATION_TAG = 'fw_builder';
+
 /**
- * Titles of the field types from Sulu's `types` metadata of the steps field: `types.step.form.fields.types`.
+ * Every field type from Sulu's `types` metadata of the steps field (`types.step.form.fields.types`), with its title and the palette icon and category from the `fw_builder` tag. A type without the
+ * tag, or with an unknown category, is listed under "advanced" with the default icon.
  */
-export function fieldTypeTitles(types) {
+export function fieldTypeCatalog(types) {
   const fieldTypes = types?.step?.form?.fields?.types ?? {};
 
-  return Object.fromEntries(Object.entries(fieldTypes).map(([key, type]) => [key, type?.title || key]));
+  return Object.entries(fieldTypes).map(([key, type]) => {
+    const tag = Array.isArray(type?.tags) ? type.tags.find((candidate) => candidate?.name === PRESENTATION_TAG) : null;
+    const icon = textOf(tag?.attributes?.icon);
+    const category = textOf(tag?.attributes?.category);
+
+    return {
+      key,
+      title: textOf(type?.title) || key,
+      icon: icon || DEFAULT_FIELD_ICON,
+      category: FIELD_TYPE_CATEGORIES.includes(category) ? category : FALLBACK_CATEGORY,
+    };
+  });
+}
+
+/**
+ * The palette: field types grouped by category in a fixed order, sorted by title within a group, filtered by a
+ * search on the title that ignores case and accents. Empty groups are left out.
+ */
+export function paletteGroups(catalog, query = '') {
+  const needle = searchable(query);
+  const matches = catalog.filter((type) => needle === '' || searchable(type.title).includes(needle));
+
+  return FIELD_TYPE_CATEGORIES
+    .map((category) => ({
+      category,
+      types: matches.filter((type) => type.category === category).sort((a, b) => a.title.localeCompare(b.title)),
+    }))
+    .filter((group) => group.types.length > 0);
+}
+
+function searchable(value) {
+  return textOf(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 /**
  * One row per field of a step, in stored order. `key` is stable for React: the uuid, or the position for a
  * field that has none yet.
  */
-export function fieldRows(step, typeTitles) {
+export function fieldRows(step, catalog) {
+  const typesByKey = Object.fromEntries(catalog.map((type) => [type.key, type]));
+
   return fieldsOf(step).map((field, index) => ({
     key: typeof field?.id === 'string' && field.id !== '' ? field.id : `index-${index}`,
     label: textOf(field?.label) || textOf(field?.name),
-    typeLabel: typeTitles[field?.type] ?? textOf(field?.type),
-    icon: DEFAULT_FIELD_ICON,
+    typeLabel: typesByKey[field?.type]?.title ?? textOf(field?.type),
+    icon: typesByKey[field?.type]?.icon ?? DEFAULT_FIELD_ICON,
   }));
 }
 
