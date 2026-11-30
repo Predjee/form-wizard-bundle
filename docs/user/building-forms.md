@@ -55,6 +55,13 @@ own option values, numbers must lie within their bounds, and invalid values are 
 value from the link** to show the field locked. Never use a link to grant a price, discount or access; a visitor can
 edit the link.
 
+Every field also has a **name**, the key its answers are stored under and the column in exports, mail variables and
+webhook payloads. In the visual builder it is under *Advanced* as *Name in export and links*: a new field gets it from
+its label (`Your e-mail` becomes `your_e_mail`, unique within the form) and follows the label until the form is saved.
+Once a form has submissions a saved name is read-only, because the answers already sent stay stored under it. *Change
+anyway* first shows how many submissions answered the field and which visibility rules, mails, prefill link and
+webhooks use it.
+
 ### Repeatable groups
 
 A repeatable group repeats its fields per row, for example once per participant. Set the minimum and maximum number of

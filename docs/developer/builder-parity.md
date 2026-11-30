@@ -46,7 +46,7 @@ new files on their own.
 | Reorder fields within a step and move them to another step | FW-905 | Done |
 | Delete a field | FW-905 | Done |
 | Label (`label`, required) | FW-906 | Done |
-| Name (`name`, unique, key of stored answers) | FW-906, FW-909 | Open |
+| Name (`name`, unique, key of stored answers) | FW-906, FW-909 | Done |
 | Width (`width`: 100%, 75%, 66%, 50%, 33%, 25%) | FW-906 | Done |
 | Required (`required`) | FW-906 | Done |
 | Include in mail to us (`includeInAdminMail`) | FW-906 | Done |
@@ -97,5 +97,5 @@ new files on their own.
 | Custom field type properties from `getSuluProperties()` editable | FW-906 | Done |
 | Unknown config keys on steps, fields, row fields and options survive a save | FW-901, FW-906 | Done |
 | Open and save without changes leaves the stored definition identical | FW-901, FW-902 | Done |
-| Existing uuids and names never change on move, rename of a label or save | FW-903, FW-905, FW-909 | Open |
+| Existing uuids and names never change on move, rename of a label or save | FW-903, FW-905, FW-909 | Done |
 | Validation errors from the server (422) shown to the editor in plain language | FW-903, FW-910 | Open |

@@ -37,3 +37,7 @@ admin_submission_controller:
 admin_confirmation_resend_controller:
     resource: ../../src/Mail/UserInterface/Controller/Admin/ConfirmationResendAdminController.php
     type: attribute
+
+admin_field_usage_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/FieldUsageAdminController.php
+    type: attribute

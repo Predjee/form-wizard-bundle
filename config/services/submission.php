@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGate;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
@@ -75,6 +76,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(WizardFormProviderInterface::class, DoctrineWizardFormProvider::class)->public();
     $services->alias(SubmissionAdminQueryInterface::class, WizardSubmissionRepository::class);
     $services->alias(SubmissionExportSourceInterface::class, WizardSubmissionRepository::class);
+    $services->alias(SubmissionAnswerSourceInterface::class, WizardSubmissionRepository::class);
     $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);
 
     $services->get(ReturnUrlService::class)

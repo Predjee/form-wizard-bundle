@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\AbstractQuery;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportFilter;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
@@ -25,7 +27,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionReposit
  *
  * @api
  */
-class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface
+class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface, SubmissionAnswerSourceInterface
 {
     /**
      * @param class-string<BaseWizardSubmission> $entityClass
@@ -73,6 +75,24 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
             ->orderBy('s.createdAt', 'ASC')
             ->getQuery()
             ->toIterable();
+    }
+
+    /**
+     * @internal port of the field usage in the admin, not part of the repository's public API
+     */
+    public function iterateAnswersByFormUuid(string $formUuid): iterable
+    {
+        $rows = $this->createQueryBuilder('s')
+            ->select('s.data')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->setParameter('formUuid', $formUuid)
+            ->getQuery()
+            ->toIterable([], AbstractQuery::HYDRATE_ARRAY);
+
+        foreach ($rows as $row) {
+            /** @var array{data: array<string, mixed>} $row */
+            yield $row['data'];
+        }
     }
 
     /**

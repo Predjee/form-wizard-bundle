@@ -4,6 +4,7 @@
 
 import { fieldsOf, rowFieldsOf } from './builderState.js';
 import { uniqueName } from './builderFields.js';
+import { nameFromLabel } from './fieldNames.js';
 
 const CURRENT_ROW = '@row';
 const LOCKED_ROW_FIELD_KEYS = ['type'];
@@ -55,7 +56,7 @@ export function addRowField(state, type, label) {
 
   const rowFields = rowFieldsOf(group);
   const position = state.selectedRow === null ? rowFields.length : state.selectedRow + 1;
-  const rowField = { type, name: uniqueRowFieldName(group, type), label: textOf(label) };
+  const rowField = { type, name: uniqueRowFieldName(group, nameFromLabel(label) || type), label: textOf(label) };
 
   return { ...withRowFields(state, insertAt(rowFields, position, rowField)), selectedRow: position };
 }
@@ -93,16 +94,26 @@ export function duplicateRowField(state, index) {
 }
 
 /**
- * Changes one setting of a row field; every other key keeps its value and order, and the type never changes.
+ * Changes one setting of a row field; every other key keeps its value and order, and the type never changes. With
+ * `followLabel` a new label also renames a row field whose name was still the one made from its label.
  */
-export function updateRowField(state, index, key, value) {
-  const rowFields = rowFieldsOf(selectedGroup(state));
+export function updateRowField(state, index, key, value, followLabel = false) {
+  const group = selectedGroup(state);
+  const rowFields = rowFieldsOf(group);
   const rowField = rowFields[index];
   if (!rowField || typeof key !== 'string' || key === '' || LOCKED_ROW_FIELD_KEYS.includes(key)) {
     return state;
   }
 
-  return withRowFields(state, rowFields.map((current, position) => (position === index ? { ...rowField, [key]: value } : current)));
+  const updated = { ...rowField, [key]: value };
+  if (key === 'label' && followLabel) {
+    const others = { ...group, rowFields: rowFields.filter((other) => other !== rowField) };
+    if (nameOf(rowField) === uniqueRowFieldName(others, nameFromLabel(rowField.label) || rowField.type)) {
+      updated.name = uniqueRowFieldName(others, nameFromLabel(value) || rowField.type);
+    }
+  }
+
+  return withRowFields(state, rowFields.map((current, position) => (position === index ? updated : current)));
 }
 
 export function removeRowField(state, index) {

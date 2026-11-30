@@ -8,12 +8,13 @@ const GROUPED_KEYS = {
   general: ['label', 'required', 'width'],
   visibility: ['conditions'],
   mail: ['includeInAdminMail', 'includeInCustomerMail'],
-  advanced: ['name', 'prefillParam', 'prefillLocked'],
+  advanced: ['prefillParam', 'prefillLocked'],
 };
 
-// `type` is never offered: changing it would invalidate stored answers. A group's row fields are edited on the
+// `type` is never offered: changing it would invalidate stored answers. `name` is not rendered by Sulu: the builder
+// shows its own setting for it under *Advanced* (FW-909). A group's row fields are edited on the
 // canvas, inside the group's card.
-const HIDDEN_KEYS = ['id', 'type', 'rowFields'];
+const HIDDEN_KEYS = ['id', 'type', 'name', 'rowFields'];
 
 const FULL_WIDTH = 12;
 
@@ -29,11 +30,12 @@ export function fieldTypeSchema(types, type) {
 
 /**
  * The entries of a field type's form, grouped for the panel. Every entry spans the full width of the narrow
- * panel; empty groups are left out.
+ * panel; empty groups are left out. `name` marks the group that shows the builder's own name setting.
  */
 export function settingsGroups(schema) {
   const keys = Object.keys(schema ?? {}).filter((key) => !HIDDEN_KEYS.includes(key));
   const known = Object.values(GROUPED_KEYS).flat();
+  const hasName = Object.hasOwn(schema ?? {}, 'name');
 
   return SETTINGS_GROUPS
     .map((group) => {
@@ -41,9 +43,13 @@ export function settingsGroups(schema) {
         ? keys.filter((key) => !known.includes(key))
         : GROUPED_KEYS[group].filter((key) => keys.includes(key));
 
-      return { key: group, schema: Object.fromEntries(groupKeys.map((key) => [key, fullWidth(schema[key])])) };
+      return {
+        key: group,
+        name: group === 'advanced' && hasName,
+        schema: Object.fromEntries(groupKeys.map((key) => [key, fullWidth(schema[key])])),
+      };
     })
-    .filter((group) => Object.keys(group.schema).length > 0);
+    .filter((group) => group.name || Object.keys(group.schema).length > 0);
 }
 
 function fullWidth(entry) {

@@ -2,6 +2,7 @@
 // cover them. A field that is moved keeps its object, so its uuid, name and unknown keys survive a save.
 
 import { fieldsOf } from './builderState.js';
+import { nameFromLabel } from './fieldNames.js';
 
 const NAME_UNSAFE = /[^A-Za-z0-9_-]+/g;
 const NAME_MAX_LENGTH = 64;
@@ -63,7 +64,7 @@ export function addField(state, type, label, newId) {
 
   const fields = fieldsOf(step);
   const position = state.selectedField === null ? fields.length : state.selectedField + 1;
-  const field = { id: newId, type, name: uniqueFieldName(state.steps, type), label: textOf(label) };
+  const field = { id: newId, type, name: uniqueFieldName(state.steps, nameFromLabel(label) || type), label: textOf(label) };
 
   return {
     ...state,
@@ -137,16 +138,28 @@ export function duplicateField(state, index, newId) {
  * Changes one setting of a field of the selected step. Every other key keeps its value and order; the uuid and
  * the type never change here, because stored answers depend on them.
  */
-export function updateField(state, index, key, value) {
+/**
+ * Sets `key` of the field at `index` in the selected step. With `followLabel` a new label also renames a field
+ * whose name was still the one made from its label.
+ */
+export function updateField(state, index, key, value, followLabel = false) {
   const step = state.steps[state.selectedStep];
   const field = fieldsOf(step)[index];
   if (!field || typeof key !== 'string' || key === '' || LOCKED_FIELD_KEYS.includes(key)) {
     return state;
   }
 
+  const updated = { ...field, [key]: value };
+  if (key === 'label' && followLabel) {
+    const others = state.steps.map((current, at) => (at === state.selectedStep ? { ...current, fields: fieldsOf(current).filter((other) => other !== field) } : current));
+    if (nameOf(field) === uniqueFieldName(others, nameFromLabel(field.label) || field.type)) {
+      updated.name = uniqueFieldName(others, nameFromLabel(value) || field.type);
+    }
+  }
+
   return {
     ...state,
-    steps: replaceAt(state.steps, state.selectedStep, { ...step, fields: replaceAt(fieldsOf(step), index, { ...field, [key]: value }) }),
+    steps: replaceAt(state.steps, state.selectedStep, { ...step, fields: replaceAt(fieldsOf(step), index, updated) }),
   };
 }
 

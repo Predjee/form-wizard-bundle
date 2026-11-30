@@ -33,7 +33,7 @@ test('settings are grouped as general, options, mail and advanced', () => {
     ['options', ['presentation', 'options', 'vatRate', 'pricesExcludeVat']],
     ['visibility', ['conditions']],
     ['mail', ['includeInAdminMail', 'includeInCustomerMail']],
-    ['advanced', ['name', 'prefillParam', 'prefillLocked']],
+    ['advanced', ['prefillParam', 'prefillLocked']],
   ]);
 });
 
@@ -43,8 +43,15 @@ test('custom properties of an extension field type land in options', () => {
   assert.deepEqual(groupKeys(settingsGroups(schema)), [
     ['general', ['label']],
     ['options', ['scale', 'acmeColor']],
-    ['advanced', ['name']],
+    ['advanced', []],
   ]);
+});
+
+test('the name is left to the builder\'s own setting in advanced, which stays even without other entries', () => {
+  const groups = settingsGroups({ name: entry('text_line'), label: entry('text_line') });
+
+  assert.deepEqual(groups.map((group) => [group.key, group.name]), [['general', false], ['advanced', true]]);
+  assert.deepEqual(groupKeys(settingsGroups({ label: entry('text_line') })), [['general', ['label']]]);
 });
 
 test('id and type are not part of the panel', () => {

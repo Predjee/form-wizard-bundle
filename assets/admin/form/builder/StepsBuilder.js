@@ -19,6 +19,8 @@ import {
   updateField,
 } from './builderFields';
 import { conditionFieldTypes, conditionStatus } from './conditionStatus';
+import { isNameLocked, isSaved, savedNames, submissionsOf } from './fieldNames';
+import FieldNameSetting from './FieldNameSetting';
 import FieldPalette from './FieldPalette';
 import FieldSettings from './FieldSettings';
 import { fieldTypeSchema } from './settingsGroups';
@@ -99,6 +101,9 @@ const icon = (name, style) => h('span', { 'aria-hidden': true, style }, h(Icon, 
 const iconButton = (name, label, onClick, disabled = false) =>
   h('button', { type: 'button', onClick, disabled, 'aria-label': label, title: label, style: styles.iconButton(disabled) }, icon(name));
 
+// FormInspector has no way to remove a save handler, so each form registers one that calls its current builder.
+const savedListeners = new WeakMap();
+
 /**
  * Visual form builder for the `steps` value (ADR 014). Every change goes through `onChange` with the whole
  * `steps` value, so Sulu's form view keeps handling dirty state, validation and saving.
@@ -108,11 +113,57 @@ class StepsBuilder extends React.Component {
     selectedStep: 0, selectedField: null, deleteIndex: null, dragIndex: null, dropIndex: null, paletteOpen: false,
     fieldDrag: null, fieldDropIndex: null, fieldDropStep: null, deleteField: null, moveWarning: null,
     selectedRow: null, rowPalette: null, deleteRow: null,
+    usage: null, saved: new Map(), unlockedNames: [], nameDialog: null,
   };
 
   addFieldButton = null;
 
+  mounted = false;
+
   addRowFieldButtons = {};
+
+  componentDidMount() {
+    const { formInspector } = this.props;
+    if (formInspector && !savedListeners.has(formInspector)) {
+      formInspector.addSaveHandler(() => savedListeners.get(formInspector)?.handleSaved());
+    }
+    if (formInspector) {
+      savedListeners.set(formInspector, this);
+    }
+
+    this.mounted = true;
+    this.setState({ saved: formInspector?.id ? savedNames(toJS(this.props.value)) : new Map() });
+    this.loadUsage();
+  }
+
+  componentWillUnmount() {
+    this.mounted = false;
+    if (savedListeners.get(this.props.formInspector) === this) {
+      savedListeners.delete(this.props.formInspector);
+    }
+  }
+
+  handleSaved() {
+    this.setState({ saved: savedNames(toJS(this.props.value)), unlockedNames: [], nameDialog: null });
+    this.loadUsage();
+  }
+
+  // Until the usage is known, stored names stay read-only.
+  loadUsage() {
+    const id = this.props.formInspector?.id;
+    if (!id) {
+      return;
+    }
+
+    fetch(`/admin/api/fw/forms/${encodeURIComponent(id)}/field-usage`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((usage) => {
+        if (this.mounted && usage) {
+          this.setState({ usage });
+        }
+      })
+      .catch(() => {});
+  }
 
   get builder() {
     const builder = selectField(selectStep(load(toJS(this.props.value)), this.state.selectedStep), this.state.selectedField);
@@ -180,8 +231,18 @@ class StepsBuilder extends React.Component {
 
   handleFieldChange = (key, value) => {
     const builder = this.builder;
-    this.commit(updateField(builder, builder.selectedField, key, value));
+    const field = fieldsOf(selectedStep(builder))[builder.selectedField];
+    this.commit(updateField(builder, builder.selectedField, key, value, !isSaved(this.state.saved, field)));
   };
+
+  handleNameFinish = () => this.props.onFinish?.();
+
+  handleNameDialogConfirm = () => {
+    const { nameDialog } = this.state;
+    this.setState(({ unlockedNames }) => ({ nameDialog: null, unlockedNames: [...unlockedNames, nameDialog.key] }));
+  };
+
+  handleNameDialogCancel = () => this.setState({ nameDialog: null });
 
   handleStepConditionsChange = (key, value) => {
     const builder = this.builder;
@@ -194,7 +255,9 @@ class StepsBuilder extends React.Component {
 
   handleRowFieldChange = (key, value) => {
     const builder = this.builder;
-    this.commit(updateRowField(builder, builder.selectedRow, key, value));
+    const group = fieldsOf(selectedStep(builder))[builder.selectedField];
+    const follow = !isSaved(this.state.saved, group, rowFieldsOf(group)[builder.selectedRow]);
+    this.commit(updateRowField(builder, builder.selectedRow, key, value, follow));
   };
 
   handleRowDeselect = () => this.setState({ selectedRow: null });
@@ -645,6 +708,7 @@ class StepsBuilder extends React.Component {
       formInspector,
       router,
       showAllErrors,
+      nameSetting: this.renderNameSetting(field, null, toJS(error)?.[stepIndex]?.fields?.[fieldIndex]?.name, (value) => this.handleFieldChange('name', value)),
       onChange: this.handleFieldChange,
       onFinish: this.handleFieldFinish,
       onBack: this.handleFieldDeselect,
@@ -673,10 +737,58 @@ class StepsBuilder extends React.Component {
       formInspector,
       router,
       showAllErrors,
+      nameSetting: this.renderNameSetting(group, rowIndex, toJS(error)?.[stepIndex]?.fields?.[fieldIndex]?.rowFields?.[rowIndex]?.name, (value) => this.handleRowFieldChange('name', value)),
       onChange: this.handleRowFieldChange,
       onFinish: this.handleFieldFinish,
       onBack: this.handleRowDeselect,
     });
+  }
+
+  // A row field has no uuid; it is unlocked by its position in the group, so typing a new name keeps it unlocked.
+  renderNameSetting(field, rowIndex, error, onChange) {
+    const rowField = rowIndex === null ? null : rowFieldsOf(field)[rowIndex];
+    const target = rowField ?? field;
+    const key = rowIndex === null ? String(field?.id) : `${field?.id}/${rowIndex}`;
+    const locked = isNameLocked(this.state.usage, this.state.saved, field, rowField) && !this.state.unlockedNames.includes(key);
+
+    return h(FieldNameSetting, {
+      id: `fw-builder-name-${key}`,
+      name: typeof target?.name === 'string' ? target.name : '',
+      locked,
+      error,
+      onChange,
+      onFinish: this.handleNameFinish,
+      onChangeAnyway: () => this.setState({ nameDialog: { key, row: rowIndex } }),
+    });
+  }
+
+  renderNameDialog(builder) {
+    const { nameDialog, usage } = this.state;
+    const step = selectedStep(builder);
+    const field = nameDialog === null ? null : (fieldsOf(step)[builder.selectedField] ?? null);
+    const row = nameDialog?.row ?? null;
+    const label = (row === null ? fieldRows(step, [])[builder.selectedField]?.label : rowFieldRows(field, [])[row]?.label) || t('untitled_field');
+    const impact = field === null || row !== null
+      ? { dependents: field && row !== null ? rowFieldDeleteImpact(field, row) : [], mails: [], prefill: '' }
+      : fieldDeleteImpact(builder.steps, { step: builder.selectedStep, field: builder.selectedField }, this.mailSettings);
+    const webhooks = usage?.webhooks ?? 0;
+    const list = (labels) => h('ul', { style: styles.dialogList }, labels.map((item) => h('li', { key: item }, item)));
+
+    return h(Dialog, {
+      open: field !== null,
+      title: t('field_name_dialog_title', { label }),
+      confirmText: t('field_name_dialog_confirm'),
+      cancelText: translate('sulu_admin.cancel'),
+      onConfirm: this.handleNameDialogConfirm,
+      onCancel: this.handleNameDialogCancel,
+    },
+    h('p', null, t('field_name_dialog_text')),
+    h('p', null, t('field_name_dialog_submissions', { count: submissionsOf(usage, field?.id) })),
+    impact.dependents.length > 0 ? h('div', null, h('p', null, t('field_name_dialog_conditions')), list(impact.dependents)) : null,
+    impact.mails.length > 0 ? h('div', null, h('p', null, t('field_name_dialog_mails')), list(impact.mails.map((kind) => t(`mail_kind.${kind}`)))) : null,
+    impact.prefill !== '' ? h('p', null, t('field_name_dialog_prefill', { name: impact.prefill })) : null,
+    webhooks > 0 ? h('p', null, t('field_name_dialog_webhooks', { count: webhooks })) : null,
+    );
   }
 
   renderRowDeleteDialog(builder) {
@@ -778,6 +890,7 @@ class StepsBuilder extends React.Component {
       this.renderDeleteDialog(builder),
       this.renderFieldDeleteDialog(builder),
       this.renderRowDeleteDialog(builder),
+      this.renderNameDialog(builder),
     );
   }
 }

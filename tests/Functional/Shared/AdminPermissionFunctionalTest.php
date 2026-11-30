@@ -75,6 +75,12 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::DELETE,
         ];
+        yield 'field usage requires form view' => [
+            'GET',
+            '/admin/api/fw/forms/form-id/field-usage',
+            FormAdminPermissions::SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
         yield 'submission export requires separate view' => [
             'GET',
             '/admin/api/fw/forms/form-id/submissions.csv',

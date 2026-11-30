@@ -22,8 +22,9 @@ const styles = {
 /**
  * Settings of the selected field, rendered with Sulu's own form fields from the field type's metadata (ADR 014).
  * `schema` is `null` for a field type that is not registered: its settings are shown as kept, not editable.
+ * `nameSetting` is the builder's own name setting, shown first under *Advanced* (FW-909).
  */
-function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, onChange, onFinish, onBack }) {
+function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, onChange, onFinish, onBack }) {
   const groups = schema ? settingsGroups(schema) : [];
 
   return h('div', { style: styles.panel },
@@ -34,7 +35,8 @@ function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPa
       h('span', { style: styles.typeHint }, schema ? t('field_type_fixed') : t('unknown_field_type'))),
     groups.map((group) => h('section', { key: group.key, 'aria-labelledby': `fw-builder-settings-${group.key}`, style: styles.group },
       h('h4', { id: `fw-builder-settings-${group.key}`, style: styles.groupHeading }, t(`settings_group.${group.key}`)),
-      h(Renderer, {
+      group.name ? nameSetting : null,
+      Object.keys(group.schema).length === 0 ? null : h(Renderer, {
         data,
         dataPath,
         errors: error ?? undefined,
