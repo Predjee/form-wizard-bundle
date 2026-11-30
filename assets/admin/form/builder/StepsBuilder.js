@@ -1,6 +1,6 @@
 import React from 'react';
 import { observer } from 'mobx-react';
-import { toJS } from 'mobx';
+import { computed, toJS } from 'mobx';
 import { Button, Dialog, Form, Grid, Icon, Input } from 'sulu-admin-bundle/components';
 import { Renderer } from 'sulu-admin-bundle/containers';
 // Sulu does not re-export TextArea from its components index.
@@ -19,12 +19,13 @@ import {
   updateField,
 } from './builderFields';
 import { focusId, focusMarked, itemKey, moveButtonAfter, positionAfterDelete } from './builderFocus';
-import { conditionFieldTypes, conditionStatus } from './conditionStatus';
+import { conditionFieldTypes, conditionStatuses } from './conditionStatus';
 import { definitionProblems, serverProblem } from './definitionProblems';
 import { isNameLocked, isSaved, savedNames, submissionsOf } from './fieldNames';
 import FieldNameSetting from './FieldNameSetting';
 import FieldPalette from './FieldPalette';
 import FieldSettings from './FieldSettings';
+import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from './saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
@@ -153,6 +154,20 @@ class StepsBuilder extends React.Component {
 
   pendingFocus = null;
 
+  // Large forms stay fast (FW-914): the plain copy of the value and everything derived from it are computed once per
+  // change, not on every render or selection.
+  plainValue = memoizeLast((value) => computed(() => toJS(value), { keepAlive: true }));
+
+  analysis = memoizeLast((steps, types) => {
+    const fieldTypes = conditionFieldTypes(types);
+
+    return {
+      catalog: fieldTypeCatalog(types),
+      statuses: conditionStatuses(steps, fieldTypes),
+      problems: definitionProblems(steps, types, fieldTypes),
+    };
+  });
+
   componentDidMount() {
     const { formInspector } = this.props;
     if (formInspector && !savedListeners.has(formInspector)) {
@@ -214,7 +229,7 @@ class StepsBuilder extends React.Component {
   }
 
   get builder() {
-    const builder = selectField(selectStep(load(toJS(this.props.value)), this.state.selectedStep), this.state.selectedField);
+    const builder = selectField(selectStep(load(this.plainValue(this.props.value).get()), this.state.selectedStep), this.state.selectedField);
 
     return selectRow(builder, this.state.selectedRow);
   }
@@ -264,11 +279,15 @@ class StepsBuilder extends React.Component {
     return Boolean(toJS(this.props.error)?.[index]?.title) || problems.some((problem) => problem.step === index);
   }
 
-  problemsOf(steps) {
-    const { types } = this.props;
-    const server = this.state.serverProblem;
+  analysisOf(steps) {
+    return this.analysis(steps, this.props.types);
+  }
 
-    return [...(server ? [server] : []), ...definitionProblems(steps, types, conditionFieldTypes(types))];
+  problemsOf(steps) {
+    const server = this.state.serverProblem;
+    const { problems } = this.analysisOf(steps);
+
+    return server ? [server, ...problems] : problems;
   }
 
   showProblem(problem) {
@@ -669,8 +688,7 @@ class StepsBuilder extends React.Component {
 
     const last = builder.steps.length - 1;
     const removable = canRemoveStep(builder);
-    const fieldTypes = conditionFieldTypes(this.props.types);
-    const statuses = builder.steps.map((step, index) => conditionStatus(builder.steps, index, null, fieldTypes));
+    const { statuses } = this.analysisOf(builder.steps);
 
     return h('ol', { style: styles.list }, builder.steps.map((step, index) => {
       const selected = index === builder.selectedStep;
@@ -690,7 +708,7 @@ class StepsBuilder extends React.Component {
         },
         h('span', { style: styles.stepNumber }, index + 1),
         h('span', { style: styles.stepTitle }, title),
-        this.renderStepConditionIcon(statuses[index]),
+        this.renderStepConditionIcon(statuses.of(index)),
         this.stepHasError(index, problems)
           ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), style: styles.stepError }, h(Icon, { name: 'su-exclamation-triangle' }))
           : null),
@@ -704,14 +722,14 @@ class StepsBuilder extends React.Component {
 
   renderFields(builder) {
     const step = selectedStep(builder);
-    const rows = fieldRows(step, fieldTypeCatalog(this.props.types));
+    const { catalog, statuses } = this.analysisOf(builder.steps);
+    const rows = fieldRows(step, catalog);
     if (rows.length === 0) {
       return empty(step ? t('no_fields') : t('no_steps'));
     }
 
     const last = rows.length - 1;
     const { fieldDrag, fieldDropIndex } = this.state;
-    const fieldTypes = conditionFieldTypes(this.props.types);
 
     return h('ul', { style: styles.list }, rows.map((row, index) => {
       const selected = index === builder.selectedField;
@@ -733,7 +751,7 @@ class StepsBuilder extends React.Component {
           h('span', { style: styles.fieldText },
             h('span', { style: styles.fieldLabel }, label),
             h('span', { style: styles.fieldType }, row.typeLabel),
-            this.renderConditionBadge(conditionStatus(builder.steps, builder.selectedStep, index, fieldTypes)))),
+            this.renderConditionBadge(statuses.of(builder.selectedStep, index)))),
           h('span', { style: styles.stepActions },
             iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1, 'up'), index === 0, focusId('field-up', row.key)),
             iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1, 'down'), index === last, focusId('field-down', row.key)))),
@@ -749,10 +767,9 @@ class StepsBuilder extends React.Component {
       return null;
     }
 
-    const catalog = fieldTypeCatalog(this.props.types);
+    const { catalog, statuses } = this.analysisOf(builder.steps);
     const rows = rowFieldRows(group, catalog);
     const last = rows.length - 1;
-    const fieldTypes = conditionFieldTypes(this.props.types);
     const paletteOpen = this.state.rowPalette === fieldIndex;
     const headingId = `fw-builder-row-fields-${fieldIndex}`;
     const groupKey = itemKey(group, fieldIndex);
@@ -777,7 +794,7 @@ class StepsBuilder extends React.Component {
             h('span', { style: styles.fieldText },
               h('span', { style: styles.fieldLabel }, label),
               h('span', { style: styles.fieldType }, row.typeLabel),
-              this.renderConditionBadge(conditionStatus(builder.steps, builder.selectedStep, fieldIndex, fieldTypes, rowIndex)))),
+              this.renderConditionBadge(statuses.of(builder.selectedStep, fieldIndex, rowIndex)))),
             h('span', { style: styles.stepActions },
               iconButton('su-angle-up', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1, 'up'), rowIndex === 0, focusId('row-up', key)),
               iconButton('su-angle-down', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1, 'down'), rowIndex === last, focusId('row-down', key)))),
@@ -1129,7 +1146,7 @@ class StepsBuilder extends React.Component {
               onClick: this.handlePaletteToggle,
             }, t('add_field')))),
           this.state.paletteOpen && selectedStep(builder)
-            ? h(FieldPalette, { id: 'fw-palette', catalog: fieldTypeCatalog(this.props.types), onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
+            ? h(FieldPalette, { id: 'fw-palette', catalog: this.analysisOf(builder.steps).catalog, onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
             : null,
           this.renderMoveWarning(),
           this.renderFields(builder))),

@@ -20,7 +20,7 @@ test('editing one label in the builder changes only that label', () => {
 });
 
 test('every round-trip fixture is loaded', () => {
-  assert.deepEqual(roundTripFixtures().map(({ name }) => name), ['all-core-types', 'conditions-and-prices', 'custom-field-type']);
+  assert.deepEqual(roundTripFixtures().map(({ name }) => name), ['all-core-types', 'conditions-and-prices', 'custom-field-type', 'large-form']);
 });
 
 test('a transform that keeps the form passes', () => {

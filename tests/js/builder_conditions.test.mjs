@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { conditionFieldTypes, conditionStatus } from '../../assets/admin/form/builder/conditionStatus.js';
+import { conditionFieldTypes, conditionStatuses } from '../../assets/admin/form/builder/conditionStatus.js';
 import { moveField } from '../../assets/admin/form/builder/builderFields.js';
 import { load, updateStep } from '../../assets/admin/form/builder/builderState.js';
 
@@ -30,48 +30,48 @@ test('the field types come from the conditions option of the step metadata', () 
 });
 
 test('fields and steps without rules have no status', () => {
-  assert.equal(conditionStatus(steps(), 0, 0, fieldTypes), null);
-  assert.equal(conditionStatus(steps(), 1, 0, fieldTypes), null);
-  assert.equal(conditionStatus(steps(), 0, null, fieldTypes), null);
+  assert.equal(conditionStatuses(steps(), fieldTypes).of(0, 0), null);
+  assert.equal(conditionStatuses(steps(), fieldTypes).of(1, 0), null);
+  assert.equal(conditionStatuses(steps(), fieldTypes).of(0, null), null);
 });
 
 test('valid rules on a field and a step are not broken', () => {
-  assert.deepEqual(conditionStatus(steps(), 0, 1, fieldTypes), { broken: false });
-  assert.deepEqual(conditionStatus(steps(), 1, null, fieldTypes), { broken: false });
+  assert.deepEqual(conditionStatuses(steps(), fieldTypes).of(0, 1), { broken: false });
+  assert.deepEqual(conditionStatuses(steps(), fieldTypes).of(1, null), { broken: false });
 });
 
 test('a rule on a deleted option is broken', () => {
   const current = steps();
   current[0].fields[0].options = [{ label: 'Child', value: 'child' }];
 
-  assert.deepEqual(conditionStatus(current, 0, 1, fieldTypes), { broken: true });
+  assert.deepEqual(conditionStatuses(current, fieldTypes).of(0, 1), { broken: true });
 });
 
 test('a rule on a deleted field is broken', () => {
   const current = steps();
   current[0].fields.splice(0, 1);
 
-  assert.deepEqual(conditionStatus(current, 0, 0, fieldTypes), { broken: true });
+  assert.deepEqual(conditionStatuses(current, fieldTypes).of(0, 0), { broken: true });
 });
 
 test('sources are recalculated after a move: a source that now comes later breaks the rule', () => {
   const moved = moveField(load(steps()), { step: 0, field: 1 }, { step: 0, field: 0 });
 
-  assert.deepEqual(conditionStatus(moved.steps, 0, 0, fieldTypes), { broken: true });
+  assert.deepEqual(conditionStatuses(moved.steps, fieldTypes).of(0, 0), { broken: true });
 });
 
 test('a step may not use its own fields', () => {
   const current = steps();
   current[1].conditions.rules = [rule('s2', 'plain')];
 
-  assert.deepEqual(conditionStatus(current, 1, null, fieldTypes), { broken: true });
+  assert.deepEqual(conditionStatuses(current, fieldTypes).of(1, null), { broken: true });
 });
 
 test('an incomplete rule is not reported as broken', () => {
   const current = steps();
   current[0].fields[1].conditions.rules = [{ field: null, operator: null, value: null }];
 
-  assert.deepEqual(conditionStatus(current, 0, 1, fieldTypes), { broken: false });
+  assert.deepEqual(conditionStatuses(current, fieldTypes).of(0, 1), { broken: false });
 });
 
 test('step conditions are editable and keep the other step keys', () => {

@@ -26,6 +26,12 @@ payload (`form`) and sample `answers`.
 A new capability gets a case in a fixture (or a new fixture) in the ticket that delivers it. Both tests pick up
 new files on their own.
 
+`large-form.json` (FW-914) holds 20 steps of 30 fields, conditions on half of them and two repeatable groups.
+`tests/js/builder_performance.test.mjs` uses it to check that opening, selecting and reordering stays within a
+generous time bound, and that the builder's one-pass condition statuses (`walkConditionOwners`) equal the earlier
+sources computed per location. The builder computes its condition statuses, problems and field type catalog once
+per change of the `steps` value, not on every render; keep new derived data in the same memoized `analysis`.
+
 ## Steps
 
 | Capability | Builder ticket | Status |

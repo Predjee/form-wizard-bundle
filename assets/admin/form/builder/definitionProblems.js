@@ -1,11 +1,11 @@
 // Problems of the visual builder's `steps` value that the editor can fix before saving (FW-910). Plain functions,
 // so node tests cover them. They only warn: the server stays the authority (WizardDefinitionValidator for the same
 // checks, FormStructureSynchronizer for what cannot be stored).
-import { earlierSources, ruleIssue, sourceKey } from '../conditionSources.js';
+import { sourceKey } from '../conditionSources.js';
+import { conditionStatuses } from './conditionStatus.js';
 import { fieldsOf, rowFieldsOf } from './builderState.js';
 import { rowFieldsSchema } from './builderRows.js';
 
-const BROKEN_ISSUES = ['missing_field', 'missing_option'];
 const OPPOSITES = [['is_filled', 'is_empty'], ['is_checked', 'is_not_checked']];
 
 const textOf = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -17,6 +17,8 @@ const rulesOf = (conditions) => (Array.isArray(conditions?.rules) ? conditions.r
  */
 export function definitionProblems(steps, types, fieldTypes) {
   const list = Array.isArray(steps) ? steps : [];
+  const statuses = conditionStatuses(list, fieldTypes);
+  const isBroken = (step, field = null, row = null, option = null) => statuses.of(step, field, row, option)?.broken === true;
 
   return list.flatMap((step, stepIndex) => {
     const problems = [];
@@ -27,14 +29,13 @@ export function definitionProblems(steps, types, fieldTypes) {
     if (fields.length === 0) {
       add('empty_step');
     }
-    if (hasBrokenRule(step?.conditions, list, { step: stepIndex, field: 0, row: null }, fieldTypes)) {
+    if (isBroken(stepIndex)) {
       add('broken_condition');
     }
     duplicateNames(fields).forEach((index) => add('duplicate_name', index, null, { name: textOf(fields[index]?.name) }));
 
     fields.forEach((field, fieldIndex) => {
-      const location = { step: stepIndex, field: fieldIndex, row: null };
-      fieldProblems(field, list, location, fieldTypes).forEach(([kind, extra]) => add(kind, fieldIndex, null, extra));
+      fieldProblems(field, (option) => isBroken(stepIndex, fieldIndex, null, option)).forEach(([kind, extra]) => add(kind, fieldIndex, null, extra));
 
       if (!rowFieldsSchema(types, field?.type)) {
         return;
@@ -45,7 +46,7 @@ export function definitionProblems(steps, types, fieldTypes) {
       }
       duplicateNames(rows).forEach((row) => add('duplicate_name', fieldIndex, row, { name: textOf(rows[row]?.name) }));
       rows.forEach((row, rowIndex) => {
-        fieldProblems(row, list, { ...location, row: rowIndex }, fieldTypes).forEach(([kind, extra]) => add(kind, fieldIndex, rowIndex, extra));
+        fieldProblems(row, (option) => isBroken(stepIndex, fieldIndex, rowIndex, option)).forEach(([kind, extra]) => add(kind, fieldIndex, rowIndex, extra));
       });
     });
 
@@ -53,38 +54,26 @@ export function definitionProblems(steps, types, fieldTypes) {
   });
 }
 
-function fieldProblems(field, steps, location, fieldTypes) {
+// `isBroken(option)` tells whether the rules of the field (`null`) or of one of its options point to a missing source.
+function fieldProblems(field, isBroken) {
   const problems = [];
   if (textOf(field?.label) === '') {
     problems.push(['missing_label', {}]);
   }
 
-  const broken = hasBrokenRule(field?.conditions, steps, location, fieldTypes);
-  if (broken) {
+  if (isBroken(null)) {
     problems.push(['broken_condition', {}]);
   } else if (field?.required === true && rulesContradict(field?.conditions)) {
     problems.push(['never_visible', {}]);
   }
 
-  (Array.isArray(field?.options) ? field.options : []).forEach((option, optionIndex) => {
-    if (hasBrokenRule(option?.conditions, steps, location, fieldTypes)) {
+  (Array.isArray(field?.options) ? field.options : []).forEach((_option, optionIndex) => {
+    if (isBroken(optionIndex)) {
       problems.push(['broken_option_condition', { option: optionIndex }]);
     }
   });
 
   return problems;
-}
-
-function hasBrokenRule(conditions, steps, location, fieldTypes) {
-  const rules = rulesOf(conditions);
-  if (rules.length === 0) {
-    return false;
-  }
-
-  const sources = earlierSources(steps, { ...location, option: false }, fieldTypes);
-  const sourcesByKey = new Map(sources.flatMap((group) => group.sources.map((source) => [sourceKey(source.reference), source])));
-
-  return rules.some((rule) => BROKEN_ISSUES.includes(ruleIssue(rule ?? {}, sourcesByKey, fieldTypes ?? {}, { yes: '', no: '' })));
 }
 
 // Later fields that reuse a name, like the server's per-step (and per-group) name check.

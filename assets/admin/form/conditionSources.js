@@ -88,6 +88,53 @@ function outerSources(steps, location, fieldTypes) {
   });
 }
 
+/**
+ * Calls `visit(owner, location, sourcesByKey)` for every step, field, option, row field and row field option in
+ * stored order. `sourcesByKey` answers `get(key)` exactly like a map of `earlierSources(steps, location)` would, but
+ * the walk visits every field once instead of once per location (FW-914). It is only valid during the call.
+ */
+export function walkConditionOwners(steps, fieldTypes, visit) {
+  if (!Array.isArray(steps)) {
+    return;
+  }
+
+  const usable = usableIn(fieldTypes);
+  const outer = new Map();
+  const add = (sources, stepId, field) => {
+    if (usable(field)) {
+      const source = toSource(stepId, field);
+      sources.set(source.key, source);
+    }
+  };
+
+  steps.forEach((step, stepIndex) => {
+    visit(step, { step: stepIndex, field: null, row: null, option: null }, outer);
+
+    const fields = Array.isArray(step?.fields) ? step.fields : [];
+    fields.forEach((field, fieldIndex) => {
+      visitWithOptions(field, { step: stepIndex, field: fieldIndex, row: null }, outer, visit);
+
+      const rows = new Map();
+      const inRow = { get: (key) => (rows.has(key) ? rows.get(key) : outer.get(key)) };
+      (Array.isArray(field?.rowFields) ? field.rowFields : []).forEach((rowField, rowIndex) => {
+        visitWithOptions(rowField, { step: stepIndex, field: fieldIndex, row: rowIndex }, inRow, visit);
+        add(rows, CURRENT_ROW, rowField);
+      });
+
+      if (step?.id) {
+        add(outer, step.id, field);
+      }
+    });
+  });
+}
+
+function visitWithOptions(field, location, sourcesByKey, visit) {
+  visit(field, { ...location, option: null }, sourcesByKey);
+  (Array.isArray(field?.options) ? field.options : []).forEach((option, optionIndex) => {
+    visit(option, { ...location, option: optionIndex }, sourcesByKey);
+  });
+}
+
 export function optionsOf(source, valueKind, labels) {
   if (valueKind === 'yes_no') {
     return [

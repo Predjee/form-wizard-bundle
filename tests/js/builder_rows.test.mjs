@@ -5,7 +5,7 @@ import {
   addRowField, duplicateRowField, moveRowField, removeRowField, rowFieldDeleteImpact, rowFieldTypeSchema, rowTypeCatalog,
   uniqueRowFieldName, updateRowField,
 } from '../../assets/admin/form/builder/builderRows.js';
-import { conditionStatus } from '../../assets/admin/form/builder/conditionStatus.js';
+import { conditionStatuses } from '../../assets/admin/form/builder/conditionStatus.js';
 import { settingsGroups } from '../../assets/admin/form/builder/settingsGroups.js';
 import { assertRoundTrip, roundTripFixtures } from './support/roundTrip.mjs';
 
@@ -85,9 +85,9 @@ test('moving a row field keeps its object and every other key of the group', () 
 test('a row whose rule now uses a later row field is marked broken after a move', () => {
   const next = moveRowField(atGroup(0), 0, 2);
 
-  assert.deepEqual(conditionStatus(next.steps, 0, 1, null, 0), { broken: true });
-  assert.deepEqual(conditionStatus(atGroup().steps, 0, 1, null, 1), { broken: false });
-  assert.equal(conditionStatus(atGroup().steps, 0, 1, null, 0), null);
+  assert.deepEqual(conditionStatuses(next.steps, null).of(0, 1, 0), { broken: true });
+  assert.deepEqual(conditionStatuses(atGroup().steps, null).of(0, 1, 1), { broken: false });
+  assert.equal(conditionStatuses(atGroup().steps, null).of(0, 1, 0), null);
 });
 
 test('a duplicated row field gets a unique name and its own copy of the settings', () => {
