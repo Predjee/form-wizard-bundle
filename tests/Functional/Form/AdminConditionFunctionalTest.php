@@ -77,6 +77,52 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertSame(0, $this->em->getRepository(WizardForm::class)->count([]));
     }
 
+    public function testRejectionsNameTheStepFieldAndRowTheyBelongTo(): void
+    {
+        $payload = $this->payload([
+            'match' => 'all',
+            'rules' => [[
+                'field' => null,
+                'operator' => null,
+                'value' => null,
+            ]],
+        ]);
+        $payload['steps'][0]['fields'][1]['id'] = '0192e7a0-0000-7000-8000-0000000000f1';
+        $this->post($payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame([
+            'step' => self::FIRST,
+            'field' => '0192e7a0-0000-7000-8000-0000000000f1',
+            'row' => null,
+        ], $this->json()['location']);
+
+        $payload = $this->payload(null);
+        $payload['steps'][1]['fields'][] = [
+            'id' => '0192e7a0-0000-7000-8000-0000000000f2',
+            'type' => 'wizard_repeatable_group',
+            'name' => 'people',
+            'label' => 'People',
+            'rowFields' => [[
+                'type' => 'text',
+                'name' => 'age',
+                'label' => 'Age',
+            ], [
+                'type' => 'text',
+                'name' => 'age',
+                'label' => 'Age again',
+            ]],
+        ];
+        $this->post($payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame([
+            'step' => self::SECOND,
+            'field' => '0192e7a0-0000-7000-8000-0000000000f2',
+            'row' => 1,
+        ], $this->json()['location']);
+    }
+
     public function testStepIdOfAnotherWizardCannotBeReused(): void
     {
         $this->post($this->payload(null));

@@ -8,13 +8,15 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
- * Finds configuration problems the public form silently tolerates: rules pointing to fields or options that
- * no longer exist, mails without receivers and prices that cannot be charged.
+ * Finds configuration problems the public form silently tolerates: empty steps, fields without a label, rules
+ * pointing to fields or options that no longer exist, required fields that can never be shown, mails without
+ * receivers and prices that cannot be charged. The visual builder runs the same checks (`definitionProblems.js`).
  *
  * @internal
  */
@@ -42,6 +44,9 @@ final readonly class WizardDefinitionValidator
         foreach ($form->getOrderedSteps() as $step) {
             $stepLabel = \sprintf('step "%s"', $step->getTitle());
             $problems = [...$problems, ...$this->conditionProblems($step->getConditions(), $fields, $stepLabel)];
+            if ($step->getStepFields() === []) {
+                $problems[] = \sprintf('%s has no fields.', ucfirst($stepLabel));
+            }
 
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
@@ -53,7 +58,14 @@ final readonly class WizardDefinitionValidator
                     continue;
                 }
 
-                $problems = [...$problems, ...$this->conditionProblems($stepField->getConditions(), $fields, $label)];
+                if (trim($field->getLabel() ?? '') === '') {
+                    $problems[] = \sprintf('%s has no label.', ucfirst($label));
+                }
+                $conditionProblems = $this->conditionProblems($stepField->getConditions(), $fields, $label);
+                $problems = [...$problems, ...$conditionProblems];
+                if ($conditionProblems === [] && $stepField->isRequired() && ContradictoryConditions::contradict($stepField->getConditions())) {
+                    $problems[] = \sprintf('%s is required, but its visibility rules contradict each other, so it is never shown.', ucfirst($label));
+                }
 
                 foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
                     if (\is_array($option)) {
@@ -69,9 +81,20 @@ final readonly class WizardDefinitionValidator
                         $rowNames[$row['name']] = $row;
                     }
                 }
+                if ($field->getType() === CoreFieldType::REPEATABLE_GROUP && $rowNames === []) {
+                    $problems[] = \sprintf('%s has no fields to repeat.', ucfirst($label));
+                }
                 foreach ($rowNames as $rowName => $row) {
                     $rowLabel = \sprintf('row field "%s" of %s', $rowName, $label);
-                    $problems = [...$problems, ...$this->conditionProblems($this->conditions($row['conditions'] ?? null), $fields, $rowLabel, array_keys($rowNames))];
+                    if (! \is_string($row['label'] ?? null) || trim($row['label']) === '') {
+                        $problems[] = \sprintf('%s has no label.', ucfirst($rowLabel));
+                    }
+                    $rowConditions = $this->conditions($row['conditions'] ?? null);
+                    $conditionProblems = $this->conditionProblems($rowConditions, $fields, $rowLabel, array_keys($rowNames));
+                    $problems = [...$problems, ...$conditionProblems];
+                    if ($conditionProblems === [] && ($row['required'] ?? false) === true && ContradictoryConditions::contradict($rowConditions)) {
+                        $problems[] = \sprintf('%s is required, but its visibility rules contradict each other, so it is never shown.', ucfirst($rowLabel));
+                    }
                     $problems = [...$problems, ...PriceValueProblems::of($row['price'] ?? null, $rowLabel)];
                 }
 

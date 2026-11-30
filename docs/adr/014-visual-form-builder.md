@@ -95,7 +95,8 @@ editor is a fallback while the builder matures.
 *Negative.* Two editors are maintained until 2.0, and every change to the `steps` value has to work in both. The
 builder depends on Sulu's admin form components and metadata format, so a Sulu admin major can force builder
 changes. The metadata for every field type is sent with the form, which grows with the number of registered types.
-Without JSX the builder components are verbose. Editors only see the builder by default once parity is reached.
+Without JSX the builder components are verbose. To link a rejected save (422) to a step or field, the builder wraps the
+form store's `save` and reads the rejection body (FW-910); Sulu's form view keeps handling the result as before. Editors only see the builder by default once parity is reached.
 
 ## Alternatives considered
 

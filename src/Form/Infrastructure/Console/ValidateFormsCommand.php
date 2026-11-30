@@ -17,7 +17,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface
 /**
  * @internal
  */
-#[AsCommand(name: 'yiggle:form-wizard:validate', description: 'Check all forms for broken rules, missing receivers and invalid prices.')]
+#[AsCommand(name: 'yiggle:form-wizard:validate', description: 'Check all forms for empty steps, unlabelled fields, broken or contradicting rules, missing receivers and invalid prices.')]
 final class ValidateFormsCommand extends Command
 {
     public function __construct(

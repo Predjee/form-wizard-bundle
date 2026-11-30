@@ -189,11 +189,13 @@ final class WizardFormAdminController extends AbstractController implements Secu
 
     private function invalid(InvalidWizardDefinition $exception): JsonResponse
     {
-        // Sulu's form view shows `detail` in its toolbar error; `message` stays for existing API clients.
-        return $this->json([
+        // Sulu's form view shows `detail` in its toolbar error; `message` stays for existing API clients. The visual
+        // builder uses `location` to point to the step or field.
+        return $this->json(array_filter([
             'message' => $exception->getMessage(),
             'detail' => $exception->getMessage(),
-        ], 422);
+            'location' => $exception->location(),
+        ], static fn (mixed $value): bool => $value !== null), 422);
     }
 
     /**

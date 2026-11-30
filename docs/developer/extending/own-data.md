@@ -91,7 +91,9 @@ sulu_admin:
 
 The form admin API reads and writes those fields through a `Form\Application\Admin\WizardFormAdminSectionInterface`
 service (autoconfigured). `read()` returns fields merged into the form resource; `write()` takes them from the raw
-payload, the caller flushes. Throw `InvalidWizardDefinition` for a readable 422.
+payload, the caller flushes. Throw `InvalidWizardDefinition` for a readable 422. Pass `stepId` and `fieldId` (and
+`row` for a field inside a repeatable group) when the problem belongs to one part of the form: the 422 then carries a
+`location` and the visual builder links the message to that step or field.
 
 ```php
 final readonly class CostCenterAdminSection implements WizardFormAdminSectionInterface

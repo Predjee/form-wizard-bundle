@@ -85,6 +85,11 @@ Inside a repeatable group, *In this row* lets a participant's *Class* depend on 
 The builder warns when a rule points to a deleted field or option, or can never match. Collapsed blocks show an *Only
 visible under conditions* badge. Run `bin/console yiggle:form-wizard:validate` to check all forms at once.
 
+In the visual builder, a bar above the steps counts the *things to check* while you work: a step without fields, a
+field without a label, a name used twice, a rule pointing to a deleted field or option, a required field whose rules
+can never all be true, and a repeatable group without fields. Click a line to open that step or field. The bar only
+warns; when saving is refused, the reason appears in the same list, linked to the step or field it is about.
+
 This is how a visitor moves through a form with conditions:
 
 ```mermaid

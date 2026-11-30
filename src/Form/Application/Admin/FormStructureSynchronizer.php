@@ -58,14 +58,18 @@ final readonly class FormStructureSynchronizer
         foreach ($stepInputs as $index => $stepInput) {
             $stepUuid = $this->ensureUuid($stepInput->id);
 
-            $step = $existingByUuid[$stepUuid] ?? $this->createStep($stepUuid);
+            try {
+                $step = $existingByUuid[$stepUuid] ?? $this->createStep($stepUuid);
 
-            $step->setTitle($stepInput->title);
-            $step->setPosition($index);
-            $step->setStepInstruction($stepInput->stepInstruction);
-            $step->setConditions($this->conditions->parse($stepInput->conditions, $stepInput->title));
+                $step->setTitle($stepInput->title);
+                $step->setPosition($index);
+                $step->setStepInstruction($stepInput->stepInstruction);
+                $step->setConditions($this->conditions->parse($stepInput->conditions, $stepInput->title));
 
-            $this->syncFields($step, array_values($stepInput->fields), $existingFields, $keptFields);
+                $this->syncFields($step, array_values($stepInput->fields), $existingFields, $keptFields);
+            } catch (InvalidWizardDefinition $exception) {
+                throw $exception->at($stepUuid);
+            }
 
             if (! isset($existingByUuid[$stepUuid])) {
                 $form->addStep($step);
@@ -112,17 +116,24 @@ final readonly class FormStructureSynchronizer
      */
     private function syncFields(WizardStep $step, array $fieldInputs, array $existingFields, array &$keptFields): void
     {
-        $this->assertUniqueNames(
+        $problem = $this->nameProblem(
             array_map(static fn (WizardStepFieldInput $input): string => $input->name, $fieldInputs),
             $step->getTitle(),
         );
+        if ($problem !== null) {
+            throw new InvalidWizardDefinition($problem[1], stepId: $step->getUuid(), fieldId: $fieldInputs[$problem[0]]->id);
+        }
         foreach ($fieldInputs as $fieldInput) {
             $rows = $fieldInput->getExtraData()['rowFields'] ?? null;
-            if (\is_array($rows)) {
-                $this->assertUniqueNames(
-                    array_map(static fn (mixed $row): string => \is_array($row) && \is_scalar($row['name'] ?? null) ? (string) $row['name'] : '', array_values($rows)),
-                    $fieldInput->label ?: $fieldInput->name,
-                );
+            if (! \is_array($rows)) {
+                continue;
+            }
+            $problem = $this->nameProblem(
+                array_map(static fn (mixed $row): string => \is_array($row) && \is_scalar($row['name'] ?? null) ? (string) $row['name'] : '', array_values($rows)),
+                $fieldInput->label ?: $fieldInput->name,
+            );
+            if ($problem !== null) {
+                throw new InvalidWizardDefinition($problem[1], stepId: $step->getUuid(), fieldId: $fieldInput->id, row: $problem[0]);
             }
         }
 
@@ -144,14 +155,18 @@ final readonly class FormStructureSynchronizer
                 $field = $sf->getField();
             }
 
-            $this->applyField($field, $fieldInput);
+            try {
+                $this->applyField($field, $fieldInput);
+                $sf->setConditions($this->conditions->parse($fieldInput->conditions, $fieldInput->label ?: $fieldInput->name));
+            } catch (InvalidWizardDefinition $exception) {
+                throw $exception->at($step->getUuid(), $fieldInput->id);
+            }
 
             $sf->setPosition($index);
             $sf->setWidth($fieldInput->width);
             $sf->setRequired($fieldInput->required);
             $sf->setIncludeInAdminMail($fieldInput->includeInAdminMail ?? false);
             $sf->setIncludeInCustomerMail($fieldInput->includeInCustomerMail ?? false);
-            $sf->setConditions($this->conditions->parse($fieldInput->conditions, $fieldInput->label ?: $fieldInput->name));
 
             $keptFields[$sfUuid] = true;
         }
@@ -162,19 +177,22 @@ final readonly class FormStructureSynchronizer
      * otherwise the public form breaks or one answer silently overwrites another.
      *
      * @param list<string> $names
+     * @return array{int, string}|null the position of the first unusable name and why
      */
-    private function assertUniqueNames(array $names, string $owner): void
+    private function nameProblem(array $names, string $owner): ?array
     {
         $seen = [];
-        foreach ($names as $name) {
+        foreach ($names as $index => $name) {
             if (preg_match(self::FIELD_NAME, $name) !== 1) {
-                throw new InvalidWizardDefinition(\sprintf('"%s" in "%s" is not a valid name (key). Use letters, digits, - and _ only, without spaces.', $name, $owner));
+                return [$index, \sprintf('"%s" in "%s" is not a valid name (key). Use letters, digits, - and _ only, without spaces.', $name, $owner)];
             }
             if (isset($seen[$name])) {
-                throw new InvalidWizardDefinition(\sprintf('The name (key) "%s" is used more than once in "%s". Every field needs its own name.', $name, $owner));
+                return [$index, \sprintf('The name (key) "%s" is used more than once in "%s". Every field needs its own name.', $name, $owner)];
             }
             $seen[$name] = true;
         }
+
+        return null;
     }
 
     /**
@@ -193,10 +211,10 @@ final readonly class FormStructureSynchronizer
                 }
                 $param = trim($param);
                 if (preg_match(self::FIELD_NAME, $param) !== 1 || \in_array($param, self::RESERVED_QUERY_PARAMS, true)) {
-                    throw new InvalidWizardDefinition(\sprintf('"%s" cannot be used as a name in the link. Use letters, digits, - and _ only, without spaces.', $param));
+                    throw new InvalidWizardDefinition(\sprintf('"%s" cannot be used as a name in the link. Use letters, digits, - and _ only, without spaces.', $param), stepId: $stepInput->id, fieldId: $fieldInput->id);
                 }
                 if (isset($seen[$param])) {
-                    throw new InvalidWizardDefinition(\sprintf('The name in the link "%s" is used by more than one field. Every field needs its own name.', $param));
+                    throw new InvalidWizardDefinition(\sprintf('The name in the link "%s" is used by more than one field. Every field needs its own name.', $param), stepId: $stepInput->id, fieldId: $fieldInput->id);
                 }
                 $seen[$param] = true;
             }

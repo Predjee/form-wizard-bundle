@@ -19,10 +19,12 @@ import {
   updateField,
 } from './builderFields';
 import { conditionFieldTypes, conditionStatus } from './conditionStatus';
+import { definitionProblems, serverProblem } from './definitionProblems';
 import { isNameLocked, isSaved, savedNames, submissionsOf } from './fieldNames';
 import FieldNameSetting from './FieldNameSetting';
 import FieldPalette from './FieldPalette';
 import FieldSettings from './FieldSettings';
+import { onSaveResult } from './saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
 
@@ -88,6 +90,18 @@ const styles = {
   settings: { padding: 16 },
   empty: { margin: 0, padding: '24px 16px', color: '#666', textAlign: 'center' },
   emptyIcon: { display: 'block', marginBottom: 8, fontSize: 20 },
+  problems: { marginBottom: 16, border: '1px solid #f0c36d', borderRadius: 3, background: '#fdf6e3' },
+  problemsToggle: {
+    display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '10px 12px', border: 0, background: 'transparent',
+    font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer',
+  },
+  problemsHint: { flex: '1 1 auto', color: '#666', fontSize: 12, fontWeight: 400 },
+  problemList: { listStyle: 'none', margin: 0, padding: '0 12px 10px 38px' },
+  problemLink: (server) => ({
+    padding: '4px 0', border: 0, background: 'transparent', color: server ? '#cf3839' : '#333', font: 'inherit',
+    textAlign: 'left', textDecoration: 'underline', cursor: 'pointer',
+  }),
+  problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? '#cf3839' : '#333' }),
   dialogList: { margin: '8px 0 0', paddingLeft: 20, textAlign: 'left' },
 };
 
@@ -113,8 +127,10 @@ class StepsBuilder extends React.Component {
     selectedStep: 0, selectedField: null, deleteIndex: null, dragIndex: null, dropIndex: null, paletteOpen: false,
     fieldDrag: null, fieldDropIndex: null, fieldDropStep: null, deleteField: null, moveWarning: null,
     selectedRow: null, rowPalette: null, deleteRow: null,
-    usage: null, saved: new Map(), unlockedNames: [], nameDialog: null,
+    usage: null, saved: new Map(), unlockedNames: [], nameDialog: null, serverProblem: null, problemsOpen: false,
   };
+
+  stopSaveResult = () => {};
 
   addFieldButton = null;
 
@@ -131,6 +147,8 @@ class StepsBuilder extends React.Component {
       savedListeners.set(formInspector, this);
     }
 
+    this.stopSaveResult = onSaveResult(formInspector?.formStore, this.handleSaveResult);
+
     this.mounted = true;
     this.setState({ saved: formInspector?.id ? savedNames(toJS(this.props.value)) : new Map() });
     this.loadUsage();
@@ -138,6 +156,7 @@ class StepsBuilder extends React.Component {
 
   componentWillUnmount() {
     this.mounted = false;
+    this.stopSaveResult();
     if (savedListeners.get(this.props.formInspector) === this) {
       savedListeners.delete(this.props.formInspector);
     }
@@ -147,6 +166,14 @@ class StepsBuilder extends React.Component {
     this.setState({ saved: savedNames(toJS(this.props.value)), unlockedNames: [], nameDialog: null });
     this.loadUsage();
   }
+
+  handleSaveResult = (error) => {
+    if (!this.mounted) {
+      return;
+    }
+    const problem = error ? serverProblem(error, toJS(this.props.value)) : null;
+    this.setState(({ problemsOpen }) => ({ serverProblem: problem, problemsOpen: problemsOpen || problem !== null }));
+  };
 
   // Until the usage is known, stored names stay read-only.
   loadUsage() {
@@ -204,8 +231,76 @@ class StepsBuilder extends React.Component {
     this.props.onFinish?.();
   }
 
-  stepHasError(index) {
-    return Boolean(toJS(this.props.error)?.[index]?.title);
+  stepHasError(index, problems) {
+    return Boolean(toJS(this.props.error)?.[index]?.title) || problems.some((problem) => problem.step === index);
+  }
+
+  problemsOf(steps) {
+    const { types } = this.props;
+    const server = this.state.serverProblem;
+
+    return [...(server ? [server] : []), ...definitionProblems(steps, types, conditionFieldTypes(types))];
+  }
+
+  showProblem(problem) {
+    if (problem.step === null) {
+      return;
+    }
+    this.setState({ selectedStep: problem.step, selectedField: problem.field, selectedRow: problem.row, rowPalette: null });
+  }
+
+  describeProblem(problem, steps) {
+    if (problem.kind === 'server') {
+      return problem.message;
+    }
+
+    const step = steps[problem.step];
+    const field = problem.field === null ? null : fieldsOf(step)[problem.field];
+    const row = problem.row === null ? null : rowFieldsOf(field)[problem.row];
+    const labelOf = (item) => item?.label?.trim() || item?.name?.trim() || t('untitled_field');
+    const option = problem.option === null ? null : field?.options?.[problem.option];
+    const owner = row ?? field;
+    const parameters = {
+      step: stepTitle(step) || t('untitled_step'),
+      field: labelOf(field),
+      owner: owner ? labelOf(owner) : (stepTitle(step) || t('untitled_step')),
+      name: problem.name ?? '',
+      option: option?.label?.trim() || String(option?.value ?? ''),
+    };
+    const inGroup = problem.row !== null && ['missing_label', 'duplicate_name'].includes(problem.kind);
+
+    return t(`problems.${problem.kind}${inGroup ? '_in_group' : ''}`, parameters);
+  }
+
+  renderProblems(builder, problems) {
+    if (problems.length === 0) {
+      return null;
+    }
+
+    const open = this.state.problemsOpen;
+    const listId = 'fw-builder-problems';
+
+    return h('section', { 'aria-label': t('problems.label'), style: styles.problems },
+      h('button', {
+        type: 'button',
+        'aria-expanded': open,
+        'aria-controls': listId,
+        onClick: () => this.setState({ problemsOpen: !open }),
+        style: styles.problemsToggle,
+      },
+      icon('su-exclamation-triangle', styles.warningIcon),
+      h('span', null, t('problems.title', { count: problems.length })),
+      h('span', { style: styles.problemsHint }, t('problems.hint')),
+      icon(open ? 'su-angle-up' : 'su-angle-down', styles.fieldIcon)),
+      open ? h('ul', { id: listId, style: styles.problemList }, problems.map((problem, index) => {
+        const text = this.describeProblem(problem, builder.steps);
+        const server = problem.kind === 'server';
+
+        return h('li', { key: `${problem.kind}-${problem.step}-${problem.field}-${problem.row}-${problem.option}-${index}` },
+          problem.step === null
+            ? h('span', { style: styles.problemText(server) }, text)
+            : h('button', { type: 'button', onClick: () => this.showProblem(problem), style: styles.problemLink(server) }, text));
+      })) : null);
   }
 
   handleAdd = () => this.finish(addStep(this.builder, uuidV7()));
@@ -424,7 +519,7 @@ class StepsBuilder extends React.Component {
     };
   }
 
-  renderSteps(builder) {
+  renderSteps(builder, problems) {
     if (builder.steps.length === 0) {
       return empty(t('no_steps'));
     }
@@ -451,7 +546,7 @@ class StepsBuilder extends React.Component {
         h('span', { style: styles.stepNumber }, index + 1),
         h('span', { style: styles.stepTitle }, title),
         this.renderStepConditionIcon(statuses[index]),
-        this.stepHasError(index)
+        this.stepHasError(index, problems)
           ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), style: styles.stepError }, h(Icon, { name: 'su-exclamation-triangle' }))
           : null),
         h('span', { style: styles.stepActions },
@@ -858,14 +953,16 @@ class StepsBuilder extends React.Component {
 
   render() {
     const builder = this.builder;
+    const problems = this.problemsOf(builder.steps);
 
     return h(React.Fragment, null,
+      this.renderProblems(builder, problems),
       h(Grid, null,
         h(Grid.Item, { colSpan: 3 }, h('section', { 'aria-labelledby': 'fw-builder-steps', style: styles.column },
           h('div', { style: styles.header },
             h('h3', { id: 'fw-builder-steps', style: styles.heading }, t('steps')),
             h(Button, { skin: 'link', icon: 'su-plus-circle', onClick: this.handleAdd }, t('add_step'))),
-          this.renderSteps(builder))),
+          this.renderSteps(builder, problems))),
         h(Grid.Item, { colSpan: 5 }, h('section', { 'aria-labelledby': 'fw-builder-fields', style: styles.column },
           h('div', { style: styles.header },
             h('h3', { id: 'fw-builder-fields', style: styles.heading }, t('fields')),

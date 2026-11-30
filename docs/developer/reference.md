@@ -98,7 +98,7 @@ Templates, form-theme blocks and the `yw-*` element keys are listed in [Template
 | Command | Does |
 |---------|------|
 | `yiggle:form-wizard:check` | Checks the host setup: migrations, Messenger, admin build (including the form builder with `admin.form_editor: builder`), uploads, mailer and Commerce. |
-| `yiggle:form-wizard:validate` | Checks every form for broken rules, missing receivers and invalid prices. |
+| `yiggle:form-wizard:validate` | Checks every form for empty steps, fields without a label, broken or contradicting rules, groups without fields, missing receivers and invalid prices. |
 | `debug:form-wizard` | Shows the registered field types, module sections such as payment providers, and the configuration. |
 | `yiggle:form-wizard:purge` | Deletes or anonymises submissions older than their retention period. |
 | `yiggle:form-wizard:purge-uploads` | Deletes uploads of wizards that were never finished. |

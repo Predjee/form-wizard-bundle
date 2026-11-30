@@ -124,6 +124,7 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
         $form->addStep($step);
         $field = new WizardField($uuid . '-field');
         $field->setName('name');
+        $field->setLabel('Name');
         $field->setType($fieldType);
         $step->addStepField(new WizardStepField($step, $field, $uuid . '-link'));
 

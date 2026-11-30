@@ -14,6 +14,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
@@ -150,6 +151,7 @@ final class WizardDefinitionValidatorTest extends TestCase
             'rowFields' => [
                 [
                     'name' => 'age',
+                    'label' => 'Age',
                     'type' => 'text',
                     'conditions' => $this->rule(ConditionFieldReference::CURRENT_ROW, 'gone')->toArray(),
                 ],
@@ -170,6 +172,71 @@ final class WizardDefinitionValidatorTest extends TestCase
             'A rule of row field "age" of field "people" in step "Details" refers to the row field "gone", which no longer exists.',
             'A rule of step "Extra" refers to the field "removed", which no longer exists.',
             'A rule of step "Extra" refers to the option "xl" of "size", which no longer exists.',
+            'Step "Extra" has no fields.',
+        ], $this->validator()->validate($form));
+    }
+
+    public function testEmptyStepsFieldsWithoutLabelAndGroupsWithoutRowsAreReported(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'people', CoreFieldType::REPEATABLE_GROUP);
+        $this->addField($form, 'kids', CoreFieldType::REPEATABLE_GROUP, [
+            'rowFields' => [[
+                'name' => 'age',
+                'type' => 'text',
+            ]],
+        ]);
+        $this->stepFields($form)['email']->getField()->setLabel(null);
+        $step = new WizardStep('step-2');
+        $step->setTitle('Extra');
+        $step->setPosition(1);
+        $form->addStep($step);
+
+        self::assertSame([
+            'Field "email" in step "Details" has no label.',
+            'Field "people" in step "Details" has no fields to repeat.',
+            'Row field "age" of field "kids" in step "Details" has no label.',
+            'Step "Extra" has no fields.',
+        ], $this->validator()->validate($form));
+    }
+
+    public function testRequiredFieldsWhoseRulesContradictEachOtherAreReported(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'size', 'choice', [
+            'options' => [[
+                'label' => 'Small',
+                'value' => 's',
+            ], [
+                'label' => 'Large',
+                'value' => 'l',
+            ]],
+        ]);
+        $this->addField($form, 'note', 'text', [
+            'rowFields' => [[
+                'name' => 'remark',
+                'label' => 'Remark',
+                'type' => 'text',
+                'required' => true,
+                'conditions' => new ConditionSet(rules: [
+                    new ConditionRule(new ConditionFieldReference('step-1', 'email'), ConditionOperator::IsFilled),
+                    new ConditionRule(new ConditionFieldReference('step-1', 'email'), ConditionOperator::IsEmpty),
+                ])->toArray(),
+            ]],
+        ]);
+        $this->addField($form, 'optional', 'text');
+        $contradicting = new ConditionSet(rules: [
+            new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 's'),
+            new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 'l'),
+        ]);
+        $fields = $this->stepFields($form);
+        $fields['note']->setRequired(true)->setConditions($contradicting);
+        $fields['optional']->setConditions($contradicting);
+        $fields['size']->setRequired(true)->setConditions(new ConditionSet('any', $contradicting->rules));
+
+        self::assertSame([
+            'Field "note" in step "Details" is required, but its visibility rules contradict each other, so it is never shown.',
+            'Row field "remark" of field "note" in step "Details" is required, but its visibility rules contradict each other, so it is never shown.',
         ], $this->validator()->validate($form));
     }
 
@@ -198,6 +265,7 @@ final class WizardDefinitionValidatorTest extends TestCase
             'text' => $plain,
             'email' => $plain,
             'choice' => $plain,
+            CoreFieldType::REPEATABLE_GROUP => $plain,
             'priced' => $priced,
         ];
 
@@ -253,9 +321,23 @@ final class WizardDefinitionValidatorTest extends TestCase
         self::assertInstanceOf(WizardStep::class, $step);
         $field = new WizardField($name);
         $field->setName($name);
+        $field->setLabel($name);
         $field->setType($type);
         $field->setConfig($config);
         $step->addStepField(new WizardStepField($step, $field, $name . '-link'));
+    }
+
+    /**
+     * @return array<string, WizardStepField>
+     */
+    private function stepFields(WizardForm $form): array
+    {
+        $fields = [];
+        foreach ($form->getOrderedSteps()[0]->getStepFields() as $stepField) {
+            $fields[$stepField->getField()->getName()] = $stepField;
+        }
+
+        return $fields;
     }
 
     private function rule(string $stepUuid, string $fieldName): ConditionSet

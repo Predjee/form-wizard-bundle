@@ -98,4 +98,4 @@ new files on their own.
 | Unknown config keys on steps, fields, row fields and options survive a save | FW-901, FW-906 | Done |
 | Open and save without changes leaves the stored definition identical | FW-901, FW-902 | Done |
 | Existing uuids and names never change on move, rename of a label or save | FW-903, FW-905, FW-909 | Done |
-| Validation errors from the server (422) shown to the editor in plain language | FW-903, FW-910 | Open |
+| Validation errors from the server (422) shown to the editor in plain language | FW-903, FW-910 | Done |
