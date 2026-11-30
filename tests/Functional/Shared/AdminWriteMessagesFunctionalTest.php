@@ -53,6 +53,35 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         }
     }
 
+    /**
+     * Sulu's single select sends the numeric retention choices as numbers, "default" as a string.
+     */
+    public function testRetentionIsAcceptedAsNumberOrString(): void
+    {
+        $this->send('POST', '/admin/api/fw/forms', [
+            'title' => 'Retention',
+            'retentionMonths' => 6,
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+        self::assertSame(6, $this->storedForm($id)?->getRetentionMonths());
+
+        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+            'title' => 'Retention',
+            'retentionMonths' => 0,
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(0, $this->storedForm($id)?->getRetentionMonths());
+
+        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+            'title' => 'Retention',
+            'retentionMonths' => 'default',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertNull($this->storedForm($id)?->getRetentionMonths());
+    }
+
     public function testModifyingAnUnknownFormIsNotFound(): void
     {
         $this->send('PUT', '/admin/api/fw/forms/0192e7a0-0000-7000-8000-00000000dead', [

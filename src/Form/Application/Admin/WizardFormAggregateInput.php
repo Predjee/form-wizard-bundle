@@ -70,7 +70,8 @@ final readonly class WizardFormAggregateInput
         public ?string $openUntil = null,
         public ?string $closedMessage = null,
         public ?int $maxRegistrations = null,
-        public ?string $retentionMonths = null,
+        // Sulu's single select sends the numeric choices as numbers and "default" as a string.
+        public int|string|null $retentionMonths = null,
         public ?bool $captchaEnabled = null,
         public ?string $locale = null,
     ) {

@@ -83,6 +83,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - The ADRs of 0.4.2 (`docs/adr/001..007`); they stay readable at tag `v0.4.2`.
 
 ### Fixed
+- Choosing a retention period other than *Default* (3, 6, 12, 24 months or *Forever*) no longer fails on save with "This value should be of type null|string": the admin sends those choices as numbers.
 - Templates under `templates/bundles/YiggleFormWizardBundle/` override the bundle templates again.
 - Finishing a wizard through skipped steps keeps the answers of the last submitted step, so its prices are charged.
 - Submitted empty steps and unticked receipt-preview checkboxes no longer restore stale session data.

@@ -140,12 +140,12 @@ final readonly class FormSettingsMapper
     /**
      * "default" follows `yiggle_form_wizard.retention.months`, "0" keeps submissions forever.
      */
-    private function retentionMonths(?string $choice, ?int $current): ?int
+    private function retentionMonths(int|string|null $choice, ?int $current): ?int
     {
         return match (true) {
             $choice === null => $current,
             $choice === 'default' => null,
-            \in_array((int) $choice, WizardFormInterface::RETENTION_CHOICES, true) => (int) $choice,
+            is_numeric($choice) && \in_array((int) $choice, WizardFormInterface::RETENTION_CHOICES, true) => (int) $choice,
             default => $current,
         };
     }
