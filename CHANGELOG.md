@@ -8,7 +8,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 ## [1.0.0] - Unreleased
 
 ### Added
-- Visual form builder, step 1: with `yiggle_form_wizard.admin.form_editor: builder` the *Steps* tab shows the steps, the fields of the selected step and a settings panel side by side; the default stays `blocks`.
+- Visual form builder: the *Steps* tab shows the steps, the fields of the selected step and a settings panel side by side.
 - Visual form builder, steps: add a step after the selected one, edit its title and instruction, reorder steps by dragging or with *Move up* / *Move down*, and delete a step after a confirmation that names the fields and visibility rules it affects. A form keeps at least one step.
 - Visual form builder, field palette: *Add field* opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*, *Text & media* and *Advanced*, each with an icon. Field types choose their icon and group with the optional `FieldTypePresentationInterface`; custom field types without it are listed under *Advanced*.
 - Visual form builder, fields: add a field below the selected one or at the end of the step, reorder fields by dragging or with *Move up* / *Move down*, move a field to another step by dragging it onto the step or with *Move to step*, duplicate a field and delete it after a confirmation that names the visibility rules, mails and prefill link that use it. A move warns when a visibility rule would point to a field that no longer comes earlier.
@@ -24,8 +24,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Visual form builder on large forms: opening, selecting and reordering stay fast with hundreds of fields, because visibility rule checks and the problems overview are computed once per change instead of on every click.
 
 ### Changed
+- The visual form builder is the default editor of the *Steps* tab (`yiggle_form_wizard.admin.form_editor` defaults to `builder`). Existing installs get it after upgrading and rebuilding the Sulu admin, without config changes; stored forms and submissions do not change. Set `form_editor: blocks` to switch back; see [UPGRADE.md](UPGRADE.md).
 - The visibility rule of a field in the block editor is titled *When to show this field?* (was *When to show?*).
 - A step field moved to another step keeps its uuid and settings on save. `WizardStep::removeStepField()` no longer deletes the step field through orphan removal; see [UPGRADE.md](UPGRADE.md).
+
+### Deprecated
+- The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.
 
 ### Fixed
 - A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.

@@ -19,6 +19,9 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterfa
  */
 final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorInterface
 {
+    /**
+     * @deprecated since 1.0, the block editor is removed in 2.0 at the earliest
+     */
     public const string EDITOR_BLOCKS = 'blocks';
 
     public const string EDITOR_BUILDER = 'builder';
@@ -41,7 +44,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
         #[Autowire(param: 'yiggle_form_wizard.admin.form_editor')]
-        private string $formEditor = self::EDITOR_BLOCKS,
+        private string $formEditor = self::EDITOR_BUILDER,
     ) {
     }
 

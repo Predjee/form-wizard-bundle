@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-30)
+Accepted (2026-11-30). Since FW-915 every parity row is done and `builder` is the default; `blocks` is deprecated.
 
 ## Context
 

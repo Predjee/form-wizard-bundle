@@ -72,9 +72,17 @@ return static function (DefinitionConfigurator $definition): void {
                 ->addDefaultsIfNotSet()
                 ->children()
                     ->enumNode('form_editor')
-                        ->info('Editor of the Steps tab: "blocks" (the block editor) or "builder" (the visual form builder, in development). Rebuild the Sulu admin after changing it.')
+                        ->info('Editor of the Steps tab: "builder" (the visual form builder) or "blocks" (the block editor, deprecated since 1.0, removed not before 2.0). Rebuild the Sulu admin after changing it.')
                         ->values(['blocks', 'builder'])
-                        ->defaultValue('blocks')
+                        ->defaultValue('builder')
+                        ->beforeNormalization()
+                            ->ifTrue(static fn (mixed $editor): bool => $editor === 'blocks')
+                            ->then(static function (string $editor): string {
+                                trigger_deprecation('yiggle/form-wizard-bundle', '1.0', 'The "blocks" value of "yiggle_form_wizard.admin.form_editor" is deprecated, remove the option to use the visual form builder; the block editor will be removed in 2.0 at the earliest.');
+
+                                return $editor;
+                            })
+                        ->end()
                     ->end()
                 ->end()
             ->end()

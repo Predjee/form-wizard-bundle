@@ -1,5 +1,22 @@
 # Upgrading
 
+## 0.5 to 1.0: form editor
+
+**The visual form builder is the default.** The *Steps* tab opens the builder instead of the block editor once
+you rebuild the Sulu admin (`bin/adminconsole sulu:admin:update-build`); no configuration is needed.
+`bin/console yiggle:form-wizard:check` reports an admin build without the builder. Both editors read and save the
+same forms, so stored forms, submissions and the admin API do not change and nothing needs migrating.
+
+**Switching back.** To keep the block editor for now, set the option and rebuild the admin:
+
+```yaml
+yiggle_form_wizard:
+    admin:
+        form_editor: blocks
+```
+
+This value is deprecated and triggers a deprecation notice; the block editor is removed in 2.0 at the earliest.
+
 ## 0.5 to 1.0: PHP API
 
 **Form admin API (backward compatible).** `GET /admin/api/fw/forms/{id}` returns `revision`, which goes up on every

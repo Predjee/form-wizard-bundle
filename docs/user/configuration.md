@@ -176,11 +176,11 @@ before anything is stored.
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `admin.form_editor` | `blocks` | You want to try the visual form builder on the *Steps* tab: set it to `builder`. It is in development: you can add, rename, reorder and delete steps and add, reorder, move, duplicate and delete fields and edit their settings and visibility rules, including the fields inside repeatable groups, *Show this option if…* on choice options and field names, which stay read-only once a form has submissions. |
+| `admin.form_editor` | `builder` | Your editors need the old block editor on the *Steps* tab for a while: set it to `blocks`. That value is deprecated and removed in 2.0 at the earliest. |
 
 Rebuild the Sulu admin after changing it (`bin/adminconsole sulu:admin:update-build`); `yiggle:form-wizard:check`
 reports an admin build that does not contain the builder yet. Both editors read and save the same form, so you can
-switch back at any time.
+switch at any time.
 
 ## Developer options
 

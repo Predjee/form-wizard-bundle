@@ -36,10 +36,29 @@ through every step, conditions and prices included; finishing shows the success 
 sends no mails, payments or webhooks. Save your changes first: the preview shows the saved form. The preview opens on the
 website address of the admin's host and stays available in that browser for an hour.
 
-## Steps
+## Building a form
+
+The *Steps* tab is the form builder. It shows three columns side by side: the steps on the left, the fields of the
+selected step in the middle and the settings of the selected step or field on the right. Save with the toolbar, as
+on every other tab.
+
+<!-- screenshot: builder overview with steps, fields and settings panel -->
 
 Each step is one page of the wizard, with a title and optional instructions. Visitors move forward with *Next* and back
 with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see.
+
+- **Steps.** *Add step* adds one after the selected step. Drag a step, or use *Move up* / *Move down*, to change the
+  order. Deleting a step first lists the fields and visibility rules it affects; a form always keeps one step.
+- **Fields.** *Add field* opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*,
+  *Text & media* and *Advanced*. The new field lands below the selected one. Drag fields to reorder them or onto
+  another step to move them there, or use *Move up* / *Move down* and *Move to step*. *Duplicate* copies a field;
+  deleting one first lists the rules, mails and prefill link that use it.
+- **Settings.** Selecting a step or field opens its settings, grouped as *General*, *Options*, *Mail* and
+  *Advanced*. The type of an existing field cannot be changed: add a new field instead.
+- **Repeatable groups** show their fields nested inside them; *Add field to group* only offers types that work in a
+  group.
+
+<!-- screenshot: field settings panel with "When to show this field?" -->
 
 ### Working with the keyboard
 
@@ -48,6 +67,12 @@ then the settings. Instead of dragging, use the arrow buttons next to a step or 
 selected field. After moving, adding, duplicating or deleting, the keyboard stays where you were working: on the moved
 item, on the new or copied field, or on the next item after a delete. *Escape* closes the list of field types. Screen
 readers announce every change, for example "Field "Email" moved to position 2 of 5".
+
+### Switching back to the block editor
+
+Your developer can switch the *Steps* tab back to the older block editor for a while; see
+[Form editor](configuration.md#form-editor). Both editors read and save the same forms, so nothing is lost either
+way. The block editor will disappear in a later major version.
 
 ## Fields
 
@@ -98,7 +123,7 @@ show?** section. Choose *Always show* or *Only show if…* and build a rule as a
 fields that come earlier in the form are offered. With two or more rules, choose whether *all* or *any* must match.
 Inside a repeatable group, *In this row* lets a participant's *Class* depend on the *School* of the same row.
 
-The builder warns when a rule points to a deleted field or option, or can never match. Collapsed blocks show an *Only
+The builder warns when a rule points to a deleted field or option, or can never match. Fields and steps with a rule show an *Only
 visible under conditions* badge. Run `bin/console yiggle:form-wizard:validate` to check all forms at once.
 
 In the visual builder, a bar above the steps counts the *things to check* while you work: a step without fields, a

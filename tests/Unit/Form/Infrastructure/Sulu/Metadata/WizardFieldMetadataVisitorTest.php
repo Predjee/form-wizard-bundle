@@ -46,6 +46,27 @@ final class WizardFieldMetadataVisitorTest extends TestCase
         self::assertSame('block', $fields->getType());
     }
 
+    public function testTheBuilderIsTheDefaultEditor(): void
+    {
+        $registry = new WizardFieldTypeRegistry(new ServiceLocator([]));
+        $translator = $this->createStub(TranslatorInterface::class);
+        $conditionFields = new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator);
+        $visitor = new WizardFieldMetadataVisitor(
+            $registry,
+            new FieldMetadataFactory($registry, $translator, $conditionFields, new CommerceFeature(false)),
+            $translator,
+            $conditionFields,
+        );
+        $form = new FormMetadata();
+        $form->setKey('fw_form_steps');
+
+        $visitor->visitFormMetadata($form, 'en');
+
+        $steps = $form->getItems()['steps'];
+        self::assertInstanceOf(FieldMetadata::class, $steps);
+        self::assertSame(WizardFieldMetadataVisitor::BUILDER_FIELD_TYPE, $steps->getType());
+    }
+
     public function testEveryFieldTypeCarriesItsPaletteIconAndCategory(): void
     {
         $translator = $this->createStub(TranslatorInterface::class);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Shared;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\ArrayNode;
 use Symfony\Component\Config\Definition\BaseNode;
@@ -27,6 +28,23 @@ final class ConfigurationTest extends TestCase
         $this->collectUndocumented($this->tree(), $undocumented);
 
         self::assertSame([], $undocumented, 'Add an info() to these options in config/definition.php.');
+    }
+
+    public function testTheVisualBuilderIsTheDefaultFormEditor(): void
+    {
+        self::assertSame('builder', $this->process([])['admin']['form_editor']);
+    }
+
+    #[IgnoreDeprecations]
+    public function testTheDeprecatedBlockEditorCanStillBeChosen(): void
+    {
+        $this->expectUserDeprecationMessageMatches('/"blocks" value of "yiggle_form_wizard\.admin\.form_editor" is deprecated/');
+
+        self::assertSame('blocks', $this->process([
+            'admin' => [
+                'form_editor' => 'blocks',
+            ],
+        ])['admin']['form_editor']);
     }
 
     public function testValidThemeTokensAreAccepted(): void
