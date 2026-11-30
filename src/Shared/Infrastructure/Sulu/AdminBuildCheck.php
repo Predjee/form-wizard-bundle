@@ -22,10 +22,15 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
      */
     private const string MARKER = 'yiggle_form_wizard.processing_overview';
 
+    /**
+     * The field type of the visual form builder, registered in `assets/admin/form/builder`.
+     */
+    private const string BUILDER_MARKER = 'fw_steps_builder';
+
     private const string FIX = 'Import the bundle in assets/admin/app.js and run bin/adminconsole sulu:admin:update-build.';
 
     /**
-     * @param array{enable_sulu: bool} $config
+     * @param array{enable_sulu: bool, admin: array{form_editor: string}} $config
      */
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
@@ -59,6 +64,14 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
             return [CheckResult::error(self::LABEL, 'The admin build does not contain the bundle admin. ' . self::FIX)];
         }
 
-        return [CheckResult::ok(self::LABEL, 'The admin build contains the bundle admin; rebuild it after a bundle update that changes assets/admin.')];
+        $builder = $this->config['admin']['form_editor'] === 'builder';
+        if ($builder && ! str_contains($script, self::BUILDER_MARKER)) {
+            return [CheckResult::error(self::LABEL, 'admin.form_editor is "builder", but the admin build has no form builder yet. ' . self::FIX)];
+        }
+
+        return [CheckResult::ok(self::LABEL, \sprintf(
+            'The admin build contains the bundle admin (Steps tab: %s); rebuild it after a bundle update that changes assets/admin.',
+            $builder ? 'form builder' : 'block editor',
+        ))];
     }
 }

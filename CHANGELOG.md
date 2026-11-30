@@ -5,6 +5,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ---
 
+## [1.0.0] - Unreleased
+
+### Added
+- Visual form builder, step 1: with `yiggle_form_wizard.admin.form_editor: builder` the *Steps* tab shows the steps, the fields of the selected step and a settings panel side by side. Read-only for now; the default stays `blocks`.
+
 ## [0.5.0] - Unreleased
 
 Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate` after updating.

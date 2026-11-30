@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { load, save, selectStep } from '../../assets/admin/form/builder/builderState.js';
 import { assertRoundTrip, roundTripFixtures } from './support/roundTrip.mjs';
+
+test('the builder returns every form unchanged on load → save', () => {
+  assertRoundTrip((form) => ({ ...form, steps: save(selectStep(load(form.steps), form.steps.length - 1)) }));
+});
 
 test('every round-trip fixture is loaded', () => {
   assert.deepEqual(roundTripFixtures().map(({ name }) => name), ['all-core-types', 'conditions-and-prices', 'custom-field-type']);

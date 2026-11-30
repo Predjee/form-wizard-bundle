@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
@@ -15,11 +16,22 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterfa
  */
 final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorInterface
 {
+    public const string EDITOR_BLOCKS = 'blocks';
+
+    public const string EDITOR_BUILDER = 'builder';
+
+    /**
+     * The builder component receives the same step and field types as the block editor through `schema.types`.
+     */
+    public const string BUILDER_FIELD_TYPE = 'fw_steps_builder';
+
     public function __construct(
         private WizardFieldTypeRegistryInterface $registry,
         private FieldMetadataFactory $fieldFactory,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
+        #[Autowire(param: 'yiggle_form_wizard.admin.form_editor')]
+        private string $formEditor = self::EDITOR_BLOCKS,
     ) {
     }
 
@@ -31,7 +43,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         }
 
         $stepsBlock = new FieldMetadata('steps');
-        $stepsBlock->setType('block');
+        $stepsBlock->setType($this->formEditor === self::EDITOR_BUILDER ? self::BUILDER_FIELD_TYPE : 'block');
         $stepsBlock->setLabel($this->translator->trans('yiggle_form_wizard.form.steps', [], 'admin', $locale), $locale);
         $stepsBlock->setDefaultType('step');
         $stepsBlock->setMinOccurs(1);

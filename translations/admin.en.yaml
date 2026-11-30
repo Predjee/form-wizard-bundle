@@ -71,6 +71,15 @@ yiggle_form_wizard:
         is_not_checked: 'is not checked'
         greater_than: 'is more than'
         less_than: 'is less than'
+    builder:
+      steps: Steps
+      fields: 'Fields in this step'
+      settings: Settings
+      untitled_step: 'Untitled step'
+      untitled_field: 'Untitled field'
+      no_steps: 'This form has no steps yet.'
+      no_fields: 'This step has no fields yet.'
+      settings_empty: 'Select a step or field to see its settings.'
     title: Title
     enabled: Enabled
     display_settings: 'Display settings'

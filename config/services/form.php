@@ -35,9 +35,10 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
  * Form context: form definitions, steps, fields and field types.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
-    /** @var array{enable_sulu: bool, limits: array{max_repeatable_rows: int}} $config */
+    /** @var array{enable_sulu: bool, admin: array{form_editor: string}, limits: array{max_repeatable_rows: int}} $config */
     $config = $builder->getParameter('yiggle_form_wizard.config');
     $builder->setParameter('yiggle_form_wizard.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
+    $builder->setParameter('yiggle_form_wizard.admin.form_editor', $config['admin']['form_editor']);
 
     $builder->registerAttributeForAutoconfiguration(
         AsWizardFieldType::class,

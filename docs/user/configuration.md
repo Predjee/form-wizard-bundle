@@ -172,6 +172,16 @@ before anything is stored.
   `webhook_url_base` to its public URL and use a Mollie test key. Without a tunnel, starting a Mollie payment on
   `localhost` fails with a clear error.
 
+## Form editor
+
+| Option | Default | Change it when |
+|--------|---------|----------------|
+| `admin.form_editor` | `blocks` | You want to try the visual form builder on the *Steps* tab: set it to `builder`. It is in development and only shows the steps and fields for now; editing still needs `blocks`. |
+
+Rebuild the Sulu admin after changing it (`bin/adminconsole sulu:admin:update-build`); `yiggle:form-wizard:check`
+reports an admin build that does not contain the builder yet. Both editors read and save the same form, so you can
+switch back at any time.
+
 ## Developer options
 
 `enable_sulu` and `objects` are for developers who use the bundle without Sulu or extend its entities. They are

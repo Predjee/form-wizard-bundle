@@ -71,6 +71,15 @@ yiggle_form_wizard:
         is_not_checked: 'is niet aangevinkt'
         greater_than: 'is meer dan'
         less_than: 'is minder dan'
+    builder:
+      steps: Stappen
+      fields: 'Velden in deze stap'
+      settings: Instellingen
+      untitled_step: 'Stap zonder titel'
+      untitled_field: 'Veld zonder naam'
+      no_steps: 'Dit formulier heeft nog geen stappen.'
+      no_fields: 'Deze stap heeft nog geen velden.'
+      settings_empty: 'Kies een stap of veld om de instellingen te zien.'
     title: Titel
     enabled: Ingeschakeld
     display_settings: 'Weergave instellingen'

@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Sulu\Metadata;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\WizardFieldMetadataVisitor;
+
+final class WizardFieldMetadataVisitorTest extends TestCase
+{
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function editors(): iterable
+    {
+        yield 'block editor' => [WizardFieldMetadataVisitor::EDITOR_BLOCKS, 'block'];
+        yield 'form builder' => [WizardFieldMetadataVisitor::EDITOR_BUILDER, 'fw_steps_builder'];
+    }
+
+    #[DataProvider('editors')]
+    public function testTheEditorOnlyChangesTheTypeOfTheStepsField(string $editor, string $expectedType): void
+    {
+        $steps = $this->visit($editor);
+
+        self::assertSame($expectedType, $steps->getType());
+        self::assertSame('step', $steps->getDefaultType());
+        self::assertSame(1, $steps->getMinOccurs());
+
+        $stepType = $steps->getTypes()['step'];
+        self::assertSame(['title', 'stepInstruction', 'conditions', 'id', 'fields'], array_keys($stepType->getItems()));
+        $fields = $stepType->getItems()['fields'];
+        self::assertInstanceOf(FieldMetadata::class, $fields);
+        self::assertSame('block', $fields->getType());
+    }
+
+    public function testOtherFormsAreLeftAlone(): void
+    {
+        $form = new FormMetadata();
+        $form->setKey('fw_form_details');
+
+        $this->visitor(WizardFieldMetadataVisitor::EDITOR_BUILDER)->visitFormMetadata($form, 'en');
+
+        self::assertSame([], $form->getItems());
+    }
+
+    private function visit(string $editor): FieldMetadata
+    {
+        $form = new FormMetadata();
+        $form->setKey('fw_form_steps');
+
+        $this->visitor($editor)->visitFormMetadata($form, 'en');
+
+        $steps = $form->getItems()['steps'];
+        self::assertInstanceOf(FieldMetadata::class, $steps);
+
+        return $steps;
+    }
+
+    private function visitor(string $editor): WizardFieldMetadataVisitor
+    {
+        $registry = new WizardFieldTypeRegistry(new ServiceLocator([]));
+        $translator = $this->createStub(TranslatorInterface::class);
+        $conditionFields = new ConditionFieldMetadataFactory(new ConditionFieldTypes($registry), $translator);
+
+        return new WizardFieldMetadataVisitor(
+            $registry,
+            new FieldMetadataFactory($registry, $translator, $conditionFields, new CommerceFeature(false)),
+            $translator,
+            $conditionFields,
+            $editor,
+        );
+    }
+}

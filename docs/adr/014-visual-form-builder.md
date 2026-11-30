@@ -40,7 +40,8 @@ The constraints come from [1.0 requirements](../tickets/1.0-requirements.md) and
    `conditions` and its type-specific config keys at the same level. Both editors can open what the other saved.
 
 3. **Settings come from the existing metadata.** With the builder on, `WizardFieldMetadataVisitor` declares
-   `steps` as `fw_steps_builder` and passes, as field options, the per-type form metadata that
+   `steps` as `fw_steps_builder` and passes, as its Sulu `types` (the step type with the nested `fields` types,
+   which Sulu hands to every field component), the per-type form metadata that
    `FieldMetadataFactory::createFromHandler()` already builds (including the condition fields from
    `ConditionFieldMetadataFactory`). The settings panel renders that metadata with Sulu's own form field
    components. A custom field type that implements `getSuluProperties()` is fully editable without builder code.

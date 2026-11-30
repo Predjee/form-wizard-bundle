@@ -30,7 +30,7 @@ new files on their own.
 
 | Capability | Builder ticket | Status |
 |------------|----------------|--------|
-| Step list in order, select a step | FW-902 | Open |
+| Step list in order, select a step | FW-902 | Done |
 | Add a step (new uuid, existing uuids untouched) | FW-903 | Open |
 | Step title (`title`, required) | FW-903 | Open |
 | Step instruction (`stepInstruction`) | FW-903 | Open |
@@ -96,6 +96,6 @@ new files on their own.
 | Custom field type appears in the palette without implementing the presentation interface | FW-904 | Open |
 | Custom field type properties from `getSuluProperties()` editable | FW-906 | Open |
 | Unknown config keys on steps, fields, row fields and options survive a save | FW-901, FW-906 | Open |
-| Open and save without changes leaves the stored definition identical | FW-901, FW-902 | Open |
+| Open and save without changes leaves the stored definition identical | FW-901, FW-902 | Done |
 | Existing uuids and names never change on move, rename of a label or save | FW-903, FW-905, FW-909 | Open |
 | Validation errors from the server (422) shown to the editor in plain language | FW-903, FW-910 | Open |
