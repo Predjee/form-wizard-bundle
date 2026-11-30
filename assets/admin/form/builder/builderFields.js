@@ -6,6 +6,7 @@ import { fieldsOf } from './builderState.js';
 const NAME_UNSAFE = /[^A-Za-z0-9_-]+/g;
 const NAME_MAX_LENGTH = 64;
 const NAME_SUFFIX_ROOM = 4;
+const LOCKED_FIELD_KEYS = ['id', 'type'];
 
 // The mails and the settings in each that can use a field: variables in subjects and texts, rules and the
 // customer's address field.
@@ -123,6 +124,23 @@ export function duplicateField(state, index, newId) {
     ...state,
     steps: replaceAt(state.steps, state.selectedStep, { ...step, fields: insertAt(fieldsOf(step), index + 1, copy) }),
     selectedField: index + 1,
+  };
+}
+
+/**
+ * Changes one setting of a field of the selected step. Every other key keeps its value and order; the uuid and
+ * the type never change here, because stored answers depend on them.
+ */
+export function updateField(state, index, key, value) {
+  const step = state.steps[state.selectedStep];
+  const field = fieldsOf(step)[index];
+  if (!field || typeof key !== 'string' || key === '' || LOCKED_FIELD_KEYS.includes(key)) {
+    return state;
+  }
+
+  return {
+    ...state,
+    steps: replaceAt(state.steps, state.selectedStep, { ...step, fields: replaceAt(fieldsOf(step), index, { ...field, [key]: value }) }),
   };
 }
 

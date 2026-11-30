@@ -44,11 +44,7 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
         /** @var list<array<string, array<string, mixed>>> $answers */
         $answers = $fixture['answers'];
 
-        $this->client->disableReboot();
-        $this->request('POST', '/admin/api/fw/forms', $this->encode($fixture['form']));
-        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $id = $this->json()['id'];
-        self::assertIsString($id);
+        $id = $this->createForm($fixture['form']);
 
         $before = $this->definition();
         self::assertEquals($this->configsSent($fixture['form']), $this->configsStored($before), 'The fixture is not stored as sent.');
@@ -61,6 +57,46 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
 
         self::assertSame($before, $this->definition());
         self::assertSame($resultsBefore, $this->results($answers));
+    }
+
+    /**
+     * The builder's settings panel changes only the key the editor edits (FW-906); unknown config keys survive.
+     */
+    #[DataProvider('fixtures')]
+    public function testEditingOneLabelChangesOnlyThatLabel(string $file): void
+    {
+        $fixture = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($fixture);
+        self::assertIsArray($fixture['form']);
+
+        $id = $this->createForm($fixture['form']);
+        $expected = $this->definition();
+        self::assertIsArray($expected['steps'][0]['fields'][0] ?? null);
+        $expected['steps'][0]['fields'][0]['label'] = 'Edited label';
+
+        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        self::assertResponseIsSuccessful();
+        $body = $this->json();
+        self::assertIsArray($body['steps'][0]['fields'][0] ?? null);
+        $body['steps'][0]['fields'][0]['label'] = 'Edited label';
+        $this->request('PUT', '/admin/api/fw/forms/' . $id, $this->encode($body));
+        self::assertResponseIsSuccessful();
+
+        self::assertSame($expected, $this->definition());
+    }
+
+    /**
+     * @param array<mixed> $form
+     */
+    private function createForm(array $form): string
+    {
+        $this->client->disableReboot();
+        $this->request('POST', '/admin/api/fw/forms', $this->encode($form));
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+
+        return $id;
     }
 
     /**

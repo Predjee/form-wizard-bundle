@@ -80,6 +80,15 @@ yiggle_form_wizard:
       no_steps: 'Dit formulier heeft nog geen stappen.'
       no_fields: 'Deze stap heeft nog geen velden.'
       settings_empty: 'Kies een stap of veld om de instellingen te zien.'
+      step_settings: 'Stapinstellingen'
+      field_type: 'Veldtype'
+      field_type_fixed: 'Het type van een veld kun je niet wijzigen. Wil je een ander type, voeg dan een nieuw veld toe.'
+      unknown_field_type: 'Dit veldtype is niet beschikbaar. De instellingen blijven bewaard zoals ze zijn.'
+      settings_group:
+        general: Algemeen
+        options: Opties
+        mail: E-mail
+        advanced: Geavanceerd
       add_step: 'Stap toevoegen'
       move_up: '"{title}" omhoog'
       move_down: '"{title}" omlaag'

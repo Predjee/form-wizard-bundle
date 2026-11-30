@@ -1,10 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { load, save, selectStep } from '../../assets/admin/form/builder/builderState.js';
+import { updateField } from '../../assets/admin/form/builder/builderFields.js';
+import { load, save, selectField, selectStep } from '../../assets/admin/form/builder/builderState.js';
 import { assertRoundTrip, roundTripFixtures } from './support/roundTrip.mjs';
 
 test('the builder returns every form unchanged on load → save', () => {
   assertRoundTrip((form) => ({ ...form, steps: save(selectStep(load(form.steps), form.steps.length - 1)) }));
+});
+
+test('editing one label in the builder changes only that label', () => {
+  for (const { name, form } of roundTripFixtures()) {
+    const builder = selectField(selectStep(load(structuredClone(form.steps)), 0), 0);
+    const steps = save(updateField(builder, 0, 'label', 'Edited label'));
+
+    const expected = structuredClone(form.steps);
+    expected[0].fields[0].label = 'Edited label';
+    assert.deepStrictEqual(steps, expected, `${name} changed more than the label`);
+  }
 });
 
 test('every round-trip fixture is loaded', () => {

@@ -167,6 +167,13 @@ final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
 
 An empty icon falls back to the pen icon and an unknown category to *Advanced*.
 
+### Settings panel
+
+The builder's settings panel renders the same properties as the block editor, from `getSuluProperties()`, with
+Sulu's own form fields: no JavaScript is needed. The properties are grouped as *General* (label, required,
+width), *Options* (every property of your type, plus VAT and price), *Mail* and *Advanced* (name, prefill). Keys
+in a field's configuration that your properties do not declare are saved back unchanged.
+
 ## Rendering
 
 The field renders through the bundle's form theme. To change its markup, add a block for its Symfony form type

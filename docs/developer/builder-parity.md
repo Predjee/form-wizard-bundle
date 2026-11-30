@@ -45,38 +45,38 @@ new files on their own.
 | Add a field of any registered type | FW-904, FW-905 | Done |
 | Reorder fields within a step and move them to another step | FW-905 | Done |
 | Delete a field | FW-905 | Done |
-| Label (`label`, required) | FW-906 | Open |
+| Label (`label`, required) | FW-906 | Done |
 | Name (`name`, unique, key of stored answers) | FW-906, FW-909 | Open |
-| Width (`width`: 100%, 75%, 66%, 50%, 33%, 25%) | FW-906 | Open |
-| Required (`required`) | FW-906 | Open |
-| Include in mail to us (`includeInAdminMail`) | FW-906 | Open |
-| Include in mail to the customer (`includeInCustomerMail`) | FW-906 | Open |
+| Width (`width`: 100%, 75%, 66%, 50%, 33%, 25%) | FW-906 | Done |
+| Required (`required`) | FW-906 | Done |
+| Include in mail to us (`includeInAdminMail`) | FW-906 | Done |
+| Include in mail to the customer (`includeInCustomerMail`) | FW-906 | Done |
 | Field conditions, *When to show this field?* (`conditions`, all/any) | FW-907 | Open |
 | Readable summary of a condition, warning on rules pointing to deleted fields or options | FW-907 | Open |
-| Prefill parameter (`prefillParam`) and *locked for the visitor* (`prefillLocked`) on prefillable types | FW-906 | Open |
-| VAT rate (`vatRate`) and *prices exclude VAT* (`pricesExcludeVat`) on price types, only with commerce on | FW-906 | Open |
-| Price inputs (`price`, `receiptLabel`) hidden when commerce is off | FW-904, FW-906 | Open |
+| Prefill parameter (`prefillParam`) and *locked for the visitor* (`prefillLocked`) on prefillable types | FW-906 | Done |
+| VAT rate (`vatRate`) and *prices exclude VAT* (`pricesExcludeVat`) on price types, only with commerce on | FW-906 | Done |
+| Price inputs (`price`, `receiptLabel`) hidden when commerce is off | FW-904, FW-906 | Done |
 
 ## Fields: core field types
 
 | Field type | Type-specific properties | Builder ticket | Status |
 |------------|--------------------------|----------------|--------|
-| Text (`text`) | shared settings only | FW-906 | Open |
-| Email (`email`) | shared settings only | FW-906 | Open |
-| Phone (`tel`) | shared settings only | FW-906 | Open |
-| Text area (`textarea`) | `rows` | FW-906 | Open |
-| Number (`number`) | `min`, `max`, `step` | FW-906 | Open |
-| Whole number (`integer`) | `min`, `max` | FW-906 | Open |
-| Date (`date`) | `min`, `max`, `minAge`, `maxAge` | FW-906 | Open |
-| Checkbox (`checkbox`) | `defaultChecked` | FW-906 | Open |
-| Consent (`consent`) | `linkUrl`, `linkText` | FW-906 | Open |
-| Hidden value (`hidden`) | `value`, `prefillParam` (not lockable) | FW-906 | Open |
-| Text / image (`content_block`) | `content`, `image`, `imageAlt`, `showLabel`; no required or mail flags | FW-906 | Open |
-| File upload (`file_upload`) | `kinds`, `maxSizeMb`, `maxFiles`, `adminMail`, `help` | FW-906 | Open |
-| Choice with price (`choice_with_price`) | `presentation`, `multiple`, `receiptLabel`, `options` (`label`, `value`, `price`, `capacity`) | FW-906 | Open |
-| Checkbox with price (`checkbox_with_price`) | `price`, `defaultChecked`, `receiptLabel` | FW-906 | Open |
-| Yes/no with price (`radio_with_price`) | `yesLabel`, `noLabel`, `receiptLabelYes`, `receiptLabelNo`, `price` | FW-906 | Open |
-| Quantity with price (`quantity_with_price`) | `price`, quantity limits, `receiptLabel` | FW-906 | Open |
+| Text (`text`) | shared settings only | FW-906 | Done |
+| Email (`email`) | shared settings only | FW-906 | Done |
+| Phone (`tel`) | shared settings only | FW-906 | Done |
+| Text area (`textarea`) | `rows` | FW-906 | Done |
+| Number (`number`) | `min`, `max`, `step` | FW-906 | Done |
+| Whole number (`integer`) | `min`, `max` | FW-906 | Done |
+| Date (`date`) | `min`, `max`, `minAge`, `maxAge` | FW-906 | Done |
+| Checkbox (`checkbox`) | `defaultChecked` | FW-906 | Done |
+| Consent (`consent`) | `linkUrl`, `linkText` | FW-906 | Done |
+| Hidden value (`hidden`) | `value`, `prefillParam` (not lockable) | FW-906 | Done |
+| Text / image (`content_block`) | `content`, `image`, `imageAlt`, `showLabel`; no required or mail flags | FW-906 | Done |
+| File upload (`file_upload`) | `kinds`, `maxSizeMb`, `maxFiles`, `adminMail`, `help` | FW-906 | Done |
+| Choice with price (`choice_with_price`) | `presentation`, `multiple`, `receiptLabel`, `options` (`label`, `value`, `price`, `capacity`) | FW-906 | Done |
+| Checkbox with price (`checkbox_with_price`) | `price`, `defaultChecked`, `receiptLabel` | FW-906 | Done |
+| Yes/no with price (`radio_with_price`) | `yesLabel`, `noLabel`, `receiptLabelYes`, `receiptLabelNo`, `price` | FW-906 | Done |
+| Quantity with price (`quantity_with_price`) | `price`, quantity limits, `receiptLabel` | FW-906 | Done |
 | Repeatable group (`wizard_repeatable_group`) | `minRows`, `maxRows`, `addLabel`, `removeLabel`, `rowFields` | FW-908 | Open |
 
 ## Repeatable groups and options
@@ -94,8 +94,8 @@ new files on their own.
 | Capability | Builder ticket | Status |
 |------------|----------------|--------|
 | Custom field type appears in the palette without implementing the presentation interface | FW-904 | Done |
-| Custom field type properties from `getSuluProperties()` editable | FW-906 | Open |
-| Unknown config keys on steps, fields, row fields and options survive a save | FW-901, FW-906 | Open |
+| Custom field type properties from `getSuluProperties()` editable | FW-906 | Done |
+| Unknown config keys on steps, fields, row fields and options survive a save | FW-901, FW-906 | Done |
 | Open and save without changes leaves the stored definition identical | FW-901, FW-902 | Done |
 | Existing uuids and names never change on move, rename of a label or save | FW-903, FW-905, FW-909 | Open |
 | Validation errors from the server (422) shown to the editor in plain language | FW-903, FW-910 | Open |

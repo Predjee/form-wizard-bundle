@@ -1,0 +1,54 @@
+import React from 'react';
+import { observer } from 'mobx-react';
+import { Button } from 'sulu-admin-bundle/components';
+import { Renderer } from 'sulu-admin-bundle/containers';
+import { translate } from 'sulu-admin-bundle/utils';
+import { settingsGroups } from './settingsGroups';
+
+const h = React.createElement;
+const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}`, parameters);
+
+const styles = {
+  panel: { padding: '8px 16px 16px' },
+  back: { margin: '0 0 8px -8px' },
+  type: { margin: '0 0 16px', padding: '10px 12px', borderRadius: 3, background: '#f5f5f5' },
+  typeLabel: { display: 'block', color: '#666', fontSize: 12 },
+  typeName: { display: 'block', fontWeight: 700 },
+  typeHint: { display: 'block', marginTop: 4, color: '#666', fontSize: 12 },
+  group: { margin: '0 0 8px', padding: '16px 0 0', border: 0, borderTop: '1px solid #e1e1e1' },
+  groupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
+};
+
+/**
+ * Settings of the selected field, rendered with Sulu's own form fields from the field type's metadata (ADR 014).
+ * `schema` is `null` for a field type that is not registered: its settings are shown as kept, not editable.
+ */
+function FieldSettings({ field, typeLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, onChange, onFinish, onBack }) {
+  const groups = schema ? settingsGroups(schema) : [];
+
+  return h('div', { style: styles.panel },
+    h('div', { style: styles.back }, h(Button, { skin: 'link', icon: 'su-angle-left', onClick: onBack }, t('step_settings'))),
+    h('p', { style: styles.type },
+      h('span', { style: styles.typeLabel }, t('field_type')),
+      h('span', { style: styles.typeName }, typeLabel),
+      h('span', { style: styles.typeHint }, schema ? t('field_type_fixed') : t('unknown_field_type'))),
+    groups.map((group) => h('section', { key: group.key, 'aria-labelledby': `fw-builder-settings-${group.key}`, style: styles.group },
+      h('h4', { id: `fw-builder-settings-${group.key}`, style: styles.groupHeading }, t(`settings_group.${group.key}`)),
+      h(Renderer, {
+        data,
+        dataPath,
+        errors: error ?? undefined,
+        formInspector,
+        onChange,
+        onFieldFinish: onFinish,
+        onSuccess: undefined,
+        router,
+        schema: group.schema,
+        schemaPath,
+        showAllErrors,
+        value: field,
+      }))),
+  );
+}
+
+export default observer(FieldSettings);

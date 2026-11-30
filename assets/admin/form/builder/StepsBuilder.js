@@ -1,16 +1,21 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { toJS } from 'mobx';
-import { Button, Dialog, Form, Grid, Icon, Input, TextArea } from 'sulu-admin-bundle/components';
+import { Button, Dialog, Form, Grid, Icon, Input } from 'sulu-admin-bundle/components';
+// Sulu does not re-export TextArea from its components index.
+import TextArea from 'sulu-admin-bundle/components/TextArea';
 import { translate } from 'sulu-admin-bundle/utils';
 import {
-  addStep, canRemoveStep, fieldRows, fieldTypeCatalog, load, moveStep, removeStep, save, selectedStep, selectField,
+  addStep, canRemoveStep, fieldRows, fieldsOf, fieldTypeCatalog, load, moveStep, removeStep, save, selectedStep, selectField,
   selectStep, stepDeleteImpact, stepTitle, updateStep,
 } from './builderState';
 import {
   addField, canMoveField, duplicateField, fieldDeleteImpact, MAIL_SETTING_KEYS, moveField, moveWarnings, removeField,
+  updateField,
 } from './builderFields';
 import FieldPalette from './FieldPalette';
+import FieldSettings from './FieldSettings';
+import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
 
 const h = React.createElement;
@@ -136,6 +141,15 @@ class StepsBuilder extends React.Component {
   }
 
   handleStepBlur = () => this.props.onFinish?.();
+
+  handleFieldChange = (key, value) => {
+    const builder = this.builder;
+    this.commit(updateField(builder, builder.selectedField, key, value));
+  };
+
+  handleFieldFinish = (dataPath, schemaPath) => this.props.onFinish?.(dataPath, schemaPath);
+
+  handleFieldDeselect = () => this.setState({ selectedField: null });
 
   handlePaletteToggle = () => this.setState(({ paletteOpen }) => ({ paletteOpen: !paletteOpen }));
 
@@ -391,6 +405,9 @@ class StepsBuilder extends React.Component {
     if (!step) {
       return empty(t('settings_empty'), 'su-cog');
     }
+    if (builder.selectedField !== null) {
+      return this.renderFieldSettings(builder);
+    }
 
     const titleError = this.stepHasError(builder.selectedStep);
 
@@ -411,6 +428,31 @@ class StepsBuilder extends React.Component {
           onBlur: this.handleStepBlur,
         })),
     ));
+  }
+
+  renderFieldSettings(builder) {
+    const { data, dataPath, error, formInspector, router, schemaPath, showAllErrors, types } = this.props;
+    const stepIndex = builder.selectedStep;
+    const fieldIndex = builder.selectedField;
+    const field = fieldsOf(selectedStep(builder))[fieldIndex];
+    const row = fieldRows(selectedStep(builder), fieldTypeCatalog(types))[fieldIndex];
+
+    return h(FieldSettings, {
+      key: row.key,
+      field,
+      typeLabel: row.typeLabel,
+      schema: fieldTypeSchema(types, field?.type),
+      schemaPath: `${schemaPath}/types/step/form/fields/types/${field?.type}/form`,
+      dataPath: `${dataPath}/${stepIndex}/fields/${fieldIndex}`,
+      data,
+      error: toJS(error)?.[stepIndex]?.fields?.[fieldIndex],
+      formInspector,
+      router,
+      showAllErrors,
+      onChange: this.handleFieldChange,
+      onFinish: this.handleFieldFinish,
+      onBack: this.handleFieldDeselect,
+    });
   }
 
   renderDeleteDialog(builder) {
