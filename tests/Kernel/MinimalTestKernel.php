@@ -11,6 +11,7 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Bundle\TwigBundle\TwigBundle;
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
@@ -64,6 +65,12 @@ class MinimalTestKernel extends Kernel
                 'dsn' => 'null://null',
             ],
             'lock' => 'flock',
+            // Symfony 8.2 lowered 4xx logging to warning; pin it so the tests see the same log on every version.
+            'exceptions' => [
+                NotFoundHttpException::class => [
+                    'log_level' => 'error',
+                ],
+            ],
         ]);
 
         $container->loadFromExtension('twig', [
