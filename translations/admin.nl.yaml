@@ -1,5 +1,6 @@
 yiggle_form_wizard:
   form:
+    revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
     forms: 'Formulier Wizards'
     navigation:
       forms: 'Yiggle Form Wizard'
@@ -72,6 +73,7 @@ yiggle_form_wizard:
         greater_than: 'is meer dan'
         less_than: 'is minder dan'
     builder:
+      live_form: 'Dit formulier is live. Wijzigingen gelden direct voor nieuwe inzendingen.'
       steps: Stappen
       fields: 'Velden in deze stap'
       settings: Instellingen

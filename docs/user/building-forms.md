@@ -90,6 +90,11 @@ field without a label, a name used twice, a rule pointing to a deleted field or 
 can never all be true, and a repeatable group without fields. Click a line to open that step or field. The bar only
 warns; when saving is refused, the reason appears in the same list, linked to the step or field it is about.
 
+Changes to a published form apply to new submissions as soon as you save. Once such a form has submissions, the
+builder says so above the steps. When someone else saved the form after you opened it, your save is refused with
+*Someone else changed this form. Reload to see their changes.*, on every tab of the form, so nobody overwrites
+another editor's work by accident. Reload the form, then make your change again.
+
 This is how a visitor moves through a form with conditions:
 
 ```mermaid

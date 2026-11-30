@@ -2,6 +2,11 @@
 
 ## 0.5 to 1.0: PHP API
 
+**Form admin API (backward compatible).** `GET /admin/api/fw/forms/{id}` returns `revision`, which goes up on every
+save. A `PUT` that sends an older `revision` answers `409` with the reason in `detail` and changes nothing. A `PUT`
+without `revision` is saved as before, so existing integrations keep working; send the `revision` you read to be
+protected against overwriting someone else's changes.
+
 **Step fields.** The builder moves step fields between steps with their uuid, so `WizardStep::stepFields` no longer
 uses orphan removal. `WizardStep::removeStepField()` only detaches a step field; code that deletes step fields itself
 must also remove them from the entity manager. `WizardStepField::moveTo()` moves a step field to another step.

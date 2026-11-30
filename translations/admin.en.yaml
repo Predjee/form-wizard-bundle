@@ -1,5 +1,6 @@
 yiggle_form_wizard:
   form:
+    revision_conflict: 'Someone else changed this form. Reload to see their changes.'
     forms: 'Form Wizards'
     navigation:
       forms: 'Yiggle Form Wizard'
@@ -72,6 +73,7 @@ yiggle_form_wizard:
         greater_than: 'is more than'
         less_than: 'is less than'
     builder:
+      live_form: 'This form is live. Changes apply to new submissions immediately.'
       steps: Steps
       fields: 'Fields in this step'
       settings: Settings

@@ -19,6 +19,7 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
@@ -29,6 +30,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormRevisionConflict;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
@@ -61,6 +63,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
         private readonly string $formClass,
         private readonly FormReferencesInterface $references,
+        private readonly TranslatorInterface $translator,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -126,6 +129,8 @@ final class WizardFormAdminController extends AbstractController implements Secu
             return $this->json([
                 'message' => 'Not found',
             ], 404);
+        } catch (WizardFormRevisionConflict) {
+            return $this->conflict($request);
         } catch (InvalidWizardDefinition $exception) {
             return $this->invalid($exception);
         }
@@ -196,6 +201,19 @@ final class WizardFormAdminController extends AbstractController implements Secu
             'detail' => $exception->getMessage(),
             'location' => $exception->location(),
         ], static fn (mixed $value): bool => $value !== null), 422);
+    }
+
+    /**
+     * Not Sulu's "has changed" code 1102: its dialog offers to overwrite the other editor's changes.
+     */
+    private function conflict(Request $request): JsonResponse
+    {
+        $message = $this->translator->trans('yiggle_form_wizard.form.revision_conflict', [], 'admin', $request->getLocale());
+
+        return $this->json([
+            'message' => $message,
+            'detail' => $message,
+        ], 409);
     }
 
     /**

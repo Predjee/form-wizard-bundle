@@ -72,6 +72,7 @@ final readonly class WizardFormResource implements \JsonSerializable
         public ?string $paymentPendingText,
         public ?string $paymentFailedTitle,
         public ?string $renderVariant,
+        public int $revision = 1,
         private array $sections = [],
     ) {
     }
@@ -158,6 +159,7 @@ final readonly class WizardFormResource implements \JsonSerializable
                 $form->getOrderedSteps()
             ),
             renderVariant: $form->getRenderVariant()->value,
+            revision: $form->getRevision(),
             sections: $sections,
         );
     }

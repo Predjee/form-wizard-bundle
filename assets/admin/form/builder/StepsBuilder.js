@@ -90,6 +90,7 @@ const styles = {
   settings: { padding: 16 },
   empty: { margin: 0, padding: '24px 16px', color: '#666', textAlign: 'center' },
   emptyIcon: { display: 'block', marginBottom: 8, fontSize: 20 },
+  liveForm: { margin: '0 0 16px', padding: '10px 12px', border: '1px solid #9cc5e8', borderRadius: 3, background: '#eef6fc' },
   problems: { marginBottom: 16, border: '1px solid #f0c36d', borderRadius: 3, background: '#fdf6e3' },
   problemsToggle: {
     display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '10px 12px', border: 0, background: 'transparent',
@@ -270,6 +271,15 @@ class StepsBuilder extends React.Component {
     const inGroup = problem.row !== null && ['missing_label', 'duplicate_name'].includes(problem.kind);
 
     return t(`problems.${problem.kind}${inGroup ? '_in_group' : ''}`, parameters);
+  }
+
+  renderLiveForm() {
+    const published = Boolean(toJS(this.props.formInspector?.getValueByPath('/published')));
+    if (!published || !(this.state.usage?.submissions > 0)) {
+      return null;
+    }
+
+    return h('p', { role: 'status', style: styles.liveForm }, t('live_form'));
   }
 
   renderProblems(builder, problems) {
@@ -956,6 +966,7 @@ class StepsBuilder extends React.Component {
     const problems = this.problemsOf(builder.steps);
 
     return h(React.Fragment, null,
+      this.renderLiveForm(),
       this.renderProblems(builder, problems),
       h(Grid, null,
         h(Grid.Item, { colSpan: 3 }, h('section', { 'aria-labelledby': 'fw-builder-steps', style: styles.column },
