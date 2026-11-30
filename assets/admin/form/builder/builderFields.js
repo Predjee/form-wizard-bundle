@@ -31,7 +31,13 @@ export function fieldAt(steps, at) {
  * is made safe for the server's name rules; a taken name gets `_2`, `_3`, ….
  */
 export function uniqueFieldName(steps, base) {
-  const taken = new Set(steps.flatMap((step) => fieldsOf(step).map(nameOf)));
+  return uniqueName(new Set(steps.flatMap((step) => fieldsOf(step).map(nameOf))), base);
+}
+
+/**
+ * `base` made safe for the server's name rules, with `_2`, `_3`, … added while it is in `taken`.
+ */
+export function uniqueName(taken, base) {
   const stem = (textOf(base).replace(NAME_UNSAFE, '_').replace(/^[-_]+|[-_]+$/g, '') || 'field')
     .slice(0, NAME_MAX_LENGTH - NAME_SUFFIX_ROOM);
   if (!taken.has(stem)) {

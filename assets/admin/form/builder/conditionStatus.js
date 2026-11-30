@@ -19,17 +19,19 @@ export function conditionFieldTypes(types) {
 
 /**
  * `null` without conditions; otherwise whether a rule points to a field or option that no longer exists among the
- * earlier fields. `field` is the position in the step, or `null` for the step's own conditions.
+ * earlier fields. `field` is the position in the step, or `null` for the step's own conditions; `row` is the position
+ * of a row field inside the group at `field`.
  */
-export function conditionStatus(steps, step, field, fieldTypes) {
-  const owner = field === null ? steps?.[step] : steps?.[step]?.fields?.[field];
+export function conditionStatus(steps, step, field, fieldTypes, row = null) {
+  const fieldOwner = field === null ? steps?.[step] : steps?.[step]?.fields?.[field];
+  const owner = row === null ? fieldOwner : fieldOwner?.rowFields?.[row];
   const rules = Array.isArray(owner?.conditions?.rules) ? owner.conditions.rules : [];
   if (rules.length === 0) {
     return null;
   }
 
   // A step's conditions may use the fields of earlier steps only, like the block editor's `/steps/i/conditions`.
-  const sources = earlierSources(steps, { step, field: field ?? 0, row: null, option: false }, fieldTypes);
+  const sources = earlierSources(steps, { step, field: field ?? 0, row, option: false }, fieldTypes);
   const sourcesByKey = new Map(sources.flatMap((group) => group.sources.map((source) => [sourceKey(source.reference), source])));
 
   return { broken: rules.some((rule) => BROKEN_ISSUES.includes(ruleIssue(rule ?? {}, sourcesByKey, fieldTypes, { yes: '', no: '' }))) };

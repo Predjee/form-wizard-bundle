@@ -121,6 +121,11 @@ yiggle_form_wizard:
       delete_field_dialog_conditions: 'These parts of the form are only shown depending on this field. After deleting, check their visibility rules:'
       delete_field_dialog_mails: 'These mails use this field. After deleting, check them on the Email Settings tab:'
       delete_field_dialog_prefill: 'Links that fill in this field with the name "{name}" will no longer fill anything in.'
+      row_fields: 'Fields in each row of "{label}"'
+      no_row_fields: 'No fields in this group yet.'
+      add_row_field: 'Add field to group'
+      back_to_group: 'Back to group'
+      delete_row_field_dialog_text: 'The field and its settings are removed from every row of this group.'
       mail_kind:
         admin: 'Mail to us'
         customer: 'Mail to the customer'

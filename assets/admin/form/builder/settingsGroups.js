@@ -11,8 +11,9 @@ const GROUPED_KEYS = {
   advanced: ['name', 'prefillParam', 'prefillLocked'],
 };
 
-// `type` is never offered: changing it would invalidate stored answers.
-const HIDDEN_KEYS = ['id', 'type'];
+// `type` is never offered: changing it would invalidate stored answers. A group's row fields are edited on the
+// canvas, inside the group's card.
+const HIDDEN_KEYS = ['id', 'type', 'rowFields'];
 
 const FULL_WIDTH = 12;
 

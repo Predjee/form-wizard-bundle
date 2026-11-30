@@ -121,6 +121,11 @@ yiggle_form_wizard:
       delete_field_dialog_conditions: 'Deze onderdelen van het formulier worden alleen getoond afhankelijk van dit veld. Controleer na het verwijderen hun zichtbaarheidsregels:'
       delete_field_dialog_mails: 'Deze mails gebruiken dit veld. Controleer ze na het verwijderen op het tabblad E-mail Instellingen:'
       delete_field_dialog_prefill: 'Links die dit veld invullen met de naam "{name}" vullen niets meer in.'
+      row_fields: 'Velden per rij van "{label}"'
+      no_row_fields: 'Deze groep heeft nog geen velden.'
+      add_row_field: 'Veld aan groep toevoegen'
+      back_to_group: 'Terug naar groep'
+      delete_row_field_dialog_text: 'Het veld en de instellingen ervan worden uit elke rij van deze groep verwijderd.'
       mail_kind:
         admin: 'Mail naar ons'
         customer: 'Mail naar de klant'

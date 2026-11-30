@@ -7,9 +7,13 @@ import { Renderer } from 'sulu-admin-bundle/containers';
 import TextArea from 'sulu-admin-bundle/components/TextArea';
 import { translate } from 'sulu-admin-bundle/utils';
 import {
-  addStep, canRemoveStep, fieldRows, fieldsOf, fieldTypeCatalog, load, moveStep, removeStep, save, selectedStep, selectField,
-  selectStep, stepDeleteImpact, stepTitle, updateStep,
+  addStep, canRemoveStep, fieldRows, fieldsOf, fieldTypeCatalog, load, moveStep, removeStep, rowFieldRows, rowFieldsOf, save,
+  selectedStep, selectField, selectRow, selectStep, stepDeleteImpact, stepTitle, updateStep,
 } from './builderState';
+import {
+  addRowField, duplicateRowField, moveRowField, removeRowField, rowFieldDeleteImpact, rowFieldsSchema, rowFieldTypeSchema,
+  rowTypeCatalog, updateRowField,
+} from './builderRows';
 import {
   addField, canMoveField, duplicateField, fieldDeleteImpact, MAIL_SETTING_KEYS, moveField, moveWarnings, removeField,
   updateField,
@@ -74,6 +78,11 @@ const styles = {
   fieldText: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   fieldLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   fieldType: { color: '#666', fontSize: 12 },
+  rowGroup: { margin: '0 8px 10px 36px', padding: '4px 0 4px 12px', borderLeft: '2px solid #e1e1e1' },
+  rowHeading: { margin: '4px 0', color: '#666', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
+  rowList: { listStyle: 'none', margin: 0, padding: 0 },
+  rowEmpty: { margin: '4px 0 8px', color: '#666', fontSize: 12 },
+  rowToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 8px 28px' },
   settings: { padding: 16 },
   empty: { margin: 0, padding: '24px 16px', color: '#666', textAlign: 'center' },
   emptyIcon: { display: 'block', marginBottom: 8, fontSize: 20 },
@@ -98,12 +107,17 @@ class StepsBuilder extends React.Component {
   state = {
     selectedStep: 0, selectedField: null, deleteIndex: null, dragIndex: null, dropIndex: null, paletteOpen: false,
     fieldDrag: null, fieldDropIndex: null, fieldDropStep: null, deleteField: null, moveWarning: null,
+    selectedRow: null, rowPalette: null, deleteRow: null,
   };
 
   addFieldButton = null;
 
+  addRowFieldButtons = {};
+
   get builder() {
-    return selectField(selectStep(load(toJS(this.props.value)), this.state.selectedStep), this.state.selectedField);
+    const builder = selectField(selectStep(load(toJS(this.props.value)), this.state.selectedStep), this.state.selectedField);
+
+    return selectRow(builder, this.state.selectedRow);
   }
 
   // The Email tab's settings live in the same form, so the builder can tell which mails use a field.
@@ -116,8 +130,22 @@ class StepsBuilder extends React.Component {
   }
 
   commit(next) {
-    this.setState({ selectedStep: next.selectedStep, selectedField: next.selectedField });
+    const sameField = next.selectedStep === this.state.selectedStep && next.selectedField === this.state.selectedField;
+    this.setState({ selectedStep: next.selectedStep, selectedField: next.selectedField, selectedRow: sameField ? (next.selectedRow ?? null) : null });
     this.props.onChange(save(next));
+  }
+
+  // Row operations act on the group at `field`, which becomes the selected field.
+  finishRow(next) {
+    this.setState({ selectedField: next.selectedField, selectedRow: next.selectedRow });
+    this.props.onChange(save(next));
+    this.props.onFinish?.();
+  }
+
+  groupState(field) {
+    const builder = this.builder;
+
+    return field === builder.selectedField ? builder : { ...builder, selectedField: field, selectedRow: null };
   }
 
   finish(next) {
@@ -162,7 +190,43 @@ class StepsBuilder extends React.Component {
 
   handleFieldFinish = (dataPath, schemaPath) => this.props.onFinish?.(dataPath, schemaPath);
 
-  handleFieldDeselect = () => this.setState({ selectedField: null });
+  handleFieldDeselect = () => this.setState({ selectedField: null, selectedRow: null });
+
+  handleRowFieldChange = (key, value) => {
+    const builder = this.builder;
+    this.commit(updateRowField(builder, builder.selectedRow, key, value));
+  };
+
+  handleRowDeselect = () => this.setState({ selectedRow: null });
+
+  handleRowPaletteClose = () => {
+    const field = this.state.rowPalette;
+    this.setState({ rowPalette: null });
+    this.addRowFieldButtons[field]?.focus();
+  };
+
+  handleRowTypeSelect(field, type) {
+    const title = fieldTypeCatalog(this.props.types).find((candidate) => candidate.key === type)?.title ?? type;
+    this.setState({ rowPalette: null });
+    this.finishRow(addRowField(this.groupState(field), type, title));
+    this.addRowFieldButtons[field]?.focus();
+  }
+
+  handleRowMove(field, from, to) {
+    this.finishRow(moveRowField(this.groupState(field), from, to));
+  }
+
+  handleRowDuplicate(field, row) {
+    this.finishRow(duplicateRowField(this.groupState(field), row));
+  }
+
+  handleRowDeleteConfirm = () => {
+    const { deleteRow } = this.state;
+    this.setState({ deleteRow: null });
+    this.finishRow(removeRowField(this.groupState(deleteRow.field), deleteRow.row));
+  };
+
+  handleRowDeleteCancel = () => this.setState({ deleteRow: null });
 
   handlePaletteToggle = () => this.setState(({ paletteOpen }) => ({ paletteOpen: !paletteOpen }));
 
@@ -215,7 +279,7 @@ class StepsBuilder extends React.Component {
 
   selectStepAt(index) {
     if (index !== this.state.selectedStep) {
-      this.setState({ selectedStep: index, selectedField: null });
+      this.setState({ selectedStep: index, selectedField: null, selectedRow: null, rowPalette: null });
     }
   }
 
@@ -358,7 +422,7 @@ class StepsBuilder extends React.Component {
           h('button', {
             type: 'button',
             'aria-current': selected ? 'true' : undefined,
-            onClick: () => this.setState({ selectedField: selected ? null : index }),
+            onClick: () => this.setState({ selectedField: selected && builder.selectedRow === null ? null : index, selectedRow: null }),
             style: styles.fieldButton,
           },
           icon(row.icon, styles.fieldIcon),
@@ -370,8 +434,69 @@ class StepsBuilder extends React.Component {
             iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1), index === 0),
             iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1), index === last))),
         selected ? this.renderFieldActions(builder, index, label) : null,
+        this.renderRowFields(builder, index, label),
       );
     }));
+  }
+
+  renderRowFields(builder, fieldIndex, groupLabel) {
+    const group = fieldsOf(selectedStep(builder))[fieldIndex];
+    if (!rowFieldsSchema(this.props.types, group?.type)) {
+      return null;
+    }
+
+    const catalog = fieldTypeCatalog(this.props.types);
+    const rows = rowFieldRows(group, catalog);
+    const last = rows.length - 1;
+    const fieldTypes = conditionFieldTypes(this.props.types);
+    const paletteOpen = this.state.rowPalette === fieldIndex;
+    const headingId = `fw-builder-row-fields-${fieldIndex}`;
+
+    return h('div', { role: 'group', 'aria-labelledby': headingId, style: styles.rowGroup },
+      h('h4', { id: headingId, style: styles.rowHeading }, t('row_fields', { label: groupLabel })),
+      rows.length === 0 ? h('p', { style: styles.rowEmpty }, t('no_row_fields')) : h('ul', { style: styles.rowList }, rows.map((row, rowIndex) => {
+        const selected = builder.selectedField === fieldIndex && builder.selectedRow === rowIndex;
+        const label = row.label || t('untitled_field');
+
+        return h('li', { key: row.key, style: styles.fieldItem(selected, false) },
+          h('div', { style: styles.fieldRow },
+            h('button', {
+              type: 'button',
+              'aria-current': selected ? 'true' : undefined,
+              onClick: () => this.setState({ selectedField: fieldIndex, selectedRow: selected ? null : rowIndex }),
+              style: styles.fieldButton,
+            },
+            icon(row.icon, styles.fieldIcon),
+            h('span', { style: styles.fieldText },
+              h('span', { style: styles.fieldLabel }, label),
+              h('span', { style: styles.fieldType }, row.typeLabel),
+              this.renderConditionBadge(conditionStatus(builder.steps, builder.selectedStep, fieldIndex, fieldTypes, rowIndex)))),
+            h('span', { style: styles.stepActions },
+              iconButton('su-angle-up', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1), rowIndex === 0),
+              iconButton('su-angle-down', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1), rowIndex === last))),
+          selected
+            ? h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), style: styles.rowToolbar },
+              h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleRowDuplicate(fieldIndex, rowIndex) }, t('duplicate_field')),
+              h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteRow: { field: fieldIndex, row: rowIndex } }) }, t('delete_field')))
+            : null,
+        );
+      })),
+      h(Button, {
+        skin: 'link',
+        icon: 'su-plus-circle',
+        active: paletteOpen,
+        showDropdownIcon: true,
+        buttonRef: (button) => { this.addRowFieldButtons[fieldIndex] = button; },
+        onClick: () => this.setState({ rowPalette: paletteOpen ? null : fieldIndex }),
+      }, t('add_row_field')),
+      paletteOpen
+        ? h(FieldPalette, {
+          catalog: rowTypeCatalog(catalog, this.props.types, group.type),
+          onSelect: (type) => this.handleRowTypeSelect(fieldIndex, type),
+          onClose: this.handleRowPaletteClose,
+        })
+        : null,
+    );
   }
 
   renderFieldActions(builder, index, label) {
@@ -422,6 +547,9 @@ class StepsBuilder extends React.Component {
     const step = selectedStep(builder);
     if (!step) {
       return empty(t('settings_empty'), 'su-cog');
+    }
+    if (builder.selectedRow !== null) {
+      return this.renderRowFieldSettings(builder);
     }
     if (builder.selectedField !== null) {
       return this.renderFieldSettings(builder);
@@ -523,6 +651,55 @@ class StepsBuilder extends React.Component {
     });
   }
 
+  renderRowFieldSettings(builder) {
+    const { data, dataPath, error, formInspector, router, schemaPath, showAllErrors, types } = this.props;
+    const stepIndex = builder.selectedStep;
+    const fieldIndex = builder.selectedField;
+    const rowIndex = builder.selectedRow;
+    const group = fieldsOf(selectedStep(builder))[fieldIndex];
+    const rowField = rowFieldsOf(group)[rowIndex];
+    const row = rowFieldRows(group, fieldTypeCatalog(types))[rowIndex];
+
+    return h(FieldSettings, {
+      key: `${fieldIndex}-${rowIndex}`,
+      field: rowField,
+      typeLabel: row.typeLabel,
+      backLabel: t('back_to_group'),
+      schema: rowFieldTypeSchema(types, group?.type, rowField?.type),
+      schemaPath: `${schemaPath}/types/step/form/fields/types/${group?.type}/form/rowFields/types/${rowField?.type}/form`,
+      dataPath: `${dataPath}/${stepIndex}/fields/${fieldIndex}/rowFields/${rowIndex}`,
+      data,
+      error: toJS(error)?.[stepIndex]?.fields?.[fieldIndex]?.rowFields?.[rowIndex],
+      formInspector,
+      router,
+      showAllErrors,
+      onChange: this.handleRowFieldChange,
+      onFinish: this.handleFieldFinish,
+      onBack: this.handleRowDeselect,
+    });
+  }
+
+  renderRowDeleteDialog(builder) {
+    const { deleteRow } = this.state;
+    const group = deleteRow === null ? null : fieldsOf(selectedStep(builder))[deleteRow.field];
+    const rowField = deleteRow === null ? null : (rowFieldRows(group, [])[deleteRow.row] ?? null);
+    const dependents = rowField ? rowFieldDeleteImpact(group, deleteRow.row) : [];
+
+    return h(Dialog, {
+      open: rowField !== null,
+      title: t('delete_field_dialog_title', { label: rowField?.label || t('untitled_field') }),
+      confirmText: translate('sulu_admin.delete'),
+      cancelText: translate('sulu_admin.cancel'),
+      onConfirm: this.handleRowDeleteConfirm,
+      onCancel: this.handleRowDeleteCancel,
+    },
+    h('p', null, t('delete_row_field_dialog_text')),
+    dependents.length > 0
+      ? h('div', null, h('p', null, t('delete_field_dialog_conditions')), h('ul', { style: styles.dialogList }, dependents.map((label) => h('li', { key: label }, label))))
+      : null,
+    );
+  }
+
   renderDeleteDialog(builder) {
     const { deleteIndex } = this.state;
     const step = deleteIndex === null ? null : builder.steps[deleteIndex];
@@ -600,6 +777,7 @@ class StepsBuilder extends React.Component {
       ),
       this.renderDeleteDialog(builder),
       this.renderFieldDeleteDialog(builder),
+      this.renderRowDeleteDialog(builder),
     );
   }
 }

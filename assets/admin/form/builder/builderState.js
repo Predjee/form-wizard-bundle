@@ -5,7 +5,7 @@
 const DEFAULT_FIELD_ICON = 'su-pen';
 
 export function load(value) {
-  return { steps: Array.isArray(value) ? value : [], selectedStep: 0, selectedField: null };
+  return { steps: Array.isArray(value) ? value : [], selectedStep: 0, selectedField: null, selectedRow: null };
 }
 
 export function save(state) {
@@ -17,7 +17,7 @@ export function selectStep(state, index) {
     return state;
   }
 
-  return index === state.selectedStep ? state : { ...state, selectedStep: index, selectedField: null };
+  return index === state.selectedStep ? state : { ...state, selectedStep: index, selectedField: null, selectedRow: null };
 }
 
 /**
@@ -26,7 +26,21 @@ export function selectStep(state, index) {
 export function selectField(state, index) {
   const valid = index === null || (Number.isInteger(index) && index >= 0 && index < fieldsOf(selectedStep(state)).length);
 
-  return valid ? { ...state, selectedField: index } : state;
+  if (!valid || index === state.selectedField) {
+    return state;
+  }
+
+  return { ...state, selectedField: index, selectedRow: null };
+}
+
+/**
+ * Selects a row field of the selected repeatable group field by position; `null` selects none.
+ */
+export function selectRow(state, index) {
+  const rowCount = rowFieldsOf(fieldsOf(selectedStep(state))[state.selectedField]).length;
+  const valid = index === null || (Number.isInteger(index) && index >= 0 && index < rowCount);
+
+  return valid ? { ...state, selectedRow: index } : state;
 }
 
 export function selectedStep(state) {
@@ -143,6 +157,10 @@ export function fieldsOf(step) {
   return Array.isArray(step?.fields) ? step.fields : [];
 }
 
+export function rowFieldsOf(field) {
+  return Array.isArray(field?.rowFields) ? field.rowFields : [];
+}
+
 // Mirrors FieldTypePresentationInterface::CATEGORIES; the order is the order of the palette groups.
 export const FIELD_TYPE_CATEGORIES = ['basic', 'choice', 'price', 'content', 'advanced'];
 const FALLBACK_CATEGORY = 'advanced';
@@ -194,9 +212,20 @@ function searchable(value) {
  * field that has none yet.
  */
 export function fieldRows(step, catalog) {
+  return fieldItems(fieldsOf(step), catalog);
+}
+
+/**
+ * One row per row field of a repeatable group, like `fieldRows`. Row fields have no uuid, so `key` is the position.
+ */
+export function rowFieldRows(field, catalog) {
+  return fieldItems(rowFieldsOf(field), catalog);
+}
+
+function fieldItems(fields, catalog) {
   const typesByKey = Object.fromEntries(catalog.map((type) => [type.key, type]));
 
-  return fieldsOf(step).map((field, index) => ({
+  return fields.map((field, index) => ({
     key: typeof field?.id === 'string' && field.id !== '' ? field.id : `index-${index}`,
     label: textOf(field?.label) || textOf(field?.name),
     typeLabel: typesByKey[field?.type]?.title ?? textOf(field?.type),

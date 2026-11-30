@@ -23,11 +23,11 @@ const styles = {
  * Settings of the selected field, rendered with Sulu's own form fields from the field type's metadata (ADR 014).
  * `schema` is `null` for a field type that is not registered: its settings are shown as kept, not editable.
  */
-function FieldSettings({ field, typeLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, onChange, onFinish, onBack }) {
+function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, onChange, onFinish, onBack }) {
   const groups = schema ? settingsGroups(schema) : [];
 
   return h('div', { style: styles.panel },
-    h('div', { style: styles.back }, h(Button, { skin: 'link', icon: 'su-angle-left', onClick: onBack }, t('step_settings'))),
+    h('div', { style: styles.back }, h(Button, { skin: 'link', icon: 'su-angle-left', onClick: onBack }, backLabel ?? t('step_settings'))),
     h('p', { style: styles.type },
       h('span', { style: styles.typeLabel }, t('field_type')),
       h('span', { style: styles.typeName }, typeLabel),

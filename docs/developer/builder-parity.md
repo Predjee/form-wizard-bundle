@@ -77,17 +77,17 @@ new files on their own.
 | Checkbox with price (`checkbox_with_price`) | `price`, `defaultChecked`, `receiptLabel` | FW-906 | Done |
 | Yes/no with price (`radio_with_price`) | `yesLabel`, `noLabel`, `receiptLabelYes`, `receiptLabelNo`, `price` | FW-906 | Done |
 | Quantity with price (`quantity_with_price`) | `price`, quantity limits, `receiptLabel` | FW-906 | Done |
-| Repeatable group (`wizard_repeatable_group`) | `minRows`, `maxRows`, `addLabel`, `removeLabel`, `rowFields` | FW-908 | Open |
+| Repeatable group (`wizard_repeatable_group`) | `minRows`, `maxRows`, `addLabel`, `removeLabel`, `rowFields` | FW-908 | Done |
 
 ## Repeatable groups and options
 
 | Capability | Builder ticket | Status |
 |------------|----------------|--------|
-| Row fields shown inside the group; add, reorder, edit, delete them | FW-908 | Open |
-| Only types allowed inside a group are offered (`isAllowedInsideRepeatableGroup()`) | FW-908 | Open |
-| Row conditions (`conditions` on a row field) | FW-908 | Open |
-| Minimum and maximum rows | FW-908 | Open |
-| Dependent options, *Show this option if…* (`conditions` on a choice option) | FW-908 | Open |
+| Row fields shown inside the group; add, reorder, edit, delete them | FW-908 | Done |
+| Only types allowed inside a group are offered (`isAllowedInsideRepeatableGroup()`) | FW-908 | Done |
+| Row conditions (`conditions` on a row field) | FW-908 | Done |
+| Minimum and maximum rows | FW-908 | Done |
+| Dependent options, *Show this option if…* (`conditions` on a choice option) | FW-908 | Done |
 
 ## Extension and data safety
 
