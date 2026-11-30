@@ -275,8 +275,12 @@ class StepsBuilder extends React.Component {
     }
   }
 
+  stepTitleHasError(index) {
+    return Boolean(toJS(this.props.error)?.[index]?.title);
+  }
+
   stepHasError(index, problems) {
-    return Boolean(toJS(this.props.error)?.[index]?.title) || problems.some((problem) => problem.step === index);
+    return this.stepTitleHasError(index) || problems.some((problem) => problem.step === index);
   }
 
   analysisOf(steps) {
@@ -879,7 +883,7 @@ class StepsBuilder extends React.Component {
       return this.renderFieldSettings(builder);
     }
 
-    const titleError = this.stepHasError(builder.selectedStep);
+    const titleError = this.stepTitleHasError(builder.selectedStep);
 
     return h('div', { 'data-fw-focus': 'step-settings', style: styles.settings }, h(Form, null,
       h(Form.Field, { id: 'fw-builder-step-title', label: t('step_title'), required: true, error: titleError ? t('step_title_required') : undefined },
