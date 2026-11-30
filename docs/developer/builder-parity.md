@@ -37,6 +37,7 @@ new files on their own.
 | Reorder steps | FW-903 | Done |
 | Delete a step (at least one step remains) | FW-903 | Done |
 | Step conditions, *When to show this step?* (`conditions`, all/any) | FW-907 | Done |
+| Keyboard-only use: focus kept after add, move, duplicate and delete; changes announced to screen readers | FW-913 | Done |
 
 ## Fields: shared settings
 

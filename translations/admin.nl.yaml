@@ -132,6 +132,15 @@ yiggle_form_wizard:
       duplicate_field: Dupliceren
       delete_field: Verwijderen
       dismiss_warning: 'Deze melding verbergen'
+      announce:
+        step_added: 'Stap toegevoegd'
+        step_moved: 'Stap "{title}" verplaatst naar positie {position} van {count}'
+        step_deleted: 'Stap "{title}" verwijderd'
+        field_added: 'Veld "{label}" toegevoegd'
+        field_moved: 'Veld "{label}" verplaatst naar positie {position} van {count}'
+        field_moved_to_step: 'Veld "{label}" verplaatst naar stap "{step}"'
+        field_duplicated: 'Veld "{label}" gedupliceerd'
+        field_deleted: 'Veld "{label}" verwijderd'
       move_warning_dependents: 'Deze onderdelen worden alleen getoond afhankelijk van "{label}", maar staan er nu vóór. Zichtbaarheidsregels werken alleen met eerdere velden, dus zet ze erna of pas hun regels aan:'
       move_warning_sources: '"{label}" wordt alleen getoond afhankelijk van velden die er nu na komen. Zet het terug of pas de zichtbaarheidsregel aan:'
       move_warning_mail: 'Ontvangers of tekstblokken in de mail worden alleen gebruikt afhankelijk van "{label}". Controleer die regels op het tabblad E-mail Instellingen.'

@@ -20,6 +20,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - `yiggle:form-wizard:validate` also reports empty steps, fields without a label, repeatable groups without fields and required fields whose visibility rules contradict each other.
 - Editing a live form safely: the builder notes when a published form has submissions, and a save on any form tab that started from an older version of the form is refused with "Someone else changed this form" instead of overwriting the other editor's changes. The form admin API returns `revision`; a `PUT` with an older one answers `409`.
 - Preview from the builder: *Preview* on the *Details* and *Steps* tabs opens the saved form in a new tab as visitors see it, also when unpublished, marked *Preview*. Finishing a preview stores no submission and sends no mails, payments or webhooks. A new admin endpoint `GET /admin/api/fw/forms/{id}/preview-link` (form view permission) returns a signed link to the website route `/_wizard/form-preview/{id}`; theme hook `preview_banner`.
+- Builder keyboard and screen reader support: after adding, moving, duplicating or deleting a step or field, keyboard focus stays on the item you work on instead of jumping to the top of the page, every change is announced to screen readers, focused buttons get a visible outline, and the field type search has a label.
 
 ### Changed
 - The visibility rule of a field in the block editor is titled *When to show this field?* (was *When to show?*).

@@ -41,6 +41,14 @@ website address of the admin's host and stays available in that browser for an h
 Each step is one page of the wizard, with a title and optional instructions. Visitors move forward with *Next* and back
 with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see.
 
+### Working with the keyboard
+
+Everything in the builder works without a mouse. *Tab* moves through the steps, the fields of the selected step and
+then the settings. Instead of dragging, use the arrow buttons next to a step or field, or *Move to step* below a
+selected field. After moving, adding, duplicating or deleting, the keyboard stays where you were working: on the moved
+item, on the new or copied field, or on the next item after a delete. *Escape* closes the list of field types. Screen
+readers announce every change, for example "Field "Email" moved to position 2 of 5".
+
 ## Fields
 
 | Field type | Use it for |

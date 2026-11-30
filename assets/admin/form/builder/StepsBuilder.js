@@ -18,6 +18,7 @@ import {
   addField, canMoveField, duplicateField, fieldDeleteImpact, MAIL_SETTING_KEYS, moveField, moveWarnings, removeField,
   updateField,
 } from './builderFields';
+import { focusId, focusMarked, itemKey, moveButtonAfter, positionAfterDelete } from './builderFocus';
 import { conditionFieldTypes, conditionStatus } from './conditionStatus';
 import { definitionProblems, serverProblem } from './definitionProblems';
 import { isNameLocked, isSaved, savedNames, submissionsOf } from './fieldNames';
@@ -53,7 +54,7 @@ const styles = {
   stepBadge: { flex: '0 0 auto', color: '#666' },
   badges: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 4 },
   badge: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #e1e1e1', borderRadius: 10, background: '#fff', color: '#666', fontSize: 11, lineHeight: '18px' },
-  badgeBroken: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #f0c36d', borderRadius: 10, background: '#fdf6e3', color: '#b26a00', fontSize: 11, lineHeight: '18px' },
+  badgeBroken: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #f0c36d', borderRadius: 10, background: '#fdf6e3', color: '#8a5300', fontSize: 11, lineHeight: '18px' },
   settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: '1px solid #e1e1e1' },
   settingsGroupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
   stepActions: { display: 'flex', flex: '0 0 auto', alignItems: 'center' },
@@ -104,7 +105,11 @@ const styles = {
   }),
   problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? '#cf3839' : '#333' }),
   dialogList: { margin: '8px 0 0', paddingLeft: 20, textAlign: 'left' },
+  visuallyHidden: { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 },
 };
+
+// Inline styles cannot target :focus-visible, and the host admin may reset outlines on native controls.
+const focusStyle = '.fw-steps-builder button:focus-visible, .fw-steps-builder select:focus-visible { outline: 2px solid #52b6ca; outline-offset: 1px; }';
 
 const empty = (text, iconName) =>
   h('p', { style: styles.empty }, iconName ? icon(iconName, styles.emptyIcon) : null, text);
@@ -113,8 +118,16 @@ const empty = (text, iconName) =>
 const icon = (name, style) => h('span', { 'aria-hidden': true, style }, h(Icon, { name }));
 
 // Native button: Sulu's Button does not pass an accessible label through.
-const iconButton = (name, label, onClick, disabled = false) =>
-  h('button', { type: 'button', onClick, disabled, 'aria-label': label, title: label, style: styles.iconButton(disabled) }, icon(name));
+const iconButton = (name, label, onClick, disabled = false, focus = undefined) =>
+  h('button', { type: 'button', onClick, disabled, 'aria-label': label, title: label, 'data-fw-focus': focus, style: styles.iconButton(disabled) }, icon(name));
+
+const fieldKeyAt = (steps, step, field) => itemKey(fieldsOf(steps[step])[field], field);
+const rowKeyAt = (steps, step, field, row) => `${fieldKeyAt(steps, step, field)}/${itemKey(rowFieldsOf(fieldsOf(steps[step])[field])[row], row)}`;
+const fieldLabelAt = (step, field) => fieldRows(step, [])[field]?.label || t('untitled_field');
+const rowLabelAt = (group, row) => rowFieldRows(group, [])[row]?.label || t('untitled_field');
+
+// Marks a Sulu component, which does not pass data attributes through, as a focus target.
+const focusable = (id, child) => h('span', { 'data-fw-focus': id }, child);
 
 // FormInspector has no way to remove a save handler, so each form registers one that calls its current builder.
 const savedListeners = new WeakMap();
@@ -129,15 +142,16 @@ class StepsBuilder extends React.Component {
     fieldDrag: null, fieldDropIndex: null, fieldDropStep: null, deleteField: null, moveWarning: null,
     selectedRow: null, rowPalette: null, deleteRow: null,
     usage: null, saved: new Map(), unlockedNames: [], nameDialog: null, serverProblem: null, problemsOpen: false,
+    announcement: null,
   };
 
   stopSaveResult = () => {};
 
-  addFieldButton = null;
-
   mounted = false;
 
-  addRowFieldButtons = {};
+  root = null;
+
+  pendingFocus = null;
 
   componentDidMount() {
     const { formInspector } = this.props;
@@ -153,6 +167,12 @@ class StepsBuilder extends React.Component {
     this.mounted = true;
     this.setState({ saved: formInspector?.id ? savedNames(toJS(this.props.value)) : new Map() });
     this.loadUsage();
+  }
+
+  componentDidUpdate() {
+    if (this.pendingFocus !== null && focusMarked(this.root, this.pendingFocus)) {
+      this.pendingFocus = null;
+    }
   }
 
   componentWillUnmount() {
@@ -232,6 +252,14 @@ class StepsBuilder extends React.Component {
     this.props.onFinish?.();
   }
 
+  // Focus moves once its target is rendered (componentDidUpdate); the live region reads the announcement.
+  afterAction(focus, announcement = null) {
+    this.pendingFocus = focus;
+    if (announcement !== null) {
+      this.setState(({ announcement: previous }) => ({ announcement: { id: (previous?.id ?? 0) + 1, text: announcement } }));
+    }
+  }
+
   stepHasError(index, problems) {
     return Boolean(toJS(this.props.error)?.[index]?.title) || problems.some((problem) => problem.step === index);
   }
@@ -247,6 +275,14 @@ class StepsBuilder extends React.Component {
     if (problem.step === null) {
       return;
     }
+    const { steps } = this.builder;
+    let target = focusId('step', itemKey(steps[problem.step], problem.step));
+    if (problem.row !== null) {
+      target = focusId('row', rowKeyAt(steps, problem.step, problem.field, problem.row));
+    } else if (problem.field !== null) {
+      target = focusId('field', fieldKeyAt(steps, problem.step, problem.field));
+    }
+    this.afterAction(target);
     this.setState({ selectedStep: problem.step, selectedField: problem.field, selectedRow: problem.row, rowPalette: null });
   }
 
@@ -294,7 +330,7 @@ class StepsBuilder extends React.Component {
       h('button', {
         type: 'button',
         'aria-expanded': open,
-        'aria-controls': listId,
+        'aria-controls': open ? listId : undefined,
         onClick: () => this.setState({ problemsOpen: !open }),
         style: styles.problemsToggle,
       },
@@ -313,19 +349,45 @@ class StepsBuilder extends React.Component {
       })) : null);
   }
 
-  handleAdd = () => this.finish(addStep(this.builder, uuidV7()));
+  handleAdd = () => {
+    this.afterAction('step-settings', t('announce.step_added'));
+    this.finish(addStep(this.builder, uuidV7()));
+  };
 
-  handleMove(from, to) {
-    this.finish(moveStep(this.builder, from, to));
+  handleMove(from, to, direction = null) {
+    const builder = this.builder;
+    const next = moveStep(builder, from, to);
+    if (next === builder) {
+      return;
+    }
+
+    const count = next.steps.length;
+    const key = itemKey(next.steps[to], to);
+    this.afterAction(
+      direction === null ? null : focusId(`step-${moveButtonAfter(direction, to, count)}`, key),
+      t('announce.step_moved', { title: stepTitle(next.steps[to]) || t('untitled_step'), position: to + 1, count }),
+    );
+    this.finish(next);
   }
 
   handleDeleteConfirm = () => {
     const { deleteIndex } = this.state;
+    const builder = this.builder;
+    const next = removeStep(builder, deleteIndex);
+    const position = positionAfterDelete(deleteIndex, next.steps.length);
+    this.afterAction(
+      position === null ? 'add-step' : focusId('step', itemKey(next.steps[position], position)),
+      t('announce.step_deleted', { title: stepTitle(builder.steps[deleteIndex]) || t('untitled_step') }),
+    );
     this.setState({ deleteIndex: null });
-    this.finish(removeStep(this.builder, deleteIndex));
+    this.finish(next);
   };
 
-  handleDeleteCancel = () => this.setState({ deleteIndex: null });
+  handleDeleteCancel = () => {
+    const { deleteIndex } = this.state;
+    this.afterAction(focusId('step-delete', itemKey(this.builder.steps[deleteIndex], deleteIndex)));
+    this.setState({ deleteIndex: null });
+  };
 
   handleStepChange(key, value) {
     const builder = this.builder;
@@ -356,7 +418,11 @@ class StepsBuilder extends React.Component {
 
   handleFieldFinish = (dataPath, schemaPath) => this.props.onFinish?.(dataPath, schemaPath);
 
-  handleFieldDeselect = () => this.setState({ selectedField: null, selectedRow: null });
+  handleFieldDeselect = () => {
+    const builder = this.builder;
+    this.afterAction(focusId('field', fieldKeyAt(builder.steps, builder.selectedStep, builder.selectedField)));
+    this.setState({ selectedField: null, selectedRow: null });
+  };
 
   handleRowFieldChange = (key, value) => {
     const builder = this.builder;
@@ -365,83 +431,150 @@ class StepsBuilder extends React.Component {
     this.commit(updateRowField(builder, builder.selectedRow, key, value, follow));
   };
 
-  handleRowDeselect = () => this.setState({ selectedRow: null });
+  handleRowDeselect = () => {
+    const builder = this.builder;
+    this.afterAction(focusId('row', rowKeyAt(builder.steps, builder.selectedStep, builder.selectedField, builder.selectedRow)));
+    this.setState({ selectedRow: null });
+  };
 
   handleRowPaletteClose = () => {
     const field = this.state.rowPalette;
+    this.afterAction(focusId('add-row', fieldKeyAt(this.builder.steps, this.builder.selectedStep, field)));
     this.setState({ rowPalette: null });
-    this.addRowFieldButtons[field]?.focus();
   };
 
   handleRowTypeSelect(field, type) {
     const title = fieldTypeCatalog(this.props.types).find((candidate) => candidate.key === type)?.title ?? type;
+    const next = addRowField(this.groupState(field), type, title);
+    this.afterAction(focusId('row', rowKeyAt(next.steps, next.selectedStep, field, next.selectedRow)), t('announce.field_added', { label: title }));
     this.setState({ rowPalette: null });
-    this.finishRow(addRowField(this.groupState(field), type, title));
-    this.addRowFieldButtons[field]?.focus();
+    this.finishRow(next);
   }
 
-  handleRowMove(field, from, to) {
-    this.finishRow(moveRowField(this.groupState(field), from, to));
+  handleRowMove(field, from, to, direction) {
+    const state = this.groupState(field);
+    const next = moveRowField(state, from, to);
+    if (next === state) {
+      return;
+    }
+
+    const group = fieldsOf(selectedStep(next))[field];
+    const count = rowFieldsOf(group).length;
+    this.afterAction(
+      focusId(`row-${moveButtonAfter(direction, to, count)}`, rowKeyAt(next.steps, next.selectedStep, field, to)),
+      t('announce.field_moved', { label: rowLabelAt(group, to), position: to + 1, count }),
+    );
+    this.finishRow(next);
   }
 
   handleRowDuplicate(field, row) {
-    this.finishRow(duplicateRowField(this.groupState(field), row));
+    const next = duplicateRowField(this.groupState(field), row);
+    const group = fieldsOf(selectedStep(next))[field];
+    this.afterAction(focusId('row', rowKeyAt(next.steps, next.selectedStep, field, next.selectedRow)), t('announce.field_duplicated', { label: rowLabelAt(group, row) }));
+    this.finishRow(next);
   }
 
   handleRowDeleteConfirm = () => {
     const { deleteRow } = this.state;
+    const state = this.groupState(deleteRow.field);
+    const label = rowLabelAt(fieldsOf(selectedStep(state))[deleteRow.field], deleteRow.row);
+    const next = removeRowField(state, deleteRow.row);
+    const remaining = rowFieldsOf(fieldsOf(selectedStep(next))[deleteRow.field]).length;
+    const position = positionAfterDelete(deleteRow.row, remaining);
+    this.afterAction(
+      position === null
+        ? focusId('add-row', fieldKeyAt(next.steps, next.selectedStep, deleteRow.field))
+        : focusId('row', rowKeyAt(next.steps, next.selectedStep, deleteRow.field, position)),
+      t('announce.field_deleted', { label }),
+    );
     this.setState({ deleteRow: null });
-    this.finishRow(removeRowField(this.groupState(deleteRow.field), deleteRow.row));
+    this.finishRow(next);
   };
 
-  handleRowDeleteCancel = () => this.setState({ deleteRow: null });
+  handleRowDeleteCancel = () => {
+    const { deleteRow } = this.state;
+    const builder = this.builder;
+    this.afterAction(focusId('row-delete', rowKeyAt(builder.steps, builder.selectedStep, deleteRow.field, deleteRow.row)));
+    this.setState({ deleteRow: null });
+  };
 
   handlePaletteToggle = () => this.setState(({ paletteOpen }) => ({ paletteOpen: !paletteOpen }));
 
   handlePaletteClose = () => {
+    this.afterAction('add-field');
     this.setState({ paletteOpen: false });
-    this.addFieldButton?.focus();
   };
 
   handleFieldTypeSelect = (type) => {
     const title = fieldTypeCatalog(this.props.types).find((candidate) => candidate.key === type)?.title ?? type;
+    const next = addField(this.builder, type, title, uuidV7());
+    this.afterAction(focusId('field', fieldKeyAt(next.steps, next.selectedStep, next.selectedField)), t('announce.field_added', { label: title }));
     this.setState({ paletteOpen: false, moveWarning: null });
-    this.finish(addField(this.builder, type, title, uuidV7()));
-    this.addFieldButton?.focus();
+    this.finish(next);
   };
 
-  handleFieldMove(from, to) {
+  // `focus` is the move button used ('up' or 'down'), 'select' for *Move to step*, or null for dragging.
+  handleFieldMove(from, to, focus = null) {
     const builder = this.builder;
     const next = moveField(builder, from, to);
     if (next === builder) {
       return;
     }
 
-    this.finish(next);
     const at = { step: next.selectedStep, field: next.selectedField };
+    const label = fieldLabelAt(next.steps[at.step], at.field);
+    const count = fieldsOf(next.steps[at.step]).length;
+    const key = fieldKeyAt(next.steps, at.step, at.field);
+    let target = null;
+    if (focus === 'select') {
+      target = focusId('field', key);
+    } else if (focus !== null) {
+      target = focusId(`field-${moveButtonAfter(focus, at.field, count)}`, key);
+    }
+    this.afterAction(target, at.step === from.step
+      ? t('announce.field_moved', { label, position: at.field + 1, count })
+      : t('announce.field_moved_to_step', { label, step: stepTitle(next.steps[at.step]) || t('untitled_step') }));
+
+    this.finish(next);
     const warnings = moveWarnings(next.steps, at, this.mailSettings, builder.steps[from.step]?.id ?? null);
     const show = warnings.dependents.length > 0 || warnings.sources.length > 0 || warnings.mail;
-    const label = fieldRows(next.steps[at.step], [])[at.field]?.label || t('untitled_field');
     this.setState({ moveWarning: show ? { ...warnings, label } : null });
   }
 
   handleFieldMoveToStep(index, value) {
     if (value !== '') {
-      this.handleFieldMove({ step: this.builder.selectedStep, field: index }, { step: Number(value) });
+      this.handleFieldMove({ step: this.builder.selectedStep, field: index }, { step: Number(value) }, 'select');
     }
   }
 
   handleFieldDuplicate(index) {
-    this.finish(duplicateField(this.builder, index, uuidV7()));
+    const builder = this.builder;
+    const next = duplicateField(builder, index, uuidV7());
+    this.afterAction(
+      focusId('field', fieldKeyAt(next.steps, next.selectedStep, next.selectedField)),
+      t('announce.field_duplicated', { label: fieldLabelAt(selectedStep(builder), index) }),
+    );
+    this.finish(next);
   }
 
   handleFieldDeleteConfirm = () => {
     const { deleteField } = this.state;
+    const builder = this.builder;
+    const next = removeField(builder, deleteField);
+    const position = positionAfterDelete(deleteField, fieldsOf(selectedStep(next)).length);
+    this.afterAction(
+      position === null ? 'add-field' : focusId('field', fieldKeyAt(next.steps, next.selectedStep, position)),
+      t('announce.field_deleted', { label: fieldLabelAt(selectedStep(builder), deleteField) }),
+    );
     this.setState({ deleteField: null, moveWarning: null });
-    this.finish(removeField(this.builder, deleteField));
+    this.finish(next);
   };
 
-  handleFieldDeleteCancel = () => this.setState({ deleteField: null });
+  handleFieldDeleteCancel = () => {
+    const builder = this.builder;
+    this.afterAction(focusId('field-delete', fieldKeyAt(builder.steps, builder.selectedStep, this.state.deleteField)));
+    this.setState({ deleteField: null });
+  };
 
   handleWarningDismiss = () => this.setState({ moveWarning: null });
 
@@ -542,14 +675,16 @@ class StepsBuilder extends React.Component {
     return h('ol', { style: styles.list }, builder.steps.map((step, index) => {
       const selected = index === builder.selectedStep;
       const title = stepTitle(step) || t('untitled_step');
+      const key = itemKey(step, index);
       const dropTarget = this.state.dropIndex === index && this.state.dragIndex !== index;
       const fieldTarget = this.state.fieldDropStep === index;
 
-      return h('li', { key: step?.id || `index-${index}`, style: styles.stepItem(dropTarget, fieldTarget), ...this.dragProps(index) },
+      return h('li', { key, style: styles.stepItem(dropTarget, fieldTarget), ...this.dragProps(index) },
         icon('su-more', styles.dragHandle),
         h('button', {
           type: 'button',
           'aria-current': selected ? 'step' : undefined,
+          'data-fw-focus': focusId('step', key),
           onClick: () => this.selectStepAt(index),
           style: styles.stepButton(selected),
         },
@@ -560,9 +695,9 @@ class StepsBuilder extends React.Component {
           ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), style: styles.stepError }, h(Icon, { name: 'su-exclamation-triangle' }))
           : null),
         h('span', { style: styles.stepActions },
-          iconButton('su-angle-up', t('move_up', { title }), () => this.handleMove(index, index - 1), index === 0),
-          iconButton('su-angle-down', t('move_down', { title }), () => this.handleMove(index, index + 1), index === last),
-          iconButton('su-trash-alt', removable ? t('delete_step', { title }) : t('last_step'), () => this.setState({ deleteIndex: index }), !removable)),
+          iconButton('su-angle-up', t('move_up', { title }), () => this.handleMove(index, index - 1, 'up'), index === 0, focusId('step-up', key)),
+          iconButton('su-angle-down', t('move_down', { title }), () => this.handleMove(index, index + 1, 'down'), index === last, focusId('step-down', key)),
+          iconButton('su-trash-alt', removable ? t('delete_step', { title }) : t('last_step'), () => this.setState({ deleteIndex: index }), !removable, focusId('step-delete', key))),
       );
     }));
   }
@@ -582,7 +717,7 @@ class StepsBuilder extends React.Component {
       const selected = index === builder.selectedField;
       const label = row.label || t('untitled_field');
       const dropTarget = fieldDropIndex === index && fieldDrag?.step === builder.selectedStep && fieldDrag.field !== index;
-      const move = (to) => this.handleFieldMove({ step: builder.selectedStep, field: index }, { step: builder.selectedStep, field: to });
+      const move = (to, direction) => this.handleFieldMove({ step: builder.selectedStep, field: index }, { step: builder.selectedStep, field: to }, direction);
 
       return h('li', { key: row.key, style: styles.fieldItem(selected, dropTarget), ...this.fieldDragProps(index) },
         h('div', { style: styles.fieldRow },
@@ -590,6 +725,7 @@ class StepsBuilder extends React.Component {
           h('button', {
             type: 'button',
             'aria-current': selected ? 'true' : undefined,
+            'data-fw-focus': focusId('field', row.key),
             onClick: () => this.setState({ selectedField: selected && builder.selectedRow === null ? null : index, selectedRow: null }),
             style: styles.fieldButton,
           },
@@ -599,9 +735,9 @@ class StepsBuilder extends React.Component {
             h('span', { style: styles.fieldType }, row.typeLabel),
             this.renderConditionBadge(conditionStatus(builder.steps, builder.selectedStep, index, fieldTypes)))),
           h('span', { style: styles.stepActions },
-            iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1), index === 0),
-            iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1), index === last))),
-        selected ? this.renderFieldActions(builder, index, label) : null,
+            iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1, 'up'), index === 0, focusId('field-up', row.key)),
+            iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1, 'down'), index === last, focusId('field-down', row.key)))),
+        selected ? this.renderFieldActions(builder, index, label, row.key) : null,
         this.renderRowFields(builder, index, label),
       );
     }));
@@ -619,18 +755,21 @@ class StepsBuilder extends React.Component {
     const fieldTypes = conditionFieldTypes(this.props.types);
     const paletteOpen = this.state.rowPalette === fieldIndex;
     const headingId = `fw-builder-row-fields-${fieldIndex}`;
+    const groupKey = itemKey(group, fieldIndex);
 
     return h('div', { role: 'group', 'aria-labelledby': headingId, style: styles.rowGroup },
       h('h4', { id: headingId, style: styles.rowHeading }, t('row_fields', { label: groupLabel })),
       rows.length === 0 ? h('p', { style: styles.rowEmpty }, t('no_row_fields')) : h('ul', { style: styles.rowList }, rows.map((row, rowIndex) => {
         const selected = builder.selectedField === fieldIndex && builder.selectedRow === rowIndex;
         const label = row.label || t('untitled_field');
+        const key = `${groupKey}/${row.key}`;
 
         return h('li', { key: row.key, style: styles.fieldItem(selected, false) },
           h('div', { style: styles.fieldRow },
             h('button', {
               type: 'button',
               'aria-current': selected ? 'true' : undefined,
+              'data-fw-focus': focusId('row', key),
               onClick: () => this.setState({ selectedField: fieldIndex, selectedRow: selected ? null : rowIndex }),
               style: styles.fieldButton,
             },
@@ -640,25 +779,25 @@ class StepsBuilder extends React.Component {
               h('span', { style: styles.fieldType }, row.typeLabel),
               this.renderConditionBadge(conditionStatus(builder.steps, builder.selectedStep, fieldIndex, fieldTypes, rowIndex)))),
             h('span', { style: styles.stepActions },
-              iconButton('su-angle-up', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1), rowIndex === 0),
-              iconButton('su-angle-down', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1), rowIndex === last))),
+              iconButton('su-angle-up', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1, 'up'), rowIndex === 0, focusId('row-up', key)),
+              iconButton('su-angle-down', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1, 'down'), rowIndex === last, focusId('row-down', key)))),
           selected
             ? h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), style: styles.rowToolbar },
               h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleRowDuplicate(fieldIndex, rowIndex) }, t('duplicate_field')),
-              h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteRow: { field: fieldIndex, row: rowIndex } }) }, t('delete_field')))
+              focusable(focusId('row-delete', key), h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteRow: { field: fieldIndex, row: rowIndex } }) }, t('delete_field'))))
             : null,
         );
       })),
-      h(Button, {
+      focusable(focusId('add-row', groupKey), h(Button, {
         skin: 'link',
         icon: 'su-plus-circle',
         active: paletteOpen,
         showDropdownIcon: true,
-        buttonRef: (button) => { this.addRowFieldButtons[fieldIndex] = button; },
         onClick: () => this.setState({ rowPalette: paletteOpen ? null : fieldIndex }),
-      }, t('add_row_field')),
+      }, t('add_row_field'))),
       paletteOpen
         ? h(FieldPalette, {
+          id: `fw-palette-row-${fieldIndex}`,
           catalog: rowTypeCatalog(catalog, this.props.types, group.type),
           onSelect: (type) => this.handleRowTypeSelect(fieldIndex, type),
           onClose: this.handleRowPaletteClose,
@@ -667,7 +806,7 @@ class StepsBuilder extends React.Component {
     );
   }
 
-  renderFieldActions(builder, index, label) {
+  renderFieldActions(builder, index, label, key) {
     const from = { step: builder.selectedStep, field: index };
     const selectId = `fw-builder-move-${index}`;
 
@@ -687,7 +826,7 @@ class StepsBuilder extends React.Component {
             })))
         : null,
       h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleFieldDuplicate(index) }, t('duplicate_field')),
-      h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteField: index }) }, t('delete_field')),
+      focusable(focusId('field-delete', key), h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteField: index }) }, t('delete_field'))),
     );
   }
 
@@ -725,7 +864,7 @@ class StepsBuilder extends React.Component {
 
     const titleError = this.stepHasError(builder.selectedStep);
 
-    return h('div', { style: styles.settings }, h(Form, null,
+    return h('div', { 'data-fw-focus': 'step-settings', style: styles.settings }, h(Form, null,
       h(Form.Field, { id: 'fw-builder-step-title', label: t('step_title'), required: true, error: titleError ? t('step_title_required') : undefined },
         h(Input, {
           id: 'fw-builder-step-title',
@@ -965,29 +1104,32 @@ class StepsBuilder extends React.Component {
     const builder = this.builder;
     const problems = this.problemsOf(builder.steps);
 
-    return h(React.Fragment, null,
+    const { announcement } = this.state;
+
+    return h('div', { className: 'fw-steps-builder', ref: (root) => { this.root = root; } },
+      h('style', null, focusStyle),
+      h('div', { role: 'status', style: styles.visuallyHidden }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
       this.renderLiveForm(),
       this.renderProblems(builder, problems),
       h(Grid, null,
         h(Grid.Item, { colSpan: 3 }, h('section', { 'aria-labelledby': 'fw-builder-steps', style: styles.column },
           h('div', { style: styles.header },
             h('h3', { id: 'fw-builder-steps', style: styles.heading }, t('steps')),
-            h(Button, { skin: 'link', icon: 'su-plus-circle', onClick: this.handleAdd }, t('add_step'))),
+            focusable('add-step', h(Button, { skin: 'link', icon: 'su-plus-circle', onClick: this.handleAdd }, t('add_step')))),
           this.renderSteps(builder, problems))),
         h(Grid.Item, { colSpan: 5 }, h('section', { 'aria-labelledby': 'fw-builder-fields', style: styles.column },
           h('div', { style: styles.header },
             h('h3', { id: 'fw-builder-fields', style: styles.heading }, t('fields')),
-            h(Button, {
+            focusable('add-field', h(Button, {
               skin: 'link',
               icon: 'su-plus-circle',
               active: this.state.paletteOpen,
               disabled: !selectedStep(builder),
               showDropdownIcon: true,
-              buttonRef: (button) => { this.addFieldButton = button; },
               onClick: this.handlePaletteToggle,
-            }, t('add_field'))),
+            }, t('add_field')))),
           this.state.paletteOpen && selectedStep(builder)
-            ? h(FieldPalette, { catalog: fieldTypeCatalog(this.props.types), onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
+            ? h(FieldPalette, { id: 'fw-palette', catalog: fieldTypeCatalog(this.props.types), onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
             : null,
           this.renderMoveWarning(),
           this.renderFields(builder))),

@@ -132,6 +132,15 @@ yiggle_form_wizard:
       duplicate_field: Duplicate
       delete_field: Delete
       dismiss_warning: 'Hide this message'
+      announce:
+        step_added: 'Step added'
+        step_moved: 'Step "{title}" moved to position {position} of {count}'
+        step_deleted: 'Step "{title}" deleted'
+        field_added: 'Field "{label}" added'
+        field_moved: 'Field "{label}" moved to position {position} of {count}'
+        field_moved_to_step: 'Field "{label}" moved to step "{step}"'
+        field_duplicated: 'Field "{label}" duplicated'
+        field_deleted: 'Field "{label}" deleted'
       move_warning_dependents: 'These parts are only shown depending on "{label}", but now come before it. Their visibility rules only work with fields that come earlier, so move them after it or change their rules:'
       move_warning_sources: '"{label}" is only shown depending on fields that now come after it. Move it back or change its visibility rule:'
       move_warning_mail: 'Mail recipients or text blocks are only used depending on "{label}". Check those rules on the Email Settings tab.'

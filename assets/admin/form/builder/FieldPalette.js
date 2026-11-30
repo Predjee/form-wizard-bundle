@@ -5,9 +5,9 @@ import { paletteGroups } from './builderState';
 
 /**
  * Grouped, searchable list of the field types an editor can add (ADR 014). Choosing a type calls `onSelect` with
- * its key; Escape calls `onClose`.
+ * its key; Escape calls `onClose`. `id` prefixes the element ids, so two open palettes do not share one.
  */
-export default function FieldPalette({ catalog, onSelect, onClose }) {
+export default function FieldPalette({ id, catalog, onSelect, onClose }) {
   const [query, setQuery] = useState('');
   const groups = paletteGroups(catalog, query);
 
@@ -19,7 +19,10 @@ export default function FieldPalette({ catalog, onSelect, onClose }) {
   };
 
   return h('div', { role: 'group', 'aria-label': t('add_field'), onKeyDown: handleKeyDown, style: styles.panel },
+    // Sulu's Input has no aria-label prop, so the search box gets a hidden label.
+    h('label', { htmlFor: `${id}-search`, style: styles.visuallyHidden }, t('search_field_types')),
     h(Input, {
+      id: `${id}-search`,
       autoFocus: true,
       icon: 'su-search',
       placeholder: t('search_field_types'),
@@ -30,8 +33,8 @@ export default function FieldPalette({ catalog, onSelect, onClose }) {
     }),
     groups.length === 0
       ? h('p', { role: 'status', style: styles.empty }, t('no_field_types_found'))
-      : groups.map((group) => h('div', { key: group.category, role: 'group', 'aria-labelledby': `fw-palette-${group.category}` },
-        h('h4', { id: `fw-palette-${group.category}`, style: styles.groupHeading }, t(`field_category.${group.category}`)),
+      : groups.map((group) => h('div', { key: group.category, role: 'group', 'aria-labelledby': `${id}-${group.category}` },
+        h('h4', { id: `${id}-${group.category}`, style: styles.groupHeading }, t(`field_category.${group.category}`)),
         h('ul', { style: styles.grid }, group.types.map((type) => h('li', { key: type.key },
           h('button', { type: 'button', onClick: () => onSelect(type.key), style: styles.type },
             h('span', { 'aria-hidden': true, style: styles.typeIcon }, h(Icon, { name: type.icon })),
@@ -55,4 +58,5 @@ const styles = {
   typeIcon: { flex: '0 0 auto', color: '#52b6ca' },
   typeTitle: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   empty: { margin: 0, padding: '12px 0', color: '#666', textAlign: 'center' },
+  visuallyHidden: { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 },
 };
