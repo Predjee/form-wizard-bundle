@@ -34,7 +34,7 @@ class WizardStep
     /**
      * @var Collection<int, WizardStepField>
      */
-    #[ORM\OneToMany(targetEntity: WizardStepField::class, mappedBy: 'step', cascade: ['persist', 'remove'], orphanRemoval: true)] // Interface!
+    #[ORM\OneToMany(targetEntity: WizardStepField::class, mappedBy: 'step', cascade: ['persist', 'remove'])]
     #[ORM\OrderBy([
         'position' => 'ASC',
     ])]

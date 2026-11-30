@@ -14,7 +14,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface
 
 /**
  * Synchronizes the form's steps and fields with the admin editor's structure. New steps and step fields
- * are persisted through the aggregate's cascades and removed ones through orphan removal.
+ * are persisted through the aggregate's cascades, removed steps through orphan removal. A step field keeps its
+ * uuid when the editor moves it to another step, so removed step fields are deleted explicitly.
  *
  * @internal
  */
@@ -26,6 +27,7 @@ final readonly class FormStructureSynchronizer
 
     public function __construct(
         private WizardFormRepositoryInterface $forms,
+        private StepFieldRemoverInterface $stepFields,
         private AdminConditionParser $conditions = new AdminConditionParser(),
     ) {
     }
@@ -39,9 +41,16 @@ final readonly class FormStructureSynchronizer
 
         /** @var array<string, WizardStep> $existingByUuid */
         $existingByUuid = [];
+        /** @var array<string, WizardStepField> $existingFields */
+        $existingFields = [];
         foreach ($form->getSteps() as $existingStep) {
             $existingByUuid[$existingStep->getUuid()] = $existingStep;
+            foreach ($existingStep->getStepFields() as $existingSf) {
+                $existingFields[$existingSf->getUuid()] = $existingSf;
+            }
         }
+        /** @var array<string, true> $keptFields */
+        $keptFields = [];
 
         /** @var array<string, true> $keep */
         $keep = [];
@@ -56,13 +65,20 @@ final readonly class FormStructureSynchronizer
             $step->setStepInstruction($stepInput->stepInstruction);
             $step->setConditions($this->conditions->parse($stepInput->conditions, $stepInput->title));
 
-            $this->syncFields($step, array_values($stepInput->fields));
+            $this->syncFields($step, array_values($stepInput->fields), $existingFields, $keptFields);
 
             if (! isset($existingByUuid[$stepUuid])) {
                 $form->addStep($step);
             }
 
             $keep[$stepUuid] = true;
+        }
+
+        foreach ($existingFields as $uuid => $existingSf) {
+            if (! isset($keptFields[$uuid])) {
+                $existingSf->getStep()->removeStepField($existingSf);
+                $this->stepFields->remove($existingSf);
+            }
         }
 
         foreach ($form->getSteps() as $existingStep) {
@@ -91,8 +107,10 @@ final readonly class FormStructureSynchronizer
 
     /**
      * @param list<WizardStepFieldInput> $fieldInputs
+     * @param array<string, WizardStepField> $existingFields the step fields of the whole form, by uuid
+     * @param array<string, true> $keptFields the uuids used so far in this save
      */
-    private function syncFields(WizardStep $step, array $fieldInputs): void
+    private function syncFields(WizardStep $step, array $fieldInputs, array $existingFields, array &$keptFields): void
     {
         $this->assertUniqueNames(
             array_map(static fn (WizardStepFieldInput $input): string => $input->name, $fieldInputs),
@@ -108,25 +126,21 @@ final readonly class FormStructureSynchronizer
             }
         }
 
-        /** @var array<string, WizardStepField> $existingByUuid */
-        $existingByUuid = [];
-        foreach ($step->getStepFields() as $existingSf) {
-            $existingByUuid[$existingSf->getUuid()] = $existingSf;
-        }
-
-        /** @var array<string, true> $keep */
-        $keep = [];
-
         foreach ($fieldInputs as $index => $fieldInput) {
             $sfUuid = $this->ensureUuid($fieldInput->id);
+            // A copied block carries the id of its original; the copy becomes a field of its own.
+            if (isset($keptFields[$sfUuid])) {
+                $sfUuid = $this->ensureUuid(null);
+            }
 
-            $sf = $existingByUuid[$sfUuid] ?? null;
+            $sf = $existingFields[$sfUuid] ?? null;
 
             if ($sf === null) {
                 $field = new WizardField();
                 $sf = new WizardStepField($step, $field, $sfUuid);
                 $step->addStepField($sf);
             } else {
+                $sf->moveTo($step);
                 $field = $sf->getField();
             }
 
@@ -139,13 +153,7 @@ final readonly class FormStructureSynchronizer
             $sf->setIncludeInCustomerMail($fieldInput->includeInCustomerMail ?? false);
             $sf->setConditions($this->conditions->parse($fieldInput->conditions, $fieldInput->label ?: $fieldInput->name));
 
-            $keep[$sfUuid] = true;
-        }
-
-        foreach ($step->getStepFields() as $existingSf) {
-            if (! isset($keep[$existingSf->getUuid()])) {
-                $step->removeStepField($existingSf);
-            }
+            $keptFields[$sfUuid] = true;
         }
     }
 

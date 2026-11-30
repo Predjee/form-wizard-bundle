@@ -42,9 +42,9 @@ new files on their own.
 
 | Capability | Builder ticket | Status |
 |------------|----------------|--------|
-| Add a field of any registered type | FW-904, FW-905 | Open |
-| Reorder fields within a step and move them to another step | FW-905 | Open |
-| Delete a field | FW-905 | Open |
+| Add a field of any registered type | FW-904, FW-905 | Done |
+| Reorder fields within a step and move them to another step | FW-905 | Done |
+| Delete a field | FW-905 | Done |
 | Label (`label`, required) | FW-906 | Open |
 | Name (`name`, unique, key of stored answers) | FW-906, FW-909 | Open |
 | Width (`width`: 100%, 75%, 66%, 50%, 33%, 25%) | FW-906 | Open |

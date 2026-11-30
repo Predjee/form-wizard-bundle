@@ -11,6 +11,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Visual form builder, step 1: with `yiggle_form_wizard.admin.form_editor: builder` the *Steps* tab shows the steps, the fields of the selected step and a settings panel side by side; the default stays `blocks`.
 - Visual form builder, steps: add a step after the selected one, edit its title and instruction, reorder steps by dragging or with *Move up* / *Move down*, and delete a step after a confirmation that names the fields and visibility rules it affects. A form keeps at least one step.
 - Visual form builder, field palette: *Add field* opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*, *Text & media* and *Advanced*, each with an icon. Field types choose their icon and group with the optional `FieldTypePresentationInterface`; custom field types without it are listed under *Advanced*.
+- Visual form builder, fields: add a field below the selected one or at the end of the step, reorder fields by dragging or with *Move up* / *Move down*, move a field to another step by dragging it onto the step or with *Move to step*, duplicate a field and delete it after a confirmation that names the visibility rules, mails and prefill link that use it. A move warns when a visibility rule would point to a field that no longer comes earlier.
+
+### Changed
+- A step field moved to another step keeps its uuid and settings on save. `WizardStep::removeStepField()` no longer deletes the step field through orphan removal; see [UPGRADE.md](UPGRADE.md).
 
 ### Fixed
 - A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.

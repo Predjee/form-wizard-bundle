@@ -95,6 +95,26 @@ yiggle_form_wizard:
       add_field: 'Veld toevoegen'
       search_field_types: 'Veldtypes zoeken'
       no_field_types_found: 'Geen veldtype gevonden voor je zoekopdracht.'
+      field_actions: 'Acties voor "{label}"'
+      move_to_step: 'Verplaatsen naar stap'
+      choose_step: 'Kies een stap…'
+      step_has_field_name: '{title} (heeft al een veld met deze naam)'
+      duplicate_field: Dupliceren
+      delete_field: Verwijderen
+      dismiss_warning: 'Deze melding verbergen'
+      move_warning_dependents: 'Deze onderdelen worden alleen getoond afhankelijk van "{label}", maar staan er nu vóór. Zichtbaarheidsregels werken alleen met eerdere velden, dus zet ze erna of pas hun regels aan:'
+      move_warning_sources: '"{label}" wordt alleen getoond afhankelijk van velden die er nu na komen. Zet het terug of pas de zichtbaarheidsregel aan:'
+      move_warning_mail: 'Ontvangers of tekstblokken in de mail worden alleen gebruikt afhankelijk van "{label}". Controleer die regels op het tabblad E-mail Instellingen.'
+      delete_field_dialog_title: 'Veld "{label}" verwijderen?'
+      delete_field_dialog_text: 'Het veld en de instellingen ervan worden uit deze stap verwijderd.'
+      delete_field_dialog_conditions: 'Deze onderdelen van het formulier worden alleen getoond afhankelijk van dit veld. Controleer na het verwijderen hun zichtbaarheidsregels:'
+      delete_field_dialog_mails: 'Deze mails gebruiken dit veld. Controleer ze na het verwijderen op het tabblad E-mail Instellingen:'
+      delete_field_dialog_prefill: 'Links die dit veld invullen met de naam "{name}" vullen niets meer in.'
+      mail_kind:
+        admin: 'Mail naar ons'
+        customer: 'Mail naar de klant'
+        payment_failed: 'Mail bij een mislukte betaling'
+        payment_reminder: 'Betaalherinnering'
       field_category:
         basic: Basis
         choice: Keuzes

@@ -95,6 +95,26 @@ yiggle_form_wizard:
       add_field: 'Add field'
       search_field_types: 'Search field types'
       no_field_types_found: 'No field type matches your search.'
+      field_actions: 'Actions for "{label}"'
+      move_to_step: 'Move to step'
+      choose_step: 'Choose a step…'
+      step_has_field_name: '{title} (already has a field with this name)'
+      duplicate_field: Duplicate
+      delete_field: Delete
+      dismiss_warning: 'Hide this message'
+      move_warning_dependents: 'These parts are only shown depending on "{label}", but now come before it. Their visibility rules only work with fields that come earlier, so move them after it or change their rules:'
+      move_warning_sources: '"{label}" is only shown depending on fields that now come after it. Move it back or change its visibility rule:'
+      move_warning_mail: 'Mail recipients or text blocks are only used depending on "{label}". Check those rules on the Email Settings tab.'
+      delete_field_dialog_title: 'Delete field "{label}"?'
+      delete_field_dialog_text: 'The field and its settings are removed from this step.'
+      delete_field_dialog_conditions: 'These parts of the form are only shown depending on this field. After deleting, check their visibility rules:'
+      delete_field_dialog_mails: 'These mails use this field. After deleting, check them on the Email Settings tab:'
+      delete_field_dialog_prefill: 'Links that fill in this field with the name "{name}" will no longer fill anything in.'
+      mail_kind:
+        admin: 'Mail to us'
+        customer: 'Mail to the customer'
+        payment_failed: 'Mail when the payment fails'
+        payment_reminder: 'Payment reminder'
       field_category:
         basic: Basic
         choice: Choices

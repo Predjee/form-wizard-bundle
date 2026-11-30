@@ -5,7 +5,7 @@
 const DEFAULT_FIELD_ICON = 'su-pen';
 
 export function load(value) {
-  return { steps: Array.isArray(value) ? value : [], selectedStep: 0 };
+  return { steps: Array.isArray(value) ? value : [], selectedStep: 0, selectedField: null };
 }
 
 export function save(state) {
@@ -17,7 +17,16 @@ export function selectStep(state, index) {
     return state;
   }
 
-  return { ...state, selectedStep: index };
+  return index === state.selectedStep ? state : { ...state, selectedStep: index, selectedField: null };
+}
+
+/**
+ * Selects a field of the selected step by position; `null` selects none.
+ */
+export function selectField(state, index) {
+  const valid = index === null || (Number.isInteger(index) && index >= 0 && index < fieldsOf(selectedStep(state)).length);
+
+  return valid ? { ...state, selectedField: index } : state;
 }
 
 export function selectedStep(state) {
@@ -33,7 +42,7 @@ export function addStep(state, newId) {
   const position = state.steps.length === 0 ? 0 : state.selectedStep + 1;
   const step = { id: newId, type: 'step', title: '', stepInstruction: '', fields: [] };
 
-  return { ...state, steps: [...state.steps.slice(0, position), step, ...state.steps.slice(position)], selectedStep: position };
+  return { ...state, steps: [...state.steps.slice(0, position), step, ...state.steps.slice(position)], selectedStep: position, selectedField: null };
 }
 
 /**
@@ -80,7 +89,7 @@ export function removeStep(state, index) {
   const steps = state.steps.filter((step, position) => position !== index);
   const selected = state.selectedStep > index ? state.selectedStep - 1 : Math.min(state.selectedStep, steps.length - 1);
 
-  return { ...state, steps, selectedStep: selected };
+  return { ...state, steps, selectedStep: selected, selectedField: index === state.selectedStep ? null : state.selectedField };
 }
 
 /**

@@ -14,9 +14,11 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
@@ -111,6 +113,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(FormTrashInterface::class, SuluFormTrash::class);
     $services->set(WizardFormReferences::class);
     $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
+    $services->alias(StepFieldRemoverInterface::class, DoctrineStepFieldRemover::class);
 
     $services->load(
         'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',

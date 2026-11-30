@@ -52,7 +52,7 @@ class WizardStepField
     public function __construct(
         #[ORM\ManyToOne(targetEntity: WizardStep::class, inversedBy: 'stepFields')]
         #[ORM\JoinColumn(name: 'step_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private readonly WizardStep $step,
+        private WizardStep $step,
         #[ORM\OneToOne(targetEntity: WizardField::class, cascade: ['persist'])]
         #[ORM\JoinColumn(name: 'field_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'RESTRICT')]
         private readonly WizardField $field,
@@ -81,6 +81,22 @@ class WizardStepField
     public function getStep(): WizardStep
     {
         return $this->step;
+    }
+
+    /**
+     * Moves this field with its uuid and settings to another step; the caller sets the new position.
+     */
+    public function moveTo(WizardStep $step): self
+    {
+        if ($step === $this->step) {
+            return $this;
+        }
+
+        $this->step->removeStepField($this);
+        $this->step = $step;
+        $step->addStepField($this);
+
+        return $this;
     }
 
     public function getField(): WizardField

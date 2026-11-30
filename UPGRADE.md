@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.5 to 1.0: PHP API
+
+**Step fields.** The builder moves step fields between steps with their uuid, so `WizardStep::stepFields` no longer
+uses orphan removal. `WizardStep::removeStepField()` only detaches a step field; code that deletes step fields itself
+must also remove them from the entity manager. `WizardStepField::moveTo()` moves a step field to another step.
+
 ## 0.4 to 0.5: steps
 
 Work through the list in order. The [reference](#04-to-05-reference) below maps every v0.4.2 name to its 0.5.0
