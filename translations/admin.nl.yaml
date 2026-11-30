@@ -36,7 +36,7 @@ yiggle_form_wizard:
       row_title: 'Wanneer tonen in deze rij?'
       option_title: 'Wanneer deze optie tonen?'
       this_row: 'In deze rij'
-      field_title: 'Wanneer tonen?'
+      field_title: 'Wanneer dit veld tonen?'
       step_title: 'Wanneer deze stap tonen?'
       always: 'Altijd tonen'
       only_if: 'Alleen tonen als…'
@@ -82,11 +82,13 @@ yiggle_form_wizard:
       settings_empty: 'Kies een stap of veld om de instellingen te zien.'
       step_settings: 'Stapinstellingen'
       field_type: 'Veldtype'
+      condition_broken: 'Controleer de zichtbaarheidsregel: die gebruikt een veld of optie die niet meer eerder in het formulier staat.'
       field_type_fixed: 'Het type van een veld kun je niet wijzigen. Wil je een ander type, voeg dan een nieuw veld toe.'
       unknown_field_type: 'Dit veldtype is niet beschikbaar. De instellingen blijven bewaard zoals ze zijn.'
       settings_group:
         general: Algemeen
         options: Opties
+        visibility: Zichtbaarheid
         mail: E-mail
         advanced: Geavanceerd
       add_step: 'Stap toevoegen'

@@ -1,17 +1,18 @@
 // Settings panel of the visual form builder (ADR 014). The panel renders the field type's own Sulu form metadata,
 // so custom field types are editable without builder code; this module only picks and groups its entries.
 
-export const SETTINGS_GROUPS = ['general', 'options', 'mail', 'advanced'];
+export const SETTINGS_GROUPS = ['general', 'options', 'visibility', 'mail', 'advanced'];
 
 // Every other entry, including custom properties, VAT and price, goes to `options` in metadata order.
 const GROUPED_KEYS = {
   general: ['label', 'required', 'width'],
+  visibility: ['conditions'],
   mail: ['includeInAdminMail', 'includeInCustomerMail'],
   advanced: ['name', 'prefillParam', 'prefillLocked'],
 };
 
-// `type` is never offered: changing it would invalidate stored answers. Conditions come with FW-907.
-const HIDDEN_KEYS = ['id', 'type', 'conditions'];
+// `type` is never offered: changing it would invalidate stored answers.
+const HIDDEN_KEYS = ['id', 'type'];
 
 const FULL_WIDTH = 12;
 

@@ -31,6 +31,7 @@ test('settings are grouped as general, options, mail and advanced', () => {
   assert.deepEqual(groupKeys(settingsGroups(priceSchema)), [
     ['general', ['label', 'required', 'width']],
     ['options', ['presentation', 'options', 'vatRate', 'pricesExcludeVat']],
+    ['visibility', ['conditions']],
     ['mail', ['includeInAdminMail', 'includeInCustomerMail']],
     ['advanced', ['name', 'prefillParam', 'prefillLocked']],
   ]);
@@ -46,10 +47,9 @@ test('custom properties of an extension field type land in options', () => {
   ]);
 });
 
-test('conditions, id and type are not part of the panel', () => {
+test('id and type are not part of the panel', () => {
   const keys = settingsGroups({ ...priceSchema, id: entry('text_line'), type: entry('text_line') }).flatMap((group) => Object.keys(group.schema));
 
-  assert.ok(!keys.includes('conditions'));
   assert.ok(!keys.includes('id'));
   assert.ok(!keys.includes('type'));
 });

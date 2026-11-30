@@ -13,8 +13,10 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Visual form builder, field palette: *Add field* opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*, *Text & media* and *Advanced*, each with an icon. Field types choose their icon and group with the optional `FieldTypePresentationInterface`; custom field types without it are listed under *Advanced*.
 - Visual form builder, fields: add a field below the selected one or at the end of the step, reorder fields by dragging or with *Move up* / *Move down*, move a field to another step by dragging it onto the step or with *Move to step*, duplicate a field and delete it after a confirmation that names the visibility rules, mails and prefill link that use it. A move warns when a visibility rule would point to a field that no longer comes earlier.
 - Visual form builder, field settings: selecting a field shows its settings, grouped as *General*, *Options*, *Mail* and *Advanced*, with the same inputs as the block editor, including those of custom field types. The type of an existing field cannot be changed; settings the editor does not know are kept on save.
+- Visual form builder, visibility rules: the settings of a field and of a step offer *When to show this field?* and *When to show this step?* with the same condition editor as the block editor, only offering fields that come earlier, also after moving. Fields and steps with a rule show an *Only visible under conditions* badge, or a warning when a rule uses a field or option that no longer comes earlier.
 
 ### Changed
+- The visibility rule of a field in the block editor is titled *When to show this field?* (was *When to show?*).
 - A step field moved to another step keeps its uuid and settings on save. `WizardStep::removeStepField()` no longer deletes the step field through orphan removal; see [UPGRADE.md](UPGRADE.md).
 
 ### Fixed

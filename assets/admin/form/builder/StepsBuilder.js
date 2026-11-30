@@ -2,6 +2,7 @@ import React from 'react';
 import { observer } from 'mobx-react';
 import { toJS } from 'mobx';
 import { Button, Dialog, Form, Grid, Icon, Input } from 'sulu-admin-bundle/components';
+import { Renderer } from 'sulu-admin-bundle/containers';
 // Sulu does not re-export TextArea from its components index.
 import TextArea from 'sulu-admin-bundle/components/TextArea';
 import { translate } from 'sulu-admin-bundle/utils';
@@ -13,6 +14,7 @@ import {
   addField, canMoveField, duplicateField, fieldDeleteImpact, MAIL_SETTING_KEYS, moveField, moveWarnings, removeField,
   updateField,
 } from './builderFields';
+import { conditionFieldTypes, conditionStatus } from './conditionStatus';
 import FieldPalette from './FieldPalette';
 import FieldSettings from './FieldSettings';
 import { fieldTypeSchema } from './settingsGroups';
@@ -40,6 +42,12 @@ const styles = {
   stepNumber: { flex: '0 0 auto', minWidth: 16, color: '#666', fontVariantNumeric: 'tabular-nums' },
   stepTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   stepError: { flex: '0 0 auto', color: '#cf3839' },
+  stepBadge: { flex: '0 0 auto', color: '#666' },
+  badges: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 4 },
+  badge: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #e1e1e1', borderRadius: 10, background: '#fff', color: '#666', fontSize: 11, lineHeight: '18px' },
+  badgeBroken: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #f0c36d', borderRadius: 10, background: '#fdf6e3', color: '#b26a00', fontSize: 11, lineHeight: '18px' },
+  settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: '1px solid #e1e1e1' },
+  settingsGroupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
   stepActions: { display: 'flex', flex: '0 0 auto', alignItems: 'center' },
   iconButton: (disabled) => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, padding: 0, border: 0,
@@ -145,6 +153,11 @@ class StepsBuilder extends React.Component {
   handleFieldChange = (key, value) => {
     const builder = this.builder;
     this.commit(updateField(builder, builder.selectedField, key, value));
+  };
+
+  handleStepConditionsChange = (key, value) => {
+    const builder = this.builder;
+    this.commit(updateStep(builder, builder.selectedStep, key, value));
   };
 
   handleFieldFinish = (dataPath, schemaPath) => this.props.onFinish?.(dataPath, schemaPath);
@@ -291,6 +304,8 @@ class StepsBuilder extends React.Component {
 
     const last = builder.steps.length - 1;
     const removable = canRemoveStep(builder);
+    const fieldTypes = conditionFieldTypes(this.props.types);
+    const statuses = builder.steps.map((step, index) => conditionStatus(builder.steps, index, null, fieldTypes));
 
     return h('ol', { style: styles.list }, builder.steps.map((step, index) => {
       const selected = index === builder.selectedStep;
@@ -308,6 +323,7 @@ class StepsBuilder extends React.Component {
         },
         h('span', { style: styles.stepNumber }, index + 1),
         h('span', { style: styles.stepTitle }, title),
+        this.renderStepConditionIcon(statuses[index]),
         this.stepHasError(index)
           ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), style: styles.stepError }, h(Icon, { name: 'su-exclamation-triangle' }))
           : null),
@@ -328,6 +344,7 @@ class StepsBuilder extends React.Component {
 
     const last = rows.length - 1;
     const { fieldDrag, fieldDropIndex } = this.state;
+    const fieldTypes = conditionFieldTypes(this.props.types);
 
     return h('ul', { style: styles.list }, rows.map((row, index) => {
       const selected = index === builder.selectedField;
@@ -347,7 +364,8 @@ class StepsBuilder extends React.Component {
           icon(row.icon, styles.fieldIcon),
           h('span', { style: styles.fieldText },
             h('span', { style: styles.fieldLabel }, label),
-            h('span', { style: styles.fieldType }, row.typeLabel))),
+            h('span', { style: styles.fieldType }, row.typeLabel),
+            this.renderConditionBadge(conditionStatus(builder.steps, builder.selectedStep, index, fieldTypes)))),
           h('span', { style: styles.stepActions },
             iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1), index === 0),
             iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1), index === last))),
@@ -427,7 +445,57 @@ class StepsBuilder extends React.Component {
           onChange: (value) => this.handleStepChange('stepInstruction', value),
           onBlur: this.handleStepBlur,
         })),
-    ));
+    ), this.renderStepConditions(builder));
+  }
+
+  renderStepConditions(builder) {
+    const { data, dataPath, error, formInspector, router, schemaPath, showAllErrors, types } = this.props;
+    const schema = types?.step?.form?.conditions;
+    if (!schema) {
+      return null;
+    }
+
+    const index = builder.selectedStep;
+
+    return h('section', { 'aria-labelledby': 'fw-builder-step-visibility', style: styles.settingsGroup },
+      h('h4', { id: 'fw-builder-step-visibility', style: styles.settingsGroupHeading }, t('settings_group.visibility')),
+      h(Renderer, {
+        key: selectedStep(builder)?.id || `index-${index}`,
+        data,
+        dataPath: `${dataPath}/${index}`,
+        errors: toJS(error)?.[index] ?? undefined,
+        formInspector,
+        onChange: this.handleStepConditionsChange,
+        onFieldFinish: this.handleFieldFinish,
+        onSuccess: undefined,
+        router,
+        schema: { conditions: { ...schema, colSpan: 12 } },
+        schemaPath: `${schemaPath}/types/step/form`,
+        showAllErrors,
+        value: selectedStep(builder),
+      }));
+  }
+
+  renderStepConditionIcon(status) {
+    if (!status) {
+      return null;
+    }
+
+    const label = status.broken ? t('condition_broken') : translate('yiggle_form_wizard.form.condition.badge');
+
+    return h('span', { role: 'img', 'aria-label': label, title: label, style: status.broken ? styles.stepError : styles.stepBadge },
+      h(Icon, { name: status.broken ? 'su-exclamation-triangle' : 'su-eye' }));
+  }
+
+  renderConditionBadge(status) {
+    if (!status) {
+      return null;
+    }
+
+    return h('span', { style: styles.badges },
+      h('span', { style: status.broken ? styles.badgeBroken : styles.badge },
+        icon(status.broken ? 'su-exclamation-triangle' : 'su-eye'),
+        status.broken ? t('condition_broken') : translate('yiggle_form_wizard.form.condition.badge')));
   }
 
   renderFieldSettings(builder) {

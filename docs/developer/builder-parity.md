@@ -36,7 +36,7 @@ new files on their own.
 | Step instruction (`stepInstruction`) | FW-903 | Done |
 | Reorder steps | FW-903 | Done |
 | Delete a step (at least one step remains) | FW-903 | Done |
-| Step conditions, *When to show this step?* (`conditions`, all/any) | FW-907 | Open |
+| Step conditions, *When to show this step?* (`conditions`, all/any) | FW-907 | Done |
 
 ## Fields: shared settings
 
@@ -51,8 +51,8 @@ new files on their own.
 | Required (`required`) | FW-906 | Done |
 | Include in mail to us (`includeInAdminMail`) | FW-906 | Done |
 | Include in mail to the customer (`includeInCustomerMail`) | FW-906 | Done |
-| Field conditions, *When to show this field?* (`conditions`, all/any) | FW-907 | Open |
-| Readable summary of a condition, warning on rules pointing to deleted fields or options | FW-907 | Open |
+| Field conditions, *When to show this field?* (`conditions`, all/any) | FW-907 | Done |
+| Readable summary of a condition, warning on rules pointing to deleted fields or options | FW-907 | Done |
 | Prefill parameter (`prefillParam`) and *locked for the visitor* (`prefillLocked`) on prefillable types | FW-906 | Done |
 | VAT rate (`vatRate`) and *prices exclude VAT* (`pricesExcludeVat`) on price types, only with commerce on | FW-906 | Done |
 | Price inputs (`price`, `receiptLabel`) hidden when commerce is off | FW-904, FW-906 | Done |

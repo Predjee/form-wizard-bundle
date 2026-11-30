@@ -36,7 +36,7 @@ yiggle_form_wizard:
       row_title: 'When to show in this row?'
       option_title: 'When to show this option?'
       this_row: 'In this row'
-      field_title: 'When to show?'
+      field_title: 'When to show this field?'
       step_title: 'When to show this step?'
       always: 'Always show'
       only_if: 'Only show if…'
@@ -82,11 +82,13 @@ yiggle_form_wizard:
       settings_empty: 'Select a step or field to see its settings.'
       step_settings: 'Step settings'
       field_type: 'Field type'
+      condition_broken: 'Check the visibility rule: it uses a field or option that no longer comes earlier in the form.'
       field_type_fixed: 'The type of a field cannot be changed. To use another type, add a new field.'
       unknown_field_type: 'This field type is not available. Its settings are kept as they are.'
       settings_group:
         general: General
         options: Options
+        visibility: Visibility
         mail: Mail
         advanced: Advanced
       add_step: 'Add step'

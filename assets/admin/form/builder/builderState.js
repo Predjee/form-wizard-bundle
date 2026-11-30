@@ -33,7 +33,7 @@ export function selectedStep(state) {
   return state.steps[state.selectedStep] ?? null;
 }
 
-const EDITABLE_STEP_KEYS = ['title', 'stepInstruction'];
+const EDITABLE_STEP_KEYS = ['title', 'stepInstruction', 'conditions'];
 
 /**
  * Inserts an empty step after the selected one and selects it. `newId` is injected so tests stay deterministic.
@@ -46,7 +46,7 @@ export function addStep(state, newId) {
 }
 
 /**
- * Changes the title or instruction of one step; every other key, including the uuid, stays as it is.
+ * Changes the title, instruction or conditions of one step; every other key, including the uuid, stays as it is.
  */
 export function updateStep(state, index, key, value) {
   const step = state.steps[index];
