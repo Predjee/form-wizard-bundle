@@ -8,7 +8,11 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 ## [1.0.0] - Unreleased
 
 ### Added
-- Visual form builder, step 1: with `yiggle_form_wizard.admin.form_editor: builder` the *Steps* tab shows the steps, the fields of the selected step and a settings panel side by side. Read-only for now; the default stays `blocks`.
+- Visual form builder, step 1: with `yiggle_form_wizard.admin.form_editor: builder` the *Steps* tab shows the steps, the fields of the selected step and a settings panel side by side; the default stays `blocks`.
+- Visual form builder, steps: add a step after the selected one, edit its title and instruction, reorder steps by dragging or with *Move up* / *Move down*, and delete a step after a confirmation that names the fields and visibility rules it affects. A form keeps at least one step.
+
+### Fixed
+- A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.
 
 ## [0.5.0] - Unreleased
 

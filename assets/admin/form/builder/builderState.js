@@ -24,6 +24,112 @@ export function selectedStep(state) {
   return state.steps[state.selectedStep] ?? null;
 }
 
+const EDITABLE_STEP_KEYS = ['title', 'stepInstruction'];
+
+/**
+ * Inserts an empty step after the selected one and selects it. `newId` is injected so tests stay deterministic.
+ */
+export function addStep(state, newId) {
+  const position = state.steps.length === 0 ? 0 : state.selectedStep + 1;
+  const step = { id: newId, type: 'step', title: '', stepInstruction: '', fields: [] };
+
+  return { ...state, steps: [...state.steps.slice(0, position), step, ...state.steps.slice(position)], selectedStep: position };
+}
+
+/**
+ * Changes the title or instruction of one step; every other key, including the uuid, stays as it is.
+ */
+export function updateStep(state, index, key, value) {
+  const step = state.steps[index];
+  if (!step || !EDITABLE_STEP_KEYS.includes(key)) {
+    return state;
+  }
+
+  return { ...state, steps: state.steps.map((current, position) => (position === index ? { ...step, [key]: value } : current)) };
+}
+
+/**
+ * Moves a step to another position; the selection stays on the step that was selected.
+ */
+export function moveStep(state, from, to) {
+  const count = state.steps.length;
+  if (![from, to].every((index) => Number.isInteger(index) && index >= 0 && index < count) || from === to) {
+    return state;
+  }
+
+  const selected = state.steps[state.selectedStep];
+  const steps = [...state.steps];
+  const [moved] = steps.splice(from, 1);
+  steps.splice(to, 0, moved);
+
+  return { ...state, steps, selectedStep: Math.max(0, steps.indexOf(selected)) };
+}
+
+export function canRemoveStep(state) {
+  return state.steps.length > 1;
+}
+
+/**
+ * Removes a step; a form keeps at least one step, like the block editor (`minOccurs` 1).
+ */
+export function removeStep(state, index) {
+  if (!canRemoveStep(state) || !Number.isInteger(index) || index < 0 || index >= state.steps.length) {
+    return state;
+  }
+
+  const steps = state.steps.filter((step, position) => position !== index);
+  const selected = state.selectedStep > index ? state.selectedStep - 1 : Math.min(state.selectedStep, steps.length - 1);
+
+  return { ...state, steps, selectedStep: selected };
+}
+
+/**
+ * What deleting a step affects: its number of fields and the labels of the steps, fields and row fields elsewhere
+ * whose conditions use one of its fields.
+ */
+export function stepDeleteImpact(steps, index) {
+  const step = steps[index];
+  const stepId = typeof step?.id === 'string' && step.id !== '' ? step.id : null;
+  const dependents = [];
+  const add = (label) => {
+    if (label && !dependents.includes(label)) {
+      dependents.push(label);
+    }
+  };
+
+  if (stepId !== null) {
+    steps.forEach((other, position) => {
+      if (position === index) {
+        return;
+      }
+      if (usesStep(other?.conditions, stepId)) {
+        add(stepTitle(other) || String(position + 1));
+      }
+      fieldsOf(other).forEach((field) => {
+        const fieldLabel = textOf(field?.label) || textOf(field?.name);
+        if (usesStep(field?.conditions, stepId) || optionsUseStep(field, stepId)) {
+          add(fieldLabel);
+        }
+        (Array.isArray(field?.rowFields) ? field.rowFields : []).forEach((rowField) => {
+          if (usesStep(rowField?.conditions, stepId) || optionsUseStep(rowField, stepId)) {
+            add(textOf(rowField?.label) || textOf(rowField?.name) || fieldLabel);
+          }
+        });
+      });
+    });
+  }
+
+  return { fields: fieldsOf(step).length, dependents };
+}
+
+function usesStep(conditions, stepId) {
+  return Array.isArray(conditions?.rules) && conditions.rules.some((rule) => rule?.field?.step === stepId);
+}
+
+function optionsUseStep(field, stepId) {
+  return Array.isArray(field?.options) && field.options.some((option) => usesStep(option?.conditions, stepId));
+}
+
 export function fieldsOf(step) {
   return Array.isArray(step?.fields) ? step.fields : [];
 }

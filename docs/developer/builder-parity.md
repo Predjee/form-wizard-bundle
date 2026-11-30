@@ -31,11 +31,11 @@ new files on their own.
 | Capability | Builder ticket | Status |
 |------------|----------------|--------|
 | Step list in order, select a step | FW-902 | Done |
-| Add a step (new uuid, existing uuids untouched) | FW-903 | Open |
-| Step title (`title`, required) | FW-903 | Open |
-| Step instruction (`stepInstruction`) | FW-903 | Open |
-| Reorder steps | FW-903 | Open |
-| Delete a step (at least one step remains) | FW-903 | Open |
+| Add a step (new uuid, existing uuids untouched) | FW-903 | Done |
+| Step title (`title`, required) | FW-903 | Done |
+| Step instruction (`stepInstruction`) | FW-903 | Done |
+| Reorder steps | FW-903 | Done |
+| Delete a step (at least one step remains) | FW-903 | Done |
 | Step conditions, *When to show this step?* (`conditions`, all/any) | FW-907 | Open |
 
 ## Fields: shared settings

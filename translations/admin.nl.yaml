@@ -80,6 +80,18 @@ yiggle_form_wizard:
       no_steps: 'Dit formulier heeft nog geen stappen.'
       no_fields: 'Deze stap heeft nog geen velden.'
       settings_empty: 'Kies een stap of veld om de instellingen te zien.'
+      add_step: 'Stap toevoegen'
+      move_up: '"{title}" omhoog'
+      move_down: '"{title}" omlaag'
+      delete_step: '"{title}" verwijderen'
+      last_step: 'Een formulier heeft minstens één stap nodig'
+      step_title: Titel
+      step_title_required: 'Geef deze stap een titel.'
+      step_instruction: Instructie
+      step_has_errors: 'Deze stap heeft je aandacht nodig'
+      delete_dialog_title: 'Stap "{title}" verwijderen?'
+      delete_dialog_fields: '{count, plural, =0 {Deze stap heeft geen velden.} one {Het veld in deze stap wordt ook verwijderd.} other {De # velden in deze stap worden ook verwijderd.}}'
+      delete_dialog_conditions: 'Deze onderdelen van het formulier worden alleen getoond afhankelijk van antwoorden in deze stap. Controleer na het verwijderen hun zichtbaarheidsregels:'
     title: Titel
     enabled: Ingeschakeld
     display_settings: 'Weergave instellingen'

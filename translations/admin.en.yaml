@@ -80,6 +80,18 @@ yiggle_form_wizard:
       no_steps: 'This form has no steps yet.'
       no_fields: 'This step has no fields yet.'
       settings_empty: 'Select a step or field to see its settings.'
+      add_step: 'Add step'
+      move_up: 'Move "{title}" up'
+      move_down: 'Move "{title}" down'
+      delete_step: 'Delete "{title}"'
+      last_step: 'A form needs at least one step'
+      step_title: Title
+      step_title_required: 'Give this step a title.'
+      step_instruction: Instruction
+      step_has_errors: 'This step needs your attention'
+      delete_dialog_title: 'Delete step "{title}"?'
+      delete_dialog_fields: '{count, plural, =0 {This step has no fields.} one {The field in this step is deleted as well.} other {The # fields in this step are deleted as well.}}'
+      delete_dialog_conditions: 'These parts of the form are only shown depending on answers in this step. After deleting, check their visibility rules:'
     title: Title
     enabled: Enabled
     display_settings: 'Display settings'

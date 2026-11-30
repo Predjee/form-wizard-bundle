@@ -73,6 +73,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertStringContainsString('Details', $this->json()['message']);
+        self::assertSame($this->json()['message'], $this->json()['detail']);
         self::assertSame(0, $this->em->getRepository(WizardForm::class)->count([]));
     }
 
