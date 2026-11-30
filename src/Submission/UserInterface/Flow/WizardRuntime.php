@@ -17,6 +17,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionOutcomeType;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\HeldResultType;
@@ -54,21 +55,25 @@ final readonly class WizardRuntime
 
     /**
      * @param string|null $currency overrides the form's currency
+     * @param bool $preview an editor's preview: also unpublished or closed forms, and finishing stores and sends nothing
      */
-    public function run(Request $request, string $id, ?string $currency = null): WizardRuntimeResult
+    public function run(Request $request, string $id, ?string $currency = null, bool $preview = false): WizardRuntimeResult
     {
         $wizard = $this->wizardFormRepository->findByUuid($id);
-        if (! $wizard || ! $wizard->isPublished()) {
+        if (! $wizard || (! $preview && ! $wizard->isPublished())) {
             return WizardRuntimeResult::notFound();
         }
         $currency ??= $this->commerce->currency($wizard);
 
         $variantTemplate = $wizard->getRenderVariant()->template();
+        $spamGuard = $preview ? null : $this->spamGuard;
 
-        $this->persistReturnUrl($request, $id);
+        if (! $preview) {
+            $this->persistReturnUrl($request, $id);
+        }
         $this->prefill->capture($request, $wizard);
 
-        $held = $this->renderHeldResult($request, $wizard);
+        $held = $preview ? null : $this->renderHeldResult($request, $wizard);
         if ($held !== null) {
             return $held;
         }
@@ -87,7 +92,7 @@ final readonly class WizardRuntime
             );
         }
 
-        $unavailable = $this->completion->unavailability($wizard);
+        $unavailable = $preview ? null : $this->completion->unavailability($wizard);
         if ($unavailable !== null) {
             return $this->renderUnavailable($wizard, $id, $variantTemplate, $unavailable);
         }
@@ -97,8 +102,8 @@ final readonly class WizardRuntime
             'wizard' => $wizard,
         ]);
 
-        $this->spamGuard?->observe($request, $id);
-        if ($request->isMethod('POST') && $this->spamGuard?->isLimited($request) === true) {
+        $spamGuard?->observe($request, $id);
+        if ($request->isMethod('POST') && $spamGuard?->isLimited($request) === true) {
             $this->logger->warning('Form wizard: rate limit reached, request not processed.', [
                 'wizard' => $id,
                 'ip' => $request->getClientIp(),
@@ -131,6 +136,10 @@ final readonly class WizardRuntime
             $finalArray = array_replace(\is_array($stored) ? $stored : [], \is_array($current) ? $current : []);
             $finalData = WizardFlowData::fromArray($finalArray);
 
+            if ($preview) {
+                return $this->finishPreview($request, $flow, $wizard, $receipt);
+            }
+
             if (! $this->passesCaptcha($request, $wizard)) {
                 $this->logger->warning('Form wizard: captcha failed, submission not processed.', [
                     'wizard' => $id,
@@ -149,8 +158,8 @@ final readonly class WizardRuntime
                     status: Response::HTTP_UNPROCESSABLE_ENTITY,
                 );
             }
-            $suspicion = $this->spamGuard?->suspicion($request, $id);
-            $this->spamGuard?->forget($request, $id);
+            $suspicion = $spamGuard?->suspicion($request, $id);
+            $spamGuard?->forget($request, $id);
             if ($suspicion !== null) {
                 // Looks like the normal success to the sender, but nothing is stored or mailed.
                 $this->logger->warning('Form wizard: submission blocked as spam.', [
@@ -164,7 +173,7 @@ final readonly class WizardRuntime
 
                 return WizardRuntimeResult::response(new RedirectResponse($this->resolveHostUrl($request, $id), Response::HTTP_SEE_OTHER));
             }
-            $this->spamGuard?->countCompletion($request);
+            $spamGuard?->countCompletion($request);
 
             $outcome = $this->completion->complete(
                 wizard: $wizard,
@@ -228,6 +237,20 @@ final readonly class WizardRuntime
             showReceipt: $showReceipt,
             status: $status,
         );
+    }
+
+    /**
+     * Shows the normal success page without creating a submission, so no mail, payment or webhook follows.
+     *
+     * @param FormFlowInterface<mixed> $flow
+     */
+    private function finishPreview(Request $request, FormFlowInterface $flow, WizardFormInterface $wizard, WizardReceiptInterface $receipt): WizardRuntimeResult
+    {
+        $flow->getConfig()->getDataStorage()->clear();
+        $this->prefill->forget($request, $wizard);
+        $this->completionState->markCompleted($wizard->getUuid(), $receipt);
+
+        return WizardRuntimeResult::response(new RedirectResponse($request->getSchemeAndHttpHost() . $request->getPathInfo(), Response::HTTP_SEE_OTHER));
     }
 
     /**

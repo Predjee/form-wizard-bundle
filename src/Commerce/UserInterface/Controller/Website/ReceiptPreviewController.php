@@ -13,6 +13,7 @@ use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeCheck;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\FormPreviewAccess;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
 /**
@@ -26,6 +27,7 @@ final class ReceiptPreviewController extends AbstractController
         private readonly ReceiptResolver $receiptResolver,
         private readonly WizardPrefill $prefill,
         private readonly DiscountCodeCheck $discountCodes,
+        private readonly FormPreviewAccess $previewAccess,
         private readonly ?SpamGuard $spamGuard = null,
     ) {
     }
@@ -34,7 +36,7 @@ final class ReceiptPreviewController extends AbstractController
     {
         $wizard = $this->wizardFormRepository->findByUuid($id) ?? throw $this->createNotFoundException();
 
-        if (! $wizard->isPublished()) {
+        if (! $wizard->isPublished() && ! $this->previewAccess->allows($request, $wizard->getUuid())) {
             throw $this->createNotFoundException();
         }
 

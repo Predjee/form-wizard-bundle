@@ -33,6 +33,10 @@ yiggle_form_wizard:
       'yes': Ja
       'no': Nee
   submission:
+    preview:
+      title: 'Voorbeeld: %title%'
+      label: 'Voorbeeld'
+      notice: 'Zo zien bezoekers het formulier. Niets wat je invult wordt opgeslagen of verstuurd.'
     validation:
       rate_limited: 'Er zijn vanaf deze verbinding te veel inschrijvingen verstuurd. Probeer het later opnieuw.'
       captcha: 'Bevestig dat je geen robot bent en probeer het opnieuw.'

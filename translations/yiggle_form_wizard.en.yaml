@@ -33,6 +33,10 @@ yiggle_form_wizard:
       'yes': 'Yes'
       'no': 'No'
   submission:
+    preview:
+      title: 'Preview: %title%'
+      label: 'Preview'
+      notice: 'This is how visitors see the form. Nothing you fill in is saved or sent.'
     validation:
       rate_limited: 'Too many submissions were sent from this connection. Please try again later.'
       captcha: 'Please confirm that you are not a robot and try again.'

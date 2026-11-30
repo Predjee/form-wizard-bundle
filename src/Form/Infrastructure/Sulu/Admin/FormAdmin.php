@@ -141,7 +141,7 @@ final class FormAdmin extends Admin
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_DETAILS)
                 ->setTabTitle('sulu_admin.details')
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('sulu_admin.delete'), new ToolbarAction('yiggle_form_wizard.export')])
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('sulu_admin.delete'), new ToolbarAction('yiggle_form_wizard.form_preview'), new ToolbarAction('yiggle_form_wizard.export')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 
@@ -151,7 +151,7 @@ final class FormAdmin extends Admin
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_STEPS)
                 ->setTabTitle('yiggle_form_wizard.form.tabs.steps')
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 

@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website;
+
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\FormPreviewAccess;
+
+/**
+ * Shows a form to an editor as visitors see it, also when it is not published. A signed link from the admin opens
+ * it; finishing the preview stores and sends nothing.
+ *
+ * @internal
+ */
+#[Route(self::PATH . '{id}', name: 'fw_wizard_form_preview', methods: ['GET', 'POST'])]
+final class FormPreviewController extends AbstractController
+{
+    public const string PATH = '/_wizard/form-preview/';
+
+    public function __construct(
+        private readonly WizardRuntime $wizardRuntime,
+        private readonly FormPreviewAccess $access,
+        #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
+        private readonly UriSigner $uriSigner,
+    ) {
+    }
+
+    public function __invoke(Request $request, string $id): Response
+    {
+        $url = $this->generateUrl('fw_wizard_form_preview', [
+            'id' => $id,
+        ]);
+
+        if ($request->query->has('fw_sig')) {
+            if (! $this->uriSigner->checkRequest($request)) {
+                throw $this->createNotFoundException();
+            }
+            $this->access->grant($request, $id);
+
+            // Drops the signature from the address bar, so it is not shared or bookmarked.
+            return $this->withPreviewHeaders($this->redirect($url, Response::HTTP_SEE_OTHER));
+        }
+
+        if (! $this->access->allows($request, $id)) {
+            throw $this->createNotFoundException();
+        }
+
+        $result = $this->wizardRuntime->run($request, $id, preview: true);
+        if ($result->notFound) {
+            throw $this->createNotFoundException();
+        }
+
+        if ($result->response) {
+            return $this->withPreviewHeaders($result->response);
+        }
+
+        $template = $request->headers->has('Turbo-Frame')
+            ? '@YiggleFormWizard/submission/wizard/_widget.html.twig'
+            : '@YiggleFormWizard/submission/pages/form_preview.html.twig';
+
+        return $this->withPreviewHeaders($this->render($template, [
+            ...$result->viewData,
+            'formAction' => $url,
+        ], new Response(null, $result->status)));
+    }
+
+    private function withPreviewHeaders(Response $response): Response
+    {
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+        $response->setPrivate();
+        $response->headers->addCacheControlDirective('no-store');
+
+        return $response;
+    }
+}

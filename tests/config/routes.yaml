@@ -41,3 +41,7 @@ admin_confirmation_resend_controller:
 admin_field_usage_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/FieldUsageAdminController.php
     type: attribute
+
+admin_form_preview_link_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/FormPreviewLinkController.php
+    type: attribute

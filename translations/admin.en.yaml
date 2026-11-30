@@ -1,6 +1,10 @@
 yiggle_form_wizard:
   form:
     revision_conflict: 'Someone else changed this form. Reload to see their changes.'
+    preview:
+      button: 'Preview'
+      save_first: 'Save your changes first; the preview shows the saved form.'
+      error: 'The preview could not be opened.'
     forms: 'Form Wizards'
     navigation:
       forms: 'Yiggle Form Wizard'

@@ -131,6 +131,7 @@ final class WizardThemeExtension extends AbstractExtension
         'page_title' => 'yw-page-title',
         'page_amount' => 'yw-page-amount',
         'alert_error' => 'yw-alert yw-alert-error',
+        'preview_banner' => 'yw-preview-banner',
     ];
 
     /**

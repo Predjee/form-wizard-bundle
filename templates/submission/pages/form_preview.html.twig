@@ -1,0 +1,15 @@
+{#- Editor preview of a form, rendered inside yiggle_form_wizard.theme.page_template (your site layout, with a "body" block) when set. -#}
+{% extends yw_page_template() ?? '@YiggleFormWizard/shared/pages/_standalone.html.twig' %}
+{% trans_default_domain 'yiggle_form_wizard' %}
+
+{% block title %}{{ 'yiggle_form_wizard.submission.preview.title'|trans({ '%title%': wizard.title }) }}{% endblock %}
+
+{% block body %}
+<main class="{{ yw_class('page') }}">
+    <p class="{{ yw_class('preview_banner') }}" role="status">
+        <strong>{{ 'yiggle_form_wizard.submission.preview.label'|trans }}</strong>
+        {{ 'yiggle_form_wizard.submission.preview.notice'|trans }}
+    </p>
+    {% include '@YiggleFormWizard/submission/wizard/_widget.html.twig' %}
+</main>
+{% endblock %}

@@ -28,6 +28,14 @@ The *Details* tab holds what applies to the whole form:
   or closed*, see [Capacity](#capacity-and-closing-date). Also *Ask for a captcha*.
 - **Keep submissions:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging).
 
+### Preview
+
+*Preview* in the toolbar of the *Details* and *Steps* tabs opens the saved form in a new tab, the way visitors see it
+on your site, also when it is not published or is full or closed. A yellow *Preview* bar marks the page. You can click
+through every step, conditions and prices included; finishing shows the success screen but stores no submission and
+sends no mails, payments or webhooks. Save your changes first: the preview shows the saved form. The preview opens on the
+website address of the admin's host and stays available in that browser for an hour.
+
 ## Steps
 
 Each step is one page of the wizard, with a title and optional instructions. Visitors move forward with *Next* and back

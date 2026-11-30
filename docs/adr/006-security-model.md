@@ -73,7 +73,20 @@ against, so the next feature does not reopen it.
    `NoPrivateNetworkHttpClient`, so a webhook URL cannot reach private or loopback addresses (no SSRF into the host's
    network); such a delivery fails once and is not retried.
 
+9. **Editors preview through a signed link.** `FormPreviewLinkController` (view permission on forms) returns a link
+   to the website route `/_wizard/form-preview/{id}`, signed with `yiggle_form_wizard.uri_signer` and valid for five
+   minutes. Opening it stores a grant for that one form in the session (`FormPreviewAccess`, one hour) and redirects
+   to the address without the signature. The preview runs on the website, because only there the host's layout and
+   assets load. `WizardRuntime` in preview mode never calls `WizardCompletionService::complete()`, so no submission,
+   mail, payment or webhook exists; finishing only marks the session as completed. Responses carry `no-store` and
+   `X-Robots-Tag: noindex`. The receipt preview accepts an unpublished form only with the same grant.
+
 ### Accepted risks
+
+- **A preview link opens an unpublished form for whoever has it.** Within its five minutes the signed link works in
+  any browser, and the grant then lasts an hour in that session. It only shows the form; nothing can be stored or sent
+  through it. Files uploaded in a preview stay in temporary upload storage until `yiggle:form-wizard:purge-uploads`
+  removes them.
 
 - **Prefilled and locked values are visitor input.** Anyone can change a page link. A locked field stops the visitor
   from editing the value in the wizard, not from opening a link with another value. Never put a price, a discount or

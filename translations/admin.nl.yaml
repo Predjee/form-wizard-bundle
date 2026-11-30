@@ -1,6 +1,10 @@
 yiggle_form_wizard:
   form:
     revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
+    preview:
+      button: 'Voorbeeld'
+      save_first: 'Sla je wijzigingen eerst op; het voorbeeld toont het opgeslagen formulier.'
+      error: 'Het voorbeeld kon niet worden geopend.'
     forms: 'Formulier Wizards'
     navigation:
       forms: 'Yiggle Form Wizard'

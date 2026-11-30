@@ -81,6 +81,12 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
+        yield 'preview link requires form view' => [
+            'GET',
+            '/admin/api/fw/forms/form-id/preview-link',
+            FormAdminPermissions::SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
         yield 'submission export requires separate view' => [
             'GET',
             '/admin/api/fw/forms/form-id/submissions.csv',

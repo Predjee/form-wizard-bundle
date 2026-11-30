@@ -33,6 +33,7 @@ use Yiggle\FormWizardBundle\Processing\UserInterface\Controller\Admin\Processing
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
@@ -152,6 +153,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(WizardSubmissionAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(FieldUsageAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(FormPreviewLinkController::class)
         ->tag('controller.service_arguments');
     $services->set(ConfirmationResendAdminController::class)
         ->tag('controller.service_arguments');

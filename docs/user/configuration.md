@@ -76,7 +76,7 @@ To change the default template for the whole site, override it the standard Symf
 |--------|---------|----------------|
 | `theme.classes.<element>` | none | You use a CSS framework. Adds classes per element, for example `button_primary: 'btn btn-primary'` or `input: 'form-control'`; `width_1` … `width_12` style the field widths. |
 | `theme.heading_level` | `2` | The page around the form already uses `h2` for something else. Sets the step title level (1–5). |
-| `theme.page_template` | `null` (minimal page) | The stand-alone pages, such as *Pay again*, should use your site layout. The template must define a `body` block, for example `base.html.twig`. |
+| `theme.page_template` | `null` (minimal page) | The stand-alone pages, such as *Pay again* and the editor *Preview*, should use your site layout. The template must define a `body` block, for example `base.html.twig`. |
 
 Developers who want to change the markup itself: see the [developer guide](../developer/README.md).
 
