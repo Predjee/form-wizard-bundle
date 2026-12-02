@@ -26,6 +26,7 @@ final readonly class CommerceFormMetadataVisitor implements FormMetadataVisitorI
      */
     private const array FORM_ITEMS = [
         FormAdminKeys::FORM_DETAILS => [
+            'payment',
             'showReceipt', 'discountCodesEnabled', 'paymentMode', 'paymentProvider', 'currency', 'fixedAmount',
             'paymentPendingTitle', 'paymentPendingText', 'paymentFailedTitle', 'paymentFailedText',
         ],
@@ -62,8 +63,6 @@ final readonly class CommerceFormMetadataVisitor implements FormMetadataVisitorI
                 if ($item instanceof FieldMetadata) {
                     $item->setRequired(false);
                 }
-
-                continue;
             }
             if ($item instanceof SectionMetadata) {
                 $this->hide($item->getItems(), $names);

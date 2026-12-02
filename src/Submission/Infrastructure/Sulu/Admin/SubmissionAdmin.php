@@ -81,6 +81,7 @@ final class SubmissionAdmin extends Admin
                 ->setResourceKey(SubmissionAdminKeys::RESOURCE_KEY)
                 ->setListKey(SubmissionAdminKeys::LIST_KEY)
                 ->setTabTitle('yiggle_form_wizard.submission.tab')
+                ->setTabOrder(FormAdminKeys::TAB_SUBMISSIONS)
                 ->addListAdapters(['table'])
                 ->addRouterAttributesToListRequest(['id'])
                 ->addToolbarActions($listActions)

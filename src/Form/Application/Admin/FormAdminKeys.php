@@ -25,6 +25,11 @@ final class FormAdminKeys
 
     public const string FORM_DETAILS = 'fw_form_details';
 
+    /**
+     * Title-only form of the add view; the other settings follow once the form exists (ADR 015).
+     */
+    public const string FORM_ADD = 'fw_form_add';
+
     public const string FORM_STEPS = 'fw_form_steps';
 
     public const string FORM_EMAIL = 'fw_form_email';
@@ -36,6 +41,21 @@ final class FormAdminKeys
     public const string ADD_VIEW = 'yiggle_form_wizard.form_add';
 
     public const string EDIT_VIEW = 'yiggle_form_wizard.form_edit';
+
+    /**
+     * Tab order of the form tabs (ADR 015): the lowest one opens first. Gaps leave room for host tabs.
+     */
+    public const int TAB_STEPS = 1024;
+
+    public const int TAB_SETTINGS = 2048;
+
+    public const int TAB_EMAILS = 3072;
+
+    public const int TAB_INTEGRATIONS = 4096;
+
+    public const int TAB_SUBMISSIONS = 5120;
+
+    public const int TAB_INSIGHTS = 6144;
 
     private function __construct()
     {

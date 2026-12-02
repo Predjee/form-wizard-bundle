@@ -10,8 +10,31 @@ yiggle_form_wizard:
       forms: 'Yiggle Form Wizard'
       manage: Formulieren
     tabs:
-      steps: 'Wizard Stappen'
+      steps: 'Stappen & velden'
+      settings: 'Instellingen'
       email: 'E-mail Instellingen'
+    settings:
+      add:
+        title: 'Nieuw formulier'
+        info: 'Geef het formulier een naam. Na het opslaan voeg je stappen en velden toe.'
+      general:
+        title: 'Algemeen'
+        info: 'De naam, de taal en of bezoekers het formulier zien.'
+      registering:
+        title: 'Inschrijven'
+        info: 'Beperk hoeveel mensen zich kunnen inschrijven en tot wanneer.'
+      after_sending:
+        title: 'Na het versturen'
+        info: 'Wat bezoekers zien nadat ze het formulier hebben verstuurd.'
+      privacy:
+        title: 'Privacy & beveiliging'
+        info: 'Hoe lang inzendingen bewaard blijven en hoe het formulier tegen spam is beschermd.'
+      advanced:
+        title: 'Geavanceerd'
+        info: 'Alleen nodig als de website het formulier op een andere manier toont.'
+      payment:
+        title: 'Betaling'
+        info: 'Laat bezoekers betalen wanneer ze het formulier versturen.'
     choices:
       none: Geen
       afterward: Achteraf
@@ -187,14 +210,12 @@ yiggle_form_wizard:
         advanced: Geavanceerd
     title: Titel
     enabled: Ingeschakeld
-    display_settings: 'Weergave instellingen'
     show_summary: 'Toon samenvatting'
     show_summary_final_step: 'Toon een samenvatting op de laatste stap'
     submit_label: 'Tekst verzendknop'
     success_title: 'Succes titel'
     success_text: Succesbericht
     success_link: 'Succes link'
-    website_configuration: 'Website configuratie'
     render_variant: 'Weergave variant'
     steps: Stappen
     step: Stap
@@ -370,7 +391,6 @@ yiggle_form_wizard:
         excludes: 'Prijzen zijn exclusief btw ingevoerd'
     published: Gepubliceerd
     published_info: 'Bezoekers mogen dit formulier bekijken en invullen.'
-    registration: 'Inschrijvingen en beveiliging'
     captcha: 'Vraag om een captcha'
     captcha_info: 'Bezoekers bevestigen bij de laatste stap dat ze geen robot zijn. Werkt alleen als de ontwikkelaar een captcha heeft ingesteld.'
     locale: Taal

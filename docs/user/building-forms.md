@@ -14,23 +14,35 @@ flowchart LR
     Field -. answers .-> Submission
 ```
 
-## The form
+## Creating a form
 
-The *Details* tab holds what applies to the whole form:
+*Add* asks only for the title. After saving, the form opens on *Steps & fields*, the tab you open first for every
+existing form as well. The tabs follow the work: steps and fields, settings, mails, webhooks and submissions.
 
-- **Title** and **Language.** A form has one language: everything you type is stored once, not per Sulu locale. Mails
-  sent in the background use this language. For a site in two languages, create one form per language.
-  Why: [ADR 001](../adr/001-one-language-per-form.md).
-- **Published.** An unpublished form shows nothing on the website and accepts no submissions; its submissions stay.
-- **Success screen** (title, message, link) shown after finishing, and the **processing** and **failure** texts shown
-  after a payment. Empty fields use the standard texts.
-- **Registrations protection:** a maximum number of registrations, an *Open until* moment and the *Message when full
-  or closed*, see [Capacity](#capacity-and-closing-date). Also *Ask for a captcha*.
-- **Keep submissions:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging).
+## Form settings
+
+The *Settings* tab holds what applies to the whole form, grouped by task:
+
+- **General:** title, *Published*, *Enabled* and **language**. An unpublished form shows nothing on the website and
+  accepts no submissions; submissions stay. A form has one language: everything you type is stored once, not per Sulu
+  locale, and mails sent in the background use that language. For a site in two languages, create one form per
+  language. Why: [ADR 001](../adr/001-one-language-per-form.md).
+- **Registering:** maximum number of registrations, *Open until* and the *Message when full or closed*, see
+  [Capacity](#capacity-and-closing-date). With payments installed, also whether visitors may enter a
+  [discount code](#discount-codes).
+- **After sending:** the success screen (title, message, link) and whether visitors see a summary or a receipt.
+  Empty fields use standard texts.
+- **Privacy & security:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging), and
+  *Ask for a captcha*.
+- **Advanced:** the render variant and the text of the submit button. Only needed when your website shows the form
+  differently.
+- **Payment** (only with payments installed): payment mode, provider, currency, a fixed amount and the texts shown
+  while a payment is processing or after it failed. This section moves to its own tab in a later release.
+- **Webhooks:** see [Webhooks](#webhooks). This section moves to an *Integrations* tab in a later release.
 
 ### Preview
 
-*Preview* in the toolbar of the *Details* and *Steps* tabs opens the saved form in a new tab, the way visitors see it
+*Preview* in the toolbar of the *Settings* and *Steps & fields* tabs opens the saved form in a new tab, the way visitors see it
 on your site, also when it is not published or is full or closed. A yellow *Preview* bar marks the page. You can click
 through every step, conditions and prices included; finishing shows the success screen but stores no submission and
 sends no mails, payments or webhooks. Save your changes first: the preview shows the saved form. The preview opens on the
@@ -38,7 +50,7 @@ website address of the admin's host and stays available in that browser for an h
 
 ## Building a form
 
-The *Steps* tab is the form builder. Each step is a numbered tab at the top, with *Add step* at the end; a tab shows a
+The *Steps & fields* tab is the form builder. Each step is a numbered tab at the top, with *Add step* at the end; a tab shows a
 warning icon when the step needs your attention and an eye icon when it has a visibility rule. Everything under the
 tabs belongs to the open step:
 
@@ -77,7 +89,7 @@ readers announce every change, for example "Field "Email" moved to position 2 of
 
 ### Switching back to the block editor
 
-Your developer can switch the *Steps* tab back to the older block editor for a while; see
+Your developer can switch the *Steps & fields* tab back to the older block editor for a while; see
 [Form editor](configuration.md#form-editor). Both editors read and save the same forms, so nothing is lost either
 way. The block editor will disappear in a later major version.
 
@@ -268,7 +280,7 @@ payment for the same registration. Every mail is sent at most once per registrat
 
 ## Webhooks
 
-A webhook sends every submission to another system, for example a CRM or a spreadsheet tool. Add one under *Details >
+A webhook sends every submission to another system, for example a CRM or a spreadsheet tool. Add one under *Settings >
 Webhooks*: an `https` address, the events, and a secret that is generated on save. Give the receiving developer all
 three. The **Webhook log** tab shows the last 20 attempts per webhook.
 

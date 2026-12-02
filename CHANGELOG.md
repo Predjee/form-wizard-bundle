@@ -24,6 +24,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Visual form builder on large forms: opening, selecting and reordering stay fast with hundreds of fields, because visibility rule checks and the problems overview are computed once per change instead of on every click.
 
 ### Changed
+- Form tabs follow the work: an existing form opens on *Steps & fields* (was *Wizard Steps*), then *Settings*, *Email Settings*, *Webhook log* and *Submissions*. *Add* asks only for the title and then opens *Steps & fields*.
+- The *Details* tab is now *Settings*, grouped as *General*, *Registering*, *After sending*, *Privacy & security* and *Advanced*, each with a help line; payment and webhook settings sit at the bottom until they get their own tabs. Stored values and the admin API do not change; see [UPGRADE.md](UPGRADE.md).
 - Visual form builder layout: steps are numbered tabs above the builder. Under the open tab, the step itself and its
   fields are on the left and the settings of the selected step or field on the right, headed with what they belong
   to and kept in view while scrolling. Larger text and buttons, arrow-key navigation between step tabs.

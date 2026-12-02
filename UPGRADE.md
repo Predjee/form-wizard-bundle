@@ -17,6 +17,23 @@ yiggle_form_wizard:
 
 This value is deprecated and triggers a deprecation notice; the block editor is removed in 2.0 at the earliest.
 
+## 0.5 to 1.0: form settings
+
+**The *Details* tab is now *Settings*.** Route (`/details`), form key `fw_form_details` and every property name stay
+the same, so stored values and the admin API do not change. The sections are renamed and regrouped: `general`,
+`registering`, `after_sending`, `privacy`, `advanced`, `payment` and `webhooks` (were `general`, `display_settings`,
+`registration`, `webhooks`, `website`). A host override of `config/forms/fw_form_details.xml` keeps working but shows
+its own sections; copy the bundle's file again to get the new grouping. The translation keys
+`yiggle_form_wizard.form.display_settings`, `.website_configuration` and `.registration` are removed.
+
+**Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form
+opens on *Steps & fields*. A host that added fields to the add view through an override of `fw_form_details` sets them
+on the *Settings* tab after saving.
+
+**Tab order.** The form tabs get a `tabOrder` (`FormAdminKeys::TAB_*`): *Steps & fields* 1024, *Settings* 2048,
+*Email Settings* 3072, *Webhook log* 4096, *Submissions* 5120, *Insights* 6144. A host tab without an order sorts
+first; give it one of the gaps to place it.
+
 ## 0.5 to 1.0: PHP API
 
 **Form admin API (backward compatible).** `GET /admin/api/fw/forms/{id}` returns `revision`, which goes up on every

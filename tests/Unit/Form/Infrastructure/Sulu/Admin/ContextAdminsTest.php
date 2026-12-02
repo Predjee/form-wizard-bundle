@@ -8,7 +8,10 @@ use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\View;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
@@ -78,6 +81,29 @@ final class ContextAdminsTest extends TestCase
         );
     }
 
+    public function testAnExistingFormOpensOnStepsAndTabsFollowTheWork(): void
+    {
+        $views = $this->views();
+
+        self::assertSame([
+            FormAdminKeys::EDIT_VIEW . '.steps',
+            FormAdminKeys::EDIT_VIEW . '.details',
+            FormAdminKeys::EDIT_VIEW . '.email',
+            FormAdminKeys::EDIT_VIEW . '.webhooks',
+            FormAdminKeys::EDIT_VIEW . '.submissions',
+        ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
+        self::assertSame('yiggle_form_wizard.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
+        self::assertSame(FormAdminKeys::FORM_DETAILS, $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
+    }
+
+    public function testANewFormAsksOnlyForTheTitleAndThenOpensTheEditView(): void
+    {
+        $add = $this->views()[FormAdminKeys::ADD_VIEW . '.details'];
+
+        self::assertSame(FormAdminKeys::FORM_ADD, $add->getOption('formKey'));
+        self::assertSame(FormAdminKeys::EDIT_VIEW, $add->getOption('editView'));
+    }
+
     public function testSecurityContextsAreMergedInTheirFormerOrder(): void
     {
         $contexts = [];
@@ -105,9 +131,9 @@ final class ContextAdminsTest extends TestCase
     /**
      * @return list<Admin>
      */
-    private function admins(SecurityCheckerInterface $security): array
+    private function admins(SecurityCheckerInterface $security, ?ViewBuilderFactoryInterface $views = null): array
     {
-        $views = $this->createStub(ViewBuilderFactoryInterface::class);
+        $views ??= $this->createStub(ViewBuilderFactoryInterface::class);
         $admins = [
             new ProcessingAdmin($views, $security),
             new CommerceAdmin($views, $security),
@@ -118,6 +144,44 @@ final class ContextAdminsTest extends TestCase
         usort($admins, static fn (Admin $a, Admin $b): int => $b::getPriority() <=> $a::getPriority());
 
         return $admins;
+    }
+
+    /**
+     * @return array<string, View>
+     */
+    private function views(): array
+    {
+        $collection = new ViewCollection();
+        foreach ($this->admins(new TestSecurityChecker(), new ViewBuilderFactory()) as $admin) {
+            $admin->configureViews($collection);
+        }
+
+        $views = [];
+        foreach ($collection->all() as $builder) {
+            $view = $builder->getView();
+            $views[$view->getName()] = $view;
+        }
+
+        return $views;
+    }
+
+    /**
+     * Sulu's ResourceTabs: children sorted by tabOrder (missing = 0), stable for equal values; the first one opens.
+     *
+     * @param array<string, View> $views
+     *
+     * @return list<string>
+     */
+    private function tabsInSuluOrder(array $views, string $parent): array
+    {
+        $children = array_values(array_filter($views, static fn (View $view): bool => $view->getParent() === $parent));
+        usort($children, static function (View $a, View $b): int {
+            $order = static fn (View $view): int => \is_int($view->getOption('tabOrder')) ? $view->getOption('tabOrder') : 0;
+
+            return $order($a) <=> $order($b);
+        });
+
+        return array_map(static fn (View $view): string => $view->getName(), $children);
     }
 
     private function denying(string $context): SecurityCheckerInterface

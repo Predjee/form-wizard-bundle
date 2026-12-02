@@ -64,6 +64,7 @@ final class WebhookAdmin extends Admin
                 ->setResourceKey(WebhookAdminKeys::RESOURCE_KEY_ATTEMPTS)
                 ->setListKey(WebhookAdminKeys::LIST_KEY_ATTEMPTS)
                 ->setTabTitle('yiggle_form_wizard.webhook.attempts.tab')
+                ->setTabOrder(FormAdminKeys::TAB_INTEGRATIONS)
                 ->addListAdapters(['table'])
                 ->addRouterAttributesToListRequest(['id'])
                 ->disableSearching()

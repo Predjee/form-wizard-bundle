@@ -10,8 +10,31 @@ yiggle_form_wizard:
       forms: 'Yiggle Form Wizard'
       manage: Forms
     tabs:
-      steps: 'Wizard Steps'
+      steps: 'Steps & fields'
+      settings: 'Settings'
       email: 'Email Settings'
+    settings:
+      add:
+        title: 'New form'
+        info: 'Give the form a name. You add steps and fields right after saving.'
+      general:
+        title: 'General'
+        info: 'The name, language and whether visitors can see the form.'
+      registering:
+        title: 'Registering'
+        info: 'Limit how many people can register and until when.'
+      after_sending:
+        title: 'After sending'
+        info: 'What visitors see once they have sent the form.'
+      privacy:
+        title: 'Privacy & security'
+        info: 'How long submissions are kept and how the form is protected against spam.'
+      advanced:
+        title: 'Advanced'
+        info: 'Only needed when the website shows the form in a different way.'
+      payment:
+        title: 'Payment'
+        info: 'Ask visitors to pay when they send the form.'
     choices:
       none: None
       afterward: Afterwards
@@ -187,14 +210,12 @@ yiggle_form_wizard:
         advanced: Advanced
     title: Title
     enabled: Enabled
-    display_settings: 'Display settings'
     show_summary: 'Show summary'
     show_summary_final_step: 'Show a summary on the final step'
     submit_label: 'Submit button text'
     success_title: 'Success title'
     success_text: 'Success message'
     success_link: 'Success link'
-    website_configuration: 'Website configuration'
     render_variant: 'Render variant'
     steps: Steps
     step: Step
@@ -370,7 +391,6 @@ yiggle_form_wizard:
         excludes: 'Prices are entered excluding VAT'
     published: Published
     published_info: 'Allow visitors to view and submit this form.'
-    registration: 'Registrations and protection'
     captcha: 'Ask for a captcha'
     captcha_info: 'Visitors confirm on the last step that they are not a robot. Only works when the developer has set up a captcha.'
     locale: Language

@@ -120,8 +120,8 @@ final class FormAdmin extends Admin
             $this->viewBuilderFactory
                 ->createFormViewBuilder(FormAdminKeys::ADD_VIEW . '.details', '/details')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(FormAdminKeys::FORM_DETAILS)
-                ->setTabTitle('sulu_admin.details')
+                ->setFormKey(FormAdminKeys::FORM_ADD)
+                ->setTabTitle('yiggle_form_wizard.form.tabs.settings')
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
                 ->setEditView(FormAdminKeys::EDIT_VIEW)
                 ->setParent(FormAdminKeys::ADD_VIEW)
@@ -140,7 +140,8 @@ final class FormAdmin extends Admin
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.details', '/details')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_DETAILS)
-                ->setTabTitle('sulu_admin.details')
+                ->setTabTitle('yiggle_form_wizard.form.tabs.settings')
+                ->setTabOrder(FormAdminKeys::TAB_SETTINGS)
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('sulu_admin.delete'), new ToolbarAction('yiggle_form_wizard.form_preview'), new ToolbarAction('yiggle_form_wizard.export')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
@@ -151,6 +152,7 @@ final class FormAdmin extends Admin
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_STEPS)
                 ->setTabTitle('yiggle_form_wizard.form.tabs.steps')
+                ->setTabOrder(FormAdminKeys::TAB_STEPS)
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
@@ -161,6 +163,7 @@ final class FormAdmin extends Admin
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_EMAIL)
                 ->setTabTitle('yiggle_form_wizard.form.tabs.email')
+                ->setTabOrder(FormAdminKeys::TAB_EMAILS)
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.mail_preview'), new ToolbarAction('yiggle_form_wizard.test_mail')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
                 ->setOption('routerAttributesToFormRequest', ['id'])
@@ -232,7 +235,7 @@ final class FormAdmin extends Admin
             $this->viewBuilderFactory
                 ->createResourceTabViewBuilder(self::INSIGHTS_VIEW, '/insights')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setTabOrder(6144)
+                ->setTabOrder(FormAdminKeys::TAB_INSIGHTS)
                 ->setTabTitle('sulu_admin.insights')
                 ->setTitleProperty('')
                 ->setParent(FormAdminKeys::EDIT_VIEW)

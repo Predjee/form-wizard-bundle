@@ -40,7 +40,7 @@ yiggle_form_wizard:
 | `notifiers.email.default_from_email` | `noreply@domain.tld` | Always. Use an address your mailer may send from (SPF/DKIM), or mails end up as spam. |
 | `notifiers.email.default_from_name` | `Yiggle Form Wizard` | Always; visitors see this name. |
 
-A form can set its own sender on its *Details* tab.
+A form can set its own sender on its *Email Settings* tab.
 
 ## Look of the mails
 
@@ -176,7 +176,7 @@ before anything is stored.
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `admin.form_editor` | `builder` | Your editors need the old block editor on the *Steps* tab for a while: set it to `blocks`. That value is deprecated and removed in 2.0 at the earliest. |
+| `admin.form_editor` | `builder` | Your editors need the old block editor on the *Steps & fields* tab for a while: set it to `blocks`. That value is deprecated and removed in 2.0 at the earliest. |
 
 Rebuild the Sulu admin after changing it (`bin/adminconsole sulu:admin:update-build`); `yiggle:form-wizard:check`
 reports an admin build that does not contain the builder yet. Both editors read and save the same form, so you can

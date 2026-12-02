@@ -23,7 +23,7 @@ final class CommerceFormMetadataVisitorTest extends TestCase
 
         new CommerceFormMetadataVisitor(new CommerceFeature(false))->visitFormMetadata($form, 'en');
 
-        $section = $form->getItems()['payment'];
+        $section = $form->getItems()['website'];
         self::assertInstanceOf(SectionMetadata::class, $section);
         $paymentMode = $section->getItems()['paymentMode'];
         self::assertInstanceOf(FieldMetadata::class, $paymentMode);
@@ -43,13 +43,29 @@ final class CommerceFormMetadataVisitorTest extends TestCase
         self::assertSame('false', $form->getItems()['payment_mails']->getVisibleCondition());
     }
 
+    public function testHidesThePaymentSettingsSectionAndItsMandatoryFields(): void
+    {
+        $mode = new FieldMetadata('paymentMode');
+        $mode->setRequired(true);
+        $section = new SectionMetadata('payment');
+        $section->addItem($mode);
+        $form = new FormMetadata();
+        $form->setKey(FormAdminKeys::FORM_DETAILS);
+        $form->addItem($section);
+
+        new CommerceFormMetadataVisitor(new CommerceFeature(false))->visitFormMetadata($form, 'en');
+
+        self::assertSame('false', $section->getVisibleCondition());
+        self::assertFalse($mode->isRequired());
+    }
+
     public function testLeavesFormsAloneWhenCommerceIsEnabled(): void
     {
         $form = $this->detailsForm();
 
         new CommerceFormMetadataVisitor(new CommerceFeature(true))->visitFormMetadata($form, 'en');
 
-        $section = $form->getItems()['payment'];
+        $section = $form->getItems()['website'];
         self::assertInstanceOf(SectionMetadata::class, $section);
         self::assertNull($section->getItems()['paymentMode']->getVisibleCondition());
     }
@@ -67,7 +83,7 @@ final class CommerceFormMetadataVisitorTest extends TestCase
     {
         $mode = new FieldMetadata('paymentMode');
         $mode->setRequired(true);
-        $section = new SectionMetadata('payment');
+        $section = new SectionMetadata('website');
         $section->addItem(new FieldMetadata('title'));
         $section->addItem($mode);
         $form = new FormMetadata();
