@@ -1,0 +1,27 @@
+[
+    {
+        "name": "webhooks",
+        "kind": "section",
+        "label": "yiggle_form_wizard.webhook.settings.title",
+        "description": "yiggle_form_wizard.webhook.settings.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "webhooks",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_webhooks",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    }
+]

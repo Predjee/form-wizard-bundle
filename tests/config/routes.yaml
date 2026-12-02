@@ -45,3 +45,7 @@ admin_field_usage_controller:
 admin_form_preview_link_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/FormPreviewLinkController.php
     type: attribute
+
+admin_webhook_integrations_controller:
+    resource: ../../src/Webhook/UserInterface/Controller/Admin/WebhookIntegrationsAdminController.php
+    type: attribute

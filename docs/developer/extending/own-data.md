@@ -117,7 +117,7 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 - **`key()`** is unique and prefixed by its owner (`app.`); the part after the first dot names the section on its
   tab. **`payloadKeys()`** lists the top-level admin payload keys the section reads and writes. Both are static: the
   container build fails, naming both services, when two sections share a key or a payload key.
-- **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS` or `PAYMENT`, or a key of your own: a tab `billing` is served
+- **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS`, `PAYMENT` or `INTEGRATIONS`, or a key of your own: a tab `billing` is served
   as the Sulu form `fw_form_billing` for a form view you add in your own `Admin` class.
 - **`position()`** orders the sections of a tab. The bundle's use steps of 100 (*Settings*: general 100,
   registering 200, after sending 300, privacy 400, advanced 500, webhooks 600; *Emails*: sender 100, branding 200,
@@ -138,7 +138,7 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_form_wizard.admin.settings_section`
 lists the service ids.
 
-Host XML with the keys `fw_form_settings`, `fw_form_emails` or `fw_form_payment` is not read: the bundle's loader
+Host XML with the keys `fw_form_settings`, `fw_form_emails`, `fw_form_payment` or `fw_form_integrations` is not read: the bundle's loader
 answers those keys before Sulu's XML loader. The bundle tests run this setup in
 `tests/Kernel/ExtendedModelTestKernel.php`.
 

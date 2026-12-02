@@ -4,7 +4,7 @@
 > **What you will know:** which events the bundle dispatches, what they carry and how to listen safely.
 
 To send every submission to another system without code, editors can configure a webhook per form instead, see
-[Webhooks](../../user/building-forms.md#webhooks).
+[Webhooks](../../user/integrations.md).
 
 The bundle dispatches these events with Symfony's event dispatcher. All are `@api`, live in `<Context>/Domain/Event`
 and are dispatched synchronously, after the state they describe is saved ([ADR 002](../../adr/002-domain-events.md)).

@@ -38,7 +38,6 @@ The *Settings* tab holds what applies to the whole form, grouped by task:
   *Ask for a captcha*.
 - **Advanced:** the render variant and the text of the submit button. Only needed when your website shows the form
   differently.
-- **Webhooks:** see [Webhooks](#webhooks). This section moves to an *Integrations* tab in a later release.
 
 ### Preview
 
@@ -290,77 +289,6 @@ payment for the same registration. Every mail is sent at most once per registrat
 
 ## Webhooks
 
-A webhook sends every submission to another system, for example a CRM or a spreadsheet tool. Add one under *Settings >
-Webhooks*: an `https` address, the events, and a secret that is generated on save. Give the receiving developer all
-three. The **Webhook log** tab shows the last 20 attempts per webhook.
+Sending the answers to another system, testing that connection and its secret are described in
+[Integrations](integrations.md).
 
-### What the receiver gets
-
-| Event | Sent when |
-|-------|-----------|
-| `submission.created` | The submission is stored, before any payment. |
-| `submission.completed` | The payment succeeded, or the form completed without payment. |
-
-A `POST` with `Content-Type: application/json` and these headers:
-
-| Header | Content |
-|--------|---------|
-| `X-Form-Wizard-Event` | The event, for example `submission.completed`. |
-| `X-Form-Wizard-Delivery` | One id per submission and event; a retry sends the same id. |
-| `X-Form-Wizard-Signature` | `t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with the secret>` |
-
-```json
-{
-    "version": 1,
-    "id": "4f1c…",
-    "event": "submission.completed",
-    "occurredAt": "2026-11-23T20:15:00+01:00",
-    "form": { "id": "0193…", "title": "Avondvierdaagse 2027" },
-    "submission": {
-        "reference": "0193…",
-        "createdAt": "2026-11-23T20:14:31+01:00",
-        "status": "completed",
-        "currency": "EUR",
-        "totalCents": 1500
-    },
-    "answers": [
-        { "step": "0193…", "name": "first_name", "label": "First name", "type": "text", "value": "Jan", "display": "Jan" },
-        { "step": "0193…", "name": "distance", "label": "Distance", "type": "choice_with_price", "value": "10", "display": "10 km" }
-    ],
-    "receipt": {
-        "currency": "EUR",
-        "lines": [
-            { "label": "Distance", "description": "10 km", "group": null, "item": null, "amountCents": 1500 }
-        ],
-        "subtotalCents": 1376,
-        "vat": [ { "rate": "9", "netCents": 1376, "vatCents": 124 } ],
-        "totalCents": 1500
-    }
-}
-```
-
-- `answers` lists every input field in form order, also when empty or hidden (`null`). `value` is the stored value
-  (option values, `true`/`false`, `Y-m-d` dates, lists for repeatable groups); `display` is the readable value of the
-  mails.
-- `submission.status` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
-- Amounts are integer cents. `receipt` is `null` when the site has payments switched off; `vat` is empty without
-  VAT rates.
-- New keys may be added within version 1; existing keys keep their meaning.
-
-### Checking the signature
-
-The receiver answers any `2xx` status within 10 seconds; redirects are not followed. Anything else is retried with the
-same delivery id, so the receiver must ignore ids it already processed. It must also check the signature in constant
-time and reject timestamps older than five minutes:
-
-```php
-[$t, $v1] = sscanf($request->headers->get('X-Form-Wizard-Signature'), 't=%d,v1=%s');
-$expected = hash_hmac('sha256', $t . '.' . $request->getContent(), $secret);
-
-if (! hash_equals($expected, (string) $v1) || abs(time() - $t) > 300) {
-    throw new AccessDeniedHttpException();
-}
-```
-
-Only public `https` addresses are accepted. When the secret leaks, change it in the form and in the receiver at the same
-time.

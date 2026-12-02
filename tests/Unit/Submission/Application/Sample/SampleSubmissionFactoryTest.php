@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Application\Preview;
+namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Sample;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
@@ -12,7 +12,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Mail\Application\Preview\SampleSubmissionFactory;
+use Yiggle\FormWizardBundle\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionFactoryInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;

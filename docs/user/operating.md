@@ -67,7 +67,7 @@ bin/console messenger:failed:retry
 | Conditional fields never appear | The `condition` controller is not loaded. | Enable it in `assets/controllers.json`. |
 | The admin misses the form wizard screens or shows old ones | The admin was not rebuilt after an update. | `npm install` in `assets/admin`, then `bin/adminconsole sulu:admin:update-build`. |
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
-| A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See the **Webhook log** tab; ask the receiver to answer `2xx` quickly. |
+| A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See the form's **Integrations** tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
 | A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:form-wizard:validate` and fix the rule. |
 | `doctrine:migrations:diff` shows `fw_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
 | *Missing confirmation* stays above 0 | Failed mails, or submissions from before the worker ran. | Retry the failed messages, or **Send confirmation again**. |

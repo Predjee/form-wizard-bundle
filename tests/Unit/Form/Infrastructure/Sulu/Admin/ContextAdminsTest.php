@@ -24,6 +24,7 @@ use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Admin\WebhookAdmin;
 
 /**
@@ -52,7 +53,8 @@ final class ContextAdminsTest extends TestCase
         foreach ([
             FormAdminKeys::EDIT_VIEW . '.steps',
             FormAdminKeys::EDIT_VIEW . '.submissions',
-            FormAdminKeys::EDIT_VIEW . '.webhooks',
+            WebhookAdminKeys::INTEGRATIONS_VIEW,
+            WebhookAdminKeys::LEGACY_LOG_VIEW,
             CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details',
             CommerceAdminKeys::PAYMENT_VIEW,
         ] as $view) {
@@ -91,11 +93,25 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.details',
             FormAdminKeys::EDIT_VIEW . '.email',
             CommerceAdminKeys::PAYMENT_VIEW,
-            FormAdminKeys::EDIT_VIEW . '.webhooks',
+            WebhookAdminKeys::INTEGRATIONS_VIEW,
             FormAdminKeys::EDIT_VIEW . '.submissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
         self::assertSame('yiggle_form_wizard.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
         self::assertSame('fw_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
+    }
+
+    public function testTheIntegrationsTabEditsTheFormResourceAndTheOldLogAddressForwards(): void
+    {
+        $views = $this->views();
+        $integrations = $views[WebhookAdminKeys::INTEGRATIONS_VIEW];
+        $redirect = $views[WebhookAdminKeys::LEGACY_LOG_VIEW];
+
+        self::assertSame(FormAdminKeys::RESOURCE_KEY, $integrations->getOption('resourceKey'));
+        self::assertSame('fw_form_integrations', $integrations->getOption('formKey'));
+        self::assertSame('/forms/:id/webhook-log', $redirect->getPath());
+        self::assertSame('yiggle_form_wizard.redirect', $redirect->getType());
+        self::assertSame(WebhookAdminKeys::INTEGRATIONS_VIEW, $redirect->getOption('view'));
+        self::assertNull($redirect->getParent());
     }
 
     public function testThePaymentTabEditsTheFormResourceThroughItsOwnMetadata(): void

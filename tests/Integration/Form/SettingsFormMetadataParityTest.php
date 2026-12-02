@@ -40,7 +40,8 @@ use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection
 
 /**
  * ADR 016: the settings tabs built from sections match the XML they replaced (fixtures captured from
- * fw_form_details.xml, fw_form_email.xml and fw_form_payment.xml with the mail visitors applied).
+ * fw_form_details.xml, fw_form_email.xml and fw_form_payment.xml with the mail visitors applied). Since FW-945 the
+ * webhooks are one card field on the integrations tab instead of a block list on the settings tab.
  */
 final class SettingsFormMetadataParityTest extends TestCase
 {
@@ -54,6 +55,7 @@ final class SettingsFormMetadataParityTest extends TestCase
         yield 'settings' => ['fw_form_settings', 'settings.json'];
         yield 'emails' => ['fw_form_emails', 'emails.json'];
         yield 'payment' => ['fw_form_payment', 'payment.json'];
+        yield 'integrations' => ['fw_form_integrations', 'integrations.json'];
     }
 
     #[DataProvider('tabs')]

@@ -571,26 +571,50 @@ yiggle_form_wizard:
     discount_codes_enabled: 'Kortingscodeveld tonen'
     discount_codes_enabled_info: 'Bezoekers kunnen bij de laatste stap een kortingscode invullen. Beheer de codes onder Kortingscodes.'
   webhook:
+    tabs:
+      integrations: Koppelingen
     settings:
-      title: Webhooks
+      title: 'Antwoorden doorsturen naar andere systemen'
       info: 'Stuur elke inschrijving door naar een ander systeem, zoals een CRM. De ontwikkelaar van dat systeem heeft het adres, het moment en het geheim nodig.'
-      webhook: Webhook
-      url: 'Adres (https)'
-      events: Wanneer
-      event_created: 'Bij een nieuwe inzending'
-      event_completed: 'Als de betaling gelukt is (of er niet betaald hoefde te worden)'
+    card:
+      title: 'Koppeling {number}'
+      remove: 'Deze koppeling verwijderen'
+      add: 'Koppeling toevoegen'
+      empty: 'Nog geen koppelingen. Voeg er een toe om de antwoorden naar een ander systeem te sturen.'
+      send_to: 'Stuur de antwoorden naar'
+      when: als
+      when_completed: 'een formulier is afgerond (na betaling, als dat nodig is)'
+      when_created: 'een formulier is verstuurd'
+      when_both: 'een formulier is verstuurd en als het is afgerond'
+      test: 'Testbericht versturen'
+      save_first: 'Sla je wijzigingen eerst op.'
+      history_show: 'Eerdere verzendingen tonen ({count})'
+      history_hide: 'Eerdere verzendingen verbergen'
+      advanced_show: Geavanceerd
+      advanced_hide: 'Geavanceerd verbergen'
       secret: Geheim
-      secret_info: 'Wordt aangemaakt bij opslaan. Het ontvangende systeem controleert daarmee dat een bericht echt van deze site komt.'
-    attempts:
-      tab: Webhook-log
-      time: Tijdstip
-      event: Moment
-      url: Adres
-      result: Resultaat
-      reference: Referentie
-      duration: Duur
-      ok: 'Afgeleverd ({status})'
-      failed: 'Mislukt: {error}'
+      secret_info: 'Het ontvangende systeem controleert daarmee dat een bericht echt van deze site komt.'
+      secret_masked: 'Geheim, verborgen op de laatste vier tekens na'
+      secret_after_save: 'Het geheim wordt aangemaakt bij opslaan.'
+      copy: Kopiëren
+      copied: 'Het geheim is gekopieerd.'
+      copy_failed: 'Het geheim kon niet worden gekopieerd.'
+      rotate: 'Nieuw geheim'
+      rotate_title: 'Nieuw geheim aanmaken?'
+      rotate_text: 'Het oude geheim werkt meteen niet meer. Geef het nieuwe geheim aan de ontwikkelaar van het ontvangende systeem, anders weigert dat de berichten van deze site.'
+      rotate_confirm: 'Nieuw geheim aanmaken'
+      rotated: 'Er is een nieuw geheim opgeslagen. Geef het door aan het ontvangende systeem.'
+      request_failed: 'Dat lukte niet. Probeer het opnieuw.'
+      outcome:
+        never: 'Nog niets verstuurd'
+        delivered: Afgeleverd
+        delivered_at: 'Afgeleverd op {time}'
+        refused: 'Niet verstuurd: gebruik een https-adres op internet'
+        refused_at: 'Niet verstuurd op {time}: gebruik een https-adres op internet'
+        answered_error: 'Het ontvangende systeem gaf een foutmelding ({status})'
+        answered_error_at: 'Mislukt op {time}: het ontvangende systeem gaf een foutmelding ({status})'
+        unreachable: 'Het ontvangende systeem was niet bereikbaar'
+        unreachable_at: 'Mislukt op {time}: het ontvangende systeem was niet bereikbaar'
   processing:
     navigation: Verwerking
     title: Verwerking

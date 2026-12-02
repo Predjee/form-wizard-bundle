@@ -18,6 +18,8 @@ final class FormSettingsTab
 
     public const string PAYMENT = 'payment';
 
+    public const string INTEGRATIONS = 'integrations';
+
     private const string FORM_KEY_PREFIX = 'fw_form_';
 
     private function __construct()

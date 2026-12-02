@@ -10,6 +10,7 @@ use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManager;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Symfony\Component\HttpClient\MockHttpClient;
 use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
@@ -57,8 +58,9 @@ use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListen
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
-use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookAttemptAdminController;
+use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookIntegrationsAdminController;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -181,6 +183,16 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(ConfirmationResendAdminController::class)
         ->tag('controller.service_arguments');
-    $services->set(WebhookAttemptAdminController::class)
+    $services->set(WebhookIntegrationsAdminController::class)
         ->tag('controller.service_arguments');
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Webhook\\Application\\Admin\\MessageHandler\\',
+        '../../src/Webhook/Application/Admin/MessageHandler/'
+    );
+
+    // Webhook posts never leave the test process; tests queue the receiver's answers on this client.
+    $services->set('yiggle_form_wizard.test.webhook_http_client', MockHttpClient::class)
+        ->public();
+    $services->set(WebhookSender::class)
+        ->arg('$httpClient', service('yiggle_form_wizard.test.webhook_http_client'));
 };

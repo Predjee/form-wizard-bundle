@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Preview;
+namespace Yiggle\FormWizardBundle\Submission\Application\Sample;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
@@ -14,7 +14,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionFactoryInter
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * @internal Builds an unsaved submission with an example answer for every field, for test mails.
+ * @internal Builds an unsaved submission with an example answer for every field, for test mails and test webhook messages.
  */
 final readonly class SampleSubmissionFactory
 {

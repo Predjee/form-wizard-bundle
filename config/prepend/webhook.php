@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
@@ -14,20 +13,6 @@ return static function (ContainerBuilder $builder): void {
                     'type' => 'attribute',
                     'dir' => \dirname(__DIR__, 2) . '/src/Webhook/Domain/Model',
                     'prefix' => 'Yiggle\FormWizardBundle\Webhook\Domain\Model',
-                ],
-            ],
-        ],
-    ]);
-
-    if (! $builder->hasExtension('sulu_admin')) {
-        return;
-    }
-
-    $builder->prependExtensionConfig('sulu_admin', [
-        'resources' => [
-            WebhookAdminKeys::RESOURCE_KEY_ATTEMPTS => [
-                'routes' => [
-                    'list' => 'fw_webhook_attempts_list',
                 ],
             ],
         ],

@@ -571,26 +571,50 @@ yiggle_form_wizard:
     discount_codes_enabled: 'Show a discount code field'
     discount_codes_enabled_info: 'Visitors can enter a discount code on the last step. Manage the codes under Discount codes.'
   webhook:
+    tabs:
+      integrations: Integrations
     settings:
-      title: Webhooks
+      title: 'Send answers to other systems'
       info: 'Send every registration to another system, such as a CRM. The developer of that system needs the address, the moment and the secret.'
-      webhook: Webhook
-      url: 'Address (https)'
-      events: When
-      event_created: 'On a new submission'
-      event_completed: 'When the payment succeeded (or no payment was needed)'
+    card:
+      title: 'Connection {number}'
+      remove: 'Remove this connection'
+      add: 'Add a connection'
+      empty: 'No connections yet. Add one to send the answers to another system.'
+      send_to: 'Send the answers to'
+      when: when
+      when_completed: 'a form is completed (after payment, if needed)'
+      when_created: 'a form is sent'
+      when_both: 'a form is sent and when it is completed'
+      test: 'Send test message'
+      save_first: 'Save your changes first.'
+      history_show: 'Show earlier deliveries ({count})'
+      history_hide: 'Hide earlier deliveries'
+      advanced_show: Advanced
+      advanced_hide: 'Hide advanced'
       secret: Secret
-      secret_info: 'Created when you save. The receiving system uses it to check that a message really comes from this site.'
-    attempts:
-      tab: 'Webhook log'
-      time: Time
-      event: Moment
-      url: Address
-      result: Result
-      reference: Reference
-      duration: Duration
-      ok: 'Delivered ({status})'
-      failed: 'Failed: {error}'
+      secret_info: 'The receiving system uses it to check that a message really comes from this site.'
+      secret_masked: 'Secret, hidden except for its last four characters'
+      secret_after_save: 'The secret is created when you save.'
+      copy: Copy
+      copied: 'The secret is copied.'
+      copy_failed: 'The secret could not be copied.'
+      rotate: 'New secret'
+      rotate_title: 'Create a new secret?'
+      rotate_text: 'The old secret stops working right away. Give the new secret to the developer of the receiving system, otherwise it will reject the messages from this site.'
+      rotate_confirm: 'Create new secret'
+      rotated: 'A new secret is saved. Give it to the receiving system.'
+      request_failed: 'That did not work. Please try again.'
+      outcome:
+        never: 'Nothing sent yet'
+        delivered: Delivered
+        delivered_at: 'Delivered on {time}'
+        refused: 'Not sent: use an https address on the internet'
+        refused_at: 'Not sent on {time}: use an https address on the internet'
+        answered_error: 'The receiving system answered with an error ({status})'
+        answered_error_at: 'Failed on {time}: the receiving system answered with an error ({status})'
+        unreachable: 'The receiving system could not be reached'
+        unreachable_at: 'Failed on {time}: the receiving system could not be reached'
   processing:
     navigation: Processing
     title: Processing

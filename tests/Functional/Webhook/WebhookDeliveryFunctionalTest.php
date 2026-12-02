@@ -19,6 +19,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
 use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
 use Yiggle\FormWizardBundle\Webhook\Application\MessageHandler\SendWebhookHandler;
 use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookPayloadBuilder;
@@ -62,7 +63,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
         $body = $options['body'];
         self::assertIsString($body);
         self::assertSame(1, preg_match('/^t=(\d+),v1=[0-9a-f]{64}$/', $headers['x-form-wizard-signature'], $match));
-        self::assertSame(SendWebhookHandler::sign(self::SECRET, (int) $match[1], $body), $headers['x-form-wizard-signature']);
+        self::assertSame(WebhookSender::sign(self::SECRET, (int) $match[1], $body), $headers['x-form-wizard-signature']);
 
         /** @var array<string, mixed> $payload */
         $payload = json_decode($body, true, flags: \JSON_THROW_ON_ERROR);
@@ -187,7 +188,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
         /** @var WebhookAttemptRepository $attempts */
         $attempts = $container->get(WebhookAttemptRepository::class);
 
-        return new SendWebhookHandler($client, $submissions, $payloads, $attempts, new FormLocale(new LocaleSwitcher('en', []), 'en'));
+        return new SendWebhookHandler(new WebhookSender($client), $submissions, $payloads, $attempts, new FormLocale(new LocaleSwitcher('en', []), 'en'));
     }
 
     /**

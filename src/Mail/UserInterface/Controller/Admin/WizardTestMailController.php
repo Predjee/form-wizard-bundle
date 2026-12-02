@@ -17,7 +17,7 @@ use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\SubmissionMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Preview\SampleSubmissionFactory;
+use Yiggle\FormWizardBundle\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**

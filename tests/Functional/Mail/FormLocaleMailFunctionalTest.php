@@ -11,7 +11,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Preview\SampleSubmissionFactory;
+use Yiggle\FormWizardBundle\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 
 /**

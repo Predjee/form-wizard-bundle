@@ -23,6 +23,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->load('Yiggle\\FormWizardBundle\\Webhook\\', '../../src/Webhook/')
         ->exclude([
+            __DIR__ . '/../../src/Webhook/Application/Admin/Message/',
+            __DIR__ . '/../../src/Webhook/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Webhook/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Webhook/UserInterface/Controller/Admin/',
         ]);
@@ -35,5 +37,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Webhook/UserInterface/Controller/Admin/'
         );
         $services->load('Yiggle\\FormWizardBundle\\Webhook\\Infrastructure\\Sulu\\', '../../src/Webhook/Infrastructure/Sulu/');
+        // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
+        $services->load(
+            'Yiggle\\FormWizardBundle\\Webhook\\Application\\Admin\\MessageHandler\\',
+            '../../src/Webhook/Application/Admin/MessageHandler/'
+        );
     }
 };

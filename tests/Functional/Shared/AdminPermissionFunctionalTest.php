@@ -87,6 +87,24 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
+        yield 'webhook deliveries require form view' => [
+            'GET',
+            '/admin/api/fw/forms/form-id/webhook-deliveries',
+            FormAdminPermissions::SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'a webhook test message requires form edit' => [
+            'POST',
+            '/admin/api/fw/forms/form-id/webhooks/hook/test',
+            FormAdminPermissions::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
+        yield 'a new webhook secret requires form edit' => [
+            'POST',
+            '/admin/api/fw/forms/form-id/webhooks/hook/secret',
+            FormAdminPermissions::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
         yield 'submission export requires separate view' => [
             'GET',
             '/admin/api/fw/forms/form-id/submissions.csv',

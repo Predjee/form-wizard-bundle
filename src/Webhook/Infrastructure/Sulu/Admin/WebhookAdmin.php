@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
@@ -14,17 +15,19 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 /**
- * Webhook log tab on a form, guarded by the form permission.
+ * Integrations tab of a form (ADR 015): webhooks as cards with their deliveries. The address of the former
+ * *Webhook log* tab forwards to it.
  *
  * @internal
  */
 #[AutoconfigureTag('sulu.admin')]
 final class WebhookAdmin extends Admin
 {
-    private const string VIEW = FormAdminKeys::EDIT_VIEW . '.webhooks';
+    private const string LEGACY_LOG_PATH = '/forms/:id/webhook-log';
 
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
@@ -32,7 +35,7 @@ final class WebhookAdmin extends Admin
     ) {
     }
 
-    // After the form and submission admins, so the tab comes after "Submissions".
+    // After the form and submission admins, so the tab sorts in after theirs.
     #[\Override]
     public static function getPriority(): int
     {
@@ -46,9 +49,10 @@ final class WebhookAdmin extends Admin
             return;
         }
 
-        $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)
-            ->findChildren(new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE))
-            ?->addChildView(self::VIEW);
+        $manage = $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)
+            ->findChildren(new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE));
+        $manage?->addChildView(WebhookAdminKeys::INTEGRATIONS_VIEW);
+        $manage?->addChildView(WebhookAdminKeys::LEGACY_LOG_VIEW);
     }
 
     #[\Override]
@@ -58,20 +62,26 @@ final class WebhookAdmin extends Admin
             return;
         }
 
+        $actions = [];
+        if ($this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
+            $actions[] = new ToolbarAction('sulu_admin.save');
+        }
+
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createListViewBuilder(self::VIEW, '/webhook-log')
-                ->setResourceKey(WebhookAdminKeys::RESOURCE_KEY_ATTEMPTS)
-                ->setListKey(WebhookAdminKeys::LIST_KEY_ATTEMPTS)
-                ->setTabTitle('yiggle_form_wizard.webhook.attempts.tab')
+                ->createFormViewBuilder(WebhookAdminKeys::INTEGRATIONS_VIEW, '/integrations')
+                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::INTEGRATIONS))
+                ->setTabTitle('yiggle_form_wizard.webhook.tabs.integrations')
                 ->setTabOrder(FormAdminKeys::TAB_INTEGRATIONS)
-                ->addListAdapters(['table'])
-                ->addRouterAttributesToListRequest(['id'])
-                ->disableSearching()
-                ->disablePagination()
-                ->disableColumnOptions()
-                ->disableSelection()
+                ->addToolbarActions($actions)
                 ->setParent(FormAdminKeys::EDIT_VIEW)
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(WebhookAdminKeys::LEGACY_LOG_VIEW, self::LEGACY_LOG_PATH, 'yiggle_form_wizard.redirect')
+                ->setOption('view', WebhookAdminKeys::INTEGRATIONS_VIEW)
         );
     }
 }

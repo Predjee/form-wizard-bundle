@@ -1,0 +1,113 @@
+# Integrations
+
+> **Who is this for:** editors who connect a form to another system, and the developer of that system.
+> **What you will know:** how to set up a connection, check that it works, change its secret, and what the receiving
+> system gets.
+
+The *Integrations* tab of a form sends every submission to another system, for example a CRM or a spreadsheet tool.
+Each connection (a *webhook*) is a card.
+
+## Setting up a connection
+
+1. Open the form and go to *Integrations*.
+2. Click *Add a connection* and complete the sentence: "Send the answers to [address] when [moment]".
+   - The address is the `https` address the developer of the receiving system gives you. Only public `https`
+     addresses are accepted.
+   - The moment is *a form is completed (after payment, if needed)*, *a form is sent*, or both. Without payments a
+     form is completed as soon as it is sent.
+3. Save. The connection now gets its secret; open *Advanced* to copy it for the developer.
+
+## Checking that it works
+
+- The card shows the last delivery: when, and whether it was delivered. *Show earlier deliveries* lists the last 20
+  attempts. A failed delivery is retried automatically.
+- *Send test message* posts an example submission, signed with the real secret, and shows straight away whether the
+  receiving system accepted it. Save your changes first: the test uses the saved address. Test messages carry the
+  header `X-Form-Wizard-Test: 1` and do not count as deliveries.
+
+| The card says | Meaning | What to do |
+|---------------|---------|------------|
+| *Delivered* | The receiving system accepted the message. | Nothing. |
+| *The receiving system answered with an error (…)* | It answered, but not with a `2xx` status. | Ask its developer; the number is the status it sent. |
+| *The receiving system could not be reached* | No answer within 10 seconds, or the address does not exist. | Check the address. |
+| *Not sent: use an https address on the internet* | The address is not `https`, or points to a private network. | Use the public `https` address. |
+
+## The secret
+
+Every message is signed with the connection's secret, so the receiving system can check it really comes from this
+site. Under *Advanced* the secret is hidden except for its last four characters; *Copy* puts it on the clipboard.
+
+*New secret* replaces it after a confirmation. The old secret stops working at once, so give the new one to the
+receiving system right away. Do this when the secret may have leaked.
+
+## What the receiver gets
+
+| Event | Sent when |
+|-------|-----------|
+| `submission.created` | The submission is stored, before any payment. |
+| `submission.completed` | The payment succeeded, or the form completed without payment. |
+
+A `POST` with `Content-Type: application/json` and these headers:
+
+| Header | Content |
+|--------|---------|
+| `X-Form-Wizard-Event` | The event, for example `submission.completed`. |
+| `X-Form-Wizard-Delivery` | One id per submission and event; a retry sends the same id. |
+| `X-Form-Wizard-Test` | `1` on a test message from the admin; absent on real deliveries. |
+| `X-Form-Wizard-Signature` | `t=<unix time>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with the secret>` |
+
+```json
+{
+    "version": 1,
+    "id": "4f1c…",
+    "event": "submission.completed",
+    "occurredAt": "2026-11-23T20:15:00+01:00",
+    "form": { "id": "0193…", "title": "Avondvierdaagse 2027" },
+    "submission": {
+        "reference": "0193…",
+        "createdAt": "2026-11-23T20:14:31+01:00",
+        "status": "completed",
+        "currency": "EUR",
+        "totalCents": 1500
+    },
+    "answers": [
+        { "step": "0193…", "name": "first_name", "label": "First name", "type": "text", "value": "Jan", "display": "Jan" },
+        { "step": "0193…", "name": "distance", "label": "Distance", "type": "choice_with_price", "value": "10", "display": "10 km" }
+    ],
+    "receipt": {
+        "currency": "EUR",
+        "lines": [
+            { "label": "Distance", "description": "10 km", "group": null, "item": null, "amountCents": 1500 }
+        ],
+        "subtotalCents": 1376,
+        "vat": [ { "rate": "9", "netCents": 1376, "vatCents": 124 } ],
+        "totalCents": 1500
+    }
+}
+```
+
+- `answers` lists every input field in form order, also when empty or hidden (`null`). `value` is the stored value
+  (option values, `true`/`false`, `Y-m-d` dates, lists for repeatable groups); `display` is the readable value of the
+  mails.
+- `submission.status` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
+- Amounts are integer cents. `receipt` is `null` when the site has payments switched off; `vat` is empty without
+  VAT rates.
+- New keys may be added within version 1; existing keys keep their meaning.
+
+### Checking the signature
+
+The receiver answers any `2xx` status within 10 seconds; redirects are not followed. Anything else is retried with the
+same delivery id, so the receiver must ignore ids it already processed. It must also check the signature in constant
+time and reject timestamps older than five minutes:
+
+```php
+[$t, $v1] = sscanf($request->headers->get('X-Form-Wizard-Signature'), 't=%d,v1=%s');
+$expected = hash_hmac('sha256', $t . '.' . $request->getContent(), $secret);
+
+if (! hash_equals($expected, (string) $v1) || abs(time() - $t) > 300) {
+    throw new AccessDeniedHttpException();
+}
+```
+
+Only public `https` addresses are accepted. When the secret leaks, create a new one under *Advanced* and give it to the
+receiver at once.
