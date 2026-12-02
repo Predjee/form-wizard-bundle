@@ -17,6 +17,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHand
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\NumberRangeConstraint;
 
 /**
  * "Quantity × price", e.g. three tickets at € 15. The price always comes from the configuration and is
@@ -98,12 +99,7 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
         $constraints = parent::getConstraints($config);
         [$min, $max, $step] = $this->bounds($config);
 
-        $constraints[] = new Assert\Range(
-            minMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.min', [], 'yiggle_form_wizard') . ' {{ limit }}',
-            maxMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.max', [], 'yiggle_form_wizard') . ' {{ limit }}',
-            min: $min,
-            max: $max,
-        );
+        $constraints[] = NumberRangeConstraint::create($this->translator, $min, $max);
         if ($step > 1) {
             $constraints[] = new Assert\Callback(static function (mixed $value, $context) use ($min, $step): void {
                 if (\is_int($value) && ($value - $min) % $step !== 0) {

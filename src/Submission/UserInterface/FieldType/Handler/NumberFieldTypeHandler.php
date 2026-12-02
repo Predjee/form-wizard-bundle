@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
-use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
@@ -14,6 +13,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\NumberRangeConstraint;
 
 /**
  * @internal Built-in field type handler.
@@ -84,12 +84,7 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
         $max = FieldConfig::of($config)->nullableFloat('max');
 
         if ($min !== null || $max !== null) {
-            $constraints[] = new Assert\Range(
-                minMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.min', [], 'yiggle_form_wizard'),
-                maxMessage: $this->translator->trans('yiggle_form_wizard.form.validation.range.max', [], 'yiggle_form_wizard'),
-                min: $min,
-                max: $max,
-            );
+            $constraints[] = NumberRangeConstraint::create($this->translator, $min, $max);
         }
 
         return $constraints;

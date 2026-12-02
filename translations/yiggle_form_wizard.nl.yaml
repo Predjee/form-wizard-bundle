@@ -14,6 +14,7 @@ yiggle_form_wizard:
         min: 'Datum moet na'
         max: 'Datum moet voor'
       range:
+        between: 'Vul een waarde in van {{ min }} tot en met {{ max }}'
         min: 'Minimum moet groter zijn dan'
         max: 'Maximum moet kleiner zijn dan'
     choice:
