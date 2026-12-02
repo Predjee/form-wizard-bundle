@@ -187,11 +187,17 @@ abstract class BaseWizardForm implements WizardFormInterface
         return $this;
     }
 
+    /**
+     * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
+     */
     public function isEnabled(): bool
     {
         return $this->enabled;
     }
 
+    /**
+     * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
+     */
     public function setEnabled(bool $enabled): self
     {
         $this->enabled = $enabled;

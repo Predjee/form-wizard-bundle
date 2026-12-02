@@ -23,7 +23,7 @@ existing form as well. The tabs follow the work: steps and fields, settings, mai
 
 The *Settings* tab holds what applies to the whole form, grouped by task:
 
-- **General:** title, *Published*, *Enabled* and **language**. An unpublished form shows nothing on the website and
+- **General:** title, **status** (*Draft* or *Online*) and **language**. A draft form shows nothing on the website and
   accepts no submissions; submissions stay. A form has one language: everything you type is stored once, not per Sulu
   locale, and mails sent in the background use that language. For a site in two languages, create one form per
   language. Why: [ADR 001](../adr/001-one-language-per-form.md).
@@ -42,7 +42,7 @@ The *Settings* tab holds what applies to the whole form, grouped by task:
 ### Preview
 
 *Preview* in the toolbar of the *Settings* and *Steps & fields* tabs opens the saved form in a new tab, the way visitors see it
-on your site, also when it is not published or is full or closed. A yellow *Preview* bar marks the page. You can click
+on your site, also when it is a draft or is full or closed. A yellow *Preview* bar marks the page. You can click
 through every step, conditions and prices included; finishing shows the success screen but stores no submission and
 sends no mails, payments or webhooks. Save your changes first: the preview shows the saved form. The preview opens on the
 website address of the admin's host and stays available in that browser for an hour.
@@ -149,7 +149,7 @@ field without a label, a name used twice, a rule pointing to a deleted field or 
 can never all be true, and a repeatable group without fields. Click a line to open that step or field. The bar only
 warns; when saving is refused, the reason appears in the same list, linked to the step or field it is about.
 
-Changes to a published form apply to new submissions as soon as you save. Once such a form has submissions, the
+Changes to an online form apply to new submissions as soon as you save. Once such a form has submissions, the
 builder says so above the steps. When someone else saved the form after you opened it, your save is refused with
 *Someone else changed this form. Reload to see their changes.*, on every tab of the form, so nobody overwrites
 another editor's work by accident. Reload the form, then make your change again.

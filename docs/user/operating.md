@@ -63,7 +63,7 @@ bin/console messenger:failed:retry
 | Starting a payment fails on `localhost` | Mollie cannot call `localhost`. | Use the *Test payment* provider or a tunnel, see [Configuration](configuration.md#testing-payments-locally). |
 | Every visitor is blocked by the spam limits | Behind a proxy all visitors share its IP address. | Set `framework.trusted_proxies`, see [Before you go live](#before-you-go-live). |
 | Visitors are rejected as too fast | Autofill finishes the form within `min_seconds`. | Lower `spam_protection.min_seconds`. |
-| The form shows nothing on the page | The form is not published, closed or full, or the Stimulus controllers are not enabled. | Tick *Published*; check *Registrations protection*; check `assets/controllers.json`. |
+| The form shows nothing on the page | The form is a draft, closed or full, or the Stimulus controllers are not enabled. | Set the status to *Online*; check *Registrations protection*; check `assets/controllers.json`. |
 | Conditional fields never appear | The `condition` controller is not loaded. | Enable it in `assets/controllers.json`. |
 | The admin misses the form wizard screens or shows old ones | The admin was not rebuilt after an update. | `npm install` in `assets/admin`, then `bin/adminconsole sulu:admin:update-build`. |
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |

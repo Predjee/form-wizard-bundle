@@ -36,15 +36,15 @@
                     "width": "auto"
                 },
                 {
-                    "name": "enabled",
-                    "label": "yiggle_form_wizard.form.enabled",
-                    "type": "bool",
+                    "name": "status",
+                    "label": "yiggle_form_wizard.form.status",
+                    "type": "string",
                     "visibility": "yes",
                     "sortable": true,
                     "transformerTypeParameters": [],
                     "filterType": "",
                     "filterTypeParameters": null,
-                    "width": "auto"
+                    "width": "shrink"
                 },
                 {
                     "name": "trashedAt",
@@ -83,11 +83,11 @@
                     "entityName": "App\\Entity\\Form",
                     "joins": []
                 },
-                "enabled": {
+                "status": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
-                    "translation": "yiggle_form_wizard.form.enabled",
+                    "translation": "yiggle_form_wizard.form.status",
                     "searchability": "never",
-                    "fieldName": "enabled",
+                    "fieldName": "published",
                     "entityName": "App\\Entity\\Form",
                     "joins": []
                 },

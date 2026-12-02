@@ -190,6 +190,13 @@ protected against overwriting someone else's changes.
 uses orphan removal. `WizardStep::removeStepField()` only detaches a step field; code that deletes step fields itself
 must also remove them from the entity manager. `WizardStepField::moveTo()` moves a step field to another step.
 
+**One status (no database change).** *Published* and *Enabled* are one setting *Status*. The form payload has
+`status` (`draft` or `online`), read from and written to `published`; `GET /admin/api/fw/forms/{id}` no longer returns
+`published` or `enabled`. A `PUT` still accepts `published` and `enabled`; when `status` is sent as well, it wins.
+The forms list column `enabled` is now `status`, so a host list visitor or saved column setting for `enabled` needs
+updating. `WizardFormInterface::isEnabled()` and `setEnabled()` are deprecated: `enabled` never had an effect, so
+use `isPublished()`. They and the `enabled` column are removed after 1.0.
+
 **Setting errors.** `InvalidWizardDefinition` takes an optional `property` (last argument) and has
 `InvalidWizardDefinition::forSetting($property, $translationKey)` for a form setting that needs a change; the 422
 response then returns the translated message and `property`.

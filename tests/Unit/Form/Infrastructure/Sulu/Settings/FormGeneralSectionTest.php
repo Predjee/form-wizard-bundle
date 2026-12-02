@@ -48,29 +48,68 @@ final class FormGeneralSectionTest extends TestCase
         ]);
     }
 
-    #[DataProvider('publicationUpdates')]
-    public function testPublicationUpdates(bool $initial, ?bool $sent, bool $expected): void
+    /**
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('statusUpdates')]
+    public function testStatusUpdates(bool $initial, array $payload, bool $expected): void
     {
         $wizard = new WizardForm('wizard');
         $wizard->setPublished($initial);
 
-        new FormGeneralSection()->write($wizard, $sent === null ? [] : [
-            'published' => $sent,
-        ]);
+        new FormGeneralSection()->write($wizard, $payload);
 
         self::assertSame($expected, $wizard->isPublished());
-        self::assertSame($expected, new FormGeneralSection()->read($wizard)['published']);
+        self::assertSame($expected ? 'online' : 'draft', new FormGeneralSection()->read($wizard)['status']);
     }
 
     /**
-     * @return iterable<string, array{bool, ?bool, bool}>
+     * @return iterable<string, array{bool, array<string, mixed>, bool}>
      */
-    public static function publicationUpdates(): iterable
+    public static function statusUpdates(): iterable
     {
-        yield 'unpublish' => [true, false, false];
-        yield 'publish' => [false, true, true];
-        yield 'retain published' => [true, null, true];
-        yield 'retain unpublished' => [false, null, false];
+        yield 'to draft' => [true, [
+            'status' => 'draft',
+        ], false];
+        yield 'online' => [false, [
+            'status' => 'online',
+        ], true];
+        yield 'status wins over a stale published' => [true, [
+            'status' => 'draft',
+            'published' => true,
+        ], false];
+        yield 'old key unpublishes' => [true, [
+            'published' => false,
+        ], false];
+        yield 'old key publishes' => [false, [
+            'published' => true,
+        ], true];
+        yield 'retain online' => [true, [], true];
+        yield 'retain draft' => [false, [], false];
+    }
+
+    public function testTheOldEnabledKeyIsStillStored(): void
+    {
+        $wizard = new WizardForm('wizard');
+
+        new FormGeneralSection()->write($wizard, [
+            'enabled' => false,
+        ]);
+
+        self::assertFalse($wizard->isEnabled());
+        self::assertArrayNotHasKey('enabled', new FormGeneralSection()->read($wizard));
+    }
+
+    public function testAnUnknownStatusIsRejected(): void
+    {
+        try {
+            new FormGeneralSection()->write(new WizardForm('wizard'), [
+                'status' => 'archived',
+            ]);
+            self::fail('An unknown status was accepted.');
+        } catch (InvalidWizardDefinition $exception) {
+            self::assertSame('status', $exception->property);
+        }
     }
 
     public function testAValueOfTheWrongTypeIsRejected(): void

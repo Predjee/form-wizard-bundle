@@ -58,8 +58,14 @@ interface WizardFormInterface
 
     public function setPublished(bool $published): self;
 
+    /**
+     * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
+     */
     public function isEnabled(): bool;
 
+    /**
+     * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
+     */
     public function setEnabled(bool $enabled): self;
 
     public function getShowSummary(): bool;

@@ -10,6 +10,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormStatusListColumn;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
@@ -94,6 +95,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // The admin use case lives with its input DTOs, which the context service set excludes.
         $services->set(FormSettingsSections::class);
         $services->set(WizardFormListColumns::class);
+        $services->set(FormStatusListColumn::class);
         $services->set(AdminConditionParser::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(WizardFormAggregateUpdater::class);

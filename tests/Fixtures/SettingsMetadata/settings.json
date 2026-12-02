@@ -23,31 +23,43 @@
                 "types": []
             },
             {
-                "name": "published",
+                "name": "status",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.published",
-                "description": "yiggle_form_wizard.form.published_info",
+                "label": "yiggle_form_wizard.form.status",
+                "description": "yiggle_form_wizard.form.status_info",
                 "colspan": 4,
                 "visibleCondition": null,
                 "disabledCondition": null,
-                "type": "checkbox",
+                "type": "single_select",
                 "required": false,
                 "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
-                "name": "enabled",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.enabled",
-                "description": null,
-                "colspan": 4,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "checkbox",
-                "required": false,
-                "defaultType": null,
-                "options": [],
+                "options": [
+                    {
+                        "name": "default_value",
+                        "type": "string",
+                        "value": "online",
+                        "title": null
+                    },
+                    {
+                        "name": "values",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "draft",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.form.status_draft"
+                            },
+                            {
+                                "name": "online",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.form.status_online"
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
                 "types": []
             },
             {

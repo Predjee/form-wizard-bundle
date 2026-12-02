@@ -367,8 +367,8 @@ class StepsBuilder extends React.Component {
   }
 
   renderLiveForm() {
-    const published = Boolean(toJS(this.props.formInspector?.getValueByPath('/published')));
-    if (!published || !(this.state.usage?.submissions > 0)) {
+    const online = toJS(this.props.formInspector?.getValueByPath('/status')) === 'online';
+    if (!online || !(this.state.usage?.submissions > 0)) {
       return null;
     }
 

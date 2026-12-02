@@ -38,7 +38,7 @@ final readonly class FormsList implements AdminListInterface
         $list->column('title', 'yiggle_form_wizard.form.title')->visible()->searchable();
         $list->column('places', 'yiggle_form_wizard.form.places')->visible()->notSortable()
             ->entityField('availabilitySettings.maxRegistrations');
-        $list->column('enabled', 'yiggle_form_wizard.form.enabled')->visible()->type('bool');
+        $list->column('status', 'yiggle_form_wizard.form.status')->visible()->shrink()->entityField('published');
         // Only for the filter on trashed forms (ADR 004).
         $list->column('trashedAt')->neverVisible();
     }

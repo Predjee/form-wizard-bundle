@@ -42,11 +42,13 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - **BC break:** every admin list and the forms that are not settings tabs (add form, steps, discount code) are built in PHP as `AdminListInterface` / `AdminFormInterface` services (ADR 016); `config/lists/`, `config/forms/` and `CommerceSubmissionListMetadataVisitor` are gone, and host XML with a bundle key is not read. Columns, filters and fields stay the same. See [UPGRADE.md](UPGRADE.md).
 - Form admin API: each settings section now reads and saves its own values. A `PUT` without a settings key keeps its stored value; before, texts that were not sent were cleared. Send `null` to clear one. A value of the wrong type, or a mail receiver without a valid email address, answers 422 with a readable message. The admin sends every key, so editors see no change.
 - Settings tabs use the width and say less: *Privacy & security* sits next to *Advanced* and the mail *Sender* next to the new *Branding* section, a switch shares its row with the value it turns on, units and empty states are in the labels (*Maximum number of places*, *Remind after (hours)*), and help text that repeated the label is gone. Settings sections can take a width with `SettingsSectionBuilder::colspan()`.
+- A form has one *Status*, *Draft* or *Online*, instead of the *Published* and *Enabled* checkboxes; only *Published* had an effect. The forms list shows *Status* instead of *Enabled*. The admin API sends and accepts `status` (`draft`/`online`) and still accepts `published` and `enabled` on save, but no longer returns them; see [UPGRADE.md](UPGRADE.md). No database change.
 
 - Permissions per task: new permissions *Integrations* (`yiggle.dynamic_form_wizard_integrations`), *Payment* (`yiggle.dynamic_form_wizard_payment`, with payments only) and *Export submissions* (`yiggle.dynamic_form_wizard_submissions_export`). Webhook secrets, deliveries, test messages, payment settings, discount codes and exports need them instead of the form or submission permission. A migration grants them to every role that had that access, so nobody loses it; see [UPGRADE.md](UPGRADE.md).
 - With view but not edit on forms, *Steps & fields*, *Settings* and *Emails* open read-only, without *Save*, *Add*, *Delete* or *Send test mail*. The same applies per tab to integrations without edit.
 
 ### Deprecated
+- `WizardFormInterface::isEnabled()` and `setEnabled()`: the value has no effect. They and the `enabled` column are removed after 1.0; see [UPGRADE.md](UPGRADE.md).
 - The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.
 
 ### Fixed

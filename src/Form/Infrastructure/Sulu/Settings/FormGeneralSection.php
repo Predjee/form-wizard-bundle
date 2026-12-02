@@ -13,12 +13,16 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 
 /**
- * Title, publication and language of a form.
+ * Title, status (draft or online) and language of a form.
  *
  * @internal
  */
 final readonly class FormGeneralSection implements FormSettingsSectionInterface
 {
+    public const string STATUS_DRAFT = 'draft';
+
+    public const string STATUS_ONLINE = 'online';
+
     #[\Override]
     public static function key(): string
     {
@@ -28,7 +32,8 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['title', 'published', 'enabled', 'locale'];
+        // `published` and `enabled` stay accepted on write for API clients from before the status (FW-952).
+        return ['title', 'status', 'published', 'enabled', 'locale'];
     }
 
     #[\Override]
@@ -55,9 +60,13 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
         $section->title('yiggle_form_wizard.form.settings.general.title')
             ->help('yiggle_form_wizard.form.settings.general.info');
         $section->text('title', 'yiggle_form_wizard.form.title')->required()->colspan(8);
-        $section->checkbox('published', 'yiggle_form_wizard.form.published')->colspan(4)
-            ->help('yiggle_form_wizard.form.published_info');
-        $section->checkbox('enabled', 'yiggle_form_wizard.form.enabled')->colspan(4);
+        $section->singleSelect('status', 'yiggle_form_wizard.form.status')->colspan(4)
+            ->help('yiggle_form_wizard.form.status_info')
+            ->defaultValue(self::STATUS_ONLINE)
+            ->choices([
+                self::STATUS_DRAFT => 'yiggle_form_wizard.form.status_draft',
+                self::STATUS_ONLINE => 'yiggle_form_wizard.form.status_online',
+            ]);
         $section->singleSelect('locale', 'yiggle_form_wizard.form.locale')->colspan(8)
             ->help('yiggle_form_wizard.form.locale_info')
             ->defaultValue(FormLocaleValuesProvider::DEFAULT)
@@ -71,8 +80,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     public function read(WizardFormInterface $form): array
     {
         return [
-            'published' => $form->isPublished(),
-            'enabled' => $form->isEnabled(),
+            'status' => $form->isPublished() ? self::STATUS_ONLINE : self::STATUS_DRAFT,
             'locale' => $form->getLocale() ?? FormLocaleValuesProvider::DEFAULT,
         ];
     }
@@ -81,9 +89,22 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     public function write(WizardFormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
-        $form->setPublished($values->bool('published') ?? $form->isPublished());
-        $form->setEnabled($values->bool('enabled') ?? $form->isEnabled());
+        $form->setPublished($this->published($values->string('status'), $values->bool('published'), $form->isPublished()));
+        $enabled = $values->bool('enabled');
+        if ($enabled !== null) {
+            $form->setEnabled($enabled);
+        }
         $form->setLocale($this->locale($values->string('locale'), $form->getLocale()));
+    }
+
+    private function published(?string $status, ?bool $published, bool $current): bool
+    {
+        return match ($status) {
+            self::STATUS_ONLINE => true,
+            self::STATUS_DRAFT => false,
+            null => $published ?? $current,
+            default => throw new InvalidWizardDefinition(\sprintf('"%s" is not a status.', $status), property: 'status'),
+        };
     }
 
     /**
