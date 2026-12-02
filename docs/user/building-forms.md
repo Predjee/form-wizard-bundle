@@ -38,6 +38,8 @@ The *Settings* tab holds what applies to the whole form, grouped by task:
   *Ask for a captcha*.
 - **Advanced:** the render variant and the text of the submit button. Only needed when your website shows the form
   differently.
+- **Connections:** send every registration to another system, see [Integrations](integrations.md). Only shown when
+  you may see connections.
 
 ### Preview
 
@@ -181,13 +183,12 @@ answers behind.
 
 ## Emails
 
-The *Emails* tab has four sections, each with a short explanation at the top:
+The *Emails* tab has three sections, each with a short explanation at the top:
 
 | Section | What you set |
 |---------|--------------|
 | **Mail to your organisation** | *Send a mail to your organisation* switch, **Send a mail to** (one or more receivers), subject, text, *Show submitted data* and, with payments, *Show cost overview*. |
 | **Confirmation to the person who filled in the form** | *Send a confirmation…* switch, the field holding their email address, subject, text, **Extra texts** with their rules, and the same two checkboxes. |
-| **Payment mails** | Only with payments: the mail when a payment failed and the reminder, see [Payment mails](#payment-mails). |
 | **Sender** and **Branding** | Sender address and name; brand color, logo, footer text and mail template. |
 
 Both switches are on for a new form.
@@ -236,6 +237,7 @@ payments are installed and you may edit forms.
   the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.
+- **Payment mails:** the mail when a payment failed and the reminder, see [Payment mails](#payment-mails).
 - **Discount codes:** *Show a discount code field* and a *Manage discount codes* button to the list of codes.
 
 ### Prices, VAT and currency
@@ -289,7 +291,7 @@ submission's history.
 
 ### Payment mails
 
-The customer gets the confirmation after a successful payment. Under **Payment mails** on the *Emails* tab you can also
+The customer gets the confirmation after a successful payment. Under **Payment mails** on the *Payment* tab you can also
 switch on a mail when a payment failed or was cancelled, and a reminder when it is still open after a number of hours
 (24 by default). Both contain a **Pay now** button that opens a page, valid for 14 days, where the customer starts a new
 payment for the same registration. Every mail is sent at most once per registration.

@@ -4,12 +4,12 @@
 > **What you will know:** how to set up a connection, check that it works, change its secret, and what the receiving
 > system gets.
 
-The *Integrations* tab of a form sends every submission to another system, for example a CRM or a spreadsheet tool.
+The *Connections* section, the last one on a form's *Settings* tab, sends every submission to another system, for example a CRM or a spreadsheet tool.
 Each connection (a *webhook*) is a card.
 
 ## Setting up a connection
 
-1. Open the form and go to *Integrations*.
+1. Open the form, go to *Settings* and scroll to *Connections*.
 2. Click *Add a connection* and complete the sentence: "Send the answers to [address] when [moment]".
    - The address is the `https` address the developer of the receiving system gives you. Only public `https`
      addresses are accepted.
@@ -37,7 +37,7 @@ Each connection (a *webhook*) is a card.
 Every message is signed with the connection's secret, so the receiving system can check it really comes from this
 site. Under *Advanced* the secret is hidden except for its last four characters; *Copy* puts it on the clipboard.
 
-Only roles with view on `yiggle.dynamic_form_wizard_integrations` see the tab and the secret; changing webhooks,
+Only roles with view on `yiggle.dynamic_form_wizard_integrations` see *Connections* and the secret; changing webhooks,
 sending a test message or creating a new secret needs edit. See [Operating](operating.md#before-you-go-live).
 
 *New secret* replaces it after a confirmation. The old secret stops working at once, so give the new one to the

@@ -566,10 +566,8 @@ yiggle_form_wizard:
       invalid_date: 'Een van de datums is niet geldig.'
     discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
   webhook:
-    tabs:
-      integrations: Koppelingen
     settings:
-      title: 'Antwoorden doorsturen naar andere systemen'
+      title: Koppelingen
       info: 'Stuur elke inschrijving door naar een ander systeem, zoals een CRM. De ontwikkelaar van dat systeem heeft het adres, het moment en het geheim nodig.'
     card:
       title: 'Koppeling {number}'

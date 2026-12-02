@@ -18,6 +18,7 @@ final readonly class WizardFormResource implements \JsonSerializable
      * @param array<int, WizardStepResource> $steps
      * @param array<string, mixed> $sections values of the settings sections, see FormSettingsSectionInterface
      * @param list<string> $readOnly see FormSettingsSections::readOnly()
+     * @param list<string> $hidden see FormSettingsSections::hidden()
      */
     public function __construct(
         public string $id,
@@ -26,14 +27,16 @@ final readonly class WizardFormResource implements \JsonSerializable
         public int $revision = 1,
         private array $sections = [],
         private array $readOnly = [],
+        private array $hidden = [],
     ) {
     }
 
     /**
      * @param array<string, mixed> $sections
      * @param list<string> $readOnly
+     * @param list<string> $hidden
      */
-    public static function fromEntity(WizardFormInterface $form, array $sections = [], array $readOnly = []): self
+    public static function fromEntity(WizardFormInterface $form, array $sections = [], array $readOnly = [], array $hidden = []): self
     {
         return new self(
             id: $form->getUuid(),
@@ -42,6 +45,7 @@ final readonly class WizardFormResource implements \JsonSerializable
             revision: $form->getRevision(),
             sections: $sections,
             readOnly: $readOnly,
+            hidden: $hidden,
         );
     }
 
@@ -58,6 +62,7 @@ final readonly class WizardFormResource implements \JsonSerializable
             'steps' => $this->steps,
             'revision' => $this->revision,
             FormSettingsSections::READ_ONLY_KEY => $this->readOnly,
+            FormSettingsSections::HIDDEN_KEY => $this->hidden,
         ];
     }
 }

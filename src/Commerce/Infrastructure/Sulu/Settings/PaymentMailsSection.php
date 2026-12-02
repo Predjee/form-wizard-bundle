@@ -13,7 +13,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
- * The payment failed and payment reminder mails on the emails tab. They are stored in the form's mail settings
+ * The payment failed and payment reminder mails on the payment tab, after the payment texts. They are stored in the form's mail settings
  * under their lifecycle mail key, so only the admin fields live here.
  *
  * @internal
@@ -38,13 +38,13 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     #[\Override]
     public function tab(): string
     {
-        return FormSettingsTab::EMAILS;
+        return FormSettingsTab::PAYMENT;
     }
 
     #[\Override]
     public function position(): int
     {
-        return 300;
+        return 250;
     }
 
     #[\Override]

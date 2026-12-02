@@ -94,25 +94,31 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.details',
             FormAdminKeys::EDIT_VIEW . '.email',
             CommerceAdminKeys::PAYMENT_VIEW,
-            WebhookAdminKeys::INTEGRATIONS_VIEW,
             FormAdminKeys::EDIT_VIEW . '.submissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
         self::assertSame('yiggle_form_wizard.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
         self::assertSame('fw_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
     }
 
-    public function testTheIntegrationsTabEditsTheFormResourceAndTheOldLogAddressForwards(): void
+    public function testTheOldIntegrationsAndLogAddressesForwardToTheSettingsTab(): void
     {
         $views = $this->views();
-        $integrations = $views[WebhookAdminKeys::INTEGRATIONS_VIEW];
-        $redirect = $views[WebhookAdminKeys::LEGACY_LOG_VIEW];
 
-        self::assertSame(FormAdminKeys::RESOURCE_KEY, $integrations->getOption('resourceKey'));
-        self::assertSame('fw_form_integrations', $integrations->getOption('formKey'));
-        self::assertSame('/forms/:id/webhook-log', $redirect->getPath());
-        self::assertSame('yiggle_form_wizard.redirect', $redirect->getType());
-        self::assertSame(WebhookAdminKeys::INTEGRATIONS_VIEW, $redirect->getOption('view'));
-        self::assertNull($redirect->getParent());
+        foreach ([
+            WebhookAdminKeys::INTEGRATIONS_VIEW => '/forms/:id/integrations',
+            WebhookAdminKeys::LEGACY_LOG_VIEW => '/forms/:id/webhook-log',
+        ] as $view => $path) {
+            $redirect = $views[$view];
+            self::assertSame($path, $redirect->getPath());
+            self::assertSame('yiggle_form_wizard.redirect', $redirect->getType());
+            self::assertSame(FormAdminKeys::SETTINGS_VIEW, $redirect->getOption('view'));
+            self::assertNull($redirect->getParent());
+        }
+    }
+
+    public function testTheOldAddressesForwardWithoutIntegrationsView(): void
+    {
+        self::assertArrayHasKey(WebhookAdminKeys::INTEGRATIONS_VIEW, $this->views($this->denying(WebhookAdminKeys::SECURITY_CONTEXT)));
     }
 
     public function testThePaymentTabEditsTheFormResourceThroughItsOwnMetadata(): void
@@ -124,23 +130,15 @@ final class ContextAdminsTest extends TestCase
         self::assertSame('yiggle_form_wizard.commerce.tabs.payment', $payment->getOption('tabTitle'));
     }
 
-    public function testIntegrationsAndPaymentAreHiddenWithoutTheirViewPermission(): void
+    public function testPaymentIsHiddenWithoutItsViewPermission(): void
     {
-        $views = $this->views($this->denying(WebhookAdminKeys::SECURITY_CONTEXT));
-        self::assertArrayNotHasKey(WebhookAdminKeys::INTEGRATIONS_VIEW, $views);
-        self::assertArrayHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
-
         $views = $this->views($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));
         self::assertArrayNotHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
         self::assertArrayNotHasKey(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $views);
-        self::assertArrayHasKey(WebhookAdminKeys::INTEGRATIONS_VIEW, $views);
     }
 
-    public function testWithoutIntegrationsEditTheTabHasNoSaveAndWithoutPaymentEditTheCodesAreReadOnly(): void
+    public function testWithoutPaymentEditTheCodesAreReadOnly(): void
     {
-        $views = $this->views($this->denying(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT));
-        self::assertSame([], $this->toolbarActions($views[WebhookAdminKeys::INTEGRATIONS_VIEW]));
-
         $views = $this->views($this->denying(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT));
         self::assertArrayNotHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
         self::assertSame([], $this->toolbarActions($views[CommerceAdminKeys::DISCOUNT_LIST_VIEW]));

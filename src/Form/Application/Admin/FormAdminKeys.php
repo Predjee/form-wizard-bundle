@@ -38,6 +38,8 @@ final class FormAdminKeys
 
     public const string EDIT_VIEW = 'yiggle_form_wizard.form_edit';
 
+    public const string SETTINGS_VIEW = self::EDIT_VIEW . '.details';
+
     /**
      * Tab order of the form tabs (ADR 015): the lowest one opens first. Gaps leave room for host tabs.
      */
@@ -48,8 +50,6 @@ final class FormAdminKeys
     public const int TAB_EMAILS = 3072;
 
     public const int TAB_PAYMENT = 3584;
-
-    public const int TAB_INTEGRATIONS = 4096;
 
     public const int TAB_SUBMISSIONS = 5120;
 

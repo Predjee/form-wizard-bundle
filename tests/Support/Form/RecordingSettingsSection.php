@@ -44,7 +44,7 @@ final class RecordingSettingsSection implements SecuredFormSettingsSectionInterf
     #[\Override]
     public function tab(): string
     {
-        return FormSettingsTab::INTEGRATIONS;
+        return FormSettingsTab::SETTINGS;
     }
 
     #[\Override]

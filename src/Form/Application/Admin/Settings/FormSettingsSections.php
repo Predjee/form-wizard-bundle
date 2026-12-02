@@ -22,6 +22,11 @@ final readonly class FormSettingsSections
     public const string READ_ONLY_KEY = '_readOnly';
 
     /**
+     * Payload key listing the sections the current user may not see; the admin leaves them out.
+     */
+    public const string HIDDEN_KEY = '_hidden';
+
+    /**
      * Entry in the read-only list for the steps builder, next to section keys.
      */
     public const string STEPS = 'steps';
@@ -62,6 +67,24 @@ final readonly class FormSettingsSections
         $keys = $formEditable ? [] : [self::STEPS];
         foreach ($this->available() as $section) {
             if (! $formEditable || ! $this->canEdit($section)) {
+                $keys[] = $section::key();
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Keys of the sections the current user may not see. Sulu caches the metadata for every user, so the admin
+     * hides them by this list instead.
+     *
+     * @return list<string>
+     */
+    public function hidden(): array
+    {
+        $keys = [];
+        foreach ($this->available() as $section) {
+            if (! $this->canView($section)) {
                 $keys[] = $section::key();
             }
         }

@@ -42,7 +42,8 @@ use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection
 /**
  * ADR 016: the settings tabs built from sections match the XML they replaced (fixtures captured from
  * fw_form_details.xml, fw_form_email.xml and fw_form_payment.xml with the mail visitors applied). Since FW-945 the
- * webhooks are one card field on the integrations tab instead of a block list on the settings tab.
+ * webhooks are one card field instead of a block list; since FW-953 they are the last section of the settings tab and
+ * the payment mails moved from the emails tab to the payment tab.
  */
 final class SettingsFormMetadataParityTest extends TestCase
 {
@@ -56,7 +57,6 @@ final class SettingsFormMetadataParityTest extends TestCase
         yield 'settings' => ['fw_form_settings', 'settings.json'];
         yield 'emails' => ['fw_form_emails', 'emails.json'];
         yield 'payment' => ['fw_form_payment', 'payment.json'];
-        yield 'integrations' => ['fw_form_integrations', 'integrations.json'];
     }
 
     #[DataProvider('tabs')]
@@ -69,13 +69,29 @@ final class SettingsFormMetadataParityTest extends TestCase
 
     public function testEveryFieldIsDisabledWhenItsSectionIsReadOnly(): void
     {
-        $integrations = $this->loader(commerce: true)->getMetadata('fw_form_integrations', 'en');
-        self::assertInstanceOf(FormMetadata::class, $integrations);
+        $settings = $this->loader(commerce: true)->getMetadata('fw_form_settings', 'en');
+        self::assertInstanceOf(FormMetadata::class, $settings);
 
         self::assertSame(
             SettingsMetadataFactory::disabledFor(WebhooksSection::key()),
-            $integrations->getFlatFieldMetadata()['webhooks']->getDisabledCondition(),
+            $settings->getFlatFieldMetadata()['webhooks']->getDisabledCondition(),
         );
+    }
+
+    public function testEverySectionIsHiddenWhenTheUserMayNotSeeIt(): void
+    {
+        $settings = $this->loader(commerce: true)->getMetadata('fw_form_settings', 'en');
+        self::assertInstanceOf(FormMetadata::class, $settings);
+
+        self::assertSame(
+            SettingsMetadataFactory::visibleFor(WebhooksSection::key()),
+            $settings->getItems()['webhooks']->getVisibleCondition(),
+        );
+    }
+
+    public function testTheIntegrationsTabIsNoLongerServed(): void
+    {
+        self::assertNull($this->loader(commerce: true)->getMetadata('fw_form_integrations', 'en'));
     }
 
     public function testWithoutCommerceNoPaymentPartIsLeft(): void
@@ -112,7 +128,7 @@ final class SettingsFormMetadataParityTest extends TestCase
     }
 
     /**
-     * The read-only condition (FW-947) is the one intended difference from the XML.
+     * The read-only (FW-947) and hidden (FW-953) conditions are the intended differences from the XML.
      *
      * @param list<array<string, mixed>> $items
      *
@@ -123,6 +139,9 @@ final class SettingsFormMetadataParityTest extends TestCase
         return array_map(function (array $item): array {
             if (\is_string($item['disabledCondition'] ?? null)) {
                 $item['disabledCondition'] = preg_replace('/^\((.*)\) \|\| \(_readOnly && .*\)$|^\(_readOnly && .*\)$/', '$1', $item['disabledCondition']) ?: null;
+            }
+            if (\is_string($item['visibleCondition'] ?? null) && str_starts_with($item['visibleCondition'], '!(_hidden && ')) {
+                $item['visibleCondition'] = null;
             }
             foreach ($item as $key => $value) {
                 if (\is_array($value) && array_is_list($value) && $value !== [] && \is_array($value[0])) {

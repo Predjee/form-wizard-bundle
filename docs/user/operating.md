@@ -67,7 +67,7 @@ bin/console messenger:failed:retry
 | Conditional fields never appear | The `condition` controller is not loaded. | Enable it in `assets/controllers.json`. |
 | The admin misses the form wizard screens or shows old ones | The admin was not rebuilt after an update. | `npm install` in `assets/admin`, then `bin/adminconsole sulu:admin:update-build`. |
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
-| A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See the form's **Integrations** tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
+| A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See **Connections** on the form's *Settings* tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
 | A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:form-wizard:validate` and fix the rule. |
 | `doctrine:migrations:diff` shows `fw_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
 | *Missing confirmation* stays above 0 | Failed mails, or submissions from before the worker ran. | Retry the failed messages, or **Send confirmation again**. |
@@ -109,14 +109,14 @@ your hosting setup. Go through this list before you go live.
    | Permission | Covers |
    |------------|--------|
    | `yiggle.dynamic_form_wizard` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
-   | `yiggle.dynamic_form_wizard_integrations` | The *Integrations* tab: webhooks, their deliveries, test messages and secrets. |
+   | `yiggle.dynamic_form_wizard_integrations` | The *Connections* section on *Settings*: webhooks, their deliveries, test messages and secrets. |
    | `yiggle.dynamic_form_wizard_payment` | The *Payment* tab and discount codes (only with payments enabled). |
    | `yiggle.dynamic_form_wizard_submissions` | Submissions and their answers, file downloads, resent confirmations. |
    | `yiggle.dynamic_form_wizard_submissions_export` | Exporting submissions, which takes personal data out of the admin in bulk. |
    | `yiggle.dynamic_form_wizard_processing` | The processing dashboard. |
 
    Integrations and payment also need view on forms. With view but not edit, a tab opens read-only: fields are
-   greyed out and there is no *Save*. Without view on integrations, webhook secrets never reach the browser.
+   greyed out and there is no *Save*. Without view on integrations, *Connections* is left out of *Settings* and webhook secrets never reach the browser.
 
 5. **Use a shared cache when you run more than one web server.** The limits are counted in the application cache.
    With a cache per server, each server counts on its own.

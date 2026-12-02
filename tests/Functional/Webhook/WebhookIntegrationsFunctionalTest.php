@@ -27,8 +27,9 @@ use Yiggle\FormWizardBundle\Webhook\Infrastructure\Doctrine\WebhookAttemptReposi
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 /**
- * FW-945: the integrations tab's endpoints: last deliveries, test message and secret rotation. FW-947: the form
- * payload follows the integrations permission.
+ * FW-945: the webhook cards' endpoints: last deliveries, test message and secret rotation. FW-947: the form
+ * payload follows the integrations permission. FW-953: the cards are a section of the settings tab, hidden without
+ * integrations view.
  */
 final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
 {
@@ -183,6 +184,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertArrayNotHasKey('webhooks', $this->json());
+        self::assertSame([WebhooksSection::key()], $this->json()[FormSettingsSections::HIDDEN_KEY]);
         self::assertStringNotContainsString(self::SECRET, (string) $this->client->getResponse()->getContent());
     }
 
@@ -195,6 +197,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame([WebhooksSection::key()], $this->json()[FormSettingsSections::READ_ONLY_KEY]);
+        self::assertSame([], $this->json()[FormSettingsSections::HIDDEN_KEY]);
     }
 
     public function testWithoutFormEditThePayloadMarksTheBuilderAndEverySectionReadOnly(): void

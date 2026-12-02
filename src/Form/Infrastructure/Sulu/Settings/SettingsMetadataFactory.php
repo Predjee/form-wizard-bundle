@@ -30,12 +30,16 @@ final readonly class SettingsMetadataFactory
     }
 
     /**
-     * Fields of the section are disabled for users who may not change it (see FormSettingsSections::readOnly());
-     * the metadata itself stays the same for everyone, because Sulu caches it.
+     * Fields of the section are disabled for users who may not change it (see FormSettingsSections::readOnly()) and
+     * the section is hidden from users who may not see it (FormSettingsSections::hidden()); the metadata itself
+     * stays the same for everyone, because Sulu caches it.
      */
     public function section(SettingsSectionBuilder $builder, string $sectionKey, string $locale): SectionMetadata
     {
-        return $this->plainSection($builder, $locale, $sectionKey);
+        $section = $this->plainSection($builder, $locale, $sectionKey);
+        $section->setVisibleCondition(self::visibleFor($sectionKey));
+
+        return $section;
     }
 
     /**
@@ -57,6 +61,11 @@ final readonly class SettingsMetadataFactory
         $readOnly = \sprintf('(%1$s && %2$s in %1$s)', FormSettingsSections::READ_ONLY_KEY, json_encode($readOnlyKey, \JSON_THROW_ON_ERROR));
 
         return $condition === null ? $readOnly : \sprintf('(%s) || %s', $condition, $readOnly);
+    }
+
+    public static function visibleFor(string $sectionKey): string
+    {
+        return \sprintf('!(%1$s && %2$s in %1$s)', FormSettingsSections::HIDDEN_KEY, json_encode($sectionKey, \JSON_THROW_ON_ERROR));
     }
 
     private function plainSection(SettingsSectionBuilder $builder, string $locale, ?string $readOnlyKey = null): SectionMetadata

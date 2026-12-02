@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Webhook\Application\Admin;
 use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
 
 /**
- * Groups a form's delivery attempts per webhook for the integrations tab: the last delivery and the earlier ones,
+ * Groups a form's delivery attempts per webhook for its card on the settings tab: the last delivery and the earlier ones,
  * newest first. Contains no answers or personal data.
  *
  * @internal

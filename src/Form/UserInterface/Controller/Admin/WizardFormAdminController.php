@@ -187,7 +187,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
      */
     private function resource(WizardFormInterface $form): WizardFormResource
     {
-        return WizardFormResource::fromEntity($form, $this->sections->read($form), $this->sections->readOnly());
+        return WizardFormResource::fromEntity($form, $this->sections->read($form), $this->sections->readOnly(), $this->sections->hidden());
     }
 
     private function write(CreateWizardFormMessage|ModifyWizardFormMessage $message): WizardFormInterface

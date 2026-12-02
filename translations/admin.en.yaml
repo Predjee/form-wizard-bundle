@@ -566,10 +566,8 @@ yiggle_form_wizard:
       invalid_date: 'One of the dates is not valid.'
     discount_codes_enabled: 'Show a discount code field on the last step'
   webhook:
-    tabs:
-      integrations: Integrations
     settings:
-      title: 'Send answers to other systems'
+      title: Connections
       info: 'Send every registration to another system, such as a CRM. The developer of that system needs the address, the moment and the secret.'
     card:
       title: 'Connection {number}'

@@ -21,15 +21,15 @@ This value is deprecated and triggers a deprecation notice; the block editor is 
 
 **The *Details* tab is now *Settings*.** The route (`/details`) and every property name stay the same, so stored
 values and the admin API do not change. The sections are renamed and regrouped: `general`, `registering`,
-`after_sending`, `privacy` and `advanced`; `webhooks` moved to the *Integrations* tab, see below (were `general`, `display_settings`, `registration`, `webhooks`,
-`website`). The form key changed too; see *Settings sections in PHP* below. The translation keys
+`after_sending`, `privacy`, `advanced` and `webhooks` (*Connections*, last), see below (were `general`,
+`display_settings`, `registration`, `webhooks`, `website`). The form key changed too; see *Settings sections in PHP* below. The translation keys
 `yiggle_form_wizard.form.display_settings`, `.website_configuration` and `.registration` are removed.
 
 **Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form
 opens on *Steps & fields*. Fields a host added to the add view are now set on the *Settings* tab after saving.
 
 **Tab order.** The form tabs get a `tabOrder`: *Steps & fields* 1024, *Settings* 2048, *Emails* 3072,
-*Payment* 3584, *Integrations* 4096, *Submissions* 5120, *Insights* 6144. A host tab without an order sorts
+*Payment* 3584, *Submissions* 5120, *Insights* 6144. A host tab without an order sorts
 first; give it one of the gaps to place it.
 
 **Switches for optional settings.** The admin payload has five derived booleans: `limitRegistrations`,
@@ -45,13 +45,16 @@ The translation keys `yiggle_form_wizard.form.email.disable_admin` and `.disable
 `yiggle_form_wizard.form_edit.payment`). Property names, the `fw_forms` resource and the admin payload stay the same.
 The tab belongs to the payments module, so it does not exist with `commerce.enabled: false`. The translation keys
 `yiggle_form_wizard.form.settings.payment.*`, `yiggle_form_wizard.commerce.payment_mode` and
-`yiggle_form_wizard.commerce.fixed_amount` are removed.
+`yiggle_form_wizard.commerce.fixed_amount` are removed. The payment failed and payment reminder mails
+(`commerce.payment_mails`, position 250) are on this tab too, after the payment texts, instead of on *Emails*.
 
-**Webhooks have an *Integrations* tab.** The `webhooks` property moved from the *Settings* tab to the new
-*Integrations* tab (form key `fw_form_integrations`, view `yiggle_form_wizard.form_edit.integrations`, settings tab
-`FormSettingsTab::INTEGRATIONS`), shown as one card per webhook (admin field type `fw_webhooks`). The stored webhooks,
-the `fw_forms` resource, the admin payload and the payload receivers get do not change. The *Webhook log* tab is gone:
-its address `/forms/{id}/webhook-log` forwards to the new tab, and the log shows per webhook on its card. The Sulu
+**Webhooks are the *Connections* section of *Settings*.** The `webhooks` property stays on the *Settings* tab
+(form key `fw_form_settings`) as its last section, `webhook.webhooks` at position 600, shown as one card per webhook
+(admin field type `fw_webhooks`). The stored webhooks, the `fw_forms` resource, the admin payload and the payload
+receivers get do not change. There is no *Integrations* tab: the form key `fw_form_integrations` is not served, and
+`FormSettingsTab::INTEGRATIONS` is deprecated and will be removed in 2.0; a host section on it is not shown, so move it to
+another tab. The *Webhook log* tab is gone as well: the addresses `/forms/{id}/webhook-log` and `/forms/{id}/integrations`
+forward to the *Settings* tab, and the log shows per webhook on its card. The Sulu
 resource and list `fw_webhook_attempts` / `fw_webhook_attempts_list`, the route `GET /admin/api/fw/forms/{id}/webhook-attempts`
 and the translation keys `yiggle_form_wizard.webhook.attempts.*` and `yiggle_form_wizard.webhook.settings.{webhook,url,events,event_created,event_completed,secret,secret_info}`
 are removed; use `GET /admin/api/fw/forms/{id}/webhook-deliveries` instead. Rebuild the admin
@@ -59,7 +62,8 @@ are removed; use `GET /admin/api/fw/forms/{id}/webhook-deliveries` instead. Rebu
 
 **The *Email Settings* tab is now *Emails*.** Property names, the admin payload, the form key `fw_form_emails` and
 the section keys do not change. The sections moved to a new order: `mail.admin_mail` 100, `mail.customer_mail` 200,
-`commerce.payment_mails` 300, `mail.sender` 400, `mail.branding` 410 (no title of its own, it continues *Advanced*). A
+`mail.sender` 300, `mail.branding` 400 (no title of its own, it continues *Advanced*); `commerce.payment_mails` moved
+to *Payment*. A
 host section on this tab that relied on the old positions may need a new `position()`. The translation keys
 `yiggle_form_wizard.form.email.section_sender`, `section_branding` and `section_branding_info` are removed; the tab is
 titled by `yiggle_form_wizard.form.tabs.email`.
@@ -177,7 +181,8 @@ export the export permission.
 
 **Read-only payload key.** `GET /admin/api/fw/forms/{id}` returns `_readOnly`: the settings section keys, and `steps`
 for the builder, the current user may not change. The admin disables those fields; the server ignores the key on
-save. A host settings section guarded by its own permission implements `SecuredFormSettingsSectionInterface`.
+save. It also returns `_hidden`: the settings section keys the current user may not see; the admin leaves those
+sections out. A host settings section guarded by its own permission implements `SecuredFormSettingsSectionInterface`.
 
 ## 0.5 to 1.0: PHP API
 

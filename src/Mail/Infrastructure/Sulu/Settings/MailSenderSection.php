@@ -38,7 +38,7 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface
     #[\Override]
     public function position(): int
     {
-        return 400;
+        return 300;
     }
 
     #[\Override]

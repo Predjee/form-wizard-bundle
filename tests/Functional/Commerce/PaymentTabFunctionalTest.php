@@ -13,7 +13,8 @@ use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
 
 /**
- * FW-944: payment settings have their own tab, owned by Commerce, and keep the payload of the form resource.
+ * FW-944: payment settings have their own tab, owned by Commerce, and keep the payload of the form resource. FW-953:
+ * the payment mails are on it too.
  */
 final class PaymentTabFunctionalTest extends FunctionalTestCase
 {
@@ -44,6 +45,14 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
 
         self::assertSame([], array_values(array_intersect(self::PAYMENT_PROPERTIES, $settings)));
         self::assertSame([], array_values(array_diff(self::PAYMENT_PROPERTIES, $payment)));
+    }
+
+    public function testPaymentMailsMovedFromEmailsToThePaymentTab(): void
+    {
+        $mails = ['failedMailEnabled', 'reminderMailEnabled', 'reminderMailAfterHours'];
+
+        self::assertSame([], array_values(array_intersect($mails, $this->propertyNames(FormSettingsTab::EMAILS))));
+        self::assertSame([], array_values(array_diff($mails, $this->propertyNames(FormSettingsTab::PAYMENT))));
     }
 
     public function testSavingThePaymentTabStoresTheSameValuesAsBefore(): void

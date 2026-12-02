@@ -25,7 +25,7 @@ const request = (url, method = 'GET') =>
     }));
 
 /**
- * The integrations tab's webhooks: one card per webhook. Stores the same rows as before ({ id, url, events, secret });
+ * The Connections section of the settings tab: one card per webhook. Stores the same rows as before ({ id, url, events, secret });
  * the server keeps the secret, so a new secret only changes what the card shows.
  */
 export default class WebhooksField extends React.Component {

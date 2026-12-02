@@ -17,7 +17,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
 use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 /**
- * The addresses a form calls when a submission is created or completed.
+ * The addresses a form calls when a submission is created or completed: the last section of the settings tab.
  *
  * @internal
  */
@@ -45,13 +45,13 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     #[\Override]
     public function tab(): string
     {
-        return FormSettingsTab::INTEGRATIONS;
+        return FormSettingsTab::SETTINGS;
     }
 
     #[\Override]
     public function position(): int
     {
-        return 100;
+        return 600;
     }
 
     #[\Override]

@@ -25,7 +25,7 @@ use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookDeliveryResult;
 use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
- * @internal The integrations tab: recent deliveries per webhook, test messages and secret rotation. Writes go as
+ * @internal The webhook cards on the settings tab: recent deliveries per webhook, test messages and secret rotation. Writes go as
  *           messages over `sulu_message_bus` (ADR 003); POST routes need EDIT on integrations.
  */
 final class WebhookIntegrationsAdminController extends AbstractController implements SecuredControllerInterface

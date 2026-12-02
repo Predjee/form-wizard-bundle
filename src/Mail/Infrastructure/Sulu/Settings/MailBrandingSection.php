@@ -45,7 +45,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     #[\Override]
     public function position(): int
     {
-        return 410;
+        return 400;
     }
 
     #[\Override]

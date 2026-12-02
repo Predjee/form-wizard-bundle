@@ -117,11 +117,11 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 - **`key()`** is unique and prefixed by its owner (`app.`); the part after the first dot names the section on its
   tab. **`payloadKeys()`** lists the top-level admin payload keys the section reads and writes. Both are static: the
   container build fails, naming both services, when two sections share a key or a payload key.
-- **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS`, `PAYMENT` or `INTEGRATIONS`, or a key of your own: a tab `billing` is served
+- **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS` or `PAYMENT` (`INTEGRATIONS` is deprecated and no longer shown), or a key of your own: a tab `billing` is served
   as the Sulu form `fw_form_billing` for a form view you add in your own `Admin` class.
 - **`position()`** orders the sections of a tab. The bundle's use steps of 100 (*Settings*: general 100,
-  registering 200, after sending 300, privacy 400, advanced 500, webhooks 600; *Emails*: sender 100, branding 200,
-  admin mail 300, customer mail 400, payment mails 500; *Payment*: payment 100, texts 200, discount codes 300).
+  registering 200, after sending 300, privacy 400, advanced 500, connections 600; *Emails*: admin mail 100, customer
+  mail 200, sender 300, branding 400; *Payment*: payment 100, texts 200, payment mails 250, discount codes 300).
 - **`isAvailable()`** may depend on installation and configuration, never on the current user: Sulu caches form
   metadata. Check permissions on the tab view and in `write()`.
 - **`build()`** adds the title, a one-line help text and the fields. `$section->colspan(6)` lets two short sections
@@ -139,7 +139,7 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_form_wizard.admin.settings_section`
 lists the service ids.
 
-Host XML with the keys `fw_form_settings`, `fw_form_emails`, `fw_form_payment` or `fw_form_integrations` is not read: the bundle's loader
+Host XML with the keys `fw_form_settings`, `fw_form_emails`, or `fw_form_payment` is not read: the bundle's loader
 answers those keys before Sulu's XML loader. The bundle tests run this setup in
 `tests/Kernel/ExtendedModelTestKernel.php`.
 

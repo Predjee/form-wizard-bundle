@@ -94,6 +94,16 @@ final class FormSettingsSectionsTest extends TestCase
         );
     }
 
+    public function testNothingIsHiddenForAViewer(): void
+    {
+        self::assertSame([], $this->sections(new FixedSettingsAccess(editable: []))->hidden());
+    }
+
+    public function testASectionWithoutViewIsHidden(): void
+    {
+        self::assertSame(['app.secured'], $this->sections(new FixedSettingsAccess(viewable: []))->hidden());
+    }
+
     private function sections(FixedSettingsAccess $access, ?RecordingSettingsSection $section = null): FormSettingsSections
     {
         return new FormSettingsSections($access, [$section ?? $this->section()]);
