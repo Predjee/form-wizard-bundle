@@ -6,54 +6,34 @@ namespace Yiggle\FormWizardBundle\Tests\Integration\Migration;
 
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
-use Doctrine\DBAL\Tools\DsnParser;
-use Doctrine\Migrations\AbstractMigration;
-use Doctrine\Migrations\Exception\SkipMigration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
-use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
 use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
 use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
-
-require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
-require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
+use Yiggle\FormWizardBundle\Tests\Support\Migration\MigrationDatabase;
 
 /**
- * Bundle migrations on a real MySQL server (FW-802): a v0.4.2 database and an empty one both end
- * on exactly the schema of the ORM mapping, the check `doctrine:schema:validate` does.
+ * Bundle migrations on a real MySQL or MariaDB server (FW-802, FW-920): an empty database and the databases of the
+ * released versions 0.4.2 and 0.5.0 all end on exactly the schema of the ORM mapping, the check
+ * `doctrine:schema:validate` does, without losing a row.
  *
- * Runs only when FW_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table
- * in it is dropped.
+ * Runs only when FW_TEST_MYSQL_URL points to a database whose name ends in "_test"; every table in it is dropped.
  */
 final class MySqlMigrationTest extends TestCase
 {
-    private const string V042_FIXTURE = __DIR__ . '/../../Fixtures/Migration/v0.4.2-mysql.sql';
-
     private Connection $connection;
 
     protected function setUp(): void
     {
-        $url = getenv('FW_TEST_MYSQL_URL');
-        if (! \is_string($url) || $url === '') {
+        $connection = MigrationDatabase::connect();
+        if ($connection === null) {
             self::markTestSkipped('Set FW_TEST_MYSQL_URL to run the MySQL migration tests.');
         }
-
-        $this->connection = DriverManager::getConnection(new DsnParser([
-            'mysql' => 'pdo_mysql',
-        ])->parse($url));
-        $database = $this->connection->getDatabase();
-        if ($database === null || ! str_ends_with($database, '_test')) {
-            self::fail('FW_TEST_MYSQL_URL must name a database ending in "_test"; all its tables are dropped.');
-        }
-
-        $this->dropAllTables();
+        $this->connection = $connection;
     }
 
     protected function tearDown(): void
@@ -65,22 +45,18 @@ final class MySqlMigrationTest extends TestCase
 
     public function testFreshInstallMatchesTheOrmMapping(): void
     {
-        $this->execute(new Version20260401000000($this->connection, new NullLogger()));
-        $this->upgrade();
+        self::assertTrue(MigrationDatabase::baseline($this->connection));
+        MigrationDatabase::upgrade($this->connection);
 
         self::assertSame([], $this->schemaDiff());
     }
 
     public function testV042DatabaseIsUpgradedToTheOrmMapping(): void
     {
-        $this->loadV042Fixture();
+        MigrationDatabase::load($this->connection, MigrationDatabase::V042);
 
-        try {
-            $this->execute(new Version20260401000000($this->connection, new NullLogger()));
-            self::fail('The baseline must skip a database that already has the bundle tables.');
-        } catch (SkipMigration) {
-        }
-        $this->upgrade();
+        self::assertFalse(MigrationDatabase::baseline($this->connection), 'The baseline must skip a database that already has the bundle tables.');
+        MigrationDatabase::upgrade($this->connection);
 
         self::assertSame([], $this->schemaDiff());
         self::assertSame([
@@ -113,6 +89,22 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM fw_step_fields WHERE step_uuid = 'step' AND field_uuid = 'field'"));
     }
 
+    public function testV050DatabaseIsUpgradedWithoutChangingAnyRow(): void
+    {
+        MigrationDatabase::load($this->connection, MigrationDatabase::V050);
+        $tables = MigrationDatabase::bundleTables($this->connection);
+        $before = MigrationDatabase::rows($this->connection, [...$tables, 're_references']);
+
+        self::assertFalse(MigrationDatabase::baseline($this->connection), 'The baseline must skip a database that already has the bundle tables.');
+        MigrationDatabase::upgrade($this->connection);
+        MigrationDatabase::upgrade($this->connection);
+
+        self::assertSame([], $this->schemaDiff());
+        self::assertSame($tables, MigrationDatabase::bundleTables($this->connection));
+        self::assertSame($before, MigrationDatabase::rows($this->connection, [...$tables, 're_references']));
+        self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
+    }
+
     public function testRolesKeepAccessAfterThePermissionsPerTask(): void
     {
         Version20261202120000Test::createPermissionsTable($this->connection);
@@ -124,41 +116,8 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
     }
 
-    private function upgrade(): void
-    {
-        $this->execute(new Version20261125120000($this->connection, new NullLogger()));
-    }
-
-    private function execute(AbstractMigration $migration): void
-    {
-        $migration->up($this->connection->createSchemaManager()->introspectSchema());
-        foreach ($migration->getSql() as $query) {
-            $this->connection->executeStatement($query->getStatement(), $query->getParameters(), $query->getTypes());
-        }
-    }
-
-    private function loadV042Fixture(): void
-    {
-        $sql = (string) preg_replace('/^--.*$/m', '', (string) file_get_contents(self::V042_FIXTURE));
-        foreach (array_filter(array_map(trim(...), explode(";\n", $sql))) as $statement) {
-            $this->connection->executeStatement($statement);
-        }
-    }
-
-    private function dropAllTables(): void
-    {
-        $this->connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
-        try {
-            foreach ($this->connection->createSchemaManager()->introspectTableNames() as $table) {
-                $this->connection->executeStatement('DROP TABLE ' . $table->toSQL($this->connection->getDatabasePlatform()));
-            }
-        } finally {
-            $this->connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
-        }
-    }
-
     /**
-     * SQL that would bring the fw_ tables in line with the ORM mapping; empty when they match.
+     * SQL that would bring the fw_ tables in line with the ORM mapping; empty when they match. Host tables are ignored.
      *
      * @return list<string>
      */
@@ -174,15 +133,18 @@ final class MySqlMigrationTest extends TestCase
             return new SchemaTool($mysql)->getSchemaFromMetadata($mysql->getMetadataFactory()->getAllMetadata());
         });
 
-        foreach ($target->getTables() as $table) {
-            $name = $table->getObjectName()->toString();
-            if (! str_starts_with($name, 'fw_')) {
-                $target->dropTable($name);
+        $schemaManager = $this->connection->createSchemaManager();
+        $current = $schemaManager->introspectSchema();
+        foreach ([$target, $current] as $schema) {
+            foreach ($schema->getTables() as $table) {
+                $name = $table->getObjectName()->toString();
+                if (! str_starts_with($name, 'fw_')) {
+                    $schema->dropTable($name);
+                }
             }
         }
 
-        $schemaManager = $this->connection->createSchemaManager();
-        $diff = $schemaManager->createComparator()->compareSchemas($schemaManager->introspectSchema(), $target);
+        $diff = $schemaManager->createComparator()->compareSchemas($current, $target);
 
         return $this->connection->getDatabasePlatform()->getAlterSchemaSQL($diff);
     }

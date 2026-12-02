@@ -83,7 +83,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     #[\Override]
     public function write(WizardFormInterface $form, array $payload): void
     {
-        $rows = (new SettingsPayload($payload))->rows('webhooks');
+        $rows = new SettingsPayload($payload)->rows('webhooks');
         if ($rows !== null) {
             $form->setWebhooks($this->webhooks($rows, $form->getWebhooks()));
         }

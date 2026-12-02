@@ -83,8 +83,14 @@ All contexts with persistence: `Form`, `Submission`, `Mail`, `Webhook`, `Process
 
 ## Enforcement
 
-- `tests/Integration/Migration/MySqlMigrationTest.php`: a fresh install and a v0.4.2 database both end equal to
-  the ORM mapping.
+- `tests/Integration/Migration/MySqlMigrationTest.php`: a fresh install, a v0.4.2 database and a v0.5.0 database
+  all end equal to the ORM mapping; the v0.5.0 rows stay byte-identical and running the migrations twice changes
+  nothing. Fixtures: `tests/Fixtures/Migration/v0.4.2-mysql.sql` and `v0.5.0-mysql.sql` (dumped from a v0.5.0 install;
+  its header says how). Add a dump here when a release changes the schema.
+- `tests/Functional/Shared/UpgradedDatabaseFunctionalTest.php`: on the upgraded v0.5.0 database every form saves
+  unchanged through the admin API and takes a new submission on the website, the paid form through the fake
+  provider; earlier submissions, payments, mails and webhook attempts stay as they were (FW-920).
+- CI runs both on MySQL 8.0 and MariaDB 10.11 on every leg (`FW_TEST_MYSQL_URL`).
 - `tests/Integration/Migration/Version20261125120000Test.php`: data moves, camelCase renames, re-running is
   skipped.
 - `tests/Functional/Shared/NamingStrategyFunctionalTest.php`: the schema is the same on the default and the

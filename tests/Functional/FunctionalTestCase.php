@@ -52,7 +52,7 @@ abstract class FunctionalTestCase extends WebTestCase
         return MinimalTestKernel::class;
     }
 
-    private function createSchema(): void
+    protected function createSchema(): void
     {
         $metadata = $this->em->getMetadataFactory()->getAllMetadata();
         $tool = new SchemaTool($this->em);

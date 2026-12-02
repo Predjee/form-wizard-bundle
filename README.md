@@ -38,6 +38,7 @@ A form has one language; for a multilingual site, create one form per language
 | Symfony      | 7.4 / 8.x       | 7.4 (lowest and newest), 8           |
 | Sulu         | 3.x             | 3.0 (lowest) and newest              |
 | Doctrine ORM | 3.x (DBAL 4.5+) | lowest and newest                    |
+| Database     | MySQL 8.0+, MariaDB 10.11+ | MySQL 8.0, MariaDB 10.11  |
 
 ## Quick start
 

@@ -12,7 +12,9 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\FormWizardBundle\Tests\Support\Submission\WebsiteWizardWalker;
 
 /**
  * Opening a form in the admin and saving it without changes must not change the stored definition (ADR 014).
@@ -57,6 +59,24 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
 
         self::assertSame($before, $this->definition());
         self::assertSame($resultsBefore, $this->results($answers));
+    }
+
+    /**
+     * The first answer set of every fixture is a complete, valid submission (FW-920): the website accepts it.
+     */
+    #[DataProvider('fixtures')]
+    public function testFirstAnswerSetSubmitsOnTheWebsite(string $file): void
+    {
+        $fixture = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($fixture);
+        self::assertIsArray($fixture['form']);
+        /** @var array<string, array<string, mixed>> $answers */
+        $answers = $fixture['answers'][0];
+
+        $id = $this->createForm($fixture['form']);
+
+        self::assertStringEndsWith('/_wizard/' . $id, new WebsiteWizardWalker($this->client)->complete($id, $answers));
+        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
     }
 
     /**
