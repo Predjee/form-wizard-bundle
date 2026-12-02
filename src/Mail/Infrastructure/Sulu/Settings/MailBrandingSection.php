@@ -57,14 +57,16 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        // No title: it reads as the second half of the Advanced section (MailSenderSection).
-        $section->color('mailBrandColor', 'yiggle_form_wizard.form.email.brand_color')->colspan(4);
-        $section->image('mailLogo', 'yiggle_form_wizard.form.email.logo')->colspan(8);
+        $section->colspan(6)
+            ->title('yiggle_form_wizard.form.email.section_branding')
+            ->help('yiggle_form_wizard.form.email.section_branding_info');
+        $section->color('mailBrandColor', 'yiggle_form_wizard.form.email.brand_color');
+        $section->image('mailLogo', 'yiggle_form_wizard.form.email.logo');
         $section->textArea('mailFooterText', 'yiggle_form_wizard.form.email.footer_text');
 
         $choices = $this->templates->choices();
         if ($choices !== []) {
-            $section->singleSelect('mailTemplate', 'yiggle_form_wizard.form.email.template')->colspan(6)
+            $section->singleSelect('mailTemplate', 'yiggle_form_wizard.form.email.template')
                 ->choices([
                     '' => 'yiggle_form_wizard.form.email.template_default',
                 ] + $choices);

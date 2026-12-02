@@ -3,15 +3,10 @@ yiggle_form_wizard:
     revision_conflict: 'Someone else changed this form. Reload to see their changes.'
     switches:
       limit_registrations: 'Limit the number of registrations'
-      limit_registrations_info: 'Off: everyone can register.'
       close_on_date: 'Close the form on a date'
-      close_on_date_info: 'Off: the form stays open.'
       redirect_after_sending: 'Send people to another page after sending'
-      redirect_after_sending_info: 'Off: people see the thank-you text on the same page.'
       send_admin_mails: 'Send a mail to your organisation'
-      send_admin_mails_info: 'A mail for every form that is sent.'
       send_customer_mails: 'Send a confirmation to the person who filled in the form'
-      send_customer_mails_info: 'Sent to the email address they filled in.'
     switch_errors:
       maxRegistrations: 'Enter the maximum number of registrations, or turn off "Limit the number of registrations".'
       openUntil: 'Choose the date the form closes, or turn off "Close the form on a date".'
@@ -222,7 +217,6 @@ yiggle_form_wizard:
         advanced: Advanced
     title: Title
     enabled: Enabled
-    show_summary: 'Show summary'
     show_summary_final_step: 'Show a summary on the final step'
     submit_label: 'Submit button text'
     success_title: 'Success title'
@@ -243,8 +237,10 @@ yiggle_form_wizard:
       section_customer_info: 'Sent to the email address they filled in, so they know their form arrived.'
       section_admin: 'Mail to your organisation'
       section_admin_info: 'Lets you know a form was sent, with the answers if you want.'
-      section_advanced: Advanced
-      section_advanced_info: 'Who the mails come from and how they look. Leave empty to use the standard settings of the website.'
+      section_sender: Sender
+      section_sender_info: 'Who the mails come from. Leave empty to use the standard settings of the website.'
+      section_branding: Branding
+      section_branding_info: 'How the mails look. Leave empty for the standard look.'
       subject: 'Email subject'
       from_email: 'Sender email address'
       from_name: 'Sender name'
@@ -409,12 +405,11 @@ yiggle_form_wizard:
     locale: Language
     locale_info: 'Mails, receipts and other texts sent for this form use this language. Make one form per language.'
     locale_default: 'Site default: %locale%'
-    max_registrations: 'Maximum number of registrations'
+    max_registrations: 'Maximum number of places'
     max_registrations_info: 'Paid and completed registrations count; an open payment holds a place for a while.'
     open_until: 'Open until'
-    open_until_info: 'After this moment the form shows the closed message instead of the questions.'
     closed_message: 'Message when full or closed'
-    closed_message_info: 'Shown instead of the form. Leave empty for a standard text.'
+    closed_message_info: 'Leave empty for the standard text.'
     places: 'Places taken'
     places_taken: '{taken} of {max}'
   submission:
@@ -519,8 +514,7 @@ yiggle_form_wizard:
       no_texts: 'There are no extra texts.'
       reset: 'Clear answers'
   commerce:
-    show_receipt: 'Show an overview of the costs'
-    show_receipt_info: 'While filling in the form, visitors see what they pay for, line by line.'
+    show_receipt: 'Show visitors what they pay for, line by line'
     tabs:
       payment: 'Payment'
     payment:
@@ -553,13 +547,12 @@ yiggle_form_wizard:
       type: 'Kind of discount'
       type_percentage: 'Percentage of the total'
       type_fixed: 'Fixed amount'
-      value: Discount
-      value_info: 'A percentage (1–100) or an amount in euros. The total never goes below zero.'
+      value: 'Discount (% or amount)'
       discount: Discount
       valid_from: 'Valid from'
       valid_until: 'Valid until'
-      max_uses: 'Maximum number of uses'
-      max_uses_info: 'Leave empty for unlimited. A use counts once the registration is paid or completed.'
+      max_uses: 'Maximum number of uses (empty: unlimited)'
+      max_uses_info: 'A use counts once the registration is paid or completed.'
       uses: Used
       uses_of: '{used} of {max}'
       forms: 'Only for these forms'
@@ -570,8 +563,7 @@ yiggle_form_wizard:
       duplicate_code: 'This code already exists.'
       invalid_value: 'Enter a discount above zero; a percentage can be 100 at most.'
       invalid_date: 'One of the dates is not valid.'
-    discount_codes_enabled: 'Show a discount code field'
-    discount_codes_enabled_info: 'Visitors can enter a discount code on the last step. Manage the codes under Discount codes.'
+    discount_codes_enabled: 'Show a discount code field on the last step'
   webhook:
     tabs:
       integrations: Integrations

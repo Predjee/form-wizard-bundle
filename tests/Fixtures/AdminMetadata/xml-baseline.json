@@ -724,7 +724,7 @@
                     "name": "value",
                     "kind": "field",
                     "label": "yiggle_form_wizard.commerce.discount_codes.value",
-                    "description": "yiggle_form_wizard.commerce.discount_codes.value_info",
+                    "description": null,
                     "colspan": 6,
                     "visibleCondition": null,
                     "disabledCondition": null,

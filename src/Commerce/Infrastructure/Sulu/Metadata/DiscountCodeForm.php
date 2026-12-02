@@ -32,7 +32,7 @@ final readonly class DiscountCodeForm implements AdminFormInterface
                 'percentage' => self::LABEL . 'type_percentage',
                 'fixed' => self::LABEL . 'type_fixed',
             ]);
-        $form->number('value', self::LABEL . 'value')->colspan(6)->required()->help(self::LABEL . 'value_info')
+        $form->number('value', self::LABEL . 'value')->colspan(6)->required()
             ->param('min', 0)
             ->param('step', '0.01');
         $form->dateTime('validFrom', self::LABEL . 'valid_from')->colspan(6);

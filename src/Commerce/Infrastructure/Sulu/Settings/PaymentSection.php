@@ -89,8 +89,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
             ->visibleIf($paying)
             ->defaultValue(self::CURRENCIES[0])
             ->choices(array_combine(self::CURRENCIES, self::CURRENCIES));
-        $section->checkbox('showReceipt', 'yiggle_form_wizard.commerce.show_receipt')->colspan(8)
-            ->help('yiggle_form_wizard.commerce.show_receipt_info');
+        $section->checkbox('showReceipt', 'yiggle_form_wizard.commerce.show_receipt')->colspan(8);
     }
 
     #[\Override]

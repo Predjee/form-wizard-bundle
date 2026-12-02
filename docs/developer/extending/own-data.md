@@ -124,7 +124,8 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
   admin mail 300, customer mail 400, payment mails 500; *Payment*: payment 100, texts 200, discount codes 300).
 - **`isAvailable()`** may depend on installation and configuration, never on the current user: Sulu caches form
   metadata. Check permissions on the tab view and in `write()`.
-- **`build()`** adds the title, a one-line help text and the fields. Labels are translation keys in the `admin`
+- **`build()`** adds the title, a one-line help text and the fields. `$section->colspan(6)` lets two short sections
+  share a row; keep rich text, mail text and blocks at full width (ADR 017). Labels are translation keys in the `admin`
   domain. Field kinds: `text`, `textArea`, `richText`, `number`, `email`, `url`, `link`, `dateTime`, `color`,
   `image`, `switch`, `checkbox`, `singleSelect`, `select`, `blocks` (with `blockType()`) and `field()` for any other
   Sulu field type. Each field takes `colspan()`, `required()`, `help()`, `visibleWhen('aSwitch')`,

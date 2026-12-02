@@ -210,4 +210,16 @@ final class SettingsSectionBuilderTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         new SettingsSectionBuilder('s')->text('a', 'l')->colspan(13);
     }
+
+    public function testSectionTakesTheFullWidthUnlessNarrowed(): void
+    {
+        self::assertSame(12, new SettingsSectionBuilder('s')->width());
+        self::assertSame(6, new SettingsSectionBuilder('s')->colspan(6)->width());
+    }
+
+    public function testSectionColspanStaysWithinTheGrid(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new SettingsSectionBuilder('s')->colspan(0);
+    }
 }

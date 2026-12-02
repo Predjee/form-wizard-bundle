@@ -40,7 +40,7 @@ yiggle_form_wizard:
 | `notifiers.email.default_from_email` | `noreply@domain.tld` | Always. Use an address your mailer may send from (SPF/DKIM), or mails end up as spam. |
 | `notifiers.email.default_from_name` | `Yiggle Form Wizard` | Always; visitors see this name. |
 
-A form can set its own sender on its *Emails* tab, under *Advanced*.
+A form can set its own sender on its *Emails* tab, under *Sender*.
 
 ## Look of the mails
 
@@ -52,7 +52,7 @@ A form can set its own sender on its *Emails* tab, under *Advanced*.
 | `mail.theme.<token>` | bundle defaults | The mail must match your house style more closely. Tokens: `text`, `body`, `muted`, `subtle`, `border`, `border_strong`, `background`, `surface`, `on_brand`, `font_family`, `radius_lg`, `radius_md`, `radius_sm`. Colors are hex, radii whole pixels (0–40). |
 | `mail.templates.<name>` | none | Editors need a different mail layout for some forms. |
 
-Editors can override color, logo and footer per form. Templates you register appear as a choice under *Advanced* on the form's *Emails* tab:
+Editors can override color, logo and footer per form. Templates you register appear as a choice under *Branding* on the form's *Emails* tab:
 
 ```yaml
 yiggle_form_wizard:

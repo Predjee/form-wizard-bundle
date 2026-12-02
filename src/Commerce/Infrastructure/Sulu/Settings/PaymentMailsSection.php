@@ -62,8 +62,8 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         $section->checkbox('failedMailEnabled', 'yiggle_form_wizard.form.email.payment_failed_mail');
         self::mailFields($section, 'failedMail');
 
-        $section->checkbox('reminderMailEnabled', 'yiggle_form_wizard.form.email.payment_reminder_mail');
-        $section->number('reminderMailAfterHours', 'yiggle_form_wizard.form.email.payment_reminder_after')->colspan(4)
+        $section->checkbox('reminderMailEnabled', 'yiggle_form_wizard.form.email.payment_reminder_mail')->colspan(6);
+        $section->number('reminderMailAfterHours', 'yiggle_form_wizard.form.email.payment_reminder_after')->colspan(6)
             ->visibleWhen('reminderMailEnabled');
         self::mailFields($section, 'reminderMail');
     }

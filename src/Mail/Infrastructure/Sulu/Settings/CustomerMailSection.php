@@ -67,9 +67,8 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     {
         $section->title('yiggle_form_wizard.form.email.section_customer')
             ->help('yiggle_form_wizard.form.email.section_customer_info');
-        $section->switch('sendCustomerMails', 'yiggle_form_wizard.form.switches.send_customer_mails')
-            ->help('yiggle_form_wizard.form.switches.send_customer_mails_info');
-        $section->singleSelect('customerEmailToField', 'yiggle_form_wizard.form.email.customer_email_field')
+        $section->switch('sendCustomerMails', 'yiggle_form_wizard.form.switches.send_customer_mails')->colspan(6);
+        $section->singleSelect('customerEmailToField', 'yiggle_form_wizard.form.email.customer_email_field')->colspan(6)
             ->choicesFrom(EmailFieldProvider::class);
         $section->field('customerSubject', 'fw_mail_subject', 'yiggle_form_wizard.form.email.subject_customer');
         $section->field('mailTextCustomer', 'fw_mail_text', 'yiggle_form_wizard.form.email.customer_email_text');

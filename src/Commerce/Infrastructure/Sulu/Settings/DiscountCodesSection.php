@@ -65,8 +65,7 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
     {
         $section->title('yiggle_form_wizard.commerce.discount_codes.title')
             ->help('yiggle_form_wizard.commerce.discount_codes.section_info');
-        $section->checkbox('discountCodesEnabled', 'yiggle_form_wizard.commerce.discount_codes_enabled')->colspan(8)
-            ->help('yiggle_form_wizard.commerce.discount_codes_enabled_info');
+        $section->checkbox('discountCodesEnabled', 'yiggle_form_wizard.commerce.discount_codes_enabled')->colspan(8);
         $section->field('discountCodesLink', 'fw_view_link')->colspan(4)
             ->param('view', CommerceAdminKeys::DISCOUNT_LIST_VIEW)
             ->param('label', 'yiggle_form_wizard.commerce.discount_codes.manage');

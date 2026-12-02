@@ -188,7 +188,7 @@ The *Emails* tab has four sections, each with a short explanation at the top:
 | **Mail to your organisation** | *Send a mail to your organisation* switch, **Send a mail to** (one or more receivers), subject, text, *Show submitted data* and, with payments, *Show cost overview*. |
 | **Confirmation to the person who filled in the form** | *Send a confirmation…* switch, the field holding their email address, subject, text, **Extra texts** with their rules, and the same two checkboxes. |
 | **Payment mails** | Only with payments: the mail when a payment failed and the reminder, see [Payment mails](#payment-mails). |
-| **Advanced** | Sender address and name, brand color, logo, footer text and mail template. |
+| **Sender** and **Branding** | Sender address and name; brand color, logo, footer text and mail template. |
 
 Both switches are on for a new form.
 

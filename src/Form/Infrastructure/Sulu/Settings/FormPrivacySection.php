@@ -52,9 +52,9 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.settings.privacy.title')
+        $section->colspan(6)->title('yiggle_form_wizard.form.settings.privacy.title')
             ->help('yiggle_form_wizard.form.settings.privacy.info');
-        $section->singleSelect('retentionMonths', 'yiggle_form_wizard.submission.retention.title')->colspan(6)
+        $section->singleSelect('retentionMonths', 'yiggle_form_wizard.submission.retention.title')
             ->help('yiggle_form_wizard.submission.retention.info')
             ->defaultValue(12)
             ->choices([
@@ -65,7 +65,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface
                 24 => 'yiggle_form_wizard.submission.retention.m24',
                 0 => 'yiggle_form_wizard.submission.retention.forever',
             ]);
-        $section->checkbox('captchaEnabled', 'yiggle_form_wizard.form.captcha')->colspan(6)
+        $section->checkbox('captchaEnabled', 'yiggle_form_wizard.form.captcha')
             ->help('yiggle_form_wizard.form.captcha_info');
     }
 

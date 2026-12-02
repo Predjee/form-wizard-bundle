@@ -71,8 +71,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface
     {
         $section->title('yiggle_form_wizard.form.email.section_admin')
             ->help('yiggle_form_wizard.form.email.section_admin_info');
-        $section->switch('sendAdminMails', 'yiggle_form_wizard.form.switches.send_admin_mails')
-            ->help('yiggle_form_wizard.form.switches.send_admin_mails_info');
+        $section->switch('sendAdminMails', 'yiggle_form_wizard.form.switches.send_admin_mails');
 
         $fieldTypes = json_encode($this->conditionFieldTypes->all(), \JSON_THROW_ON_ERROR);
         $section->blocks('receivers', 'yiggle_form_wizard.form.email.receivers')

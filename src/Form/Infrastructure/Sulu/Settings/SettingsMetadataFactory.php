@@ -62,6 +62,7 @@ final readonly class SettingsMetadataFactory
     private function plainSection(SettingsSectionBuilder $builder, string $locale, ?string $readOnlyKey = null): SectionMetadata
     {
         $section = new SectionMetadata($builder->name());
+        $section->setColSpan($builder->width());
         if ($builder->titleKey() !== null) {
             $section->setLabel($this->trans($builder->titleKey(), $locale), $locale);
         }

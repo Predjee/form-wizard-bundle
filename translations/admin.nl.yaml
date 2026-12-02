@@ -3,15 +3,10 @@ yiggle_form_wizard:
     revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
     switches:
       limit_registrations: 'Het aantal inschrijvingen beperken'
-      limit_registrations_info: 'Uit: iedereen kan zich inschrijven.'
       close_on_date: 'Het formulier op een datum sluiten'
-      close_on_date_info: 'Uit: het formulier blijft open.'
       redirect_after_sending: 'Mensen na het versturen naar een andere pagina sturen'
-      redirect_after_sending_info: 'Uit: mensen zien de bedanktekst op dezelfde pagina.'
       send_admin_mails: 'Een mail naar je organisatie sturen'
-      send_admin_mails_info: 'Een mail voor elk verstuurd formulier.'
       send_customer_mails: 'Een bevestiging sturen naar wie het formulier invulde'
-      send_customer_mails_info: 'Gaat naar het e-mailadres dat diegene invulde.'
     switch_errors:
       maxRegistrations: 'Vul het maximale aantal inschrijvingen in, of zet "Het aantal inschrijvingen beperken" uit.'
       openUntil: 'Kies de datum waarop het formulier sluit, of zet "Het formulier op een datum sluiten" uit.'
@@ -222,7 +217,6 @@ yiggle_form_wizard:
         advanced: Geavanceerd
     title: Titel
     enabled: Ingeschakeld
-    show_summary: 'Toon samenvatting'
     show_summary_final_step: 'Toon een samenvatting op de laatste stap'
     submit_label: 'Tekst verzendknop'
     success_title: 'Succes titel'
@@ -243,8 +237,10 @@ yiggle_form_wizard:
       section_customer_info: 'Gaat naar het ingevulde e-mailadres, zodat diegene weet dat het formulier is aangekomen.'
       section_admin: 'Mail naar je organisatie'
       section_admin_info: 'Laat je weten dat er een formulier is verstuurd, met de antwoorden als je dat wilt.'
-      section_advanced: Geavanceerd
-      section_advanced_info: 'Van wie de mails komen en hoe ze eruitzien. Laat leeg om de standaardinstellingen van de website te gebruiken.'
+      section_sender: Afzender
+      section_sender_info: 'Van wie de mails komen. Laat leeg om de standaardinstellingen van de website te gebruiken.'
+      section_branding: Huisstijl
+      section_branding_info: 'Hoe de mails eruitzien. Laat leeg voor de standaardopmaak.'
       subject: 'E-mail onderwerp'
       from_email: 'Afzender e-mailadres'
       from_name: 'Afzender naam'
@@ -409,12 +405,11 @@ yiggle_form_wizard:
     locale: Taal
     locale_info: 'Mails, bonnen en andere teksten voor dit formulier gebruiken deze taal. Maak per taal een eigen formulier.'
     locale_default: 'Standaard van de site: %locale%'
-    max_registrations: 'Maximaal aantal inschrijvingen'
+    max_registrations: 'Maximaal aantal plaatsen'
     max_registrations_info: 'Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast.'
     open_until: 'Open tot'
-    open_until_info: 'Na dit moment toont het formulier de melding in plaats van de vragen.'
     closed_message: 'Melding bij vol of gesloten'
-    closed_message_info: 'Wordt getoond in plaats van het formulier. Leeg laten voor een standaardtekst.'
+    closed_message_info: 'Leeg laten voor de standaardtekst.'
     places: 'Plekken bezet'
     places_taken: '{taken} van {max}'
   submission:
@@ -519,8 +514,7 @@ yiggle_form_wizard:
       no_texts: 'Er zijn geen extra teksten.'
       reset: 'Antwoorden wissen'
   commerce:
-    show_receipt: 'Toon een overzicht van de kosten'
-    show_receipt_info: 'Tijdens het invullen zien bezoekers regel voor regel waarvoor ze betalen.'
+    show_receipt: 'Toon bezoekers regel voor regel waarvoor ze betalen'
     tabs:
       payment: 'Betaling'
     payment:
@@ -553,13 +547,12 @@ yiggle_form_wizard:
       type: 'Soort korting'
       type_percentage: 'Percentage van het totaal'
       type_fixed: 'Vast bedrag'
-      value: Korting
-      value_info: "Een percentage (1–100) of een bedrag in euro's. Het totaal komt nooit onder nul."
+      value: 'Korting (% of bedrag)'
       discount: Korting
       valid_from: 'Geldig vanaf'
       valid_until: 'Geldig tot'
-      max_uses: 'Maximaal aantal keer te gebruiken'
-      max_uses_info: 'Leeg laten voor onbeperkt. Gebruik telt pas als de inschrijving betaald of afgerond is.'
+      max_uses: 'Maximaal aantal keer te gebruiken (leeg: onbeperkt)'
+      max_uses_info: 'Gebruik telt pas als de inschrijving betaald of afgerond is.'
       uses: Gebruikt
       uses_of: '{used} van {max}'
       forms: 'Alleen voor deze formulieren'
@@ -570,8 +563,7 @@ yiggle_form_wizard:
       duplicate_code: 'Deze code bestaat al.'
       invalid_value: 'Vul een korting boven nul in; een percentage is maximaal 100.'
       invalid_date: 'Een van de datums is niet geldig.'
-    discount_codes_enabled: 'Kortingscodeveld tonen'
-    discount_codes_enabled_info: 'Bezoekers kunnen bij de laatste stap een kortingscode invullen. Beheer de codes onder Kortingscodes.'
+    discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
   webhook:
     tabs:
       integrations: Koppelingen

@@ -16,6 +16,8 @@ final class SettingsSectionBuilder extends SettingsFields
 
     private ?string $help = null;
 
+    private int $colspan = 12;
+
     public function __construct(
         private readonly string $name,
     ) {
@@ -38,6 +40,20 @@ final class SettingsSectionBuilder extends SettingsFields
         return $this;
     }
 
+    /**
+     * The width on Sulu's 12-column grid; two short sections of 6 share a row (ADR 017).
+     */
+    public function colspan(int $colspan): self
+    {
+        if ($colspan < 1 || $colspan > 12) {
+            throw new \InvalidArgumentException(\sprintf('The colspan of section "%s" must be between 1 and 12.', $this->name));
+        }
+
+        $this->colspan = $colspan;
+
+        return $this;
+    }
+
     public function name(): string
     {
         return $this->name;
@@ -51,5 +67,10 @@ final class SettingsSectionBuilder extends SettingsFields
     public function helpKey(): ?string
     {
         return $this->help;
+    }
+
+    public function width(): int
+    {
+        return $this->colspan;
     }
 }

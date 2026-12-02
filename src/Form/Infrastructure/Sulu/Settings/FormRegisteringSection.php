@@ -54,17 +54,14 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
     {
         $section->title('yiggle_form_wizard.form.settings.registering.title')
             ->help('yiggle_form_wizard.form.settings.registering.info');
-        $section->switch('limitRegistrations', 'yiggle_form_wizard.form.switches.limit_registrations')
-            ->help('yiggle_form_wizard.form.switches.limit_registrations_info');
+        $section->switch('limitRegistrations', 'yiggle_form_wizard.form.switches.limit_registrations')->colspan(6);
         $section->number('maxRegistrations', 'yiggle_form_wizard.form.max_registrations')->colspan(6)
             ->visibleWhen('limitRegistrations')
             ->help('yiggle_form_wizard.form.max_registrations_info')
             ->param('min', 1);
-        $section->switch('closeOnDate', 'yiggle_form_wizard.form.switches.close_on_date')
-            ->help('yiggle_form_wizard.form.switches.close_on_date_info');
+        $section->switch('closeOnDate', 'yiggle_form_wizard.form.switches.close_on_date')->colspan(6);
         $section->dateTime('openUntil', 'yiggle_form_wizard.form.open_until')->colspan(6)
-            ->visibleWhen('closeOnDate')
-            ->help('yiggle_form_wizard.form.open_until_info');
+            ->visibleWhen('closeOnDate');
         $section->richText('closedMessage', 'yiggle_form_wizard.form.closed_message')
             ->visibleWhen('limitRegistrations', 'closeOnDate')
             ->help('yiggle_form_wizard.form.closed_message_info');

@@ -54,11 +54,9 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
             ->help('yiggle_form_wizard.form.settings.after_sending.info');
         $section->text('successTitle', 'yiggle_form_wizard.form.success_title');
         $section->richText('successText', 'yiggle_form_wizard.form.success_text')->param('enable_all', true);
-        $section->switch('redirectAfterSending', 'yiggle_form_wizard.form.switches.redirect_after_sending')
-            ->help('yiggle_form_wizard.form.switches.redirect_after_sending_info');
-        $section->link('successLink', 'yiggle_form_wizard.form.success_link')->visibleWhen('redirectAfterSending');
-        $section->checkbox('showSummary', 'yiggle_form_wizard.form.show_summary')->colspan(6)
-            ->help('yiggle_form_wizard.form.show_summary_final_step');
+        $section->switch('redirectAfterSending', 'yiggle_form_wizard.form.switches.redirect_after_sending')->colspan(6);
+        $section->link('successLink', 'yiggle_form_wizard.form.success_link')->colspan(6)->visibleWhen('redirectAfterSending');
+        $section->checkbox('showSummary', 'yiggle_form_wizard.form.show_summary_final_step');
     }
 
     /**
