@@ -134,7 +134,8 @@ const builderCss = `
 .fw-builder-structure { min-width: 0; }
 .fw-builder-item:hover { background: #f7f7f7; }
 .fw-builder-inspector { min-width: 0; border-left: 1px solid #e1e1e1; background: #fafafa; }
-.fw-builder-inspector-inner { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-y: auto; }
+/* Sulu's Grid pulls its gutter out with margin-right: -20px; that strip is empty, so clip it instead of scrolling. */
+.fw-builder-inspector-inner { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-x: hidden; overflow-y: auto; }
 .fw-builder-inspector label { white-space: normal; }
 @container fw-builder (max-width: 879px) {
   .fw-builder-body { grid-template-columns: minmax(0, 1fr); }
