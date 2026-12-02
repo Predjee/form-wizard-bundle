@@ -5,6 +5,7 @@ import { Renderer } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { settingsGroups } from './settingsGroups';
 import { SectionHeader } from '../../shared/ui';
+import { readOnlyGroup } from './readOnlyGroup';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}`, parameters);
@@ -24,7 +25,7 @@ const styles = {
  * `schema` is `null` for a field type that is not registered: its settings are shown as kept, not editable.
  * `nameSetting` is the builder's own name setting, shown first under *Advanced* (FW-909).
  */
-function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, onChange, onFinish, onBack }) {
+function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, onChange, onFinish, onBack, disabled = false }) {
   const groups = schema ? settingsGroups(schema) : [];
 
   return h('div', { style: styles.panel },
@@ -33,7 +34,7 @@ function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPa
       h('span', { style: styles.typeLabel }, t('field_type')),
       h('span', { style: styles.typeName }, typeLabel),
       h('span', { style: styles.typeHint }, schema ? t('field_type_fixed') : t('unknown_field_type'))),
-    groups.map((group) => h('section', { key: group.key, 'aria-labelledby': `fw-builder-settings-${group.key}`, style: styles.group },
+    readOnlyGroup(disabled, groups.map((group) => h('section', { key: group.key, 'aria-labelledby': `fw-builder-settings-${group.key}`, style: styles.group },
       h(SectionHeader, { id: `fw-builder-settings-${group.key}`, title: t(`settings_group.${group.key}`) }),
       group.name ? nameSetting : null,
       Object.keys(group.schema).length === 0 ? null : h(Renderer, {
@@ -49,7 +50,7 @@ function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPa
         schemaPath,
         showAllErrors,
         value: field,
-      }))),
+      })))),
   );
 }
 

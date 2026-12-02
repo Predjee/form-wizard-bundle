@@ -100,7 +100,7 @@ against, so the next feature does not reopen it.
   without a provider account need it.
 - **Webhook secrets are stored in plain text.** HMAC needs the secret itself, so it lives in the form's webhook
   settings in `fw_forms`. Anyone with database access can read it; in the admin only users with view permission on
-  integrations (see the amendment below), until then anyone with view permission on forms. Rotate a secret by
+  integrations (see the amendment below). Rotate a secret by
   changing it in the admin and in the receiver.
 - **Limits are best effort.** The fixed-window counters live in the application cache; clearing the cache or using
   a per-server cache on several servers resets or splits them. They stop casual abuse, not a distributed attack.
@@ -125,7 +125,8 @@ settings. With the settings tabs of [ADR 015](015-settings-screens-for-editors.m
   form permissions and export to every role with view on submissions; this is the one migration that writes Sulu's
   `se_permissions` table ([ADR 012](012-bundle-owned-migrations.md), exception).
 
-Until this is implemented, point 6 describes the code.
+Sulu permission types are fixed, so export is its own context, `yiggle.dynamic_form_wizard_submissions_export`, with
+view only. Implemented in FW-947; point 6 is superseded where it differs.
 
 ## Consequences
 

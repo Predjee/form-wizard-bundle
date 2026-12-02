@@ -122,6 +122,25 @@ tabs is now a `FormSettingsSectionInterface` service ([ADR 016](docs/adr/016-set
 - To change or drop a bundle section, decorate its service; a `FormMetadataVisitorInterface` that patched these
   tabs has nothing to patch any more.
 
+## 0.5 to 1.0: permissions per task
+
+**New permissions, granted by a migration.** The *Form Wizard* group in *Settings > User roles* gets
+`yiggle.dynamic_form_wizard_integrations` (view, edit), `yiggle.dynamic_form_wizard_payment` (view, edit) and
+`yiggle.dynamic_form_wizard_submissions_export` (view). Run `bin/console doctrine:migrations:migrate`: the bundle
+migration `Version20261202120000` gives every role integrations and payment with the view and edit it had on forms,
+and export when it could view submissions, so no role loses access. It only adds missing rows to Sulu's
+`se_permissions`, can run twice, and is skipped without Sulu security. Narrow the roles afterwards where needed.
+
+**What changes for roles without them.** Without integrations view the form payload no longer contains `webhooks`,
+so the secret is not sent; without integrations or payment edit, a form `PUT` that changes those values answers `403`
+(unchanged values pass). The webhook delivery, test message and secret rotation endpoints check the integrations
+permission instead of the form permission, the discount code endpoints the payment permission, and the submission
+export the export permission.
+
+**Read-only payload key.** `GET /admin/api/fw/forms/{id}` returns `_readOnly`: the settings section keys, and `steps`
+for the builder, the current user may not change. The admin disables those fields; the server ignores the key on
+save. A host settings section guarded by its own permission implements `SecuredFormSettingsSectionInterface`.
+
 ## 0.5 to 1.0: PHP API
 
 **Form admin API (backward compatible).** `GET /admin/api/fw/forms/{id}` returns `revision`, which goes up on every

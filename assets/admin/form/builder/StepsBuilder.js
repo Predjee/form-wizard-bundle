@@ -25,6 +25,7 @@ import { isNameLocked, isSaved, savedNames, submissionsOf } from './fieldNames';
 import FieldNameSetting from './FieldNameSetting';
 import FieldPalette from './FieldPalette';
 import FieldSettings from './FieldSettings';
+import { readOnlyGroup } from './readOnlyGroup';
 import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from './saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
@@ -638,7 +639,16 @@ class StepsBuilder extends React.Component {
     this.setState({ selectedStep: index, selectedField: null, selectedRow: null, rowPalette: null });
   }
 
+  // Sulu disables the field for users who may view but not edit the form; they browse, nothing changes.
+  get readOnly() {
+    return Boolean(this.props.disabled);
+  }
+
   dragProps(index) {
+    if (this.readOnly) {
+      return {};
+    }
+
     return {
       draggable: true,
       onDragStart: (event) => {
@@ -686,6 +696,10 @@ class StepsBuilder extends React.Component {
   }
 
   fieldDragProps(index) {
+    if (this.readOnly) {
+      return {};
+    }
+
     return {
       draggable: true,
       onDragStart: (event) => {
@@ -755,7 +769,7 @@ class StepsBuilder extends React.Component {
             'data-drop': drop,
             ...this.dragProps(index),
           },
-          icon('su-more', styles.dragHandle),
+          this.readOnly ? null : icon('su-more', styles.dragHandle),
           h('button', {
             type: 'button',
             role: 'tab',
@@ -775,7 +789,7 @@ class StepsBuilder extends React.Component {
             ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), style: styles.stepError }, h(Icon, { name: 'su-exclamation-triangle' }))
             : null));
         })),
-      h('span', { className: 'fw-builder-tabbar-add', 'data-fw-focus': 'add-step' },
+      this.readOnly ? null : h('span', { className: 'fw-builder-tabbar-add', 'data-fw-focus': 'add-step' },
         h(Button, { skin: 'link', icon: 'su-plus-circle', onClick: this.handleAdd }, t('add_step'))),
     );
   }
@@ -803,7 +817,7 @@ class StepsBuilder extends React.Component {
       h('span', { style: styles.stepHeaderTitle }, title),
       h('span', { style: styles.stepHeaderHint }, icon('su-cog'), t('step_settings')),
       this.renderConditionBadge(this.analysisOf(builder.steps).statuses.of(index))),
-      h('span', { style: styles.stepActions },
+      this.readOnly ? null : h('span', { style: styles.stepActions },
         iconButton('su-angle-left', t('move_left', { title }), () => this.handleMove(index, index - 1, 'up'), index === 0, focusId('step-up', key)),
         iconButton('su-angle-right', t('move_right', { title }), () => this.handleMove(index, index + 1, 'down'), index === count - 1, focusId('step-down', key)),
         iconButton('su-trash-alt', removable ? t('delete_step', { title }) : t('last_step'), () => this.setState({ deleteIndex: index }), !removable, focusId('step-delete', key))),
@@ -848,7 +862,7 @@ class StepsBuilder extends React.Component {
 
       return h('li', { key: row.key, className: 'fw-builder-item', style: styles.fieldItem(selected, dropTarget), ...this.fieldDragProps(index) },
         h('div', { style: styles.fieldRow },
-          icon('su-more', styles.dragHandle),
+          this.readOnly ? null : icon('su-more', styles.dragHandle),
           h('button', {
             type: 'button',
             'aria-current': selected ? 'true' : undefined,
@@ -862,10 +876,10 @@ class StepsBuilder extends React.Component {
             h('span', { style: styles.fieldLabel }, label),
             h('span', { style: styles.fieldType }, row.typeLabel),
             this.renderConditionBadge(statuses.of(builder.selectedStep, index)))),
-          h('span', { style: styles.stepActions },
+          this.readOnly ? null : h('span', { style: styles.stepActions },
             iconButton('su-angle-up', t('move_up', { title: label }), () => move(index - 1, 'up'), index === 0, focusId('field-up', row.key)),
             iconButton('su-angle-down', t('move_down', { title: label }), () => move(index + 1, 'down'), index === last, focusId('field-down', row.key)))),
-        selected ? this.renderFieldActions(builder, index, label, row.key) : null,
+        selected && !this.readOnly ? this.renderFieldActions(builder, index, label, row.key) : null,
         this.renderRowFields(builder, index, label),
       );
     }));
@@ -906,24 +920,24 @@ class StepsBuilder extends React.Component {
               h('span', { style: styles.fieldLabel }, label),
               h('span', { style: styles.fieldType }, row.typeLabel),
               this.renderConditionBadge(statuses.of(builder.selectedStep, fieldIndex, rowIndex)))),
-            h('span', { style: styles.stepActions },
+            this.readOnly ? null : h('span', { style: styles.stepActions },
               iconButton('su-angle-up', t('move_up', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex - 1, 'up'), rowIndex === 0, focusId('row-up', key)),
               iconButton('su-angle-down', t('move_down', { title: label }), () => this.handleRowMove(fieldIndex, rowIndex, rowIndex + 1, 'down'), rowIndex === last, focusId('row-down', key)))),
-          selected
+          selected && !this.readOnly
             ? h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), style: styles.rowToolbar },
               h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleRowDuplicate(fieldIndex, rowIndex) }, t('duplicate_field')),
               focusable(focusId('row-delete', key), h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteRow: { field: fieldIndex, row: rowIndex } }) }, t('delete_field'))))
             : null,
         );
       })),
-      focusable(focusId('add-row', groupKey), h(Button, {
+      this.readOnly ? null : focusable(focusId('add-row', groupKey), h(Button, {
         skin: 'link',
         icon: 'su-plus-circle',
         active: paletteOpen,
         showDropdownIcon: true,
         onClick: () => this.setState({ rowPalette: paletteOpen ? null : fieldIndex }),
       }, t('add_row_field'))),
-      paletteOpen
+      paletteOpen && !this.readOnly
         ? h(FieldPalette, {
           id: `fw-palette-row-${fieldIndex}`,
           catalog: rowTypeCatalog(catalog, this.props.types, group.type),
@@ -992,7 +1006,7 @@ class StepsBuilder extends React.Component {
 
     const titleError = this.stepTitleHasError(builder.selectedStep);
 
-    return h('div', { 'data-fw-focus': 'step-settings', style: styles.settings }, h(Form, null,
+    return h('div', { 'data-fw-focus': 'step-settings', style: styles.settings }, readOnlyGroup(this.readOnly, h(Form, null,
       h(Form.Field, { id: 'fw-builder-step-title', label: t('step_title'), required: true, error: titleError ? t('step_title_required') : undefined },
         h(Input, {
           id: 'fw-builder-step-title',
@@ -1008,7 +1022,7 @@ class StepsBuilder extends React.Component {
           onChange: (value) => this.handleStepChange('stepInstruction', value),
           onBlur: this.handleStepBlur,
         })),
-    ), this.renderStepConditions(builder));
+    ), this.renderStepConditions(builder)));
   }
 
   renderStepConditions(builder) {
@@ -1084,6 +1098,7 @@ class StepsBuilder extends React.Component {
       onChange: this.handleFieldChange,
       onFinish: this.handleFieldFinish,
       onBack: this.handleFieldDeselect,
+      disabled: this.readOnly,
     });
   }
 
@@ -1113,6 +1128,7 @@ class StepsBuilder extends React.Component {
       onChange: this.handleRowFieldChange,
       onFinish: this.handleFieldFinish,
       onBack: this.handleRowDeselect,
+      disabled: this.readOnly,
     });
   }
 
@@ -1248,14 +1264,14 @@ class StepsBuilder extends React.Component {
               h('section', { 'aria-labelledby': 'fw-builder-fields' },
                 h('div', { style: styles.header },
                   h('h4', { id: 'fw-builder-fields', style: styles.heading }, t('fields')),
-                  focusable('add-field', h(Button, {
+                  this.readOnly ? null : focusable('add-field', h(Button, {
                     skin: 'link',
                     icon: 'su-plus-circle',
                     active: this.state.paletteOpen,
                     showDropdownIcon: true,
                     onClick: this.handlePaletteToggle,
                   }, t('add_field')))),
-                this.state.paletteOpen
+                this.state.paletteOpen && !this.readOnly
                   ? h(FieldPalette, { id: 'fw-palette', catalog: this.analysisOf(builder.steps).catalog, onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
                   : null,
                 this.renderMoveWarning(),

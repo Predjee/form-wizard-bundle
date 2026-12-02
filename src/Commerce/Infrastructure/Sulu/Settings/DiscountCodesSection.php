@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -17,11 +17,17 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class DiscountCodesSection implements FormSettingsSectionInterface
+final readonly class DiscountCodesSection implements SecuredFormSettingsSectionInterface
 {
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
     ) {
+    }
+
+    #[\Override]
+    public function securityContext(): string
+    {
+        return CommerceAdminKeys::SECURITY_CONTEXT;
     }
 
     #[\Override]

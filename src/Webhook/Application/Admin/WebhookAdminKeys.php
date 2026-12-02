@@ -11,6 +11,11 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
  */
 final class WebhookAdminKeys
 {
+    /**
+     * The integrations tab, webhook deliveries, test messages and secret rotation (ADR 006, "permissions per task").
+     */
+    public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_integrations';
+
     public const string INTEGRATIONS_VIEW = FormAdminKeys::EDIT_VIEW . '.integrations';
 
     /**

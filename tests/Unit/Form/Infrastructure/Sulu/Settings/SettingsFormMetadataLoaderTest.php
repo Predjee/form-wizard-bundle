@@ -21,6 +21,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormRegisteringSec
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterSection;
+use Yiggle\FormWizardBundle\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 final class SettingsFormMetadataLoaderTest extends TestCase
@@ -85,7 +86,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
     private function load(string $key, FormSettingsSectionInterface ...$sections): ?FormMetadata
     {
         $loader = new SettingsFormMetadataLoader(
-            new FormSettingsSections($sections),
+            new FormSettingsSections(new FixedSettingsAccess(), $sections),
             new SettingsMetadataFactory(new IdentityTranslator()),
             new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([]))),
         );

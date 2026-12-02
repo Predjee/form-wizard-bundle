@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
@@ -27,6 +28,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\Message\CreateWizardFormMessa
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\ModifyWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\RemoveWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsAccessDenied;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
@@ -104,7 +106,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
             return $this->invalid($request, $exception);
         }
 
-        return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)), 201);
+        return $this->json($this->resource($form), 201);
     }
 
     #[Route('/{id}', name: 'fw_forms_detail', methods: ['GET'])]
@@ -117,7 +119,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
             ], 404);
         }
 
-        return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)));
+        return $this->json($this->resource($form));
     }
 
     #[Route('/{id}', name: 'fw_forms_update', methods: ['PUT'])]
@@ -135,7 +137,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
             return $this->invalid($request, $exception);
         }
 
-        return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)));
+        return $this->json($this->resource($form));
     }
 
     /**
@@ -182,9 +184,18 @@ final class WizardFormAdminController extends AbstractController implements Secu
     /**
      * Sulu's middleware rethrows handler exceptions unwrapped and flushes once the handler succeeded.
      */
+    private function resource(WizardFormInterface $form): WizardFormResource
+    {
+        return WizardFormResource::fromEntity($form, $this->sections->read($form), $this->sections->readOnly());
+    }
+
     private function write(CreateWizardFormMessage|ModifyWizardFormMessage $message): WizardFormInterface
     {
-        $form = $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
+        try {
+            $form = $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
+        } catch (SettingsAccessDenied $exception) {
+            throw new AccessDeniedHttpException($exception->getMessage(), $exception);
+        }
         if (! $form instanceof WizardFormInterface) {
             throw new \LogicException(\sprintf('"%s" must be handled synchronously and return the form.', $message::class));
         }

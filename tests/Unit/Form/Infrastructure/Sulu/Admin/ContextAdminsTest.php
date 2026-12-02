@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\View;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactory;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
@@ -123,6 +124,53 @@ final class ContextAdminsTest extends TestCase
         self::assertSame('yiggle_form_wizard.commerce.tabs.payment', $payment->getOption('tabTitle'));
     }
 
+    public function testIntegrationsAndPaymentAreHiddenWithoutTheirViewPermission(): void
+    {
+        $views = $this->views($this->denying(WebhookAdminKeys::SECURITY_CONTEXT));
+        self::assertArrayNotHasKey(WebhookAdminKeys::INTEGRATIONS_VIEW, $views);
+        self::assertArrayHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
+
+        $views = $this->views($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));
+        self::assertArrayNotHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
+        self::assertArrayNotHasKey(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $views);
+        self::assertArrayHasKey(WebhookAdminKeys::INTEGRATIONS_VIEW, $views);
+    }
+
+    public function testWithoutIntegrationsEditTheTabHasNoSaveAndWithoutPaymentEditTheCodesAreReadOnly(): void
+    {
+        $views = $this->views($this->denying(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT));
+        self::assertSame([], $this->toolbarActions($views[WebhookAdminKeys::INTEGRATIONS_VIEW]));
+
+        $views = $this->views($this->denying(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT));
+        self::assertArrayNotHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
+        self::assertSame([], $this->toolbarActions($views[CommerceAdminKeys::DISCOUNT_LIST_VIEW]));
+        self::assertSame([], $this->toolbarActions($views[CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details']));
+    }
+
+    public function testTheExportActionNeedsTheExportPermission(): void
+    {
+        $settings = FormAdminKeys::EDIT_VIEW . '.details';
+
+        self::assertContains('yiggle_form_wizard.export', $this->toolbarActions($this->views()[$settings]));
+        self::assertNotContains(
+            'yiggle_form_wizard.export',
+            $this->toolbarActions($this->views($this->denying(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT))[$settings]),
+        );
+    }
+
+    public function testAViewOnlyEditorIsOfferedNoActionThatWouldFail(): void
+    {
+        $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT));
+
+        self::assertSame(['sulu_admin.delete', 'yiggle_form_wizard.form_preview', 'yiggle_form_wizard.export'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
+        self::assertSame(['yiggle_form_wizard.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.steps']));
+        self::assertNotContains('sulu_admin.save', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
+
+        $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD));
+        self::assertSame(['sulu_admin.delete'], $this->toolbarActions($views[FormAdminKeys::LIST_VIEW]));
+        self::assertNotContains('yiggle_form_wizard.test_mail', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
+    }
+
     public function testThePaymentTabNeedsTheEditPermission(): void
     {
         $security = $this->createStub(SecurityCheckerInterface::class);
@@ -154,6 +202,9 @@ final class ContextAdminsTest extends TestCase
         self::assertSame([
             FormAdminPermissions::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::ADD, PermissionTypes::EDIT, PermissionTypes::DELETE],
             SubmissionAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
+            SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT => [PermissionTypes::VIEW],
+            WebhookAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+            CommerceAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             ProcessingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
         ], $contexts['Sulu']['Form Wizard']);
     }
@@ -224,12 +275,23 @@ final class ContextAdminsTest extends TestCase
         return array_map(static fn (View $view): string => $view->getName(), $children);
     }
 
-    private function denying(string $context): SecurityCheckerInterface
+    /**
+     * @return list<string>
+     */
+    private function toolbarActions(View $view): array
     {
-        $security = $this->createStub(SecurityCheckerInterface::class);
-        $security->method('hasPermission')->willReturnCallback(
-            static fn (mixed $subject, string $permission): bool => $subject !== $context || $permission !== PermissionTypes::VIEW,
+        $actions = $view->getOption('toolbarActions');
+
+        return array_map(
+            static fn (ToolbarAction $action): string => $action->getType(),
+            \is_array($actions) ? array_values($actions) : [],
         );
+    }
+
+    private function denying(string $context, string $denied = PermissionTypes::VIEW): SecurityCheckerInterface
+    {
+        $security = new TestSecurityChecker();
+        $security->deny($context, $denied);
 
         return $security;
     }

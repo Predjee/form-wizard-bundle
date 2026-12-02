@@ -113,6 +113,17 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM fw_step_fields WHERE step_uuid = 'step' AND field_uuid = 'field'"));
     }
 
+    public function testRolesKeepAccessAfterThePermissionsPerTask(): void
+    {
+        Version20261202120000Test::createPermissionsTable($this->connection);
+        Version20261202120000Test::seedRoles($this->connection);
+
+        Version20261202120000Test::migrate($this->connection);
+        Version20261202120000Test::migrate($this->connection);
+
+        self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
+    }
+
     private function upgrade(): void
     {
         $this->execute(new Version20261125120000($this->connection, new NullLogger()));

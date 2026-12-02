@@ -28,7 +28,7 @@ files.
 
 ## Export
 
-**Export** on a form opens a dialog:
+**Export** on a form (needs `VIEW` on `yiggle.dynamic_form_wizard_submissions_export`) opens a dialog:
 
 | Choice | Options |
 |--------|---------|

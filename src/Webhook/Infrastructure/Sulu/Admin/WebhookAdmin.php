@@ -58,12 +58,12 @@ final class WebhookAdmin extends Admin
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
-        if (! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+        if (! $this->allows(PermissionTypes::VIEW)) {
             return;
         }
 
         $actions = [];
-        if ($this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
+        if ($this->allows(PermissionTypes::EDIT)) {
             $actions[] = new ToolbarAction('sulu_admin.save');
         }
 
@@ -83,5 +83,27 @@ final class WebhookAdmin extends Admin
                 ->createViewBuilder(WebhookAdminKeys::LEGACY_LOG_VIEW, self::LEGACY_LOG_PATH, 'yiggle_form_wizard.redirect')
                 ->setOption('view', WebhookAdminKeys::INTEGRATIONS_VIEW)
         );
+    }
+
+    #[\Override]
+    public function getSecurityContexts(): array
+    {
+        return [
+            'Sulu' => [
+                'Form Wizard' => [
+                    WebhookAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Saving the tab writes the whole form, so it needs the form permission as well.
+     */
+    private function allows(string $permission): bool
+    {
+        return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, $permission)
+            && $this->securityChecker->hasPermission(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
+            && $this->securityChecker->hasPermission(WebhookAdminKeys::SECURITY_CONTEXT, $permission);
     }
 }

@@ -17,7 +17,7 @@ final readonly class WizardFormAggregateUpdater
 {
     public function __construct(
         private FormStructureSynchronizer $structure,
-        private FormSettingsSections $sections = new FormSettingsSections(),
+        private FormSettingsSections $sections,
     ) {
     }
 

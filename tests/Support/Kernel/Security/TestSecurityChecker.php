@@ -23,11 +23,7 @@ final class TestSecurityChecker implements SecurityCheckerInterface
     #[\Override]
     public function checkPermission(mixed $subject, $permission): bool
     {
-        if (
-            $subject instanceof SecurityCondition
-            && $subject->getSecurityContext() === $this->deniedContext
-            && $permission === $this->deniedPermission
-        ) {
+        if (! $this->hasPermission($subject, $permission)) {
             throw new AccessDeniedHttpException();
         }
 
@@ -37,10 +33,9 @@ final class TestSecurityChecker implements SecurityCheckerInterface
     #[\Override]
     public function hasPermission(mixed $subject, $permission): bool
     {
-        return ! (
-            $subject instanceof SecurityCondition
-            && $subject->getSecurityContext() === $this->deniedContext
-            && $permission === $this->deniedPermission
-        );
+        // Sulu's checker takes a context name as well as a condition.
+        $context = $subject instanceof SecurityCondition ? $subject->getSecurityContext() : $subject;
+
+        return ! ($context === $this->deniedContext && $permission === $this->deniedPermission);
     }
 }

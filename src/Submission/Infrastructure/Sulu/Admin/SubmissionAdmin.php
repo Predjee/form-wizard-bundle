@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
+use Sulu\Bundle\AdminBundle\Admin\View\FormViewBuilderInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
@@ -26,6 +27,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 final class SubmissionAdmin extends Admin
 {
     private const string VIEW = FormAdminKeys::EDIT_VIEW . '.submissions';
+
+    private const string SETTINGS_VIEW = FormAdminKeys::EDIT_VIEW . '.details';
 
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
@@ -55,6 +58,8 @@ final class SubmissionAdmin extends Admin
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
+        $this->configureExportAction($viewCollection);
+
         if (
             ! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)
             || ! $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
@@ -101,8 +106,27 @@ final class SubmissionAdmin extends Admin
                         PermissionTypes::EDIT,
                         PermissionTypes::DELETE,
                     ],
+                    SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT => [PermissionTypes::VIEW],
                 ],
             ],
         ];
+    }
+
+    /**
+     * The export action sits on the form's settings tab, which the form admin registers before this one.
+     */
+    private function configureExportAction(ViewCollection $viewCollection): void
+    {
+        if (
+            ! $viewCollection->has(self::SETTINGS_VIEW)
+            || ! $this->securityChecker->hasPermission(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW)
+        ) {
+            return;
+        }
+
+        $settings = $viewCollection->get(self::SETTINGS_VIEW);
+        if ($settings instanceof FormViewBuilderInterface) {
+            $settings->addToolbarActions([new ToolbarAction('yiggle_form_wizard.export')]);
+        }
     }
 }

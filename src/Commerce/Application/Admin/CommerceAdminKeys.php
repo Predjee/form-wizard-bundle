@@ -13,6 +13,11 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
  */
 final class CommerceAdminKeys
 {
+    /**
+     * The payment tab of a form and the discount codes (ADR 006, "permissions per task").
+     */
+    public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_payment';
+
     public const string RESOURCE_KEY_DISCOUNT_CODES = 'fw_discount_codes';
 
     public const string LIST_KEY_DISCOUNT_CODES = 'fw_discount_codes_list';

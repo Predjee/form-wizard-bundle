@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings;
 
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
@@ -14,14 +14,22 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
+use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 /**
  * The addresses a form calls when a submission is created or completed.
  *
  * @internal
  */
-final readonly class WebhooksSection implements FormSettingsSectionInterface
+final readonly class WebhooksSection implements SecuredFormSettingsSectionInterface
 {
+    // The secrets are in these values: without integrations view they never reach the browser.
+    #[\Override]
+    public function securityContext(): string
+    {
+        return WebhookAdminKeys::SECURITY_CONTEXT;
+    }
+
     #[\Override]
     public static function key(): string
     {

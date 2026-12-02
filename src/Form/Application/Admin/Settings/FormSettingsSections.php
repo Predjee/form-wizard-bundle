@@ -5,19 +5,32 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Application\Admin\Settings;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
- * Reads and writes the values of every available settings section through the form resource.
+ * Reads and writes the values of every available settings section through the form resource, within the current
+ * user's permissions on secured sections.
  *
  * @internal
  */
 final readonly class FormSettingsSections
 {
     /**
+     * Payload key listing what the current user may not change; the admin disables those fields.
+     */
+    public const string READ_ONLY_KEY = '_readOnly';
+
+    /**
+     * Entry in the read-only list for the steps builder, next to section keys.
+     */
+    public const string STEPS = 'steps';
+
+    /**
      * @param iterable<FormSettingsSectionInterface> $sections
      */
     public function __construct(
+        private FormSettingsAccessInterface $access,
         #[AutowireIterator(FormSettingsSectionInterface::TAG)]
         private iterable $sections = [],
     ) {
@@ -30,24 +43,58 @@ final readonly class FormSettingsSections
     {
         $values = [];
         foreach ($this->available() as $section) {
-            $values = [...$values, ...$section->read($form)];
+            if ($this->canView($section)) {
+                $values = [...$values, ...$section->read($form)];
+            }
         }
 
         return $values;
     }
 
     /**
+     * Keys of the sections, and the steps builder, the current user may see but not change.
+     *
+     * @return list<string>
+     */
+    public function readOnly(): array
+    {
+        $formEditable = $this->access->canEdit(FormAdminPermissions::SECURITY_CONTEXT);
+        $keys = $formEditable ? [] : [self::STEPS];
+        foreach ($this->available() as $section) {
+            if (! $formEditable || ! $this->canEdit($section)) {
+                $keys[] = $section::key();
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * Checks every section before writing any, so a refused save leaves the form untouched.
+     *
      * @param array<string, mixed> $payload
+     *
+     * @throws SettingsAccessDenied
      */
     public function write(WizardFormInterface $form, array $payload): void
     {
+        $editable = [];
         foreach ($this->available() as $section) {
+            if ($this->canEdit($section)) {
+                $editable[] = $section;
+            } else {
+                $this->assertUnchanged($section, $form, $payload);
+            }
+        }
+
+        foreach ($editable as $section) {
             $section->write($form, $payload);
         }
     }
 
     /**
-     * Available sections of one tab, in position order.
+     * Available sections of one tab, in position order. Independent of the user: Sulu caches the metadata built
+     * from it.
      *
      * @return list<FormSettingsSectionInterface>
      */
@@ -60,6 +107,59 @@ final readonly class FormSettingsSections
         usort($sections, static fn (FormSettingsSectionInterface $a, FormSettingsSectionInterface $b): int => [$a->position(), $a::key()] <=> [$b->position(), $b::key()]);
 
         return $sections;
+    }
+
+    /**
+     * The admin sends the whole resource back on every save, so values it only read are allowed when they did not
+     * change. Nothing of the section is written either way.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function assertUnchanged(FormSettingsSectionInterface $section, WizardFormInterface $form, array $payload): void
+    {
+        $stored = $this->canView($section) ? $section->read($form) : [];
+        foreach ($section::payloadKeys() as $key) {
+            if (! \array_key_exists($key, $payload)) {
+                continue;
+            }
+            if (! \array_key_exists($key, $stored) || self::canonical($payload[$key]) !== self::canonical($stored[$key])) {
+                throw SettingsAccessDenied::forSection($section::key());
+            }
+        }
+    }
+
+    /**
+     * Key order and number forms (`10` or `10.0`) do not survive the browser reliably, so they do not count.
+     */
+    private static function canonical(mixed $value): string
+    {
+        return json_encode(self::sortKeys($value), \JSON_THROW_ON_ERROR);
+    }
+
+    private static function sortKeys(mixed $value): mixed
+    {
+        if (! \is_array($value)) {
+            return $value;
+        }
+
+        $value = array_map(self::sortKeys(...), $value);
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return $value;
+    }
+
+    private function canView(FormSettingsSectionInterface $section): bool
+    {
+        return ! $section instanceof SecuredFormSettingsSectionInterface
+            || $this->access->canView($section->securityContext());
+    }
+
+    private function canEdit(FormSettingsSectionInterface $section): bool
+    {
+        return ! $section instanceof SecuredFormSettingsSectionInterface
+            || $this->access->canEdit($section->securityContext());
     }
 
     /**

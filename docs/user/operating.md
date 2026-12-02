@@ -103,14 +103,20 @@ your hosting setup. Go through this list before you go live.
 3. **Keep uploads outside the web root.** The default, `var/form_wizard_uploads`, is. If you point
    `yiggle_form_wizard.uploads` at another directory or a filesystem service, it must not be reachable by URL.
    Editors download files through the admin only.
-4. **Give admin roles only the permissions they need.** In *Settings > User roles*, the *Form Wizard* group has
-   three permissions:
+4. **Give admin roles only the permissions they need.** In *Settings > User roles*, the *Form Wizard* group has a
+   permission per task:
 
    | Permission | Covers |
    |------------|--------|
-   | `yiggle.dynamic_form_wizard` | Forms, discount codes, webhook attempts, test mails. Includes webhook secrets. |
-   | `yiggle.dynamic_form_wizard_submissions` | Submissions and their answers, exports, file downloads, resent confirmations. |
+   | `yiggle.dynamic_form_wizard` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
+   | `yiggle.dynamic_form_wizard_integrations` | The *Integrations* tab: webhooks, their deliveries, test messages and secrets. |
+   | `yiggle.dynamic_form_wizard_payment` | The *Payment* tab and discount codes (only with payments enabled). |
+   | `yiggle.dynamic_form_wizard_submissions` | Submissions and their answers, file downloads, resent confirmations. |
+   | `yiggle.dynamic_form_wizard_submissions_export` | Exporting submissions, which takes personal data out of the admin in bulk. |
    | `yiggle.dynamic_form_wizard_processing` | The processing dashboard. |
+
+   Integrations and payment also need view on forms. With view but not edit, a tab opens read-only: fields are
+   greyed out and there is no *Save*. Without view on integrations, webhook secrets never reach the browser.
 
 5. **Use a shared cache when you run more than one web server.** The limits are counted in the application cache.
    With a cache per server, each server counts on its own.

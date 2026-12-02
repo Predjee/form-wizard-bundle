@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource;
 
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
@@ -16,6 +17,7 @@ final readonly class WizardFormResource implements \JsonSerializable
     /**
      * @param array<int, WizardStepResource> $steps
      * @param array<string, mixed> $sections values of the settings sections, see FormSettingsSectionInterface
+     * @param list<string> $readOnly see FormSettingsSections::readOnly()
      */
     public function __construct(
         public string $id,
@@ -23,13 +25,15 @@ final readonly class WizardFormResource implements \JsonSerializable
         public array $steps,
         public int $revision = 1,
         private array $sections = [],
+        private array $readOnly = [],
     ) {
     }
 
     /**
      * @param array<string, mixed> $sections
+     * @param list<string> $readOnly
      */
-    public static function fromEntity(WizardFormInterface $form, array $sections = []): self
+    public static function fromEntity(WizardFormInterface $form, array $sections = [], array $readOnly = []): self
     {
         return new self(
             id: $form->getUuid(),
@@ -37,6 +41,7 @@ final readonly class WizardFormResource implements \JsonSerializable
             steps: array_map(WizardStepResource::fromEntity(...), $form->getOrderedSteps()),
             revision: $form->getRevision(),
             sections: $sections,
+            readOnly: $readOnly,
         );
     }
 
@@ -52,6 +57,7 @@ final readonly class WizardFormResource implements \JsonSerializable
             'title' => $this->title,
             'steps' => $this->steps,
             'revision' => $this->revision,
+            FormSettingsSections::READ_ONLY_KEY => $this->readOnly,
         ];
     }
 }

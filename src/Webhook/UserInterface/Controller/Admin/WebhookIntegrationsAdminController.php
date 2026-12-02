@@ -14,11 +14,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\FormWizardBundle\Webhook\Application\Admin\Message\RotateWebhookSecretMessage;
 use Yiggle\FormWizardBundle\Webhook\Application\Admin\Message\SendWebhookTestMessage;
+use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookDeliverySummary;
 use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookNotFound;
 use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookDeliveryResult;
@@ -26,7 +26,7 @@ use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryIn
 
 /**
  * @internal The integrations tab: recent deliveries per webhook, test messages and secret rotation. Writes go as
- *           messages over `sulu_message_bus` (ADR 003); POST routes need the form's EDIT permission.
+ *           messages over `sulu_message_bus` (ADR 003); POST routes need EDIT on integrations.
  */
 final class WebhookIntegrationsAdminController extends AbstractController implements SecuredControllerInterface
 {
@@ -88,7 +88,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
     #[\Override]
     public function getSecurityContext(): string
     {
-        return FormAdminPermissions::SECURITY_CONTEXT;
+        return WebhookAdminKeys::SECURITY_CONTEXT;
     }
 
     #[\Override]

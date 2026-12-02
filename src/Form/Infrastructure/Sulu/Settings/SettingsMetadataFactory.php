@@ -9,6 +9,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsField;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsFieldOption;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
@@ -27,7 +28,11 @@ final readonly class SettingsMetadataFactory
     ) {
     }
 
-    public function section(SettingsSectionBuilder $builder, string $locale): SectionMetadata
+    /**
+     * Fields of the section are disabled for users who may not change it (see FormSettingsSections::readOnly());
+     * the metadata itself stays the same for everyone, because Sulu caches it.
+     */
+    public function section(SettingsSectionBuilder $builder, string $sectionKey, string $locale): SectionMetadata
     {
         $section = new SectionMetadata($builder->name());
         if ($builder->titleKey() !== null) {
@@ -37,10 +42,19 @@ final readonly class SettingsMetadataFactory
             $section->setDescription($this->trans($builder->helpKey(), $locale), $locale);
         }
         foreach ($builder->fields() as $field) {
-            $section->addItem($this->field($field, $locale));
+            $metadata = $this->field($field, $locale);
+            $metadata->setDisabledCondition(self::disabledFor($sectionKey, $field->disabledCondition()));
+            $section->addItem($metadata);
         }
 
         return $section;
+    }
+
+    public static function disabledFor(string $readOnlyKey, ?string $condition = null): string
+    {
+        $readOnly = \sprintf('(%1$s && %2$s in %1$s)', FormSettingsSections::READ_ONLY_KEY, json_encode($readOnlyKey, \JSON_THROW_ON_ERROR));
+
+        return $condition === null ? $readOnly : \sprintf('(%s) || %s', $condition, $readOnly);
     }
 
     private function field(SettingsField $field, string $locale): FieldMetadata

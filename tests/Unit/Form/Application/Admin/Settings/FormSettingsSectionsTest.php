@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Admin\Settings;
+
+use PHPUnit\Framework\TestCase;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsAccessDenied;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Tests\Support\Form\FixedSettingsAccess;
+use Yiggle\FormWizardBundle\Tests\Support\Form\RecordingSettingsSection;
+
+final class FormSettingsSectionsTest extends TestCase
+{
+    private const string CONTEXT = 'app.secured';
+
+    public function testValuesOfASecuredSectionAreOnlyReadWithView(): void
+    {
+        $form = new WizardForm('form');
+
+        self::assertSame([
+            'secured' => 'stored',
+        ], $this->sections(new FixedSettingsAccess())->read($form));
+        self::assertSame([], $this->sections(new FixedSettingsAccess(viewable: []))->read($form));
+    }
+
+    public function testASecuredSectionIsWrittenWithEdit(): void
+    {
+        $section = $this->section();
+
+        $this->sections(new FixedSettingsAccess(), $section)->write(new WizardForm('form'), [
+            'secured' => 'changed',
+        ]);
+
+        self::assertSame('changed', $section->stored);
+    }
+
+    public function testUnchangedValuesPassWithoutEditAndAreNotWritten(): void
+    {
+        $section = $this->section();
+
+        $this->sections(new FixedSettingsAccess(editable: []), $section)->write(new WizardForm('form'), [
+            'secured' => 'stored',
+            'other' => 'value',
+        ]);
+
+        self::assertSame(0, $section->writes);
+    }
+
+    public function testAMissingValuePassesWithoutView(): void
+    {
+        $section = $this->section();
+
+        $this->sections(new FixedSettingsAccess(viewable: []), $section)->write(new WizardForm('form'), []);
+
+        self::assertSame(0, $section->writes);
+    }
+
+    public function testAChangedValueIsRefusedWithoutEdit(): void
+    {
+        $this->expectException(SettingsAccessDenied::class);
+
+        $this->sections(new FixedSettingsAccess(editable: []))->write(new WizardForm('form'), [
+            'secured' => 'changed',
+        ]);
+    }
+
+    public function testAnyValueIsRefusedWithoutView(): void
+    {
+        $this->expectException(SettingsAccessDenied::class);
+
+        $this->sections(new FixedSettingsAccess(viewable: []))->write(new WizardForm('form'), [
+            'secured' => 'stored',
+        ]);
+    }
+
+    public function testNothingIsReadOnlyForAnEditor(): void
+    {
+        self::assertSame([], $this->sections(new FixedSettingsAccess())->readOnly());
+    }
+
+    public function testASectionWithoutEditIsReadOnly(): void
+    {
+        self::assertSame(['app.secured'], $this->sections(new FixedSettingsAccess(editable: [FormAdminPermissions::SECURITY_CONTEXT]))->readOnly());
+    }
+
+    public function testEverythingIsReadOnlyWithoutFormEdit(): void
+    {
+        self::assertSame(
+            [FormSettingsSections::STEPS, 'app.secured'],
+            $this->sections(new FixedSettingsAccess(editable: [self::CONTEXT]))->readOnly(),
+        );
+    }
+
+    private function sections(FixedSettingsAccess $access, ?RecordingSettingsSection $section = null): FormSettingsSections
+    {
+        return new FormSettingsSections($access, [$section ?? $this->section()]);
+    }
+
+    private function section(): RecordingSettingsSection
+    {
+        return new RecordingSettingsSection(self::CONTEXT);
+    }
+}

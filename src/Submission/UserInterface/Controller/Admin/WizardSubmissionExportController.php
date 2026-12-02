@@ -76,7 +76,7 @@ final class WizardSubmissionExportController extends AbstractController implemen
     #[\Override]
     public function getSecurityContext(): string
     {
-        return SubmissionAdminKeys::SECURITY_CONTEXT;
+        return SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT;
     }
 
     #[\Override]

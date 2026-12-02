@@ -19,8 +19,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 
 /**
- * Discount codes tab next to the form list and the payment tab of a form, guarded by the form permission. Only
- * registered with commerce enabled.
+ * Discount codes tab next to the form list and the payment tab of a form, guarded by the payment permission (ADR 006,
+ * "permissions per task"). Only registered with commerce enabled.
  *
  * @internal
  */
@@ -66,17 +66,15 @@ final class CommerceAdmin extends Admin
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
-        if (! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+        if (! $this->canForm(PermissionTypes::VIEW) || ! $this->canPayment(PermissionTypes::VIEW)) {
             return;
         }
 
-        $canDelete = $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE);
+        $canEdit = $this->canPayment(PermissionTypes::EDIT);
 
         $listActions = [];
-        if ($this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD)) {
+        if ($canEdit) {
             $listActions[] = new ToolbarAction('sulu_admin.add');
-        }
-        if ($canDelete) {
             $listActions[] = new ToolbarAction('sulu_admin.delete');
         }
 
@@ -106,8 +104,11 @@ final class CommerceAdmin extends Admin
                     ->setOption('titleProperty', 'code')
             );
 
-            $actions = [new ToolbarAction('sulu_admin.save')];
-            if ($view === CommerceAdminKeys::DISCOUNT_EDIT_VIEW && $canDelete) {
+            $actions = [];
+            if ($canEdit) {
+                $actions[] = new ToolbarAction('sulu_admin.save');
+            }
+            if ($view === CommerceAdminKeys::DISCOUNT_EDIT_VIEW && $canEdit) {
                 $actions[] = new ToolbarAction('sulu_admin.delete');
             }
 
@@ -128,12 +129,24 @@ final class CommerceAdmin extends Admin
         $this->configurePaymentTab($viewCollection);
     }
 
+    #[\Override]
+    public function getSecurityContexts(): array
+    {
+        return [
+            'Sulu' => [
+                'Form Wizard' => [
+                    CommerceAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+                ],
+            ],
+        ];
+    }
+
     /**
      * Payment settings of a form (ADR 015): its own tab, read and written through the form resource.
      */
     private function configurePaymentTab(ViewCollection $viewCollection): void
     {
-        if (! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
+        if (! $this->canForm(PermissionTypes::EDIT) || ! $this->canPayment(PermissionTypes::EDIT)) {
             return;
         }
 
@@ -147,5 +160,16 @@ final class CommerceAdmin extends Admin
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
+    }
+
+    private function canForm(string $permission): bool
+    {
+        return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, $permission);
+    }
+
+    private function canPayment(string $permission): bool
+    {
+        return $this->securityChecker->hasPermission(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
+            && $this->securityChecker->hasPermission(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
     }
 }

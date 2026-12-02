@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
@@ -30,6 +31,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProvider
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 
 /*
@@ -92,6 +94,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
         $services->alias(FormTrashInterface::class, SuluFormTrash::class);
         $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
+        $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
         $services->alias(StepFieldRemoverInterface::class, DoctrineStepFieldRemover::class);
         // Admin writes are messages on Sulu's bus, which only exists with Sulu.
         $services->load(

@@ -101,10 +101,10 @@ final class FormAdmin extends Admin
                 ->setTitle('yiggle_form_wizard.form.forms')
                 ->setTabTitle('yiggle_form_wizard.form.forms')
                 ->addListAdapters(['table'])
-                ->addToolbarActions([
-                    new ToolbarAction('sulu_admin.add'),
-                    new ToolbarAction('sulu_admin.delete'),
-                ])
+                ->addToolbarActions($this->actions([
+                    PermissionTypes::ADD => 'sulu_admin.add',
+                    PermissionTypes::DELETE => 'sulu_admin.delete',
+                ]))
                 ->setAddView(FormAdminKeys::ADD_VIEW)
                 ->setEditView(FormAdminKeys::EDIT_VIEW)
                 ->setParent(FormAdminKeys::ROOT_VIEW)
@@ -143,7 +143,10 @@ final class FormAdmin extends Admin
                 ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::SETTINGS))
                 ->setTabTitle('yiggle_form_wizard.form.tabs.settings')
                 ->setTabOrder(FormAdminKeys::TAB_SETTINGS)
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('sulu_admin.delete'), new ToolbarAction('yiggle_form_wizard.form_preview'), new ToolbarAction('yiggle_form_wizard.export')])
+                ->addToolbarActions([...$this->actions([
+                    PermissionTypes::EDIT => 'sulu_admin.save',
+                    PermissionTypes::DELETE => 'sulu_admin.delete',
+                ]), new ToolbarAction('yiggle_form_wizard.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 
@@ -154,7 +157,9 @@ final class FormAdmin extends Admin
                 ->setFormKey(FormAdminKeys::FORM_STEPS)
                 ->setTabTitle('yiggle_form_wizard.form.tabs.steps')
                 ->setTabOrder(FormAdminKeys::TAB_STEPS)
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.form_preview')])
+                ->addToolbarActions([...$this->actions([
+                    PermissionTypes::EDIT => 'sulu_admin.save',
+                ]), new ToolbarAction('yiggle_form_wizard.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 
@@ -165,7 +170,12 @@ final class FormAdmin extends Admin
                 ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::EMAILS))
                 ->setTabTitle('yiggle_form_wizard.form.tabs.email')
                 ->setTabOrder(FormAdminKeys::TAB_EMAILS)
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.mail_preview'), new ToolbarAction('yiggle_form_wizard.test_mail')])
+                ->addToolbarActions([
+                    ...$this->actions([
+                        PermissionTypes::EDIT => 'sulu_admin.save',
+                    ]), new ToolbarAction('yiggle_form_wizard.mail_preview'), ...$this->actions([
+                        PermissionTypes::ADD => 'yiggle_form_wizard.test_mail',
+                    ])])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
                 ->setOption('routerAttributesToFormRequest', ['id'])
                 ->setOption('routerAttributesToFormMetadata', ['id'])
@@ -213,6 +223,25 @@ final class FormAdmin extends Admin
     private function canView(): bool
     {
         return $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
+    }
+
+    /**
+     * Only the actions the user may perform, so a view-only user is not offered a button that would fail.
+     *
+     * @param array<string, string> $actionsByPermission
+     *
+     * @return list<ToolbarAction>
+     */
+    private function actions(array $actionsByPermission): array
+    {
+        $actions = [];
+        foreach ($actionsByPermission as $permission => $action) {
+            if ($this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, $permission)) {
+                $actions[] = new ToolbarAction($action);
+            }
+        }
+
+        return $actions;
     }
 
     /**

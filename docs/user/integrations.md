@@ -37,6 +37,9 @@ Each connection (a *webhook*) is a card.
 Every message is signed with the connection's secret, so the receiving system can check it really comes from this
 site. Under *Advanced* the secret is hidden except for its last four characters; *Copy* puts it on the clipboard.
 
+Only roles with view on `yiggle.dynamic_form_wizard_integrations` see the tab and the secret; changing webhooks,
+sending a test message or creating a new secret needs edit. See [Operating](operating.md#before-you-go-live).
+
 *New secret* replaces it after a confirmation. The old secret stops working at once, so give the new one to the
 receiving system right away. Do this when the secret may have leaked.
 

@@ -7,11 +7,13 @@ namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
 
 final class AdminPermissionFunctionalTest extends FunctionalTestCase
 {
@@ -87,28 +89,64 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             FormAdminPermissions::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
-        yield 'webhook deliveries require form view' => [
+        yield 'webhook deliveries require integrations view' => [
             'GET',
             '/admin/api/fw/forms/form-id/webhook-deliveries',
-            FormAdminPermissions::SECURITY_CONTEXT,
+            WebhookAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
-        yield 'a webhook test message requires form edit' => [
+        yield 'a webhook test message requires integrations edit' => [
             'POST',
             '/admin/api/fw/forms/form-id/webhooks/hook/test',
-            FormAdminPermissions::SECURITY_CONTEXT,
+            WebhookAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
-        yield 'a new webhook secret requires form edit' => [
+        yield 'a new webhook secret requires integrations edit' => [
             'POST',
             '/admin/api/fw/forms/form-id/webhooks/hook/secret',
-            FormAdminPermissions::SECURITY_CONTEXT,
+            WebhookAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
-        yield 'submission export requires separate view' => [
+        yield 'discount codes require payment view' => [
+            'GET',
+            '/admin/api/fw/discount-codes',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'a discount code requires payment view' => [
+            'GET',
+            '/admin/api/fw/discount-codes/code-id',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'adding a discount code requires payment edit' => [
+            'POST',
+            '/admin/api/fw/discount-codes',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
+        yield 'changing a discount code requires payment edit' => [
+            'PUT',
+            '/admin/api/fw/discount-codes/code-id',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
+        yield 'removing a discount code requires payment edit' => [
+            'DELETE',
+            '/admin/api/fw/discount-codes/code-id',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
+        yield 'submission export requires export permission' => [
             'GET',
             '/admin/api/fw/forms/form-id/submissions.csv',
-            SubmissionAdminKeys::SECURITY_CONTEXT,
+            SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'export options require export permission' => [
+            'GET',
+            '/admin/api/fw/forms/form-id/export-options',
+            SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT,
             PermissionTypes::VIEW,
         ];
         yield 'submission list requires submission view' => [

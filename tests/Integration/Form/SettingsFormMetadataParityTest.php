@@ -35,6 +35,7 @@ use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\CustomerMailSectio
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\FormWizardBundle\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\FormWizardBundle\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
@@ -63,7 +64,18 @@ final class SettingsFormMetadataParityTest extends TestCase
     {
         $expected = json_decode((string) file_get_contents(self::FIXTURES . '/' . $fixture), true, flags: \JSON_THROW_ON_ERROR);
 
-        self::assertSame($expected, $this->snapshot($this->loader(commerce: true)->getMetadata($formKey, 'en')));
+        self::assertSame($expected, $this->withoutReadOnly($this->snapshot($this->loader(commerce: true)->getMetadata($formKey, 'en'))));
+    }
+
+    public function testEveryFieldIsDisabledWhenItsSectionIsReadOnly(): void
+    {
+        $integrations = $this->loader(commerce: true)->getMetadata('fw_form_integrations', 'en');
+        self::assertInstanceOf(FormMetadata::class, $integrations);
+
+        self::assertSame(
+            SettingsMetadataFactory::disabledFor(WebhooksSection::key()),
+            $integrations->getFlatFieldMetadata()['webhooks']->getDisabledCondition(),
+        );
     }
 
     public function testWithoutCommerceNoPaymentPartIsLeft(): void
@@ -99,12 +111,35 @@ final class SettingsFormMetadataParityTest extends TestCase
         return FormMetadataSnapshot::of($metadata);
     }
 
+    /**
+     * The read-only condition (FW-947) is the one intended difference from the XML.
+     *
+     * @param list<array<string, mixed>> $items
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function withoutReadOnly(array $items): array
+    {
+        return array_map(function (array $item): array {
+            if (\is_string($item['disabledCondition'] ?? null)) {
+                $item['disabledCondition'] = preg_replace('/^\((.*)\) \|\| \(_readOnly && .*\)$|^\(_readOnly && .*\)$/', '$1', $item['disabledCondition']) ?: null;
+            }
+            foreach ($item as $key => $value) {
+                if (\is_array($value) && array_is_list($value) && $value !== [] && \is_array($value[0])) {
+                    $item[$key] = $this->withoutReadOnly($value);
+                }
+            }
+
+            return $item;
+        }, $items);
+    }
+
     private function loader(bool $commerce): SettingsFormMetadataLoader
     {
         $translator = new IdentityTranslator();
 
         return new SettingsFormMetadataLoader(
-            new FormSettingsSections($this->sections($commerce)),
+            new FormSettingsSections(new FixedSettingsAccess(), $this->sections($commerce)),
             new SettingsMetadataFactory($translator),
             new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([]))),
         );

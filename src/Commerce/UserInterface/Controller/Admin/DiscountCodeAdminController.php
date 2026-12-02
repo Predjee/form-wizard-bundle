@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin;
 
-use Sulu\Component\Security\SecuredControllerInterface;
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -26,14 +27,14 @@ use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RemoveDiscountCod
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
 
 /**
- * @internal Discount codes in the Sulu admin; managed by everyone who may manage forms. Writes go as messages over
- *           `sulu_message_bus` (ADR 003).
+ * @internal Discount codes in the Sulu admin, guarded by the payment permission: reads need view, writes edit.
+ *           Not a SecuredControllerInterface, which would map POST and DELETE to permissions the payment context does
+ *           not have. Writes go as messages over `sulu_message_bus` (ADR 003).
  */
-final class DiscountCodeAdminController extends AbstractController implements SecuredControllerInterface
+final class DiscountCodeAdminController extends AbstractController
 {
     use HandlesSynchronously;
 
@@ -44,6 +45,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     public function __construct(
         private readonly DiscountCodeRepositoryInterface $codes,
         private readonly TranslatorInterface $translator,
+        private readonly SecurityCheckerInterface $securityChecker,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
     ) {
@@ -53,6 +55,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[Route('/admin/api/fw/discount-codes', name: 'fw_discount_codes_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
+        $this->require(PermissionTypes::VIEW);
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
@@ -73,13 +76,15 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_detail', methods: ['GET'])]
     public function detail(string $id): JsonResponse
     {
+        $this->require(PermissionTypes::VIEW);
+
         return new JsonResponse($this->serialize($this->find($id)));
     }
 
-    // Named postAction so Sulu checks the ADD permission instead of EDIT.
     #[Route('/admin/api/fw/discount-codes', name: 'fw_discount_codes_create', methods: ['POST'])]
-    public function postAction(Request $request): JsonResponse
+    public function create(Request $request): JsonResponse
     {
+        $this->require(PermissionTypes::EDIT);
         $code = $this->write(new CreateDiscountCodeMessage($request->toArray()));
 
         return new JsonResponse($this->serialize($code), Response::HTTP_CREATED);
@@ -88,6 +93,7 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_update', methods: ['PUT'])]
     public function update(string $id, Request $request): JsonResponse
     {
+        $this->require(PermissionTypes::EDIT);
         $code = $this->write(new ModifyDiscountCodeMessage($id, $request->toArray()));
 
         return new JsonResponse($this->serialize($code));
@@ -96,6 +102,8 @@ final class DiscountCodeAdminController extends AbstractController implements Se
     #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_delete', methods: ['DELETE'])]
     public function delete(string $id): JsonResponse
     {
+        $this->require(PermissionTypes::EDIT);
+
         try {
             $this->handleSynchronously(new Envelope(new RemoveDiscountCodeMessage($id), [new EnableFlushStamp()]));
         } catch (DiscountCodeNotFound) {
@@ -105,16 +113,10 @@ final class DiscountCodeAdminController extends AbstractController implements Se
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[\Override]
-    public function getSecurityContext(): string
+    private function require(string $permission): void
     {
-        return FormAdminPermissions::SECURITY_CONTEXT;
-    }
-
-    #[\Override]
-    public function getLocale(Request $request): ?string
-    {
-        return null;
+        $this->securityChecker->checkPermission(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        $this->securityChecker->checkPermission(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
     }
 
     private function find(string $id): DiscountCode

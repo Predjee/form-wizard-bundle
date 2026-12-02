@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -15,8 +16,14 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class PaymentTextsSection implements FormSettingsSectionInterface
+final readonly class PaymentTextsSection implements SecuredFormSettingsSectionInterface
 {
+    #[\Override]
+    public function securityContext(): string
+    {
+        return CommerceAdminKeys::SECURITY_CONTEXT;
+    }
+
     #[\Override]
     public static function key(): string
     {

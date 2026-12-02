@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings;
 
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -18,7 +19,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class PaymentSection implements FormSettingsSectionInterface
+final readonly class PaymentSection implements SecuredFormSettingsSectionInterface
 {
     private const string CURRENCY = '/^[A-Z]{3}$/D';
 
@@ -27,6 +28,12 @@ final readonly class PaymentSection implements FormSettingsSectionInterface
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
     ) {
+    }
+
+    #[\Override]
+    public function securityContext(): string
+    {
+        return CommerceAdminKeys::SECURITY_CONTEXT;
     }
 
     #[\Override]
