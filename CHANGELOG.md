@@ -24,6 +24,9 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Visual form builder on large forms: opening, selecting and reordering stay fast with hundreds of fields, because visibility rule checks and the problems overview are computed once per change instead of on every click.
 
 ### Changed
+- Visual form builder layout: steps are numbered tabs above the builder. Under the open tab, the step itself and its
+  fields are on the left and the settings of the selected step or field on the right, headed with what they belong
+  to and kept in view while scrolling. Larger text and buttons, arrow-key navigation between step tabs.
 - The visual form builder is the default editor of the *Steps* tab (`yiggle_form_wizard.admin.form_editor` defaults to `builder`). Existing installs get it after upgrading and rebuilding the Sulu admin, without config changes; stored forms and submissions do not change. Set `form_editor: blocks` to switch back; see [UPGRADE.md](UPGRADE.md).
 - The visibility rule of a field in the block editor is titled *When to show this field?* (was *When to show?*).
 - A step field moved to another step keeps its uuid and settings on save. `WizardStep::removeStepField()` no longer deletes the step field through orphan removal; see [UPGRADE.md](UPGRADE.md).

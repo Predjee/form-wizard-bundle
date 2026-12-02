@@ -1,7 +1,7 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { computed, toJS } from 'mobx';
-import { Button, Dialog, Form, Grid, Icon, Input } from 'sulu-admin-bundle/components';
+import { Button, Dialog, Form, Icon, Input } from 'sulu-admin-bundle/components';
 import { Renderer } from 'sulu-admin-bundle/containers';
 // Sulu does not re-export TextArea from its components index.
 import TextArea from 'sulu-admin-bundle/components/TextArea';
@@ -35,40 +35,47 @@ const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}
 
 // Sulu's admin palette: borders #e1e1e1, muted text #666, selection #52b6ca, errors #cf3839, radius 3px.
 const styles = {
-  column: { border: '1px solid #e1e1e1', borderRadius: 3, background: '#fff', minHeight: 240 },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: '1px solid #e1e1e1', minHeight: 42 },
-  heading: { margin: 0, padding: '12px 0', color: '#666', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
+  root: { fontSize: 14, lineHeight: 1.45, color: '#333' },
+  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: '1px solid #e1e1e1', minHeight: 48 },
+  heading: { margin: 0, padding: '12px 0', color: '#666', fontSize: 12, fontWeight: 700 },
   list: { listStyle: 'none', margin: 0, padding: 8 },
-  stepItem: (dropTarget, fieldTarget) => ({
-    display: 'flex', alignItems: 'center', borderRadius: 3,
-    boxShadow: fieldTarget ? 'inset 0 0 0 2px #52b6ca' : (dropTarget ? 'inset 0 2px 0 #52b6ca' : 'none'),
+  stepNumber: (selected) => ({
+    display: 'inline-flex', flex: '0 0 auto', alignItems: 'center', justifyContent: 'center', minWidth: 24, height: 24,
+    padding: '0 6px', borderRadius: 12, background: selected ? '#333' : '#e1e1e1', color: selected ? '#fff' : '#333',
+    fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
   }),
-  stepButton: (selected) => ({
-    display: 'flex', flex: '1 1 auto', gap: 12, alignItems: 'baseline', minWidth: 0, padding: '8px 12px', border: 0,
-    borderLeft: `3px solid ${selected ? '#52b6ca' : 'transparent'}`, borderRadius: 3,
-    background: selected ? '#f0f8fa' : 'transparent', font: 'inherit', fontWeight: selected ? 700 : 400,
-    textAlign: 'left', cursor: 'pointer',
+  stepHeader: (selected) => ({
+    display: 'flex', alignItems: 'center', gap: 4, margin: 8, borderLeft: `3px solid ${selected ? '#52b6ca' : 'transparent'}`,
+    borderRadius: 3, background: selected ? '#f0f8fa' : undefined,
   }),
-  stepNumber: { flex: '0 0 auto', minWidth: 16, color: '#666', fontVariantNumeric: 'tabular-nums' },
-  stepTitle: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  stepHeaderButton: {
+    display: 'flex', flex: '1 1 auto', flexDirection: 'column', alignItems: 'flex-start', gap: 2, minWidth: 0, minHeight: 64,
+    padding: '10px 12px', border: 0, background: 'transparent', color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer',
+  },
+  eyebrow: { display: 'block', color: '#666', fontSize: 12, fontWeight: 400 },
+  stepHeaderTitle: { display: 'block', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 16, fontWeight: 700 },
+  stepHeaderHint: { display: 'inline-flex', gap: 6, alignItems: 'center', color: '#666', fontSize: 12 },
+  inspectorHeader: { margin: 0, padding: '12px 16px', borderBottom: '1px solid #e1e1e1', borderLeft: '3px solid #52b6ca', background: '#fff' },
+  inspectorTitle: { display: 'block', overflowWrap: 'anywhere', fontSize: 16, fontWeight: 700 },
+  stepTitle: { maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   stepError: { flex: '0 0 auto', color: '#cf3839' },
   stepBadge: { flex: '0 0 auto', color: '#666' },
   badges: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 4 },
-  badge: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #e1e1e1', borderRadius: 10, background: '#fff', color: '#666', fontSize: 11, lineHeight: '18px' },
-  badgeBroken: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #f0c36d', borderRadius: 10, background: '#fdf6e3', color: '#8a5300', fontSize: 11, lineHeight: '18px' },
+  badge: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #e1e1e1', borderRadius: 10, background: '#fff', color: '#666', fontSize: 12, lineHeight: '20px' },
+  badgeBroken: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #f0c36d', borderRadius: 10, background: '#fdf6e3', color: '#8a5300', fontSize: 12, lineHeight: '20px' },
   settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: '1px solid #e1e1e1' },
-  settingsGroupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
+  settingsGroupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700 },
   stepActions: { display: 'flex', flex: '0 0 auto', alignItems: 'center' },
   iconButton: (disabled) => ({
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, padding: 0, border: 0,
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, padding: 0, border: 0,
     borderRadius: 3, background: 'transparent', color: disabled ? '#ccc' : '#666', cursor: disabled ? 'default' : 'pointer',
   }),
   dragHandle: { flex: '0 0 auto', padding: '0 4px', color: '#666', cursor: 'grab' },
   fieldItem: (selected, dropTarget) => ({
-    borderLeft: `3px solid ${selected ? '#52b6ca' : 'transparent'}`, borderRadius: 3, background: selected ? '#f0f8fa' : 'transparent',
+    borderLeft: `3px solid ${selected ? '#52b6ca' : 'transparent'}`, borderRadius: 3, background: selected ? '#f0f8fa' : undefined,
     boxShadow: dropTarget ? 'inset 0 2px 0 #52b6ca' : 'none',
   }),
-  fieldRow: { display: 'flex', alignItems: 'center', minHeight: 44 },
+  fieldRow: { display: 'flex', alignItems: 'center', minHeight: 48 },
   fieldButton: {
     display: 'flex', flex: '1 1 auto', gap: 12, alignItems: 'center', minWidth: 0, padding: '6px 8px', border: 0,
     background: 'transparent', font: 'inherit', textAlign: 'left', cursor: 'pointer',
@@ -76,7 +83,7 @@ const styles = {
   fieldIcon: { flex: '0 0 auto', color: '#666' },
   fieldToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 10px 36px' },
   moveLabel: { display: 'inline-flex', gap: 8, alignItems: 'center', color: '#666', fontSize: 12 },
-  moveSelect: { maxWidth: 200, height: 28, padding: '0 6px', border: '1px solid #e1e1e1', borderRadius: 3, background: '#fff', font: 'inherit', fontSize: 12 },
+  moveSelect: { maxWidth: 240, height: 36, padding: '0 6px', border: '1px solid #e1e1e1', borderRadius: 3, background: '#fff', font: 'inherit', fontSize: 12 },
   warning: { display: 'flex', gap: 12, alignItems: 'flex-start', margin: 8, padding: '10px 12px', border: '1px solid #f0c36d', borderRadius: 3, background: '#fdf6e3' },
   warningIcon: { flex: '0 0 auto', color: '#b26a00', paddingTop: 2 },
   warningText: { flex: '1 1 auto', minWidth: 0 },
@@ -85,7 +92,7 @@ const styles = {
   fieldLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   fieldType: { color: '#666', fontSize: 12 },
   rowGroup: { margin: '0 8px 10px 36px', padding: '4px 0 4px 12px', borderLeft: '2px solid #e1e1e1' },
-  rowHeading: { margin: '4px 0', color: '#666', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
+  rowHeading: { margin: '4px 0', color: '#666', fontSize: 12, fontWeight: 700 },
   rowList: { listStyle: 'none', margin: 0, padding: 0 },
   rowEmpty: { margin: '4px 0 8px', color: '#666', fontSize: 12 },
   rowToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 8px 28px' },
@@ -109,8 +116,34 @@ const styles = {
   visuallyHidden: { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 },
 };
 
-// Inline styles cannot target :focus-visible, and the host admin may reset outlines on native controls.
-const focusStyle = '.fw-steps-builder button:focus-visible, .fw-steps-builder select:focus-visible { outline: 2px solid #52b6ca; outline-offset: 1px; }';
+// Inline styles cannot express focus, hover, sticky-in-grid or narrow-screen rules; the host admin may also reset
+// outlines on native controls.
+const builderCss = `
+.fw-steps-builder button:focus-visible, .fw-steps-builder select:focus-visible { outline: 2px solid #52b6ca; outline-offset: 1px; }
+.fw-builder-card { border: 1px solid #d5d5d5; border-radius: 4px; background: #fff; }
+.fw-builder-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; padding: 8px 8px 0; border-bottom: 1px solid #d5d5d5; border-radius: 4px 4px 0 0; background: #f5f5f5; }
+.fw-builder-tabs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.fw-builder-tab-item { display: flex; align-items: center; max-width: 100%; margin-bottom: -1px; border: 1px solid transparent; border-radius: 4px 4px 0 0; }
+.fw-builder-tab-item:hover { background: #ebebeb; }
+.fw-builder-tab-item[data-selected] { border-color: #d5d5d5; border-bottom-color: #fff; background: #fff; box-shadow: inset 0 3px 0 #52b6ca; }
+.fw-builder-tab-item[data-drop="step"] { box-shadow: inset 3px 0 0 #52b6ca; }
+.fw-builder-tab-item[data-drop="field"] { box-shadow: inset 0 0 0 2px #52b6ca; }
+.fw-builder-tab { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 0 14px 0 2px; border: 0; background: transparent; color: #333; font: inherit; cursor: pointer; }
+.fw-builder-tab[aria-selected="true"] { font-weight: 700; }
+.fw-builder-tabbar-add { align-self: center; margin-bottom: 4px; }
+.fw-builder-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.fw-builder-structure { min-width: 0; }
+.fw-builder-item:hover { background: #f7f7f7; }
+.fw-builder-inspector { min-width: 0; border-left: 1px solid #e1e1e1; background: #fafafa; }
+.fw-builder-inspector-inner { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-y: auto; }
+@media (max-width: 1100px) {
+  .fw-builder-body { grid-template-columns: minmax(0, 1fr); }
+  .fw-builder-inspector { border-left: 0; border-top: 1px solid #d5d5d5; }
+  .fw-builder-inspector-inner { position: static; max-height: none; }
+}
+`;
+
+const tabId = (key) => `fw-builder-tab-${key}`;
 
 const empty = (text, iconName) =>
   h('p', { style: styles.empty }, iconName ? icon(iconName, styles.emptyIcon) : null, text);
@@ -601,10 +634,9 @@ class StepsBuilder extends React.Component {
 
   handleWarningDismiss = () => this.setState({ moveWarning: null });
 
+  // Choosing the open step again returns to its settings.
   selectStepAt(index) {
-    if (index !== this.state.selectedStep) {
-      this.setState({ selectedStep: index, selectedField: null, selectedRow: null, rowPalette: null });
-    }
+    this.setState({ selectedStep: index, selectedField: null, selectedRow: null, rowPalette: null });
   }
 
   dragProps(index) {
@@ -685,43 +717,116 @@ class StepsBuilder extends React.Component {
     };
   }
 
-  renderSteps(builder, problems) {
-    if (builder.steps.length === 0) {
-      return empty(t('no_steps'));
+  // WAI-ARIA tabs: one tab stop; arrow keys, Home and End move between steps and select them.
+  handleTabKeyDown = (event) => {
+    const { steps, selectedStep: current } = this.builder;
+    const count = steps.length;
+    const next = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: count - 1 }[event.key];
+    if (next === undefined || count === 0) {
+      return;
     }
+    event.preventDefault();
+    const index = (next + count) % count;
+    this.afterAction(focusId('step', itemKey(steps[index], index)));
+    this.selectStepAt(index);
+  };
 
-    const last = builder.steps.length - 1;
-    const removable = canRemoveStep(builder);
+  renderStepTabs(builder, problems) {
     const { statuses } = this.analysisOf(builder.steps);
 
-    return h('ol', { style: styles.list }, builder.steps.map((step, index) => {
-      const selected = index === builder.selectedStep;
-      const title = stepTitle(step) || t('untitled_step');
-      const key = itemKey(step, index);
-      const dropTarget = this.state.dropIndex === index && this.state.dragIndex !== index;
-      const fieldTarget = this.state.fieldDropStep === index;
+    return h('div', { className: 'fw-builder-tabbar' },
+      h('h3', { id: 'fw-builder-steps', style: styles.visuallyHidden }, t('steps')),
+      h('ol', { role: 'tablist', 'aria-labelledby': 'fw-builder-steps', className: 'fw-builder-tabs', onKeyDown: this.handleTabKeyDown },
+        builder.steps.map((step, index) => {
+          const selected = index === builder.selectedStep;
+          const title = stepTitle(step) || t('untitled_step');
+          const key = itemKey(step, index);
+          let drop;
+          if (this.state.fieldDropStep === index) {
+            drop = 'field';
+          } else if (this.state.dropIndex === index && this.state.dragIndex !== index) {
+            drop = 'step';
+          }
 
-      return h('li', { key, style: styles.stepItem(dropTarget, fieldTarget), ...this.dragProps(index) },
-        icon('su-more', styles.dragHandle),
-        h('button', {
-          type: 'button',
-          'aria-current': selected ? 'step' : undefined,
-          'data-fw-focus': focusId('step', key),
-          onClick: () => this.selectStepAt(index),
-          style: styles.stepButton(selected),
-        },
-        h('span', { style: styles.stepNumber }, index + 1),
-        h('span', { style: styles.stepTitle }, title),
-        this.renderStepConditionIcon(statuses.of(index)),
-        this.stepHasError(index, problems)
-          ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), style: styles.stepError }, h(Icon, { name: 'su-exclamation-triangle' }))
-          : null),
-        h('span', { style: styles.stepActions },
-          iconButton('su-angle-up', t('move_up', { title }), () => this.handleMove(index, index - 1, 'up'), index === 0, focusId('step-up', key)),
-          iconButton('su-angle-down', t('move_down', { title }), () => this.handleMove(index, index + 1, 'down'), index === last, focusId('step-down', key)),
-          iconButton('su-trash-alt', removable ? t('delete_step', { title }) : t('last_step'), () => this.setState({ deleteIndex: index }), !removable, focusId('step-delete', key))),
-      );
-    }));
+          return h('li', {
+            key,
+            role: 'presentation',
+            className: 'fw-builder-tab-item',
+            'data-selected': selected ? '' : undefined,
+            'data-drop': drop,
+            ...this.dragProps(index),
+          },
+          icon('su-more', styles.dragHandle),
+          h('button', {
+            type: 'button',
+            role: 'tab',
+            id: tabId(key),
+            'aria-selected': selected,
+            'aria-controls': selected ? 'fw-builder-step-panel' : undefined,
+            tabIndex: selected ? 0 : -1,
+            'data-fw-focus': focusId('step', key),
+            title,
+            className: 'fw-builder-tab',
+            onClick: () => this.selectStepAt(index),
+          },
+          h('span', { style: styles.stepNumber(selected) }, index + 1),
+          h('span', { style: styles.stepTitle }, title),
+          this.renderStepConditionIcon(statuses.of(index)),
+          this.stepHasError(index, problems)
+            ? h('span', { role: 'img', 'aria-label': t('step_has_errors'), title: t('step_has_errors'), style: styles.stepError }, h(Icon, { name: 'su-exclamation-triangle' }))
+            : null));
+        })),
+      h('span', { className: 'fw-builder-tabbar-add', 'data-fw-focus': 'add-step' },
+        h(Button, { skin: 'link', icon: 'su-plus-circle', onClick: this.handleAdd }, t('add_step'))),
+    );
+  }
+
+  // The step is the first item of its own panel: selecting it shows its settings, just like selecting a field.
+  renderStepHeader(builder) {
+    const index = builder.selectedStep;
+    const step = selectedStep(builder);
+    const count = builder.steps.length;
+    const title = stepTitle(step) || t('untitled_step');
+    const key = itemKey(step, index);
+    const selected = builder.selectedField === null;
+    const removable = canRemoveStep(builder);
+
+    return h('div', { className: selected ? undefined : 'fw-builder-item', style: styles.stepHeader(selected) },
+      h('button', {
+        type: 'button',
+        'aria-current': selected ? 'true' : undefined,
+        'data-fw-focus': focusId('step-header', key),
+        onClick: () => this.selectStepAt(index),
+        style: styles.stepHeaderButton,
+      },
+      h('span', { style: styles.eyebrow }, t('step_of', { number: index + 1, count })),
+      h('span', { style: styles.stepHeaderTitle }, title),
+      h('span', { style: styles.stepHeaderHint }, icon('su-cog'), t('step_settings')),
+      this.renderConditionBadge(this.analysisOf(builder.steps).statuses.of(index))),
+      h('span', { style: styles.stepActions },
+        iconButton('su-angle-left', t('move_left', { title }), () => this.handleMove(index, index - 1, 'up'), index === 0, focusId('step-up', key)),
+        iconButton('su-angle-right', t('move_right', { title }), () => this.handleMove(index, index + 1, 'down'), index === count - 1, focusId('step-down', key)),
+        iconButton('su-trash-alt', removable ? t('delete_step', { title }) : t('last_step'), () => this.setState({ deleteIndex: index }), !removable, focusId('step-delete', key))),
+    );
+  }
+
+  // Names what the settings belong to, so the right column always reads as "settings of the selected item".
+  renderSettingsHeader(builder) {
+    const step = selectedStep(builder);
+    const group = builder.selectedField === null ? null : fieldsOf(step)[builder.selectedField];
+    let context = t('settings_of.step', { number: builder.selectedStep + 1 });
+    let name = stepTitle(step) || t('untitled_step');
+    if (group && builder.selectedRow !== null) {
+      context = t('settings_of.row_field', { group: fieldLabelAt(step, builder.selectedField) });
+      name = rowLabelAt(group, builder.selectedRow);
+    } else if (group) {
+      context = t('settings_of.field');
+      name = fieldLabelAt(step, builder.selectedField);
+    }
+
+    return h('h3', { id: 'fw-builder-settings', style: styles.inspectorHeader },
+      h('span', { style: styles.eyebrow }, context),
+      h('span', { style: styles.inspectorTitle }, name));
   }
 
   renderFields(builder) {
@@ -741,7 +846,7 @@ class StepsBuilder extends React.Component {
       const dropTarget = fieldDropIndex === index && fieldDrag?.step === builder.selectedStep && fieldDrag.field !== index;
       const move = (to, direction) => this.handleFieldMove({ step: builder.selectedStep, field: index }, { step: builder.selectedStep, field: to }, direction);
 
-      return h('li', { key: row.key, style: styles.fieldItem(selected, dropTarget), ...this.fieldDragProps(index) },
+      return h('li', { key: row.key, className: 'fw-builder-item', style: styles.fieldItem(selected, dropTarget), ...this.fieldDragProps(index) },
         h('div', { style: styles.fieldRow },
           icon('su-more', styles.dragHandle),
           h('button', {
@@ -1124,40 +1229,40 @@ class StepsBuilder extends React.Component {
   render() {
     const builder = this.builder;
     const problems = this.problemsOf(builder.steps);
-
+    const step = selectedStep(builder);
     const { announcement } = this.state;
 
-    return h('div', { className: 'fw-steps-builder', ref: (root) => { this.root = root; } },
-      h('style', null, focusStyle),
+    return h('div', { className: 'fw-steps-builder', style: styles.root, ref: (root) => { this.root = root; } },
+      h('style', null, builderCss),
       h('div', { role: 'status', style: styles.visuallyHidden }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
       this.renderLiveForm(),
       this.renderProblems(builder, problems),
-      h(Grid, null,
-        h(Grid.Item, { colSpan: 3 }, h('section', { 'aria-labelledby': 'fw-builder-steps', style: styles.column },
-          h('div', { style: styles.header },
-            h('h3', { id: 'fw-builder-steps', style: styles.heading }, t('steps')),
-            focusable('add-step', h(Button, { skin: 'link', icon: 'su-plus-circle', onClick: this.handleAdd }, t('add_step')))),
-          this.renderSteps(builder, problems))),
-        h(Grid.Item, { colSpan: 5 }, h('section', { 'aria-labelledby': 'fw-builder-fields', style: styles.column },
-          h('div', { style: styles.header },
-            h('h3', { id: 'fw-builder-fields', style: styles.heading }, t('fields')),
-            focusable('add-field', h(Button, {
-              skin: 'link',
-              icon: 'su-plus-circle',
-              active: this.state.paletteOpen,
-              disabled: !selectedStep(builder),
-              showDropdownIcon: true,
-              onClick: this.handlePaletteToggle,
-            }, t('add_field')))),
-          this.state.paletteOpen && selectedStep(builder)
-            ? h(FieldPalette, { id: 'fw-palette', catalog: this.analysisOf(builder.steps).catalog, onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
-            : null,
-          this.renderMoveWarning(),
-          this.renderFields(builder))),
-        h(Grid.Item, { colSpan: 4 }, h('section', { 'aria-labelledby': 'fw-builder-settings', style: styles.column },
-          h('div', { style: styles.header }, h('h3', { id: 'fw-builder-settings', style: styles.heading }, t('settings'))),
-          this.renderSettings(builder))),
-      ),
+      h('div', { className: 'fw-builder-card' },
+        this.renderStepTabs(builder, problems),
+        step
+          ? h('div', { role: 'tabpanel', id: 'fw-builder-step-panel', 'aria-labelledby': tabId(itemKey(step, builder.selectedStep)), className: 'fw-builder-body' },
+            h('div', { className: 'fw-builder-structure' },
+              this.renderStepHeader(builder),
+              h('section', { 'aria-labelledby': 'fw-builder-fields' },
+                h('div', { style: styles.header },
+                  h('h4', { id: 'fw-builder-fields', style: styles.heading }, t('fields')),
+                  focusable('add-field', h(Button, {
+                    skin: 'link',
+                    icon: 'su-plus-circle',
+                    active: this.state.paletteOpen,
+                    showDropdownIcon: true,
+                    onClick: this.handlePaletteToggle,
+                  }, t('add_field')))),
+                this.state.paletteOpen
+                  ? h(FieldPalette, { id: 'fw-palette', catalog: this.analysisOf(builder.steps).catalog, onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
+                  : null,
+                this.renderMoveWarning(),
+                this.renderFields(builder))),
+            h('section', { 'aria-labelledby': 'fw-builder-settings', className: 'fw-builder-inspector' },
+              h('div', { className: 'fw-builder-inspector-inner' },
+                this.renderSettingsHeader(builder),
+                this.renderSettings(builder))))
+          : empty(t('no_steps'))),
       this.renderDeleteDialog(builder),
       this.renderFieldDeleteDialog(builder),
       this.renderRowDeleteDialog(builder),

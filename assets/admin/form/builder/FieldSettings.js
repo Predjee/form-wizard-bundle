@@ -16,7 +16,7 @@ const styles = {
   typeName: { display: 'block', fontWeight: 700 },
   typeHint: { display: 'block', marginTop: 4, color: '#666', fontSize: 12 },
   group: { margin: '0 0 8px', padding: '16px 0 0', border: 0, borderTop: '1px solid #e1e1e1' },
-  groupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
+  groupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700 },
 };
 
 /**

@@ -87,6 +87,11 @@ yiggle_form_wizard:
       no_fields: 'Deze stap heeft nog geen velden.'
       settings_empty: 'Kies een stap of veld om de instellingen te zien.'
       step_settings: 'Stapinstellingen'
+      step_of: 'Stap {number} van {count}'
+      settings_of:
+        step: 'Instellingen van stap {number}'
+        field: 'Instellingen van dit veld'
+        row_field: 'Instellingen van een veld in "{group}"'
       field_type: 'Veldtype'
       condition_broken: 'Controleer de zichtbaarheidsregel: die gebruikt een veld of optie die niet meer eerder in het formulier staat.'
       field_type_fixed: 'Het type van een veld kun je niet wijzigen. Wil je een ander type, voeg dan een nieuw veld toe.'
@@ -100,6 +105,8 @@ yiggle_form_wizard:
       add_step: 'Stap toevoegen'
       move_up: '"{title}" omhoog'
       move_down: '"{title}" omlaag'
+      move_left: '"{title}" naar links'
+      move_right: '"{title}" naar rechts'
       delete_step: '"{title}" verwijderen'
       last_step: 'Een formulier heeft minstens één stap nodig'
       step_title: Titel

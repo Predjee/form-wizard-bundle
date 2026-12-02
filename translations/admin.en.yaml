@@ -87,6 +87,11 @@ yiggle_form_wizard:
       no_fields: 'This step has no fields yet.'
       settings_empty: 'Select a step or field to see its settings.'
       step_settings: 'Step settings'
+      step_of: 'Step {number} of {count}'
+      settings_of:
+        step: 'Settings of step {number}'
+        field: 'Settings of this field'
+        row_field: 'Settings of a field in "{group}"'
       field_type: 'Field type'
       condition_broken: 'Check the visibility rule: it uses a field or option that no longer comes earlier in the form.'
       field_type_fixed: 'The type of a field cannot be changed. To use another type, add a new field.'
@@ -100,6 +105,8 @@ yiggle_form_wizard:
       add_step: 'Add step'
       move_up: 'Move "{title}" up'
       move_down: 'Move "{title}" down'
+      move_left: 'Move "{title}" left'
+      move_right: 'Move "{title}" right'
       delete_step: 'Delete "{title}"'
       last_step: 'A form needs at least one step'
       step_title: Title

@@ -38,17 +38,24 @@ website address of the admin's host and stays available in that browser for an h
 
 ## Building a form
 
-The *Steps* tab is the form builder. It shows three columns side by side: the steps on the left, the fields of the
-selected step in the middle and the settings of the selected step or field on the right. Save with the toolbar, as
-on every other tab.
+The *Steps* tab is the form builder. Each step is a numbered tab at the top, with *Add step* at the end; a tab shows a
+warning icon when the step needs your attention and an eye icon when it has a visibility rule. Everything under the
+tabs belongs to the open step:
+
+- on the left, the step itself (*Step 2 of 4* with its title) followed by its fields;
+- on the right, the settings of whatever is selected on the left. Their heading names it, for example *Settings of
+  step 2* or *Settings of this field*, and they stay in view while you scroll through a long list of fields.
+
+Click the step at the top of the left column, or its tab, to return to the step's own settings. Use the arrow keys to
+move between tabs. Save with the toolbar, as on every other tab.
 
 <!-- screenshot: builder overview with steps, fields and settings panel -->
 
 Each step is one page of the wizard, with a title and optional instructions. Visitors move forward with *Next* and back
 with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see.
 
-- **Steps.** *Add step* adds one after the selected step. Drag a step, or use *Move up* / *Move down*, to change the
-  order. Deleting a step first lists the fields and visibility rules it affects; a form always keeps one step.
+- **Steps.** *Add step* adds one after the selected step. Drag a step tab, or use *Move left* / *Move right* next to the
+  step title, to change the order. Deleting a step first lists the fields and visibility rules it affects; a form always keeps one step.
 - **Fields.** *Add field* opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*,
   *Text & media* and *Advanced*. The new field lands below the selected one. Drag fields to reorder them or onto
   another step to move them there, or use *Move up* / *Move down* and *Move to step*. *Duplicate* copies a field;

@@ -49,7 +49,7 @@ const t = (key) => translate(`yiggle_form_wizard.form.builder.${key}`);
 // Same Sulu admin palette as StepsBuilder.
 const styles = {
   panel: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderBottom: '1px solid #e1e1e1', background: '#fafafa' },
-  groupHeading: { margin: '0 0 6px', color: '#666', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' },
+  groupHeading: { margin: '0 0 6px', color: '#666', fontSize: 12, fontWeight: 700 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 6, listStyle: 'none', margin: 0, padding: 0 },
   type: {
     display: 'flex', gap: 8, alignItems: 'center', width: '100%', minHeight: 36, padding: '6px 10px',
