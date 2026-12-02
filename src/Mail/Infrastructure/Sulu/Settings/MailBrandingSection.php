@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsMapperSection;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Colour, logo and footer of the form's mails; the template choice only when a developer registered templates.
  *
  * @internal
  */
-final readonly class MailBrandingSection extends FormSettingsMapperSection
+final readonly class MailBrandingSection implements FormSettingsSectionInterface
 {
     public function __construct(
         private MailTemplateRegistry $templates,
@@ -46,6 +49,12 @@ final readonly class MailBrandingSection extends FormSettingsMapperSection
     }
 
     #[\Override]
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
         $section->title('yiggle_form_wizard.form.email.section_branding')
@@ -61,5 +70,40 @@ final readonly class MailBrandingSection extends FormSettingsMapperSection
                     '' => 'yiggle_form_wizard.form.email.template_default',
                 ] + $choices);
         }
+    }
+
+    #[\Override]
+    public function read(WizardFormInterface $form): array
+    {
+        $branding = $form->getMailSettings()->getMailBranding();
+
+        return [
+            'mailBrandColor' => $branding->brandColor,
+            'mailLogo' => $branding->logoMediaId === null ? null : [
+                'id' => $branding->logoMediaId,
+            ],
+            'mailFooterText' => $branding->footerText,
+            'mailTemplate' => $branding->template,
+        ];
+    }
+
+    /**
+     * A template that is no longer registered falls back to the default one.
+     */
+    #[\Override]
+    public function write(WizardFormInterface $form, array $payload): void
+    {
+        $values = new SettingsPayload($payload);
+        $mail = $form->getMailSettings();
+        $current = $mail->getMailBranding();
+        $logo = $values->has('mailLogo') ? $values->object('mailLogo')['id'] ?? null : $current->logoMediaId;
+        $template = $values->stringOr('mailTemplate', $current->template);
+
+        $form->setMailSettings($mail->withMailBranding(new MailBranding(
+            $values->stringOr('mailBrandColor', $current->brandColor),
+            \is_int($logo) ? $logo : null,
+            $values->stringOr('mailFooterText', $current->footerText),
+            $this->templates->has($template) ? $template : null,
+        )));
     }
 }

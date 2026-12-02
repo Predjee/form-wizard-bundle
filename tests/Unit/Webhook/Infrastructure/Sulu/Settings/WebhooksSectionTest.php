@@ -2,30 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Admin;
+namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
-use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
-final class WebhookAdminSettingsTest extends TestCase
+final class WebhooksSectionTest extends TestCase
 {
-    private WizardFormAggregateUpdater $updater;
-
-    protected function setUp(): void
-    {
-        $this->updater = new WizardFormAggregateUpdater(
-            new FormStructureSynchronizer($this->createStub(WizardFormRepositoryInterface::class), $this->createStub(StepFieldRemoverInterface::class)),
-        );
-    }
-
     public function testNewWebhookGetsGeneratedSecretThatSurvivesLaterSaves(): void
     {
         $form = new WizardForm('form');
@@ -51,6 +38,23 @@ final class WebhookAdminSettingsTest extends TestCase
         self::assertSame($webhook->id, $saved->id);
         self::assertSame($webhook->secret, $saved->secret);
         self::assertSame('https://hooks.example.com/other', $saved->url);
+    }
+
+    public function testReadShowsEachWebhookAsABlock(): void
+    {
+        $form = new WizardForm('form');
+        $this->save($form, [[
+            'url' => 'https://hooks.example.com',
+            'events' => ['submission.created'],
+        ]]);
+
+        $webhooks = new WebhooksSection()->read($form)['webhooks'];
+
+        self::assertIsArray($webhooks);
+        self::assertSame([
+            'type' => 'webhook',
+            ...$form->getWebhooks()[0]->toArray(),
+        ], $webhooks[0]);
     }
 
     public function testUnknownIdGetsNewIdAndSecret(): void
@@ -81,7 +85,7 @@ final class WebhookAdminSettingsTest extends TestCase
         ]);
         self::assertCount(1, $form->getWebhooks());
 
-        $this->updater->apply($form, new WizardFormAggregateInput(title: 'Form'));
+        new WebhooksSection()->write($form, []);
         self::assertCount(1, $form->getWebhooks());
 
         $this->save($form, []);
@@ -128,6 +132,8 @@ final class WebhookAdminSettingsTest extends TestCase
      */
     private function save(WizardForm $form, array $webhooks): void
     {
-        $this->updater->apply($form, new WizardFormAggregateInput(title: 'Form', webhooks: $webhooks));
+        new WebhooksSection()->write($form, [
+            'webhooks' => $webhooks,
+        ]);
     }
 }

@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsMapperSection;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * What a visitor sees after sending: a thank-you text, a redirect or a summary.
  *
  * @internal
  */
-final readonly class FormAfterSendingSection extends FormSettingsMapperSection
+final readonly class FormAfterSendingSection implements FormSettingsSectionInterface
 {
     #[\Override]
     public static function key(): string
@@ -40,6 +42,12 @@ final readonly class FormAfterSendingSection extends FormSettingsMapperSection
     }
 
     #[\Override]
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
         $section->title('yiggle_form_wizard.form.settings.after_sending.title')
@@ -51,5 +59,47 @@ final readonly class FormAfterSendingSection extends FormSettingsMapperSection
         $section->link('successLink', 'yiggle_form_wizard.form.success_link')->visibleWhen('redirectAfterSending');
         $section->checkbox('showSummary', 'yiggle_form_wizard.form.show_summary')->colspan(6)
             ->help('yiggle_form_wizard.form.show_summary_final_step');
+    }
+
+    /**
+     * The redirect switch (ADR 015) is derived from the stored link and never stored itself.
+     */
+    #[\Override]
+    public function read(WizardFormInterface $form): array
+    {
+        $messages = $form->getCompletionMessages();
+
+        return [
+            'successTitle' => $messages->getSuccessTitle(),
+            'successText' => $messages->getSuccessText(),
+            'redirectAfterSending' => ! self::isEmptyLink($messages->getSuccessLink()),
+            'successLink' => $messages->getSuccessLink(),
+            'showSummary' => $form->getShowSummary(),
+        ];
+    }
+
+    #[\Override]
+    public function write(WizardFormInterface $form, array $payload): void
+    {
+        $values = new SettingsPayload($payload);
+        $messages = $form->getCompletionMessages();
+        $link = $values->has('successLink') ? $values->object('successLink') : $messages->getSuccessLink();
+        if ($values->bool('redirectAfterSending') === true && self::isEmptyLink($link)) {
+            $link = null;
+        }
+
+        $form->setCompletionMessages($messages
+            ->withSuccessTitle($values->stringOr('successTitle', $messages->getSuccessTitle()))
+            ->withSuccessText($values->stringOr('successText', $messages->getSuccessText()))
+            ->withSuccessLink($values->switched('redirectAfterSending', $link, 'successLink')));
+        $form->setShowSummary($values->bool('showSummary') ?? $form->getShowSummary());
+    }
+
+    /**
+     * @param array<string, mixed>|null $link
+     */
+    private static function isEmptyLink(?array $link): bool
+    {
+        return $link === null || array_filter($link, static fn (mixed $value): bool => $value !== null && $value !== '') === [];
     }
 }

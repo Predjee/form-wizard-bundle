@@ -35,6 +35,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - The visibility rule of a field in the block editor is titled *When to show this field?* (was *When to show?*).
 - A step field moved to another step keeps its uuid and settings on save. `WizardStep::removeStepField()` no longer deletes the step field through orphan removal; see [UPGRADE.md](UPGRADE.md).
 - **BC break:** every form settings section is a `FormSettingsSectionInterface` service (ADR 016), for the bundle and for hosts alike. The tabs use the form keys `fw_form_settings`, `fw_form_emails` and `fw_form_payment`; the XML files `fw_form_details.xml`, `fw_form_email.xml` and `fw_form_payment.xml`, host XML for those tabs and `WizardFormAdminSectionInterface` are gone. Editors see the same screens; stored values, the admin API and the database do not change. See [UPGRADE.md](UPGRADE.md).
+- Form admin API: each settings section now reads and saves its own values. A `PUT` without a settings key keeps its stored value; before, texts that were not sent were cleared. Send `null` to clear one. A value of the wrong type, or a mail receiver without a valid email address, answers 422 with a readable message. The admin sends every key, so editors see no change.
 
 ### Deprecated
 - The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.

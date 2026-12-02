@@ -10,6 +10,7 @@ use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManager;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
@@ -100,6 +101,8 @@ return static function (ContainerConfigurator $container): void {
     ] as $section) {
         $services->set($section)->tag(FormSettingsSectionInterface::TAG);
     }
+
+    $services->set(AdminConditionParser::class);
 
     $services->set(FormSettingsSections::class)
         ->autowire();

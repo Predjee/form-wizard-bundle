@@ -272,6 +272,7 @@ yiggle_form_wizard:
       receivers: Receivers
       receiver_type: 'Receiver type'
       receiver_email: 'Receiver email address'
+      receiver_email_invalid: 'Every receiver needs a valid email address.'
       receiver_name: 'Receiver name'
       admin_email_text: Text
       customer_email_text: Text

@@ -68,6 +68,9 @@ Constraints:
    same payload key or the same `key()` fail at container compile time (`SettingsSectionKeysPass`, after decoration)
    with a message naming both services; that is why both methods are static. Two sections with the same name on
    one tab fail when the tab is loaded.
+   The form editor's typed input and resource keep only `id`, `title`, `steps` and `revision`; every other value
+   belongs to a section, which checks the types in the raw payload itself and keeps the stored value for a missing
+   key.
 6. **Replacing or removing a bundle section** uses Symfony service decoration of that section's service (its class
    name). No extra configuration keys.
 7. **Removed:** the settings XML files (`fw_form_details.xml`, `fw_form_email.xml`, `fw_form_payment.xml`),

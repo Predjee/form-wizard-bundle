@@ -11,10 +11,12 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegistry;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
+use Symfony\Component\Validator\Validation;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
@@ -130,9 +132,9 @@ final class SettingsFormMetadataParityTest extends TestCase
             new FormAfterSendingSection(),
             new FormPrivacySection(),
             new MailSenderSection(),
-            new CustomerMailSection($conditionFieldTypes, $feature),
+            new CustomerMailSection($conditionFieldTypes, $feature, new AdminConditionParser()),
             new MailBrandingSection($templates),
-            new AdminMailSection($conditionFieldTypes, $feature),
+            new AdminMailSection($conditionFieldTypes, $feature, new AdminConditionParser(), Validation::createValidator()),
         ];
         if (! $commerce) {
             return $sections;

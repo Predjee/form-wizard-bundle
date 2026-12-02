@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsMapperSection;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * How long submissions are kept and whether the form asks for a captcha.
  *
  * @internal
  */
-final readonly class FormPrivacySection extends FormSettingsMapperSection
+final readonly class FormPrivacySection implements FormSettingsSectionInterface
 {
+    private const string DEFAULT_RETENTION = 'default';
+
     #[\Override]
     public static function key(): string
     {
@@ -40,6 +44,12 @@ final readonly class FormPrivacySection extends FormSettingsMapperSection
     }
 
     #[\Override]
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
         $section->title('yiggle_form_wizard.form.settings.privacy.title')
@@ -48,7 +58,7 @@ final readonly class FormPrivacySection extends FormSettingsMapperSection
             ->help('yiggle_form_wizard.submission.retention.info')
             ->defaultValue(12)
             ->choices([
-                'default' => 'yiggle_form_wizard.submission.retention.default',
+                self::DEFAULT_RETENTION => 'yiggle_form_wizard.submission.retention.default',
                 3 => 'yiggle_form_wizard.submission.retention.m3',
                 6 => 'yiggle_form_wizard.submission.retention.m6',
                 12 => 'yiggle_form_wizard.submission.retention.m12',
@@ -57,5 +67,35 @@ final readonly class FormPrivacySection extends FormSettingsMapperSection
             ]);
         $section->checkbox('captchaEnabled', 'yiggle_form_wizard.form.captcha')->colspan(6)
             ->help('yiggle_form_wizard.form.captcha_info');
+    }
+
+    #[\Override]
+    public function read(WizardFormInterface $form): array
+    {
+        return [
+            'retentionMonths' => $form->getRetentionMonths() === null ? self::DEFAULT_RETENTION : (string) $form->getRetentionMonths(),
+            'captchaEnabled' => $form->isCaptchaEnabled(),
+        ];
+    }
+
+    #[\Override]
+    public function write(WizardFormInterface $form, array $payload): void
+    {
+        $values = new SettingsPayload($payload);
+        $form->setRetentionMonths($this->retentionMonths($values->intOrString('retentionMonths'), $form->getRetentionMonths()));
+        $form->setCaptchaEnabled($values->bool('captchaEnabled') ?? $form->isCaptchaEnabled());
+    }
+
+    /**
+     * "default" follows `yiggle_form_wizard.retention.months`, "0" keeps submissions forever.
+     */
+    private function retentionMonths(int|string|null $choice, ?int $current): ?int
+    {
+        return match (true) {
+            $choice === null => $current,
+            $choice === self::DEFAULT_RETENTION => null,
+            is_numeric($choice) && \in_array((int) $choice, WizardFormInterface::RETENTION_CHOICES, true) => (int) $choice,
+            default => $current,
+        };
     }
 }

@@ -272,6 +272,7 @@ yiggle_form_wizard:
       receivers: Ontvangers
       receiver_type: 'Type ontvanger'
       receiver_email: 'E-mailadres ontvanger'
+      receiver_email_invalid: 'Elke ontvanger heeft een geldig e-mailadres nodig.'
       receiver_name: 'Naam ontvanger'
       admin_email_text: Tekst
       customer_email_text: Tekst

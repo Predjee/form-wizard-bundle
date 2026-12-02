@@ -10,7 +10,6 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormSettingsMapper;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
@@ -87,7 +86,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(FormSettingsSections::class);
         $services->set(WizardFormListColumns::class);
         $services->set(AdminConditionParser::class);
-        $services->set(FormSettingsMapper::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(WizardFormAggregateUpdater::class);
         // Ports of the admin use case, implemented on Sulu's activity log, trash and references (ADR 004).
