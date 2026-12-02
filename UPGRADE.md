@@ -21,7 +21,7 @@ This value is deprecated and triggers a deprecation notice; the block editor is 
 
 **The *Details* tab is now *Settings*.** Route (`/details`), form key `fw_form_details` and every property name stay
 the same, so stored values and the admin API do not change. The sections are renamed and regrouped: `general`,
-`registering`, `after_sending`, `privacy`, `advanced`, `payment` and `webhooks` (were `general`, `display_settings`,
+`registering`, `after_sending`, `privacy`, `advanced` and `webhooks` (were `general`, `display_settings`,
 `registration`, `webhooks`, `website`). A host override of `config/forms/fw_form_details.xml` keeps working but shows
 its own sections; copy the bundle's file again to get the new grouping. The translation keys
 `yiggle_form_wizard.form.display_settings`, `.website_configuration` and `.registration` are removed.
@@ -41,6 +41,16 @@ switch that is off clears its value (`maxRegistrations`, `openUntil`, `successLi
 switches are off) and the send switches win over `disableAdminMails` / `disableCustomerMails`, which stay in the payload.
 A host override of `fw_form_details.xml` or `fw_form_email.xml` without the switches keeps working as before. The
 translation keys `yiggle_form_wizard.form.email.disable_admin` and `.disable_customer` are removed.
+
+**Payment has its own tab.** The payment properties `paymentMode`, `paymentProvider`, `currency`, `fixedAmount`,
+`showReceipt`, `discountCodesEnabled`, `paymentPendingTitle`, `paymentPendingText`, `paymentFailedTitle` and
+`paymentFailedText` moved from `fw_form_details.xml` to the new `config/forms/fw_form_payment.xml` (form key
+`CommerceAdminKeys::FORM_PAYMENT`, view `yiggle_form_wizard.form_edit.payment`, `FormAdminKeys::TAB_PAYMENT` 3584).
+Property names, the `fw_forms` resource and the admin payload stay the same. The tab is registered by `CommerceAdmin`,
+so it does not exist with `commerce.enabled: false`. A host override of `fw_form_details.xml` that still contains these
+properties shows them twice: remove them there and override `fw_form_payment.xml` instead. The translation keys
+`yiggle_form_wizard.form.settings.payment.*`, `yiggle_form_wizard.commerce.payment_mode` and
+`yiggle_form_wizard.commerce.fixed_amount` are removed.
 
 ## 0.5 to 1.0: PHP API
 

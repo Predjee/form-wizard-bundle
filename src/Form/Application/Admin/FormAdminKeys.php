@@ -51,6 +51,8 @@ final class FormAdminKeys
 
     public const int TAB_EMAILS = 3072;
 
+    public const int TAB_PAYMENT = 3584;
+
     public const int TAB_INTEGRATIONS = 4096;
 
     public const int TAB_SUBMISSIONS = 5120;

@@ -13,9 +13,9 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 
 /**
- * Hides the payment, receipt and discount settings of a form when commerce is disabled. Sulu offers no way to remove
- * a nested item, so they get a visible condition that is never met; the stored values stay untouched for when
- * commerce is enabled again.
+ * Hides the payment mail settings of a form when commerce is disabled; the payment tab itself only exists with
+ * commerce. Sulu offers no way to remove a nested item, so they get a visible condition that is never met; the stored
+ * values stay untouched for when commerce is enabled again.
  *
  * @internal
  */
@@ -25,11 +25,6 @@ final readonly class CommerceFormMetadataVisitor implements FormMetadataVisitorI
      * Commerce items per form key: section names and property names.
      */
     private const array FORM_ITEMS = [
-        FormAdminKeys::FORM_DETAILS => [
-            'payment',
-            'showReceipt', 'discountCodesEnabled', 'paymentMode', 'paymentProvider', 'currency', 'fixedAmount',
-            'paymentPendingTitle', 'paymentPendingText', 'paymentFailedTitle', 'paymentFailedText',
-        ],
         FormAdminKeys::FORM_EMAIL => ['includeReceiptInAdminMail', 'includeReceiptInCustomerMail', 'payment_mails'],
     ];
 

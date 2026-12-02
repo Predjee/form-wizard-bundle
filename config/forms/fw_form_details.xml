@@ -83,12 +83,6 @@
                         <info_text>yiggle_form_wizard.form.closed_message_info</info_text>
                     </meta>
                 </property>
-                <property name="discountCodesEnabled" type="checkbox" colspan="6">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.discount_codes_enabled</title>
-                        <info_text>yiggle_form_wizard.commerce.discount_codes_enabled_info</info_text>
-                    </meta>
-                </property>
             </properties>
         </section>
         <section name="after_sending">
@@ -128,11 +122,6 @@
                     <meta>
                         <title>yiggle_form_wizard.form.show_summary</title>
                         <info_text>yiggle_form_wizard.form.show_summary_final_step</info_text>
-                    </meta>
-                </property>
-                <property name="showReceipt" type="checkbox" colspan="6">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.show_receipt</title>
                     </meta>
                 </property>
             </properties>
@@ -209,122 +198,6 @@
                 <property name="submitLabel" type="text_line" colspan="6">
                     <meta>
                         <title>yiggle_form_wizard.form.submit_label</title>
-                    </meta>
-                </property>
-            </properties>
-        </section>
-        <section name="payment">
-            <meta>
-                <title>yiggle_form_wizard.form.settings.payment.title</title>
-                <info_text>yiggle_form_wizard.form.settings.payment.info</info_text>
-            </meta>
-            <properties>
-                <property name="paymentMode" type="single_select" mandatory="true" colspan="4">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.payment_mode</title>
-                    </meta>
-                    <params>
-                        <param name="default_value" value="none"/>
-                        <param name="values" type="collection">
-                            <param name="none">
-                                <meta>
-                                    <title>yiggle_form_wizard.form.choices.none</title>
-                                </meta>
-                            </param>
-                            <param name="required">
-                                <meta>
-                                    <title>yiggle_form_wizard.form.choices.required</title>
-                                </meta>
-                            </param>
-                        </param>
-                    </params>
-                </property>
-                <property name="paymentProvider" type="single_select" visibleCondition='paymentMode != "none"' colspan="6">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.payment_mode</title>
-                    </meta>
-                    <params>
-                        <param name="values" type="expression" value="service('Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Sulu\\PaymentProviderValuesProvider').getValues()"/>
-                    </params>
-                </property>
-                <property name="currency" type="single_select" visibleCondition='paymentMode != "none"' colspan="6">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.currency</title>
-                    </meta>
-                    <params>
-                        <param name="default_value" value="EUR"/>
-                        <param name="values" type="collection">
-                            <param name="EUR">
-                                <meta>
-                                    <title>EUR</title>
-                                </meta>
-                            </param>
-                            <param name="USD">
-                                <meta>
-                                    <title>USD</title>
-                                </meta>
-                            </param>
-                            <param name="GBP">
-                                <meta>
-                                    <title>GBP</title>
-                                </meta>
-                            </param>
-                            <param name="CHF">
-                                <meta>
-                                    <title>CHF</title>
-                                </meta>
-                            </param>
-                            <param name="SEK">
-                                <meta>
-                                    <title>SEK</title>
-                                </meta>
-                            </param>
-                            <param name="NOK">
-                                <meta>
-                                    <title>NOK</title>
-                                </meta>
-                            </param>
-                            <param name="DKK">
-                                <meta>
-                                    <title>DKK</title>
-                                </meta>
-                            </param>
-                            <param name="PLN">
-                                <meta>
-                                    <title>PLN</title>
-                                </meta>
-                            </param>
-                        </param>
-                    </params>
-                </property>
-                <property
-                    name="fixedAmount"
-                    type="number"
-                    colspan="6"
-                    visibleCondition='paymentMode != "none"'
-                >
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.fixed_amount</title>
-                    </meta>
-                </property>
-                <property name="paymentPendingTitle" type="text_line">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.payment_pending_title</title>
-                    </meta>
-                </property>
-                <property name="paymentPendingText" type="text_area">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.payment_pending_text</title>
-                    </meta>
-                </property>
-                <property name="paymentFailedTitle" type="text_line">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.payment_failed_title</title>
-                    </meta>
-                </property>
-                <property name="paymentFailedText" type="text_area">
-                    <meta>
-                        <title>yiggle_form_wizard.commerce.payment_failed_text</title>
                     </meta>
                 </property>
             </properties>

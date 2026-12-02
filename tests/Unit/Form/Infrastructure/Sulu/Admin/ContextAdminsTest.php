@@ -54,6 +54,7 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.submissions',
             FormAdminKeys::EDIT_VIEW . '.webhooks',
             CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details',
+            CommerceAdminKeys::PAYMENT_VIEW,
         ] as $view) {
             self::assertContains($view, $childViews);
         }
@@ -89,11 +90,34 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.steps',
             FormAdminKeys::EDIT_VIEW . '.details',
             FormAdminKeys::EDIT_VIEW . '.email',
+            CommerceAdminKeys::PAYMENT_VIEW,
             FormAdminKeys::EDIT_VIEW . '.webhooks',
             FormAdminKeys::EDIT_VIEW . '.submissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
         self::assertSame('yiggle_form_wizard.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
         self::assertSame(FormAdminKeys::FORM_DETAILS, $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
+    }
+
+    public function testThePaymentTabEditsTheFormResourceThroughItsOwnMetadata(): void
+    {
+        $payment = $this->views()[CommerceAdminKeys::PAYMENT_VIEW];
+
+        self::assertSame(FormAdminKeys::RESOURCE_KEY, $payment->getOption('resourceKey'));
+        self::assertSame(CommerceAdminKeys::FORM_PAYMENT, $payment->getOption('formKey'));
+        self::assertSame('yiggle_form_wizard.commerce.tabs.payment', $payment->getOption('tabTitle'));
+    }
+
+    public function testThePaymentTabNeedsTheEditPermission(): void
+    {
+        $security = $this->createStub(SecurityCheckerInterface::class);
+        $security->method('hasPermission')->willReturnCallback(
+            static fn (mixed $subject, string $permission): bool => $permission !== PermissionTypes::EDIT,
+        );
+
+        $views = $this->views($security);
+
+        self::assertArrayHasKey(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $views);
+        self::assertArrayNotHasKey(CommerceAdminKeys::PAYMENT_VIEW, $views);
     }
 
     public function testANewFormAsksOnlyForTheTitleAndThenOpensTheEditView(): void
@@ -149,10 +173,10 @@ final class ContextAdminsTest extends TestCase
     /**
      * @return array<string, View>
      */
-    private function views(): array
+    private function views(?SecurityCheckerInterface $security = null): array
     {
         $collection = new ViewCollection();
-        foreach ($this->admins(new TestSecurityChecker(), new ViewBuilderFactory()) as $admin) {
+        foreach ($this->admins($security ?? new TestSecurityChecker(), new ViewBuilderFactory()) as $admin) {
             $admin->configureViews($collection);
         }
 

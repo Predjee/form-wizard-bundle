@@ -17,19 +17,19 @@ use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 final class CommerceFormMetadataVisitorTest extends TestCase
 {
-    public function testHidesNestedPaymentFieldsWhenCommerceIsDisabled(): void
+    public function testHidesNestedReceiptFieldsWhenCommerceIsDisabled(): void
     {
-        $form = $this->detailsForm();
+        $form = $this->emailForm();
 
         new CommerceFormMetadataVisitor(new CommerceFeature(false))->visitFormMetadata($form, 'en');
 
-        $section = $form->getItems()['website'];
+        $section = $form->getItems()['admin_mail'];
         self::assertInstanceOf(SectionMetadata::class, $section);
-        $paymentMode = $section->getItems()['paymentMode'];
-        self::assertInstanceOf(FieldMetadata::class, $paymentMode);
-        self::assertSame('false', $paymentMode->getVisibleCondition());
-        self::assertFalse($paymentMode->isRequired());
-        self::assertNull($section->getItems()['title']->getVisibleCondition());
+        $receipt = $section->getItems()['includeReceiptInAdminMail'];
+        self::assertInstanceOf(FieldMetadata::class, $receipt);
+        self::assertSame('false', $receipt->getVisibleCondition());
+        self::assertFalse($receipt->isRequired());
+        self::assertNull($section->getItems()['adminMailSubject']->getVisibleCondition());
     }
 
     public function testHidesThePaymentMailSection(): void
@@ -43,31 +43,27 @@ final class CommerceFormMetadataVisitorTest extends TestCase
         self::assertSame('false', $form->getItems()['payment_mails']->getVisibleCondition());
     }
 
-    public function testHidesThePaymentSettingsSectionAndItsMandatoryFields(): void
+    public function testLeavesTheSettingsFormAloneAsPaymentHasItsOwnTab(): void
     {
         $mode = new FieldMetadata('paymentMode');
-        $mode->setRequired(true);
-        $section = new SectionMetadata('payment');
-        $section->addItem($mode);
         $form = new FormMetadata();
         $form->setKey(FormAdminKeys::FORM_DETAILS);
-        $form->addItem($section);
+        $form->addItem($mode);
 
         new CommerceFormMetadataVisitor(new CommerceFeature(false))->visitFormMetadata($form, 'en');
 
-        self::assertSame('false', $section->getVisibleCondition());
-        self::assertFalse($mode->isRequired());
+        self::assertNull($mode->getVisibleCondition());
     }
 
     public function testLeavesFormsAloneWhenCommerceIsEnabled(): void
     {
-        $form = $this->detailsForm();
+        $form = $this->emailForm();
 
         new CommerceFormMetadataVisitor(new CommerceFeature(true))->visitFormMetadata($form, 'en');
 
-        $section = $form->getItems()['website'];
+        $section = $form->getItems()['admin_mail'];
         self::assertInstanceOf(SectionMetadata::class, $section);
-        self::assertNull($section->getItems()['paymentMode']->getVisibleCondition());
+        self::assertNull($section->getItems()['includeReceiptInAdminMail']->getVisibleCondition());
     }
 
     public function testAdminTellsTheJavascriptWhetherCommerceIsEnabled(): void
@@ -79,15 +75,15 @@ final class CommerceFormMetadataVisitorTest extends TestCase
         ], $admin->getConfig());
     }
 
-    private function detailsForm(): FormMetadata
+    private function emailForm(): FormMetadata
     {
-        $mode = new FieldMetadata('paymentMode');
-        $mode->setRequired(true);
-        $section = new SectionMetadata('website');
-        $section->addItem(new FieldMetadata('title'));
-        $section->addItem($mode);
+        $receipt = new FieldMetadata('includeReceiptInAdminMail');
+        $receipt->setRequired(true);
+        $section = new SectionMetadata('admin_mail');
+        $section->addItem(new FieldMetadata('adminMailSubject'));
+        $section->addItem($receipt);
         $form = new FormMetadata();
-        $form->setKey(FormAdminKeys::FORM_DETAILS);
+        $form->setKey(FormAdminKeys::FORM_EMAIL);
         $form->addItem($section);
 
         return $form;

@@ -47,9 +47,6 @@ yiggle_form_wizard:
       advanced:
         title: 'Geavanceerd'
         info: 'Alleen nodig als de website het formulier op een andere manier toont.'
-      payment:
-        title: 'Betaling'
-        info: 'Laat bezoekers betalen wanneer ze het formulier versturen.'
     choices:
       none: Geen
       afterward: Achteraf
@@ -519,12 +516,25 @@ yiggle_form_wizard:
       no_texts: 'Er zijn geen extra teksten.'
       reset: 'Antwoorden wissen'
   commerce:
-    show_receipt: 'Toon kassabon'
-    payment_mode: Betaalmodus
+    show_receipt: 'Toon een overzicht van de kosten'
+    show_receipt_info: 'Tijdens het invullen zien bezoekers regel voor regel waarvoor ze betalen.'
+    tabs:
+      payment: 'Betaling'
+    payment:
+      title: 'Betaling'
+      info: 'Laat bezoekers betalen wanneer ze het formulier versturen.'
+      visitors: 'Bezoekers'
+      pay: 'betalen'
+      do_not_pay: 'betalen niet'
+      amount: 'een bedrag van'
+      amount_info: 'Komt bovenop de prijzen van de velden. Leeg laten als alleen de velden een prijs hebben.'
+      provider: 'via'
+    payment_texts:
+      title: 'Teksten tijdens het betalen'
+      info: 'Wat bezoekers zien terwijl hun betaling wordt verwerkt en als die mislukt. Leeg laten voor de standaardtekst.'
     payment_provider:
       mollie: Mollie
       fake: 'Testbetaling (alleen ontwikkeling)'
-    fixed_amount: 'Vast bedrag'
     payment_pending_title: 'Titel bij betaling in verwerking'
     payment_pending_text: 'Bericht bij betaling in verwerking'
     payment_failed_title: 'Titel bij mislukte betaling'
@@ -532,6 +542,8 @@ yiggle_form_wizard:
     currency: Valuta
     discount_codes:
       title: Kortingscodes
+      section_info: 'Laat bezoekers de prijs verlagen met een code.'
+      manage: 'Kortingscodes beheren'
       code: Code
       code_info: 'Alleen letters, cijfers, - en _. Bezoekers mogen hoofd- of kleine letters typen.'
       active: Actief

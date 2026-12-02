@@ -47,9 +47,6 @@ yiggle_form_wizard:
       advanced:
         title: 'Advanced'
         info: 'Only needed when the website shows the form in a different way.'
-      payment:
-        title: 'Payment'
-        info: 'Ask visitors to pay when they send the form.'
     choices:
       none: None
       afterward: Afterwards
@@ -519,12 +516,25 @@ yiggle_form_wizard:
       no_texts: 'There are no extra texts.'
       reset: 'Clear answers'
   commerce:
-    show_receipt: 'Show receipt'
-    payment_mode: 'Payment mode'
+    show_receipt: 'Show an overview of the costs'
+    show_receipt_info: 'While filling in the form, visitors see what they pay for, line by line.'
+    tabs:
+      payment: 'Payment'
+    payment:
+      title: 'Payment'
+      info: 'Ask visitors to pay when they send the form.'
+      visitors: 'Visitors'
+      pay: 'pay'
+      do_not_pay: 'do not pay'
+      amount: 'an amount of'
+      amount_info: 'Added to the prices of the fields. Leave empty when only the fields have a price.'
+      provider: 'via'
+    payment_texts:
+      title: 'Texts while paying'
+      info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'
     payment_provider:
       mollie: Mollie
       fake: 'Test payment (development only)'
-    fixed_amount: 'Fixed amount'
     payment_pending_title: 'Payment processing title'
     payment_pending_text: 'Payment processing message'
     payment_failed_title: 'Payment failure title'
@@ -532,6 +542,8 @@ yiggle_form_wizard:
     currency: Currency
     discount_codes:
       title: 'Discount codes'
+      section_info: 'Let visitors lower the price with a code.'
+      manage: 'Manage discount codes'
       code: Code
       code_info: 'Letters, digits, - and _ only. Visitors may type it in lower or upper case.'
       active: Active

@@ -18,7 +18,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 
 /**
- * Discount codes tab next to the form list, guarded by the form permission. Only registered with commerce enabled.
+ * Discount codes tab next to the form list and the payment tab of a form, guarded by the form permission. Only
+ * registered with commerce enabled.
  *
  * @internal
  */
@@ -30,6 +31,7 @@ final class CommerceAdmin extends Admin
         CommerceAdminKeys::DISCOUNT_ADD_VIEW . '.details',
         CommerceAdminKeys::DISCOUNT_EDIT_VIEW,
         CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details',
+        CommerceAdminKeys::PAYMENT_VIEW,
     ];
 
     public function __construct(
@@ -121,5 +123,28 @@ final class CommerceAdmin extends Admin
                     ->setParent($view)
             );
         }
+
+        $this->configurePaymentTab($viewCollection);
+    }
+
+    /**
+     * Payment settings of a form (ADR 015): its own tab, read and written through the form resource.
+     */
+    private function configurePaymentTab(ViewCollection $viewCollection): void
+    {
+        if (! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
+            return;
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createFormViewBuilder(CommerceAdminKeys::PAYMENT_VIEW, '/payment')
+                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                ->setFormKey(CommerceAdminKeys::FORM_PAYMENT)
+                ->setTabTitle('yiggle_form_wizard.commerce.tabs.payment')
+                ->setTabOrder(FormAdminKeys::TAB_PAYMENT)
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.form_preview')])
+                ->setParent(FormAdminKeys::EDIT_VIEW)
+        );
     }
 }

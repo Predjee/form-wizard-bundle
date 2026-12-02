@@ -29,18 +29,15 @@ The *Settings* tab holds what applies to the whole form, grouped by task:
   language. Why: [ADR 001](../adr/001-one-language-per-form.md).
 - **Registering:** *Limit the number of registrations* and *Close the form on a date*, each a switch that shows its
   value when you turn it on, and the *Message when full or closed* once either is on, see
-  [Capacity](#capacity-and-closing-date). With payments installed, also whether visitors may enter a
-  [discount code](#discount-codes).
+  [Capacity](#capacity-and-closing-date).
 - **After sending:** the success screen (title and message), *Send people to another page after sending* with the page
-  to go to, and whether visitors see a summary or a receipt. Empty texts use standard texts.
+  to go to, and whether visitors see a summary. Empty texts use standard texts.
 - A switch that is on needs its value: saving *Limit the number of registrations* without a maximum tells you what to
   fill in. Turning a switch off removes its value when you save.
 - **Privacy & security:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging), and
   *Ask for a captcha*.
 - **Advanced:** the render variant and the text of the submit button. Only needed when your website shows the form
   differently.
-- **Payment** (only with payments installed): payment mode, provider, currency, a fixed amount and the texts shown
-  while a payment is processing or after it failed. This section moves to its own tab in a later release.
 - **Webhooks:** see [Webhooks](#webhooks). This section moves to an *Integrations* tab in a later release.
 
 ### Preview
@@ -224,7 +221,16 @@ saved settings.
 ## Payments
 
 A form takes a payment when its total is above zero. The total is the form's fixed price plus the prices of the visible
-fields. Choose the payment provider on the form (Mollie, or *Test payment* in debug mode).
+fields. Payment settings have their own **Payment** tab on the form, next to *Email Settings*; it is only there when
+payments are installed and you may edit forms.
+
+- **Payment:** a sentence, "Visitors [pay ▾] [an amount of] [via ▾]": choose *pay*, the fixed amount on top of the
+  field prices (leave it empty when only the fields have a price) and the provider (Mollie, or *Test payment* in debug
+  mode). Below it the currency and *Show an overview of the costs*, the running receipt visitors see while filling in
+  the form.
+- **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
+  use standard texts.
+- **Discount codes:** *Show a discount code field* and a *Manage discount codes* button to the list of codes.
 
 ### Prices, VAT and currency
 
@@ -235,8 +241,8 @@ and rounded half up to whole cents. The **currency** is set per form (EUR by def
 ### Discount codes
 
 Manage codes under *Yiggle Form Wizard > Forms > Discount codes*: an amount or percentage, from/until, a maximum number
-of uses and optionally only certain forms. Switch on **Show a discount code field** on a form to add the field to its
-last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
+of uses and optionally only certain forms. Switch on **Show a discount code field** on the form's *Payment* tab to add
+the field to its last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
 codes all get the same message. A use counts when the submission is paid or completed without payment.
 
 ### Capacity and closing date
