@@ -5,24 +5,32 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings;
 
 use Symfony\Component\Uid\Uuid;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
 use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
+use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
  * The addresses a form calls when a submission is created or completed: the last section of the settings tab.
  *
  * @internal
  */
-final readonly class WebhooksSection implements SecuredFormSettingsSectionInterface
+final readonly class WebhooksSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface
 {
+    public function __construct(
+        private WebhookAttemptRepositoryInterface $attempts,
+    ) {
+    }
+
     // The secrets are in these values: without integrations view they never reach the browser.
     #[\Override]
     public function securityContext(): string
@@ -81,12 +89,43 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     }
 
     #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        $webhookIds = array_map(static fn (Webhook $webhook): string => $webhook->id, $form->getWebhooks());
+
+        return new SettingsSummary('yiggle_form_wizard.webhook.settings.summary', [
+            'count' => \count($webhookIds),
+            'last' => $this->lastDelivery($form, $webhookIds),
+        ]);
+    }
+
+    #[\Override]
     public function write(WizardFormInterface $form, array $payload): void
     {
         $rows = new SettingsPayload($payload)->rows('webhooks');
         if ($rows !== null) {
             $form->setWebhooks($this->webhooks($rows, $form->getWebhooks()));
         }
+    }
+
+    /**
+     * Attempts of removed webhooks are kept for a while; they say nothing about the current connections.
+     *
+     * @param list<string> $webhookIds
+     */
+    private function lastDelivery(WizardFormInterface $form, array $webhookIds): string
+    {
+        if ($webhookIds === []) {
+            return 'none';
+        }
+
+        foreach ($this->attempts->latestForForm($form->getUuid()) as $attempt) {
+            if (\in_array($attempt->getWebhookId(), $webhookIds, true)) {
+                return $attempt->isSuccessful() ? 'succeeded' : 'failed';
+            }
+        }
+
+        return 'none';
     }
 
     /**

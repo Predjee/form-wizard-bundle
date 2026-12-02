@@ -133,6 +133,28 @@ final readonly class FormSettingsSections
     }
 
     /**
+     * The state sentences of one tab's sections the current user may see, keyed by section key in position order.
+     *
+     * @return array<string, SettingsSummary>
+     */
+    public function summaries(WizardFormInterface $form, string $tab): array
+    {
+        $summaries = [];
+        foreach ($this->forTab($tab) as $section) {
+            if (! $section instanceof FormSettingsSummaryInterface || ! $this->canView($section)) {
+                continue;
+            }
+
+            $summary = $section->summary($form);
+            if ($summary !== null) {
+                $summaries[$section::key()] = $summary;
+            }
+        }
+
+        return $summaries;
+    }
+
+    /**
      * The admin sends the whole resource back on every save, so values it only read are allowed when they did not
      * change. Nothing of the section is written either way.
      *

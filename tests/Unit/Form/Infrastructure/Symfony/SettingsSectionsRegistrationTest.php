@@ -18,6 +18,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSe
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormAddForm;
@@ -54,6 +55,15 @@ final class SettingsSectionsRegistrationTest extends TestCase
 
     private const array COMMERCE = [
         PaymentSection::class, PaymentTextsSection::class, DiscountCodesSection::class, PaymentMailsSection::class,
+    ];
+
+    /**
+     * Rarely changed sections the admin collapses (ADR 017): each says how it stands.
+     */
+    private const array COLLAPSED = [
+        FormAfterSendingSection::class, FormPrivacySection::class, FormAdvancedSection::class, WebhooksSection::class,
+        MailSenderSection::class, MailBrandingSection::class, PaymentTextsSection::class, DiscountCodesSection::class,
+        PaymentMailsSection::class,
     ];
 
     private const array CORE_LISTS = [
@@ -100,6 +110,16 @@ final class SettingsSectionsRegistrationTest extends TestCase
         );
         self::assertTrue($builder->getDefinition(AdminLists::class)->hasTag('sulu_admin.list_metadata_loader'));
         self::assertTrue($builder->getDefinition(AdminFormMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
+    }
+
+    public function testEveryCollapsedBundleSectionHasASummary(): void
+    {
+        $builder = $this->hostContainer(true);
+        foreach (self::COLLAPSED as $section) {
+            $class = $builder->getDefinition($section)->getClass();
+            self::assertNotNull($class, $section);
+            self::assertTrue(is_a($class, FormSettingsSummaryInterface::class, true), $section);
+        }
     }
 
     public function testAHostSectionIsTaggedByAutoconfiguration(): void

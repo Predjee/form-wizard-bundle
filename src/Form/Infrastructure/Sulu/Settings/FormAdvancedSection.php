@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardRenderVariant;
@@ -18,7 +20,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProvider
  *
  * @internal
  */
-final readonly class FormAdvancedSection implements FormSettingsSectionInterface
+final readonly class FormAdvancedSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     #[\Override]
     public static function key(): string
@@ -67,6 +69,18 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
             'renderVariant' => $form->getRenderVariant()->value,
             'submitLabel' => $form->getCompletionMessages()->getSubmitLabel(),
         ];
+    }
+
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        $button = trim($form->getCompletionMessages()->getSubmitLabel() ?? '');
+
+        return new SettingsSummary('yiggle_form_wizard.form.settings.advanced.summary', [
+            'variant' => $form->getRenderVariant()->value,
+            'button' => $button === '' ? 'standard' : 'own',
+            'label' => $button,
+        ]);
     }
 
     #[\Override]

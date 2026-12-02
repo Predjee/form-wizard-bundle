@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
@@ -15,7 +17,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class FormAfterSendingSection implements FormSettingsSectionInterface
+final readonly class FormAfterSendingSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     #[\Override]
     public static function key(): string
@@ -91,6 +93,15 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
             ->withSuccessText($values->stringOr('successText', $messages->getSuccessText()))
             ->withSuccessLink($values->switched('redirectAfterSending', $link, 'successLink')));
         $form->setShowSummary($values->bool('showSummary') ?? $form->getShowSummary());
+    }
+
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        return new SettingsSummary('yiggle_form_wizard.form.settings.after_sending.summary', [
+            'ending' => self::isEmptyLink($form->getCompletionMessages()->getSuccessLink()) ? 'message' : 'redirect',
+            'overview' => $form->getShowSummary() ? 'yes' : 'no',
+        ]);
     }
 
     /**

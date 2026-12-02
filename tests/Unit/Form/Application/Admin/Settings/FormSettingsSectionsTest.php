@@ -7,10 +7,16 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Admin\Settings;
 use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsAccessDenied;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
 use Yiggle\FormWizardBundle\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\FormWizardBundle\Tests\Support\Form\RecordingSettingsSection;
+use Yiggle\FormWizardBundle\Tests\Support\Webhook\InMemoryWebhookAttempts;
+use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 final class FormSettingsSectionsTest extends TestCase
 {
@@ -102,6 +108,33 @@ final class FormSettingsSectionsTest extends TestCase
     public function testASectionWithoutViewIsHidden(): void
     {
         self::assertSame(['app.secured'], $this->sections(new FixedSettingsAccess(viewable: []))->hidden());
+    }
+
+    public function testSummariesOfOneTabInPositionOrderWithoutSectionsThatHaveNone(): void
+    {
+        $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new WizardForm('form'), FormSettingsTab::SETTINGS);
+
+        self::assertSame(['form.after_sending', 'form.privacy', 'webhook.webhooks'], array_keys($summaries));
+        self::assertSame('yiggle_form_wizard.form.settings.privacy.summary', $summaries['form.privacy']->key);
+    }
+
+    public function testSummariesLeaveOutSectionsTheUserMayNotSee(): void
+    {
+        $summaries = $this->summarySections(new FixedSettingsAccess(viewable: [self::CONTEXT]))->summaries(new WizardForm('form'), FormSettingsTab::SETTINGS);
+
+        self::assertArrayNotHasKey('webhook.webhooks', $summaries);
+        self::assertArrayHasKey('form.privacy', $summaries);
+    }
+
+    private function summarySections(FixedSettingsAccess $access): FormSettingsSections
+    {
+        return new FormSettingsSections($access, [
+            new WebhooksSection(new InMemoryWebhookAttempts()),
+            new MailSenderSection(),
+            $this->section(),
+            new FormPrivacySection(),
+            new FormAfterSendingSection(),
+        ]);
     }
 
     private function sections(FixedSettingsAccess $access, ?RecordingSettingsSection $section = null): FormSettingsSections

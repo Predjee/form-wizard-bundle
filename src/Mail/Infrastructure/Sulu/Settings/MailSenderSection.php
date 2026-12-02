@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
@@ -15,7 +17,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class MailSenderSection implements FormSettingsSectionInterface
+final readonly class MailSenderSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     #[\Override]
     public static function key(): string
@@ -64,6 +66,19 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface
             'fromEmail' => $form->getMailSettings()->getFromEmail(),
             'fromName' => $form->getMailSettings()->getFromName(),
         ];
+    }
+
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        $mail = $form->getMailSettings();
+        $email = trim($mail->getFromEmail() ?? '');
+        $name = trim($mail->getFromName() ?? '');
+
+        return new SettingsSummary('yiggle_form_wizard.form.email.section_sender_summary', [
+            'sender' => $email === '' ? 'standard' : 'own',
+            'address' => $name === '' ? $email : \sprintf('%s (%s)', $name, $email),
+        ]);
     }
 
     #[\Override]

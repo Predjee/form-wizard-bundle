@@ -135,6 +135,33 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
   `stepId` and `fieldId` (and `row` for a field inside a repeatable group) when the problem belongs to one part of the
   form: the 422 then carries a `location` and the visual builder links the message to that step or field.
 
+**A summary sentence.** A section that is rarely changed can also implement
+`FormSettingsSummaryInterface` ([ADR 017](../../adr/017-admin-follows-editor-tasks.md)). `summary()` returns a
+`SettingsSummary` with a translation key in the `admin` domain and its parameters, or `null` when there is nothing to
+say. Write the message in ICU format in plain words, without technical terms:
+
+```php
+public function summary(WizardFormInterface $form): ?SettingsSummary
+{
+    $code = $form instanceof WizardForm ? $form->getCostCenter() : null;
+
+    return new SettingsSummary('app.cost_center.summary', [
+        'booked' => $code === null ? 'no' : 'yes',
+        'code' => $code ?? '',
+    ]);
+}
+```
+
+```yaml
+# translations/admin.en.yaml
+app:
+  cost_center:
+    summary: '{booked, select, yes {Booked on cost center {code}} other {No cost center}}'
+```
+
+The same sentence is used by the collapsed section and by the form overview. The interface is optional, so a section
+without it keeps working.
+
 **Replacing or removing a bundle section.** Decorate its service with your own section that keeps the same `key()`;
 return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_form_wizard.admin.settings_section`
 lists the service ids.

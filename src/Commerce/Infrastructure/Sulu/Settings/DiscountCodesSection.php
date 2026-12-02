@@ -6,9 +6,11 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
@@ -17,7 +19,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class DiscountCodesSection implements SecuredFormSettingsSectionInterface
+final readonly class DiscountCodesSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
@@ -77,6 +79,14 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
         return [
             'discountCodesEnabled' => $this->settings->settingsFor($form)->isDiscountCodesEnabled(),
         ];
+    }
+
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        return new SettingsSummary('yiggle_form_wizard.commerce.discount_codes.summary', [
+            'enabled' => $this->settings->settingsFor($form)->isDiscountCodesEnabled() ? 'yes' : 'no',
+        ]);
     }
 
     /**

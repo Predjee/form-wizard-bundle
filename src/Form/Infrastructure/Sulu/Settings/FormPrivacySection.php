@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
@@ -15,9 +18,15 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class FormPrivacySection implements FormSettingsSectionInterface
+final readonly class FormPrivacySection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     private const string DEFAULT_RETENTION = 'default';
+
+    public function __construct(
+        #[Autowire(param: 'yiggle_form_wizard.retention.months')]
+        private ?int $siteRetentionMonths = null,
+    ) {
+    }
 
     #[\Override]
     public static function key(): string
@@ -84,6 +93,19 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface
         $values = new SettingsPayload($payload);
         $form->setRetentionMonths($this->retentionMonths($values->intOrString('retentionMonths'), $form->getRetentionMonths()));
         $form->setCaptchaEnabled($values->bool('captchaEnabled') ?? $form->isCaptchaEnabled());
+    }
+
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        // Without a site-wide period, "default" never deletes anything on its own.
+        $months = $form->getRetentionMonths() ?? $this->siteRetentionMonths ?? 0;
+
+        return new SettingsSummary('yiggle_form_wizard.form.settings.privacy.summary', [
+            'retention' => $months === 0 ? 'forever' : 'months',
+            'months' => $months,
+            'captcha' => $form->isCaptchaEnabled() ? 'on' : 'off',
+        ]);
     }
 
     /**

@@ -6,8 +6,10 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -18,7 +20,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class PaymentMailsSection implements FormSettingsSectionInterface
+final readonly class PaymentMailsSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     #[\Override]
     public static function key(): string
@@ -83,6 +85,19 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
             'reminderMailSubject' => $reminder->subject,
             'reminderMailText' => $reminder->text,
         ];
+    }
+
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        $failed = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentFailed);
+        $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
+
+        return new SettingsSummary('yiggle_form_wizard.form.email.section_payment_summary', [
+            'failed' => $failed->enabled ? 'yes' : 'no',
+            'reminder' => $reminder->enabled ? 'yes' : 'no',
+            'hours' => $reminder->afterHours,
+        ]);
     }
 
     /**

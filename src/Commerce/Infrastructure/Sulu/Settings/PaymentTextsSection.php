@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
@@ -16,7 +18,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class PaymentTextsSection implements SecuredFormSettingsSectionInterface
+final readonly class PaymentTextsSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     #[\Override]
     public function securityContext(): string
@@ -76,6 +78,22 @@ final readonly class PaymentTextsSection implements SecuredFormSettingsSectionIn
             'paymentFailedTitle' => $messages->getPaymentFailedTitle(),
             'paymentFailedText' => $messages->getPaymentFailedText(),
         ];
+    }
+
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        $messages = $form->getCompletionMessages();
+        $texts = [
+            $messages->getPaymentPendingTitle(),
+            $messages->getPaymentPendingText(),
+            $messages->getPaymentFailedTitle(),
+            $messages->getPaymentFailedText(),
+        ];
+
+        return new SettingsSummary('yiggle_form_wizard.commerce.payment_texts.summary', [
+            'count' => \count(array_filter($texts, static fn (?string $text): bool => trim($text ?? '') !== '')),
+        ]);
     }
 
     #[\Override]

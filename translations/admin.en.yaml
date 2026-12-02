@@ -36,12 +36,15 @@ yiggle_form_wizard:
       after_sending:
         title: 'After sending'
         info: 'What visitors see once they have sent the form.'
+        summary: '{ending, select, redirect {Visitors go on to another page} other {Shows a thank-you message}}{overview, select, yes { · overview of the answers before sending} other {}}'
       privacy:
         title: 'Privacy & security'
         info: 'How long submissions are kept and how the form is protected against spam.'
+        summary: '{retention, select, forever {Answers kept forever} other {Answers kept {months, plural, one {# month} other {# months}}}} · {captcha, select, on {captcha on} other {no captcha}}'
       advanced:
         title: 'Advanced'
         info: 'Only needed when the website shows the form in a different way.'
+        summary: '{variant, select, inline {Shown within the page} other {Shown as a card}} · {button, select, own {button says “{label}”} other {standard button text}}'
     choices:
       none: None
       afterward: Afterwards
@@ -238,8 +241,10 @@ yiggle_form_wizard:
       section_admin_info: 'Lets you know a form was sent, with the answers if you want.'
       section_sender: Sender
       section_sender_info: 'Who the mails come from. Leave empty to use the standard settings of the website.'
+      section_sender_summary: '{sender, select, own {Sent from {address}} other {Sent from the website’s standard address}}'
       section_branding: Branding
       section_branding_info: 'How the mails look. Leave empty for the standard look.'
+      section_branding_summary: '{changed, plural, =0 {Standard look} other {{logo, select, yes {With logo} other {No logo}} · {color, select, yes {own color} other {standard color}}{footer, select, yes { · own footer text} other {}}{design, select, yes { · own template} other {}}}}'
       subject: 'Email subject'
       from_email: 'Sender email address'
       from_name: 'Sender name'
@@ -254,6 +259,7 @@ yiggle_form_wizard:
       template_default: Standard
       section_payment: 'Payment mails'
       section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. These mails contain a button to pay again and are sent at most once per registration.'
+      section_payment_summary: '{failed, select, yes {Mail when a payment fails} other {No mail when a payment fails}} · {reminder, select, yes {reminder after {hours, plural, one {# hour} other {# hours}}} other {no reminder}}'
       payment_failed_mail: 'Send a mail when the payment fails or is cancelled'
       payment_reminder_mail: 'Send a reminder when the payment is still open'
       payment_reminder_after: 'Remind after (hours)'
@@ -530,6 +536,7 @@ yiggle_form_wizard:
     payment_texts:
       title: 'Texts while paying'
       info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'
+      summary: '{count, plural, =0 {Standard texts} one {# text changed} other {# texts changed}}'
     payment_provider:
       mollie: Mollie
       fake: 'Test payment (development only)'
@@ -541,6 +548,7 @@ yiggle_form_wizard:
     discount_codes:
       title: 'Discount codes'
       section_info: 'Let visitors lower the price with a code.'
+      summary: '{enabled, select, yes {Visitors can use a discount code} other {No discount codes}}'
       manage: 'Manage discount codes'
       code: Code
       code_info: 'Letters, digits, - and _ only. Visitors may type it in lower or upper case.'
@@ -569,6 +577,7 @@ yiggle_form_wizard:
     settings:
       title: Connections
       info: 'Send every registration to another system, such as a CRM. The developer of that system needs the address, the moment and the secret.'
+      summary: '{count, plural, =0 {No connections} one {# connection active} other {# connections active}}{last, select, failed { · last delivery failed} succeeded { · last delivery succeeded} other {}}'
     card:
       title: 'Connection {number}'
       remove: 'Remove this connection'

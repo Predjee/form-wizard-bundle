@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -17,7 +19,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class MailBrandingSection implements FormSettingsSectionInterface
+final readonly class MailBrandingSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     public function __construct(
         private MailTemplateRegistry $templates,
@@ -86,6 +88,23 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
             'mailFooterText' => $branding->footerText,
             'mailTemplate' => $branding->template,
         ];
+    }
+
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        $branding = $form->getMailSettings()->getMailBranding();
+        $parts = [
+            'logo' => $branding->logoMediaId !== null,
+            'color' => $branding->brandColor !== null,
+            'footer' => $branding->footerText !== null,
+            'design' => $branding->template !== null,
+        ];
+
+        return new SettingsSummary('yiggle_form_wizard.form.email.section_branding_summary', [
+            'changed' => \count(array_filter($parts)),
+            ...array_map(static fn (bool $own): string => $own ? 'yes' : 'no', $parts),
+        ]);
     }
 
     /**

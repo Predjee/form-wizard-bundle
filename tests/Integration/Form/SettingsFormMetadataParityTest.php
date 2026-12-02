@@ -37,6 +37,7 @@ use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 use Yiggle\FormWizardBundle\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\FormWizardBundle\Tests\Support\Form\FormMetadataSnapshot;
+use Yiggle\FormWizardBundle\Tests\Support\Webhook\InMemoryWebhookAttempts;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 /**
@@ -181,7 +182,7 @@ final class SettingsFormMetadataParityTest extends TestCase
 
         // Listed out of order on purpose: the loader sorts by position.
         $sections = [
-            new WebhooksSection(),
+            new WebhooksSection(new InMemoryWebhookAttempts()),
             new FormGeneralSection(),
             new FormRegisteringSection(),
             new FormAdvancedSection(),

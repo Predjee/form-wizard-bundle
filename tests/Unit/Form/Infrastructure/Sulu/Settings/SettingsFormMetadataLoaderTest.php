@@ -22,13 +22,14 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsFormMetada
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterSection;
 use Yiggle\FormWizardBundle\Tests\Support\Form\FixedSettingsAccess;
+use Yiggle\FormWizardBundle\Tests\Support\Webhook\InMemoryWebhookAttempts;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 final class SettingsFormMetadataLoaderTest extends TestCase
 {
     public function testSectionsFollowTheirPositionWithHostSectionsInBetween(): void
     {
-        $form = $this->load('fw_form_settings', new CostCenterSection(), new WebhooksSection(), new FormPrivacySection(), new FormGeneralSection(), new FormAdvancedSection(), new FormRegisteringSection(), new FormAfterSendingSection());
+        $form = $this->load('fw_form_settings', new CostCenterSection(), new WebhooksSection(new InMemoryWebhookAttempts()), new FormPrivacySection(), new FormGeneralSection(), new FormAdvancedSection(), new FormRegisteringSection(), new FormAfterSendingSection());
 
         self::assertInstanceOf(FormMetadata::class, $form);
         self::assertSame('fw_form_settings', $form->getKey());
