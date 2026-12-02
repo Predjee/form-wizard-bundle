@@ -36,6 +36,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ### Fixed
 - A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.
+- The *Steps* tab no longer scrolls sideways: long step titles, field labels, URLs and option values wrap or are cut off with the full text on hover, and the builder switches to one column based on its own width, so also when the Sulu navigation is open.
 
 ## [0.5.0] - Unreleased
 

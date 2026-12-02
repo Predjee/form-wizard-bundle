@@ -35,7 +35,7 @@ const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}
 
 // Sulu's admin palette: borders #e1e1e1, muted text #666, selection #52b6ca, errors #cf3839, radius 3px.
 const styles = {
-  root: { fontSize: 14, lineHeight: 1.45, color: '#333' },
+  root: { fontSize: 14, lineHeight: 1.45, color: '#333', overflowWrap: 'break-word' },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: '1px solid #e1e1e1', minHeight: 48 },
   heading: { margin: 0, padding: '12px 0', color: '#666', fontSize: 12, fontWeight: 700 },
   list: { listStyle: 'none', margin: 0, padding: 8 },
@@ -82,8 +82,8 @@ const styles = {
   },
   fieldIcon: { flex: '0 0 auto', color: '#666' },
   fieldToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 10px 36px' },
-  moveLabel: { display: 'inline-flex', gap: 8, alignItems: 'center', color: '#666', fontSize: 12 },
-  moveSelect: { maxWidth: 240, height: 36, padding: '0 6px', border: '1px solid #e1e1e1', borderRadius: 3, background: '#fff', font: 'inherit', fontSize: 12 },
+  moveLabel: { display: 'inline-flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', minWidth: 0, maxWidth: '100%', color: '#666', fontSize: 12 },
+  moveSelect: { minWidth: 0, maxWidth: 'min(240px, 100%)',height: 36, padding: '0 6px', border: '1px solid #e1e1e1', borderRadius: 3, background: '#fff', font: 'inherit', fontSize: 12 },
   warning: { display: 'flex', gap: 12, alignItems: 'flex-start', margin: 8, padding: '10px 12px', border: '1px solid #f0c36d', borderRadius: 3, background: '#fdf6e3' },
   warningIcon: { flex: '0 0 auto', color: '#b26a00', paddingTop: 2 },
   warningText: { flex: '1 1 auto', minWidth: 0 },
@@ -120,10 +120,10 @@ const styles = {
 // outlines on native controls.
 const builderCss = `
 .fw-steps-builder button:focus-visible, .fw-steps-builder select:focus-visible { outline: 2px solid #52b6ca; outline-offset: 1px; }
-.fw-builder-card { border: 1px solid #d5d5d5; border-radius: 4px; background: #fff; }
+.fw-builder-card { container: fw-builder / inline-size; border: 1px solid #d5d5d5; border-radius: 4px; background: #fff; }
 .fw-builder-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; padding: 8px 8px 0; border-bottom: 1px solid #d5d5d5; border-radius: 4px 4px 0 0; background: #f5f5f5; }
 .fw-builder-tabs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; }
-.fw-builder-tab-item { display: flex; align-items: center; max-width: 100%; margin-bottom: -1px; border: 1px solid transparent; border-radius: 4px 4px 0 0; }
+.fw-builder-tab-item { display: flex; align-items: center; min-width: 0; max-width: 100%; margin-bottom: -1px; border: 1px solid transparent; border-radius: 4px 4px 0 0; }
 .fw-builder-tab-item:hover { background: #ebebeb; }
 .fw-builder-tab-item[data-selected] { border-color: #d5d5d5; border-bottom-color: #fff; background: #fff; box-shadow: inset 0 3px 0 #52b6ca; }
 .fw-builder-tab-item[data-drop="step"] { box-shadow: inset 3px 0 0 #52b6ca; }
@@ -136,7 +136,8 @@ const builderCss = `
 .fw-builder-item:hover { background: #f7f7f7; }
 .fw-builder-inspector { min-width: 0; border-left: 1px solid #e1e1e1; background: #fafafa; }
 .fw-builder-inspector-inner { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-y: auto; }
-@media (max-width: 1100px) {
+.fw-builder-inspector label { white-space: normal; }
+@container fw-builder (max-width: 879px) {
   .fw-builder-body { grid-template-columns: minmax(0, 1fr); }
   .fw-builder-inspector { border-left: 0; border-top: 1px solid #d5d5d5; }
   .fw-builder-inspector-inner { position: static; max-height: none; }
@@ -796,6 +797,7 @@ class StepsBuilder extends React.Component {
         type: 'button',
         'aria-current': selected ? 'true' : undefined,
         'data-fw-focus': focusId('step-header', key),
+        title,
         onClick: () => this.selectStepAt(index),
         style: styles.stepHeaderButton,
       },
@@ -853,6 +855,7 @@ class StepsBuilder extends React.Component {
             type: 'button',
             'aria-current': selected ? 'true' : undefined,
             'data-fw-focus': focusId('field', row.key),
+            title: label,
             onClick: () => this.setState({ selectedField: selected && builder.selectedRow === null ? null : index, selectedRow: null }),
             style: styles.fieldButton,
           },
@@ -896,6 +899,7 @@ class StepsBuilder extends React.Component {
               type: 'button',
               'aria-current': selected ? 'true' : undefined,
               'data-fw-focus': focusId('row', key),
+              title: label,
               onClick: () => this.setState({ selectedField: fieldIndex, selectedRow: selected ? null : rowIndex }),
               style: styles.fieldButton,
             },

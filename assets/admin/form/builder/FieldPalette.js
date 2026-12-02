@@ -50,7 +50,7 @@ const t = (key) => translate(`yiggle_form_wizard.form.builder.${key}`);
 const styles = {
   panel: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderBottom: '1px solid #e1e1e1', background: '#fafafa' },
   groupHeading: { margin: '0 0 6px', color: '#666', fontSize: 12, fontWeight: 700 },
-  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 6, listStyle: 'none', margin: 0, padding: 0 },
+  grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: 6, listStyle: 'none', margin: 0, padding: 0 },
   type: {
     display: 'flex', gap: 8, alignItems: 'center', width: '100%', minHeight: 36, padding: '6px 10px',
     border: '1px solid #e1e1e1', borderRadius: 3, background: '#fff', font: 'inherit', textAlign: 'left', cursor: 'pointer',
