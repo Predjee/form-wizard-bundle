@@ -101,7 +101,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         try {
             $form = $this->write(new CreateWizardFormMessage($input, $request->toArray()));
         } catch (InvalidWizardDefinition $exception) {
-            return $this->invalid($exception);
+            return $this->invalid($request, $exception);
         }
 
         return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)), 201);
@@ -132,7 +132,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         } catch (WizardFormRevisionConflict) {
             return $this->conflict($request);
         } catch (InvalidWizardDefinition $exception) {
-            return $this->invalid($exception);
+            return $this->invalid($request, $exception);
         }
 
         return $this->json(WizardFormResource::fromEntity($form, $this->sections->read($form)));
@@ -192,14 +192,19 @@ final class WizardFormAdminController extends AbstractController implements Secu
         return $form;
     }
 
-    private function invalid(InvalidWizardDefinition $exception): JsonResponse
+    private function invalid(Request $request, InvalidWizardDefinition $exception): JsonResponse
     {
+        $message = $exception->property === null
+            ? $exception->getMessage()
+            : $this->translator->trans($exception->getMessage(), [], 'admin', $request->getLocale());
+
         // Sulu's form view shows `detail` in its toolbar error; `message` stays for existing API clients. The visual
-        // builder uses `location` to point to the step or field.
+        // builder uses `location` to point to the step or field, `property` names the form setting.
         return $this->json(array_filter([
-            'message' => $exception->getMessage(),
-            'detail' => $exception->getMessage(),
+            'message' => $message,
+            'detail' => $message,
             'location' => $exception->location(),
+            'property' => $exception->property,
         ], static fn (mixed $value): bool => $value !== null), 422);
     }
 

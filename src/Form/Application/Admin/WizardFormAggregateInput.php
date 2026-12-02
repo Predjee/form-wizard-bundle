@@ -75,6 +75,12 @@ final readonly class WizardFormAggregateInput
         public ?bool $captchaEnabled = null,
         public ?string $locale = null,
         public ?int $revision = null,
+        // Derived switches (ADR 015): null keeps the behaviour of clients that only send the values.
+        public ?bool $limitRegistrations = null,
+        public ?bool $closeOnDate = null,
+        public ?bool $redirectAfterSending = null,
+        public ?bool $sendAdminMails = null,
+        public ?bool $sendCustomerMails = null,
     ) {
     }
 }

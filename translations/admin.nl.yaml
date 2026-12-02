@@ -1,6 +1,21 @@
 yiggle_form_wizard:
   form:
     revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
+    switches:
+      limit_registrations: 'Het aantal inschrijvingen beperken'
+      limit_registrations_info: 'Uit: iedereen kan zich inschrijven.'
+      close_on_date: 'Het formulier op een datum sluiten'
+      close_on_date_info: 'Uit: het formulier blijft open.'
+      redirect_after_sending: 'Mensen na het versturen naar een andere pagina sturen'
+      redirect_after_sending_info: 'Uit: mensen zien de bedanktekst op dezelfde pagina.'
+      send_admin_mails: 'Een mail naar je organisatie sturen'
+      send_admin_mails_info: 'Een mail voor elk verstuurd formulier.'
+      send_customer_mails: 'Een bevestiging sturen naar wie het formulier invulde'
+      send_customer_mails_info: 'Gaat naar het e-mailadres dat diegene invulde.'
+    switch_errors:
+      maxRegistrations: 'Vul het maximale aantal inschrijvingen in, of zet "Het aantal inschrijvingen beperken" uit.'
+      openUntil: 'Kies de datum waarop het formulier sluit, of zet "Het formulier op een datum sluiten" uit.'
+      successLink: 'Kies de pagina waar mensen naartoe gaan, of zet "Mensen na het versturen naar een andere pagina sturen" uit.'
     preview:
       button: 'Voorbeeld'
       save_first: 'Sla je wijzigingen eerst op; het voorbeeld toont het opgeslagen formulier.'
@@ -234,8 +249,6 @@ yiggle_form_wizard:
       from_email: 'Afzender e-mailadres'
       from_name: 'Afzender naam'
       customer_email_field: 'Veld met het e-mailadres van de klant'
-      disable_admin: 'Geen mail naar ons sturen'
-      disable_customer: 'Geen mail naar de klant sturen'
       include_copy: 'Ingevulde gegevens tonen'
       include_receipt_admin: 'Overzicht van kosten tonen in mail naar ons'
       include_receipt_customer: 'Overzicht van kosten tonen in mail naar de klant'
@@ -397,7 +410,7 @@ yiggle_form_wizard:
     locale_info: 'Mails, bonnen en andere teksten voor dit formulier gebruiken deze taal. Maak per taal een eigen formulier.'
     locale_default: 'Standaard van de site: %locale%'
     max_registrations: 'Maximaal aantal inschrijvingen'
-    max_registrations_info: 'Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast. Leeg laten voor onbeperkt.'
+    max_registrations_info: 'Betaalde en afgeronde inschrijvingen tellen; een openstaande betaling houdt een plek even vast.'
     open_until: 'Open tot'
     open_until_info: 'Na dit moment toont het formulier de melding in plaats van de vragen.'
     closed_message: 'Melding bij vol of gesloten'

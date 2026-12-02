@@ -24,6 +24,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Visual form builder on large forms: opening, selecting and reordering stay fast with hundreds of fields, because visibility rule checks and the problems overview are computed once per change instead of on every click.
 
 ### Changed
+- Form settings use switches for optional values: *Limit the number of registrations*, *Close the form on a date* and *Send people to another page after sending* show their value only when on, and turning one off clears it. *Send a mail to your organisation* and *Send a confirmation to the person who filled in the form* replace the negative *Do not send …* checkboxes. A switch that is on without a value is refused with a message naming what to fill in; the 422 response returns the setting as `property`. Stored values do not change.
 - Form tabs follow the work: an existing form opens on *Steps & fields* (was *Wizard Steps*), then *Settings*, *Email Settings*, *Webhook log* and *Submissions*. *Add* asks only for the title and then opens *Steps & fields*.
 - The *Details* tab is now *Settings*, grouped as *General*, *Registering*, *After sending*, *Privacy & security* and *Advanced*, each with a help line; payment and webhook settings sit at the bottom until they get their own tabs. Stored values and the admin API do not change; see [UPGRADE.md](UPGRADE.md).
 - Visual form builder layout: steps are numbered tabs above the builder. Under the open tab, the step itself and its

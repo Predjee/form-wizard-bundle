@@ -50,20 +50,85 @@ final readonly class FormSettingsMapper
 
         $form->setMailSettings($this->mailSettings($form->getMailSettings(), $input));
         $form->setAvailabilitySettings(new AvailabilitySettings(
-            $input->maxRegistrations !== null && $input->maxRegistrations > 0 ? $input->maxRegistrations : null,
-            $this->dateTime($input->openUntil),
-            trim(strip_tags((string) $input->closedMessage)) === '' ? null : $input->closedMessage,
+            $this->switched($input->limitRegistrations, $input->maxRegistrations !== null && $input->maxRegistrations > 0 ? $input->maxRegistrations : null, 'maxRegistrations'),
+            $this->switched($input->closeOnDate, $this->dateTime($input->openUntil), 'openUntil'),
+            $this->closedMessage($input),
         ));
         $form->setCompletionMessages(new CompletionMessages(
             $input->submitLabel,
             $input->successTitle,
             $input->successText,
-            $input->successLink,
+            $this->switched($input->redirectAfterSending, $input->redirectAfterSending === true && self::isEmptyLink($input->successLink) ? null : $input->successLink, 'successLink'),
             $input->paymentPendingTitle,
             $input->paymentPendingText,
             $input->paymentFailedTitle,
             $input->paymentFailedText,
         ));
+    }
+
+    /**
+     * The admin switches (ADR 015), derived from the stored values: they are never stored themselves.
+     *
+     * @return array{limitRegistrations: bool, closeOnDate: bool, redirectAfterSending: bool, sendAdminMails: bool, sendCustomerMails: bool}
+     */
+    public static function switches(WizardFormInterface $form): array
+    {
+        $availability = $form->getAvailabilitySettings();
+
+        return [
+            'limitRegistrations' => $availability->getMaxRegistrations() !== null,
+            'closeOnDate' => $availability->getOpenUntil() !== null,
+            'redirectAfterSending' => ! self::isEmptyLink($form->getCompletionMessages()->getSuccessLink()),
+            'sendAdminMails' => ! $form->getMailSettings()->isDisableAdminMails(),
+            'sendCustomerMails' => ! $form->getMailSettings()->isDisableCustomerMails(),
+        ];
+    }
+
+    /**
+     * A switch that is off clears its value, one that is on needs a value; no switch keeps the sent value.
+     *
+     * @template T
+     * @param T|null $value
+     * @return T|null
+     */
+    private function switched(?bool $switch, mixed $value, string $property): mixed
+    {
+        if ($switch === false) {
+            return null;
+        }
+        if ($switch === true && $value === null) {
+            throw InvalidWizardDefinition::forSetting($property, \sprintf('yiggle_form_wizard.form.switch_errors.%s', $property));
+        }
+
+        return $value;
+    }
+
+    /**
+     * Shown when the form is full or closed, so it is only cleared when neither switch can close the form.
+     */
+    private function closedMessage(WizardFormAggregateInput $input): ?string
+    {
+        if ($input->limitRegistrations === false && $input->closeOnDate === false) {
+            return null;
+        }
+
+        return trim(strip_tags((string) $input->closedMessage)) === '' ? null : $input->closedMessage;
+    }
+
+    /**
+     * @param array<string, mixed>|null $link
+     */
+    private static function isEmptyLink(?array $link): bool
+    {
+        return $link === null || array_filter($link, static fn (mixed $value): bool => $value !== null && $value !== '') === [];
+    }
+
+    /**
+     * Sulu sends the stored disable flag back next to the switch, so a switch wins.
+     */
+    private function disabled(?bool $send, ?bool $disable, bool $current): bool
+    {
+        return $send !== null ? ! $send : ($disable ?? $current);
     }
 
     /**
@@ -101,8 +166,8 @@ final readonly class FormSettingsMapper
             ->withMailTextAdmin($input->mailTextAdmin)
             ->withMailTextCustomer($input->mailTextCustomer)
             ->withCustomerEmailToField($input->customerEmailToField)
-            ->withDisableAdminMails($input->disableAdminMails ?? $current->isDisableAdminMails())
-            ->withDisableCustomerMails($input->disableCustomerMails ?? $current->isDisableCustomerMails())
+            ->withDisableAdminMails($this->disabled($input->sendAdminMails, $input->disableAdminMails, $current->isDisableAdminMails()))
+            ->withDisableCustomerMails($this->disabled($input->sendCustomerMails, $input->disableCustomerMails, $current->isDisableCustomerMails()))
             ->withIncludeFormCopyInAdminMail($input->includeFormCopyInAdminMail ?? $current->isIncludeFormCopyInAdminMail())
             ->withIncludeFormCopyInCustomerMail($input->includeFormCopyInCustomerMail ?? $current->isIncludeFormCopyInCustomerMail())
             ->withIncludeReceiptInAdminMail($input->includeReceiptInAdminMail ?? $current->isIncludeReceiptInAdminMail())

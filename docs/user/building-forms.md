@@ -27,11 +27,14 @@ The *Settings* tab holds what applies to the whole form, grouped by task:
   accepts no submissions; submissions stay. A form has one language: everything you type is stored once, not per Sulu
   locale, and mails sent in the background use that language. For a site in two languages, create one form per
   language. Why: [ADR 001](../adr/001-one-language-per-form.md).
-- **Registering:** maximum number of registrations, *Open until* and the *Message when full or closed*, see
+- **Registering:** *Limit the number of registrations* and *Close the form on a date*, each a switch that shows its
+  value when you turn it on, and the *Message when full or closed* once either is on, see
   [Capacity](#capacity-and-closing-date). With payments installed, also whether visitors may enter a
   [discount code](#discount-codes).
-- **After sending:** the success screen (title, message, link) and whether visitors see a summary or a receipt.
-  Empty fields use standard texts.
+- **After sending:** the success screen (title and message), *Send people to another page after sending* with the page
+  to go to, and whether visitors see a summary or a receipt. Empty texts use standard texts.
+- A switch that is on needs its value: saving *Limit the number of registrations* without a maximum tells you what to
+  fill in. Turning a switch off removes its value when you save.
 - **Privacy & security:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging), and
   *Ask for a captcha*.
 - **Advanced:** the render variant and the text of the submit button. Only needed when your website shows the form
@@ -183,7 +186,8 @@ answers behind.
 ## Mails
 
 The *E-mail* tab has the **mail to you** (one or more receivers) and the **mail to the customer** (sent to the address
-of an e-mail field). Both have a subject and a text.
+of an e-mail field). Both have a subject and a text. *Send a mail to your organisation* and *Send a confirmation to the
+person who filled in the form* switch each mail on or off; both are on for a new form.
 
 ### Variables
 
@@ -237,7 +241,7 @@ codes all get the same message. A use counts when the submission is paid or comp
 
 ### Capacity and closing date
 
-With a *Maximum number of registrations* or *Open until*, the form shows the *Message when full or closed* once it is
+With *Limit the number of registrations* or *Close the form on a date* turned on, the form shows the *Message when full or closed* once it is
 full or past the date. Options of a choice field with price can have *Places*: a full option stays visible as "– full"
 but cannot be chosen. Paid and completed submissions hold a place; a submission waiting for payment holds it for 30
 minutes after its payment started. Two visitors can never take the last place. The forms list shows the places taken.

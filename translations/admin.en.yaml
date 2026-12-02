@@ -1,6 +1,21 @@
 yiggle_form_wizard:
   form:
     revision_conflict: 'Someone else changed this form. Reload to see their changes.'
+    switches:
+      limit_registrations: 'Limit the number of registrations'
+      limit_registrations_info: 'Off: everyone can register.'
+      close_on_date: 'Close the form on a date'
+      close_on_date_info: 'Off: the form stays open.'
+      redirect_after_sending: 'Send people to another page after sending'
+      redirect_after_sending_info: 'Off: people see the thank-you text on the same page.'
+      send_admin_mails: 'Send a mail to your organisation'
+      send_admin_mails_info: 'A mail for every form that is sent.'
+      send_customer_mails: 'Send a confirmation to the person who filled in the form'
+      send_customer_mails_info: 'Sent to the email address they filled in.'
+    switch_errors:
+      maxRegistrations: 'Enter the maximum number of registrations, or turn off "Limit the number of registrations".'
+      openUntil: 'Choose the date the form closes, or turn off "Close the form on a date".'
+      successLink: 'Choose the page people go to, or turn off "Send people to another page after sending".'
     preview:
       button: 'Preview'
       save_first: 'Save your changes first; the preview shows the saved form.'
@@ -234,8 +249,6 @@ yiggle_form_wizard:
       from_email: 'Sender email address'
       from_name: 'Sender name'
       customer_email_field: "Field with the customer's email address"
-      disable_admin: 'Do not send a mail to us'
-      disable_customer: 'Do not send a mail to the customer'
       include_copy: 'Show submitted data'
       include_receipt_admin: 'Show cost overview in mail to us'
       include_receipt_customer: 'Show cost overview in mail to the customer'
@@ -397,7 +410,7 @@ yiggle_form_wizard:
     locale_info: 'Mails, receipts and other texts sent for this form use this language. Make one form per language.'
     locale_default: 'Site default: %locale%'
     max_registrations: 'Maximum number of registrations'
-    max_registrations_info: 'Paid and completed registrations count; an open payment holds a place for a while. Leave empty for unlimited.'
+    max_registrations_info: 'Paid and completed registrations count; an open payment holds a place for a while.'
     open_until: 'Open until'
     open_until_info: 'After this moment the form shows the closed message instead of the questions.'
     closed_message: 'Message when full or closed'

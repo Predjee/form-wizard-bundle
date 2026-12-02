@@ -52,10 +52,14 @@
                 <title>yiggle_form_wizard.form.email.section_admin</title>
             </meta>
             <properties>
-                <property name="disableAdminMails" type="checkbox" colspan="12">
+                <property name="sendAdminMails" type="checkbox" colspan="12">
                     <meta>
-                        <title>yiggle_form_wizard.form.email.disable_admin</title>
+                        <title>yiggle_form_wizard.form.switches.send_admin_mails</title>
+                        <info_text>yiggle_form_wizard.form.switches.send_admin_mails_info</info_text>
                     </meta>
+                    <params>
+                        <param name="type" value="toggler"/>
+                    </params>
                 </property>
                 <property name="subject" type="fw_mail_subject" colspan="12">
                     <meta>
@@ -129,10 +133,14 @@
                 <title>yiggle_form_wizard.form.email.section_customer</title>
             </meta>
             <properties>
-                <property name="disableCustomerMails" type="checkbox" colspan="12">
+                <property name="sendCustomerMails" type="checkbox" colspan="12">
                     <meta>
-                        <title>yiggle_form_wizard.form.email.disable_customer</title>
+                        <title>yiggle_form_wizard.form.switches.send_customer_mails</title>
+                        <info_text>yiggle_form_wizard.form.switches.send_customer_mails_info</info_text>
                     </meta>
+                    <params>
+                        <param name="type" value="toggler"/>
+                    </params>
                 </property>
                 <property name="customerEmailToField" type="single_select" colspan="12">
                     <meta>

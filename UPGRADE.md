@@ -34,6 +34,14 @@ on the *Settings* tab after saving.
 *Email Settings* 3072, *Webhook log* 4096, *Submissions* 5120, *Insights* 6144. A host tab without an order sorts
 first; give it one of the gaps to place it.
 
+**Switches for optional settings.** The admin payload has five derived booleans: `limitRegistrations`,
+`closeOnDate`, `redirectAfterSending`, `sendAdminMails` and `sendCustomerMails`. They are computed from the stored
+values on read and never stored, so nothing needs migrating. A `PUT` without them is saved as before; with them, a
+switch that is off clears its value (`maxRegistrations`, `openUntil`, `successLink`; `closedMessage` once both closing
+switches are off) and the send switches win over `disableAdminMails` / `disableCustomerMails`, which stay in the payload.
+A host override of `fw_form_details.xml` or `fw_form_email.xml` without the switches keeps working as before. The
+translation keys `yiggle_form_wizard.form.email.disable_admin` and `.disable_customer` are removed.
+
 ## 0.5 to 1.0: PHP API
 
 **Form admin API (backward compatible).** `GET /admin/api/fw/forms/{id}` returns `revision`, which goes up on every
@@ -44,6 +52,10 @@ protected against overwriting someone else's changes.
 **Step fields.** The builder moves step fields between steps with their uuid, so `WizardStep::stepFields` no longer
 uses orphan removal. `WizardStep::removeStepField()` only detaches a step field; code that deletes step fields itself
 must also remove them from the entity manager. `WizardStepField::moveTo()` moves a step field to another step.
+
+**Setting errors.** `InvalidWizardDefinition` takes an optional `property` (last argument) and has
+`InvalidWizardDefinition::forSetting($property, $translationKey)` for a form setting that needs a change; the 422
+response then returns the translated message and `property`.
 
 ## 0.4 to 0.5: steps
 

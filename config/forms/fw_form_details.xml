@@ -44,7 +44,16 @@
                 <info_text>yiggle_form_wizard.form.settings.registering.info</info_text>
             </meta>
             <properties>
-                <property name="maxRegistrations" type="number" colspan="6">
+                <property name="limitRegistrations" type="checkbox" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.form.switches.limit_registrations</title>
+                        <info_text>yiggle_form_wizard.form.switches.limit_registrations_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="type" value="toggler"/>
+                    </params>
+                </property>
+                <property name="maxRegistrations" type="number" colspan="6" visibleCondition="limitRegistrations == true">
                     <meta>
                         <title>yiggle_form_wizard.form.max_registrations</title>
                         <info_text>yiggle_form_wizard.form.max_registrations_info</info_text>
@@ -53,13 +62,22 @@
                         <param name="min" value="1"/>
                     </params>
                 </property>
-                <property name="openUntil" type="datetime" colspan="6">
+                <property name="closeOnDate" type="checkbox" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.form.switches.close_on_date</title>
+                        <info_text>yiggle_form_wizard.form.switches.close_on_date_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="type" value="toggler"/>
+                    </params>
+                </property>
+                <property name="openUntil" type="datetime" colspan="6" visibleCondition="closeOnDate == true">
                     <meta>
                         <title>yiggle_form_wizard.form.open_until</title>
                         <info_text>yiggle_form_wizard.form.open_until_info</info_text>
                     </meta>
                 </property>
-                <property name="closedMessage" type="text_editor" colspan="12">
+                <property name="closedMessage" type="text_editor" colspan="12" visibleCondition="limitRegistrations == true || closeOnDate == true">
                     <meta>
                         <title>yiggle_form_wizard.form.closed_message</title>
                         <info_text>yiggle_form_wizard.form.closed_message_info</info_text>
@@ -92,7 +110,16 @@
                         <param name="enable_all" value="true"/>
                     </params>
                 </property>
-                <property name="successLink" type="link">
+                <property name="redirectAfterSending" type="checkbox" colspan="12">
+                    <meta>
+                        <title>yiggle_form_wizard.form.switches.redirect_after_sending</title>
+                        <info_text>yiggle_form_wizard.form.switches.redirect_after_sending_info</info_text>
+                    </meta>
+                    <params>
+                        <param name="type" value="toggler"/>
+                    </params>
+                </property>
+                <property name="successLink" type="link" visibleCondition="redirectAfterSending == true">
                     <meta>
                         <title>yiggle_form_wizard.form.success_link</title>
                     </meta>

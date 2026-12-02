@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource;
 
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormSettingsMapper;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
@@ -74,6 +75,11 @@ final readonly class WizardFormResource implements \JsonSerializable
         public ?string $renderVariant,
         public int $revision = 1,
         private array $sections = [],
+        public bool $limitRegistrations = false,
+        public bool $closeOnDate = false,
+        public bool $redirectAfterSending = false,
+        public bool $sendAdminMails = true,
+        public bool $sendCustomerMails = true,
     ) {
     }
 
@@ -83,6 +89,7 @@ final readonly class WizardFormResource implements \JsonSerializable
     public static function fromEntity(WizardFormInterface $form, array $sections = []): self
     {
         $branding = $form->getMailSettings()->getMailBranding();
+        $switches = FormSettingsMapper::switches($form);
         /** @var array<int, array{type: string, email: string, name?: string|null, receiverType?: string, conditions?: array<string, mixed>}> $rawReceivers */
         $rawReceivers = $form->getMailSettings()->getReceivers();
 
@@ -161,6 +168,11 @@ final readonly class WizardFormResource implements \JsonSerializable
             renderVariant: $form->getRenderVariant()->value,
             revision: $form->getRevision(),
             sections: $sections,
+            limitRegistrations: $switches['limitRegistrations'],
+            closeOnDate: $switches['closeOnDate'],
+            redirectAfterSending: $switches['redirectAfterSending'],
+            sendAdminMails: $switches['sendAdminMails'],
+            sendCustomerMails: $switches['sendCustomerMails'],
         );
     }
 
