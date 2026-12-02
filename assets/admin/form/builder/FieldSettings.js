@@ -4,6 +4,7 @@ import { Button } from 'sulu-admin-bundle/components';
 import { Renderer } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import { settingsGroups } from './settingsGroups';
+import { SectionHeader } from '../../shared/ui';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}`, parameters);
@@ -16,7 +17,6 @@ const styles = {
   typeName: { display: 'block', fontWeight: 700 },
   typeHint: { display: 'block', marginTop: 4, color: '#666', fontSize: 12 },
   group: { margin: '0 0 8px', padding: '16px 0 0', border: 0, borderTop: '1px solid #e1e1e1' },
-  groupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700 },
 };
 
 /**
@@ -34,7 +34,7 @@ function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPa
       h('span', { style: styles.typeName }, typeLabel),
       h('span', { style: styles.typeHint }, schema ? t('field_type_fixed') : t('unknown_field_type'))),
     groups.map((group) => h('section', { key: group.key, 'aria-labelledby': `fw-builder-settings-${group.key}`, style: styles.group },
-      h('h4', { id: `fw-builder-settings-${group.key}`, style: styles.groupHeading }, t(`settings_group.${group.key}`)),
+      h(SectionHeader, { id: `fw-builder-settings-${group.key}`, title: t(`settings_group.${group.key}`) }),
       group.name ? nameSetting : null,
       Object.keys(group.schema).length === 0 ? null : h(Renderer, {
         data,

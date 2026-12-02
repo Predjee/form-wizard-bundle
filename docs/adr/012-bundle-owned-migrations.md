@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-27)
+Accepted (2026-11-27). Amended (2026-12-02): one exception for Sulu's `se_permissions`, see point 5.
 
 ## Context
 
@@ -39,6 +39,12 @@ MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.
    are ports in `Application` (`SentMailLogInterface`, `SubmissionAdminQueryInterface`,
    `ProcessingQueryInterface`). Implementations live in `<Context>\Infrastructure\Doctrine`. Domain models may
    carry mapping attributes, nothing more of Doctrine.
+
+5. **Bundle migrations touch only `fw_*` tables, with one exception.** The migration that carries existing role
+   permissions over to the security contexts of [ADR 006](006-security-model.md) (amendment "permissions per task")
+   inserts rows into Sulu's `se_permissions`: the new contexts for every role with the matching form permissions, and
+   export for every role with view on submissions. It only adds missing rows, so running it twice changes nothing,
+   and it is skipped when `se_permissions` does not exist. No other migration writes a table the bundle does not own.
 
 ```mermaid
 flowchart TD

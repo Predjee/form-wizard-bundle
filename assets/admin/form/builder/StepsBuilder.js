@@ -29,6 +29,7 @@ import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from './saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
+import { Badge, SectionHeader } from '../../shared/ui';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}`, parameters);
@@ -61,10 +62,7 @@ const styles = {
   stepError: { flex: '0 0 auto', color: '#cf3839' },
   stepBadge: { flex: '0 0 auto', color: '#666' },
   badges: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 4 },
-  badge: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #e1e1e1', borderRadius: 10, background: '#fff', color: '#666', fontSize: 12, lineHeight: '20px' },
-  badgeBroken: { display: 'inline-flex', gap: 4, alignItems: 'center', padding: '0 8px', border: '1px solid #f0c36d', borderRadius: 10, background: '#fdf6e3', color: '#8a5300', fontSize: 12, lineHeight: '20px' },
   settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: '1px solid #e1e1e1' },
-  settingsGroupHeading: { margin: '0 0 12px', color: '#666', fontSize: 12, fontWeight: 700 },
   stepActions: { display: 'flex', flex: '0 0 auto', alignItems: 'center' },
   iconButton: (disabled) => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, padding: 0, border: 0,
@@ -1023,7 +1021,7 @@ class StepsBuilder extends React.Component {
     const index = builder.selectedStep;
 
     return h('section', { 'aria-labelledby': 'fw-builder-step-visibility', style: styles.settingsGroup },
-      h('h4', { id: 'fw-builder-step-visibility', style: styles.settingsGroupHeading }, t('settings_group.visibility')),
+      h(SectionHeader, { id: 'fw-builder-step-visibility', title: t('settings_group.visibility') }),
       h(Renderer, {
         key: selectedStep(builder)?.id || `index-${index}`,
         data,
@@ -1058,7 +1056,7 @@ class StepsBuilder extends React.Component {
     }
 
     return h('span', { style: styles.badges },
-      h('span', { style: status.broken ? styles.badgeBroken : styles.badge },
+      h(Badge, { tone: status.broken ? 'warning' : 'neutral' },
         icon(status.broken ? 'su-exclamation-triangle' : 'su-eye'),
         status.broken ? t('condition_broken') : translate('yiggle_form_wizard.form.condition.badge')));
   }

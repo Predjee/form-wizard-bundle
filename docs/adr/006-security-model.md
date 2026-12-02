@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-27)
+Accepted (2026-11-27). Amended (2026-12-02): permissions per task, see [Amendment](#amendment-permissions-per-task).
 
 ## Context
 
@@ -99,10 +99,33 @@ against, so the next feature does not reopen it.
   paid, so that setting must never reach production. The bundle does not refuse it, because staging environments
   without a provider account need it.
 - **Webhook secrets are stored in plain text.** HMAC needs the secret itself, so it lives in the form's webhook
-  settings in `fw_forms`. Anyone with database access or view permission on forms can read it. Rotate a secret by
+  settings in `fw_forms`. Anyone with database access can read it; in the admin only users with view permission on
+  integrations (see the amendment below), until then anyone with view permission on forms. Rotate a secret by
   changing it in the admin and in the receiver.
 - **Limits are best effort.** The fixed-window counters live in the application cache; clearing the cache or using
   a per-server cache on several servers resets or splits them. They stop casual abuse, not a distributed attack.
+
+### Amendment: permissions per task
+
+Point 6 gives anyone who may view a form its webhook secrets, and anyone who may edit it its payment and integration
+settings. With the settings tabs of [ADR 015](015-settings-screens-for-editors.md) permissions follow the tasks:
+
+- **New security contexts** in the *Form Wizard* group, each with view and edit:
+  `yiggle.dynamic_form_wizard_integrations` (the *Integrations* tab, webhook log, test message, secret rotation) and
+  `yiggle.dynamic_form_wizard_payment` (the *Payment* tab and discount codes, registered by `Commerce` only when it is
+  installed).
+- **Export is its own permission** on the submissions context, because an export moves personal data out of the
+  admin in bulk; viewing submissions no longer implies it.
+- **Same rule on every path.** Tabs and toolbar actions are only registered when permitted, and every admin controller
+  and the form payload enforce the same rule server-side: without integrations view the secret is never sent to the
+  browser, and without integrations or payment edit those values in a form `PUT` are rejected, not ignored.
+- **Read-only mode.** With view but not edit on forms, the builder and the settings tabs render read-only and offer no
+  action that would fail.
+- **No role loses access on upgrade.** A bundle migration grants the new contexts to every role with the matching
+  form permissions and export to every role with view on submissions; this is the one migration that writes Sulu's
+  `se_permissions` table ([ADR 012](012-bundle-owned-migrations.md), exception).
+
+Until this is implemented, point 6 describes the code.
 
 ## Consequences
 

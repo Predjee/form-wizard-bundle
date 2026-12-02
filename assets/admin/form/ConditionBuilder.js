@@ -4,6 +4,7 @@ import { toJS } from 'mobx';
 import { Button, Icon, Input, MultiSelect, SingleSelect } from 'sulu-admin-bundle/components';
 import { Radio } from 'sulu-admin-bundle/components/Radio';
 import { translate } from 'sulu-admin-bundle/utils';
+import { Card, SentenceRow } from '../shared/ui';
 import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
 const h = React.createElement;
@@ -19,8 +20,6 @@ const styles = {
   choice: { display: 'flex', flexWrap: 'wrap', gap: '8px 24px', marginBottom: 16 },
   // The field picker gets its own row; operator and value share a row and wrap below each other
   // when a nested block is too narrow, so no select gets squeezed into a truncated label.
-  card: { border: '1px solid #e1e1e1', borderRadius: 3, background: '#fafafa', padding: 12 },
-  rule: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
   ruleSource: { flex: '1 1 calc(100% - 40px)', minWidth: 0 },
   ruleRemove: { flex: `0 0 ${SELECT_HEIGHT + 2}px`, height: SELECT_HEIGHT, display: 'flex', alignItems: 'center', justifyContent: 'center' },
   rulePart: { flex: '1 1 180px', minWidth: 0 },
@@ -207,11 +206,11 @@ class ConditionBuilder extends React.Component {
     };
 
     return h(
-      'div',
-      { key: index, style: styles.card },
+      Card,
+      { key: index },
       h(
-        'div',
-        { style: styles.rule },
+        SentenceRow,
+        null,
         h('div', { style: styles.ruleSource }, this.renderSourceSelect(index, rule, groups, sourcesByKey)),
         h('div', { style: styles.ruleRemove }, h(Button, { buttonRef: labelButton, icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' })),
         h('div', { style: hasValue ? styles.rulePart : styles.ruleFull }, this.renderOperatorSelect(index, rule, source)),

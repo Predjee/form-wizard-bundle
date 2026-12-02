@@ -204,4 +204,6 @@ erDiagram
 | `fw_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
 | `fw_form_payment_settings`, `fw_submission_payment`, `fw_discount_codes` | Commerce: price settings per form, payment attempts, and discount codes (which list their forms in JSON). |
 
-Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)).
+Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings
+screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder
+([ADR 015](../adr/015-settings-screens-for-editors.md)).
