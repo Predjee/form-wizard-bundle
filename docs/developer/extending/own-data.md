@@ -147,7 +147,41 @@ answers those keys before Sulu's XML loader. The bundle tests run this setup in
 Add values to the forms list with a `Form\Application\Admin\WizardFormListColumnInterface` service and to the
 submissions list with a `Submission\Application\Admin\SubmissionListColumnInterface` service (both autoconfigured).
 The submissions hook gets a whole page at once, so it can load its data in one query; it returns the fields per
-submission uuid. Declare the matching `<property>` in a list XML with the key `fw_forms_list` or `fw_submissions_list`.
+submission uuid. Show them as a column by decorating the bundle's list service (key `fw_forms_list` or
+`fw_submissions_list`; `bin/console debug:container --tag=yiggle_form_wizard.admin.list` lists the service ids) and
+adding it after the bundle's columns:
+
+```php
+#[AsDecorator('Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList')]
+final readonly class CostCenterFormsList implements AdminListInterface
+{
+    public function __construct(
+        #[AutowireDecorated]
+        private AdminListInterface $inner,
+    ) {
+    }
+
+    public static function key(): string
+    {
+        return 'fw_forms_list';
+    }
+
+    public function build(AdminListBuilder $list): void
+    {
+        $this->inner->build($list);
+        $list->column('costCenter', 'app.cost_center.code')->visible()->entityField('costCenter');
+    }
+}
+```
+
+`column()` takes a translation key (domain `admin`) and is hidden until the editor shows it; `visible()`,
+`alwaysVisible()`, `searchable()`, `notSortable()`, `shrink()`, `type('datetime')`, `filter('date')` and
+`filterOptions([...])` change that. `entityField()` only matters on the forms list, which reads the form entity with
+Sulu's list builder; the other lists get their values from the column hooks above.
+
+Every admin list and every admin form that is not a settings tab (`fw_form_add`, `fw_discount_code_details`) is a
+service implementing `AdminListInterface` or `AdminFormInterface` (`Form\Application\Admin\Metadata`); replace or
+extend one the same way. Host list or form XML with a bundle key is not read: the bundle's loaders answer first.
 
 ```php
 final readonly class CostCenterListColumn implements WizardFormListColumnInterface

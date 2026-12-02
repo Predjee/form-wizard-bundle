@@ -57,6 +57,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly WizardFormRepositoryInterface $forms,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
+        #[Autowire(service: 'yiggle_form_wizard.admin.lists')]
         private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private readonly RestHelperInterface $restHelper,
@@ -73,8 +74,8 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('', name: 'fw_forms_list', methods: ['GET'])]
     public function list(): JsonResponse
     {
-        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors('fw_forms_list')
-            ?? throw Misconfiguration::missingListMetadata('fw_forms_list');
+        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors(FormAdminKeys::LIST_KEY)
+            ?? throw Misconfiguration::missingListMetadata(FormAdminKeys::LIST_KEY);
         $listBuilder = $this->listBuilderFactory->create($this->formClass);
         /** @phpstan-ignore-next-line */
         $listBuilder->setIdField($fieldDescriptors['id']);

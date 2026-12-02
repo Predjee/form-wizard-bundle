@@ -122,6 +122,44 @@ tabs is now a `FormSettingsSectionInterface` service ([ADR 016](docs/adr/016-set
 - To change or drop a bundle section, decorate its service; a `FormMetadataVisitorInterface` that patched these
   tabs has nothing to patch any more.
 
+**Admin lists and forms in PHP (BC break, no database change).** The bundle no longer ships `config/lists/` and
+`config/forms/` and no longer adds them to `sulu_admin.lists.directories` / `sulu_admin.forms.directories`. Every
+list (`fw_forms_list`, `fw_submissions_list`, `fw_unconfirmed_submissions_list`, `fw_failed_messages_list`,
+`fw_discount_codes_list`) and form (`fw_form_add`, `fw_form_steps`, `fw_discount_code_details`) is an
+`AdminListInterface` or `AdminFormInterface` service ([ADR 016](docs/adr/016-settings-sections-in-php.md)). Keys,
+columns, filters and fields do not change, and host XML with one of these keys is not read.
+
+- A host list XML that added a column, for example for a `WizardFormListColumnInterface` value, becomes a decorator
+  of the bundle's list:
+
+  ```xml
+  <!-- before: config/lists/fw_forms_list.xml -->
+  <property name="costCenter" translation="app.cost_center" visibility="yes">
+      <field-name>costCenter</field-name>
+      <entity-name>%yiggle_form_wizard.model.form.class%</entity-name>
+  </property>
+  ```
+
+  ```php
+  // after
+  #[AsDecorator('Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList')]
+  final readonly class CostCenterFormsList implements AdminListInterface
+  {
+      public function __construct(#[AutowireDecorated] private AdminListInterface $inner) {}
+      public static function key(): string { return 'fw_forms_list'; }
+
+      public function build(AdminListBuilder $list): void
+      {
+          $this->inner->build($list);
+          $list->column('costCenter', 'app.cost_center')->visible()->entityField('costCenter');
+      }
+  }
+  ```
+
+- `CommerceSubmissionListMetadataVisitor` is removed: the submissions list leaves out the total and the "awaiting
+  payment" filter itself without Commerce. A `ListMetadataVisitorInterface` or `FormMetadataVisitorInterface` of a
+  host still runs on these lists and forms.
+
 ## 0.5 to 1.0: permissions per task
 
 **New permissions, granted by a migration.** The *Form Wizard* group in *Settings > User roles* gets

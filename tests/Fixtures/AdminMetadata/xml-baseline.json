@@ -1,0 +1,817 @@
+{
+    "lists": {
+        "fw_forms_list": {
+            "fields": [
+                {
+                    "name": "id",
+                    "label": "yiggle_form_wizard.admin.id",
+                    "type": "string",
+                    "visibility": "no",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "title",
+                    "label": "yiggle_form_wizard.form.title",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "places",
+                    "label": "yiggle_form_wizard.form.places",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "enabled",
+                    "label": "yiggle_form_wizard.form.enabled",
+                    "type": "bool",
+                    "visibility": "yes",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "trashedAt",
+                    "label": "TrashedAt",
+                    "type": "string",
+                    "visibility": "never",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                }
+            ],
+            "descriptors": {
+                "id": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "yiggle_form_wizard.admin.id",
+                    "searchability": "never",
+                    "fieldName": "uuid",
+                    "entityName": "App\\Entity\\Form",
+                    "joins": []
+                },
+                "title": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "yiggle_form_wizard.form.title",
+                    "searchability": "yes",
+                    "fieldName": "title",
+                    "entityName": "App\\Entity\\Form",
+                    "joins": []
+                },
+                "places": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "yiggle_form_wizard.form.places",
+                    "searchability": "never",
+                    "fieldName": "availabilitySettings.maxRegistrations",
+                    "entityName": "App\\Entity\\Form",
+                    "joins": []
+                },
+                "enabled": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "yiggle_form_wizard.form.enabled",
+                    "searchability": "never",
+                    "fieldName": "enabled",
+                    "entityName": "App\\Entity\\Form",
+                    "joins": []
+                },
+                "trashedAt": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "TrashedAt",
+                    "searchability": "never",
+                    "fieldName": "trashedAt",
+                    "entityName": "App\\Entity\\Form",
+                    "joins": []
+                }
+            }
+        },
+        "fw_submissions_list": {
+            "fields": [
+                {
+                    "name": "id",
+                    "label": "yiggle_form_wizard.submission.reference",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "createdAt",
+                    "label": "yiggle_form_wizard.submission.date",
+                    "type": "datetime",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "date",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "email",
+                    "label": "yiggle_form_wizard.submission.email",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "total",
+                    "label": "yiggle_form_wizard.submission.total",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "status",
+                    "label": "yiggle_form_wizard.submission.status",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "select",
+                    "filterTypeParameters": {
+                        "options": {
+                            "submitted": "yiggle_form_wizard.submission.filter.status.submitted",
+                            "awaiting_payment": "yiggle_form_wizard.submission.filter.status.awaiting_payment",
+                            "completed": "yiggle_form_wizard.submission.filter.status.completed",
+                            "cancelled": "yiggle_form_wizard.submission.filter.status.cancelled"
+                        }
+                    },
+                    "width": "shrink"
+                },
+                {
+                    "name": "confirmation",
+                    "label": "yiggle_form_wizard.submission.confirmation.title",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "handled",
+                    "label": "yiggle_form_wizard.submission.handled",
+                    "type": "bool",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "boolean",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                }
+            ],
+            "descriptors": {
+                "id": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.reference",
+                    "searchability": "yes",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "createdAt": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.date",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "email": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.email",
+                    "searchability": "yes",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "total": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.total",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "status": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.status",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "confirmation": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.confirmation.title",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "handled": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.handled",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                }
+            }
+        },
+        "fw_unconfirmed_submissions_list": {
+            "fields": [
+                {
+                    "name": "id",
+                    "label": "yiggle_form_wizard.processing.columns.reference",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "createdAt",
+                    "label": "yiggle_form_wizard.submission.date",
+                    "type": "datetime",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "form",
+                    "label": "yiggle_form_wizard.processing.columns.form",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "status",
+                    "label": "yiggle_form_wizard.submission.status",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                }
+            ],
+            "descriptors": {
+                "id": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.reference",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "createdAt": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.date",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "form": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.form",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "status": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.status",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                }
+            }
+        },
+        "fw_failed_messages_list": {
+            "fields": [
+                {
+                    "name": "id",
+                    "label": "yiggle_form_wizard.processing.columns.id",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "failedAt",
+                    "label": "yiggle_form_wizard.processing.columns.failed_at",
+                    "type": "datetime",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "message",
+                    "label": "yiggle_form_wizard.processing.columns.message",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "form",
+                    "label": "yiggle_form_wizard.processing.columns.form",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "reference",
+                    "label": "yiggle_form_wizard.processing.columns.reference",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "retries",
+                    "label": "yiggle_form_wizard.processing.columns.retries",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "error",
+                    "label": "yiggle_form_wizard.processing.columns.error",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "errorClass",
+                    "label": "yiggle_form_wizard.processing.columns.error_class",
+                    "type": "string",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                }
+            ],
+            "descriptors": {
+                "id": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.id",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "failedAt": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.failed_at",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "message": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.message",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "form": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.form",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "reference": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.reference",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "retries": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.retries",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "error": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.error",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "errorClass": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.processing.columns.error_class",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                }
+            }
+        },
+        "fw_discount_codes_list": {
+            "fields": [
+                {
+                    "name": "code",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.code",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
+                },
+                {
+                    "name": "discount",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.discount",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "validUntil",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.valid_until",
+                    "type": "datetime",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "uses",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.uses",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "forms",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.forms",
+                    "type": "string",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
+                    "name": "active",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.active",
+                    "type": "bool",
+                    "visibility": "always",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                }
+            ],
+            "descriptors": {
+                "code": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.commerce.discount_codes.code",
+                    "searchability": "yes",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "discount": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.commerce.discount_codes.discount",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "validUntil": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.commerce.discount_codes.valid_until",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "uses": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.commerce.discount_codes.uses",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "forms": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.commerce.discount_codes.forms",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "active": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.commerce.discount_codes.active",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                }
+            }
+        }
+    },
+    "forms": {
+        "fw_form_add": {
+            "items": [
+                {
+                    "name": "general",
+                    "kind": "section",
+                    "label": "yiggle_form_wizard.form.settings.add.title",
+                    "description": "yiggle_form_wizard.form.settings.add.info",
+                    "colspan": 12,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "items": [
+                        {
+                            "name": "title",
+                            "kind": "field",
+                            "label": "yiggle_form_wizard.form.title",
+                            "description": null,
+                            "colspan": 8,
+                            "visibleCondition": null,
+                            "disabledCondition": null,
+                            "type": "text_line",
+                            "required": true,
+                            "defaultType": null,
+                            "options": [],
+                            "types": []
+                        }
+                    ]
+                }
+            ],
+            "schema": []
+        },
+        "fw_form_steps": {
+            "items": [],
+            "schema": []
+        },
+        "fw_discount_code_details": {
+            "items": [
+                {
+                    "name": "code",
+                    "kind": "field",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.code",
+                    "description": "yiggle_form_wizard.commerce.discount_codes.code_info",
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "text_line",
+                    "required": true,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                },
+                {
+                    "name": "active",
+                    "kind": "field",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.active",
+                    "description": null,
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "checkbox",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "default_value",
+                            "type": "string",
+                            "value": true,
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
+                    "name": "type",
+                    "kind": "field",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.type",
+                    "description": null,
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "single_select",
+                    "required": true,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "default_value",
+                            "type": "string",
+                            "value": "percentage",
+                            "title": null
+                        },
+                        {
+                            "name": "values",
+                            "type": "collection",
+                            "value": [
+                                {
+                                    "name": "percentage",
+                                    "type": null,
+                                    "value": null,
+                                    "title": "yiggle_form_wizard.commerce.discount_codes.type_percentage"
+                                },
+                                {
+                                    "name": "fixed",
+                                    "type": null,
+                                    "value": null,
+                                    "title": "yiggle_form_wizard.commerce.discount_codes.type_fixed"
+                                }
+                            ],
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
+                    "name": "value",
+                    "kind": "field",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.value",
+                    "description": "yiggle_form_wizard.commerce.discount_codes.value_info",
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "number",
+                    "required": true,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "min",
+                            "type": "string",
+                            "value": 0,
+                            "title": null
+                        },
+                        {
+                            "name": "step",
+                            "type": "string",
+                            "value": "0.01",
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
+                    "name": "validFrom",
+                    "kind": "field",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.valid_from",
+                    "description": null,
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "datetime",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                },
+                {
+                    "name": "validUntil",
+                    "kind": "field",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.valid_until",
+                    "description": null,
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "datetime",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                },
+                {
+                    "name": "maxUses",
+                    "kind": "field",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.max_uses",
+                    "description": "yiggle_form_wizard.commerce.discount_codes.max_uses_info",
+                    "colspan": 6,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "number",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "min",
+                            "type": "string",
+                            "value": 1,
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
+                    "name": "forms",
+                    "kind": "field",
+                    "label": "yiggle_form_wizard.commerce.discount_codes.forms",
+                    "description": "yiggle_form_wizard.commerce.discount_codes.forms_info",
+                    "colspan": 12,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "wizard_selection",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [],
+                    "types": []
+                }
+            ],
+            "schema": []
+        }
+    }
+}

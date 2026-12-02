@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
@@ -30,6 +32,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvi
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
@@ -56,6 +59,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // a host's own sections (ADR 016).
     $builder->registerForAutoconfiguration(FormSettingsSectionInterface::class)
         ->addTag(FormSettingsSectionInterface::TAG);
+    $builder->registerForAutoconfiguration(AdminListInterface::class)
+        ->addTag(AdminListInterface::TAG);
+    $builder->registerForAutoconfiguration(AdminFormInterface::class)
+        ->addTag(AdminFormInterface::TAG);
 
     $services = $container->services();
 
@@ -101,6 +108,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',
             '../../src/Form/Application/Admin/MessageHandler/'
         );
+
+        // The forms list controller reads its field descriptors here instead of from Sulu's XML lists.
+        $services->alias('yiggle_form_wizard.admin.lists', AdminLists::class);
 
         $services->get(RenderVariantProviderValuesProvider::class)->public();
         $services->get(FormLocaleValuesProvider::class)->public();

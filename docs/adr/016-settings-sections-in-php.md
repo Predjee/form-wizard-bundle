@@ -1,4 +1,4 @@
-# ADR 016: Define every form settings section in PHP through one extension point
+# ADR 016: Define every form settings section, admin list and admin form in PHP
 
 ## Status
 
@@ -75,7 +75,18 @@ Constraints:
    name). No extra configuration keys.
 7. **Removed:** the settings XML files (`fw_form_details.xml`, `fw_form_email.xml`, `fw_form_payment.xml`),
    `WizardFormAdminSectionInterface`, `WizardFormAdminSections` and the visitors that only patched those forms.
-   `fw_form_add.xml` (title only) and `fw_form_steps.xml` (builder) are not settings tabs and stay XML.
+   `fw_form_add.xml` (title only) and `fw_form_steps.xml` (builder) were left as XML at first; point 8 moved them.
+8. **Every other admin list and form follows the same pattern** (FW-949). A list is an `AdminListInterface` service
+   (`key()`, `build(AdminListBuilder)`), a form that is not a settings tab an `AdminFormInterface` service (`key()`,
+   `build(AdminFormBuilder)`, with the field kinds of point 3), both `@api` in `Form\Application\Admin\Metadata`,
+   autoconfigured, and implemented by the context that owns the screen (`FormsList`, `SubmissionsList`,
+   `DiscountCodeForm`, ...). `AdminLists` (list metadata loader and field descriptor factory, so the forms list
+   controller reads its Doctrine field descriptors from the same definition) and `AdminFormMetadataLoader` serve
+   them before Sulu's XML loaders; `AdminListMetadataFactory` and `SettingsMetadataFactory` are the only classes
+   that know Sulu's metadata. A list that depends on an optional context leaves its columns out itself
+   (`SubmissionsList` without Commerce) instead of a list visitor. Duplicate keys fail at container compile time
+   (`AdminMetadataKeysPass`); a host replaces or extends a list or form by decorating its service. The bundle ships
+   no `config/lists/` or `config/forms/` and no longer adds them to Sulu's directories.
 
 ```mermaid
 flowchart LR
@@ -126,7 +137,9 @@ caught at build time instead of silently overwriting each other.
 `fw_form_details` / `fw_form_email` / `fw_form_payment` must be rewritten as a section (UPGRADE.md shows the
 before/after; stored data does not change). The builder is bundle code to maintain and must grow when a section needs
 a Sulu field option it does not cover yet; the custom field kind is the escape hatch meanwhile. Field layout is no
-longer readable in one XML file; the metadata parity test and the user guide take over that role.
+longer readable in one XML file; the metadata parity test and the user guide take over that role. Point 8 adds a
+second BC break: a host list or form XML with a bundle key (typically an extra column on `fw_forms_list`) becomes a
+decorator of the bundle's list or form.
 
 ## Alternatives considered
 
@@ -141,8 +154,9 @@ longer readable in one XML file; the metadata parity test and the user guide tak
 
 ## Affected contexts
 
-`Form` (interface, builder, loader, `FormSettingsSections`, its own sections; Application and Infrastructure),
-`Mail`, `Commerce`, `Webhook` (their sections), `Shared` (none expected).
+`Form` (interfaces, builders, loaders, `FormSettingsSections`, its own sections, lists and forms; Application and
+Infrastructure), `Mail`, `Webhook` (their sections), `Commerce` (its sections, list and form), `Submission` and
+`Processing` (their lists), `Shared` (none expected).
 
 ## Enforcement
 
@@ -154,5 +168,8 @@ longer readable in one XML file; the metadata parity test and the user guide tak
 - `tests/Functional/Form/FormRoundTripFunctionalTest.php`: stored values identical after a save through every tab.
 - The ADR 005 test keeps `FormSettingsSectionInterface` and `SettingsSectionBuilder` `@api` and their implementations
   `@internal`.
-- Code review: no new `config/forms/*.xml` for settings tabs and no `FormMetadataVisitorInterface` on settings forms;
-  a test cannot tell a deliberate exception from a regression here.
+- Admin metadata parity test (`tests/Integration/Form/AdminMetadataParityTest.php`): every list's metadata and field
+  descriptors and every form's metadata and schema match a fixture captured from the XML before FW-949;
+  `AdminMetadataKeysPassTest` covers duplicate keys.
+- Code review: no new `config/lists/*.xml` or `config/forms/*.xml`, and no metadata visitor on the bundle's own lists
+  and forms; a test cannot tell a deliberate exception from a regression here.

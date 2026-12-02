@@ -9,13 +9,14 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsField;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsFieldOption;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
- * The only place that turns settings sections into Sulu form metadata (ADR 016).
+ * The only place that turns settings sections and admin forms into Sulu form metadata (ADR 016).
  *
  * @internal
  */
@@ -34,6 +35,32 @@ final readonly class SettingsMetadataFactory
      */
     public function section(SettingsSectionBuilder $builder, string $sectionKey, string $locale): SectionMetadata
     {
+        return $this->plainSection($builder, $locale, $sectionKey);
+    }
+
+    /**
+     * Without schema; the loader adds it, because only Sulu's schema provider knows the field types.
+     */
+    public function form(AdminFormBuilder $builder, string $key, string $locale): FormMetadata
+    {
+        $form = new FormMetadata();
+        $form->setKey($key);
+        foreach ($builder->items() as $item) {
+            $form->addItem($item instanceof SettingsSectionBuilder ? $this->plainSection($item, $locale) : $this->field($item, $locale));
+        }
+
+        return $form;
+    }
+
+    public static function disabledFor(string $readOnlyKey, ?string $condition = null): string
+    {
+        $readOnly = \sprintf('(%1$s && %2$s in %1$s)', FormSettingsSections::READ_ONLY_KEY, json_encode($readOnlyKey, \JSON_THROW_ON_ERROR));
+
+        return $condition === null ? $readOnly : \sprintf('(%s) || %s', $condition, $readOnly);
+    }
+
+    private function plainSection(SettingsSectionBuilder $builder, string $locale, ?string $readOnlyKey = null): SectionMetadata
+    {
         $section = new SectionMetadata($builder->name());
         if ($builder->titleKey() !== null) {
             $section->setLabel($this->trans($builder->titleKey(), $locale), $locale);
@@ -43,18 +70,13 @@ final readonly class SettingsMetadataFactory
         }
         foreach ($builder->fields() as $field) {
             $metadata = $this->field($field, $locale);
-            $metadata->setDisabledCondition(self::disabledFor($sectionKey, $field->disabledCondition()));
+            if ($readOnlyKey !== null) {
+                $metadata->setDisabledCondition(self::disabledFor($readOnlyKey, $field->disabledCondition()));
+            }
             $section->addItem($metadata);
         }
 
         return $section;
-    }
-
-    public static function disabledFor(string $readOnlyKey, ?string $condition = null): string
-    {
-        $readOnly = \sprintf('(%1$s && %2$s in %1$s)', FormSettingsSections::READ_ONLY_KEY, json_encode($readOnlyKey, \JSON_THROW_ON_ERROR));
-
-        return $condition === null ? $readOnly : \sprintf('(%s) || %s', $condition, $readOnly);
     }
 
     private function field(SettingsField $field, string $locale): FieldMetadata

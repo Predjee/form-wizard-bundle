@@ -16,6 +16,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
 use Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
 use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
@@ -74,6 +75,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $container->addCompilerPass(new SetupCheckFactsPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.
         $container->addCompilerPass(new SettingsSectionKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
+        $container->addCompilerPass(new AdminMetadataKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
         $container->addCompilerPass(new UniqueTaggedKeysPass([
             AsWizardFieldType::TAG => 'key',
             AsPaymentProvider::TAG => 'alias',

@@ -9,11 +9,20 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Compiler\RegisterAutoconfigureAttributesPass;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormAddForm;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
@@ -24,13 +33,16 @@ use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterSection;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
 
 /**
- * ADR 016: in a Sulu host every bundle section and a host's own section are tagged without configuration, and the
- * Commerce sections only exist with Commerce.
+ * ADR 016: in a Sulu host every bundle section, list and form and a host's own section are tagged without
+ * configuration, and the Commerce ones only exist with Commerce.
  */
 final class SettingsSectionsRegistrationTest extends TestCase
 {
@@ -43,6 +55,12 @@ final class SettingsSectionsRegistrationTest extends TestCase
     private const array COMMERCE = [
         PaymentSection::class, PaymentTextsSection::class, DiscountCodesSection::class, PaymentMailsSection::class,
     ];
+
+    private const array CORE_LISTS = [
+        FormsList::class, SubmissionsList::class, UnconfirmedSubmissionsList::class, FailedMessagesList::class,
+    ];
+
+    private const array CORE_FORMS = [FormAddForm::class, FormStepsForm::class];
 
     /**
      * @return iterable<string, array{bool}>
@@ -67,6 +85,23 @@ final class SettingsSectionsRegistrationTest extends TestCase
         self::assertTrue($builder->getDefinition(SettingsFormMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
     }
 
+    #[DataProvider('commerceStates')]
+    public function testBundleListsAndFormsAreTaggedAndCommerceOnlyWithCommerce(bool $commerce): void
+    {
+        $builder = $this->hostContainer($commerce);
+
+        self::assertSame(
+            self::sorted($commerce ? [...self::CORE_LISTS, DiscountCodesList::class] : self::CORE_LISTS),
+            self::sorted(array_keys($builder->findTaggedServiceIds(AdminListInterface::TAG))),
+        );
+        self::assertSame(
+            self::sorted($commerce ? [...self::CORE_FORMS, DiscountCodeForm::class] : self::CORE_FORMS),
+            self::sorted(array_keys($builder->findTaggedServiceIds(AdminFormInterface::TAG))),
+        );
+        self::assertTrue($builder->getDefinition(AdminLists::class)->hasTag('sulu_admin.list_metadata_loader'));
+        self::assertTrue($builder->getDefinition(AdminFormMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
+    }
+
     public function testAHostSectionIsTaggedByAutoconfiguration(): void
     {
         $builder = $this->hostContainer(false, static function (ContainerBuilder $builder): void {
@@ -74,6 +109,18 @@ final class SettingsSectionsRegistrationTest extends TestCase
         });
 
         self::assertTrue($builder->getDefinition(CostCenterSection::class)->hasTag(FormSettingsSectionInterface::TAG));
+    }
+
+    /**
+     * @param list<string> $ids
+     *
+     * @return list<string>
+     */
+    private static function sorted(array $ids): array
+    {
+        sort($ids);
+
+        return $ids;
     }
 
     /**

@@ -39,17 +39,4 @@ return static function (ContainerBuilder $builder): void {
             ],
         ]);
     }
-
-    if (! $builder->hasExtension('sulu_admin')) {
-        return;
-    }
-
-    $builder->prependExtensionConfig('sulu_admin', [
-        'lists' => [
-            'directories' => [$bundlePath . '/config/lists'],
-        ],
-        'forms' => [
-            'directories' => [$bundlePath . '/config/forms'],
-        ],
-    ]);
 };
