@@ -23,6 +23,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Builder keyboard and screen reader support: after adding, moving, duplicating or deleting a step or field, keyboard focus stays on the item you work on instead of jumping to the top of the page, every change is announced to screen readers, focused buttons get a visible outline, and the field type search has a label.
 - Visual form builder on large forms: opening, selecting and reordering stay fast with hundreds of fields, because visibility rule checks and the problems overview are computed once per change instead of on every click.
 - Upgrade safety: CI upgrades a real 0.5.0 database and a 0.4.2 database to this version on MySQL 8.0 and MariaDB 10.11. Every form is then saved unchanged in the admin and submitted on the website, and existing submissions, payments, mails and webhook attempts must stay byte-identical.
+- Fresh-install safety: a nightly CI job installs the bundle into a clean Sulu 3 skeleton by following the installation guide step by step, builds the admin, runs `yiggle:form-wizard:check`, and creates, publishes and submits a form; a failure opens an issue for the maintainer.
 
 ### Changed
 - Form settings use switches for optional values: *Limit the number of registrations*, *Close the form on a date* and *Send people to another page after sending* show their value only when on, and turning one off clears it. *Send a mail to your organisation* and *Send a confirmation to the person who filled in the form* replace the negative *Do not send …* checkboxes. A switch that is on without a value is refused with a message naming what to fill in; the 422 response returns the setting as `property`. Stored values do not change.
@@ -47,6 +48,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.
 
 ### Fixed
+- Installation guide: installing without Flex now points to the recipe files on GitHub, because the Composer package does not contain `docs/`, and says how to register the bundle.
 - Forms with a *Quantity × price* field, or a number field with both a minimum and a maximum, no longer fail with a server error on the website. They now show one message, *Enter a value from … to …*, when a value is out of range. This was broken since 0.5.0.
 - A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.
 - The *Steps* tab no longer scrolls sideways: long step titles, field labels, URLs and option values wrap or are cut off with the full text on hover, and the builder switches to one column based on its own width, so also when the Sulu navigation is open.

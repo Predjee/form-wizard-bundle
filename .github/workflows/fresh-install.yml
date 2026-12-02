@@ -1,0 +1,169 @@
+name: Fresh install
+
+# Installs the bundle into a clean Sulu 3 skeleton by following docs/user/installation.md step by step (FW-921).
+# A step that has to differ from the docs is a docs bug: fix the docs, not this workflow.
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/fresh-install.yml'
+      - 'tests/FreshInstall/**'
+      - 'docs/user/installation.md'
+      - 'docs/recipe/**'
+      - 'config/**'
+      - 'migrations/**'
+      - 'assets/**'
+      - 'composer.json'
+      - '.gitattributes'
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-install:
+    name: Sulu skeleton · PHP 8.4
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      # A real environment variable, so the dev and test environments (".env.local" is not read in test) both use it.
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/su_fresh?serverVersion=8.0.32&charset=utf8mb4
+      COMPOSER_NO_INTERACTION: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bundle
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, zip, pdo_mysql, pdo_sqlite
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Package the bundle as Packagist ships it
+        # git archive honours export-ignore, so the job sees exactly what a release contains.
+        run: |
+          mkdir dist
+          git -C bundle archive --format=tar --prefix=form-wizard-bundle/ HEAD | tar -x -C dist
+
+      - name: Create the Sulu skeleton
+        run: |
+          composer create-project sulu/skeleton:'^3.0' project --no-progress
+          cd project
+          bin/adminconsole sulu:build dev --no-interaction
+          APP_ENV=test bin/adminconsole sulu:build dev --no-interaction
+
+      - name: 'Docs: starting from the Sulu skeleton'
+        working-directory: project
+        run: |
+          composer require symfony/asset-mapper symfony/doctrine-messenger --no-progress
+          sed -i "s|^    {% block style %}{% endblock %}|    {% block importmap %}{{ importmap('app') }}{% endblock %}\n&|" templates/base.html.twig
+          grep -q "importmap('app')" templates/base.html.twig
+
+      - name: 'Docs 1: install the bundle'
+        working-directory: project
+        # recipes-contrib still serves the older 0.2 recipe (FW-813), so contrib recipes stay off and the recipe under
+        # test is applied from docs/recipe/ the way Flex applies it.
+        run: |
+          composer config repositories.form-wizard '{"type": "path", "url": "../dist/form-wizard-bundle", "options": {"symlink": false, "versions": {"yiggle/form-wizard-bundle": "1.0.0"}}}'
+          composer config extra.symfony.allow-contrib false
+          composer require yiggle/form-wizard-bundle --no-progress
+          php ../bundle/tests/FreshInstall/apply-recipe.php ../bundle/docs/recipe/0.5 .
+          bin/console cache:clear
+          grep -q 'stimulus_bootstrap' assets/app.js || { echo '::error::assets/app.js does not import stimulus_bootstrap.js'; exit 1; }
+          grep -q '@yiggle/form-wizard-bundle' assets/controllers.json || { echo '::error::Flex did not register the Stimulus controllers'; exit 1; }
+
+      - name: 'Docs 2: create the tables'
+        working-directory: project
+        run: |
+          bin/console doctrine:migrations:migrate --no-interaction
+          APP_ENV=test bin/console doctrine:migrations:migrate --no-interaction
+          sql=$(bin/console doctrine:schema:update --dump-sql)
+          if grep -i 'fw_' <<< "$sql"; then echo '::error::The schema still differs from the migrations for fw_* tables'; exit 1; fi
+
+      - name: 'Docs 3: add the admin to the Sulu build'
+        working-directory: project/assets/admin
+        # sulu:admin:update-build asks questions a CI run cannot answer reliably; after them it runs exactly these.
+        run: |
+          jq '.dependencies["@yiggle/form-wizard-bundle"] = "file:../../vendor/yiggle/form-wizard-bundle/assets/admin/"' package.json > package.json.new
+          mv package.json.new package.json
+          echo "import '@yiggle/form-wizard-bundle';" >> app.js
+          npm install --no-audit --no-fund
+          npm run build
+          grep -rqs 'fw_steps_builder' ../../public/build/admin || { echo '::error::The builder field type is missing from the admin build'; exit 1; }
+
+      - name: 'Docs 4: enable the website controllers'
+        working-directory: project
+        run: |
+          sed -i "s|^    {% block style %}{% endblock %}|    <link rel=\"stylesheet\" href=\"{{ asset('yiggle/form-wizard-bundle/form_wizard.css') }}\">\n&|" templates/base.html.twig
+          grep -q 'form_wizard.css' templates/base.html.twig
+
+      - name: 'Docs 5: route the background messages'
+        working-directory: project
+        run: |
+          php -r '
+            require "vendor/autoload.php";
+            $file = "config/packages/messenger.yaml";
+            $config = Symfony\Component\Yaml\Yaml::parseFile($file);
+            $config["framework"]["messenger"]["failure_transport"] = "failed";
+            $config["framework"]["messenger"]["transports"]["failed"] = "doctrine://default?queue_name=failed";
+            foreach (["Submission\\Application\\Message\\ProcessSubmission", "Mail\\Application\\Message\\SendStatusMail", "Webhook\\Application\\Message\\SendWebhook"] as $message) {
+                $config["framework"]["messenger"]["routing"]["Yiggle\\FormWizardBundle\\" . $message] = "async";
+            }
+            file_put_contents($file, Symfony\Component\Yaml\Yaml::dump($config, 8, 4));
+          '
+          bin/console messenger:setup-transports
+          APP_ENV=test bin/console messenger:setup-transports
+
+      - name: 'Docs 7: check the setup'
+        working-directory: project
+        run: bin/console yiggle:form-wizard:check
+
+      - name: 'Docs 8: create, publish and submit a form'
+        working-directory: project
+        run: |
+          jq '."autoload-dev"."psr-4"["Yiggle\\FormWizardBundle\\Tests\\"] = "../bundle/tests/"' composer.json > composer.json.new
+          mv composer.json.new composer.json
+          composer dump-autoload
+          vendor/bin/phpunit ../bundle/tests/FreshInstall/FreshInstallSmokeTest.php
+
+      - name: Notify the maintainer
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Fresh-install job failed'
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --assignee "$GITHUB_REPOSITORY_OWNER" \
+              --body "Installing the bundle into a clean Sulu skeleton by following docs/user/installation.md failed: $RUN_URL"
+          fi

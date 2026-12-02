@@ -48,7 +48,10 @@ The Flex recipe enables the bundle and adds:
   `YIGGLE_FORM_WIZARD_MOLLIE_API_KEY` and `YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE` in `.env`.
 
 Without Flex, or when Composer reports *From auto-generated recipe* for the bundle (it then only enabled the bundle),
-copy the `config/` files from `docs/recipe/0.5/` in the bundle and add the variables to `.env.local`.
+copy the `config/` files from
+[`docs/recipe/0.5/`](https://github.com/Predjee/form-wizard-bundle/tree/main/docs/recipe/0.5) in the bundle's repository
+(the Composer package does not contain `docs/`), add the variables to `.env.local` and, without Flex, register
+`Yiggle\FormWizardBundle\YiggleFormWizardBundle::class => ['all' => true]` in `config/bundles.php`.
 
 Composer also installs `symfony/stimulus-bundle` and `symfony/ux-turbo`. Check that `assets/app.js` imports
 `./stimulus_bootstrap.js`; the Stimulus recipe adds it only when `assets/app.js` already exists.

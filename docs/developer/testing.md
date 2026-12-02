@@ -141,3 +141,10 @@ buses for unit tests. `tests/js/` tests the browser's condition rules and the ad
 `tests/Unit/Shared/PublicApiTest.php` keeps the `@api` boundary: it fails when an `@api` type exposes an
 `@internal` one, and when a page under `docs/developer/extending/`, `reference.md` or `testing.md` names an
 `@internal` type ([ADR 005](../adr/005-public-api-boundary.md)).
+
+`.github/workflows/fresh-install.yml` installs the bundle the way a site builder does: it creates a `sulu/skeleton`,
+requires the bundle from a `git archive` of the checkout (so `export-ignore` applies as on Packagist), follows
+[the installation guide](../user/installation.md) step by step, builds the admin and runs
+`tests/FreshInstall/FreshInstallSmokeTest.php` inside the skeleton. The job runs nightly and on pull requests that
+touch the installation; before a release, start it by hand (*Actions → Fresh install → Run workflow*). A step that has
+to differ from the guide is a docs bug: fix the guide.
