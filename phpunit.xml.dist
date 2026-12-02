@@ -22,6 +22,8 @@
     <testsuites>
         <testsuite name="YiggleFormWizardBundle Test Suite">
             <directory>tests</directory>
+            <!-- Runs inside a fresh Sulu skeleton in CI (.github/workflows/fresh-install.yml). -->
+            <exclude>tests/FreshInstall</exclude>
         </testsuite>
     </testsuites>
 </phpunit>

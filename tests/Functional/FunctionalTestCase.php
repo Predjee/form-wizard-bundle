@@ -32,7 +32,10 @@ abstract class FunctionalTestCase extends WebTestCase
 
     protected function tearDown(): void
     {
-        $this->em->close();
+        // A test skipped in setUp() never reaches the entity manager.
+        if (isset($this->em)) {
+            $this->em->close();
+        }
         parent::tearDown();
         static::ensureKernelShutdown();
 
