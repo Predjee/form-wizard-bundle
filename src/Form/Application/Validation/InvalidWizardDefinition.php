@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Form\Application\Validation;
 /**
  * Thrown when an admin submits a wizard definition that cannot be stored.
  *
- * Throw it from a `WizardFormAdminSectionInterface::write()` to answer with a readable 422. The optional step id,
+ * Throw it from a `FormSettingsSectionInterface::write()` to answer with a readable 422. The optional step id,
  * step field id and row field position let the visual builder point the editor to the part that needs a change; the
  * property names the form setting that needs one.
  *

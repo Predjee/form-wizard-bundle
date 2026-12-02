@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentMailsAdminSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSettingsAdminSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
 
@@ -26,11 +28,15 @@ return static function (ContainerConfigurator $container): void {
             'alias' => 'test',
         ]);
 
-    // The test kernel runs with enable_sulu off, so nothing discovers the interface's #[AutoconfigureTag].
-    $services->set(PaymentSettingsAdminSection::class)
-        ->tag(WizardFormAdminSectionInterface::TAG);
-    $services->set(PaymentMailsAdminSection::class)
-        ->tag(WizardFormAdminSectionInterface::TAG);
+    // The test kernel runs with enable_sulu off, so nothing loads the Sulu settings sections.
+    $services->set(PaymentSection::class)
+        ->tag(FormSettingsSectionInterface::TAG);
+    $services->set(DiscountCodesSection::class)
+        ->tag(FormSettingsSectionInterface::TAG);
+    $services->set(PaymentTextsSection::class)
+        ->tag(FormSettingsSectionInterface::TAG);
+    $services->set(PaymentMailsSection::class)
+        ->tag(FormSettingsSectionInterface::TAG);
     $services->set(PaymentSubmissionDetailContributor::class)
         ->tag(SubmissionDetailContributorInterface::TAG);
 

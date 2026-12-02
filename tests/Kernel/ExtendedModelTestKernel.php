@@ -6,8 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Kernel;
 
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSectionInterface;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterAdminSection;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterSection;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Entity\ExtendedWizardSubmission;
 
@@ -51,7 +51,7 @@ final class ExtendedModelTestKernel extends MinimalTestKernel
             ],
         ]);
 
-        $container->register(CostCenterAdminSection::class)
-            ->addTag(WizardFormAdminSectionInterface::TAG);
+        $container->register(CostCenterSection::class)
+            ->addTag(FormSettingsSectionInterface::TAG);
     }
 }

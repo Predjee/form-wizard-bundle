@@ -34,6 +34,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - The visual form builder is the default editor of the *Steps* tab (`yiggle_form_wizard.admin.form_editor` defaults to `builder`). Existing installs get it after upgrading and rebuilding the Sulu admin, without config changes; stored forms and submissions do not change. Set `form_editor: blocks` to switch back; see [UPGRADE.md](UPGRADE.md).
 - The visibility rule of a field in the block editor is titled *When to show this field?* (was *When to show?*).
 - A step field moved to another step keeps its uuid and settings on save. `WizardStep::removeStepField()` no longer deletes the step field through orphan removal; see [UPGRADE.md](UPGRADE.md).
+- **BC break:** every form settings section is a `FormSettingsSectionInterface` service (ADR 016), for the bundle and for hosts alike. The tabs use the form keys `fw_form_settings`, `fw_form_emails` and `fw_form_payment`; the XML files `fw_form_details.xml`, `fw_form_email.xml` and `fw_form_payment.xml`, host XML for those tabs and `WizardFormAdminSectionInterface` are gone. Editors see the same screens; stored values, the admin API and the database do not change. See [UPGRADE.md](UPGRADE.md).
 
 ### Deprecated
 - The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.
@@ -41,6 +42,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 ### Fixed
 - A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.
 - The *Steps* tab no longer scrolls sideways: long step titles, field labels, URLs and option values wrap or are cut off with the full text on hover, and the builder switches to one column based on its own width, so also when the Sulu navigation is open.
+- Payment settings and payment mails are read and saved in a Sulu host: their admin sections were never tagged there, as the interface sat in a directory the container does not scan.
 
 ## [0.5.0] - Unreleased
 

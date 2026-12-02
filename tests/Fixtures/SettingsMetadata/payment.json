@@ -1,0 +1,297 @@
+[
+    {
+        "name": "payment",
+        "kind": "section",
+        "label": "yiggle_form_wizard.commerce.payment.title",
+        "description": "yiggle_form_wizard.commerce.payment.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "paymentMode",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.payment.visitors",
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": true,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "default_value",
+                        "type": "string",
+                        "value": "none",
+                        "title": null
+                    },
+                    {
+                        "name": "values",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "none",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.commerce.payment.do_not_pay"
+                            },
+                            {
+                                "name": "required",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.commerce.payment.pay"
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "fixedAmount",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.payment.amount",
+                "description": "yiggle_form_wizard.commerce.payment.amount_info",
+                "colspan": 4,
+                "visibleCondition": "paymentMode != \"none\"",
+                "disabledCondition": null,
+                "type": "number",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "paymentProvider",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.payment.provider",
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": "paymentMode != \"none\"",
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "values",
+                        "type": "expression",
+                        "value": "service('Yiggle\\\\FormWizardBundle\\\\Commerce\\\\Infrastructure\\\\Sulu\\\\PaymentProviderValuesProvider').getValues()",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "currency",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.currency",
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": "paymentMode != \"none\"",
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "default_value",
+                        "type": "string",
+                        "value": "EUR",
+                        "title": null
+                    },
+                    {
+                        "name": "values",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "EUR",
+                                "type": null,
+                                "value": null,
+                                "title": "EUR"
+                            },
+                            {
+                                "name": "USD",
+                                "type": null,
+                                "value": null,
+                                "title": "USD"
+                            },
+                            {
+                                "name": "GBP",
+                                "type": null,
+                                "value": null,
+                                "title": "GBP"
+                            },
+                            {
+                                "name": "CHF",
+                                "type": null,
+                                "value": null,
+                                "title": "CHF"
+                            },
+                            {
+                                "name": "SEK",
+                                "type": null,
+                                "value": null,
+                                "title": "SEK"
+                            },
+                            {
+                                "name": "NOK",
+                                "type": null,
+                                "value": null,
+                                "title": "NOK"
+                            },
+                            {
+                                "name": "DKK",
+                                "type": null,
+                                "value": null,
+                                "title": "DKK"
+                            },
+                            {
+                                "name": "PLN",
+                                "type": null,
+                                "value": null,
+                                "title": "PLN"
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "showReceipt",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.show_receipt",
+                "description": "yiggle_form_wizard.commerce.show_receipt_info",
+                "colspan": 8,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "payment_texts",
+        "kind": "section",
+        "label": "yiggle_form_wizard.commerce.payment_texts.title",
+        "description": "yiggle_form_wizard.commerce.payment_texts.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "paymentPendingTitle",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.payment_pending_title",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_line",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "paymentPendingText",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.payment_pending_text",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_area",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "paymentFailedTitle",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.payment_failed_title",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_line",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "paymentFailedText",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.payment_failed_text",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_area",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "discount_codes",
+        "kind": "section",
+        "label": "yiggle_form_wizard.commerce.discount_codes.title",
+        "description": "yiggle_form_wizard.commerce.discount_codes.section_info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "discountCodesEnabled",
+                "kind": "field",
+                "label": "yiggle_form_wizard.commerce.discount_codes_enabled",
+                "description": "yiggle_form_wizard.commerce.discount_codes_enabled_info",
+                "colspan": 8,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "discountCodesLink",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_view_link",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "view",
+                        "type": "string",
+                        "value": "yiggle_form_wizard.discount_codes_list",
+                        "title": null
+                    },
+                    {
+                        "name": "label",
+                        "type": "string",
+                        "value": "yiggle_form_wizard.commerce.discount_codes.manage",
+                        "title": null
+                    }
+                ],
+                "types": []
+            }
+        ]
+    }
+]

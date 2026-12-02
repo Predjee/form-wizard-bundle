@@ -2,22 +2,72 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
+namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
- * The payment failed and payment reminder mails of the form admin. They are stored in the form's mail settings
+ * The payment failed and payment reminder mails on the emails tab. They are stored in the form's mail settings
  * under their lifecycle mail key, so only the admin fields live here.
  *
  * @internal
  */
-final readonly class PaymentMailsAdminSection implements WizardFormAdminSectionInterface
+final readonly class PaymentMailsSection implements FormSettingsSectionInterface
 {
+    #[\Override]
+    public static function key(): string
+    {
+        return 'commerce.payment_mails';
+    }
+
+    #[\Override]
+    public static function payloadKeys(): array
+    {
+        return [
+            'failedMailEnabled', 'failedMailSubject', 'failedMailText',
+            'reminderMailEnabled', 'reminderMailAfterHours', 'reminderMailSubject', 'reminderMailText',
+        ];
+    }
+
+    #[\Override]
+    public function tab(): string
+    {
+        return FormSettingsTab::EMAILS;
+    }
+
+    #[\Override]
+    public function position(): int
+    {
+        return 500;
+    }
+
+    #[\Override]
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
+    public function build(SettingsSectionBuilder $section): void
+    {
+        $section->title('yiggle_form_wizard.form.email.section_payment')
+            ->help('yiggle_form_wizard.form.email.section_payment_info');
+
+        $section->checkbox('failedMailEnabled', 'yiggle_form_wizard.form.email.payment_failed_mail');
+        self::mailFields($section, 'failedMail');
+
+        $section->checkbox('reminderMailEnabled', 'yiggle_form_wizard.form.email.payment_reminder_mail');
+        $section->number('reminderMailAfterHours', 'yiggle_form_wizard.form.email.payment_reminder_after')->colspan(4)
+            ->visibleWhen('reminderMailEnabled');
+        self::mailFields($section, 'reminderMail');
+    }
+
     #[\Override]
     public function read(WizardFormInterface $form): array
     {
@@ -79,5 +129,15 @@ final readonly class PaymentMailsAdminSection implements WizardFormAdminSectionI
             \is_string($text) && trim(strip_tags($text)) !== '' ? $text : null,
             \is_int($afterHours) ? $afterHours : $current->afterHours,
         );
+    }
+
+    private static function mailFields(SettingsSectionBuilder $section, string $prefix): void
+    {
+        $section->field($prefix . 'Subject', 'fw_mail_subject', 'yiggle_form_wizard.form.email.status_subject')
+            ->visibleWhen($prefix . 'Enabled')
+            ->help('yiggle_form_wizard.form.email.status_subject_info');
+        $section->field($prefix . 'Text', 'fw_mail_text', 'yiggle_form_wizard.form.email.status_text')
+            ->visibleWhen($prefix . 'Enabled')
+            ->help('yiggle_form_wizard.form.email.status_text_info');
     }
 }

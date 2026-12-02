@@ -25,8 +25,6 @@ final class CommerceAdminKeys
 
     public const string DISCOUNT_EDIT_VIEW = 'yiggle_form_wizard.discount_code_edit';
 
-    public const string FORM_PAYMENT = 'fw_form_payment';
-
     public const string PAYMENT_VIEW = FormAdminKeys::EDIT_VIEW . '.payment';
 
     private function __construct()

@@ -19,19 +19,17 @@ This value is deprecated and triggers a deprecation notice; the block editor is 
 
 ## 0.5 to 1.0: form settings
 
-**The *Details* tab is now *Settings*.** Route (`/details`), form key `fw_form_details` and every property name stay
-the same, so stored values and the admin API do not change. The sections are renamed and regrouped: `general`,
-`registering`, `after_sending`, `privacy`, `advanced` and `webhooks` (were `general`, `display_settings`,
-`registration`, `webhooks`, `website`). A host override of `config/forms/fw_form_details.xml` keeps working but shows
-its own sections; copy the bundle's file again to get the new grouping. The translation keys
+**The *Details* tab is now *Settings*.** The route (`/details`) and every property name stay the same, so stored
+values and the admin API do not change. The sections are renamed and regrouped: `general`, `registering`,
+`after_sending`, `privacy`, `advanced` and `webhooks` (were `general`, `display_settings`, `registration`, `webhooks`,
+`website`). The form key changed too; see *Settings sections in PHP* below. The translation keys
 `yiggle_form_wizard.form.display_settings`, `.website_configuration` and `.registration` are removed.
 
 **Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form
-opens on *Steps & fields*. A host that added fields to the add view through an override of `fw_form_details` sets them
-on the *Settings* tab after saving.
+opens on *Steps & fields*. Fields a host added to the add view are now set on the *Settings* tab after saving.
 
-**Tab order.** The form tabs get a `tabOrder` (`FormAdminKeys::TAB_*`): *Steps & fields* 1024, *Settings* 2048,
-*Email Settings* 3072, *Webhook log* 4096, *Submissions* 5120, *Insights* 6144. A host tab without an order sorts
+**Tab order.** The form tabs get a `tabOrder`: *Steps & fields* 1024, *Settings* 2048, *Email Settings* 3072,
+*Payment* 3584, *Webhook log* 4096, *Submissions* 5120, *Insights* 6144. A host tab without an order sorts
 first; give it one of the gaps to place it.
 
 **Switches for optional settings.** The admin payload has five derived booleans: `limitRegistrations`,
@@ -39,18 +37,73 @@ first; give it one of the gaps to place it.
 values on read and never stored, so nothing needs migrating. A `PUT` without them is saved as before; with them, a
 switch that is off clears its value (`maxRegistrations`, `openUntil`, `successLink`; `closedMessage` once both closing
 switches are off) and the send switches win over `disableAdminMails` / `disableCustomerMails`, which stay in the payload.
-A host override of `fw_form_details.xml` or `fw_form_email.xml` without the switches keeps working as before. The
-translation keys `yiggle_form_wizard.form.email.disable_admin` and `.disable_customer` are removed.
+The translation keys `yiggle_form_wizard.form.email.disable_admin` and `.disable_customer` are removed.
 
 **Payment has its own tab.** The payment properties `paymentMode`, `paymentProvider`, `currency`, `fixedAmount`,
 `showReceipt`, `discountCodesEnabled`, `paymentPendingTitle`, `paymentPendingText`, `paymentFailedTitle` and
-`paymentFailedText` moved from `fw_form_details.xml` to the new `config/forms/fw_form_payment.xml` (form key
-`CommerceAdminKeys::FORM_PAYMENT`, view `yiggle_form_wizard.form_edit.payment`, `FormAdminKeys::TAB_PAYMENT` 3584).
-Property names, the `fw_forms` resource and the admin payload stay the same. The tab is registered by `CommerceAdmin`,
-so it does not exist with `commerce.enabled: false`. A host override of `fw_form_details.xml` that still contains these
-properties shows them twice: remove them there and override `fw_form_payment.xml` instead. The translation keys
+`paymentFailedText` moved from the *Settings* tab to the new *Payment* tab (form key `fw_form_payment`, view
+`yiggle_form_wizard.form_edit.payment`). Property names, the `fw_forms` resource and the admin payload stay the same.
+The tab belongs to the payments module, so it does not exist with `commerce.enabled: false`. The translation keys
 `yiggle_form_wizard.form.settings.payment.*`, `yiggle_form_wizard.commerce.payment_mode` and
 `yiggle_form_wizard.commerce.fixed_amount` are removed.
+
+**Settings sections in PHP (BC break, no database change).** Every section on the *Settings*, *Emails* and *Payment*
+tabs is now a `FormSettingsSectionInterface` service ([ADR 016](docs/adr/016-settings-sections-in-php.md),
+[Own data](docs/developer/extending/own-data.md)). Stored values, property names and the admin payload do not change.
+
+- The bundle no longer ships `config/forms/fw_form_details.xml`, `fw_form_email.xml` and `fw_form_payment.xml`. The
+  tabs are served under the form keys `fw_form_settings`, `fw_form_emails` and `fw_form_payment`, and host XML with
+  those keys is not read. Move each field of an override into a section:
+
+  ```xml
+  <!-- before: config/forms/fw_form_details.xml -->
+  <section name="accounting">
+      <meta><title>app.accounting</title></meta>
+      <properties>
+          <property name="costCenter" type="text_line" colspan="6">
+              <meta><title>app.cost_center</title></meta>
+          </property>
+      </properties>
+  </section>
+  ```
+
+  ```php
+  // after: the build() method of your section
+  public function build(SettingsSectionBuilder $section): void
+  {
+      $section->title('app.accounting');
+      $section->text('costCenter', 'app.cost_center')->colspan(6);
+  }
+  ```
+
+- `WizardFormAdminSectionInterface` (tag `yiggle_form_wizard.admin.form_section`) is removed. Keep `read()` and
+  `write()` and add the rest of the section:
+
+  ```php
+  // before
+  final readonly class CostCenterAdminSection implements WizardFormAdminSectionInterface
+  {
+      public function read(WizardFormInterface $form): array { /* ... */ }
+      public function write(WizardFormInterface $form, array $payload): void { /* ... */ }
+  }
+
+  // after
+  final readonly class CostCenterSection implements FormSettingsSectionInterface
+  {
+      public static function key(): string { return 'app.cost_center'; }
+      public static function payloadKeys(): array { return ['costCenter']; }
+      public function tab(): string { return FormSettingsTab::SETTINGS; }
+      public function position(): int { return 950; }
+      public function isAvailable(): bool { return true; }
+      public function build(SettingsSectionBuilder $section): void { /* fields, see above */ }
+      public function read(WizardFormInterface $form): array { /* unchanged */ }
+      public function write(WizardFormInterface $form, array $payload): void { /* unchanged */ }
+  }
+  ```
+
+- Two sections that claim the same payload key now fail the container build instead of overwriting each other.
+- To change or drop a bundle section, decorate its service; a `FormMetadataVisitorInterface` that patched these
+  tabs has nothing to patch any more.
 
 ## 0.5 to 1.0: PHP API
 

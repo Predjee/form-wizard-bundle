@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Admin\CommerceAdmin;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
 
@@ -37,8 +39,8 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
 
     public function testPaymentPropertiesMovedFromSettingsToThePaymentTab(): void
     {
-        $settings = $this->propertyNames('fw_form_details.xml');
-        $payment = $this->propertyNames('fw_form_payment.xml');
+        $settings = $this->propertyNames(FormSettingsTab::SETTINGS);
+        $payment = $this->propertyNames(FormSettingsTab::PAYMENT);
 
         self::assertSame([], array_values(array_intersect(self::PAYMENT_PROPERTIES, $settings)));
         self::assertSame([], array_values(array_diff(self::PAYMENT_PROPERTIES, $payment)));
@@ -100,17 +102,21 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
     }
 
     /**
+     * Property names of a settings tab as the admin loads it (ADR 016).
+     *
      * @return list<string>
      */
-    private function propertyNames(string $file): array
+    private function propertyNames(string $tab): array
     {
-        $xml = simplexml_load_file(\dirname(__DIR__, 3) . '/config/forms/' . $file);
-        self::assertNotFalse($xml);
-        $xml->registerXPathNamespace('s', 'http://schemas.sulu.io/template/template');
-        $properties = $xml->xpath('//s:property/@name');
-        self::assertIsArray($properties);
+        $sections = self::getContainer()->get(FormSettingsSections::class);
+        self::assertInstanceOf(FormSettingsSections::class, $sections);
 
-        return array_values(array_map(static fn (\SimpleXMLElement $name): string => (string) $name, $properties));
+        $names = [];
+        foreach ($sections->forTab($tab) as $section) {
+            $names = [...$names, ...$section::payloadKeys()];
+        }
+
+        return $names;
     }
 
     /**

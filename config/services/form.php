@@ -13,8 +13,9 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormSettingsMapper;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
@@ -25,7 +26,6 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\EmailFieldProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
@@ -51,6 +51,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         }
     );
 
+    // Explicit, as the interface lives in an excluded directory where its attributes are never read; this also tags
+    // a host's own sections (ADR 016).
+    $builder->registerForAutoconfiguration(FormSettingsSectionInterface::class)
+        ->addTag(FormSettingsSectionInterface::TAG);
+
     $services = $container->services();
 
     $services->defaults()
@@ -63,6 +68,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Form/Application/Admin/',
             __DIR__ . '/../../src/Form/Infrastructure/Maker/',
             __DIR__ . '/../../src/Form/Infrastructure/Sulu/',
+            __DIR__ . '/../../src/Form/Infrastructure/Symfony/DependencyInjection/',
             __DIR__ . '/../../src/Form/UserInterface/Admin/Resource/',
             __DIR__ . '/../../src/Form/UserInterface/Controller/Admin/',
         ]);
@@ -78,7 +84,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Form/UserInterface/Controller/Admin/'
         );
         // The admin use case lives with its input DTOs, which the context service set excludes.
-        $services->set(WizardFormAdminSections::class);
+        $services->set(FormSettingsSections::class);
         $services->set(WizardFormListColumns::class);
         $services->set(AdminConditionParser::class);
         $services->set(FormSettingsMapper::class);
@@ -95,7 +101,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Form/Application/Admin/MessageHandler/'
         );
 
-        $services->get(EmailFieldProvider::class)->public();
         $services->get(RenderVariantProviderValuesProvider::class)->public();
         $services->get(FormLocaleValuesProvider::class)->public();
 

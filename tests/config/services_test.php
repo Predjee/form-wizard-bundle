@@ -14,18 +14,28 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler;
 use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
 use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\ConfirmationResendAdminController;
 use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\WizardTestMailController;
 use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
@@ -46,6 +56,7 @@ use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListen
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookAttemptAdminController;
 
 return static function (ContainerConfigurator $container): void {
@@ -81,7 +92,16 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(RatingFieldTypeHandler::class);
 
-    $services->set(WizardFormAdminSections::class)
+    // The settings sections a Sulu host gets (ADR 016); the test kernel runs without enable_sulu.
+    foreach ([
+        FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class, FormPrivacySection::class,
+        FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class, MailBrandingSection::class,
+        AdminMailSection::class, CustomerMailSection::class,
+    ] as $section) {
+        $services->set($section)->tag(FormSettingsSectionInterface::TAG);
+    }
+
+    $services->set(FormSettingsSections::class)
         ->autowire();
 
     $services->set(WizardFormListColumns::class)

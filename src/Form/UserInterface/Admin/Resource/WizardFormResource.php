@@ -20,7 +20,7 @@ final readonly class WizardFormResource implements \JsonSerializable
      * @param SuccessLink|null $successLink
      * @param array<int, array{email: string, name: string|null, receiverType: string, type: string, conditions: array<string, mixed>|null}> $receivers
      * @param array<int, WizardStepResource> $steps
-     * @param array<string, mixed> $sections fields of other contexts, see WizardFormAdminSectionInterface
+     * @param array<string, mixed> $sections values of the settings sections, see FormSettingsSectionInterface
      */
     public function __construct(
         public string $id,

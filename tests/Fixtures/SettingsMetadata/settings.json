@@ -1,0 +1,549 @@
+[
+    {
+        "name": "general",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.settings.general.title",
+        "description": "yiggle_form_wizard.form.settings.general.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "title",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.title",
+                "description": null,
+                "colspan": 8,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_line",
+                "required": true,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "published",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.published",
+                "description": "yiggle_form_wizard.form.published_info",
+                "colspan": 4,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "enabled",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.enabled",
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "locale",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.locale",
+                "description": "yiggle_form_wizard.form.locale_info",
+                "colspan": 8,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "default_value",
+                        "type": "string",
+                        "value": "default",
+                        "title": null
+                    },
+                    {
+                        "name": "values",
+                        "type": "expression",
+                        "value": "service('Yiggle\\\\FormWizardBundle\\\\Form\\\\Infrastructure\\\\Sulu\\\\Admin\\\\FormLocaleValuesProvider').getValues()",
+                        "title": null
+                    }
+                ],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "registering",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.settings.registering.title",
+        "description": "yiggle_form_wizard.form.settings.registering.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "limitRegistrations",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.switches.limit_registrations",
+                "description": "yiggle_form_wizard.form.switches.limit_registrations_info",
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "maxRegistrations",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.max_registrations",
+                "description": "yiggle_form_wizard.form.max_registrations_info",
+                "colspan": 6,
+                "visibleCondition": "limitRegistrations == true",
+                "disabledCondition": null,
+                "type": "number",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "min",
+                        "type": "string",
+                        "value": 1,
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "closeOnDate",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.switches.close_on_date",
+                "description": "yiggle_form_wizard.form.switches.close_on_date_info",
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "openUntil",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.open_until",
+                "description": "yiggle_form_wizard.form.open_until_info",
+                "colspan": 6,
+                "visibleCondition": "closeOnDate == true",
+                "disabledCondition": null,
+                "type": "datetime",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "closedMessage",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.closed_message",
+                "description": "yiggle_form_wizard.form.closed_message_info",
+                "colspan": 12,
+                "visibleCondition": "limitRegistrations == true || closeOnDate == true",
+                "disabledCondition": null,
+                "type": "text_editor",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "after_sending",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.settings.after_sending.title",
+        "description": "yiggle_form_wizard.form.settings.after_sending.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "successTitle",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.success_title",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_line",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "successText",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.success_text",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_editor",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "enable_all",
+                        "type": "string",
+                        "value": true,
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "redirectAfterSending",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.switches.redirect_after_sending",
+                "description": "yiggle_form_wizard.form.switches.redirect_after_sending_info",
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "successLink",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.success_link",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": "redirectAfterSending == true",
+                "disabledCondition": null,
+                "type": "link",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "showSummary",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.show_summary",
+                "description": "yiggle_form_wizard.form.show_summary_final_step",
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "privacy",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.settings.privacy.title",
+        "description": "yiggle_form_wizard.form.settings.privacy.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "retentionMonths",
+                "kind": "field",
+                "label": "yiggle_form_wizard.submission.retention.title",
+                "description": "yiggle_form_wizard.submission.retention.info",
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "default_value",
+                        "type": "string",
+                        "value": 12,
+                        "title": null
+                    },
+                    {
+                        "name": "values",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "default",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.submission.retention.default"
+                            },
+                            {
+                                "name": 3,
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.submission.retention.m3"
+                            },
+                            {
+                                "name": 6,
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.submission.retention.m6"
+                            },
+                            {
+                                "name": 12,
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.submission.retention.m12"
+                            },
+                            {
+                                "name": 24,
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.submission.retention.m24"
+                            },
+                            {
+                                "name": 0,
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.submission.retention.forever"
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "captchaEnabled",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.captcha",
+                "description": "yiggle_form_wizard.form.captcha_info",
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "advanced",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.settings.advanced.title",
+        "description": "yiggle_form_wizard.form.settings.advanced.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "renderVariant",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.render_variant",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "values",
+                        "type": "expression",
+                        "value": "service('Yiggle\\\\FormWizardBundle\\\\Form\\\\Infrastructure\\\\Sulu\\\\Admin\\\\RenderVariantProviderValuesProvider').getValues()",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "submitLabel",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.submit_label",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_line",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "webhooks",
+        "kind": "section",
+        "label": "yiggle_form_wizard.webhook.settings.title",
+        "description": "yiggle_form_wizard.webhook.settings.info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "webhooks",
+                "kind": "field",
+                "label": "yiggle_form_wizard.webhook.settings.title",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "block",
+                "required": false,
+                "defaultType": "webhook",
+                "options": [],
+                "types": [
+                    {
+                        "name": "webhook",
+                        "title": "yiggle_form_wizard.webhook.settings.webhook",
+                        "items": [
+                            {
+                                "name": "url",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.webhook.settings.url",
+                                "description": null,
+                                "colspan": 12,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "url",
+                                "required": true,
+                                "defaultType": null,
+                                "options": [
+                                    {
+                                        "name": "schemes",
+                                        "type": "collection",
+                                        "value": [
+                                            {
+                                                "name": "https://",
+                                                "type": null,
+                                                "value": null,
+                                                "title": null
+                                            }
+                                        ],
+                                        "title": null
+                                    },
+                                    {
+                                        "name": "defaults",
+                                        "type": "collection",
+                                        "value": [
+                                            {
+                                                "name": "scheme",
+                                                "type": null,
+                                                "value": "https://",
+                                                "title": null
+                                            }
+                                        ],
+                                        "title": null
+                                    }
+                                ],
+                                "types": []
+                            },
+                            {
+                                "name": "events",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.webhook.settings.events",
+                                "description": null,
+                                "colspan": 6,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "select",
+                                "required": true,
+                                "defaultType": null,
+                                "options": [
+                                    {
+                                        "name": "values",
+                                        "type": "collection",
+                                        "value": [
+                                            {
+                                                "name": "submission.created",
+                                                "type": null,
+                                                "value": null,
+                                                "title": "yiggle_form_wizard.webhook.settings.event_created"
+                                            },
+                                            {
+                                                "name": "submission.completed",
+                                                "type": null,
+                                                "value": null,
+                                                "title": "yiggle_form_wizard.webhook.settings.event_completed"
+                                            }
+                                        ],
+                                        "title": null
+                                    }
+                                ],
+                                "types": []
+                            },
+                            {
+                                "name": "secret",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.webhook.settings.secret",
+                                "description": "yiggle_form_wizard.webhook.settings.secret_info",
+                                "colspan": 6,
+                                "visibleCondition": null,
+                                "disabledCondition": "true",
+                                "type": "text_line",
+                                "required": false,
+                                "defaultType": null,
+                                "options": [],
+                                "types": []
+                            },
+                            {
+                                "name": "id",
+                                "kind": "field",
+                                "label": null,
+                                "description": null,
+                                "colspan": 12,
+                                "visibleCondition": "false",
+                                "disabledCondition": null,
+                                "type": "text_line",
+                                "required": false,
+                                "defaultType": null,
+                                "options": [],
+                                "types": []
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+]

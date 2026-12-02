@@ -23,16 +23,12 @@ final class FormAdminKeys
 
     public const string LIST_KEY = 'fw_forms_list';
 
-    public const string FORM_DETAILS = 'fw_form_details';
-
     /**
      * Title-only form of the add view; the other settings follow once the form exists (ADR 015).
      */
     public const string FORM_ADD = 'fw_form_add';
 
     public const string FORM_STEPS = 'fw_form_steps';
-
-    public const string FORM_EMAIL = 'fw_form_email';
 
     public const string ROOT_VIEW = 'yiggle_form_wizard.root';
 

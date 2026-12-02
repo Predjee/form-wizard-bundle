@@ -93,7 +93,7 @@ final class WizardFieldMetadataVisitorTest extends TestCase
     public function testOtherFormsAreLeftAlone(): void
     {
         $form = new FormMetadata();
-        $form->setKey('fw_form_details');
+        $form->setKey('fw_form_settings');
 
         $this->visitor(WizardFieldMetadataVisitor::EDITOR_BUILDER)->visitFormMetadata($form, 'en');
 

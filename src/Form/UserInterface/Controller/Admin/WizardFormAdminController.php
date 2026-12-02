@@ -26,7 +26,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\CreateWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\ModifyWizardFormMessage;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Message\RemoveWizardFormMessage;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAdminSections;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
@@ -58,7 +58,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private readonly RestHelperInterface $restHelper,
-        private readonly WizardFormAdminSections $sections,
+        private readonly FormSettingsSections $sections,
         private readonly WizardFormListColumns $columns,
         #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
         private readonly string $formClass,

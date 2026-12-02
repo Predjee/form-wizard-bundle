@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
+
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsField;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsFieldOption;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+
+/**
+ * The only place that turns settings sections into Sulu form metadata (ADR 016).
+ *
+ * @internal
+ */
+final readonly class SettingsMetadataFactory
+{
+    private const string DOMAIN = 'admin';
+
+    public function __construct(
+        private TranslatorInterface $translator,
+    ) {
+    }
+
+    public function section(SettingsSectionBuilder $builder, string $locale): SectionMetadata
+    {
+        $section = new SectionMetadata($builder->name());
+        if ($builder->titleKey() !== null) {
+            $section->setLabel($this->trans($builder->titleKey(), $locale), $locale);
+        }
+        if ($builder->helpKey() !== null) {
+            $section->setDescription($this->trans($builder->helpKey(), $locale), $locale);
+        }
+        foreach ($builder->fields() as $field) {
+            $section->addItem($this->field($field, $locale));
+        }
+
+        return $section;
+    }
+
+    private function field(SettingsField $field, string $locale): FieldMetadata
+    {
+        $metadata = new FieldMetadata($field->name());
+        $metadata->setType($field->type());
+        $metadata->setColSpan($field->width());
+        $metadata->setRequired($field->isRequired());
+        $metadata->setVisibleCondition($field->visibleCondition());
+        $metadata->setDisabledCondition($field->disabledCondition());
+        $metadata->setDefaultType($field->defaultType());
+        if ($field->label() !== null) {
+            $metadata->setLabel($this->trans($field->label(), $locale), $locale);
+        }
+        if ($field->helpText() !== null) {
+            $metadata->setDescription($this->trans($field->helpText(), $locale), $locale);
+        }
+
+        foreach ($field->options() as $option) {
+            $metadata->addOption($this->option($option, $locale));
+        }
+
+        foreach ($field->blockTypes() as $blockType) {
+            $type = new FormMetadata();
+            $type->setKey($blockType->name());
+            if ($blockType->title() !== null) {
+                $type->setTitle($this->trans($blockType->title(), $locale), $locale);
+            }
+            foreach ($blockType->fields() as $child) {
+                $type->addItem($this->field($child, $locale));
+            }
+            $metadata->addType($type);
+        }
+
+        return $metadata;
+    }
+
+    private function option(SettingsFieldOption $option, string $locale): OptionMetadata
+    {
+        $metadata = new OptionMetadata();
+        $metadata->setName($option->name);
+        $metadata->setType($option->type);
+
+        if ($option->type !== SettingsFieldOption::COLLECTION) {
+            $metadata->setValue($option->value);
+
+            return $metadata;
+        }
+
+        foreach ($option->entries as $entry) {
+            $value = new OptionMetadata();
+            $value->setName($entry['name']);
+            $value->setValue($entry['value']);
+            if ($entry['title'] !== null) {
+                $value->setTitle($this->trans($entry['title'], $locale), $locale);
+            }
+            $metadata->addValueOption($value);
+        }
+
+        return $metadata;
+    }
+
+    private function trans(string $key, string $locale): string
+    {
+        return $this->translator->trans($key, [], self::DOMAIN, $locale);
+    }
+}

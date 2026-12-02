@@ -16,6 +16,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 
 /**
  * Discount codes tab next to the form list and the payment tab of a form, guarded by the form permission. Only
@@ -140,7 +141,7 @@ final class CommerceAdmin extends Admin
             $this->viewBuilderFactory
                 ->createFormViewBuilder(CommerceAdminKeys::PAYMENT_VIEW, '/payment')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(CommerceAdminKeys::FORM_PAYMENT)
+                ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::PAYMENT))
                 ->setTabTitle('yiggle_form_wizard.commerce.tabs.payment')
                 ->setTabOrder(FormAdminKeys::TAB_PAYMENT)
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.form_preview')])

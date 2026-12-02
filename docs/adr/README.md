@@ -26,6 +26,7 @@ reopen settled questions without new arguments.
 | [013](013-frontend-assets-per-context.md) | Ship website assets for AssetMapper without a build and admin assets as a Sulu admin package | Accepted | `Submission`, `Commerce`, `Form`, `Mail`, `Processing`, `Shared` |
 | [014](014-visual-form-builder.md) | Build the visual form builder as a Sulu field type that edits the existing `steps` value | Accepted | `Form`, `Submission` |
 | [015](015-settings-screens-for-editors.md) | Build every form settings screen as task-based tabs on Sulu form metadata, in the builder's pattern | Accepted | `Form`, `Mail`, `Webhook`, `Commerce`, `Submission`, `Shared` |
+| [016](016-settings-sections-in-php.md) | Define every form settings section in PHP through one extension point | Accepted | `Form`, `Mail`, `Commerce`, `Webhook` |
 
 ## Status legend
 

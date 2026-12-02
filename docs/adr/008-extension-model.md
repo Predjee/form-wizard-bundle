@@ -31,7 +31,8 @@ and documented in `docs/developer/extending/`.
 
 2. **Autoconfigured interfaces for contributions without a key.** Implementing the interface is enough; its
    `#[AutoconfigureTag]` adds the service to the place that reads them:
-   `WizardFormAdminSectionInterface`, `WizardFormListColumnInterface`, `SubmissionListColumnInterface`,
+   `FormSettingsSectionInterface` ([ADR 016](016-settings-sections-in-php.md)), `WizardFormListColumnInterface`,
+   `SubmissionListColumnInterface`,
    `LifecycleMailTypeProviderInterface` and `PersonalDataSectionInterface`. Interfaces with the same mechanism
    that are `@internal` (for example `SubmittedDataProcessorInterface`, `MailContextProviderInterface`,
    `ProcessingSignalProviderInterface`) are seams between contexts, used by Commerce ([ADR 009](009-forms-core-commerce-optional.md)),

@@ -71,7 +71,7 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 |-----|----------|
 | `yiggle_form_wizard.field_type_handler` | `#[AsWizardFieldType]` |
 | `yiggle_form_wizard.payment_provider` | `#[AsPaymentProvider]` |
-| `yiggle_form_wizard.admin.form_section` | `WizardFormAdminSectionInterface` |
+| `yiggle_form_wizard.admin.settings_section` | `FormSettingsSectionInterface` |
 | `yiggle_form_wizard.form_list_column` | `WizardFormListColumnInterface` |
 | `yiggle_form_wizard.submission_list_column` | `SubmissionListColumnInterface` |
 | `yiggle_form_wizard.lifecycle_mail_type_provider` | `LifecycleMailTypeProviderInterface` |

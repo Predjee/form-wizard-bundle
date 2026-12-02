@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Integration\Form;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
+use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegistry;
+use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\FormWizardBundle\Tests\Support\Form\FormMetadataSnapshot;
+use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
+
+/**
+ * ADR 016: the settings tabs built from sections match the XML they replaced (fixtures captured from
+ * fw_form_details.xml, fw_form_email.xml and fw_form_payment.xml with the mail visitors applied).
+ */
+final class SettingsFormMetadataParityTest extends TestCase
+{
+    private const string FIXTURES = __DIR__ . '/../../Fixtures/SettingsMetadata';
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function tabs(): iterable
+    {
+        yield 'settings' => ['fw_form_settings', 'settings.json'];
+        yield 'emails' => ['fw_form_emails', 'emails.json'];
+        yield 'payment' => ['fw_form_payment', 'payment.json'];
+    }
+
+    #[DataProvider('tabs')]
+    public function testTabMatchesTheXmlItReplaced(string $formKey, string $fixture): void
+    {
+        $expected = json_decode((string) file_get_contents(self::FIXTURES . '/' . $fixture), true, flags: \JSON_THROW_ON_ERROR);
+
+        self::assertSame($expected, $this->snapshot($this->loader(commerce: true)->getMetadata($formKey, 'en')));
+    }
+
+    public function testWithoutCommerceNoPaymentPartIsLeft(): void
+    {
+        $loader = $this->loader(commerce: false);
+
+        self::assertNull($loader->getMetadata('fw_form_payment', 'en'));
+
+        $emails = $loader->getMetadata('fw_form_emails', 'en');
+        self::assertInstanceOf(FormMetadata::class, $emails);
+        $names = array_keys($emails->getFlatFieldMetadata());
+        self::assertArrayNotHasKey('payment_mails', $emails->getItems());
+        self::assertNotContains('includeReceiptInAdminMail', $names);
+        self::assertNotContains('includeReceiptInCustomerMail', $names);
+        self::assertContains('includeFormCopyInCustomerMail', $names);
+    }
+
+    public function testTheSchemaKeepsTheTitleRequired(): void
+    {
+        $settings = $this->loader(commerce: true)->getMetadata('fw_form_settings', 'en');
+
+        self::assertInstanceOf(FormMetadata::class, $settings);
+        self::assertContains('title', $settings->getSchema()->toJsonSchema()['required'] ?? []);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function snapshot(?FormMetadata $metadata): array
+    {
+        self::assertInstanceOf(FormMetadata::class, $metadata);
+
+        return FormMetadataSnapshot::of($metadata);
+    }
+
+    private function loader(bool $commerce): SettingsFormMetadataLoader
+    {
+        $translator = new IdentityTranslator();
+
+        return new SettingsFormMetadataLoader(
+            new FormSettingsSections($this->sections($commerce)),
+            new SettingsMetadataFactory($translator),
+            new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([]))),
+        );
+    }
+
+    /**
+     * @return list<FormSettingsSectionInterface>
+     */
+    private function sections(bool $commerce): array
+    {
+        $feature = new CommerceFeature($commerce);
+        $conditionFieldTypes = new ConditionFieldTypes(new WizardFieldTypeRegistry(new ServiceLocator([])));
+        $templates = new MailTemplateRegistry([
+            'brand' => [
+                'label' => 'Brand',
+                'html' => 'brand.html.twig',
+                'text' => null,
+            ],
+        ]);
+
+        // Listed out of order on purpose: the loader sorts by position.
+        $sections = [
+            new WebhooksSection(),
+            new FormGeneralSection(),
+            new FormRegisteringSection(),
+            new FormAdvancedSection(),
+            new FormAfterSendingSection(),
+            new FormPrivacySection(),
+            new MailSenderSection(),
+            new CustomerMailSection($conditionFieldTypes, $feature),
+            new MailBrandingSection($templates),
+            new AdminMailSection($conditionFieldTypes, $feature),
+        ];
+        if (! $commerce) {
+            return $sections;
+        }
+
+        $payment = new InMemoryFormPaymentSettings();
+
+        return [
+            ...$sections,
+            new PaymentMailsSection(),
+            new DiscountCodesSection($payment),
+            new PaymentTextsSection(),
+            new PaymentSection($payment),
+        ];
+    }
+}

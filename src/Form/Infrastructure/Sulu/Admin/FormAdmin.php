@@ -17,6 +17,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 
 /**
@@ -139,7 +140,7 @@ final class FormAdmin extends Admin
             $this->viewBuilderFactory
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.details', '/details')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(FormAdminKeys::FORM_DETAILS)
+                ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::SETTINGS))
                 ->setTabTitle('yiggle_form_wizard.form.tabs.settings')
                 ->setTabOrder(FormAdminKeys::TAB_SETTINGS)
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('sulu_admin.delete'), new ToolbarAction('yiggle_form_wizard.form_preview'), new ToolbarAction('yiggle_form_wizard.export')])
@@ -161,7 +162,7 @@ final class FormAdmin extends Admin
             $this->viewBuilderFactory
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(FormAdminKeys::FORM_EMAIL)
+                ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::EMAILS))
                 ->setTabTitle('yiggle_form_wizard.form.tabs.email')
                 ->setTabOrder(FormAdminKeys::TAB_EMAILS)
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.mail_preview'), new ToolbarAction('yiggle_form_wizard.test_mail')])

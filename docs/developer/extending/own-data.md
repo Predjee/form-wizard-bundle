@@ -7,7 +7,7 @@
 |-------------|------|
 | `Form\Domain\Model\BaseWizardForm`, `Submission\Domain\Model\BaseWizardSubmission` | Base classes your entities extend. |
 | `Form\Domain\Model\WizardFormFactoryInterface`, `Submission\Domain\Model\WizardSubmissionFactoryInterface` | Create instances of the configured class. |
-| `Form\Application\Admin\WizardFormAdminSectionInterface` | Reads and writes your fields in the form admin (autoconfigured). |
+| `Form\Application\Admin\Settings\FormSettingsSectionInterface` | A section of your own on a form settings tab: fields, availability and storage (autoconfigured). |
 | `Form\Application\Admin\WizardFormListColumnInterface`, `Submission\Application\Admin\SubmissionListColumnInterface` | Add values to the admin lists (autoconfigured). |
 
 ## Replace the entity
@@ -55,49 +55,51 @@ yiggle_form_wizard:
   your own queries. Extend the bundle repository rather than rewriting it.
 - The default configuration needs no change and no migration.
 
-## Own settings fields in the form admin
+## Own settings in the form admin
 
-The form settings tab is the Sulu form `fw_form_details` (the email tab is `fw_form_email`). Sulu merges forms
-with the same key, so add a form XML with that key in a directory Sulu reads; your items appear below the bundle
-sections.
-
-```yaml
-# config/packages/sulu_admin.yaml
-sulu_admin:
-    forms:
-        directories:
-            - '%kernel.project_dir%/config/forms'
-```
-
-```xml
-<!-- config/forms/fw_form_details.xml -->
-<?xml version="1.0" ?>
-<form xmlns="http://schemas.sulu.io/template/template"
-      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-      xsi:schemaLocation="http://schemas.sulu.io/template/template http://schemas.sulu.io/template/form-1.0.xsd">
-    <key>fw_form_details</key>
-    <properties>
-        <section name="accounting">
-            <meta><title>Accounting</title></meta>
-            <properties>
-                <property name="costCenter" type="text_line" colspan="6">
-                    <meta><title>Cost center</title></meta>
-                </property>
-            </properties>
-        </section>
-    </properties>
-</form>
-```
-
-The form admin API reads and writes those fields through a `Form\Application\Admin\WizardFormAdminSectionInterface`
-service (autoconfigured). `read()` returns fields merged into the form resource; `write()` takes them from the raw
-payload, the caller flushes. Throw `InvalidWizardDefinition` for a readable 422. Pass `stepId` and `fieldId` (and
-`row` for a field inside a repeatable group) when the problem belongs to one part of the form: the 422 then carries a
-`location` and the visual builder links the message to that step or field.
+Every section on a form settings tab is a `Form\Application\Admin\Settings\FormSettingsSectionInterface` service
+([ADR 016](../../adr/016-settings-sections-in-php.md)); the bundle builds its own sections the same way. One class
+holds the fields, when the section exists and how its values are stored. Implementing the interface is enough: it is
+tagged through autoconfiguration, and no Sulu XML is needed.
 
 ```php
-final readonly class CostCenterAdminSection implements WizardFormAdminSectionInterface
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+
+final readonly class CostCenterSection implements FormSettingsSectionInterface
 {
+    public static function key(): string
+    {
+        return 'app.cost_center';
+    }
+
+    public static function payloadKeys(): array
+    {
+        return ['costCenter'];
+    }
+
+    public function tab(): string
+    {
+        return FormSettingsTab::SETTINGS;
+    }
+
+    public function position(): int
+    {
+        return 950;
+    }
+
+    public function isAvailable(): bool
+    {
+        return true;
+    }
+
+    public function build(SettingsSectionBuilder $section): void
+    {
+        $section->title('app.cost_center.title')->help('app.cost_center.help');
+        $section->text('costCenter', 'app.cost_center.code')->colspan(6);
+    }
+
     public function read(WizardFormInterface $form): array
     {
         return ['costCenter' => $form instanceof WizardForm ? $form->getCostCenter() : null];
@@ -112,7 +114,32 @@ final readonly class CostCenterAdminSection implements WizardFormAdminSectionInt
 }
 ```
 
-Clear the admin cache after adding the XML (`bin/adminconsole cache:clear`). The bundle tests run this setup in
+- **`key()`** is unique and prefixed by its owner (`app.`); the part after the first dot names the section on its
+  tab. **`payloadKeys()`** lists the top-level admin payload keys the section reads and writes. Both are static: the
+  container build fails, naming both services, when two sections share a key or a payload key.
+- **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS` or `PAYMENT`, or a key of your own: a tab `billing` is served
+  as the Sulu form `fw_form_billing` for a form view you add in your own `Admin` class.
+- **`position()`** orders the sections of a tab. The bundle's use steps of 100 (*Settings*: general 100,
+  registering 200, after sending 300, privacy 400, advanced 500, webhooks 600; *Emails*: sender 100, branding 200,
+  admin mail 300, customer mail 400, payment mails 500; *Payment*: payment 100, texts 200, discount codes 300).
+- **`isAvailable()`** may depend on installation and configuration, never on the current user: Sulu caches form
+  metadata. Check permissions on the tab view and in `write()`.
+- **`build()`** adds the title, a one-line help text and the fields. Labels are translation keys in the `admin`
+  domain. Field kinds: `text`, `textArea`, `richText`, `number`, `email`, `url`, `link`, `dateTime`, `color`,
+  `image`, `switch`, `checkbox`, `singleSelect`, `select`, `blocks` (with `blockType()`) and `field()` for any other
+  Sulu field type. Each field takes `colspan()`, `required()`, `help()`, `visibleWhen('aSwitch')`,
+  `visibleIf('jexl condition')`, `choices([...])`, `choicesFrom(ServiceWithGetValues::class)` and `param()`.
+- **`read()`** returns values merged into the form resource; **`write()`** takes them from the raw payload, keeps the
+  stored value for a missing key, and the caller flushes. Throw `InvalidWizardDefinition` for a readable 422. Pass
+  `stepId` and `fieldId` (and `row` for a field inside a repeatable group) when the problem belongs to one part of the
+  form: the 422 then carries a `location` and the visual builder links the message to that step or field.
+
+**Replacing or removing a bundle section.** Decorate its service with your own section that keeps the same `key()`;
+return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_form_wizard.admin.settings_section`
+lists the service ids.
+
+Host XML with the keys `fw_form_settings`, `fw_form_emails` or `fw_form_payment` is not read: the bundle's loader
+answers those keys before Sulu's XML loader. The bundle tests run this setup in
 `tests/Kernel/ExtendedModelTestKernel.php`.
 
 ## Own columns in the admin lists

@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
+use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Admin\EmailFieldProvider;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluAdminMailRecipient;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluMailLogoUrlResolver;
 
@@ -65,4 +66,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(AdminMailRecipientInterface::class, SuluAdminMailRecipient::class);
     $services->alias(MailLogoUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
     $services->alias(MediaUrlResolverInterface::class, SuluMailLogoUrlResolver::class);
+
+    // Sulu reads the choices through an expression in the emails tab metadata, so the service is public.
+    $services->get(EmailFieldProvider::class)->public();
 };

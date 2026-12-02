@@ -1,0 +1,619 @@
+[
+    {
+        "name": "sender",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.email.section_sender",
+        "description": null,
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "fromEmail",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.from_email",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "email",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "fromName",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.from_name",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_line",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "branding",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.email.section_branding",
+        "description": "yiggle_form_wizard.form.email.section_branding_info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "mailBrandColor",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.brand_color",
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "color",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "mailLogo",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.logo",
+                "description": null,
+                "colspan": 8,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_media_selection",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "types",
+                        "type": "string",
+                        "value": "image",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "mailFooterText",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.footer_text",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_area",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "mailTemplate",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.template",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "values",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.form.email.template_default"
+                            },
+                            {
+                                "name": "brand",
+                                "type": null,
+                                "value": null,
+                                "title": "Brand"
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "admin_mail",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.email.section_admin",
+        "description": null,
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "sendAdminMails",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.switches.send_admin_mails",
+                "description": "yiggle_form_wizard.form.switches.send_admin_mails_info",
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "subject",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.subject_admin",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_mail_subject",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "mailTextAdmin",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.admin_email_text",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_mail_text",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "includeFormCopyInAdminMail",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.include_copy_admin",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "includeReceiptInAdminMail",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.include_receipt",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "receivers",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.receivers",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "block",
+                "required": false,
+                "defaultType": "receiver",
+                "options": [],
+                "types": [
+                    {
+                        "name": "receiver",
+                        "title": null,
+                        "items": [
+                            {
+                                "name": "receiverType",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.form.email.receiver_type",
+                                "description": null,
+                                "colspan": 4,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "single_select",
+                                "required": true,
+                                "defaultType": null,
+                                "options": [
+                                    {
+                                        "name": "values",
+                                        "type": "collection",
+                                        "value": [
+                                            {
+                                                "name": "to",
+                                                "type": null,
+                                                "value": null,
+                                                "title": "yiggle_form_wizard.form.email.choices.to"
+                                            },
+                                            {
+                                                "name": "cc",
+                                                "type": null,
+                                                "value": null,
+                                                "title": "yiggle_form_wizard.form.email.choices.cc"
+                                            },
+                                            {
+                                                "name": "bcc",
+                                                "type": null,
+                                                "value": null,
+                                                "title": "yiggle_form_wizard.form.email.choices.bcc"
+                                            }
+                                        ],
+                                        "title": null
+                                    }
+                                ],
+                                "types": []
+                            },
+                            {
+                                "name": "email",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.form.email.receiver_email",
+                                "description": null,
+                                "colspan": 4,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "email",
+                                "required": true,
+                                "defaultType": null,
+                                "options": [],
+                                "types": []
+                            },
+                            {
+                                "name": "name",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.form.email.receiver_name",
+                                "description": null,
+                                "colspan": 4,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "text_line",
+                                "required": false,
+                                "defaultType": null,
+                                "options": [],
+                                "types": []
+                            },
+                            {
+                                "name": "conditions",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.form.condition.receiver_title",
+                                "description": null,
+                                "colspan": 12,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "fw_condition",
+                                "required": false,
+                                "defaultType": null,
+                                "options": [
+                                    {
+                                        "name": "field_types",
+                                        "type": "string",
+                                        "value": "<volatile>",
+                                        "title": null
+                                    },
+                                    {
+                                        "name": "scope",
+                                        "type": "string",
+                                        "value": "receiver",
+                                        "title": null
+                                    }
+                                ],
+                                "types": []
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "name": "customer_mail",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.email.section_customer",
+        "description": null,
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "sendCustomerMails",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.switches.send_customer_mails",
+                "description": "yiggle_form_wizard.form.switches.send_customer_mails_info",
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "type",
+                        "type": "string",
+                        "value": "toggler",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "customerEmailToField",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.customer_email_field",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "values",
+                        "type": "expression",
+                        "value": "service('Yiggle\\\\FormWizardBundle\\\\Mail\\\\Infrastructure\\\\Sulu\\\\Admin\\\\EmailFieldProvider').getValues()",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "customerSubject",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.subject_customer",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_mail_subject",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "mailTextCustomer",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.customer_email_text",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_mail_text",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "customerTextBlocks",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.text_blocks",
+                "description": "yiggle_form_wizard.form.email.text_blocks_info",
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "block",
+                "required": false,
+                "defaultType": "text_block",
+                "options": [],
+                "types": [
+                    {
+                        "name": "text_block",
+                        "title": "yiggle_form_wizard.form.email.text_block",
+                        "items": [
+                            {
+                                "name": "text",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.form.email.text_block_text",
+                                "description": null,
+                                "colspan": 12,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "fw_mail_text",
+                                "required": false,
+                                "defaultType": null,
+                                "options": [],
+                                "types": []
+                            },
+                            {
+                                "name": "conditions",
+                                "kind": "field",
+                                "label": "yiggle_form_wizard.form.condition.text_block_title",
+                                "description": null,
+                                "colspan": 12,
+                                "visibleCondition": null,
+                                "disabledCondition": null,
+                                "type": "fw_condition",
+                                "required": false,
+                                "defaultType": null,
+                                "options": [
+                                    {
+                                        "name": "field_types",
+                                        "type": "string",
+                                        "value": "<volatile>",
+                                        "title": null
+                                    },
+                                    {
+                                        "name": "scope",
+                                        "type": "string",
+                                        "value": "text_block",
+                                        "title": null
+                                    }
+                                ],
+                                "types": []
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "includeFormCopyInCustomerMail",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.include_copy",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "includeReceiptInCustomerMail",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.include_receipt",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "payment_mails",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.email.section_payment",
+        "description": "yiggle_form_wizard.form.email.section_payment_info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "failedMailEnabled",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.payment_failed_mail",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "failedMailSubject",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.status_subject",
+                "description": "yiggle_form_wizard.form.email.status_subject_info",
+                "colspan": 12,
+                "visibleCondition": "failedMailEnabled == true",
+                "disabledCondition": null,
+                "type": "fw_mail_subject",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "failedMailText",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.status_text",
+                "description": "yiggle_form_wizard.form.email.status_text_info",
+                "colspan": 12,
+                "visibleCondition": "failedMailEnabled == true",
+                "disabledCondition": null,
+                "type": "fw_mail_text",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "reminderMailEnabled",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.payment_reminder_mail",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "reminderMailAfterHours",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.payment_reminder_after",
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": "reminderMailEnabled == true",
+                "disabledCondition": null,
+                "type": "number",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "reminderMailSubject",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.status_subject",
+                "description": "yiggle_form_wizard.form.email.status_subject_info",
+                "colspan": 12,
+                "visibleCondition": "reminderMailEnabled == true",
+                "disabledCondition": null,
+                "type": "fw_mail_subject",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "reminderMailText",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.status_text",
+                "description": "yiggle_form_wizard.form.email.status_text_info",
+                "colspan": 12,
+                "visibleCondition": "reminderMailEnabled == true",
+                "disabledCondition": null,
+                "type": "fw_mail_text",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    }
+]

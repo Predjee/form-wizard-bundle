@@ -41,11 +41,14 @@ pattern each would solve the same questions differently.
 4. **Switches for optional values, no negative checkboxes.** An optional value gets a switch that says what it does
    ("Limit the number of registrations"); the value field appears only when the switch is on (`visibleCondition`).
    A checkbox always states the positive ("Use a captcha", not "Disable the captcha").
-5. **Switch states are derived, never stored.** The context's admin mapper (`FormSettingsMapper` for `Form`, a
+5. *Replaced by [ADR 016](016-settings-sections-in-php.md): the settings section that owns the value derives
+   and resolves its switch; the substance below stays.* **Switch states are derived, never stored.** The context's
+   admin mapper (`FormSettingsMapper` for `Form`, a
    `WizardFormAdminSectionInterface` implementation for other contexts) computes a switch on read from the stored
    value (a limit is set → on) and resolves it on write (off → the value is cleared). No column, no migration, and
    the stored values stay exactly as before.
-6. **Sulu-native first.** Tabs, sections, help text and `visibleCondition` come from XML form metadata, which stays
+6. *Replaced by [ADR 016](016-settings-sections-in-php.md): tabs and sections are built in PHP from settings
+   sections; host XML for the settings tabs is no longer read.* **Sulu-native first.** Tabs, sections, help text and `visibleCondition` come from XML form metadata, which stays
    the source of truth, so host overrides and `WizardFormAdminSectionInterface` keep working. A custom Sulu field type
    is only written where Sulu cannot express the task: the webhook card and the sentence editors (conditions, mail
    variables).

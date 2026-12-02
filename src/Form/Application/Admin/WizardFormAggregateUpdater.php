@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
@@ -17,7 +18,7 @@ final readonly class WizardFormAggregateUpdater
     public function __construct(
         private FormStructureSynchronizer $structure,
         private FormSettingsMapper $settings = new FormSettingsMapper(),
-        private WizardFormAdminSections $sections = new WizardFormAdminSections(),
+        private FormSettingsSections $sections = new FormSettingsSections(),
     ) {
     }
 

@@ -95,7 +95,7 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.submissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
         self::assertSame('yiggle_form_wizard.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
-        self::assertSame(FormAdminKeys::FORM_DETAILS, $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
+        self::assertSame('fw_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
     }
 
     public function testThePaymentTabEditsTheFormResourceThroughItsOwnMetadata(): void
@@ -103,7 +103,7 @@ final class ContextAdminsTest extends TestCase
         $payment = $this->views()[CommerceAdminKeys::PAYMENT_VIEW];
 
         self::assertSame(FormAdminKeys::RESOURCE_KEY, $payment->getOption('resourceKey'));
-        self::assertSame(CommerceAdminKeys::FORM_PAYMENT, $payment->getOption('formKey'));
+        self::assertSame('fw_form_payment', $payment->getOption('formKey'));
         self::assertSame('yiggle_form_wizard.commerce.tabs.payment', $payment->getOption('tabTitle'));
     }
 
