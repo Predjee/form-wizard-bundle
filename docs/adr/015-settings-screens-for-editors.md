@@ -28,7 +28,7 @@ pattern each would solve the same questions differently.
 
 ## Decision
 
-1. **One tab per task, in the order of the work.** A form has, in this order: *Steps & fields*, *Settings*,
+1. *Replaced by [ADR 017](017-admin-follows-editor-tasks.md): an *Overview* tab comes first, webhooks move to *Settings* and the *Integrations* tab goes away.* **One tab per task, in the order of the work.** A form has, in this order: *Steps & fields*, *Settings*,
    *Emails*, *Payment* (registered by `Commerce`, only when it is installed), *Integrations*, *Submissions*,
    *Insights*. An existing form opens on *Steps & fields*. A new form asks only for the title, saves, and then
    opens *Steps & fields*. Each tab is registered by the context that owns its data and only when the user has
