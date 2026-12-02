@@ -27,7 +27,7 @@ yiggle_form_wizard:
     tabs:
       steps: 'Steps & fields'
       settings: 'Settings'
-      email: 'Email Settings'
+      email: Emails
     settings:
       add:
         title: 'New form'
@@ -239,9 +239,12 @@ yiggle_form_wizard:
       include_copy_admin: 'Show submitted data'
       subject_customer: 'Subject (empty = same as the mail to us)'
       subject_admin: Subject
-      section_customer: 'Mail to the customer'
-      section_admin: 'Mail to us'
-      section_sender: Sender
+      section_customer: 'Confirmation to the person who filled in the form'
+      section_customer_info: 'Sent to the email address they filled in, so they know their form arrived.'
+      section_admin: 'Mail to your organisation'
+      section_admin_info: 'Lets you know a form was sent, with the answers if you want.'
+      section_advanced: Advanced
+      section_advanced_info: 'Who the mails come from and how they look. Leave empty to use the standard settings of the website.'
       subject: 'Email subject'
       from_email: 'Sender email address'
       from_name: 'Sender name'
@@ -249,14 +252,12 @@ yiggle_form_wizard:
       include_copy: 'Show submitted data'
       include_receipt_admin: 'Show cost overview in mail to us'
       include_receipt_customer: 'Show cost overview in mail to the customer'
-      section_branding: 'Look of the mails'
-      section_branding_info: 'Leave empty to use the standard look of this website.'
       brand_color: 'Brand color'
       logo: Logo
       footer_text: 'Footer text'
       template: 'Mail template'
       template_default: Standard
-      section_payment: 'Payment mails to the customer'
+      section_payment: 'Payment mails'
       section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. These mails contain a button to pay again and are sent at most once per registration.'
       payment_failed_mail: 'Send a mail when the payment fails or is cancelled'
       payment_reminder_mail: 'Send a reminder when the payment is still open'
@@ -269,7 +270,8 @@ yiggle_form_wizard:
       text_blocks_info: 'Shown below the main text, only when their condition is met. Use this for e.g. route information that depends on a chosen distance.'
       text_block: Text
       text_block_text: Text
-      receivers: Receivers
+      receivers: 'Send a mail to'
+      receivers_info: 'Add one or more addresses. A receiver can get the mail only when a rule is met.'
       receiver_type: 'Receiver type'
       receiver_email: 'Receiver email address'
       receiver_email_invalid: 'Every receiver needs a valid email address.'

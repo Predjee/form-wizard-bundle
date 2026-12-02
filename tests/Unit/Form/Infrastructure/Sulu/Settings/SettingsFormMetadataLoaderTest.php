@@ -32,7 +32,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
         self::assertInstanceOf(FormMetadata::class, $form);
         self::assertSame('fw_form_settings', $form->getKey());
         self::assertSame(
-            ['general', 'registering', 'after_sending', 'privacy', 'advanced', 'webhooks', 'cost_center'],
+            ['general', 'registering', 'after_sending', 'privacy', 'advanced', 'cost_center'],
             array_keys($form->getItems()),
         );
     }

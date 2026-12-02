@@ -53,7 +53,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     #[\Override]
     public function position(): int
     {
-        return 400;
+        return 200;
     }
 
     #[\Override]
@@ -65,7 +65,8 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.email.section_customer');
+        $section->title('yiggle_form_wizard.form.email.section_customer')
+            ->help('yiggle_form_wizard.form.email.section_customer_info');
         $section->switch('sendCustomerMails', 'yiggle_form_wizard.form.switches.send_customer_mails')
             ->help('yiggle_form_wizard.form.switches.send_customer_mails_info');
         $section->singleSelect('customerEmailToField', 'yiggle_form_wizard.form.email.customer_email_field')

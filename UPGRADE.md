@@ -28,7 +28,7 @@ values and the admin API do not change. The sections are renamed and regrouped: 
 **Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form
 opens on *Steps & fields*. Fields a host added to the add view are now set on the *Settings* tab after saving.
 
-**Tab order.** The form tabs get a `tabOrder`: *Steps & fields* 1024, *Settings* 2048, *Email Settings* 3072,
+**Tab order.** The form tabs get a `tabOrder`: *Steps & fields* 1024, *Settings* 2048, *Emails* 3072,
 *Payment* 3584, *Integrations* 4096, *Submissions* 5120, *Insights* 6144. A host tab without an order sorts
 first; give it one of the gaps to place it.
 
@@ -56,6 +56,13 @@ resource and list `fw_webhook_attempts` / `fw_webhook_attempts_list`, the route 
 and the translation keys `yiggle_form_wizard.webhook.attempts.*` and `yiggle_form_wizard.webhook.settings.{webhook,url,events,event_created,event_completed,secret,secret_info}`
 are removed; use `GET /admin/api/fw/forms/{id}/webhook-deliveries` instead. Rebuild the admin
 (`bin/adminconsole sulu:admin:update-build`).
+
+**The *Email Settings* tab is now *Emails*.** Property names, the admin payload, the form key `fw_form_emails` and
+the section keys do not change. The sections moved to a new order: `mail.admin_mail` 100, `mail.customer_mail` 200,
+`commerce.payment_mails` 300, `mail.sender` 400, `mail.branding` 410 (no title of its own, it continues *Advanced*). A
+host section on this tab that relied on the old positions may need a new `position()`. The translation keys
+`yiggle_form_wizard.form.email.section_sender`, `section_branding` and `section_branding_info` are removed; the tab is
+titled by `yiggle_form_wizard.form.tabs.email`.
 
 **Settings sections in PHP (BC break, no database change).** Every section on the *Settings*, *Emails* and *Payment*
 tabs is now a `FormSettingsSectionInterface` service ([ADR 016](docs/adr/016-settings-sections-in-php.md),

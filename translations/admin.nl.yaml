@@ -27,7 +27,7 @@ yiggle_form_wizard:
     tabs:
       steps: 'Stappen & velden'
       settings: 'Instellingen'
-      email: 'E-mail Instellingen'
+      email: E-mails
     settings:
       add:
         title: 'Nieuw formulier'
@@ -239,9 +239,12 @@ yiggle_form_wizard:
       include_copy_admin: 'Ingevulde gegevens tonen'
       subject_customer: 'Onderwerp (leeg = zelfde als de mail naar ons)'
       subject_admin: Onderwerp
-      section_customer: 'Mail naar de klant'
-      section_admin: 'Mail naar ons'
-      section_sender: Afzender
+      section_customer: 'Bevestiging aan degene die het formulier invulde'
+      section_customer_info: 'Gaat naar het ingevulde e-mailadres, zodat diegene weet dat het formulier is aangekomen.'
+      section_admin: 'Mail naar je organisatie'
+      section_admin_info: 'Laat je weten dat er een formulier is verstuurd, met de antwoorden als je dat wilt.'
+      section_advanced: Geavanceerd
+      section_advanced_info: 'Van wie de mails komen en hoe ze eruitzien. Laat leeg om de standaardinstellingen van de website te gebruiken.'
       subject: 'E-mail onderwerp'
       from_email: 'Afzender e-mailadres'
       from_name: 'Afzender naam'
@@ -249,14 +252,12 @@ yiggle_form_wizard:
       include_copy: 'Ingevulde gegevens tonen'
       include_receipt_admin: 'Overzicht van kosten tonen in mail naar ons'
       include_receipt_customer: 'Overzicht van kosten tonen in mail naar de klant'
-      section_branding: 'Uiterlijk van de mails'
-      section_branding_info: 'Laat leeg voor het standaarduiterlijk van deze website.'
       brand_color: Huisstijlkleur
       logo: Logo
       footer_text: 'Tekst onderaan'
       template: Mailtemplate
       template_default: Standaard
-      section_payment: 'Betaalmails aan de klant'
+      section_payment: 'Betaalmails'
       section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. Deze mails bevatten een knop om alsnog te betalen en gaan maximaal één keer per aanmelding weg.'
       payment_failed_mail: 'Mail sturen als de betaling mislukt of wordt afgebroken'
       payment_reminder_mail: 'Herinnering sturen als de betaling nog openstaat'
@@ -269,7 +270,8 @@ yiggle_form_wizard:
       text_blocks_info: 'Komen onder de hoofdtekst, alleen als hun voorwaarde klopt. Handig voor bijvoorbeeld route-informatie die afhangt van de gekozen afstand.'
       text_block: Tekst
       text_block_text: Tekst
-      receivers: Ontvangers
+      receivers: 'Stuur een mail naar'
+      receivers_info: 'Voeg een of meer adressen toe. Een ontvanger kan de mail ook alleen krijgen als een regel klopt.'
       receiver_type: 'Type ontvanger'
       receiver_email: 'E-mailadres ontvanger'
       receiver_email_invalid: 'Elke ontvanger heeft een geldig e-mailadres nodig.'

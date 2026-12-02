@@ -45,7 +45,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     #[\Override]
     public function position(): int
     {
-        return 200;
+        return 410;
     }
 
     #[\Override]
@@ -57,8 +57,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.email.section_branding')
-            ->help('yiggle_form_wizard.form.email.section_branding_info');
+        // No title: it reads as the second half of the Advanced section (MailSenderSection).
         $section->color('mailBrandColor', 'yiggle_form_wizard.form.email.brand_color')->colspan(4);
         $section->image('mailLogo', 'yiggle_form_wizard.form.email.logo')->colspan(8);
         $section->textArea('mailFooterText', 'yiggle_form_wizard.form.email.footer_text');

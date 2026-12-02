@@ -44,7 +44,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     #[\Override]
     public function position(): int
     {
-        return 500;
+        return 300;
     }
 
     #[\Override]

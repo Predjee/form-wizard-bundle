@@ -38,7 +38,7 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface
     #[\Override]
     public function position(): int
     {
-        return 100;
+        return 400;
     }
 
     #[\Override]
@@ -50,7 +50,8 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.email.section_sender');
+        $section->title('yiggle_form_wizard.form.email.section_advanced')
+            ->help('yiggle_form_wizard.form.email.section_advanced_info');
         $section->email('fromEmail', 'yiggle_form_wizard.form.email.from_email')->colspan(6);
         $section->text('fromName', 'yiggle_form_wizard.form.email.from_name')->colspan(6);
     }

@@ -57,7 +57,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface
     #[\Override]
     public function position(): int
     {
-        return 300;
+        return 100;
     }
 
     #[\Override]
@@ -69,18 +69,14 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.email.section_admin');
+        $section->title('yiggle_form_wizard.form.email.section_admin')
+            ->help('yiggle_form_wizard.form.email.section_admin_info');
         $section->switch('sendAdminMails', 'yiggle_form_wizard.form.switches.send_admin_mails')
             ->help('yiggle_form_wizard.form.switches.send_admin_mails_info');
-        $section->field('subject', 'fw_mail_subject', 'yiggle_form_wizard.form.email.subject_admin');
-        $section->field('mailTextAdmin', 'fw_mail_text', 'yiggle_form_wizard.form.email.admin_email_text');
-        $section->checkbox('includeFormCopyInAdminMail', 'yiggle_form_wizard.form.email.include_copy_admin')->colspan(6);
-        if ($this->commerce->isEnabled()) {
-            $section->checkbox('includeReceiptInAdminMail', 'yiggle_form_wizard.form.email.include_receipt')->colspan(6);
-        }
 
         $fieldTypes = json_encode($this->conditionFieldTypes->all(), \JSON_THROW_ON_ERROR);
         $section->blocks('receivers', 'yiggle_form_wizard.form.email.receivers')
+            ->help('yiggle_form_wizard.form.email.receivers_info')
             ->blockType('receiver', null, static function (SettingsBlockType $receiver) use ($fieldTypes): void {
                 $receiver->singleSelect('receiverType', 'yiggle_form_wizard.form.email.receiver_type')->required()->colspan(4)
                     ->choices([
@@ -94,6 +90,13 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface
                     ->param('field_types', $fieldTypes)
                     ->param('scope', 'receiver');
             });
+
+        $section->field('subject', 'fw_mail_subject', 'yiggle_form_wizard.form.email.subject_admin');
+        $section->field('mailTextAdmin', 'fw_mail_text', 'yiggle_form_wizard.form.email.admin_email_text');
+        $section->checkbox('includeFormCopyInAdminMail', 'yiggle_form_wizard.form.email.include_copy_admin')->colspan(6);
+        if ($this->commerce->isEnabled()) {
+            $section->checkbox('includeReceiptInAdminMail', 'yiggle_form_wizard.form.email.include_receipt')->colspan(6);
+        }
     }
 
     /**

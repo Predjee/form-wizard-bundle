@@ -1,142 +1,9 @@
 [
     {
-        "name": "sender",
-        "kind": "section",
-        "label": "yiggle_form_wizard.form.email.section_sender",
-        "description": null,
-        "colspan": 12,
-        "visibleCondition": null,
-        "disabledCondition": null,
-        "items": [
-            {
-                "name": "fromEmail",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.from_email",
-                "description": null,
-                "colspan": 6,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "email",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
-                "name": "fromName",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.from_name",
-                "description": null,
-                "colspan": 6,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "text_line",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            }
-        ]
-    },
-    {
-        "name": "branding",
-        "kind": "section",
-        "label": "yiggle_form_wizard.form.email.section_branding",
-        "description": "yiggle_form_wizard.form.email.section_branding_info",
-        "colspan": 12,
-        "visibleCondition": null,
-        "disabledCondition": null,
-        "items": [
-            {
-                "name": "mailBrandColor",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.brand_color",
-                "description": null,
-                "colspan": 4,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "color",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
-                "name": "mailLogo",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.logo",
-                "description": null,
-                "colspan": 8,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "single_media_selection",
-                "required": false,
-                "defaultType": null,
-                "options": [
-                    {
-                        "name": "types",
-                        "type": "string",
-                        "value": "image",
-                        "title": null
-                    }
-                ],
-                "types": []
-            },
-            {
-                "name": "mailFooterText",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.footer_text",
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "text_area",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
-                "name": "mailTemplate",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.template",
-                "description": null,
-                "colspan": 6,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "single_select",
-                "required": false,
-                "defaultType": null,
-                "options": [
-                    {
-                        "name": "values",
-                        "type": "collection",
-                        "value": [
-                            {
-                                "name": "",
-                                "type": null,
-                                "value": null,
-                                "title": "yiggle_form_wizard.form.email.template_default"
-                            },
-                            {
-                                "name": "brand",
-                                "type": null,
-                                "value": null,
-                                "title": "Brand"
-                            }
-                        ],
-                        "title": null
-                    }
-                ],
-                "types": []
-            }
-        ]
-    },
-    {
         "name": "admin_mail",
         "kind": "section",
         "label": "yiggle_form_wizard.form.email.section_admin",
-        "description": null,
+        "description": "yiggle_form_wizard.form.email.section_admin_info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -163,66 +30,10 @@
                 "types": []
             },
             {
-                "name": "subject",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.subject_admin",
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "fw_mail_subject",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
-                "name": "mailTextAdmin",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.admin_email_text",
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "fw_mail_text",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
-                "name": "includeFormCopyInAdminMail",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.include_copy_admin",
-                "description": null,
-                "colspan": 6,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "checkbox",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
-                "name": "includeReceiptInAdminMail",
-                "kind": "field",
-                "label": "yiggle_form_wizard.form.email.include_receipt",
-                "description": null,
-                "colspan": 6,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "checkbox",
-                "required": false,
-                "defaultType": null,
-                "options": [],
-                "types": []
-            },
-            {
                 "name": "receivers",
                 "kind": "field",
                 "label": "yiggle_form_wizard.form.email.receivers",
-                "description": null,
+                "description": "yiggle_form_wizard.form.email.receivers_info",
                 "colspan": 12,
                 "visibleCondition": null,
                 "disabledCondition": null,
@@ -333,6 +144,62 @@
                         ]
                     }
                 ]
+            },
+            {
+                "name": "subject",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.subject_admin",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_mail_subject",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "mailTextAdmin",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.admin_email_text",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_mail_text",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "includeFormCopyInAdminMail",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.include_copy_admin",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "includeReceiptInAdminMail",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.include_receipt",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
             }
         ]
     },
@@ -340,7 +207,7 @@
         "name": "customer_mail",
         "kind": "section",
         "label": "yiggle_form_wizard.form.email.section_customer",
-        "description": null,
+        "description": "yiggle_form_wizard.form.email.section_customer_info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -612,6 +479,139 @@
                 "required": false,
                 "defaultType": null,
                 "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "sender",
+        "kind": "section",
+        "label": "yiggle_form_wizard.form.email.section_advanced",
+        "description": "yiggle_form_wizard.form.email.section_advanced_info",
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "fromEmail",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.from_email",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "email",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "fromName",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.from_name",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_line",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            }
+        ]
+    },
+    {
+        "name": "branding",
+        "kind": "section",
+        "label": null,
+        "description": null,
+        "colspan": 12,
+        "visibleCondition": null,
+        "disabledCondition": null,
+        "items": [
+            {
+                "name": "mailBrandColor",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.brand_color",
+                "description": null,
+                "colspan": 4,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "color",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "mailLogo",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.logo",
+                "description": null,
+                "colspan": 8,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_media_selection",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "types",
+                        "type": "string",
+                        "value": "image",
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "mailFooterText",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.footer_text",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "text_area",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "mailTemplate",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.template",
+                "description": null,
+                "colspan": 6,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "single_select",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "values",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "",
+                                "type": null,
+                                "value": null,
+                                "title": "yiggle_form_wizard.form.email.template_default"
+                            },
+                            {
+                                "name": "brand",
+                                "type": null,
+                                "value": null,
+                                "title": "Brand"
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
                 "types": []
             }
         ]

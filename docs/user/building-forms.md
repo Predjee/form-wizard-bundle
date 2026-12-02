@@ -179,11 +179,18 @@ What a hidden field means:
 The server checks every rule again when the visitor finishes, so changing an earlier answer can never leave hidden
 answers behind.
 
-## Mails
+## Emails
 
-The *E-mail* tab has the **mail to you** (one or more receivers) and the **mail to the customer** (sent to the address
-of an e-mail field). Both have a subject and a text. *Send a mail to your organisation* and *Send a confirmation to the
-person who filled in the form* switch each mail on or off; both are on for a new form.
+The *Emails* tab has four sections, each with a short explanation at the top:
+
+| Section | What you set |
+|---------|--------------|
+| **Mail to your organisation** | *Send a mail to your organisation* switch, **Send a mail to** (one or more receivers), subject, text, *Show submitted data* and, with payments, *Show cost overview*. |
+| **Confirmation to the person who filled in the form** | *Send a confirmation…* switch, the field holding their email address, subject, text, **Extra texts** with their rules, and the same two checkboxes. |
+| **Payment mails** | Only with payments: the mail when a payment failed and the reminder, see [Payment mails](#payment-mails). |
+| **Advanced** | Sender address and name, brand color, logo, footer text and mail template. |
+
+Both switches are on for a new form.
 
 ### Variables
 
@@ -213,14 +220,14 @@ out after the form is finished, so these rules may use any field of the form.
 
 ### Look and testing
 
-Under **Look of the mails** you override the site's color, logo and footer for this form, or pick a registered
+Under **Advanced** you override the site's color, logo and footer for this form, or pick a registered
 template. **Send test mail to me** in the toolbar sends both mails with example answers to your own address, using the
 saved settings.
 
 ## Payments
 
 A form takes a payment when its total is above zero. The total is the form's fixed price plus the prices of the visible
-fields. Payment settings have their own **Payment** tab on the form, next to *Email Settings*; it is only there when
+fields. Payment settings have their own **Payment** tab on the form, next to *Emails*; it is only there when
 payments are installed and you may edit forms.
 
 - **Payment:** a sentence, "Visitors [pay ▾] [an amount of] [via ▾]": choose *pay*, the fixed amount on top of the
@@ -282,7 +289,7 @@ submission's history.
 
 ### Payment mails
 
-The customer gets the confirmation after a successful payment. Under **Payment mails to the customer** you can also
+The customer gets the confirmation after a successful payment. Under **Payment mails** on the *Emails* tab you can also
 switch on a mail when a payment failed or was cancelled, and a reminder when it is still open after a number of hours
 (24 by default). Both contain a **Pay now** button that opens a page, valid for 14 days, where the customer starts a new
 payment for the same registration. Every mail is sent at most once per registration.
