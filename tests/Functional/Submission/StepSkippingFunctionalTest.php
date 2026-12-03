@@ -51,6 +51,29 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('2 / 3', $crawler->filter('.yw-progress-meta')->text());
     }
 
+    public function testStepOverviewCarriesTheRulesOfLaterSteps(): void
+    {
+        $this->threeSteps(conditionalStep: 'second');
+
+        $crawler = $this->client->request('GET', '/_wizard/skipping');
+
+        self::assertCount(1, $crawler->filter('header[data-yw-stepper]'));
+        self::assertStringContainsString('1 / 2', $crawler->filter('.yw-progress-meta')->text());
+
+        $second = $crawler->filter('li[data-yw-step="second"]');
+        self::assertCount(1, $second);
+        self::assertNotNull($second->attr('hidden'));
+        self::assertCount(1, $crawler->filter('.yw-progress-segment[data-yw-step="second"][hidden]'));
+
+        /** @var array{rules: list<array{field: array{step: string, name: string}, operator: string}>} $conditions */
+        $conditions = json_decode((string) $second->attr('data-yw-step-condition'), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertSame('first', $conditions['rules'][0]['field']['step']);
+        self::assertSame('gate', $conditions['rules'][0]['field']['name']);
+        self::assertSame('is_checked', $conditions['rules'][0]['operator']);
+
+        self::assertNull($crawler->filter('li[data-yw-step="third"]')->attr('data-yw-step-condition'));
+    }
+
     public function testFinishReplacesNextWhenRemainingStepsAreCertainlyHidden(): void
     {
         $this->threeSteps(conditionalStep: 'third');

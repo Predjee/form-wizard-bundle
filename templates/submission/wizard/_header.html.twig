@@ -1,26 +1,31 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
 {% set current = stepIndex + 1 %}
-<header class="{{ yw_class('header') }}">
+{% set stepperSteps = stepperSteps|default(stepsView) %}
+{% set stepConditions = stepConditions|default({}) %}
+<header class="{{ yw_class('header') }}"{% if stepConditions is not empty %} data-yw-stepper data-yw-progress-text="{{ 'yiggle_form_wizard.submission.wizard.progress'|trans({ '%current%': current, '%count%': '__count__' }) }}"{% endif %}{% if stepCount < 2 %} hidden{% endif %}>
     <div class="{{ yw_class('progress') }}">
         <div class="{{ yw_class('progress_bar') }}" role="progressbar" aria-valuemin="1" aria-valuemax="{{ stepCount }}" aria-valuenow="{{ current }}" aria-valuetext="{{ 'yiggle_form_wizard.submission.wizard.progress'|trans({ '%current%': current, '%count%': stepCount }) }}">
-            {%- for i in 1..stepCount -%}
-                <span class="{{ yw_class(i <= current ? 'progress_segment_done' : 'progress_segment') }}"></span>
+            {%- for name, s in stepperSteps -%}
+                <span class="{{ yw_class(not s.is_skipped and s.position <= current ? 'progress_segment_done' : 'progress_segment') }}" data-yw-step="{{ name }}"{% if s.is_skipped %} hidden{% endif %}></span>
             {%- endfor -%}
         </div>
-        <span class="{{ yw_class('progress_label') }}" aria-hidden="true">{{ current }} / {{ stepCount }}</span>
+        <span class="{{ yw_class('progress_label') }}" aria-hidden="true">{{ current }} / <span data-yw-stepper-total>{{ stepCount }}</span></span>
     </div>
 
     <ol class="{{ yw_class('stepper') }}">
-        {% for name, s in stepsView %}
-            {% set isCurrent = loop.index0 == stepIndex %}
-            {% set isDone = loop.index0 < stepIndex %}
+        {% for name, s in stepperSteps %}
+            {% set isCurrent = not s.is_skipped and s.position == current %}
+            {% set isDone = not s.is_skipped and s.position < current %}
             {% set step = wizard.steps|filter(st => st.uuid == name)|first|default(null) %}
-            <li class="{{ yw_class(isCurrent ? 'step_current' : (isDone ? 'step_done' : 'step')) }}"{% if isCurrent %} aria-current="step"{% endif %}>
-                <span class="{{ yw_class('step_marker') }}" aria-hidden="true">
+            <li class="{{ yw_class(isCurrent ? 'step_current' : (isDone ? 'step_done' : 'step')) }}" data-yw-step="{{ name }}"
+                {%- if stepConditions[name] is defined %} data-yw-step-condition="{{ stepConditions[name] }}"{% endif %}
+                {%- if s.is_skipped %} hidden{% endif %}
+                {%- if isCurrent %} aria-current="step"{% endif %}>
+                <span class="{{ yw_class('step_marker') }}" aria-hidden="true"{% if not isDone %} data-yw-step-number{% endif %}>
                     {%- if isDone -%}
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    {%- else -%}
-                        {{ loop.index }}
+                    {%- elseif not s.is_skipped -%}
+                        {{ s.position }}
                     {%- endif -%}
                 </span>
                 <span class="{{ yw_class('step_label') }}">{% if isDone %}<span class="yw-sr-only">{{ 'yiggle_form_wizard.submission.wizard.step_done'|trans }} </span>{% endif %}{{ step.title|default }}</span>

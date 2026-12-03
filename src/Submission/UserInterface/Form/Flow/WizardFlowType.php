@@ -10,6 +10,8 @@ use Symfony\Component\Form\Flow\AbstractFlowType;
 use Symfony\Component\Form\Flow\DataStorage\DataStorageInterface;
 use Symfony\Component\Form\Flow\FormFlowBuilderInterface;
 use Symfony\Component\Form\Flow\FormFlowCursor;
+use Symfony\Component\Form\Flow\FormFlowInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -59,12 +61,7 @@ final class WizardFlowType extends AbstractFlowType
         /** @var WizardFormInterface $wizard */
         $wizard = $options['wizard'];
 
-        $steps = \iterator_to_array($wizard->getSteps(), false);
-        usort(
-            $steps,
-            /** @param WizardStep $a @param WizardStep $b */
-            static fn ($a, $b): int => $a->getPosition() <=> $b->getPosition()
-        );
+        $steps = $this->sortedSteps($wizard);
 
         foreach ($steps as $stepEntity) {
             $uuid = $stepEntity->getUuid();
@@ -106,6 +103,49 @@ final class WizardFlowType extends AbstractFlowType
             'can_move_back' => fn (FormFlowCursor $cursor): bool => $this->hasVisiblePreviousStep($cursor, $wizard, $options['data_storage']),
             'finish_hint' => fn (FormFlowCursor $cursor): ?string => $this->finishHint($cursor, $steps, $options['data_storage']),
         ]);
+    }
+
+    #[\Override]
+    public function buildViewFlow(FormView $view, FormFlowInterface $form, array $options): void
+    {
+        /** @var WizardFormInterface $wizard */
+        $wizard = $options['wizard'];
+        $view->vars['step_conditions'] = $this->laterStepConditions($form->getCursor(), $this->sortedSteps($wizard), $form->getViewData());
+    }
+
+    /**
+     * @return list<WizardStep>
+     */
+    private function sortedSteps(WizardFormInterface $wizard): array
+    {
+        $steps = \iterator_to_array($wizard->getSteps(), false);
+        usort($steps, static fn (WizardStep $a, WizardStep $b): int => $a->getPosition() <=> $b->getPosition());
+
+        return $steps;
+    }
+
+    /**
+     * Rules per later step, keyed by step uuid, so the step overview can follow the current step's answers live.
+     *
+     * @param list<WizardStep> $steps
+     * @return array<string, string>
+     */
+    private function laterStepConditions(FormFlowCursor $cursor, array $steps, mixed $data): array
+    {
+        $current = $cursor->getStepIndex();
+        if (! isset($steps[$current])) {
+            return [];
+        }
+
+        $answers = $this->visibility($steps[$current]->getForm(), $data)->filter(WizardFlowData::fromArray(\is_array($data) ? $data : [])->steps);
+        $conditions = [];
+        foreach (\array_slice($steps, $current + 1) as $step) {
+            if ($step->getConditions() !== null) {
+                $conditions[$step->getUuid()] = $this->conditionRowAttributes->forStep($steps[$current]->getUuid(), $step->getConditions(), $answers);
+            }
+        }
+
+        return $conditions;
     }
 
     private function visibility(WizardFormInterface $wizard, mixed $data): VisibilityMap

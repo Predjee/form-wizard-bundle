@@ -65,7 +65,7 @@ move between tabs. Save with the toolbar, as on every other tab.
 <!-- screenshot: builder overview with steps, fields and settings panel -->
 
 Each step is one page of the wizard, with a title and optional instructions. Visitors move forward with *Next* and back
-with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see.
+with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see and updates while they answer.
 
 - **Steps.** *Add step* adds one after the selected step. Drag a step tab, or use *Move left* / *Move right* next to the
   step title, to change the order. Deleting a step first lists the fields and visibility rules it affects; a form always keeps one step.

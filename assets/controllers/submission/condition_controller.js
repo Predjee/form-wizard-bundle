@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus';
 import { isSatisfied } from './condition_rules.js';
+import { laterStepVisibility } from './stepper.js';
 
 const CURRENT_ROW = '@row';
 const TOP_LEVEL_SELECTOR = '[data-yw-condition-name]:not([data-yw-condition-row])';
@@ -41,6 +42,7 @@ export default class extends Controller {
     });
 
     this.updateNextLabel(answers);
+    this.updateStepper(answers, initial);
 
     if (changed && !initial) {
       this.dispatch('change');
@@ -63,6 +65,56 @@ export default class extends Controller {
         button.textContent = label;
       }
     });
+  }
+
+  // Shows the later steps the current answers lead to; the server decides again on every step.
+  updateStepper(answers, initial) {
+    const header = this.element.querySelector('[data-yw-stepper]');
+    if (!header) {
+      return;
+    }
+
+    const items = [...header.querySelectorAll('li[data-yw-step-condition]')];
+    const visibility = laterStepVisibility(
+      items.map((item) => ({ uuid: item.dataset.ywStep, conditions: this.parse(item.dataset.ywStepCondition) ?? {} })),
+      answers,
+    );
+
+    header.querySelectorAll('[data-yw-step]').forEach((element) => {
+      const visible = visibility.get(element.dataset.ywStep);
+      if (visible === undefined || element.hidden === !visible) {
+        return;
+      }
+
+      element.hidden = !visible;
+      if (visible && !initial && element.tagName === 'LI') {
+        element.classList.add('is-entering');
+        element.addEventListener('animationend', () => element.classList.remove('is-entering'), { once: true });
+      }
+    });
+
+    const visibleItems = [...header.querySelectorAll('li[data-yw-step]')].filter((item) => !item.hidden);
+    visibleItems.forEach((item, index) => {
+      const number = item.querySelector('[data-yw-step-number]');
+      if (number && number.textContent !== String(index + 1)) {
+        number.textContent = String(index + 1);
+      }
+    });
+
+    const count = String(visibleItems.length);
+    header.hidden = visibleItems.length < 2;
+    // Only write changed text: the MutationObserver would otherwise refresh again on every write.
+    header.querySelectorAll('[data-yw-stepper-total]').forEach((total) => {
+      if (total.textContent !== count) {
+        total.textContent = count;
+      }
+    });
+
+    const bar = header.querySelector('[role="progressbar"]');
+    if (bar) {
+      bar.setAttribute('aria-valuemax', count);
+      bar.setAttribute('aria-valuetext', (header.dataset.ywProgressText ?? '').replace('__count__', count));
+    }
   }
 
   refreshRepeatableRows(groupRow, answers) {

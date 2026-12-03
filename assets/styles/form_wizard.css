@@ -184,6 +184,29 @@
     font-size: 14px;
 }
 
+.yw-shell .yw-header[hidden],
+.yw-shell .yw-progress-segment[hidden],
+.yw-shell .yw-stepper-item[hidden] {
+    display: none;
+}
+
+.yw-shell .yw-stepper-item.is-entering {
+    animation: yw-step-enter 0.25s ease-out;
+}
+
+@keyframes yw-step-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .yw-shell .yw-stepper-item.is-entering {
+        animation: none;
+    }
+}
+
 .yw-shell .yw-stepper-dot {
     width: 28px;
     height: 28px;
