@@ -522,6 +522,7 @@ yiggle_form_wizard:
       refunded: Terugbetaald
       completed: Afgerond
       mail:
+        admin_notification: 'Mail naar je organisatie verstuurd'
         confirmation: 'Bevestiging verstuurd'
         payment_failed: 'Mail betaling mislukt verstuurd'
         payment_reminder: 'Betaalherinnering verstuurd'

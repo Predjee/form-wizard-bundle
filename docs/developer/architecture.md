@@ -200,7 +200,7 @@ erDiagram
 | `fw_forms` | Form settings, locale, revision and webhooks (JSON). Replaceable entity, see [Own data](extending/own-data.md). |
 | `fw_steps`, `fw_step_fields`, `fw_fields` | Steps, the placement of a field on a step (width, order) and the field's configuration. |
 | `fw_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
-| `fw_sent_notifications` | One row per mail type per submission, which keeps mails idempotent. |
+| `fw_sent_notifications` | One row per mail type per submission, which keeps mails idempotent: claimed before sending (`claimed_at`), `sent_at` set after. |
 | `fw_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
 | `fw_form_payment_settings`, `fw_submission_payment`, `fw_discount_codes`, `fw_discount_code_series` | Commerce: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
 

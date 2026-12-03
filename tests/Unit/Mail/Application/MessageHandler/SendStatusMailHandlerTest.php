@@ -64,6 +64,19 @@ final class SendStatusMailHandlerTest extends TestCase
         $this->handler($submission, $this->log(false), $mailer)(new SendStatusMail('sub', 'payment_failed'));
     }
 
+    public function testSentMailIsMarkedSent(): void
+    {
+        $submission = $this->submission(StatusMailType::PaymentFailed, true, PaymentStatus::Failed, '-1 minute');
+        $mailer = $this->createStub(StatusMailerInterface::class);
+        $mailer->method('sendStatusMail')->willReturn(true);
+        $log = $this->createMock(SentMailLogInterface::class);
+        $log->method('claim')->willReturn(true);
+        $log->expects(self::once())->method('markSent')->with($submission, 'payment_failed');
+        $log->expects(self::never())->method('release');
+
+        $this->handler($submission, $log, $mailer)(new SendStatusMail('sub', 'payment_failed'));
+    }
+
     public function testReservationIsFreedWhenNothingWasSent(): void
     {
         $submission = $this->submission(StatusMailType::PaymentFailed, true, PaymentStatus::Failed, '-1 minute');
@@ -72,6 +85,7 @@ final class SendStatusMailHandlerTest extends TestCase
         $log = $this->createMock(SentMailLogInterface::class);
         $log->method('claim')->willReturn(true);
         $log->expects(self::once())->method('release')->with($submission, 'payment_failed');
+        $log->expects(self::never())->method('markSent');
 
         $this->handler($submission, $log, $mailer)(new SendStatusMail('sub', 'payment_failed'));
     }

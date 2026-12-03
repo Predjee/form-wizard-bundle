@@ -37,8 +37,10 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
 
 3. **Handlers load by id and are idempotent.** Messages carry the submission UUID, never an entity, and a handler
    whose submission, webhook or mail type is gone returns without error. Mails claim a row in the sent-mail log
-   (`SentMailLogInterface::claim()`, a unique key on submission and type) before sending and release it when
-   sending fails, so a retry sends again and a duplicate does not. `SendStatusMailHandler` checks settings and
+   (`SentMailLogInterface::claim()`, a unique key on submission and type) before sending, mark it sent after and
+   release it when sending fails, so a retry sends again and a duplicate does not. A claim a crashed worker left
+   unsent can be claimed again after 15 minutes (FW-961). The organisation mail and the customer confirmation have
+   a claim each, so a retry only sends what is missing. `SendStatusMailHandler` checks settings and
    status when it runs, so a payment made or a mail switched off in the meantime wins.
 
 4. **Failures go to Messenger's retry and failure transport.** A handler that fails throws; the transport's retry

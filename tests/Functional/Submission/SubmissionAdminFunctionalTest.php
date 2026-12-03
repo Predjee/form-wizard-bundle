@@ -60,10 +60,13 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame('sent_all', $this->json()['result']);
         self::assertEmailCount(2);
-        self::assertCount(1, $this->em->getRepository(SentMail::class)->findBy([
+        $logged = $this->em->getRepository(SentMail::class)->findBy([
             'submission' => 'unsent',
-            'type' => 'confirmation',
-        ]));
+        ]);
+        self::assertEqualsCanonicalizing(['admin_notification', 'confirmation'], array_map(static fn (SentMail $mail): string => $mail->getType(), $logged));
+        foreach ($logged as $mail) {
+            self::assertNotNull($mail->getSentAt());
+        }
     }
 
     public function testSentConfirmationGoesToTheCustomerOnly(): void
@@ -118,6 +121,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $sent = $this->submission($form, 'sent', SubmissionStatus::Completed, '-2 days');
         $this->submission($form, 'unsent', SubmissionStatus::Completed, '-1 day');
         $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, 'now');
+        $this->em->persist(new SentMail($sent, 'admin_notification'));
         $this->em->persist(new SentMail($sent, 'confirmation'));
 
         $this->em->flush();

@@ -49,7 +49,9 @@ final readonly class SendStatusMailHandler
             throw $exception;
         }
 
-        if (! $sent) {
+        if ($sent) {
+            $this->log->markSent($submission, $type->key());
+        } else {
             $this->log->release($submission, $type->key());
         }
     }

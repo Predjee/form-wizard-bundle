@@ -14,13 +14,18 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 interface ProcessingQueryInterface
 {
     /**
-     * Finished submissions whose mail of the given type was never logged: still queued, failed or lost. Oldest first.
+     * Finished submissions created before the date with a mail of one of the given types that is not done: never
+     * logged (still queued or failed), or claimed before the date and never sent (the worker died). Oldest first.
      *
+     * @param non-empty-list<string> $mailTypes
      * @return list<WizardSubmissionInterface>
      */
-    public function findUnconfirmed(string $mailType, \DateTimeImmutable $createdBefore, int $limit): array;
+    public function findUnconfirmed(array $mailTypes, \DateTimeImmutable $before, int $limit): array;
 
-    public function countUnconfirmed(string $mailType, \DateTimeImmutable $createdBefore): int;
+    /**
+     * @param non-empty-list<string> $mailTypes
+     */
+    public function countUnconfirmed(array $mailTypes, \DateTimeImmutable $before): int;
 
     /**
      * @return array<string, int> submissions created since the date, per submission status value

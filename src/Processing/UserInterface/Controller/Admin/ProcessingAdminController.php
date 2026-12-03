@@ -14,8 +14,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationDelivery;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
@@ -105,7 +105,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
     public function unconfirmed(Request $request): JsonResponse
     {
         $before = ProcessingOverviewBuilder::unconfirmedBefore($this->clock->now());
-        $items = $this->processing->findUnconfirmed(SendConfirmationMailsHandler::TYPE, $before, self::LIST_LIMIT);
+        $items = $this->processing->findUnconfirmed(ConfirmationDelivery::TYPES, $before, self::LIST_LIMIT);
         $locale = $request->getLocale();
 
         return $this->collection(
@@ -116,7 +116,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
                 'form' => $submission->getForm()->getTitle(),
                 'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
             ], $items),
-            $this->processing->countUnconfirmed(SendConfirmationMailsHandler::TYPE, $before),
+            $this->processing->countUnconfirmed(ConfirmationDelivery::TYPES, $before),
         );
     }
 

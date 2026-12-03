@@ -27,16 +27,16 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
             $signals[$signal['key']] = [$signal['status'], $signal['count']];
         }
 
-        self::assertSame(['warning', 1], $signals['unconfirmed']);
+        self::assertSame(['warning', 2], $signals['unconfirmed']);
         self::assertSame(['warning', 1], $signals['open_payments']);
         self::assertSame(['async', 'failed'], array_values($data['transports']));
         self::assertSame('week', $data['throughput'][1]['period']);
-        self::assertSame(4, $data['throughput'][1]['registrations']);
-        self::assertSame(3, $data['throughput'][1]['paid']);
-        self::assertSame(1, $data['throughput'][1]['mails']['confirmation']);
+        self::assertSame(6, $data['throughput'][1]['registrations']);
+        self::assertSame(5, $data['throughput'][1]['paid']);
+        self::assertSame(2, $data['throughput'][1]['mails']['confirmation']);
     }
 
-    public function testUnconfirmedListsOnlyOldFinishedSubmissionsWithoutConfirmation(): void
+    public function testUnconfirmedListsOldFinishedSubmissionsWithAMailNotSentOrLeftBehindByACrash(): void
     {
         $this->createSubmissions();
 
@@ -44,8 +44,8 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         $data = $this->json();
-        self::assertSame(1, $data['total']);
-        self::assertSame('unconfirmed', $data['_embedded']['fw_unconfirmed_submissions'][0]['id']);
+        self::assertSame(2, $data['total']);
+        self::assertSame(['unconfirmed', 'crashed'], array_column($data['_embedded']['fw_unconfirmed_submissions'], 'id'));
         self::assertSame('Walk', $data['_embedded']['fw_unconfirmed_submissions'][0]['form']);
         self::assertArrayNotHasKey('email', $data['_embedded']['fw_unconfirmed_submissions'][0]);
     }
@@ -65,7 +65,14 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         $this->em->persist($form);
 
         $confirmed = $this->submission($form, 'confirmed', SubmissionStatus::Completed, '-1 hour');
+        $this->em->persist(new SentMail($confirmed, 'admin_notification'));
         $this->em->persist(new SentMail($confirmed, 'confirmation'));
+        $sending = $this->submission($form, 'sending', SubmissionStatus::Completed, '-1 hour');
+        $this->em->persist(new SentMail($sending, 'admin_notification'));
+        $this->em->persist(new SentMail($sending, 'confirmation', new \DateTimeImmutable('-2 minutes'), false));
+        $crashed = $this->submission($form, 'crashed', SubmissionStatus::Completed, '-50 minutes');
+        $this->em->persist(new SentMail($crashed, 'admin_notification', new \DateTimeImmutable('-40 minutes'), false));
+        $this->em->persist(new SentMail($crashed, 'confirmation'));
         $this->submission($form, 'unconfirmed', SubmissionStatus::Completed, '-1 hour');
         $this->submission($form, 'just-paid', SubmissionStatus::Completed, '-2 minutes');
         $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, '-3 hours', 'tr_open');

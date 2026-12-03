@@ -17,6 +17,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    adds the new permissions to the roles that had the matching access (see
    [permissions per task](#05-to-10-permissions-per-task)). `Version20261203120000` adds the table
    `fw_discount_code_series` and four empty columns to `fw_discount_codes`; existing codes keep working unchanged.
+   `Version20261204120000` adds `claimed_at` to `fw_sent_notifications`, makes `sent_at` nullable and logs the
+   organisation mail of every confirmed submission as `admin_notification` (see [PHP API](#05-to-10-php-api)).
 6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
    `bin/adminconsole sulu:admin:update-build`.
 7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
@@ -38,6 +40,8 @@ change.
   ([PHP API](#05-to-10-php-api)).
 - A form created through the admin API is a draft unless the request sends `status: online`, and a form without
   questions cannot be set online ([PHP API](#05-to-10-php-api)).
+- The queue no longer sends a submission's mails through `SubmissionMailerInterface::sendSubmissionMails()`, so a
+  decorator of that method no longer changes them ([PHP API](#05-to-10-php-api)).
 
 ### 0.5 to 1.0: recovery
 
@@ -253,6 +257,16 @@ use `isPublished()`. They and the `enabled` column are removed in 2.0.
 `published: true`). Setting a form online while no step has a field is refused with a 422 on `status`; a save that
 does not send a status keeps the current one, and existing forms in the database do not change. Forms created in
 PHP with `new WizardForm()` are still online by default.
+
+**Sent-mail log.** A worker that dies while sending no longer leaves a confirmation that shows as sent but never went
+out. `fw_sent_notifications` gets `claimed_at` (when sending started) and `sent_at` becomes nullable: it is set after
+the mail went out. A claim that is still unsent after 15 minutes counts as *Unconfirmed* on the Processing dashboard
+and is sent by the next retry. The organisation mail is logged on its own as `admin_notification` next to the
+customer's `confirmation`, so a retry after a failed customer mail does not mail your organisation again; the
+migration adds an `admin_notification` entry for every logged confirmation. Reports that read the table directly
+should count only rows with a `sent_at`. The queue now sends the two mails one by one through the internal
+`ConfirmationMailerInterface`; `SubmissionMailerInterface::sendSubmissionMails()` still sends both and stays
+`@api`, but decorating it no longer affects the queued mails.
 
 **Setting errors.** `InvalidWizardDefinition` takes an optional `property` (last argument) and has
 `InvalidWizardDefinition::forSetting($property, $translationKey)` for a form setting that needs a change; the 422

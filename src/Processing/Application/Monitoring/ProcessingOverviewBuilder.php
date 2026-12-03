@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
+use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationDelivery;
 use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
 use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
@@ -85,7 +86,7 @@ final readonly class ProcessingOverviewBuilder
             $this->queue->queuedCount(),
             $this->queue->failedCount(),
             $this->heartbeat->lastSeen(),
-            $this->submissions->countUnconfirmed(SendConfirmationMailsHandler::TYPE, self::unconfirmedBefore($now)),
+            $this->submissions->countUnconfirmed(ConfirmationDelivery::TYPES, self::unconfirmedBefore($now)),
         );
     }
 

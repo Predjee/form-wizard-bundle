@@ -6,88 +6,113 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Application\Confirmation;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationDelivery;
 use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationResender;
 use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationResult;
+use Yiggle\FormWizardBundle\Mail\Application\Port\ConfirmationMailerInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailLogInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\SubmissionMailerInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Tests\Support\Mail\InMemorySentMailLog;
 
 #[CoversClass(ConfirmationResender::class)]
 final class ConfirmationResenderTest extends TestCase
 {
-    public function testNeverSentConfirmationSendsAllMailsAndKeepsTheClaim(): void
+    private InMemorySentMailLog $log;
+
+    protected function setUp(): void
+    {
+        $this->log = new InMemorySentMailLog();
+    }
+
+    public function testSendsAndLogsAllMailsThatWereNeverSent(): void
+    {
+        $mailer = $this->createMock(ConfirmationMailerInterface::class);
+        $mailer->expects(self::once())->method('sendAdminMail');
+        $mailer->expects(self::once())->method('sendCustomerConfirmation');
+        $customerMailer = $this->createMock(CustomerMailerInterface::class);
+        $customerMailer->expects(self::never())->method('sendCustomerMail');
+
+        self::assertSame(ConfirmationResult::SentAll, $this->resender($mailer, $customerMailer)->resend($this->submission(SubmissionStatus::Completed)));
+        self::assertTrue($this->log->isSent(ConfirmationDelivery::ADMIN_TYPE));
+        self::assertTrue($this->log->isSent(ConfirmationDelivery::CUSTOMER_TYPE));
+    }
+
+    public function testSendsOnlyTheMissingCustomerMailAfterTheAdminMailWent(): void
+    {
+        $this->markSent(ConfirmationDelivery::ADMIN_TYPE);
+        $mailer = $this->createMock(ConfirmationMailerInterface::class);
+        $mailer->expects(self::never())->method('sendAdminMail');
+        $mailer->expects(self::once())->method('sendCustomerConfirmation');
+
+        self::assertSame(ConfirmationResult::SentAll, $this->resender($mailer, $this->createStub(CustomerMailerInterface::class))->resend($this->submission(SubmissionStatus::Completed)));
+    }
+
+    public function testSendsOnlyTheCustomerMailAgainWhenTheConfirmationWentBefore(): void
+    {
+        $this->markSent(ConfirmationDelivery::ADMIN_TYPE);
+        $this->markSent(ConfirmationDelivery::CUSTOMER_TYPE);
+        $mailer = $this->createMock(ConfirmationMailerInterface::class);
+        $mailer->expects(self::never())->method('sendAdminMail');
+        $mailer->expects(self::never())->method('sendCustomerConfirmation');
+        $customerMailer = $this->createMock(CustomerMailerInterface::class);
+        $customerMailer->expects(self::once())->method('sendCustomerMail')->willReturn(true);
+
+        self::assertSame(ConfirmationResult::SentToCustomer, $this->resender($mailer, $customerMailer)->resend($this->submission(SubmissionStatus::Completed)));
+    }
+
+    public function testReportsAMissingCustomerAddress(): void
+    {
+        $this->markSent(ConfirmationDelivery::ADMIN_TYPE);
+        $this->markSent(ConfirmationDelivery::CUSTOMER_TYPE);
+        $customerMailer = $this->createStub(CustomerMailerInterface::class);
+        $customerMailer->method('sendCustomerMail')->willReturn(false);
+
+        self::assertSame(ConfirmationResult::NoCustomerAddress, $this->resender($this->createStub(ConfirmationMailerInterface::class), $customerMailer)
+            ->resend($this->submission(SubmissionStatus::Completed)));
+    }
+
+    public function testDoesNotSendForAnUnfinishedSubmission(): void
+    {
+        $mailer = $this->createMock(ConfirmationMailerInterface::class);
+        $mailer->expects(self::never())->method('sendAdminMail');
+
+        self::assertSame(ConfirmationResult::NotFinished, $this->resender($mailer, $this->createStub(CustomerMailerInterface::class))
+            ->resend($this->submission(SubmissionStatus::AwaitingPayment)));
+        self::assertFalse($this->log->isClaimed(ConfirmationDelivery::ADMIN_TYPE));
+    }
+
+    public function testFreesTheClaimWhenSendingFails(): void
+    {
+        $mailer = $this->createStub(ConfirmationMailerInterface::class);
+        $mailer->method('sendCustomerConfirmation')->willThrowException(new \RuntimeException('SMTP down'));
+
+        try {
+            $this->resender($mailer, $this->createStub(CustomerMailerInterface::class))->resend($this->submission(SubmissionStatus::Completed));
+            self::fail('The failure must reach the admin.');
+        } catch (\RuntimeException) {
+        }
+
+        self::assertTrue($this->log->isSent(ConfirmationDelivery::ADMIN_TYPE));
+        self::assertFalse($this->log->isClaimed(ConfirmationDelivery::CUSTOMER_TYPE));
+    }
+
+    private function resender(ConfirmationMailerInterface $mailer, CustomerMailerInterface $customerMailer): ConfirmationResender
+    {
+        return new ConfirmationResender(new ConfirmationDelivery($this->log, $mailer), $customerMailer);
+    }
+
+    private function markSent(string $type): void
     {
         $submission = $this->submission(SubmissionStatus::Completed);
-        $log = $this->createMock(SentMailLogInterface::class);
-        $log->expects(self::once())->method('claim')->with($submission, 'confirmation')->willReturn(true);
-        $log->expects(self::never())->method('release');
-        $notifications = $this->createMock(SubmissionMailerInterface::class);
-        $notifications->expects(self::once())->method('sendSubmissionMails')->with($submission->getForm(), $submission);
-        $customer = $this->createMock(CustomerMailerInterface::class);
-        $customer->expects(self::never())->method('sendCustomerMail');
-
-        self::assertSame(ConfirmationResult::SentAll, new ConfirmationResender($log, $notifications, $customer)->resend($submission));
-    }
-
-    public function testAlreadySentConfirmationGoesToTheCustomerOnly(): void
-    {
-        $submission = $this->submission(SubmissionStatus::Completed);
-        $log = $this->createStub(SentMailLogInterface::class);
-        $log->method('claim')->willReturn(false);
-        $notifications = $this->createMock(SubmissionMailerInterface::class);
-        $notifications->expects(self::never())->method('sendSubmissionMails');
-        $customer = $this->createMock(CustomerMailerInterface::class);
-        $customer->expects(self::once())->method('sendCustomerMail')->with($submission)->willReturn(true);
-
-        self::assertSame(ConfirmationResult::SentToCustomer, new ConfirmationResender($log, $notifications, $customer)->resend($submission));
-    }
-
-    public function testAlreadySentWithoutCustomerAddressReportsIt(): void
-    {
-        $log = $this->createStub(SentMailLogInterface::class);
-        $log->method('claim')->willReturn(false);
-        $customer = $this->createStub(CustomerMailerInterface::class);
-        $customer->method('sendCustomerMail')->willReturn(false);
-
-        $result = new ConfirmationResender($log, $this->createStub(SubmissionMailerInterface::class), $customer)
-            ->resend($this->submission(SubmissionStatus::Completed));
-
-        self::assertSame(ConfirmationResult::NoCustomerAddress, $result);
-        self::assertFalse($result->isSent());
-    }
-
-    public function testUnpaidSubmissionGetsNoConfirmation(): void
-    {
-        $log = $this->createMock(SentMailLogInterface::class);
-        $log->expects(self::never())->method('claim');
-
-        $result = new ConfirmationResender($log, $this->createStub(SubmissionMailerInterface::class), $this->createStub(CustomerMailerInterface::class))
-            ->resend($this->submission(SubmissionStatus::AwaitingPayment));
-
-        self::assertSame(ConfirmationResult::NotFinished, $result);
-    }
-
-    public function testFailedSendReleasesTheClaimSoTheQueueCanRetry(): void
-    {
-        $submission = $this->submission(SubmissionStatus::Completed);
-        $log = $this->createMock(SentMailLogInterface::class);
-        $log->method('claim')->willReturn(true);
-        $log->expects(self::once())->method('release')->with($submission, 'confirmation');
-        $notifications = $this->createStub(SubmissionMailerInterface::class);
-        $notifications->method('sendSubmissionMails')->willThrowException(new \RuntimeException('SMTP down'));
-
-        $this->expectException(\RuntimeException::class);
-        new ConfirmationResender($log, $notifications, $this->createStub(CustomerMailerInterface::class))->resend($submission);
+        $this->log->claim($submission, $type);
+        $this->log->markSent($submission, $type);
     }
 
     private function submission(SubmissionStatus $status): WizardSubmissionInterface
     {
         $submission = $this->createStub(WizardSubmissionInterface::class);
         $submission->method('getStatus')->willReturn($status);
-        $submission->method('getForm')->willReturn($this->createStub(WizardFormInterface::class));
 
         return $submission;
     }

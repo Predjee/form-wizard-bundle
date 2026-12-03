@@ -522,6 +522,7 @@ yiggle_form_wizard:
       refunded: Refunded
       completed: Completed
       mail:
+        admin_notification: 'Mail to your organisation sent'
         confirmation: 'Confirmation sent'
         payment_failed: 'Payment failed mail sent'
         payment_reminder: 'Payment reminder sent'

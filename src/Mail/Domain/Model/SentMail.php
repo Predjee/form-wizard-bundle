@@ -8,7 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * Records that a notification of a type went out for a submission; the unique key keeps it to once.
+ * Claims a notification of a type for a submission and records when it went out; the unique key keeps it to once.
+ * A claim without `sentAt` is a send in progress, or one a crashed worker left behind.
  *
  * @internal
  */
@@ -22,8 +23,11 @@ class SentMail
     #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(name: 'sent_at', type: 'datetime_immutable')]
-    private \DateTimeImmutable $sentAt;
+    #[ORM\Column(name: 'claimed_at', type: 'datetime_immutable')]
+    private \DateTimeImmutable $claimedAt;
+
+    #[ORM\Column(name: 'sent_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $sentAt;
 
     public function __construct(
         #[ORM\ManyToOne(targetEntity: WizardSubmissionInterface::class)]
@@ -31,8 +35,11 @@ class SentMail
         private WizardSubmissionInterface $submission,
         #[ORM\Column(name: 'type', type: 'string', length: 40)]
         private string $type,
+        \DateTimeImmutable $claimedAt = new \DateTimeImmutable(),
+        bool $sent = true,
     ) {
-        $this->sentAt = new \DateTimeImmutable();
+        $this->claimedAt = $claimedAt;
+        $this->sentAt = $sent ? $claimedAt : null;
     }
 
     public function getId(): ?int
@@ -50,7 +57,12 @@ class SentMail
         return $this->type;
     }
 
-    public function getSentAt(): \DateTimeImmutable
+    public function getClaimedAt(): \DateTimeImmutable
+    {
+        return $this->claimedAt;
+    }
+
+    public function getSentAt(): ?\DateTimeImmutable
     {
         return $this->sentAt;
     }

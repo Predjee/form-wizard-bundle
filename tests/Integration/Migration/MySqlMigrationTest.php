@@ -105,7 +105,9 @@ final class MySqlMigrationTest extends TestCase
         sort($added);
         self::assertSame($tables, array_values(array_diff($after, $added)));
         self::assertSame($added, array_values(array_intersect($after, $added)));
-        self::assertSame($before, $this->withoutColumns(MigrationDatabase::rows($this->connection, [...$tables, 're_references']), [
+        $after = MigrationDatabase::rows($this->connection, [...$tables, 're_references']);
+        $after['fw_sent_notifications'] = $this->withoutAdminMailEntries($after['fw_sent_notifications']);
+        self::assertSame($before, $this->withoutColumns($after, [
             'fw_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
         ]));
         self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
@@ -120,6 +122,40 @@ final class MySqlMigrationTest extends TestCase
         Version20261202120000Test::migrate($this->connection);
 
         self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
+    }
+
+    /**
+     * Checks that every logged confirmation got an admin mail entry and that every entry is claimed at its send time
+     * (FW-961), then returns the entries as they were before.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    private function withoutAdminMailEntries(array $rows): array
+    {
+        $kept = [];
+        $admin = [];
+        $confirmed = [];
+        foreach ($rows as $row) {
+            self::assertSame($row['sent_at'], $row['claimed_at']);
+            unset($row['claimed_at']);
+            $key = $row['submission_uuid'] . ' ' . $row['sent_at'];
+            if ($row['type'] === 'admin_notification') {
+                $admin[] = $key;
+                continue;
+            }
+            if ($row['type'] === 'confirmation') {
+                $confirmed[] = $key;
+            }
+            $kept[] = $row;
+        }
+
+        sort($admin);
+        sort($confirmed);
+        self::assertSame($confirmed, $admin);
+        usort($kept, static fn (array $a, array $b): int => serialize($a) <=> serialize($b));
+
+        return $kept;
     }
 
     /**

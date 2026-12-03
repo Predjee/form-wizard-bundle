@@ -13,7 +13,7 @@ refreshes every 30 seconds and shows one status per signal:
 |--------|----------------------|---------------|
 | Queue | Messages wait while the consumer is silent (error) | The worker does not run. |
 | Consumer last active | Not active in the last 5 minutes (error) | The worker or its cron line stopped. |
-| Missing confirmation | Paid or free submissions older than 15 minutes without a confirmation (warning) | Mails fail, or the worker does not run. |
+| Missing confirmation | Paid or free submissions older than 15 minutes whose confirmation or mail to your organisation was not sent (warning) | Mails fail, the worker does not run, or a worker stopped while sending. |
 | Open payments | Payments of the last 7 days still open or pending after 60 minutes (warning) | The provider's webhook does not reach the site. |
 
 Below the signals, **Throughput** compares the last 24 hours with the last 7 days: registrations started, paid or
@@ -70,7 +70,7 @@ bin/console messenger:failed:retry
 | A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See **Connections** on the form's *Settings* tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
 | A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:form-wizard:validate` and fix the rule. |
 | `doctrine:migrations:diff` shows `fw_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
-| *Missing confirmation* stays above 0 | Failed mails, or submissions from before the worker ran. | Retry the failed messages, or **Send confirmation again**. |
+| *Missing confirmation* stays above 0 | Failed mails, submissions from before the worker ran, or a worker that stopped while sending (its mail is sent again by the next retry). | Retry the failed messages, or **Send confirmation again**. |
 
 ## HTTP cache and Varnish
 

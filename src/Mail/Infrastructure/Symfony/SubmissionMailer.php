@@ -15,6 +15,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Composition\ComposedMail;
 use Yiggle\FormWizardBundle\Mail\Application\Composition\MailConditions;
 use Yiggle\FormWizardBundle\Mail\Application\Composition\SubmissionMailComposer;
+use Yiggle\FormWizardBundle\Mail\Application\Port\ConfirmationMailerInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\StatusMailerInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\SubmissionMailerInterface;
@@ -28,7 +29,7 @@ use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterfac
  *
  * @internal
  */
-final readonly class SubmissionMailer implements SubmissionMailerInterface, StatusMailerInterface, CustomerMailerInterface
+final readonly class SubmissionMailer implements SubmissionMailerInterface, ConfirmationMailerInterface, StatusMailerInterface, CustomerMailerInterface
 {
     public function __construct(
         private MailerInterface $mailer,
@@ -46,14 +47,23 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
     public function sendSubmissionMails(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
     {
         $this->locale->run($wizard, function () use ($wizard, $submission): void {
-            if (! $wizard->getMailSettings()->isDisableAdminMails()) {
-                $this->sendAdminMail($wizard, $submission);
-            }
-
-            if (! $wizard->getMailSettings()->isDisableCustomerMails() && $this->customers->mayMail($wizard, $submission)) {
-                $this->mailCustomer($wizard, $submission);
-            }
+            $this->adminMail($wizard, $submission);
+            $this->customerConfirmation($wizard, $submission);
         });
+    }
+
+    #[\Override]
+    public function sendAdminMail(WizardSubmissionInterface $submission): void
+    {
+        $wizard = $submission->getForm();
+        $this->locale->run($wizard, fn () => $this->adminMail($wizard, $submission));
+    }
+
+    #[\Override]
+    public function sendCustomerConfirmation(WizardSubmissionInterface $submission): void
+    {
+        $wizard = $submission->getForm();
+        $this->locale->run($wizard, fn () => $this->customerConfirmation($wizard, $submission));
     }
 
     #[\Override]
@@ -124,8 +134,12 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
         return $sent;
     }
 
-    private function sendAdminMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    private function adminMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
     {
+        if ($wizard->getMailSettings()->isDisableAdminMails()) {
+            return;
+        }
+
         $mail = $this->composer->compose($wizard, $submission, true);
         if ($mail === null) {
             return;
@@ -160,6 +174,13 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Stat
 
         if ($hasReceiver) {
             $this->mailer->send($email);
+        }
+    }
+
+    private function customerConfirmation(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    {
+        if (! $wizard->getMailSettings()->isDisableCustomerMails() && $this->customers->mayMail($wizard, $submission)) {
+            $this->mailCustomer($wizard, $submission);
         }
     }
 

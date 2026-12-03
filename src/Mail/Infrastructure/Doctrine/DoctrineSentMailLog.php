@@ -17,33 +17,60 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  */
 final readonly class DoctrineSentMailLog implements SentMailLogInterface
 {
+    private const string DATE_FORMAT = 'Y-m-d H:i:s';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
+    #[\Override]
     public function claim(WizardSubmissionInterface $submission, string $type): bool
     {
+        $now = $this->clock->now();
         try {
             $this->entityManager->getConnection()->insert($this->table(), [
                 'submission_uuid' => $submission->getUuid(),
                 'type' => $type,
-                'sent_at' => $this->clock->now()->format('Y-m-d H:i:s'),
+                'claimed_at' => $now->format(self::DATE_FORMAT),
             ]);
-        } catch (UniqueConstraintViolationException) {
-            return false;
-        }
 
-        return true;
+            return true;
+        } catch (UniqueConstraintViolationException) {
+            return $this->takeOverStaleClaim($submission, $type, $now);
+        }
     }
 
-    public function release(WizardSubmissionInterface $submission, string $type): void
+    #[\Override]
+    public function markSent(WizardSubmissionInterface $submission, string $type): void
     {
-        $this->entityManager->getConnection()->delete($this->table(), [
+        $this->entityManager->getConnection()->update($this->table(), [
+            'sent_at' => $this->clock->now()->format(self::DATE_FORMAT),
+        ], [
             'submission_uuid' => $submission->getUuid(),
             'type' => $type,
         ]);
+    }
+
+    #[\Override]
+    public function release(WizardSubmissionInterface $submission, string $type): void
+    {
+        $this->entityManager->getConnection()->executeStatement(
+            \sprintf('DELETE FROM %s WHERE submission_uuid = ? AND type = ? AND sent_at IS NULL', $this->table()),
+            [$submission->getUuid(), $type],
+        );
+    }
+
+    // One conditional update, so of two workers retrying the same stale claim only one gets an affected row.
+    private function takeOverStaleClaim(WizardSubmissionInterface $submission, string $type, \DateTimeImmutable $now): bool
+    {
+        $staleBefore = $now->modify(\sprintf('-%d minutes', self::STALE_CLAIM_MINUTES));
+
+        return $this->entityManager->getConnection()->executeStatement(
+            \sprintf('UPDATE %s SET claimed_at = ? WHERE submission_uuid = ? AND type = ? AND sent_at IS NULL AND claimed_at < ?', $this->table()),
+            [$now->format(self::DATE_FORMAT), $submission->getUuid(), $type, $staleBefore->format(self::DATE_FORMAT)],
+        ) === 1;
     }
 
     private function table(): string
