@@ -62,7 +62,8 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     public function build(SettingsSectionBuilder $section): void
     {
         $section->colspan(6)->title('yiggle_form_wizard.form.settings.privacy.title')
-            ->help('yiggle_form_wizard.form.settings.privacy.info');
+            ->help('yiggle_form_wizard.form.settings.privacy.info')
+            ->collapsed();
         $section->singleSelect('retentionMonths', 'yiggle_form_wizard.submission.retention.title')
             ->help('yiggle_form_wizard.submission.retention.info')
             ->defaultValue(12)

@@ -24,6 +24,8 @@ yiggle_form_wizard:
       settings: 'Instellingen'
       email: E-mails
     settings:
+      section_change: 'Wijzigen'
+      section_close: 'Sluiten'
       add:
         title: 'Nieuw formulier'
         info: 'Geef het formulier een naam. Na het opslaan voeg je stappen en velden toe.'

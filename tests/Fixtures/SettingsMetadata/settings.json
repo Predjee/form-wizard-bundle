@@ -298,12 +298,52 @@
         "disabledCondition": null,
         "items": [
             {
+                "name": "_open_form_privacy",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_section_toggle",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "section",
+                        "type": "string",
+                        "value": "form.privacy",
+                        "title": null
+                    },
+                    {
+                        "name": "fields",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "retentionMonths",
+                                "type": null,
+                                "value": "retentionMonths",
+                                "title": null
+                            },
+                            {
+                                "name": "captchaEnabled",
+                                "type": null,
+                                "value": "captchaEnabled",
+                                "title": null
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "retentionMonths",
                 "kind": "field",
                 "label": "yiggle_form_wizard.submission.retention.title",
                 "description": "yiggle_form_wizard.submission.retention.info",
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_form_privacy == true",
                 "disabledCondition": null,
                 "type": "single_select",
                 "required": false,
@@ -367,7 +407,7 @@
                 "label": "yiggle_form_wizard.form.captcha",
                 "description": "yiggle_form_wizard.form.captcha_info",
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_form_privacy == true",
                 "disabledCondition": null,
                 "type": "checkbox",
                 "required": false,
@@ -387,12 +427,52 @@
         "disabledCondition": null,
         "items": [
             {
+                "name": "_open_form_advanced",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_section_toggle",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "section",
+                        "type": "string",
+                        "value": "form.advanced",
+                        "title": null
+                    },
+                    {
+                        "name": "fields",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "renderVariant",
+                                "type": null,
+                                "value": "renderVariant",
+                                "title": null
+                            },
+                            {
+                                "name": "submitLabel",
+                                "type": null,
+                                "value": "submitLabel",
+                                "title": null
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "renderVariant",
                 "kind": "field",
                 "label": "yiggle_form_wizard.form.render_variant",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_form_advanced == true",
                 "disabledCondition": null,
                 "type": "single_select",
                 "required": false,
@@ -413,7 +493,7 @@
                 "label": "yiggle_form_wizard.form.submit_label",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_form_advanced == true",
                 "disabledCondition": null,
                 "type": "text_line",
                 "required": false,
@@ -433,12 +513,46 @@
         "disabledCondition": null,
         "items": [
             {
-                "name": "webhooks",
+                "name": "_open_webhook_webhooks",
                 "kind": "field",
                 "label": null,
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_section_toggle",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "section",
+                        "type": "string",
+                        "value": "webhook.webhooks",
+                        "title": null
+                    },
+                    {
+                        "name": "fields",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "webhooks",
+                                "type": null,
+                                "value": "webhooks",
+                                "title": null
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
+                "name": "webhooks",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": "_open_webhook_webhooks == true",
                 "disabledCondition": null,
                 "type": "fw_webhooks",
                 "required": false,

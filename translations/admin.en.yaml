@@ -24,6 +24,8 @@ yiggle_form_wizard:
       settings: 'Settings'
       email: Emails
     settings:
+      section_change: 'Change'
+      section_close: 'Close'
       add:
         title: 'New form'
         info: 'Give the form a name. You add steps and fields right after saving.'

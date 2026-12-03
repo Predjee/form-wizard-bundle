@@ -22,6 +22,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuild
  */
 final readonly class SettingsMetadataFactory
 {
+    public const string TOGGLE_TYPE = 'fw_section_toggle';
+
     private const string DOMAIN = 'admin';
 
     public function __construct(
@@ -38,6 +40,31 @@ final readonly class SettingsMetadataFactory
     {
         $section = $this->plainSection($builder, $locale, $sectionKey);
         $section->setVisibleCondition(self::visibleFor($sectionKey));
+
+        return $section;
+    }
+
+    /**
+     * A collapsed section (ADR 017): a toggle showing the section's summary comes first, the other fields only show
+     * while it is open. The toggle is never disabled, so who may only read the section can still open it.
+     *
+     * @param list<string> $payloadKeys the section's payload keys; a rejected save naming one opens the section
+     */
+    public function collapsedSection(SettingsSectionBuilder $builder, string $sectionKey, array $payloadKeys, string $locale): SectionMetadata
+    {
+        $toggleName = FormSettingsSections::toggleName($sectionKey);
+        $toggle = new SettingsField($toggleName, self::TOGGLE_TYPE);
+        $toggle->param('section', $sectionKey)->paramList('fields', array_combine($payloadKeys, $payloadKeys));
+
+        $section = $this->plainSection($builder, $locale, $sectionKey, $this->field($toggle, $locale));
+        $section->setVisibleCondition(self::visibleFor($sectionKey));
+        $open = \sprintf('%s == true', $toggleName);
+        foreach ($section->getItems() as $name => $item) {
+            if ($name !== $toggleName && $item instanceof FieldMetadata) {
+                $own = $item->getVisibleCondition();
+                $item->setVisibleCondition($own === null ? $open : \sprintf('%s && (%s)', $open, $own));
+            }
+        }
 
         return $section;
     }
@@ -68,9 +95,12 @@ final readonly class SettingsMetadataFactory
         return \sprintf('!(%1$s && %2$s in %1$s)', FormSettingsSections::HIDDEN_KEY, json_encode($sectionKey, \JSON_THROW_ON_ERROR));
     }
 
-    private function plainSection(SettingsSectionBuilder $builder, string $locale, ?string $readOnlyKey = null): SectionMetadata
+    private function plainSection(SettingsSectionBuilder $builder, string $locale, ?string $readOnlyKey = null, ?FieldMetadata $first = null): SectionMetadata
     {
         $section = new SectionMetadata($builder->name());
+        if ($first !== null) {
+            $section->addItem($first);
+        }
         $section->setColSpan($builder->width());
         if ($builder->titleKey() !== null) {
             $section->setLabel($this->trans($builder->titleKey(), $locale), $locale);

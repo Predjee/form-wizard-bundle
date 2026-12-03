@@ -18,6 +18,8 @@ final class SettingsSectionBuilder extends SettingsFields
 
     private int $colspan = 12;
 
+    private bool $collapsed = false;
+
     public function __construct(
         private readonly string $name,
     ) {
@@ -52,6 +54,22 @@ final class SettingsSectionBuilder extends SettingsFields
         $this->colspan = $colspan;
 
         return $this;
+    }
+
+    /**
+     * Closed until the editor opens it; shows the section's summary (FormSettingsSummaryInterface) meanwhile.
+     * For sections that are rarely changed (ADR 017).
+     */
+    public function collapsed(): self
+    {
+        $this->collapsed = true;
+
+        return $this;
+    }
+
+    public function isCollapsed(): bool
+    {
+        return $this->collapsed;
     }
 
     public function name(): string

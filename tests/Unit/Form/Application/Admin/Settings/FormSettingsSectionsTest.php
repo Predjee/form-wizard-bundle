@@ -126,6 +126,32 @@ final class FormSettingsSectionsTest extends TestCase
         self::assertArrayHasKey('form.privacy', $summaries);
     }
 
+    public function testSummariesOfAllTabsWithoutATab(): void
+    {
+        $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new WizardForm('form'));
+
+        self::assertSame(['mail.sender', 'form.after_sending', 'form.privacy', 'webhook.webhooks'], array_keys($summaries));
+    }
+
+    public function testTheTogglesOfCollapsedSectionsNeverReachASection(): void
+    {
+        $section = $this->section();
+        $this->sections(new FixedSettingsAccess(), $section)->write(new WizardForm('form'), [
+            'secured' => 'changed',
+            FormSettingsSections::toggleName('app.secured') => true,
+        ]);
+
+        self::assertSame([
+            'secured' => 'changed',
+        ], $section->payload);
+    }
+
+    public function testTheToggleNameIsAPlainPayloadKey(): void
+    {
+        self::assertSame('_open_form_privacy', FormSettingsSections::toggleName('form.privacy'));
+        self::assertSame('_open_app_cost_center', FormSettingsSections::toggleName('app.cost-center'));
+    }
+
     private function summarySections(FixedSettingsAccess $access): FormSettingsSections
     {
         return new FormSettingsSections($access, [

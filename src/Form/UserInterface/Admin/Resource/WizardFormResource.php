@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource;
 
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
@@ -19,6 +20,7 @@ final readonly class WizardFormResource implements \JsonSerializable
      * @param array<string, mixed> $sections values of the settings sections, see FormSettingsSectionInterface
      * @param list<string> $readOnly see FormSettingsSections::readOnly()
      * @param list<string> $hidden see FormSettingsSections::hidden()
+     * @param array<string, SettingsSummary> $summaries see FormSettingsSections::summaries()
      */
     public function __construct(
         public string $id,
@@ -28,6 +30,7 @@ final readonly class WizardFormResource implements \JsonSerializable
         private array $sections = [],
         private array $readOnly = [],
         private array $hidden = [],
+        private array $summaries = [],
     ) {
     }
 
@@ -35,8 +38,9 @@ final readonly class WizardFormResource implements \JsonSerializable
      * @param array<string, mixed> $sections
      * @param list<string> $readOnly
      * @param list<string> $hidden
+     * @param array<string, SettingsSummary> $summaries
      */
-    public static function fromEntity(WizardFormInterface $form, array $sections = [], array $readOnly = [], array $hidden = []): self
+    public static function fromEntity(WizardFormInterface $form, array $sections = [], array $readOnly = [], array $hidden = [], array $summaries = []): self
     {
         return new self(
             id: $form->getUuid(),
@@ -46,6 +50,7 @@ final readonly class WizardFormResource implements \JsonSerializable
             sections: $sections,
             readOnly: $readOnly,
             hidden: $hidden,
+            summaries: $summaries,
         );
     }
 
@@ -63,6 +68,13 @@ final readonly class WizardFormResource implements \JsonSerializable
             'revision' => $this->revision,
             FormSettingsSections::READ_ONLY_KEY => $this->readOnly,
             FormSettingsSections::HIDDEN_KEY => $this->hidden,
+            FormSettingsSections::SUMMARIES_KEY => array_map(
+                static fn (SettingsSummary $summary): array => [
+                    'key' => $summary->key,
+                    'parameters' => (object) $summary->parameters,
+                ],
+                $this->summaries,
+            ),
         ];
     }
 }

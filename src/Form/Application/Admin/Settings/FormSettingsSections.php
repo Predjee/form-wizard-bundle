@@ -32,6 +32,16 @@ final readonly class FormSettingsSections
     public const string STEPS = 'steps';
 
     /**
+     * Payload key holding the summary of every section the current user may see, keyed by section key.
+     */
+    public const string SUMMARIES_KEY = '_summaries';
+
+    /**
+     * Prefix of the payload keys whose values say whether a collapsed section is open; reserved, never stored.
+     */
+    public const string TOGGLE_PREFIX = '_open_';
+
+    /**
      * @param iterable<FormSettingsSectionInterface> $sections
      */
     public function __construct(
@@ -101,6 +111,12 @@ final readonly class FormSettingsSections
      */
     public function write(WizardFormInterface $form, array $payload): void
     {
+        $payload = array_filter(
+            $payload,
+            static fn (string|int $key): bool => ! str_starts_with((string) $key, self::TOGGLE_PREFIX),
+            \ARRAY_FILTER_USE_KEY,
+        );
+
         $editable = [];
         foreach ($this->available() as $section) {
             if ($this->canEdit($section)) {
@@ -123,24 +139,31 @@ final readonly class FormSettingsSections
      */
     public function forTab(string $tab): array
     {
-        $sections = array_values(array_filter(
+        return self::ordered(array_values(array_filter(
             $this->available(),
             static fn (FormSettingsSectionInterface $section): bool => $section->tab() === $tab,
-        ));
-        usort($sections, static fn (FormSettingsSectionInterface $a, FormSettingsSectionInterface $b): int => [$a->position(), $a::key()] <=> [$b->position(), $b::key()]);
-
-        return $sections;
+        )));
     }
 
     /**
-     * The state sentences of one tab's sections the current user may see, keyed by section key in position order.
+     * Payload key of the toggle that opens a collapsed section.
+     */
+    public static function toggleName(string $sectionKey): string
+    {
+        return self::TOGGLE_PREFIX . preg_replace('/[^A-Za-z0-9_]/', '_', $sectionKey);
+    }
+
+    /**
+     * The state sentences of the sections the current user may see, of one tab or of all, keyed by section key in
+     * tab and position order.
      *
      * @return array<string, SettingsSummary>
      */
-    public function summaries(WizardFormInterface $form, string $tab): array
+    public function summaries(WizardFormInterface $form, ?string $tab = null): array
     {
+        $sections = $tab === null ? self::ordered($this->available()) : $this->forTab($tab);
         $summaries = [];
-        foreach ($this->forTab($tab) as $section) {
+        foreach ($sections as $section) {
             if (! $section instanceof FormSettingsSummaryInterface || ! $this->canView($section)) {
                 continue;
             }
@@ -193,6 +216,18 @@ final readonly class FormSettingsSections
         }
 
         return $value;
+    }
+
+    /**
+     * @param list<FormSettingsSectionInterface> $sections
+     *
+     * @return list<FormSettingsSectionInterface>
+     */
+    private static function ordered(array $sections): array
+    {
+        usort($sections, static fn (FormSettingsSectionInterface $a, FormSettingsSectionInterface $b): int => [$a->tab(), $a->position(), $a::key()] <=> [$b->tab(), $b->position(), $b::key()]);
+
+        return $sections;
     }
 
     private function canView(FormSettingsSectionInterface $section): bool

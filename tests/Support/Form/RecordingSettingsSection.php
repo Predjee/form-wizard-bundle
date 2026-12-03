@@ -18,6 +18,11 @@ final class RecordingSettingsSection implements SecuredFormSettingsSectionInterf
 
     public int $writes = 0;
 
+    /**
+     * @var array<string, mixed>
+     */
+    public array $payload = [];
+
     public function __construct(
         private readonly string $context,
     ) {
@@ -76,6 +81,7 @@ final class RecordingSettingsSection implements SecuredFormSettingsSectionInterf
     public function write(WizardFormInterface $form, array $payload): void
     {
         ++$this->writes;
+        $this->payload = $payload;
         if (\is_string($payload['secured'] ?? null)) {
             $this->stored = $payload['secured'];
         }

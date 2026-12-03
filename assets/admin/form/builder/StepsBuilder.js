@@ -27,7 +27,7 @@ import FieldPalette from './FieldPalette';
 import FieldSettings from './FieldSettings';
 import { readOnlyGroup } from './readOnlyGroup';
 import { memoizeLast } from './memoizeLast';
-import { onSaveResult } from './saveErrors';
+import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
 import { Badge, SectionHeader } from '../../shared/ui';

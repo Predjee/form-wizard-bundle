@@ -2,7 +2,7 @@ import React from 'react';
 import { toJS } from 'mobx';
 import { Button } from 'sulu-admin-bundle/components';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
-import { onSaveResult } from '../form/builder/saveErrors';
+import { onSaveResult } from '../shared/saveErrors';
 import { color, fontSize, space } from '../shared/ui';
 import WebhookCard, { t } from './WebhookCard';
 import { newWebhook, rowsOf, savedAsShown, savedIndex } from './webhookRows';

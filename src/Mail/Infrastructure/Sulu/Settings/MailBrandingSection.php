@@ -61,7 +61,8 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     {
         $section->colspan(6)
             ->title('yiggle_form_wizard.form.email.section_branding')
-            ->help('yiggle_form_wizard.form.email.section_branding_info');
+            ->help('yiggle_form_wizard.form.email.section_branding_info')
+            ->collapsed();
         $section->color('mailBrandColor', 'yiggle_form_wizard.form.email.brand_color');
         $section->image('mailLogo', 'yiggle_form_wizard.form.email.logo');
         $section->textArea('mailFooterText', 'yiggle_form_wizard.form.email.footer_text');

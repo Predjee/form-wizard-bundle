@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { definitionProblems, rulesContradict, serverProblem } from '../../assets/admin/form/builder/definitionProblems.js';
-import { onSaveResult } from '../../assets/admin/form/builder/saveErrors.js';
+import { onSaveResult } from '../../assets/admin/shared/saveErrors.js';
 
 const fieldTypes = {
   text: { operators: ['is', 'is_not', 'is_filled', 'is_empty'], values: 'text' },

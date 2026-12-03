@@ -6,8 +6,10 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegistry;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
@@ -75,6 +77,34 @@ final class SettingsFormMetadataLoaderTest extends TestCase
 
         self::assertInstanceOf(FormMetadata::class, $form);
         self::assertSame(['privacy'], array_keys($form->getItems()));
+    }
+
+    public function testACollapsedSectionStartsWithItsToggleAndShowsItsFieldsOnlyWhileOpen(): void
+    {
+        $form = $this->load('fw_form_settings', new FormPrivacySection(), new FormGeneralSection());
+
+        self::assertInstanceOf(FormMetadata::class, $form);
+        $privacy = $form->getItems()['privacy'];
+        self::assertInstanceOf(SectionMetadata::class, $privacy);
+        self::assertSame(['_open_form_privacy', 'retentionMonths', 'captchaEnabled'], array_keys($privacy->getItems()));
+
+        $toggle = $privacy->getItems()['_open_form_privacy'];
+        self::assertInstanceOf(FieldMetadata::class, $toggle);
+        self::assertSame(SettingsMetadataFactory::TOGGLE_TYPE, $toggle->getType());
+        self::assertNull($toggle->getVisibleCondition());
+        self::assertNull($toggle->getDisabledCondition());
+        self::assertSame('form.privacy', $toggle->getOptions()['section']->getValue());
+        self::assertSame('_open_form_privacy == true', $privacy->getItems()['retentionMonths']->getVisibleCondition());
+        self::assertSame(SettingsMetadataFactory::disabledFor('form.privacy'), $privacy->getItems()['retentionMonths']->getDisabledCondition());
+    }
+
+    public function testAnOpenSectionHasNoToggle(): void
+    {
+        $form = $this->load('fw_form_settings', new FormGeneralSection());
+
+        self::assertInstanceOf(FormMetadata::class, $form);
+        $types = array_map(static fn (FieldMetadata $field): string => $field->getType(), $form->getFlatFieldMetadata());
+        self::assertNotContains(SettingsMetadataFactory::TOGGLE_TYPE, $types);
     }
 
     public function testTwoSectionsWithTheSameNameOnOneTabFail(): void

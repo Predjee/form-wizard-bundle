@@ -185,12 +185,64 @@
         "disabledCondition": null,
         "items": [
             {
+                "name": "_open_commerce_payment_texts",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_section_toggle",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "section",
+                        "type": "string",
+                        "value": "commerce.payment_texts",
+                        "title": null
+                    },
+                    {
+                        "name": "fields",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "paymentPendingTitle",
+                                "type": null,
+                                "value": "paymentPendingTitle",
+                                "title": null
+                            },
+                            {
+                                "name": "paymentPendingText",
+                                "type": null,
+                                "value": "paymentPendingText",
+                                "title": null
+                            },
+                            {
+                                "name": "paymentFailedTitle",
+                                "type": null,
+                                "value": "paymentFailedTitle",
+                                "title": null
+                            },
+                            {
+                                "name": "paymentFailedText",
+                                "type": null,
+                                "value": "paymentFailedText",
+                                "title": null
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "paymentPendingTitle",
                 "kind": "field",
                 "label": "yiggle_form_wizard.commerce.payment_pending_title",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_commerce_payment_texts == true",
                 "disabledCondition": null,
                 "type": "text_line",
                 "required": false,
@@ -204,7 +256,7 @@
                 "label": "yiggle_form_wizard.commerce.payment_pending_text",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_commerce_payment_texts == true",
                 "disabledCondition": null,
                 "type": "text_area",
                 "required": false,
@@ -218,7 +270,7 @@
                 "label": "yiggle_form_wizard.commerce.payment_failed_title",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_commerce_payment_texts == true",
                 "disabledCondition": null,
                 "type": "text_line",
                 "required": false,
@@ -232,7 +284,7 @@
                 "label": "yiggle_form_wizard.commerce.payment_failed_text",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_commerce_payment_texts == true",
                 "disabledCondition": null,
                 "type": "text_area",
                 "required": false,
@@ -252,12 +304,82 @@
         "disabledCondition": null,
         "items": [
             {
+                "name": "_open_commerce_payment_mails",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_section_toggle",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "section",
+                        "type": "string",
+                        "value": "commerce.payment_mails",
+                        "title": null
+                    },
+                    {
+                        "name": "fields",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "failedMailEnabled",
+                                "type": null,
+                                "value": "failedMailEnabled",
+                                "title": null
+                            },
+                            {
+                                "name": "failedMailSubject",
+                                "type": null,
+                                "value": "failedMailSubject",
+                                "title": null
+                            },
+                            {
+                                "name": "failedMailText",
+                                "type": null,
+                                "value": "failedMailText",
+                                "title": null
+                            },
+                            {
+                                "name": "reminderMailEnabled",
+                                "type": null,
+                                "value": "reminderMailEnabled",
+                                "title": null
+                            },
+                            {
+                                "name": "reminderMailAfterHours",
+                                "type": null,
+                                "value": "reminderMailAfterHours",
+                                "title": null
+                            },
+                            {
+                                "name": "reminderMailSubject",
+                                "type": null,
+                                "value": "reminderMailSubject",
+                                "title": null
+                            },
+                            {
+                                "name": "reminderMailText",
+                                "type": null,
+                                "value": "reminderMailText",
+                                "title": null
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "failedMailEnabled",
                 "kind": "field",
                 "label": "yiggle_form_wizard.form.email.payment_failed_mail",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": null,
+                "visibleCondition": "_open_commerce_payment_mails == true",
                 "disabledCondition": null,
                 "type": "checkbox",
                 "required": false,
@@ -271,7 +393,7 @@
                 "label": "yiggle_form_wizard.form.email.status_subject",
                 "description": "yiggle_form_wizard.form.email.status_subject_info",
                 "colspan": 12,
-                "visibleCondition": "failedMailEnabled == true",
+                "visibleCondition": "_open_commerce_payment_mails == true && (failedMailEnabled == true)",
                 "disabledCondition": null,
                 "type": "fw_mail_subject",
                 "required": false,
@@ -285,7 +407,7 @@
                 "label": "yiggle_form_wizard.form.email.status_text",
                 "description": "yiggle_form_wizard.form.email.status_text_info",
                 "colspan": 12,
-                "visibleCondition": "failedMailEnabled == true",
+                "visibleCondition": "_open_commerce_payment_mails == true && (failedMailEnabled == true)",
                 "disabledCondition": null,
                 "type": "fw_mail_text",
                 "required": false,
@@ -299,7 +421,7 @@
                 "label": "yiggle_form_wizard.form.email.payment_reminder_mail",
                 "description": null,
                 "colspan": 6,
-                "visibleCondition": null,
+                "visibleCondition": "_open_commerce_payment_mails == true",
                 "disabledCondition": null,
                 "type": "checkbox",
                 "required": false,
@@ -313,7 +435,7 @@
                 "label": "yiggle_form_wizard.form.email.payment_reminder_after",
                 "description": null,
                 "colspan": 6,
-                "visibleCondition": "reminderMailEnabled == true",
+                "visibleCondition": "_open_commerce_payment_mails == true && (reminderMailEnabled == true)",
                 "disabledCondition": null,
                 "type": "number",
                 "required": false,
@@ -327,7 +449,7 @@
                 "label": "yiggle_form_wizard.form.email.status_subject",
                 "description": "yiggle_form_wizard.form.email.status_subject_info",
                 "colspan": 12,
-                "visibleCondition": "reminderMailEnabled == true",
+                "visibleCondition": "_open_commerce_payment_mails == true && (reminderMailEnabled == true)",
                 "disabledCondition": null,
                 "type": "fw_mail_subject",
                 "required": false,
@@ -341,7 +463,7 @@
                 "label": "yiggle_form_wizard.form.email.status_text",
                 "description": "yiggle_form_wizard.form.email.status_text_info",
                 "colspan": 12,
-                "visibleCondition": "reminderMailEnabled == true",
+                "visibleCondition": "_open_commerce_payment_mails == true && (reminderMailEnabled == true)",
                 "disabledCondition": null,
                 "type": "fw_mail_text",
                 "required": false,
@@ -361,12 +483,46 @@
         "disabledCondition": null,
         "items": [
             {
+                "name": "_open_commerce_discount_codes",
+                "kind": "field",
+                "label": null,
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": null,
+                "disabledCondition": null,
+                "type": "fw_section_toggle",
+                "required": false,
+                "defaultType": null,
+                "options": [
+                    {
+                        "name": "section",
+                        "type": "string",
+                        "value": "commerce.discount_codes",
+                        "title": null
+                    },
+                    {
+                        "name": "fields",
+                        "type": "collection",
+                        "value": [
+                            {
+                                "name": "discountCodesEnabled",
+                                "type": null,
+                                "value": "discountCodesEnabled",
+                                "title": null
+                            }
+                        ],
+                        "title": null
+                    }
+                ],
+                "types": []
+            },
+            {
                 "name": "discountCodesEnabled",
                 "kind": "field",
                 "label": "yiggle_form_wizard.commerce.discount_codes_enabled",
                 "description": null,
                 "colspan": 8,
-                "visibleCondition": null,
+                "visibleCondition": "_open_commerce_discount_codes == true",
                 "disabledCondition": null,
                 "type": "checkbox",
                 "required": false,
@@ -380,7 +536,7 @@
                 "label": null,
                 "description": null,
                 "colspan": 4,
-                "visibleCondition": null,
+                "visibleCondition": "_open_commerce_discount_codes == true",
                 "disabledCondition": null,
                 "type": "fw_view_link",
                 "required": false,

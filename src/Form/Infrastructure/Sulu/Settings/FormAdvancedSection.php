@@ -56,7 +56,8 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
     public function build(SettingsSectionBuilder $section): void
     {
         $section->colspan(6)->title('yiggle_form_wizard.form.settings.advanced.title')
-            ->help('yiggle_form_wizard.form.settings.advanced.info');
+            ->help('yiggle_form_wizard.form.settings.advanced.info')
+            ->collapsed();
         $section->singleSelect('renderVariant', 'yiggle_form_wizard.form.render_variant')
             ->choicesFrom(RenderVariantProviderValuesProvider::class);
         $section->text('submitLabel', 'yiggle_form_wizard.form.submit_label');
