@@ -265,8 +265,8 @@ the mail went out. A claim that is still unsent after 15 minutes counts as *Unco
 and is sent by the next retry. The organisation mail is logged on its own as `admin_notification` next to the
 customer's `confirmation`, so a retry after a failed customer mail does not mail your organisation again; the
 migration adds an `admin_notification` entry for every logged confirmation. Reports that read the table directly
-should count only rows with a `sent_at`. The queue now sends the two mails one by one through the internal
-`ConfirmationMailerInterface`; `SubmissionMailerInterface::sendSubmissionMails()` still sends both and stays
+should count only rows with a `sent_at`. The queue now sends the two mails one by one through an internal
+service; `SubmissionMailerInterface::sendSubmissionMails()` still sends both and stays
 `@api`, but decorating it no longer affects the queued mails.
 
 **Removing submissions.** `WizardSubmissionRepositoryInterface::remove()` only registers the removal, like the
