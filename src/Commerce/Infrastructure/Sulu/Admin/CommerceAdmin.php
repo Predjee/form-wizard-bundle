@@ -32,6 +32,13 @@ final class CommerceAdmin extends Admin
         CommerceAdminKeys::DISCOUNT_ADD_VIEW . '.details',
         CommerceAdminKeys::DISCOUNT_EDIT_VIEW,
         CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details',
+        CommerceAdminKeys::SERIES_ADD_VIEW,
+        CommerceAdminKeys::SERIES_ADD_VIEW . '.details',
+        CommerceAdminKeys::SERIES_EDIT_VIEW,
+        CommerceAdminKeys::SERIES_EDIT_VIEW . '.details',
+        CommerceAdminKeys::SERIES_EDIT_VIEW . '.codes',
+        CommerceAdminKeys::SERIES_CODE_EDIT_VIEW,
+        CommerceAdminKeys::SERIES_CODE_EDIT_VIEW . '.details',
         CommerceAdminKeys::PAYMENT_VIEW,
     ];
 
@@ -126,6 +133,7 @@ final class CommerceAdmin extends Admin
             );
         }
 
+        $this->configureSeries($viewCollection, $canEdit);
         $this->configurePaymentTab($viewCollection);
     }
 
@@ -139,6 +147,95 @@ final class CommerceAdmin extends Admin
                 ],
             ],
         ];
+    }
+
+    /**
+     * Series of single-use codes: a tab next to the discount codes, a series with its settings and its codes, and one
+     * code of a series, which can only be switched off.
+     */
+    private function configureSeries(ViewCollection $viewCollection, bool $canEdit): void
+    {
+        $listActions = $canEdit ? [new ToolbarAction('sulu_admin.add'), new ToolbarAction('sulu_admin.delete')] : [];
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(CommerceAdminKeys::SERIES_LIST_VIEW, '/discount-code-series')
+                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES)
+                ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_SERIES)
+                ->setTabTitle('yiggle_form_wizard.commerce.discount_series.title')
+                ->addListAdapters(['table'])
+                ->addToolbarActions($listActions)
+                ->setAddView(CommerceAdminKeys::SERIES_ADD_VIEW)
+                ->setEditView(CommerceAdminKeys::SERIES_EDIT_VIEW)
+                ->disableColumnOptions()
+                ->setParent(FormAdminKeys::ROOT_VIEW)
+        );
+
+        foreach ([
+            CommerceAdminKeys::SERIES_ADD_VIEW => ['/discount-code-series/add', CommerceAdminKeys::FORM_DISCOUNT_SERIES_ADD],
+            CommerceAdminKeys::SERIES_EDIT_VIEW => ['/discount-code-series/:id', CommerceAdminKeys::FORM_DISCOUNT_SERIES],
+        ] as $view => [$path, $formKey]) {
+            $viewCollection->add(
+                $this->viewBuilderFactory
+                    ->createViewBuilder($view, $path, 'sulu_admin.resource_tabs')
+                    ->setOption('resourceKey', CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES)
+                    ->setOption('backView', CommerceAdminKeys::SERIES_LIST_VIEW)
+                    ->setOption('titleProperty', 'name')
+            );
+
+            $actions = $canEdit ? [new ToolbarAction('sulu_admin.save')] : [];
+            if ($view === CommerceAdminKeys::SERIES_EDIT_VIEW) {
+                if ($canEdit) {
+                    $actions[] = new ToolbarAction('sulu_admin.delete');
+                }
+                $actions[] = new ToolbarAction(CommerceAdminKeys::DOWNLOAD_CODES_ACTION);
+            }
+
+            $details = $this->viewBuilderFactory->createFormViewBuilder($view . '.details', '/details');
+            if ($view === CommerceAdminKeys::SERIES_ADD_VIEW) {
+                $details->setEditView(CommerceAdminKeys::SERIES_EDIT_VIEW);
+            }
+            $viewCollection->add(
+                $details
+                    ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES)
+                    ->setFormKey($formKey)
+                    ->setTabTitle('sulu_admin.details')
+                    ->addToolbarActions($actions)
+                    ->setParent($view)
+            );
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createListViewBuilder(CommerceAdminKeys::SERIES_EDIT_VIEW . '.codes', '/codes')
+                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                ->setListKey(CommerceAdminKeys::LIST_KEY_SERIES_CODES)
+                ->setTabTitle('yiggle_form_wizard.commerce.discount_series.codes')
+                ->addListAdapters(['table'])
+                ->addResourceStorePropertiesToListRequest([
+                    'id' => 'series',
+                ])
+                ->setEditView(CommerceAdminKeys::SERIES_CODE_EDIT_VIEW)
+                ->disableSelection()
+                ->disableColumnOptions()
+                ->setParent(CommerceAdminKeys::SERIES_EDIT_VIEW)
+        );
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(CommerceAdminKeys::SERIES_CODE_EDIT_VIEW, '/discount-series-codes/:id', 'sulu_admin.resource_tabs')
+                ->setOption('resourceKey', CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                ->setOption('backView', CommerceAdminKeys::SERIES_LIST_VIEW)
+                ->setOption('titleProperty', 'code')
+        );
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createFormViewBuilder(CommerceAdminKeys::SERIES_CODE_EDIT_VIEW . '.details', '/details')
+                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
+                ->setFormKey(CommerceAdminKeys::FORM_SERIES_CODE)
+                ->setTabTitle('sulu_admin.details')
+                ->addToolbarActions($canEdit ? [new ToolbarAction('sulu_admin.save')] : [])
+                ->setParent(CommerceAdminKeys::SERIES_CODE_EDIT_VIEW)
+        );
     }
 
     /**

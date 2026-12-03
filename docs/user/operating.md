@@ -110,7 +110,7 @@ your hosting setup. Go through this list before you go live.
    |------------|--------|
    | `yiggle.dynamic_form_wizard` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
    | `yiggle.dynamic_form_wizard_integrations` | The *Connections* section on *Settings*: webhooks, their deliveries, test messages and secrets. |
-   | `yiggle.dynamic_form_wizard_payment` | The *Payment* tab and discount codes (only with payments enabled). |
+   | `yiggle.dynamic_form_wizard_payment` | The *Payment* tab, discount codes and series of codes (only with payments enabled). |
    | `yiggle.dynamic_form_wizard_submissions` | Submissions and their answers, file downloads, resent confirmations. |
    | `yiggle.dynamic_form_wizard_submissions_export` | Exporting submissions, which takes personal data out of the admin in bulk. |
    | `yiggle.dynamic_form_wizard_processing` | The processing dashboard. |

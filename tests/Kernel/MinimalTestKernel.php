@@ -151,6 +151,7 @@ class MinimalTestKernel extends Kernel
         $routes->import(dirname(__DIR__) . '/config/routes.yaml');
         if ($this->commerceEnabled()) {
             $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/DiscountCodeAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/DiscountCodeSeriesAdminController.php', 'attribute');
         }
     }
 }

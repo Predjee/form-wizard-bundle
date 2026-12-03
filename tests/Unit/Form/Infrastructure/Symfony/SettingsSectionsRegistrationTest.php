@@ -12,7 +12,12 @@ use Symfony\Component\DependencyInjection\Compiler\ResolveClassPass;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesAddForm;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesForm;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesList;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodeForm;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodesList;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
@@ -106,11 +111,11 @@ final class SettingsSectionsRegistrationTest extends TestCase
         $builder = $this->hostContainer($commerce);
 
         self::assertSame(
-            self::sorted($commerce ? [...self::CORE_LISTS, DiscountCodesList::class] : self::CORE_LISTS),
+            self::sorted($commerce ? [...self::CORE_LISTS, DiscountCodesList::class, DiscountCodeSeriesList::class, DiscountSeriesCodesList::class] : self::CORE_LISTS),
             self::sorted(array_keys($builder->findTaggedServiceIds(AdminListInterface::TAG))),
         );
         self::assertSame(
-            self::sorted($commerce ? [...self::CORE_FORMS, DiscountCodeForm::class] : self::CORE_FORMS),
+            self::sorted($commerce ? [...self::CORE_FORMS, DiscountCodeForm::class, DiscountCodeSeriesAddForm::class, DiscountCodeSeriesForm::class, DiscountSeriesCodeForm::class] : self::CORE_FORMS),
             self::sorted(array_keys($builder->findTaggedServiceIds(AdminFormInterface::TAG))),
         );
         self::assertTrue($builder->getDefinition(AdminLists::class)->hasTag('sulu_admin.list_metadata_loader'));

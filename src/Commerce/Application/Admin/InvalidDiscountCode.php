@@ -11,8 +11,19 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
  */
 final class InvalidDiscountCode extends \InvalidArgumentException
 {
-    public static function because(string $translationKey): self
+    /**
+     * @var array<string, string|int>
+     */
+    public array $parameters = [];
+
+    /**
+     * @param array<string, string|int> $parameters placeholders of the message, such as `{max}`
+     */
+    public static function because(string $translationKey, array $parameters = []): self
     {
-        return new self($translationKey);
+        $exception = new self($translationKey);
+        $exception->parameters = $parameters;
+
+        return $exception;
     }
 }

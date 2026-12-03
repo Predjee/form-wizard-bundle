@@ -605,6 +605,39 @@ yiggle_form_wizard:
       invalid_value: 'Vul een korting boven nul in; een percentage is maximaal 100.'
       invalid_date: 'Een van de datums is niet geldig.'
     discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
+    discount_series:
+      title: 'Reeksen codes'
+      name: Naam
+      name_info: 'Alleen jij ziet deze naam, bijvoorbeeld "Leden 2027".'
+      count: 'Aantal codes'
+      count_info: 'Elke code kan één keer gebruikt worden. Geef iedere persoon een eigen code.'
+      prefix: 'Codes beginnen met'
+      prefix_info: 'Niet verplicht, bijvoorbeeld LENTE-. Letters, cijfers en streepjes.'
+      code_length: 'Tekens na het begin'
+      code_length_info: '9 tot 20. Langere codes zijn moeilijker te raden.'
+      usage: Codes
+      usage_summary: '{total} codes: {used} gebruikt, {left} over'
+      add_codes: 'Codes toevoegen'
+      add_codes_info: 'Aantal nieuwe codes dat wordt gemaakt als je opslaat. Ze lijken op de codes die je al hebt.'
+      codes: Codes
+      used: Gebruikt
+      left: Over
+      code_used: Gebruikt
+      used_on: 'Gebruikt bij'
+      series: Reeks
+      code_active_info: 'Zet uit om alleen deze code te stoppen; de andere codes van de reeks blijven werken.'
+      open_submissions: 'Inschrijvingen van dit formulier tonen'
+      download: 'Codes downloaden'
+      download_failed: 'De codes konden niet worden gedownload. Probeer het opnieuw.'
+      export_code: Code
+      export_used: Gebruikt
+      export_used_on: 'Gebruikt bij'
+      export_yes: Ja
+      export_no: Nee
+      invalid_name: 'Vul een naam in van hoogstens 120 tekens.'
+      invalid_count: 'Vul een aantal codes in van 1 tot {max}.'
+      invalid_prefix: 'Het begin van de codes kan hoogstens 20 letters, cijfers of streepjes hebben.'
+      invalid_length: 'Kies 9 tot 20 tekens na het begin.'
   webhook:
     settings:
       title: Koppelingen

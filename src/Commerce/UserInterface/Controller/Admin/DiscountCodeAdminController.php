@@ -27,6 +27,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RemoveDiscountCod
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeUsage;
 use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
 
 /**
@@ -48,6 +49,7 @@ final class DiscountCodeAdminController extends AbstractController
         private readonly SecurityCheckerInterface $securityChecker,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
+        private readonly DiscountCodeUsage $usage,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -59,12 +61,14 @@ final class DiscountCodeAdminController extends AbstractController
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
-        $result = $this->codes->findPage($page, $limit, $search !== '' ? $search : null);
+        $series = trim($request->query->getString('series'));
+        $result = $this->codes->findPage($page, $limit, $search !== '' ? $search : null, $series !== '' ? $series : null);
         $locale = $request->getLocale();
+        $row = $series !== '' ? $this->seriesRow(...) : fn (DiscountCode $code): array => $this->row($code, $locale);
 
         return new JsonResponse([
             '_embedded' => [
-                CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES => array_map(fn (DiscountCode $code): array => $this->row($code, $locale), $result['items']),
+                CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES => array_map($row, $result['items']),
             ],
             'total' => $result['total'],
             'page' => $page,
@@ -148,7 +152,7 @@ final class DiscountCodeAdminController extends AbstractController
      */
     private function serialize(DiscountCode $code): array
     {
-        return [
+        $data = [
             'id' => $code->getUuid(),
             'code' => $code->getCode(),
             'type' => $code->getType()->value,
@@ -160,6 +164,41 @@ final class DiscountCodeAdminController extends AbstractController
             'forms' => $code->getForms(),
             'active' => $code->isActive(),
         ];
+
+        return $this->seriesFields($code) + $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function seriesFields(DiscountCode $code): array
+    {
+        $series = $code->getSeries();
+        if ($series === null) {
+            return [];
+        }
+        $usedOn = $this->usage->usedOn($code);
+
+        return [
+            'active' => $code->isSwitchedOn(),
+            'seriesName' => $series->getName(),
+            'usedOn' => $usedOn['label'] ?? null,
+            'usedOnForm' => $usedOn['form'] ?? null,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function seriesRow(DiscountCode $code): array
+    {
+        return [
+            'id' => $code->getUuid(),
+            'code' => $code->getCode(),
+            'used' => $code->getUses() > 0,
+            'usedOn' => $this->usage->usedOn($code)['label'] ?? null,
+            'active' => $code->isSwitchedOn(),
+        ];
     }
 
     /**
@@ -170,9 +209,7 @@ final class DiscountCodeAdminController extends AbstractController
         return [
             'id' => $code->getUuid(),
             'code' => $code->getCode(),
-            'discount' => $code->getType() === DiscountType::Percentage
-                ? $code->getValue() . '%'
-                : '€ ' . number_format($code->getValue() / 100, 2, ',', '.'),
+            'discount' => DiscountCodeUsage::discountLabel($code->getType(), $code->getValue()),
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $code->getMaxUses() === null
                 ? (string) $code->getUses()

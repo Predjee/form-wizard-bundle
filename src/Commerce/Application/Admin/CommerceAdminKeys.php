@@ -30,6 +30,28 @@ final class CommerceAdminKeys
 
     public const string DISCOUNT_EDIT_VIEW = 'yiggle_form_wizard.discount_code_edit';
 
+    public const string RESOURCE_KEY_DISCOUNT_SERIES = 'fw_discount_code_series';
+
+    public const string LIST_KEY_DISCOUNT_SERIES = 'fw_discount_code_series_list';
+
+    public const string LIST_KEY_SERIES_CODES = 'fw_discount_series_codes_list';
+
+    public const string FORM_DISCOUNT_SERIES_ADD = 'fw_discount_code_series_add';
+
+    public const string FORM_DISCOUNT_SERIES = 'fw_discount_code_series_details';
+
+    public const string FORM_SERIES_CODE = 'fw_discount_series_code_details';
+
+    public const string SERIES_LIST_VIEW = 'yiggle_form_wizard.discount_code_series_list';
+
+    public const string SERIES_ADD_VIEW = 'yiggle_form_wizard.discount_code_series_add';
+
+    public const string SERIES_EDIT_VIEW = 'yiggle_form_wizard.discount_code_series_edit';
+
+    public const string SERIES_CODE_EDIT_VIEW = 'yiggle_form_wizard.discount_series_code_edit';
+
+    public const string DOWNLOAD_CODES_ACTION = 'yiggle_form_wizard.download_codes';
+
     public const string PAYMENT_VIEW = FormAdminKeys::EDIT_VIEW . '.payment';
 
     private function __construct()

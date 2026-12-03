@@ -605,6 +605,39 @@ yiggle_form_wizard:
       invalid_value: 'Enter a discount above zero; a percentage can be 100 at most.'
       invalid_date: 'One of the dates is not valid.'
     discount_codes_enabled: 'Show a discount code field on the last step'
+    discount_series:
+      title: 'Series of codes'
+      name: Name
+      name_info: 'Only you see it, for example "Members 2027".'
+      count: 'Number of codes'
+      count_info: 'Each code can be used once. Hand out one code per person.'
+      prefix: 'Codes start with'
+      prefix_info: 'Optional, for example SPRING-. Letters, digits and dashes.'
+      code_length: 'Characters after the start'
+      code_length_info: '9 to 20. Longer codes are harder to guess.'
+      usage: Codes
+      usage_summary: '{total} codes: {used} used, {left} left'
+      add_codes: 'Add codes'
+      add_codes_info: 'Number of new codes to make when you save. They look like the codes you have.'
+      codes: Codes
+      used: Used
+      left: Left
+      code_used: Used
+      used_on: 'Used on'
+      series: Series
+      code_active_info: 'Switch off to stop only this code; the other codes of the series keep working.'
+      open_submissions: 'Show the registrations of this form'
+      download: 'Download codes'
+      download_failed: 'The codes could not be downloaded. Please try again.'
+      export_code: Code
+      export_used: Used
+      export_used_on: 'Used on'
+      export_yes: 'Yes'
+      export_no: 'No'
+      invalid_name: 'Enter a name of at most 120 characters.'
+      invalid_count: 'Enter a number of codes from 1 to {max}.'
+      invalid_prefix: 'The start of the codes can have at most 20 letters, digits or dashes.'
+      invalid_length: 'Choose 9 to 20 characters after the start.'
   webhook:
     settings:
       title: Connections

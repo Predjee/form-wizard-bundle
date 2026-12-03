@@ -107,6 +107,42 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             WebhookAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
+        yield 'code series require payment view' => [
+            'GET',
+            '/admin/api/fw/discount-code-series',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'a code series requires payment view' => [
+            'GET',
+            '/admin/api/fw/discount-code-series/series-id',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'downloading the codes of a series requires payment view' => [
+            'GET',
+            '/admin/api/fw/discount-code-series/series-id/download',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'creating a code series requires payment edit' => [
+            'POST',
+            '/admin/api/fw/discount-code-series',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
+        yield 'changing a code series requires payment edit' => [
+            'PUT',
+            '/admin/api/fw/discount-code-series/series-id',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
+        yield 'deleting a code series requires payment edit' => [
+            'DELETE',
+            '/admin/api/fw/discount-code-series/series-id',
+            CommerceAdminKeys::SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
         yield 'discount codes require payment view' => [
             'GET',
             '/admin/api/fw/discount-codes',

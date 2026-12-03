@@ -48,12 +48,14 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *     commerce: array{
      *         enabled: bool,
      *         payment: array{mollie: array{enabled: ?bool, api_key: ?string, webhook_url_base: ?string}, fake: array{enabled: ?bool}},
+     *         discount_codes: array{max_codes_per_run: int},
      *     },
      * } $config
      */
     $config = $builder->getParameter('yiggle_form_wizard.config');
     $commerce = $config['commerce'];
     $builder->setParameter('yiggle_form_wizard.commerce.enabled', $commerce['enabled']);
+    $builder->setParameter('yiggle_form_wizard.commerce.discount_codes.max_codes_per_run', $commerce['discount_codes']['max_codes_per_run']);
     $payment = $commerce['payment'];
     $fakeEnabled = $commerce['enabled'] && ($payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug'));
 

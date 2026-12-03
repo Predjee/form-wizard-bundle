@@ -253,6 +253,26 @@ of uses and optionally only certain forms. Switch on **Show a discount code fiel
 the field to its last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
 codes all get the same message. A use counts when the submission is paid or completed without payment.
 
+#### Series of codes
+
+To give everyone their own code, for example each of 200 members, create a series under *Yiggle Form Wizard > Forms >
+Series of codes* instead of 200 codes by hand. A series holds what all its codes share: a name only you see, the
+discount, from/until, *Active* and optionally only certain forms. Choose the **Number of codes** (at most 10 000 per
+save), optionally what the **Codes start with** (for example `SPRING-`) and the **Characters after the start** (9 to 20).
+Saving makes the codes, each usable once. They use letters and digits that cannot be mistaken for each other (no 0/O or
+1/I/L) and are long enough that guessing one is hopeless within the limit on wrong attempts.
+
+- Changing the discount, the dates, the forms or *Active* of the series changes all its codes. A code already used keeps
+  the discount the registration got.
+- **Add codes** on the series makes more codes in the same style when you save.
+- The list of series shows per series how many codes there are, how many are used and how many are left. The *Codes* tab
+  lists every code: used or not and the registration it was used on. Open a code to switch only that code off, or to go
+  to the registrations of the form it was used on.
+- **Download codes** gives a spreadsheet with the code, whether it is used and where, ready for a mail merge.
+- Deleting a series deletes its codes; registrations keep their discount.
+
+The same permission as for discount codes covers series; there is nothing extra to set up.
+
 A code that can be used once (maximum number of uses 1) is held for the visitor while their payment is open, the same
 time a place on a full form is held (`capacity.reservation_minutes`). Another visitor trying the same code meanwhile gets
 the same message as for an unknown code. When the payment fails, is cancelled or expires, the code is free again. A

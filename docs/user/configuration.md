@@ -164,6 +164,7 @@ before anything is stored.
 | Option | Default | Change it when |
 |--------|---------|----------------|
 | `commerce.enabled` | `true` | You only need forms. `false` removes price fields, payments, discount codes and VAT from the bundle and the admin. |
+| `commerce.discount_codes.max_codes_per_run` | `10000` | Editors need more codes in one series save (up to 100 000), or a smaller limit keeps saves short. |
 | `commerce.payment.mollie.api_key` | `null` | You take payments with Mollie. A `test_` key locally, a `live_` key in production. |
 | `commerce.payment.mollie.enabled` | `null` (on when a key is set) | You want Mollie off while a key is configured. `true` without a key is rejected. |
 | `commerce.payment.mollie.webhook_url_base` | `null` (current URL) | You test locally; Mollie cannot call `localhost`. Set the public URL of a tunnel, for example `https://abc123.ngrok.app`. |
