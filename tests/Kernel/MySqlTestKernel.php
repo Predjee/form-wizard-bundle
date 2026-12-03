@@ -27,6 +27,11 @@ final class MySqlTestKernel extends MinimalTestKernel
         $container->loadFromExtension('doctrine', [
             'dbal' => [
                 'url' => '%env(' . MigrationDatabase::ENV . ')%',
+                // MySQL reports only rows an UPDATE changed by default; counting matched rows instead makes the
+                // conditional updates (payment claim, discount hold) the only guard the concurrency tests can see.
+                'options' => [
+                    \Pdo\Mysql::ATTR_FOUND_ROWS => true,
+                ],
             ],
         ]);
     }

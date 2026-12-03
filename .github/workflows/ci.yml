@@ -131,13 +131,14 @@ jobs:
           FW_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3306/fw_bundle_migration_test?serverVersion=8.0.32&charset=utf8mb4
         run: composer test
 
-      # The upgrade tests again on the other supported database (FW-920); MySQL is covered by the step above.
-      - name: Migration and upgrade tests on MariaDB
+      # The upgrade and concurrency tests again on the other supported database (FW-920, FW-967); MySQL is covered by
+      # the step above.
+      - name: Migration, upgrade and concurrency tests on MariaDB
         env:
           APP_ENV: test
           SYMFONY_DEPRECATIONS_HELPER: weak
           FW_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3307/fw_bundle_migration_test?serverVersion=10.11.0-MariaDB&charset=utf8mb4
-        run: vendor/bin/phpunit --filter 'MySqlMigrationTest|UpgradedDatabaseFunctionalTest'
+        run: vendor/bin/phpunit --filter 'MySql|UpgradedDatabaseFunctionalTest'
 
       # Last: dumps the autoloader without autoload-dev and require-dev, so runtime code importing a dev-only class fails here.
       - name: Runtime without dev autoload

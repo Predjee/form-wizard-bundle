@@ -10,6 +10,8 @@ on:
     paths:
       - '.github/workflows/fresh-install.yml'
       - 'tests/FreshInstall/**'
+      - 'tests/Browser/**'
+      - 'templates/**'
       - 'docs/user/installation.md'
       - 'docs/recipe/**'
       - 'config/**'
@@ -152,6 +154,33 @@ jobs:
           mv composer.json.new composer.json
           composer dump-autoload
           vendor/bin/phpunit ../bundle/tests/FreshInstall/FreshInstallSmokeTest.php
+
+      # In a real browser (FW-967): a visitor completes a two-step form inside its Turbo frame on a host page, and an
+      # editor adds a field in the admin builder. The host page and its route come from tests/Browser/host.
+      - name: 'Browser: Turbo wizard and admin builder'
+        working-directory: project
+        env:
+          FW_BROWSER_BASE_URL: http://127.0.0.1:8000
+        run: |
+          cp -R ../bundle/tests/Browser/host/. .
+          bin/console asset-map:compile
+          bin/console cache:clear
+          php -S 127.0.0.1:8000 -t public > ../php-server.log 2>&1 &
+          cd ../bundle/tests/Browser
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npx playwright test
+
+      - name: Keep the browser report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-report
+          path: |
+            bundle/tests/Browser/playwright-report
+            bundle/tests/Browser/test-results
+            php-server.log
+          if-no-files-found: ignore
 
       - name: Notify the maintainer
         if: failure() && github.event_name != 'pull_request'

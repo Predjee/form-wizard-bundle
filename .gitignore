@@ -30,3 +30,6 @@ composer.lock
 
 /config/reference.php
 /tools/bc-check/vendor/
+/tests/Browser/node_modules/
+/tests/Browser/playwright-report/
+/tests/Browser/test-results/

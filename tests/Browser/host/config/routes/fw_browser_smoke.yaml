@@ -1,0 +1,6 @@
+# A host page with an embedded form for the browser smoke test (FW-967); never part of a real project.
+fw_browser_smoke:
+    path: /fw-browser-smoke/{id}
+    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
+    defaults:
+        template: fw_browser_smoke.html.twig

@@ -142,12 +142,55 @@ buses for unit tests. `tests/js/` tests the browser's condition rules and the ad
 `@internal` one, and when a page under `docs/developer/extending/`, `reference.md` or `testing.md` names an
 `@internal` type ([ADR 005](../adr/005-public-api-boundary.md)).
 
+### On MySQL or MariaDB
+
+SQLite does not honour row locks, so the tests that need a real database run only when `FW_TEST_MYSQL_URL` names one
+whose name ends in `_test` (every table in it is dropped):
+
+- the migration and upgrade tests (`MySqlMigrationTest`, `UpgradedDatabaseFunctionalTest`);
+- the concurrency tests (`*MySqlTest` under `tests/Integration/`): two PHP processes, each with its own connection,
+  start at the same moment and take the last place of a form, claim the same payment or hold the same discount code.
+  Exactly one may win; each test fails when the row lock or the conditional update behind it is removed.
+  `MySqlTestKernel` makes MySQL report matched rows, so only the update's condition can refuse the second claim.
+
+```bash
+docker run -d --rm --name fw-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=fw_bundle_test -p 3306:3306 mysql:8.0
+FW_TEST_MYSQL_URL='mysql://root:root@127.0.0.1:3306/fw_bundle_test?serverVersion=8.0.32&charset=utf8mb4' \
+  vendor/bin/phpunit --filter 'MySql|UpgradedDatabaseFunctionalTest'
+```
+
+For MariaDB use `mariadb:10.11` and `serverVersion=10.11.0-MariaDB`. CI runs `composer test` on MySQL 8.0 and this
+filter again on MariaDB 10.11.
+
+### In a browser
+
+`tests/Browser/` holds Playwright smoke tests: a visitor completes a two-step form inside its Turbo frame and sees the
+success view, and an editor adds a field in the admin builder and saves it. They run against a Sulu project with the
+bundle installed, its admin built and the default `admin`/`admin` user (`bin/adminconsole sulu:build dev`):
+
+```bash
+# in the Sulu project: a host page that embeds a form with form_wizard()
+cp -R /path/to/form-wizard-bundle/tests/Browser/host/. . && bin/console cache:clear
+symfony serve --port=8000   # or: bin/console asset-map:compile && php -S 127.0.0.1:8000 -t public
+
+# in the bundle
+cd tests/Browser && npm install && npx playwright install chromium
+FW_BROWSER_BASE_URL=http://127.0.0.1:8000 npx playwright test
+```
+
+`FW_BROWSER_ADMIN_USER` and `FW_BROWSER_ADMIN_PASSWORD` override the admin login. The tests create their own forms;
+remove the host page from the project afterwards. CI runs them at the end of the fresh-install job.
+
+### Fresh install
+
 `.github/workflows/fresh-install.yml` installs the bundle the way a site builder does: it creates a `sulu/skeleton`,
 requires the bundle from a `git archive` of the checkout (so `export-ignore` applies as on Packagist), follows
 [the installation guide](../user/installation.md) step by step, builds the admin and runs
-`tests/FreshInstall/FreshInstallSmokeTest.php` inside the skeleton. The job runs nightly and on pull requests that
-touch the installation; before a release, start it by hand (*Actions → Fresh install → Run workflow*). A step that has
-to differ from the guide is a docs bug: fix the guide.
+`tests/FreshInstall/FreshInstallSmokeTest.php` inside the skeleton, then the browser tests above.
+The job runs nightly and on pull requests that touch the installation; before a release, start it by hand
+(*Actions → Fresh install → Run workflow*). A step that has to differ from the guide is a docs bug: fix the guide.
+
+### Backward compatibility
 
 `composer bc-check` compares the `@api` surface of the checkout with the newest `v0.5.*` tag (or the tag you pass:
 `sh tools/bc-check/check.sh v0.5.0`) using `roave/backward-compatibility-check`. The tool is installed on its own in
