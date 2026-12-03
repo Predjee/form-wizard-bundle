@@ -101,11 +101,12 @@ final readonly class SpamGuard
         return $this->limiter->isExhausted('limit', (string) $request->getClientIp(), $this->maxCompletions);
     }
 
-    public function countCompletion(Request $request): void
+    /**
+     * Counts one finished wizard; false when the client used up its finished wizards for the current window.
+     */
+    public function claimCompletion(Request $request): bool
     {
-        if ($this->maxCompletions > 0) {
-            $this->limiter->hit('limit', (string) $request->getClientIp(), $this->interval);
-        }
+        return $this->limiter->attempt('limit', (string) $request->getClientIp(), $this->maxCompletions, $this->interval);
     }
 
     /**

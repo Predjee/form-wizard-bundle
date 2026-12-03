@@ -105,22 +105,7 @@ final readonly class WizardRuntime
 
         $spamGuard?->observe($request, $id);
         if ($request->isMethod('POST') && $spamGuard?->isLimited($request) === true) {
-            $this->logger->warning('Form wizard: rate limit reached, request not processed.', [
-                'wizard' => $id,
-                'ip' => $request->getClientIp(),
-            ]);
-            $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.submission.validation.rate_limited', [], 'yiggle_form_wizard') ?? 'Too many submissions, please try again later.'));
-
-            return WizardRuntimeResult::render(
-                wizard: $wizard,
-                wizardId: $id,
-                form: $flow->createView(),
-                receipt: $this->receiptResolver->fromFlow($flow, $wizard),
-                isCompleted: false,
-                variantTemplate: $variantTemplate,
-                showReceipt: false,
-                status: Response::HTTP_TOO_MANY_REQUESTS,
-            );
+            return $this->renderRateLimited($request, $flow, $wizard, $id, $variantTemplate);
         }
 
         $submittedStep = $flow->getCursor()->getCurrentStep();
@@ -174,7 +159,9 @@ final readonly class WizardRuntime
 
                 return WizardRuntimeResult::response(new RedirectResponse($this->resolveHostUrl($request, $id), Response::HTTP_SEE_OTHER));
             }
-            $spamGuard?->countCompletion($request);
+            if ($spamGuard?->claimCompletion($request) === false) {
+                return $this->renderRateLimited($request, $flow, $wizard, $id, $variantTemplate);
+            }
 
             $outcome = $this->completion->complete(
                 wizard: $wizard,
@@ -259,6 +246,26 @@ final readonly class WizardRuntime
     /**
      * Result page of a submission held by the completion gate, for example while a payment is open.
      */
+    private function renderRateLimited(Request $request, FormFlowInterface $flow, WizardFormInterface $wizard, string $id, string $variantTemplate): WizardRuntimeResult
+    {
+        $this->logger->warning('Form wizard: rate limit reached, request not processed.', [
+            'wizard' => $id,
+            'ip' => $request->getClientIp(),
+        ]);
+        $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.submission.validation.rate_limited', [], 'yiggle_form_wizard') ?? 'Too many submissions, please try again later.'));
+
+        return WizardRuntimeResult::render(
+            wizard: $wizard,
+            wizardId: $id,
+            form: $flow->createView(),
+            receipt: $this->receiptResolver->fromFlow($flow, $wizard),
+            isCompleted: false,
+            variantTemplate: $variantTemplate,
+            showReceipt: false,
+            status: Response::HTTP_TOO_MANY_REQUESTS,
+        );
+    }
+
     private function renderHeldResult(Request $request, WizardFormInterface $wizard): ?WizardRuntimeResult
     {
         $isPost = $request->isMethod('POST');

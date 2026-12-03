@@ -53,6 +53,7 @@
     "league/flysystem-local": "^3.0",
     "symfony/http-client": "^7.4 || ^8.0",
     "symfony/clock": "^7.4 || ^8.0",
+    "symfony/lock": "^7.4 || ^8.0",
     "ext-ctype": "*",
     "ext-filter": "*",
     "ext-iconv": "*",

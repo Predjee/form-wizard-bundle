@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
@@ -42,7 +44,7 @@ final class DiscountCodeCheckTest extends TestCase
         $requests = new RequestStack();
         $requests->push($request);
 
-        $this->check = new DiscountCodeCheck($resolver, new AttemptLimiter(new ArrayAdapter()), $requests, maxAttempts: 2, interval: 3600);
+        $this->check = new DiscountCodeCheck($resolver, new AttemptLimiter(new ArrayAdapter(), new LockFactory(new InMemoryStore())), $requests, maxAttempts: 2, interval: 3600);
     }
 
     public function testCheckingTheSameUnknownCodeAgainCountsOnce(): void
@@ -54,6 +56,24 @@ final class DiscountCodeCheckTest extends TestCase
 
         $this->check->usable($this->form, 'NOPE2');
         self::assertTrue($this->check->isLimited());
+    }
+
+    public function testAWorkingCodeDoesNotUseUpAnAttempt(): void
+    {
+        $this->check->usable($this->form, 'NOPE');
+        for ($i = 0; $i < 3; ++$i) {
+            self::assertNotNull($this->check->usable($this->form, 'SPRING'));
+        }
+
+        self::assertFalse($this->check->isLimited());
+    }
+
+    public function testNoCodeIsLookedUpOnceTheAttemptsAreUsedUp(): void
+    {
+        $this->check->usable($this->form, 'NOPE1');
+        $this->check->usable($this->form, 'NOPE2');
+
+        self::assertNull($this->check->usable($this->form, 'SPRING'));
     }
 
     public function testPreviewKeepsWorkingCodesAndDropsUnknownCodesAndPostedSnapshots(): void

@@ -9,6 +9,8 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -32,7 +34,7 @@ final class DiscountCodeFieldTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->limiter = new AttemptLimiter(new ArrayAdapter());
+        $this->limiter = new AttemptLimiter(new ArrayAdapter(), new LockFactory(new InMemoryStore()));
     }
 
     public function testValidAndEmptyCodesPass(): void

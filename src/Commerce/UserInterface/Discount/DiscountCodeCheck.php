@@ -45,9 +45,23 @@ final readonly class DiscountCodeCheck
      */
     public function usable(WizardFormInterface $form, string $code): ?AppliedDiscount
     {
+        $session = $this->requestStack->getCurrentRequest()?->hasSession() === true ? $this->requestStack->getSession() : null;
+        $key = self::LAST_MISS . $form->getUuid();
+        $normalized = mb_strtolower(trim($code));
+        if ($session !== null && $session->get($key) === $normalized) {
+            return $this->discounts->usable($form, $code);
+        }
+
+        // The attempt is taken before the lookup, so parallel guesses cannot all pass on the same count.
+        if (! $this->limiter->attempt(self::BUCKET, $this->client(), $this->maxAttempts, $this->interval)) {
+            return null;
+        }
+
         $discount = $this->discounts->usable($form, $code);
         if ($discount === null) {
-            $this->countMiss($form, $code);
+            $session?->set($key, $normalized);
+        } elseif ($this->maxAttempts > 0) {
+            $this->limiter->refund(self::BUCKET, $this->client());
         }
 
         return $discount;
@@ -74,19 +88,6 @@ final readonly class DiscountCodeCheck
         }
 
         return $postData;
-    }
-
-    private function countMiss(WizardFormInterface $form, string $code): void
-    {
-        $session = $this->requestStack->getCurrentRequest()?->hasSession() === true ? $this->requestStack->getSession() : null;
-        $key = self::LAST_MISS . $form->getUuid();
-        $normalized = mb_strtolower(trim($code));
-        if ($session?->get($key) === $normalized) {
-            return;
-        }
-
-        $this->limiter->hit(self::BUCKET, $this->client(), $this->interval);
-        $session?->set($key, $normalized);
     }
 
     private function client(): string

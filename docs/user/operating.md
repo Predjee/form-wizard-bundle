@@ -151,8 +151,16 @@ your hosting setup. Go through this list before you go live.
    Integrations and payment also need view on forms. With view but not edit, a tab opens read-only: fields are
    greyed out and there is no *Save*. Without view on integrations, *Connections* is left out of *Settings* and webhook secrets never reach the browser.
 
-5. **Use a shared cache when you run more than one web server.** The limits are counted in the application cache.
-   With a cache per server, each server counts on its own.
+5. **Use a shared cache and a shared lock store when you run more than one web server.** The limits are counted in
+   the application cache, and every count holds a lock so requests at the same moment cannot pass on the same count.
+   With a cache per server, each server counts on its own. The default lock store (`semaphore` or `flock`) only
+   works within one server, so point `framework.lock` at a store all servers share, for example Redis or the database:
+
+   ```yaml
+   # config/packages/lock.yaml
+   framework:
+       lock: '%env(LOCK_DSN)%' # e.g. redis://localhost or the DATABASE_URL
+   ```
 6. **Set trusted hosts.** Return URLs after a payment are checked against the host of the request, so that check is
    only as strict as the hosts Symfony accepts. Use anchored patterns for the domains that serve the forms:
 

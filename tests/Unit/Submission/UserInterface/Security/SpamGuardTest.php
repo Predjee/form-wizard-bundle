@@ -9,6 +9,8 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
@@ -170,11 +172,12 @@ final class SpamGuardTest extends TestCase
         $guard = $this->guard(maxCompletions: 2);
 
         self::assertFalse($guard->isLimited($this->request()));
-        $guard->countCompletion($this->request());
+        self::assertTrue($guard->claimCompletion($this->request()));
         self::assertFalse($guard->isLimited($this->request()));
-        $guard->countCompletion($this->request());
+        self::assertTrue($guard->claimCompletion($this->request()));
 
         self::assertTrue($guard->isLimited($this->request()));
+        self::assertFalse($guard->claimCompletion($this->request()));
         self::assertFalse($guard->isLimited($this->request(ip: '10.0.0.2')));
     }
 
@@ -182,7 +185,7 @@ final class SpamGuardTest extends TestCase
     {
         $guard = $this->guard(maxCompletions: 0);
         for ($i = 0; $i < 5; ++$i) {
-            $guard->countCompletion($this->request());
+            self::assertTrue($guard->claimCompletion($this->request()));
         }
 
         self::assertFalse($guard->isLimited($this->request()));
@@ -205,7 +208,7 @@ final class SpamGuardTest extends TestCase
         int $maxPreviews = 600,
     ): SpamGuard {
         return new SpamGuard(
-            new AttemptLimiter(new ArrayAdapter()),
+            new AttemptLimiter(new ArrayAdapter(), new LockFactory(new InMemoryStore())),
             secret: 'test-secret',
             honeypot: $honeypot,
             minSeconds: $minSeconds,
