@@ -66,6 +66,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 - A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.
 - The *Steps & fields* tab no longer scrolls sideways: long step titles, field labels, URLs and option values wrap or are cut off with the full text on hover, and the builder switches to one column based on its own width, so also when the Sulu navigation is open.
 - Payment settings and payment mails are read and saved in a Sulu host: their admin sections were never tagged there, as the interface sat in a directory the container does not scan.
+- The *Status* column in *Forms* shows *Draft* or *Online* again, and *Places* shows "12 of 50 places taken" instead of the bare maximum: the extra forms list columns were never tagged in a Sulu host, for the same reason.
 
 ## [0.5.0] - 2026-12-03
 

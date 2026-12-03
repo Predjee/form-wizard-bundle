@@ -24,6 +24,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionI
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumnInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
@@ -72,6 +73,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->addTag(AdminListInterface::TAG);
     $builder->registerForAutoconfiguration(AdminFormInterface::class)
         ->addTag(AdminFormInterface::TAG);
+    $builder->registerForAutoconfiguration(WizardFormListColumnInterface::class)
+        ->addTag(WizardFormListColumnInterface::TAG);
 
     $services = $container->services();
 

@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\DependencyInjection\Compiler\RegisterAutoconfigureAttributesPass;
+use Symfony\Component\DependencyInjection\Compiler\ResolveClassPass;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
@@ -16,10 +17,12 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesS
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormStatusListColumn;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumnInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormAddForm;
@@ -37,6 +40,7 @@ use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSectio
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
 use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
 use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\PlacesFormListColumn;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterSection;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
@@ -113,6 +117,17 @@ final class SettingsSectionsRegistrationTest extends TestCase
         self::assertTrue($builder->getDefinition(AdminFormMetadataLoader::class)->hasTag('sulu_admin.form_metadata_loader'));
     }
 
+    /**
+     * FW-925: without the tag the forms list shows the raw `published` flag, which the admin renders as an empty cell.
+     */
+    public function testTheFormsListColumnsAreTagged(): void
+    {
+        self::assertSame(
+            self::sorted([FormStatusListColumn::class, PlacesFormListColumn::class]),
+            self::sorted(array_keys($this->hostContainer(false)->findTaggedServiceIds(WizardFormListColumnInterface::TAG))),
+        );
+    }
+
     public function testEveryCollapsedBundleSectionHasASummary(): void
     {
         $builder = $this->hostContainer(true);
@@ -171,6 +186,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
             $host($builder);
         }
 
+        new ResolveClassPass()->process($builder);
         new RegisterAutoconfigureAttributesPass()->process($builder);
         new ResolveInstanceofConditionalsPass()->process($builder);
 
