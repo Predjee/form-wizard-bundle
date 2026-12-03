@@ -9,6 +9,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStatusListColumn;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
@@ -36,6 +37,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
@@ -115,6 +117,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // Ports of the admin use case, implemented on Sulu's activity log, trash and references (ADR 004).
         $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
         $services->alias(FormTrashInterface::class, SuluFormTrash::class);
+        $services->alias(FormPageCacheInvalidatorInterface::class, SuluFormPageCacheInvalidator::class);
+        $services->get(SuluFormPageCacheInvalidator::class)
+            ->arg('$cacheManager', service('sulu_http_cache.cache_manager')->nullOnInvalid());
         $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
         $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
         $services->alias(StepFieldRemoverInterface::class, DoctrineStepFieldRemover::class);

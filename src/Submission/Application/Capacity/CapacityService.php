@@ -33,7 +33,12 @@ final readonly class CapacityService
 
     public function hasLimits(WizardFormInterface $form): bool
     {
-        return $form->getAvailabilitySettings()->getOpenUntil() !== null || $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $this->optionCapacities($form) !== [];
+        return $form->getAvailabilitySettings()->getOpenUntil() !== null || $this->limitsPlaces($form);
+    }
+
+    public function limitsPlaces(WizardFormInterface $form): bool
+    {
+        return $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $this->optionCapacities($form) !== [];
     }
 
     /**

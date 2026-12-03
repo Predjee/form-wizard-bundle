@@ -28,6 +28,7 @@ reopen settled questions without new arguments.
 | [015](015-settings-screens-for-editors.md) | Build every form settings screen as task-based tabs on Sulu form metadata, in the builder's pattern | Accepted | `Form`, `Mail`, `Webhook`, `Commerce`, `Submission`, `Shared` |
 | [016](016-settings-sections-in-php.md) | Define every form settings section, admin list and admin form in PHP | Accepted | `Form`, `Mail`, `Commerce`, `Webhook`, `Submission`, `Processing` |
 | [017](017-admin-follows-editor-tasks.md) | Show the state first and open details on demand, in tabs that follow the editor's tasks | Accepted | `Form`, `Mail`, `Commerce`, `Webhook`, `Submission`, `Shared` |
+| [018](018-form-pages-and-http-cache.md) | Share only a visitor's first view of a form page, and clear it when the form changes | Accepted | `Form`, `Submission` |
 
 ## Status legend
 

@@ -72,6 +72,25 @@ bin/console messenger:failed:retry
 | `doctrine:migrations:diff` shows `fw_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
 | *Missing confirmation* stays above 0 | Failed mails, or submissions from before the worker ran. | Retry the failed messages, or **Send confirmation again**. |
 
+## HTTP cache and Varnish
+
+Pages with a form work behind Symfony HttpCache (`SuluHttpCache`) and Varnish without extra configuration
+([ADR 018](../adr/018-form-pages-and-http-cache.md)).
+
+- **What may be cached.** Only a visitor's first view of a form, requested without a query string and without a
+  session cookie. Everything else is sent `private, no-store`: posted steps, steps loaded in the page, prefill and
+  `return_to` links, visitors who already have a session, and the thank-you, payment and result views.
+- **How long.** The template's Sulu cache lifetime, but never past the form's *open until* date, and at most the
+  reservation time (`yiggle_form_wizard.capacity.reservation_minutes`) for a form that limits places, so *Full*
+  appears in time.
+- **Clearing.** Saving a form (also its status and settings), trashing it and restoring it clears every page that
+  shows it, through Sulu's cache tags. This needs a proxy client in `sulu_http_cache` (`symfony` or `varnish`) with
+  tags enabled, as in Sulu's standard setup; without one there is nothing to clear.
+- **Tracking parameters.** A link such as `?utm_source=…` counts as a query string and is not cached. Let Varnish
+  strip tracking parameters before the lookup if campaign traffic should hit the cache.
+- **Sessions.** The first view of a form currently still starts a session, which makes Symfony send it private.
+  Making it cacheable is planned for a later release.
+
 ## Security
 
 The bundle treats everything a visitor sends as untrusted and checks it on the server. A few protections depend on

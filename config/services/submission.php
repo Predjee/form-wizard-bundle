@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAnswerSourceInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGate;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
@@ -21,6 +22,7 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubm
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
+use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\WizardPageCachePolicy;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\SuluPreviewPageResolver;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Twig\Component\FormWizard;
@@ -74,6 +76,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Submission/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Admin/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Website/WizardContentController.php',
+            __DIR__ . '/../../src/Submission/UserInterface/HttpCache/',
             __DIR__ . '/../../src/Submission/UserInterface/Preview/SuluPreviewPageResolver.php',
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
         ]);
@@ -96,6 +99,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Submission/UserInterface/Controller/Admin/'
         );
         $services->load('Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Sulu\\', '../../src/Submission/Infrastructure/Sulu/');
+
+        $services->set(WizardPageCachePolicy::class)
+            ->arg('$lifetimes', service('sulu_http_cache.cache_lifetime.request_store')->nullOnInvalid())
+            ->arg('$capacity', service(CapacityService::class)->nullOnInvalid())
+            ->arg('$reservationMinutes', param('yiggle_form_wizard.capacity.reservation_minutes'));
 
         $services->set(WizardContentController::class)
             ->public()

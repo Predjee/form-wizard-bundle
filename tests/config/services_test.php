@@ -13,6 +13,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
@@ -28,6 +29,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
@@ -67,6 +69,7 @@ use Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListener;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
+use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingCacheManager;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
 use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
@@ -161,6 +164,10 @@ return static function (ContainerConfigurator $container): void {
     // The admin ports on the same Sulu services as in a host (config/services/form.php).
     $services->set(SuluFormActivityLog::class);
     $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
+    $services->set(RecordingCacheManager::class)->public();
+    $services->set(SuluFormPageCacheInvalidator::class)
+        ->arg('$cacheManager', service(RecordingCacheManager::class));
+    $services->alias(FormPageCacheInvalidatorInterface::class, SuluFormPageCacheInvalidator::class);
     $services->set(SuluFormTrash::class);
     $services->alias(FormTrashInterface::class, SuluFormTrash::class);
     $services->set(WizardFormReferences::class);

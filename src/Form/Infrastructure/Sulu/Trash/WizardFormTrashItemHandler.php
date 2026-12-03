@@ -15,6 +15,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivity;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
@@ -34,6 +35,7 @@ final readonly class WizardFormTrashItemHandler implements StoreTrashItemHandler
         private TrashItemRepositoryInterface $trashItems,
         private WizardFormRepositoryInterface $forms,
         private FormActivityLogInterface $activity,
+        private FormPageCacheInvalidatorInterface $pageCache,
     ) {
     }
 
@@ -70,6 +72,7 @@ final readonly class WizardFormTrashItemHandler implements StoreTrashItemHandler
             ?? throw WizardFormNotFound::withUuid($trashItem->getResourceId());
         $form->restoreFromTrash();
         $this->activity->record(FormActivity::restored($form->getUuid(), $form->getTitle()));
+        $this->pageCache->invalidate($form->getUuid());
 
         return new RestoredWizardForm($form->getUuid());
     }
