@@ -85,11 +85,12 @@ final class ContextAdminsTest extends TestCase
         );
     }
 
-    public function testAnExistingFormOpensOnStepsAndTabsFollowTheWork(): void
+    public function testAnExistingFormOpensOnTheOverviewAndTabsFollowTheWork(): void
     {
         $views = $this->views();
 
         self::assertSame([
+            FormAdminKeys::OVERVIEW_VIEW,
             FormAdminKeys::EDIT_VIEW . '.steps',
             FormAdminKeys::EDIT_VIEW . '.details',
             FormAdminKeys::EDIT_VIEW . '.email',
