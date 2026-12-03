@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Symfony;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\DependencyInjection\Compiler\RegisterAutoconfigureAttributesPass;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -153,7 +154,9 @@ final class SettingsSectionsRegistrationTest extends TestCase
         $builder->setParameter('kernel.environment', 'prod');
         $builder->setParameter('kernel.build_dir', sys_get_temp_dir());
         $builder->setParameter('kernel.project_dir', \dirname(__DIR__, 5));
-        $builder->setParameter('kernel.bundles', []);
+        $builder->setParameter('kernel.bundles', [
+            'SuluAdminBundle' => SuluAdminBundle::class,
+        ]);
         $builder->setParameter('kernel.bundles_metadata', []);
 
         $extension = new YiggleFormWizardBundle()->getContainerExtension();

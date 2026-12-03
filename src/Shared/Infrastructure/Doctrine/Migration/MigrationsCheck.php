@@ -28,13 +28,13 @@ final readonly class MigrationsCheck implements SetupCheckInterface
     public function check(): array
     {
         if ($this->migrations === null) {
-            return [CheckResult::error(self::LABEL, 'DoctrineMigrationsBundle is not installed; install doctrine/doctrine-migrations-bundle and register the bundle migrations.')];
+            return [CheckResult::error(self::LABEL, 'DoctrineMigrationsBundle is not installed; install doctrine/doctrine-migrations-bundle so the bundle can register its migrations.')];
         }
 
         try {
             $registered = $this->bundleVersions($this->migrations->getMigrationRepository()->getMigrations()->getItems());
             if ($registered === []) {
-                return [CheckResult::error(self::LABEL, 'The bundle migrations are not registered; add "Yiggle\FormWizardBundle\Migrations": "%kernel.project_dir%/vendor/yiggle/form-wizard-bundle/migrations" to doctrine_migrations.migrations_paths.')];
+                return [CheckResult::error(self::LABEL, 'The bundle migrations are not found; a "Yiggle\FormWizardBundle\Migrations" entry in doctrine_migrations.migrations_paths points elsewhere. Remove it; the bundle registers its migrations itself.')];
             }
 
             $pending = $this->bundleVersions($this->migrations->getMigrationStatusCalculator()->getNewMigrations()->getItems());

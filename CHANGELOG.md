@@ -64,7 +64,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [0.5.0] - Unreleased
 
-Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate` after updating.
+Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate` after updating. `v0.5.0-rc.3` and
+`v0.5.0-rc.4` were tagged as release candidates before this release.
 
 ### Added
 - Visibility rules: a rule builder in the admin for steps, fields, repeatable row fields and choice options (operators include *contains*). Hidden fields appear live in the browser (`condition` Stimulus controller), skipped steps are left out of navigation and progress, "Finish" replaces "Next" once no later step can appear, and hidden answers are discarded server-side.
@@ -87,7 +88,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Processing dashboard behind the `yiggle.dynamic_form_wizard_processing` permission: queue, consumer, failed messages, missing confirmations and open payments, with retry and delete (`processing.queue_transport`, `processing.failure_transport`).
 - `yiggle:form-wizard:check` checks migrations, Messenger routing, transports and consumer, the Sulu admin build, upload storage, mailer and payment providers, and exits non-zero on a failure (`--strict` also on warnings) for deploy and CI scripts.
 - Known misconfigurations (a synchronous bundle command routed to a Messenger transport, missing Sulu list metadata, Mollie without API key or with a localhost webhook) raise `Shared\Application\Check\Misconfiguration` naming the option and the fix, instead of a raw Messenger or provider error.
-- Flex recipe 0.5 (`docs/recipe/0.5`): config under `commerce.payment`, the bundle migrations path, and post-install steps for migrations, admin build, Messenger routing and `yiggle:form-wizard:check`.
+- Flex recipe 0.5 (`docs/recipe/0.5`): config under `commerce.payment` and post-install steps for migrations, admin build, Messenger routing and `yiggle:form-wizard:check`.
 - Retention per form (3/6/12/24 months, forever or the site default `retention.months`), purged by `yiggle:form-wizard:purge` and, with `symfony/scheduler`, a nightly `yiggle_form_wizard` schedule; paid submissions can be anonymised instead (`retention.anonymize_paid`).
 - `yiggle:form-wizard:personal-data <email>` finds, exports or deletes every submission containing an e-mail address.
 - Spam protection without extra packages (honeypot, minimum time, rate limits under `spam_protection`) plus an optional Cloudflare Turnstile captcha per form.
@@ -122,10 +123,12 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Admin, export and submission data are protected by the Sulu contexts `yiggle.dynamic_form_wizard_submissions` and `yiggle.dynamic_form_wizard_processing`; grant them to your roles.
 - Doctrine ORM 2 is no longer supported; ORM 3 with DBAL 4.5+ is required. Symfony 8 works with `doctrine/doctrine-bundle` 3.
 - Public API: every class is either `@api` or `@internal`, and `@api` signatures expose only `@api` types. Newly `@api`: `SubmissionPaymentRepositoryInterface`, `FormPaymentSettingsRepositoryInterface`, `PaymentSettings`, `PaymentMode`, `ReturnUrlServiceInterface`, `InvalidWizardDefinition` and the bundle class; the async messages and `WizardContentController` by class name only. The receipt model, submission creation and the admin write messages are `@internal`.
+- The bundle installs with Flex recipe 0.2, recipe 0.5 or no recipe: it registers its own migrations with DoctrineMigrationsBundle, and `enable_sulu` defaults to on only when `SuluAdminBundle` is registered (`true` without Sulu is a configuration error).
 - New requirements: `doctrine/migrations`, `symfony/messenger`, `symfony/html-sanitizer`, `symfony/http-client`, `symfony/clock`, `twig/intl-extra`, `league/flysystem` and `league/flysystem-local`.
 
 ### Deprecated
 - `yiggle_form_wizard.payment`: use `yiggle_form_wizard.commerce.payment`. Removed in 0.6.
+- `yiggle_form_wizard.notifiers.payment`, written by Flex recipe 0.2: use `yiggle_form_wizard.commerce.payment`. Removed in 0.6.
 - The class name `Yiggle\FormWizardBundle\Message\ProcessSubmission` stays deliverable for messages queued by 0.4.2. Removed in 0.6.
 
 ### Removed
@@ -167,6 +170,33 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - The live receipt counts unknown discount codes against the same attempt limit as the form step, so codes cannot be guessed through it; the discount field refreshes the receipt when the code is finished, not on every keystroke.
 - Answers inside a repeatable group block in a mail text are no longer read as `{{variables}}`.
 - CSV exports also neutralise the full-width formula characters `＝＋－＠`.
+
+## [0.4.x] - 2026-03-23 to 2026-04-01
+
+### Changed
+- 0.4.0: mail notifications and the CSV export share one field value mapper, so both show answers the same way.
+- 0.4.0: repeatable group rows are validated in the browser; phone fields check their format.
+
+### Fixed
+- 0.4.1: dropdown options with the values `1` or `0` are no longer shown as yes/no.
+- 0.4.2: CSV export of submissions.
+
+## [0.3.x] - 2026-03-17 to 2026-03-19
+
+### Added
+- 0.3.5: live field validation while the visitor types.
+
+### Changed
+- 0.3.0: simpler wizard markup that is easier to override in templates; 0.3.1 and 0.3.2 adjust the styling.
+- 0.3.6: simpler mail templates.
+
+### Fixed
+- 0.3.3, 0.3.4: responsive notification mails and repeated values in mail text.
+
+## [0.2.3] - 2026-03-16
+
+### Fixed
+- Array to string conversion in the CSV export; mobile receipt layout.
 
 ## [0.2.0] - 2026-03-06
 

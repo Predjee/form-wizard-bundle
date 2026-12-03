@@ -62,9 +62,9 @@ jobs:
           coverage: none
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Package the bundle as Packagist ships it
         # git archive honours export-ignore, so the job sees exactly what a release contains.

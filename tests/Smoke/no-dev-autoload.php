@@ -112,7 +112,6 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
         ]);
 
         $container->loadFromExtension('yiggle_form_wizard', [
-            'enable_sulu' => false,
             'uploads' => [
                 'directory' => sys_get_temp_dir() . '/fw_bundle/no_dev_smoke/uploads',
             ],
