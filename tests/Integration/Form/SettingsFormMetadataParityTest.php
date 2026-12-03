@@ -23,6 +23,7 @@ use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
@@ -161,7 +162,7 @@ final class SettingsFormMetadataParityTest extends TestCase
         return new SettingsFormMetadataLoader(
             new FormSettingsSections(new FixedSettingsAccess(), $this->sections($commerce)),
             new SettingsMetadataFactory($translator),
-            new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([]))),
+            new FormSchema(new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([])))),
         );
     }
 

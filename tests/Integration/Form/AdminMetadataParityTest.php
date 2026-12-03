@@ -20,6 +20,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataL
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminListMetadataFactory;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormAddForm;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
@@ -155,7 +156,7 @@ final class AdminMetadataParityTest extends TestCase
                 array_map(static fn (AdminFormInterface $form): \Closure => static fn (): AdminFormInterface => $form, $forms),
             )),
             new SettingsMetadataFactory(new IdentityTranslator()),
-            new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([]))),
+            new FormSchema(new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([])))),
         );
     }
 

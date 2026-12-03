@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount;
 
-use Sulu\Content\Application\ContentResolver\Value\ContentView;
-use Yiggle\FormWizardBundle\Form\Application\Content\FormContentKeys;
-
 /**
  * @internal Internal resolver used to determine wizard mount configuration.
  */
@@ -56,11 +53,6 @@ final readonly class HybridWizardMountResolver
             $nextPath = $path === '' ? (string) $key : ($path . '.' . $key);
             $mountKey = $currentBlockId ?? $nextPath;
 
-            if ($value instanceof ContentView) {
-                $this->maybeAddFromContentView($value, $mountKey, $mounts);
-                continue;
-            }
-
             if (\is_object($value) && \method_exists($value, 'getUuid')) {
                 $this->maybeAddFromUuidObject($value, $mountKey, $mounts);
                 continue;
@@ -84,33 +76,6 @@ final readonly class HybridWizardMountResolver
                 return;
             }
         } catch (\Throwable) {
-            return;
-        }
-
-        $mounts[] = new WizardMount($key, $uuid);
-    }
-
-    /**
-     * @param list<WizardMount> $mounts
-     */
-    private function maybeAddFromContentView(ContentView $view, string $key, array &$mounts): void
-    {
-        $content = $view->getContent();
-
-        if (! \is_object($content) || ! \method_exists($content, 'getResourceLoaderKey')) {
-            return;
-        }
-
-        /** @var mixed $loaderKey */
-        $loaderKey = $content->getResourceLoaderKey();
-        if ($loaderKey !== FormContentKeys::RESOURCE_LOADER) {
-            return;
-        }
-
-        $payload = $view->getView();
-        $uuid = $payload['id'] ?? null;
-
-        if (! \is_string($uuid) || $uuid === '') {
             return;
         }
 

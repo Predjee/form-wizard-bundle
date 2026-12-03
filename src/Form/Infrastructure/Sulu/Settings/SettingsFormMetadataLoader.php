@@ -6,13 +6,12 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataLoaderInterface;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormSchema;
 
 /**
  * Serves every form settings tab (`fw_form_<tab>`) from the available settings sections (ADR 016). Sulu asks its
@@ -29,8 +28,7 @@ final readonly class SettingsFormMetadataLoader implements FormMetadataLoaderInt
     public function __construct(
         private FormSettingsSections $sections,
         private SettingsMetadataFactory $factory,
-        #[Autowire(service: 'sulu_admin.schema_metadata_provider')]
-        private SchemaMetadataProvider $schema,
+        private FormSchema $schema,
     ) {
     }
 
@@ -55,7 +53,7 @@ final readonly class SettingsFormMetadataLoader implements FormMetadataLoaderInt
                 ? $this->factory->collapsedSection($builder, $section::key(), $section::payloadKeys(), $locale)
                 : $this->factory->section($builder, $section::key(), $locale));
         }
-        $form->setSchema($this->schema->getMetadata(array_values($form->getItems())));
+        $this->schema->apply($form);
 
         return $form;
     }

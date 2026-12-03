@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website;
 
-use Sulu\Component\Webspace\Analyzer\RequestAnalyzer;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -98,9 +97,7 @@ final class FormPreviewController extends AbstractController
             );
         }
 
-        // The preview route lies outside any webspace; the page template needs one for its navigation and links.
-        $request->attributes->set(RequestAnalyzer::SULU_ATTRIBUTE, $page->suluAttributes);
-        $request->attributes->set('webspace', $page->webspaceKey);
+        $request->attributes->add($page->requestAttributes);
 
         return $this->withPreviewHeaders($this->render('@YiggleFormWizard/submission/pages/form_preview_page.html.twig', [
             ...$parameters,

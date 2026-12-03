@@ -11,6 +11,8 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TypedFormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderInterface;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
 use Sulu\Component\Localization\Localization;
+use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
+use Sulu\Component\Webspace\Analyzer\RequestAnalyzer;
 use Sulu\Component\Webspace\Manager\WebspaceCollection;
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
 use Sulu\Component\Webspace\Webspace;
@@ -27,9 +29,11 @@ final class SuluPreviewPageResolverTest extends TestCase
 
         self::assertNotNull($page);
         self::assertSame('pages/default.html.twig', $page->template);
-        self::assertSame('dutch', $page->webspaceKey);
-        self::assertSame('nl', $page->suluAttributes->getAttribute('locale'));
-        self::assertSame('dutch', $page->suluAttributes->getAttribute('webspace')?->getKey());
+        self::assertSame('dutch', $page->requestAttributes['webspace']);
+        $suluAttributes = $page->requestAttributes[RequestAnalyzer::SULU_ATTRIBUTE];
+        self::assertInstanceOf(RequestAttributes::class, $suluAttributes);
+        self::assertSame('nl', $suluAttributes->getAttribute('locale'));
+        self::assertSame('dutch', $suluAttributes->getAttribute('webspace')?->getKey());
     }
 
     public function testConfiguredTemplateWins(): void
@@ -38,14 +42,14 @@ final class SuluPreviewPageResolverTest extends TestCase
 
         self::assertNotNull($page);
         self::assertSame('pages/preview.html.twig', $page->template);
-        self::assertSame('english', $page->webspaceKey);
+        self::assertSame('english', $page->requestAttributes['webspace']);
     }
 
     public function testLanguageOfNoWebspaceUsesTheFirstWebspace(): void
     {
         $page = $this->resolver(['pages/default.html.twig'])->resolve('de');
 
-        self::assertSame('english', $page?->webspaceKey);
+        self::assertSame('english', $page?->requestAttributes['webspace']);
     }
 
     public function testDefaultTemplateMissingInTwigGivesNoPage(): void

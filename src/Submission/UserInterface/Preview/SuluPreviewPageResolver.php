@@ -9,6 +9,7 @@ use Sulu\Bundle\AdminBundle\Exception\MetadataProviderNotFoundException;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TypedFormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\MetadataProviderRegistry;
 use Sulu\Component\Webspace\Analyzer\Attributes\RequestAttributes;
+use Sulu\Component\Webspace\Analyzer\RequestAnalyzer;
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
 use Sulu\Component\Webspace\Webspace;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -17,7 +18,8 @@ use Twig\Environment;
 /**
  * Picks the webspace of the form's language and renders the preview in the configured template or, without one, in
  * the default page template of that webspace. It never looks up pages, so the result does not depend on where the
- * form is placed.
+ * form is placed. It is the only class that builds Sulu's request context itself (see "Sulu internals we rely on" in
+ * docs/developer/architecture.md).
  *
  * @internal
  */
@@ -55,7 +57,8 @@ final readonly class SuluPreviewPageResolver implements PreviewPageResolverInter
             ->findPortalInformationsByWebspaceKeyAndLocale($webspace->getKey(), $locale, $this->environment);
         $portalInformation = $portalInformation === [] ? null : reset($portalInformation);
 
-        return new PreviewPage($template, $webspace->getKey(), new RequestAttributes([
+        // The preview route lies outside any webspace; the page template needs one for its navigation and links.
+        $suluAttributes = new RequestAttributes([
             'webspace' => $webspace,
             'locale' => $locale,
             'localization' => $webspace->getLocalization($locale),
@@ -63,7 +66,12 @@ final readonly class SuluPreviewPageResolver implements PreviewPageResolverInter
             'portalUrl' => $portalInformation?->getUrl(),
             'resourceLocatorPrefix' => $portalInformation?->getPrefix(),
             'portalInformation' => $portalInformation,
-        ]));
+        ]);
+
+        return new PreviewPage($template, [
+            RequestAnalyzer::SULU_ATTRIBUTE => $suluAttributes,
+            'webspace' => $webspace->getKey(),
+        ]);
     }
 
     private function webspaceFor(string $locale): ?Webspace

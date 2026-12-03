@@ -15,6 +15,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
@@ -119,7 +120,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
         $loader = new SettingsFormMetadataLoader(
             new FormSettingsSections(new FixedSettingsAccess(), $sections),
             new SettingsMetadataFactory(new IdentityTranslator()),
-            new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([]))),
+            new FormSchema(new SchemaMetadataProvider(new PropertyMetadataMapperRegistry(new ServiceLocator([])))),
         );
 
         return $loader->getMetadata($key, 'en');

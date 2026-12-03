@@ -207,3 +207,17 @@ erDiagram
 Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings
 screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder
 ([ADR 015](../adr/015-settings-screens-for-editors.md)).
+
+## Sulu internals we rely on
+
+Sulu gives no BC promise for types it marks `@internal`. The bundle uses each one in a single class, so a Sulu change
+breaks one place. `SuluInternalsTest` fails when another class starts using one, and the scheduled
+[Sulu 3.x-dev workflow](../../.github/workflows/sulu-dev.yml) runs the checks against Sulu's next release every week.
+
+| Sulu type or contract | Only used in | Why there is no public alternative |
+|---|---|---|
+| `SchemaMetadataProvider` | `FormSchema` | Code-defined admin forms ([ADR 016](../adr/016-settings-sections-in-php.md)) need the same JSON schema Sulu builds for XML forms. |
+| `ContentView` | `WizardSelectionPropertyResolver` | Sulu's public `PropertyResolverInterface` declares it as the return type, and Sulu's docs tell custom resolvers to return it. |
+| The `_sulu` request attribute (`RequestAttributes`) | `SuluPreviewPageResolver` | The form preview route lies outside any webspace, so the page template gets its webspace, portal and locale from a request context the bundle builds itself. |
+
+`ReferenceRepositoryInterface` is public; only its `flush()` is internal, and the bundle does not call it.

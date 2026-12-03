@@ -6,9 +6,7 @@ namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataLoaderInterface;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
@@ -33,8 +31,7 @@ final readonly class AdminFormMetadataLoader implements FormMetadataLoaderInterf
         #[AutowireLocator(AdminFormInterface::TAG, defaultIndexMethod: 'key')]
         private ServiceLocator $forms,
         private SettingsMetadataFactory $factory,
-        #[Autowire(service: 'sulu_admin.schema_metadata_provider')]
-        private SchemaMetadataProvider $schema,
+        private FormSchema $schema,
     ) {
     }
 
@@ -48,7 +45,7 @@ final readonly class AdminFormMetadataLoader implements FormMetadataLoaderInterf
         $builder = new AdminFormBuilder();
         $this->forms->get($key)->build($builder);
         $form = $this->factory->form($builder, $key, $locale);
-        $form->setSchema($this->schema->getMetadata(array_values($form->getItems())));
+        $this->schema->apply($form);
 
         return $form;
     }
