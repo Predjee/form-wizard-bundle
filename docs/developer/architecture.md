@@ -202,7 +202,7 @@ erDiagram
 | `fw_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
 | `fw_sent_notifications` | One row per mail type per submission, which keeps mails idempotent. |
 | `fw_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
-| `fw_form_payment_settings`, `fw_submission_payment`, `fw_discount_codes` | Commerce: price settings per form, payment attempts, and discount codes (which list their forms in JSON). |
+| `fw_form_payment_settings`, `fw_submission_payment`, `fw_discount_codes`, `fw_discount_code_series` | Commerce: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
 
 Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings
 screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder

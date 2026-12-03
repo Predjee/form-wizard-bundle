@@ -36,9 +36,9 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
     {
         $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
 
-        self::assertTrue($this->repository->recordUse('once'));
+        self::assertTrue($this->repository->recordUse('once', 'submission-1'));
         // The second payment for the last use finds no row left to update.
-        self::assertFalse($this->repository->recordUse('ONCE'));
+        self::assertFalse($this->repository->recordUse('ONCE', 'submission-2'));
         self::assertSame(1, $this->uses('ONCE'));
     }
 
@@ -47,14 +47,77 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
         $this->store(new DiscountCode()->setCode('OPEN'));
 
         for ($i = 0; $i < 3; ++$i) {
-            self::assertTrue($this->repository->recordUse('OPEN'));
+            self::assertTrue($this->repository->recordUse('OPEN', 'submission'));
         }
         self::assertSame(3, $this->uses('OPEN'));
     }
 
     public function testRecordUseOfUnknownCodeFails(): void
     {
-        self::assertFalse($this->repository->recordUse('NOPE'));
+        self::assertFalse($this->repository->recordUse('NOPE', 'submission'));
+    }
+
+    public function testRecordUseRemembersTheSubmissionAndEndsTheHold(): void
+    {
+        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $this->repository->hold('ONCE', 'visitor-a', new \DateTimeImmutable('+30 minutes'), new \DateTimeImmutable());
+
+        self::assertTrue($this->repository->recordUse('ONCE', 'submission-1'));
+
+        $this->em->clear();
+        $code = $this->repository->findByCode('ONCE');
+        self::assertSame('submission-1', $code?->getUsedBy());
+        self::assertNull($code->getHeldBy());
+    }
+
+    public function testOnlyOneOfTwoVisitorsHoldsASingleUseCode(): void
+    {
+        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $now = new \DateTimeImmutable('2026-06-01 12:00:00');
+        $until = $now->modify('+30 minutes');
+
+        self::assertTrue($this->repository->hold('ONCE', 'visitor-a', $until, $now));
+        self::assertFalse($this->repository->hold('ONCE', 'visitor-b', $until, $now));
+        // The holder submitting again extends their own hold.
+        self::assertTrue($this->repository->hold('ONCE', 'visitor-a', $until, $now));
+
+        $this->em->clear();
+        $code = $this->repository->findByCode('ONCE');
+        self::assertNotNull($code);
+        self::assertFalse($code->isUsableFor('form', $now, 'visitor-b'));
+        self::assertTrue($code->isUsableFor('form', $now, 'visitor-a'));
+    }
+
+    public function testReleasedOrExpiredHoldFreesTheCode(): void
+    {
+        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $now = new \DateTimeImmutable('2026-06-01 12:00:00');
+        $this->repository->hold('ONCE', 'visitor-a', $now->modify('+30 minutes'), $now);
+
+        $this->repository->release('ONCE', 'visitor-b');
+        self::assertFalse($this->repository->hold('ONCE', 'visitor-b', $now->modify('+30 minutes'), $now), 'Only the holder releases.');
+
+        $this->repository->release('ONCE', 'visitor-a');
+        self::assertTrue($this->repository->hold('ONCE', 'visitor-b', $now->modify('+30 minutes'), $now));
+
+        $later = $now->modify('+31 minutes');
+        self::assertTrue($this->repository->hold('ONCE', 'visitor-c', $later->modify('+30 minutes'), $later));
+    }
+
+    public function testUsedCodeCannotBeHeld(): void
+    {
+        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $this->repository->recordUse('ONCE', 'submission-1');
+
+        self::assertFalse($this->repository->hold('ONCE', 'visitor-a', new \DateTimeImmutable('+30 minutes'), new \DateTimeImmutable()));
+    }
+
+    public function testExistingCodesAreFound(): void
+    {
+        $this->store(new DiscountCode()->setCode('SPRING'));
+
+        self::assertSame(['SPRING'], $this->repository->existingCodes(['AUTUMN', 'SPRING']));
+        self::assertSame([], $this->repository->existingCodes([]));
     }
 
     private function store(DiscountCode $code): void

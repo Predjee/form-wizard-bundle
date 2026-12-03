@@ -118,7 +118,7 @@ These only tell the [processing dashboard](operating.md#monitoring) where to loo
 |--------|---------|----------------|
 | `capacity.reservation_minutes` | `30` | Payments regularly take longer, or places of abandoned payments should come free sooner. |
 
-A submission waiting for payment holds its place this long after its payment started.
+A submission waiting for payment holds its place, and a single-use discount code, this long after its payment started.
 
 ## Retention
 

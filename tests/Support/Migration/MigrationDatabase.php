@@ -14,10 +14,12 @@ use Psr\Log\NullLogger;
 use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261202120000;
+use Yiggle\FormWizardBundle\Migrations\Version20261203120000;
 
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261202120000.php';
+require_once __DIR__ . '/../../../migrations/Version20261203120000.php';
 
 /**
  * A real MySQL or MariaDB database for the migration and upgrade tests (FW-802, FW-920): released databases are
@@ -39,7 +41,7 @@ final class MigrationDatabase
      *
      * @var list<class-string<AbstractMigration>>
      */
-    private const array UPGRADES = [Version20261125120000::class, Version20261202120000::class];
+    private const array UPGRADES = [Version20261125120000::class, Version20261202120000::class, Version20261203120000::class];
 
     public static function url(): ?string
     {

@@ -253,6 +253,15 @@ of uses and optionally only certain forms. Switch on **Show a discount code fiel
 the field to its last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
 codes all get the same message. A use counts when the submission is paid or completed without payment.
 
+A code that can be used once (maximum number of uses 1) is held for the visitor while their payment is open, the same
+time a place on a full form is held (`capacity.reservation_minutes`). Another visitor trying the same code meanwhile gets
+the same message as for an unknown code. When the payment fails, is cancelled or expires, the code is free again. A
+shared code with a larger maximum is counted when paid; two visitors paying for its last use at the same moment both keep
+the discount.
+
+If a code stops working between entering it and finishing the form (it expired, was switched off or another visitor
+used it), the visitor sees the message on the last step instead of paying the full price unnoticed.
+
 ### Capacity and closing date
 
 With *Limit the number of registrations* or *Close the form on a date* turned on, the form shows the *Message when full or closed* once it is

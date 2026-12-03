@@ -15,6 +15,13 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
     public array $recorded = [];
 
     /**
+     * Holder and end of the hold per code.
+     *
+     * @var array<string, array{0: string, 1: \DateTimeImmutable}>
+     */
+    public array $holds = [];
+
+    /**
      * @var array<string, DiscountCode>
      */
     private array $codes = [];
@@ -57,12 +64,12 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
     }
 
     #[\Override]
-    public function findPage(int $page, int $limit, ?string $search): array
+    public function findPage(int $page, int $limit, ?string $search, ?string $seriesUuid = null): array
     {
         $needle = $search === null ? '' : DiscountCode::normalize($search);
         $items = array_values(array_filter(
             $this->codes,
-            static fn (DiscountCode $code): bool => $needle === '' || str_contains($code->getCode(), $needle),
+            static fn (DiscountCode $code): bool => ($needle === '' || str_contains($code->getCode(), $needle)) && $code->getSeries()?->getUuid() === $seriesUuid,
         ));
         usort($items, static fn (DiscountCode $a, DiscountCode $b): int => $b->getCreatedAt() <=> $a->getCreatedAt());
 
@@ -73,11 +80,68 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
     }
 
     #[\Override]
-    public function recordUse(string $code): bool
+    public function existingCodes(array $codes): array
+    {
+        return array_values(array_filter($codes, fn (string $code): bool => isset($this->codes[$code])));
+    }
+
+    #[\Override]
+    public function recordUse(string $code, string $submissionUuid): bool
     {
         $this->recorded[] = $code;
         $found = $this->findByCode($code);
 
         return $found !== null && ($found->getMaxUses() === null || $found->getUses() < $found->getMaxUses());
+    }
+
+    #[\Override]
+    public function hold(string $code, string $holder, \DateTimeImmutable $until, \DateTimeImmutable $now): bool
+    {
+        $current = $this->holds[DiscountCode::normalize($code)] ?? null;
+        if ($this->findByCode($code) === null || ($current !== null && $current[0] !== $holder && $current[1] >= $now)) {
+            return false;
+        }
+        $this->holds[DiscountCode::normalize($code)] = [$holder, $until];
+
+        return true;
+    }
+
+    #[\Override]
+    public function release(string $code, string $holder): void
+    {
+        if (($this->holds[DiscountCode::normalize($code)][0] ?? null) === $holder) {
+            unset($this->holds[DiscountCode::normalize($code)]);
+        }
+    }
+
+    #[\Override]
+    public function usageBySeries(array $seriesUuids): array
+    {
+        $usage = [];
+        foreach ($this->codes as $code) {
+            $series = $code->getSeries()?->getUuid();
+            if ($series !== null && \in_array($series, $seriesUuids, true)) {
+                $usage[$series] ??= [
+                    'total' => 0,
+                    'used' => 0,
+                ];
+                ++$usage[$series]['total'];
+                $usage[$series]['used'] += $code->getUses() > 0 ? 1 : 0;
+            }
+        }
+
+        return $usage;
+    }
+
+    #[\Override]
+    public function iterateSeries(string $seriesUuid): iterable
+    {
+        return array_values(array_filter($this->codes, static fn (DiscountCode $code): bool => $code->getSeries()?->getUuid() === $seriesUuid));
+    }
+
+    #[\Override]
+    public function removeSeriesCodes(string $seriesUuid): void
+    {
+        $this->codes = array_filter($this->codes, static fn (DiscountCode $code): bool => $code->getSeries()?->getUuid() !== $seriesUuid);
     }
 }

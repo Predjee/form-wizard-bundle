@@ -13,5 +13,6 @@ enum CompletionOutcomeType
     case Redirect;
     case Held;
     case OptionFull;
+    case Rejected;
     case Unavailable;
 }

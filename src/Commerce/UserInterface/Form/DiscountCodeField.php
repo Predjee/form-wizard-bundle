@@ -71,7 +71,7 @@ final readonly class DiscountCodeField
         }
 
         if ($this->codes->usable($wizard, $code) === null) {
-            $context->addViolation($this->translator->trans('yiggle_form_wizard.commerce.validation.discount_invalid', [], 'yiggle_form_wizard'));
+            $context->addViolation($this->translator->trans(DiscountResolver::INVALID_MESSAGE, [], 'yiggle_form_wizard'));
         }
     }
 }

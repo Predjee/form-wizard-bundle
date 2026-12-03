@@ -100,8 +100,14 @@ final class MySqlMigrationTest extends TestCase
         MigrationDatabase::upgrade($this->connection);
 
         self::assertSame([], $this->schemaDiff());
-        self::assertSame($tables, MigrationDatabase::bundleTables($this->connection));
-        self::assertSame($before, MigrationDatabase::rows($this->connection, [...$tables, 're_references']));
+        $added = ['fw_discount_code_series'];
+        $after = MigrationDatabase::bundleTables($this->connection);
+        sort($added);
+        self::assertSame($tables, array_values(array_diff($after, $added)));
+        self::assertSame($added, array_values(array_intersect($after, $added)));
+        self::assertSame($before, $this->withoutColumns(MigrationDatabase::rows($this->connection, [...$tables, 're_references']), [
+            'fw_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
+        ]));
         self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
     }
 
@@ -114,6 +120,28 @@ final class MySqlMigrationTest extends TestCase
         Version20261202120000Test::migrate($this->connection);
 
         self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
+    }
+
+    /**
+     * Drops the columns later migrations added (FW-957), all empty on an upgraded database, so the rows can be compared.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @param array<string, list<string>> $columns
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function withoutColumns(array $rows, array $columns): array
+    {
+        foreach ($columns as $table => $names) {
+            foreach ($rows[$table] ?? [] as $index => $row) {
+                foreach ($names as $name) {
+                    self::assertNull($row[$name] ?? null);
+                    unset($row[$name]);
+                }
+                $rows[$table][$index] = $row;
+            }
+        }
+
+        return $rows;
     }
 
     /**

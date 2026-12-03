@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\FormWizardBundle\Submission\Application\Flow\SubmittedDataRejected;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
 use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
 use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
@@ -88,6 +89,8 @@ final readonly class WizardCompletionService
             return $exception->reason === CapacityService::OPTION_FULL
                 ? CompletionOutcome::optionFull()
                 : CompletionOutcome::unavailable($exception->reason);
+        } catch (SubmittedDataRejected $exception) {
+            return CompletionOutcome::rejected($exception->translationKey);
         } catch (CompletionStartFailed $exception) {
             $this->completionState->markHeldResult($id, $exception->submissionUuid, CompletionStatus::Failed);
 

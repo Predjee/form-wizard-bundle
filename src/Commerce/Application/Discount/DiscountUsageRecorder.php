@@ -33,7 +33,7 @@ final readonly class DiscountUsageRecorder
                 continue;
             }
 
-            if (! $this->codes->recordUse($discount->code)) {
+            if (! $this->codes->recordUse($discount->code, $event->submission->getUuid())) {
                 // Two customers paid for the last use at the same moment; both keep the discount they paid with.
                 $this->logger->warning('Form wizard: discount code used more often than allowed.', [
                     'code' => $discount->code,

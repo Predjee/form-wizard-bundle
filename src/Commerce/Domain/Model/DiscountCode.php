@@ -8,6 +8,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
+ * A code of a series takes its discount, validity, forms and active state from the series and is used once;
+ * its own active flag can only switch it off on its own.
+ *
  * @internal
  */
 #[ORM\Entity]
@@ -61,10 +64,37 @@ class DiscountCode
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\ManyToOne(targetEntity: DiscountCodeSeries::class)]
+    #[ORM\JoinColumn(name: 'series_uuid', referencedColumnName: 'uuid', nullable: true, onDelete: 'CASCADE')]
+    private ?DiscountCodeSeries $series = null;
+
+    /**
+     * The visitor whose open payment holds a single-use code until `$heldUntil`.
+     */
+    #[ORM\Column(name: 'held_by', type: 'string', length: 36, nullable: true)]
+    private ?string $heldBy = null;
+
+    #[ORM\Column(name: 'held_until', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $heldUntil = null;
+
+    /**
+     * The submission the code was last used on.
+     */
+    #[ORM\Column(name: 'used_by', type: 'string', length: 36, nullable: true)]
+    private ?string $usedBy = null;
+
     public function __construct(?string $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public static function inSeries(DiscountCodeSeries $series, string $code): self
+    {
+        $discountCode = new self()->setCode($code)->setMaxUses(1);
+        $discountCode->series = $series;
+
+        return $discountCode;
     }
 
     public static function normalize(string $code): string
@@ -72,18 +102,59 @@ class DiscountCode
         return mb_strtoupper(trim($code));
     }
 
-    public function isUsableFor(string $formUuid, \DateTimeImmutable $now): bool
+    /**
+     * @param string|null $holder the visitor asking; their own hold does not count against them
+     */
+    public function isUsableFor(string $formUuid, \DateTimeImmutable $now, ?string $holder = null): bool
     {
-        return $this->active
-            && ($this->validFrom === null || $this->validFrom <= $now)
-            && ($this->validUntil === null || $this->validUntil >= $now)
+        $validFrom = $this->getValidFrom();
+        $validUntil = $this->getValidUntil();
+        $forms = $this->getForms();
+
+        return $this->isActive()
+            && ($validFrom === null || $validFrom <= $now)
+            && ($validUntil === null || $validUntil >= $now)
             && ($this->maxUses === null || $this->uses < $this->maxUses)
-            && ($this->forms === [] || \in_array($formUuid, $this->forms, true));
+            && ($forms === [] || \in_array($formUuid, $forms, true))
+            && ! $this->isHeldByOther($holder, $now);
+    }
+
+    /**
+     * Only single-use codes are held while a payment is open; a shared code with a maximum is counted on completion.
+     */
+    public function isSingleUse(): bool
+    {
+        return $this->maxUses === 1;
+    }
+
+    public function isHeldByOther(?string $holder, \DateTimeImmutable $now): bool
+    {
+        return $this->heldBy !== null && $this->heldBy !== $holder && $this->heldUntil !== null && $this->heldUntil >= $now;
     }
 
     public function toApplied(): AppliedDiscount
     {
-        return new AppliedDiscount($this->code, $this->type, $this->value);
+        return new AppliedDiscount($this->code, $this->getType(), $this->getValue());
+    }
+
+    public function getSeries(): ?DiscountCodeSeries
+    {
+        return $this->series;
+    }
+
+    public function getHeldBy(): ?string
+    {
+        return $this->heldBy;
+    }
+
+    public function getHeldUntil(): ?\DateTimeImmutable
+    {
+        return $this->heldUntil;
+    }
+
+    public function getUsedBy(): ?string
+    {
+        return $this->usedBy;
     }
 
     public function getUuid(): string
@@ -105,7 +176,7 @@ class DiscountCode
 
     public function getType(): DiscountType
     {
-        return $this->type;
+        return $this->series?->getType() ?? $this->type;
     }
 
     public function setType(DiscountType $type): self
@@ -117,7 +188,7 @@ class DiscountCode
 
     public function getValue(): int
     {
-        return $this->value;
+        return $this->series?->getValue() ?? $this->value;
     }
 
     public function setValue(int $value): self
@@ -129,7 +200,7 @@ class DiscountCode
 
     public function getValidFrom(): ?\DateTimeImmutable
     {
-        return $this->validFrom;
+        return $this->series !== null ? $this->series->getValidFrom() : $this->validFrom;
     }
 
     public function setValidFrom(?\DateTimeImmutable $validFrom): self
@@ -141,7 +212,7 @@ class DiscountCode
 
     public function getValidUntil(): ?\DateTimeImmutable
     {
-        return $this->validUntil;
+        return $this->series !== null ? $this->series->getValidUntil() : $this->validUntil;
     }
 
     public function setValidUntil(?\DateTimeImmutable $validUntil): self
@@ -173,7 +244,7 @@ class DiscountCode
      */
     public function getForms(): array
     {
-        return $this->forms;
+        return $this->series?->getForms() ?? $this->forms;
     }
 
     /**
@@ -187,6 +258,14 @@ class DiscountCode
     }
 
     public function isActive(): bool
+    {
+        return $this->active && ($this->series?->isActive() ?? true);
+    }
+
+    /**
+     * The code's own switch, without its series.
+     */
+    public function isSwitchedOn(): bool
     {
         return $this->active;
     }

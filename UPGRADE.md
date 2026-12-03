@@ -15,7 +15,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    (see [form editor](#05-to-10-form-editor)).
 5. **Database.** Run `bin/console doctrine:migrations:migrate`. The bundle migration `Version20261202120000` only
    adds the new permissions to the roles that had the matching access (see
-   [permissions per task](#05-to-10-permissions-per-task)).
+   [permissions per task](#05-to-10-permissions-per-task)). `Version20261203120000` adds the table
+   `fw_discount_code_series` and four empty columns to `fw_discount_codes`; existing codes keep working unchanged.
 6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
    `bin/adminconsole sulu:admin:update-build`.
 7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run

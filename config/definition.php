@@ -293,7 +293,7 @@ return static function (DefinitionConfigurator $definition): void {
                 ->addDefaultsIfNotSet()
                 ->children()
                     ->integerNode('reservation_minutes')
-                        ->info('How long an open payment holds a place on a form with a maximum.')
+                        ->info('How long an open payment holds a place on a form with a maximum, and a single-use discount code.')
                         ->defaultValue(30)
                         ->min(1)
                     ->end()

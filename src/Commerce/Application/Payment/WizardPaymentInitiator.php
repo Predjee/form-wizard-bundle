@@ -7,6 +7,8 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeHolds;
+use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeTaken;
 use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentFailedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentInitiatedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
@@ -35,6 +37,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private SubmissionPaymentRepositoryInterface $payments,
         private ?CapacityService $capacity = null,
+        private ?DiscountCodeHolds $discountHolds = null,
     ) {
     }
 
@@ -71,6 +74,9 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
                 $payment->transitionTo(PaymentStatus::Failed);
                 $this->submissions->save($submission);
             }
+            if (! $exception instanceof DiscountCodeTaken) {
+                $this->discountHolds?->release($submission->getData());
+            }
             $this->eventDispatcher->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $exception, $payment instanceof SubmissionPayment ? $payment : null));
 
             throw $exception;
@@ -87,6 +93,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
 
     private function reserve(WizardSubmissionInterface $submission, string $alias): SubmissionPayment
     {
+        $this->discountHolds?->renew($submission->getData());
         $payment = new SubmissionPayment($submission, $submission->getTotalAmountCents() ?? 0, $submission->getCurrency(), $alias);
         $payment->markStarted();
         $this->payments->add($payment);

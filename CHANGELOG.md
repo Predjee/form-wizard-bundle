@@ -54,6 +54,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 
 - Permissions per task: new permissions *Integrations* (`yiggle.dynamic_form_wizard_integrations`), *Payment* (`yiggle.dynamic_form_wizard_payment`, with payments only) and *Export submissions* (`yiggle.dynamic_form_wizard_submissions_export`). Webhook secrets, deliveries, test messages, payment settings, discount codes and exports need them instead of the form or submission permission. A migration grants them to every role that had that access, so nobody loses it; see [UPGRADE.md](UPGRADE.md).
 - With view but not edit on forms, *Steps & fields*, *Settings* and *Emails* open read-only, without *Save*, *Add*, *Delete* or *Send test mail*. The same applies per section to *Connections* without integrations edit; without integrations view it is left out.
+- Single-use discount codes (a maximum of one use) are held for the visitor while their payment is open, for `capacity.reservation_minutes`, and freed when the payment fails, is cancelled or expires: two visitors paying at the same moment can no longer both get the discount. Another visitor sees the usual *This discount code is not valid*. A code that stops working between the last step and finishing is now refused with that message instead of being dropped from the price. New migration `Version20261203120000` (also prepares discount code series).
 
 ### Deprecated
 - `WizardFormInterface::isEnabled()` and `setEnabled()`: the value has no effect. They and the `enabled` column are removed in 2.0; see [UPGRADE.md](UPGRADE.md).

@@ -76,6 +76,25 @@ final class MigrationSchema
     }
 
     /**
+     * Adds indexes and foreign keys to an existing table.
+     *
+     * @param non-empty-string $table
+     * @param array<non-empty-string, non-empty-list<non-empty-string>> $indexes
+     * @param array<non-empty-string, array{0: non-empty-string, 1: non-empty-string, 2: non-empty-string, 3: 'CASCADE'|'RESTRICT'}> $foreignKeys
+     */
+    public static function withKeys(Schema $schema, string $table, array $indexes, array $foreignKeys): Schema
+    {
+        return self::modify($schema, $table, static function (TableEditor $editor) use ($indexes, $foreignKeys): void {
+            foreach ($indexes as $index => $columns) {
+                $editor->addIndex(Index::editor()->setUnquotedName($index)->setType(IndexType::REGULAR)->setUnquotedColumnNames(...$columns)->create());
+            }
+            foreach ($foreignKeys as $foreignKey => [$column, $foreignTable, $foreignColumn, $onDelete]) {
+                $editor->addForeignKeyConstraint(self::foreignKey($foreignKey, $column, $foreignTable, $foreignColumn, $onDelete));
+            }
+        });
+    }
+
+    /**
      * @param non-empty-string       $table
      * @param list<non-empty-string> $columns
      */
@@ -134,18 +153,28 @@ final class MigrationSchema
             }
         }
         foreach ($spec['foreignKeys'] ?? [] as $foreignKey => [$column, $foreignTable, $foreignColumn, $onDelete]) {
-            $editor->addForeignKeyConstraint(
-                ForeignKeyConstraint::editor()
-                    ->setUnquotedName($foreignKey)
-                    ->setUnquotedReferencingColumnNames($column)
-                    ->setUnquotedReferencedTableName($foreignTable)
-                    ->setUnquotedReferencedColumnNames($foreignColumn)
-                    ->setOnDeleteAction(ReferentialAction::from($onDelete))
-                    ->create(),
-            );
+            $editor->addForeignKeyConstraint(self::foreignKey($foreignKey, $column, $foreignTable, $foreignColumn, $onDelete));
         }
 
         return $editor->create();
+    }
+
+    /**
+     * @param non-empty-string $name
+     * @param non-empty-string $column
+     * @param non-empty-string $foreignTable
+     * @param non-empty-string $foreignColumn
+     * @param 'CASCADE'|'RESTRICT' $onDelete
+     */
+    private static function foreignKey(string $name, string $column, string $foreignTable, string $foreignColumn, string $onDelete): ForeignKeyConstraint
+    {
+        return ForeignKeyConstraint::editor()
+            ->setUnquotedName($name)
+            ->setUnquotedReferencingColumnNames($column)
+            ->setUnquotedReferencedTableName($foreignTable)
+            ->setUnquotedReferencedColumnNames($foreignColumn)
+            ->setOnDeleteAction(ReferentialAction::from($onDelete))
+            ->create();
     }
 
     /**

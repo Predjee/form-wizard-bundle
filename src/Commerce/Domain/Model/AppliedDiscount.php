@@ -14,12 +14,19 @@ final readonly class AppliedDiscount
 {
     /**
      * @param int $value percentage (1–100) or a fixed amount in cents
+     * @param string|null $hold the visitor holding a single-use code while the payment is open
      */
     public function __construct(
         public string $code,
         public DiscountType $type,
         public int $value,
+        public ?string $hold = null,
     ) {
+    }
+
+    public function heldBy(string $holder): self
+    {
+        return new self($this->code, $this->type, $this->value, $holder);
     }
 
     /**
@@ -40,15 +47,20 @@ final readonly class AppliedDiscount
     }
 
     /**
-     * @return array{code: string, type: string, value: int}
+     * @return array{code: string, type: string, value: int, hold?: string}
      */
     public function toArray(): array
     {
-        return [
+        $data = [
             'code' => $this->code,
             'type' => $this->type->value,
             'value' => $this->value,
         ];
+        if ($this->hold !== null) {
+            $data['hold'] = $this->hold;
+        }
+
+        return $data;
     }
 
     public static function fromArray(mixed $data): ?self
@@ -58,6 +70,8 @@ final readonly class AppliedDiscount
         }
         $type = DiscountType::tryFrom(\is_string($data['type'] ?? null) ? $data['type'] : '');
 
-        return $type === null ? null : new self($data['code'], $type, $data['value']);
+        $hold = \is_string($data['hold'] ?? null) ? $data['hold'] : null;
+
+        return $type === null ? null : new self($data['code'], $type, $data['value'], $hold);
     }
 }

@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeHolds;
 use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
@@ -29,6 +30,7 @@ final readonly class PaymentStatusProcessor
         private MessageBusInterface $bus,
         private SubmissionPaymentRepositoryInterface $payments,
         private PaymentMailTypes $mailTypes,
+        private ?DiscountCodeHolds $discountHolds = null,
     ) {
     }
 
@@ -80,8 +82,13 @@ final readonly class PaymentStatusProcessor
             $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
         }
 
+        $isLatest = $this->payments->latestOf($submission) === $payment;
+        if ($isLatest && \in_array($newStatus, [PaymentStatus::Failed, PaymentStatus::Expired, PaymentStatus::Cancelled], true)) {
+            $this->discountHolds?->release($submission->getData());
+        }
+
         $failed = StatusMailType::PaymentFailed;
-        if (! $failed->appliesTo($oldStatus) && $this->mailTypes->appliesToSubmission($failed, $submission) && $this->payments->latestOf($submission) === $payment
+        if (! $failed->appliesTo($oldStatus) && $this->mailTypes->appliesToSubmission($failed, $submission) && $isLatest
             && $submission->getForm()->getMailSettings()->getStatusMail($failed)->enabled) {
             $this->bus->dispatch(new SendStatusMail($submission->getUuid(), $failed->value));
         }

@@ -23,10 +23,16 @@ final readonly class DiscountResolver
 
     public const string SNAPSHOT = 'fw:discount';
 
+    /**
+     * One message for an unknown, used, held, expired or switched-off code, so it never reveals that a code exists.
+     */
+    public const string INVALID_MESSAGE = 'yiggle_form_wizard.commerce.validation.discount_invalid';
+
     public function __construct(
         private ?DiscountCodeRepositoryInterface $codes = null,
         private ClockInterface $clock = new NativeClock(),
         private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
+        private ?DiscountHolderInterface $holder = null,
     ) {
     }
 
@@ -67,7 +73,7 @@ final readonly class DiscountResolver
         $discount = $this->codes?->findByCode($code);
         $now = $this->clock->now();
 
-        return $discount !== null && $discount->isUsableFor($form->getUuid(), \DateTimeImmutable::createFromInterface($now)) ? $discount->toApplied() : null;
+        return $discount !== null && $discount->isUsableFor($form->getUuid(), \DateTimeImmutable::createFromInterface($now), $this->holder?->id()) ? $discount->toApplied() : null;
     }
 
     /**

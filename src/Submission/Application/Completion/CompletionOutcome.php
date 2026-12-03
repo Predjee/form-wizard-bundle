@@ -15,6 +15,7 @@ final readonly class CompletionOutcome
         public CompletionOutcomeType $type,
         public ?string $redirectUrl = null,
         public ?string $unavailableReason = null,
+        public ?string $rejectionMessage = null,
     ) {
     }
 
@@ -45,6 +46,16 @@ final readonly class CompletionOutcome
     public static function optionFull(): self
     {
         return new self(CompletionOutcomeType::OptionFull);
+    }
+
+    /**
+     * A data processor refused the answers; the visitor can change them.
+     *
+     * @param string $translationKey in the `yiggle_form_wizard` domain
+     */
+    public static function rejected(string $translationKey): self
+    {
+        return new self(CompletionOutcomeType::Rejected, rejectionMessage: $translationKey);
     }
 
     public static function unavailable(string $reason): self

@@ -183,11 +183,13 @@ final readonly class WizardRuntime
                 summary: $receipt,
             );
 
-            if ($outcome->type === CompletionOutcomeType::OptionFull) {
-                $this->logger->notice('Form wizard: submission refused, a chosen option is full.', [
+            if ($outcome->type === CompletionOutcomeType::OptionFull || $outcome->type === CompletionOutcomeType::Rejected) {
+                $message = $outcome->rejectionMessage ?? 'yiggle_form_wizard.submission.capacity.option_full';
+                $this->logger->notice('Form wizard: submission refused.', [
                     'wizard' => $id,
+                    'reason' => $message,
                 ]);
-                $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.submission.capacity.option_full', [], 'yiggle_form_wizard') ?? 'A chosen option is full.'));
+                $flow->addError(new FormError($this->translator?->trans($message, [], 'yiggle_form_wizard') ?? $message));
 
                 return WizardRuntimeResult::render(
                     wizard: $wizard,
