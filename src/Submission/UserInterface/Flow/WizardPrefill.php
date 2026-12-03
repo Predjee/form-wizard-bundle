@@ -11,6 +11,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterfa
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Shared\Domain\Types;
+use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
  * Answers filled in from the page link (`?package=gold`). Values are validated by their field type when the
@@ -61,7 +62,7 @@ final readonly class WizardPrefill
 
     public function forget(Request $request, WizardFormInterface $wizard): void
     {
-        if ($request->hasSession()) {
+        if (VisitorSession::exists($request)) {
             $request->getSession()->remove($this->key($wizard));
         }
     }
@@ -120,7 +121,7 @@ final readonly class WizardPrefill
      */
     private function fromSession(Request $request, WizardFormInterface $wizard): array
     {
-        if (! $request->hasSession()) {
+        if (! VisitorSession::exists($request)) {
             return [];
         }
 

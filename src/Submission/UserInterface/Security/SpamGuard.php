@@ -19,8 +19,12 @@ final readonly class SpamGuard
 {
     public const string HONEYPOT = '_fw_hp';
 
+    public const string OPENED = '_fw_opened';
+
     public function __construct(
         private AttemptLimiter $limiter,
+        #[Autowire(param: 'kernel.secret')]
+        private string $secret,
         #[Autowire(param: 'yiggle_form_wizard.spam_protection.honeypot')]
         private bool $honeypot = true,
         #[Autowire(param: 'yiggle_form_wizard.spam_protection.min_seconds')]
@@ -44,13 +48,16 @@ final readonly class SpamGuard
      */
     public function observe(Request $request, string $wizardId): void
     {
-        if (! $request->hasSession()) {
+        // The first view writes nothing so it can be shared-cached (ADR 018); the form carries its opening time.
+        if ($request->isMethodSafe() || ! $request->hasSession()) {
             return;
         }
         $session = $request->getSession();
-        if (! $session->has($this->key('started', $wizardId))) {
-            $session->set($this->key('started', $wizardId), time());
-        }
+        $started = $session->get($this->key('started', $wizardId));
+        $session->set($this->key('started', $wizardId), min(
+            \is_int($started) ? $started : time(),
+            $this->openedAt($request, $wizardId) ?? time(),
+        ));
 
         $posted = $request->request->all('wizard_flow');
         if ($this->honeypot && \is_string($posted[self::HONEYPOT] ?? null) && trim($posted[self::HONEYPOT]) !== '') {
@@ -107,6 +114,38 @@ final readonly class SpamGuard
     public function allowPreview(Request $request): bool
     {
         return $this->limiter->attempt('preview', (string) $request->getClientIp(), $this->maxPreviews, $this->interval);
+    }
+
+    public function usesTimeCheck(): bool
+    {
+        return $this->minSeconds > 0;
+    }
+
+    /**
+     * Signed so a bot cannot claim to have opened the form long ago without fetching it.
+     */
+    public function openedStamp(string $wizardId): string
+    {
+        $time = (string) time();
+
+        return $time . '.' . $this->sign($wizardId, $time);
+    }
+
+    private function openedAt(Request $request, string $wizardId): ?int
+    {
+        $stamp = $request->request->all('wizard_flow')[self::OPENED] ?? null;
+        if (! \is_string($stamp) || preg_match('/^(\d{1,12})\.([0-9a-f]{64})$/', $stamp, $parts) !== 1) {
+            return null;
+        }
+
+        $time = (int) $parts[1];
+
+        return $time <= time() && hash_equals($this->sign($wizardId, $parts[1]), $parts[2]) ? $time : null;
+    }
+
+    private function sign(string $wizardId, string $time): string
+    {
+        return hash_hmac('sha256', 'fw_opened|' . $wizardId . '|' . $time, $this->secret);
     }
 
     private function key(string $name, string $wizardId): string

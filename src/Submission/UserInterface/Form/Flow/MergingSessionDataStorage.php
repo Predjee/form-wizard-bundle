@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow;
 
 use Symfony\Component\Form\Flow\DataStorage\DataStorageInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
  * @internal Session storage implementation used internally by the wizard runtime.
@@ -55,6 +56,10 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
     #[\Override]
     public function load(object|array|null $default = null): object|array|null
     {
+        if (! VisitorSession::exists($this->requestStack->getMainRequest())) {
+            return $default;
+        }
+
         /** @var object|array<mixed>|null $data */
         $data = $this->requestStack->getSession()->get($this->key, $default);
 
@@ -64,7 +69,9 @@ final readonly class MergingSessionDataStorage implements DataStorageInterface
     #[\Override]
     public function clear(): void
     {
-        $this->requestStack->getSession()->remove($this->key);
+        if (VisitorSession::exists($this->requestStack->getMainRequest())) {
+            $this->requestStack->getSession()->remove($this->key);
+        }
     }
 
     private function isEmptyStepData(mixed $value): bool

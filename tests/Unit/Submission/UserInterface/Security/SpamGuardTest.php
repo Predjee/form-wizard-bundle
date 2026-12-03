@@ -85,6 +85,49 @@ final class SpamGuardTest extends TestCase
         self::assertNull($guard->suspicion($this->request(), self::WIZARD));
     }
 
+    public function testAViewWritesNothingToTheSession(): void
+    {
+        $request = Request::create('/wizard');
+        $request->setSession($this->session);
+
+        $this->guard(minSeconds: 3)->observe($request, self::WIZARD);
+
+        self::assertFalse($this->session->isStarted());
+    }
+
+    public function testTheOpeningTimeInTheFormCounts(): void
+    {
+        $guard = $this->guard(minSeconds: 3);
+        $opened = $this->stamp(time() - 10);
+        $guard->observe($this->request([
+            SpamGuard::OPENED => $opened,
+        ]), self::WIZARD);
+
+        self::assertNull($guard->suspicion($this->request(), self::WIZARD));
+    }
+
+    public function testAForgedOpeningTimeIsIgnored(): void
+    {
+        $guard = $this->guard(minSeconds: 3);
+        $forged = (time() - 10) . '.' . str_repeat('a', 64);
+        $guard->observe($this->request([
+            SpamGuard::OPENED => $forged,
+        ]), self::WIZARD);
+
+        self::assertSame('finished too fast', $guard->suspicion($this->request(), self::WIZARD));
+    }
+
+    public function testAStampForAnotherFormIsIgnored(): void
+    {
+        $guard = $this->guard(minSeconds: 3);
+        $other = $this->guard(minSeconds: 3)->openedStamp('other-wizard');
+        $guard->observe($this->request([
+            SpamGuard::OPENED => $other,
+        ]), self::WIZARD);
+
+        self::assertSame('finished too fast', $guard->suspicion($this->request(), self::WIZARD));
+    }
+
     public function testMinimumOfZeroSecondsDisablesTheTimeCheck(): void
     {
         self::assertNull($this->guard(minSeconds: 0)->suspicion($this->request(), self::WIZARD));
@@ -163,12 +206,20 @@ final class SpamGuardTest extends TestCase
     ): SpamGuard {
         return new SpamGuard(
             new AttemptLimiter(new ArrayAdapter()),
+            secret: 'test-secret',
             honeypot: $honeypot,
             minSeconds: $minSeconds,
             maxCompletions: $maxCompletions,
             interval: 3600,
             maxPreviews: $maxPreviews,
         );
+    }
+
+    private function stamp(int $time): string
+    {
+        $time = (string) $time;
+
+        return $time . '.' . hash_hmac('sha256', 'fw_opened|' . self::WIZARD . '|' . $time, 'test-secret');
     }
 
     /**

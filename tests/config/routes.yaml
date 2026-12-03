@@ -5,6 +5,9 @@ test_export_controller:
 test_wizard_controller:
     resource: ../Support/Kernel/Controller/TestWizardController.php
     type: attribute
+test_wizard_controller_cached_page:
+    resource: ../Support/Kernel/Controller/TestCachedPageController.php
+    type: attribute
 
 admin_form_controller:
     resource: ../../src/Form/UserInterface/Controller/Admin/WizardFormAdminController.php

@@ -26,6 +26,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionContext;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
+use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
  * @extends AbstractType<mixed>
@@ -261,7 +262,7 @@ final class DynamicWizardStepType extends AbstractType
     private function savedAnswers(WizardStep $step): array
     {
         $request = $this->requestStack->getCurrentRequest();
-        if ($request === null || ! $request->hasSession()) {
+        if ($request === null || ! VisitorSession::exists($request)) {
             return [];
         }
 

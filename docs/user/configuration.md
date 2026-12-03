@@ -134,7 +134,7 @@ See [Retention and purging](submissions.md#retention-and-purging).
 | Option | Default | Change it when |
 |--------|---------|----------------|
 | `spam_protection.honeypot` | `true` | Never, unless it conflicts with your own spam measure. |
-| `spam_protection.min_seconds` | `3` | Visitors with a password manager or autofill get rejected. `0` switches it off. |
+| `spam_protection.min_seconds` | `3` | Visitors with a password manager or autofill get rejected. `0` switches it off. Does not apply to a first view served from a shared cache (see *HTTP cache and Varnish* in `operating.md`). |
 | `spam_protection.max_completions` | `20` | Many visitors share one IP address, for example a school network. |
 | `spam_protection.max_previews` | `600` | Long forms with many priced fields hit the limit. |
 | `spam_protection.max_discount_attempts` | `10` | You see guessing of discount codes (lower) or visitors complain (higher). |

@@ -22,7 +22,7 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubm
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\WizardPageCachePolicy;
+use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\SuluPreviewPageResolver;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Twig\Component\FormWizard;
@@ -100,7 +100,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
         $services->load('Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Sulu\\', '../../src/Submission/Infrastructure/Sulu/');
 
-        $services->set(WizardPageCachePolicy::class)
+        $services->set(WizardPageCacheLifetime::class)
             ->arg('$lifetimes', service('sulu_http_cache.cache_lifetime.request_store')->nullOnInvalid())
             ->arg('$capacity', service(CapacityService::class)->nullOnInvalid())
             ->arg('$reservationMinutes', param('yiggle_form_wizard.capacity.reservation_minutes'));

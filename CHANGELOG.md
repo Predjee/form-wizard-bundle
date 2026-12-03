@@ -62,7 +62,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 - The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.
 
 ### Fixed
-- Pages with a form no longer stay in Symfony HttpCache or Varnish after the form is saved, taken offline, trashed or restored: the bundle clears them through Sulu's cache manager. Responses that carry a visitor's answers or result are always `private, no-store`, and the shared lifetime of a form page ends when the form closes. See *HTTP cache and Varnish* in `docs/user/operating.md` (ADR 018).
+- Pages with a form no longer stay in Symfony HttpCache or Varnish after the form is saved, taken offline, trashed or restored: the bundle clears them through Sulu's cache manager. A visitor's first view of a form no longer starts a session, so with Symfony's stateless `submit` CSRF token it can be shared-cached; the shared lifetime ends when the form closes. Everything after the first view stays private. See *HTTP cache and Varnish* in `docs/user/operating.md` (ADR 018).
 - Visual form builder, field palette: *Add field* now shows the field types in their groups (*Basic*, *Choices*, *Prices*, *Text & media*, *Advanced*) with their own icons, instead of listing all of them under *Advanced*.
 - Installation guide: installing without Flex now points to the recipe files on GitHub, because the Composer package does not contain `docs/`, and says how to register the bundle.
 - Forms with a *Quantity × price* field, or a number field with both a minimum and a maximum, no longer fail with a server error on the website. They now show one message, *Enter a value from … to …*, when a value is out of range. This was broken since 0.5.0.

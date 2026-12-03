@@ -19,46 +19,62 @@ time and cannot be announced by an event: the closing date (*open until*) and pl
 
 ## Decision
 
-1. **A visitor's first view may be shared, nothing else.** `WizardPageCachePolicy` keeps Sulu's public headers only
-   for a GET without a query string, without a Turbo frame header, without a session cookie and without a finished
-   form on the page. Every other response of a page that mounts a wizard is sent `private, no-store` without
-   `s-maxage` and without `X-Reverse-Proxy-TTL`: POSTs, steps loaded in the Turbo frame, prefill links,
-   `return_to` links, visitors with a session, and the finished, held and payment result views. Pages without a
-   mounted wizard keep Sulu's headers unchanged.
-2. **Time-based availability caps the shared lifetime.** For each mounted form the policy lowers Sulu's request
-   cache lifetime (`CacheLifetimeRequestStore::setCacheLifetime`, which only lowers) to the seconds left until
-   *open until*, and to `capacity.reservation_minutes` when the form limits places
+1. **Symfony decides what is private, the bundle keeps the first view session-free.** Symfony's session listener
+   already sends every response that used the session `private`, and Symfony HttpCache and Varnish (Sulu's VCL) do
+   not store private responses or responses that set a cookie. The bundle adds no header rules of its own. Instead a
+   visitor's first view of a form, a GET without a session cookie, reads and writes no session:
+   `VisitorSession::exists()` guards the reads in `WizardPrefill`, `MergingSessionDataStorage`,
+   `DynamicWizardStepType`, `WizardRuntime` (return URL) and `SessionWizardCompletionState`. Everything that carries
+   visitor state (posted steps, prefill and `return_to` links, finished, held and payment views) uses the session and
+   is therefore private.
+2. **The spam guard's opening time travels in the form.** `SpamGuard::observe()` no longer writes on a GET. The form
+   carries a signed opening time (`_fw_opened`, HMAC with `kernel.secret` over form uuid and time), and the first POST
+   stores the earlier of that time and any stored one in the session.
+3. **A session CSRF token keeps the page private.** The form's CSRF token is then stored in the session, so even the
+   first view is private. A host that wants form pages in a shared cache uses Symfony's stateless `submit` token
+   (default in the Symfony 7.2+ recipe).
+4. **Time-based availability caps the shared lifetime.** For each mounted form `WizardPageCacheLifetime` lowers
+   Sulu's request cache lifetime (`CacheLifetimeRequestStore::setCacheLifetime`, which only lowers) to the seconds
+   left until *open until*, and to `capacity.reservation_minutes` when the form limits places
    (`CapacityService::limitsPlaces`).
-3. **Changes clear the page.** `ModifyWizardFormMessageHandler` (every save, including status and settings),
+5. **Changes clear the page.** `ModifyWizardFormMessageHandler` (every save, including status and settings),
    `RemoveWizardFormMessageHandler` (trash) and `WizardFormTrashItemHandler::restore` call
    `FormPageCacheInvalidatorInterface::invalidate()`. The Sulu implementation `SuluFormPageCacheInvalidator` calls
-   `CacheManagerInterface::invalidateReference('fw_forms', $uuid)` on `sulu_http_cache.cache_manager`. Sulu defines
-   that service only when a proxy client is configured; without one the invalidator does nothing. FOSHttpCache sends
-   the queued invalidations after the response, so after the bus has flushed.
+   `CacheManagerInterface::invalidateReference('fw_forms', $uuid)` on `sulu_http_cache.cache_manager`, as Sulu's own
+   bundles do for their resources. Sulu defines that service only when a proxy client is configured; without one the
+   invalidator does nothing. FOSHttpCache sends the queued invalidations after the response, so after the bus has
+   flushed.
 
 ## Consequences
 
-*Positive:* a changed, closed or trashed form no longer lingers in a shared cache, and the rules for which responses
-are private are explicit and tested instead of following from session side effects.
+*Positive:* landing pages with a form can be shared-cached on any hosting setup, a changed, closed or trashed form
+does not linger in the cache, and the bundle relies on Symfony's and Sulu's own cache rules instead of its own.
 
-*Negative:* until the first step renders without touching the session (FW-959b), Symfony's session listener still
-marks the first view private, so form pages are not shared-cached yet. Pages linked with tracking parameters
-(`?utm_…`) are private unless the proxy strips them. A form with limited places is cached for at most the reservation
-time, so *Full* can show up to that long late; the server still refuses a submission when it is full.
+*Negative:* a cached first view carries the opening time of the moment it was cached, so the minimum-time check
+cannot catch a bot that fetches a cached page; the honeypot, the per-IP limit and the captcha still apply. Pages
+linked with tracking parameters (`?utm_…`) are not cached unless the proxy strips them. A form with limited places
+is cached for at most the reservation time, so *Full* can show up to that long late; the server still refuses a
+submission when it is full. A custom VCL that caches private responses or ignores `Set-Cookie` breaks the rules
+above for every Sulu page, not only for forms.
 
 ## Alternatives considered
 
-- **Never share a form page (`private, no-store` always):** simple, but landing pages with a form are often the
-  busiest pages of a campaign. Kept as the fallback for every request that carries visitor state.
+- **Never share a form page:** simple, but landing pages with a form are often the busiest pages of a campaign, and a
+  bundle should work on every hosting setup.
+- **The bundle's own header rules (`private, no-store` for visitor state):** duplicates Symfony's session listener;
+  dropped during FW-959b.
 - **Invalidate on every submission for forms with limited places:** places are also taken and freed by reservations
   that start and expire without an admin event; the lifetime cap covers both with one rule.
 
 ## Affected contexts
 
 `Form` (Application port, Sulu infrastructure, admin handlers), `Submission` (UserInterface: content controller and
-cache policy; Application: `CapacityService`).
+cache lifetime, session guards, spam guard; Application: `CapacityService`; Infrastructure: completion state).
 
 ## Enforcement
 
-`tests/Unit/Submission/UserInterface/HttpCache/WizardPageCachePolicyTest.php` covers the headers and lifetimes;
-`tests/Functional/Form/FormPageCacheInvalidationFunctionalTest.php` covers invalidation on save, trash and restore.
+`tests/Functional/Submission/FormPageHttpCacheFunctionalTest.php` (stateless CSRF) and
+`FormPageHttpCacheSessionCsrfFunctionalTest.php` (session CSRF) cover the headers;
+`tests/Unit/Submission/UserInterface/HttpCache/WizardPageCacheLifetimeTest.php` the lifetimes;
+`tests/Functional/Form/FormPageCacheInvalidationFunctionalTest.php` invalidation on save, trash and restore. A new
+session read on the first view makes the stateless test fail.

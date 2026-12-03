@@ -62,6 +62,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\Submission
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\RatingFieldTypeHandler;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestCachedPageController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestExportController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestWizardController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\UnavailableListServices;
@@ -91,6 +92,8 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
 
     $services->set(TestWizardController::class)
+        ->tag('controller.service_arguments');
+    $services->set(TestCachedPageController::class)
         ->tag('controller.service_arguments');
 
     $services->set(TestSecurityChecker::class)

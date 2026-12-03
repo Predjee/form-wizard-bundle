@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Session;
 
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionStateInterface;
@@ -48,7 +49,7 @@ final readonly class SessionWizardCompletionState implements WizardCompletionSta
 
     public function getSubmissionUuid(string $wizardId): ?string
     {
-        $uuid = $this->requestStack->getSession()->get($this->key($wizardId) . '_submission');
+        $uuid = $this->existingSession()?->get($this->key($wizardId) . '_submission');
 
         return \is_string($uuid) ? $uuid : null;
     }
@@ -68,24 +69,24 @@ final readonly class SessionWizardCompletionState implements WizardCompletionSta
 
     public function consumeHeldStatus(string $wizardId): ?CompletionStatus
     {
-        $status = $this->requestStack->getSession()->remove($this->key($wizardId) . '_status');
+        $status = $this->existingSession()?->remove($this->key($wizardId) . '_status');
 
         return \is_string($status) ? CompletionStatus::tryFrom($status) : null;
     }
 
     public function getSummary(string $wizardId): ?WizardReceiptInterface
     {
-        $data = $this->requestStack->getSession()->get($this->key($wizardId) . self::DATA_SUFFIX);
+        $data = $this->existingSession()?->get($this->key($wizardId) . self::DATA_SUFFIX);
 
         return $data instanceof WizardReceiptInterface ? $data : null;
     }
 
     public function consume(string $wizardId): bool
     {
-        $session = $this->requestStack->getSession();
+        $session = $this->existingSession();
         $key = $this->key($wizardId);
 
-        if ($session->get($key) !== true) {
+        if ($session === null || $session->get($key) !== true) {
             return false;
         }
 
@@ -96,12 +97,30 @@ final readonly class SessionWizardCompletionState implements WizardCompletionSta
 
     public function clear(string $wizardId): void
     {
-        $session = $this->requestStack->getSession();
+        $session = $this->existingSession();
+        if ($session === null) {
+            return;
+        }
         $session->remove($this->key($wizardId) . '_submission');
         $session->remove($this->key($wizardId) . '_retry_token');
         $session->remove($this->key($wizardId) . '_status');
         $session->remove($this->key($wizardId));
         $session->remove($this->key($wizardId) . self::DATA_SUFFIX);
+    }
+
+    /**
+     * Reading a session the visitor does not have yet would start one and make their first view uncacheable (ADR 018).
+     */
+    private function existingSession(): ?SessionInterface
+    {
+        $request = $this->requestStack->getMainRequest();
+        if ($request === null || ! $request->hasSession()) {
+            return null;
+        }
+
+        $session = $request->getSession();
+
+        return $request->hasPreviousSession() || $session->isStarted() ? $session : null;
     }
 
     private function key(string $wizardId): string

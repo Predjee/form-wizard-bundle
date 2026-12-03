@@ -92,6 +92,13 @@ final class WizardFlowType extends AbstractFlowType
             ]);
         }
 
+        if ($this->spamGuard?->usesTimeCheck() === true) {
+            $builder->add(SpamGuard::OPENED, HiddenType::class, [
+                'mapped' => false,
+                'data' => $this->spamGuard->openedStamp($wizard->getUuid()),
+            ]);
+        }
+
         $builder->add('_wizard_id', HiddenType::class, [
             'data' => $wizard->getUuid(),
             'mapped' => false,

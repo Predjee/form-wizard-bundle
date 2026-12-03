@@ -74,12 +74,24 @@ bin/console messenger:failed:retry
 
 ## HTTP cache and Varnish
 
-Pages with a form work behind Symfony HttpCache (`SuluHttpCache`) and Varnish without extra configuration
+Pages with a form work behind Symfony HttpCache (`SuluHttpCache`) and Varnish
 ([ADR 018](../adr/018-form-pages-and-http-cache.md)).
 
 - **What may be cached.** Only a visitor's first view of a form, requested without a query string and without a
-  session cookie. Everything else is sent `private, no-store`: posted steps, steps loaded in the page, prefill and
-  `return_to` links, visitors who already have a session, and the thank-you, payment and result views.
+  session cookie. That view starts no session. Everything after it (posted steps, prefill and `return_to` links,
+  the thank-you, payment and result views) uses the session, and Symfony sends it private.
+- **CSRF token.** Use Symfony's stateless `submit` token, the default in the Symfony 7.2+ recipe:
+
+  ```yaml
+  framework:
+      csrf_protection:
+          stateless_token_ids: [submit, authenticate, logout]
+      form:
+          csrf_protection:
+              token_id: submit
+  ```
+
+  With a session-based token every form page is private. That is safe, but the page is never shared-cached.
 - **How long.** The template's Sulu cache lifetime, but never past the form's *open until* date, and at most the
   reservation time (`yiggle_form_wizard.capacity.reservation_minutes`) for a form that limits places, so *Full*
   appears in time.
@@ -88,8 +100,10 @@ Pages with a form work behind Symfony HttpCache (`SuluHttpCache`) and Varnish wi
   tags enabled, as in Sulu's standard setup; without one there is nothing to clear.
 - **Tracking parameters.** A link such as `?utm_source=…` counts as a query string and is not cached. Let Varnish
   strip tracking parameters before the lookup if campaign traffic should hit the cache.
-- **Sessions.** The first view of a form currently still starts a session, which makes Symfony send it private.
-  Making it cacheable is planned for a later release.
+- **Custom VCL.** Keep Sulu's rules that never cache a private response or one that sets a cookie.
+- **Spam protection.** A cached first view carries the time it was cached, so the minimum time to fill in a form
+  (`spam_protection.min_seconds`) does not stop a bot that fetches a cached page. The honeypot, the per-IP limit and
+  the captcha still do.
 
 ## Security
 

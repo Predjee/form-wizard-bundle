@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
-use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\WizardPageCachePolicy;
+use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
 use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
 
 /**
@@ -28,7 +28,7 @@ final class WizardContentController extends ContentController
         private readonly WizardRuntime $wizardRuntime,
         private readonly HybridWizardMountResolver $mountResolver,
         private readonly RequestStack $requestStack,
-        private readonly WizardPageCachePolicy $cachePolicy,
+        private readonly WizardPageCacheLifetime $cacheLifetime,
     ) {
     }
 
@@ -48,15 +48,15 @@ final class WizardContentController extends ContentController
                 $result = $this->wizardRuntime->run($request, $wizardId);
 
                 if ($result->response) {
-                    return $this->cachePolicy->makePrivate($result->response);
+                    return $result->response;
                 }
 
                 if ($request->headers->has('Turbo-Frame')) {
-                    return $this->cachePolicy->makePrivate($this->render(
+                    return $this->render(
                         '@YiggleFormWizard/submission/wizard/_widget.html.twig',
                         $result->viewData,
                         new Response(null, $result->status),
-                    ));
+                    );
                 }
 
                 $request->attributes->set($this->attrKey($wizardId), $result->viewData);
@@ -105,24 +105,13 @@ final class WizardContentController extends ContentController
 
             $wizard = $wizardViews[$key]['wizard'] ?? null;
             if ($wizard instanceof WizardFormInterface) {
-                $this->cachePolicy->mounted($request, $wizard, $wizardViews[$key]);
+                $this->cacheLifetime->limitTo($wizard);
             }
         }
 
         $params['wizard_views'] = $wizardViews;
 
         return $params;
-    }
-
-    #[\Override]
-    protected function enhanceSuluCacheLifeTime(Response $response): void
-    {
-        parent::enhanceSuluCacheLifeTime($response);
-
-        $request = $this->requestStack->getCurrentRequest();
-        if ($request && $this->cachePolicy->isPrivate($request)) {
-            $this->cachePolicy->makePrivate($response);
-        }
     }
 
     private function attrKey(string $wizardId): string

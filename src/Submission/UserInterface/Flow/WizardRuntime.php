@@ -27,6 +27,7 @@ use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow\WizardFlowType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\VisitorSession;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
 
 /**
@@ -313,7 +314,8 @@ final readonly class WizardRuntime
             return;
         }
 
-        if ($request->isMethod('GET') && ! $session->has($key)) {
+        // A first view writes nothing (ADR 018); posts fall back to their own page or the referring page anyway.
+        if ($request->isMethod('GET') && VisitorSession::exists($request) && ! $session->has($key)) {
             $hostUrl = $request->getSchemeAndHttpHost() . $request->getPathInfo();
             if (! str_starts_with($request->getPathInfo(), '/_wizard/')) {
                 $session->set($key, $hostUrl);
