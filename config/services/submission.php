@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
@@ -21,6 +22,7 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxExportWriter;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPageResolverInterface;
@@ -71,6 +73,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Optional integrations and the Sulu parts have their own registration.
     $services->load('Yiggle\\FormWizardBundle\\Submission\\', '../../src/Submission/')
         ->exclude([
+            __DIR__ . '/../../src/Submission/Application/Admin/Message/',
+            __DIR__ . '/../../src/Submission/Application/Admin/MessageHandler/',
             __DIR__ . '/../../src/Submission/Infrastructure/Captcha/',
             __DIR__ . '/../../src/Submission/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Submission/Infrastructure/Sulu/',
@@ -99,6 +103,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Submission/UserInterface/Controller/Admin/'
         );
         $services->load('Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Sulu\\', '../../src/Submission/Infrastructure/Sulu/');
+        // Admin writes are messages on Sulu's bus, which only exists with Sulu.
+        $services->load(
+            'Yiggle\\FormWizardBundle\\Submission\\Application\\Admin\\MessageHandler\\',
+            '../../src/Submission/Application/Admin/MessageHandler/'
+        );
+        $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);
 
         $services->set(WizardPageCacheLifetime::class)
             ->arg('$lifetimes', service('sulu_http_cache.cache_lifetime.request_store')->nullOnInvalid())

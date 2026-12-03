@@ -9,11 +9,10 @@ use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Events;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
- * Removes a form's submissions together with the form, so their uploaded files go too and
- * the Form context needs no association to Submission. Payments and sent mails follow through
+ * Removes a form's submissions together with the form, so the Form context needs no association to Submission;
+ * {@see RemoveSubmissionFilesListener} deletes their uploaded files after the flush. Payments and sent mails follow through
  * their own ON DELETE CASCADE.
  *
  * @internal
@@ -23,7 +22,6 @@ final readonly class RemoveFormSubmissionsListener
 {
     public function __construct(
         private WizardSubmissionRepositoryInterface $submissions,
-        private WizardFileStorageInterface $files,
     ) {
     }
 
@@ -35,7 +33,6 @@ final readonly class RemoveFormSubmissionsListener
         }
 
         foreach ($this->submissions->iterateByFormUuid($form->getUuid()) as $submission) {
-            $this->files->deleteSubmissionFiles($submission->getUuid());
             $this->submissions->remove($submission);
         }
     }

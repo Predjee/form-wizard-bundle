@@ -51,8 +51,10 @@ use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\ConfirmationRese
 use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\WizardTestMailController;
 use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
@@ -212,6 +214,12 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(WizardSubmissionAdminController::class)
         ->tag('controller.service_arguments');
+    $services->load(
+        'Yiggle\\FormWizardBundle\\Submission\\Application\\Admin\\MessageHandler\\',
+        '../../src/Submission/Application/Admin/MessageHandler/'
+    );
+    $services->set(SuluSubmissionActivityLog::class);
+    $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);
     $services->set(FieldUsageAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(FormPreviewLinkController::class)

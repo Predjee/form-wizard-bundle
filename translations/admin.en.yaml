@@ -758,9 +758,13 @@ yiggle_form_wizard:
 sulu_activity:
   resource:
     fw_forms: Form
+    fw_submissions: Submission
   description:
     fw_forms:
       created: '{userFullName} has created the form "{resourceTitle}"'
       modified: '{userFullName} has changed the form "{resourceTitle}"'
       removed: '{userFullName} has removed the form "{resourceTitle}"'
       restored: '{userFullName} has restored the form "{resourceTitle}" from the trash'
+    fw_submissions:
+      modified: '{userFullName} has changed a submission of the form "{resourceTitle}"'
+      removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'

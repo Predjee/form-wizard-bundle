@@ -758,9 +758,13 @@ yiggle_form_wizard:
 sulu_activity:
   resource:
     fw_forms: Formulier
+    fw_submissions: Inzending
   description:
     fw_forms:
       created: '{userFullName} heeft het formulier "{resourceTitle}" aangemaakt'
       modified: '{userFullName} heeft het formulier "{resourceTitle}" gewijzigd'
       removed: '{userFullName} heeft het formulier "{resourceTitle}" verwijderd'
       restored: '{userFullName} heeft het formulier "{resourceTitle}" uit de prullenbak teruggezet'
+    fw_submissions:
+      modified: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" gewijzigd'
+      removed: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" verwijderd'

@@ -56,7 +56,6 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
     public function remove(WizardSubmissionInterface $submission): void
     {
         $this->getEntityManager()->remove($submission);
-        $this->getEntityManager()->flush();
     }
 
     public function findByUuid(string $uuid): ?WizardSubmissionInterface

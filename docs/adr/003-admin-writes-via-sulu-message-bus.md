@@ -38,19 +38,23 @@ The website side already dispatches `Submission\Application\Message\CompleteWiza
    | `Commerce\Application\Admin\Message\CreateDiscountCodeMessage` | the new `DiscountCode` |
    | `Commerce\Application\Admin\Message\ModifyDiscountCodeMessage` | the changed `DiscountCode` |
    | `Commerce\Application\Admin\Message\RemoveDiscountCodeMessage` | nothing |
+   | `Submission\Application\Admin\Message\ModifySubmissionMessage` | the changed `WizardSubmissionInterface` |
+   | `Submission\Application\Admin\Message\RemoveSubmissionMessage` | nothing; the uploaded files are deleted after the flush |
 
    Messages carry identifiers and the admin input, never entities. Form messages carry no locale: a form has one
    language ([ADR 001](001-one-language-per-form.md)).
 2. **Handlers** live in `<Context>/Application/Admin/MessageHandler`, are bound with
    `#[AsMessageHandler(bus: 'sulu_message_bus')]` and are only registered when `enable_sulu` is on, because the bus
-   only exists with Sulu. They never flush. Missing targets throw `WizardFormNotFound` / `DiscountCodeNotFound`;
+   only exists with Sulu. They never flush. Missing targets throw `WizardFormNotFound` / `DiscountCodeNotFound` /
+   `SubmissionNotFound`;
    invalid input throws `InvalidWizardDefinition` / `InvalidDiscountCode` (the message is an `admin` translation key).
 3. **Controllers** only build the message, dispatch it through `HandleTrait` in an `Envelope` with `EnableFlushStamp`,
    and map the exceptions to 404, 400 or 422. They inject the bus explicitly
    (`#[Autowire(service: 'sulu_message_bus')]`), so a host that changes `framework.messenger.default_bus` does not
    lose the flush middleware.
 4. **Repositories** do not flush in the write paths the handlers use: `WizardFormRepositoryInterface::add()` and
-   `remove()`, `DiscountCodeRepositoryInterface::add()` and `remove()` only register the change.
+   `remove()`, `DiscountCodeRepositoryInterface::add()` and `remove()` and `WizardSubmissionRepositoryInterface::remove()`
+   only register the change.
    `WizardFormRepositoryInterface::save()` keeps flushing for host scripts and console commands, as in 0.4.2.
 
 ```mermaid
@@ -95,12 +99,12 @@ sequenceDiagram
 
 ## Affected contexts
 
-`Form` and `Commerce`: the Application layer (`Admin/Message`, `Admin/MessageHandler`), the admin controllers in
+`Form`, `Commerce` and `Submission`: the Application layer (`Admin/Message`, `Admin/MessageHandler`), the admin controllers in
 UserInterface and the Doctrine repositories in Infrastructure.
 
 ## Enforcement
 
-`tests/Functional/Shared/AdminWriteMessagesFunctionalTest` creates, modifies and removes a form and a discount code
-over the admin API and reads them back after clearing the entity manager, so a controller without `EnableFlushStamp`
+`tests/Functional/Shared/AdminWriteMessagesFunctionalTest` creates, modifies and removes a form and a discount code,
+and modifies and removes a submission, over the admin API and reads them back after clearing the entity manager, so a controller without `EnableFlushStamp`
 or a handler on the wrong bus fails. That a controller does not call a repository write itself is checked in code
 review: deptrac cannot tell a read from a write on the same repository interface.

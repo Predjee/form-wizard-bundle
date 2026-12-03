@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
 
+use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Events;
+use League\Flysystem\FilesystemOperator;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
 
@@ -130,6 +134,98 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame([], $this->em->getRepository(DiscountCode::class)->findAll());
+    }
+
+    public function testSubmissionModifyAndRemoveAreWrittenAndLogged(): void
+    {
+        $this->storeSubmissionWithFile();
+
+        $this->send('PUT', '/admin/api/fw/submissions/sub', [
+            'handled' => true,
+            'internalNote' => ' Called back ',
+        ]);
+        self::assertResponseIsSuccessful();
+        $stored = $this->storedSubmission('sub');
+        self::assertNotNull($stored?->getHandledAt());
+        self::assertSame('Called back', $stored->getInternalNote());
+
+        $this->send('DELETE', '/admin/api/fw/submissions/sub');
+        self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
+        self::assertNull($this->storedSubmission('sub'));
+        self::assertFalse($this->filesystem()->fileExists('submissions/sub/upload.txt'));
+
+        $activity = static::getContainer()->get(RecordingDomainEventCollector::class);
+        self::assertInstanceOf(RecordingDomainEventCollector::class, $activity);
+        self::assertSame(
+            [['fw_submissions', 'modified', 'sub', 'Walk'], ['fw_submissions', 'removed', 'sub', 'Walk']],
+            array_map(
+                static fn (DomainEvent $event): array => [$event->getResourceKey(), $event->getEventType(), $event->getResourceId(), $event->getResourceTitle()],
+                $activity->collected,
+            ),
+        );
+    }
+
+    public function testFailingSubmissionDeleteKeepsTheFiles(): void
+    {
+        $this->storeSubmissionWithFile();
+        $this->em->getEventManager()->addEventListener(Events::onFlush, new class() {
+            public function onFlush(OnFlushEventArgs $args): void
+            {
+                if ($args->getObjectManager()->getUnitOfWork()->getScheduledEntityDeletions() !== []) {
+                    throw new \RuntimeException('Database delete failed.');
+                }
+            }
+        });
+
+        $this->client->catchExceptions(false);
+        try {
+            $this->send('DELETE', '/admin/api/fw/submissions/sub');
+            self::fail('The failing flush must surface.');
+        } catch (\RuntimeException $exception) {
+            self::assertSame('Database delete failed.', $exception->getMessage());
+        }
+
+        self::assertTrue($this->filesystem()->fileExists('submissions/sub/upload.txt'));
+        self::assertSame(1, $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM fw_submission WHERE uuid = ?', ['sub']));
+    }
+
+    public function testModifyingAnUnknownSubmissionIsNotFound(): void
+    {
+        $this->expectOutputRegex('/NotFoundHttpException.*\\n.*NotFoundHttpException/');
+        $this->send('PUT', '/admin/api/fw/submissions/missing', [
+            'handled' => true,
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+
+        $this->send('DELETE', '/admin/api/fw/submissions/missing');
+        self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+    }
+
+    private function storeSubmissionWithFile(): void
+    {
+        $form = new WizardForm('walk');
+        $form->setTitle('Walk');
+        $submission = new WizardSubmission('sub');
+        $submission->setForm($form);
+        $this->em->persist($form);
+        $this->em->persist($submission);
+        $this->em->flush();
+        $this->filesystem()->write('submissions/sub/upload.txt', 'contents');
+    }
+
+    private function storedSubmission(string $uuid): ?WizardSubmission
+    {
+        $this->em->clear();
+
+        return $this->em->find(WizardSubmission::class, $uuid);
+    }
+
+    private function filesystem(): FilesystemOperator
+    {
+        $filesystem = self::getContainer()->get('yiggle_form_wizard.uploads.filesystem');
+        self::assertInstanceOf(FilesystemOperator::class, $filesystem);
+
+        return $filesystem;
     }
 
     /**

@@ -37,7 +37,9 @@ the handlers are the single place where every admin change to a form passes.
    dispatch themselves. The activity texts are the `sulu_activity.resource.fw_forms` and
    `sulu_activity.description.fw_forms.*` keys in `translations/admin.*.yaml`. Trash and references follow the same
    shape: `FormTrashInterface` (adapter `SuluFormTrash`) and `FormReferencesInterface` (adapter `WizardFormReferences`),
-   so the admin use case and controller depend on no Sulu class (ADR 007).
+   so the admin use case and controller depend on no Sulu class (ADR 007). Submissions follow the same pattern
+   (FW-962): `Submission\Application\Admin\SubmissionActivityLogInterface` records modified and removed as
+   `Submission*ActivityEvent` under resource key `fw_submissions`, titled with the form title; they have no trash.
 2. **These are not bundle domain events.** ADR 002 events are framework-free facts in `<Context>/Domain/Event` that
    hosts listen to. Activity events are Sulu admin integration: they extend a Sulu class, live in
    `Infrastructure/Sulu/Activity`, are `@internal`, and are named `*ActivityEvent` so the two never mix.

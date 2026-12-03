@@ -4,34 +4,41 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
 
-use Psr\Clock\ClockInterface;
 use Sulu\Component\Security\SecuredControllerInterface;
+use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\ModifySubmissionMessage;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\RemoveSubmissionMessage;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListColumns;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionNotFound;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
  * Lists, shows, updates and deletes the submissions of a form; other contexts add list columns and detail
- * fields through tagged hooks.
+ * fields through tagged hooks. Writes go as messages over `sulu_message_bus` (ADR 003).
  *
  * @internal
  */
 final class WizardSubmissionAdminController extends AbstractController implements SecuredControllerInterface
 {
+    use HandlesSynchronously;
+
     private const int DEFAULT_LIMIT = 20;
 
     private const int MAX_LIMIT = 100;
@@ -43,9 +50,10 @@ final class WizardSubmissionAdminController extends AbstractController implement
         private readonly SubmissionListColumns $columns,
         private readonly TranslatorInterface $translator,
         private readonly SubmissionDetailBuilder $details,
-        private readonly WizardFileStorageInterface $files,
-        private readonly ClockInterface $clock = new NativeClock(),
+        #[Autowire(service: 'sulu_message_bus')]
+        MessageBusInterface $messageBus,
     ) {
+        $this->messageBus = $messageBus;
     }
 
     #[Route('/admin/api/fw/forms/{id}/submissions', name: 'fw_submissions_list', methods: ['GET'])]
@@ -86,16 +94,9 @@ final class WizardSubmissionAdminController extends AbstractController implement
     #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_update', methods: ['PUT'])]
     public function update(string $uuid, Request $request): JsonResponse
     {
-        $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
         $payload = $request->toArray();
-
-        $handled = ($payload['handled'] ?? false) === true;
-        if ($handled !== ($submission->getHandledAt() !== null)) {
-            $submission->setHandledAt($handled ? $this->clock->now() : null);
-        }
-        $note = \is_string($payload['internalNote'] ?? null) ? trim($payload['internalNote']) : '';
-        $submission->setInternalNote($note === '' ? null : mb_substr($note, 0, 10_000));
-        $this->submissions->save($submission);
+        $note = $payload['internalNote'] ?? null;
+        $this->dispatch(new ModifySubmissionMessage($uuid, ($payload['handled'] ?? false) === true, \is_string($note) ? $note : null));
 
         return $this->detail($uuid, $request);
     }
@@ -103,9 +104,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_delete', methods: ['DELETE'])]
     public function delete(string $uuid): JsonResponse
     {
-        $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
-        $this->files->deleteSubmissionFiles($submission->getUuid());
-        $this->submissions->remove($submission);
+        $this->dispatch(new RemoveSubmissionMessage($uuid));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
@@ -120,6 +119,15 @@ final class WizardSubmissionAdminController extends AbstractController implement
     public function getLocale(Request $request): ?string
     {
         return null;
+    }
+
+    private function dispatch(ModifySubmissionMessage|RemoveSubmissionMessage $message): void
+    {
+        try {
+            $this->handleSynchronously(new Envelope($message, [new EnableFlushStamp()]));
+        } catch (SubmissionNotFound) {
+            throw new NotFoundHttpException();
+        }
     }
 
     /**

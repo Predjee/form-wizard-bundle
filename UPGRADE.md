@@ -36,6 +36,7 @@ change.
 - Host XML for the bundle's admin lists and forms is no longer read; decorate the PHP list or form instead
   ([form settings](#05-to-10-form-settings)).
 - `WizardStep::removeStepField()` no longer deletes the step field ([PHP API](#05-to-10-php-api)).
+- `WizardSubmissionRepositoryInterface::remove()` no longer flushes ([PHP API](#05-to-10-php-api)).
 - The form payload no longer returns `published` and `enabled`, and the forms list column `enabled` is now `status`
   ([PHP API](#05-to-10-php-api)).
 - A form created through the admin API is a draft unless the request sends `status: online`, and a form without
@@ -267,6 +268,10 @@ migration adds an `admin_notification` entry for every logged confirmation. Repo
 should count only rows with a `sent_at`. The queue now sends the two mails one by one through the internal
 `ConfirmationMailerInterface`; `SubmissionMailerInterface::sendSubmissionMails()` still sends both and stays
 `@api`, but decorating it no longer affects the queued mails.
+
+**Removing submissions.** `WizardSubmissionRepositoryInterface::remove()` only registers the removal, like the
+form and discount code repositories (ADR 003); call `EntityManagerInterface::flush()` after it. The submission's
+uploaded files are deleted after that flush, so code that removes a submission no longer deletes its files itself.
 
 **Setting errors.** `InvalidWizardDefinition` takes an optional `property` (last argument) and has
 `InvalidWizardDefinition::forSetting($property, $translationKey)` for a form setting that needs a change; the 422
