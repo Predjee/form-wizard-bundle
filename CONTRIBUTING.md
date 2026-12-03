@@ -41,6 +41,22 @@ Two checks are not part of `composer qa`:
 - **Docs.** Update the page that describes the behaviour, following [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md), and add a
   `CHANGELOG.md` line.
 
+## Versioning
+
+From 1.0 the bundle follows [semantic versioning](https://semver.org).
+
+- **Patch** (1.0.x): bug fixes only.
+- **Minor** (1.x.0): new features and deprecations. An `@api` type, method, configuration option, route or
+  translation key keeps working; a deprecation triggers a notice and names its replacement.
+- **Major** (x.0.0): removes what was deprecated and may break the `@api` surface. Every break is listed in
+  `UPGRADE.md`.
+- `@internal` types may change in any release ([ADR 005](docs/adr/005-public-api-boundary.md)).
+- A new migration may ship in a minor release, but never one that loses data; released migrations are never
+  edited.
+
+`composer bc-check` compares the `@api` surface with the latest release and runs in CI; outside a major release it
+must pass.
+
 ## Commits
 
 One commit per ticket, English [Conventional Commits](https://www.conventionalcommits.org) with the ticket as scope:

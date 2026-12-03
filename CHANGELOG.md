@@ -7,8 +7,12 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [1.0.0] - Unreleased
 
+Changes since 0.5.0. Back up the database, then run `doctrine:migrations:migrate` and rebuild the Sulu admin after
+updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bundle follows semantic versioning: the
+`@api` surface only breaks in a major release.
+
 ### Added
-- Visual form builder: the *Steps* tab shows the steps, the fields of the selected step and a settings panel side by side.
+- Visual form builder: the *Steps & fields* tab shows the steps, the fields of the selected step and a settings panel side by side.
 - Visual form builder, steps: add a step after the selected one, edit its title and instruction, reorder steps by dragging or with *Move up* / *Move down*, and delete a step after a confirmation that names the fields and visibility rules it affects. A form keeps at least one step.
 - Visual form builder, field palette: *Add field* opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*, *Text & media* and *Advanced*, each with an icon. Field types choose their icon and group with the optional `FieldTypePresentationInterface`; custom field types without it are listed under *Advanced*.
 - Visual form builder, fields: add a field below the selected one or at the end of the step, reorder fields by dragging or with *Move up* / *Move down*, move a field to another step by dragging it onto the step or with *Move to step*, duplicate a field and delete it after a confirmation that names the visibility rules, mails and prefill link that use it. A move warns when a visibility rule would point to a field that no longer comes earlier.
@@ -19,7 +23,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Visual form builder, problems overview: a bar above the steps lists what to check before saving (empty steps, fields without a label, duplicate names, rules pointing to deleted fields or options, required fields whose rules contradict each other, groups without fields), each linked to its step or field. A save the server refuses is listed there too. `InvalidWizardDefinition` takes an optional `stepId`, `fieldId` and `row`, which the 422 response returns as `location`.
 - `yiggle:form-wizard:validate` also reports empty steps, fields without a label, repeatable groups without fields and required fields whose visibility rules contradict each other.
 - Editing a live form safely: the builder notes when a published form has submissions, and a save on any form tab that started from an older version of the form is refused with "Someone else changed this form" instead of overwriting the other editor's changes. The form admin API returns `revision`; a `PUT` with an older one answers `409`.
-- Preview from the builder: *Preview* on the *Details* and *Steps* tabs opens the saved form in a new tab as visitors see it, also when unpublished, marked *Preview*. Finishing a preview stores no submission and sends no mails, payments or webhooks. A new admin endpoint `GET /admin/api/fw/forms/{id}/preview-link` (form view permission) returns a signed link to the website route `/_wizard/form-preview/{id}`; theme hook `preview_banner`.
+- Preview from the builder: *Preview* on the *Settings* and *Steps & fields* tabs opens the saved form in a new tab as visitors see it, also when unpublished, marked *Preview*. Finishing a preview stores no submission and sends no mails, payments or webhooks. A new admin endpoint `GET /admin/api/fw/forms/{id}/preview-link` (form view permission) returns a signed link to the website route `/_wizard/form-preview/{id}`; theme hook `preview_banner`.
 - Builder keyboard and screen reader support: after adding, moving, duplicating or deleting a step or field, keyboard focus stays on the item you work on instead of jumping to the top of the page, every change is announced to screen readers, focused buttons get a visible outline, and the field type search has a label.
 - Visual form builder on large forms: opening, selecting and reordering stay fast with hundreds of fields, because visibility rule checks and the problems overview are computed once per change instead of on every click.
 - Upgrade safety: CI upgrades a real 0.5.0 database and a 0.4.2 database to this version on MySQL 8.0 and MariaDB 10.11. Every form is then saved unchanged in the admin and submitted on the website, and existing submissions, payments, mails and webhook attempts must stay byte-identical.
@@ -39,7 +43,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - Visual form builder layout: steps are numbered tabs above the builder. Under the open tab, the step itself and its
   fields are on the left and the settings of the selected step or field on the right, headed with what they belong
   to and kept in view while scrolling. Larger text and buttons, arrow-key navigation between step tabs.
-- The visual form builder is the default editor of the *Steps* tab (`yiggle_form_wizard.admin.form_editor` defaults to `builder`). Existing installs get it after upgrading and rebuilding the Sulu admin, without config changes; stored forms and submissions do not change. Set `form_editor: blocks` to switch back; see [UPGRADE.md](UPGRADE.md).
+- The visual form builder is the default editor of the *Steps & fields* tab (`yiggle_form_wizard.admin.form_editor` defaults to `builder`). Existing installs get it after upgrading and rebuilding the Sulu admin, without config changes; stored forms and submissions do not change. Set `form_editor: blocks` to switch back; see [UPGRADE.md](UPGRADE.md).
 - The visibility rule of a field in the block editor is titled *When to show this field?* (was *When to show?*).
 - A step field moved to another step keeps its uuid and settings on save. `WizardStep::removeStepField()` no longer deletes the step field through orphan removal; see [UPGRADE.md](UPGRADE.md).
 - **BC break:** every form settings section is a `FormSettingsSectionInterface` service (ADR 016), for the bundle and for hosts alike. The tabs use the form keys `fw_form_settings`, `fw_form_emails` and `fw_form_payment`; the XML files `fw_form_details.xml`, `fw_form_email.xml` and `fw_form_payment.xml`, host XML for those tabs and `WizardFormAdminSectionInterface` are gone. Editors see the same screens; stored values, the admin API and the database do not change. See [UPGRADE.md](UPGRADE.md).
@@ -52,14 +56,14 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 - With view but not edit on forms, *Steps & fields*, *Settings* and *Emails* open read-only, without *Save*, *Add*, *Delete* or *Send test mail*. The same applies per section to *Connections* without integrations edit; without integrations view it is left out.
 
 ### Deprecated
-- `WizardFormInterface::isEnabled()` and `setEnabled()`: the value has no effect. They and the `enabled` column are removed after 1.0; see [UPGRADE.md](UPGRADE.md).
+- `WizardFormInterface::isEnabled()` and `setEnabled()`: the value has no effect. They and the `enabled` column are removed in 2.0; see [UPGRADE.md](UPGRADE.md).
 - The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.
 
 ### Fixed
 - Installation guide: installing without Flex now points to the recipe files on GitHub, because the Composer package does not contain `docs/`, and says how to register the bundle.
 - Forms with a *Quantity × price* field, or a number field with both a minimum and a maximum, no longer fail with a server error on the website. They now show one message, *Enter a value from … to …*, when a value is out of range. This was broken since 0.5.0.
 - A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.
-- The *Steps* tab no longer scrolls sideways: long step titles, field labels, URLs and option values wrap or are cut off with the full text on hover, and the builder switches to one column based on its own width, so also when the Sulu navigation is open.
+- The *Steps & fields* tab no longer scrolls sideways: long step titles, field labels, URLs and option values wrap or are cut off with the full text on hover, and the builder switches to one column based on its own width, so also when the Sulu navigation is open.
 - Payment settings and payment mails are read and saved in a Sulu host: their admin sections were never tagged there, as the interface sat in a directory the container does not scan.
 
 ## [0.5.0] - 2026-12-03

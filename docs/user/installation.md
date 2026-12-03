@@ -201,7 +201,8 @@ after every deploy.
 ## 8. Give editors access and build a first form
 
 1. In *Settings > User roles*, grant the *Form Wizard* permissions (see [Operating](operating.md#before-you-go-live)).
-2. Open *Yiggle Form Wizard > Forms*, add a form with one step and one field, and tick *Published*.
+2. Open *Yiggle Form Wizard > Forms*, add a form, give it one step and one field on *Steps & fields*,
+   and set its *Status* to *Online* on *Settings*.
 3. Add the form wizard block to a page and select the form.
 
 [Building forms](building-forms.md) covers everything a form can do.

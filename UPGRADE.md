@@ -1,5 +1,49 @@
 # Upgrading
 
+## 0.5 to 1.0: steps
+
+1.0 changes no table, no Messenger message and no Composer dependency, and every configuration option keeps its
+default. Editors get the visual form builder and the reorganised form tabs once you rebuild the Sulu admin. Code that
+only uses `@api` types needs no change unless it hooks into the admin screens; see
+[breaking changes](#05-to-10-breaking-changes) below.
+
+1. **Back up the database.** Restoring the backup is the way back (see [recovery](#05-to-10-recovery)).
+2. **Drain Messenger.** Stop the workers and let the async transports run empty (`bin/console messenger:stats`
+   shows 0).
+3. **Composer.** Run `composer require yiggle/form-wizard-bundle:^1.0`.
+4. **Configuration.** Nothing is required. To keep the block editor for now, set `admin.form_editor: blocks`
+   (see [form editor](#05-to-10-form-editor)).
+5. **Database.** Run `bin/console doctrine:migrations:migrate`. The bundle migration `Version20261202120000` only
+   adds the new permissions to the roles that had the matching access (see
+   [permissions per task](#05-to-10-permissions-per-task)).
+6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
+   `bin/adminconsole sulu:admin:update-build`.
+7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
+   `bin/console yiggle:form-wizard:check`; it reports an admin build without the builder.
+8. **Roles.** In *Settings > User roles*, narrow the new *Integrations*, *Payment* and *Export submissions*
+   permissions where a role should not have them.
+
+### 0.5 to 1.0: breaking changes
+
+Only code that changes the admin screens is affected; stored values, the admin API payload and the database do not
+change.
+
+- Host XML for the settings tabs and `WizardFormAdminSectionInterface` are replaced by settings sections in PHP
+  ([form settings](#05-to-10-form-settings)).
+- Host XML for the bundle's admin lists and forms is no longer read; decorate the PHP list or form instead
+  ([form settings](#05-to-10-form-settings)).
+- `WizardStep::removeStepField()` no longer deletes the step field ([PHP API](#05-to-10-php-api)).
+- The form payload no longer returns `published` and `enabled`, and the forms list column `enabled` is now `status`
+  ([PHP API](#05-to-10-php-api)).
+
+### 0.5 to 1.0: recovery
+
+- **The builder does not suit your editors yet.** Set `admin.form_editor: blocks` and rebuild the admin; both editors
+  read and save the same forms.
+- **Something else goes wrong.** Restore the database backup, run `composer require yiggle/form-wizard-bundle:^0.5`,
+  refresh the admin package and rebuild the admin. The 1.0 migration has no `down()` step: the backup is the way
+  back.
+
 ## 0.5 to 1.0: form editor
 
 **The visual form builder is the default.** The *Steps* tab opens the builder instead of the block editor once
@@ -200,7 +244,7 @@ must also remove them from the entity manager. `WizardStepField::moveTo()` moves
 `published` or `enabled`. A `PUT` still accepts `published` and `enabled`; when `status` is sent as well, it wins.
 The forms list column `enabled` is now `status`, so a host list visitor or saved column setting for `enabled` needs
 updating. `WizardFormInterface::isEnabled()` and `setEnabled()` are deprecated: `enabled` never had an effect, so
-use `isPublished()`. They and the `enabled` column are removed after 1.0.
+use `isPublished()`. They and the `enabled` column are removed in 2.0.
 
 **Setting errors.** `InvalidWizardDefinition` takes an optional `property` (last argument) and has
 `InvalidWizardDefinition::forSetting($property, $translationKey)` for a form setting that needs a change; the 422
@@ -278,7 +322,7 @@ describe what works differently.
 14. **Sulu admin.** Refresh a copied `file:` admin package first, then run `bin/adminconsole sulu:admin:update-build`.
 15. **References.** Run `bin/adminconsole sulu:reference:refresh` once, so pages saved before the upgrade show up on
     a form's *Insights → References* tab and in the delete warning.
-15. **Cache and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
+16. **Cache and workers.** Run `bin/console cache:clear` and restart the Messenger workers.
 
 ## 0.4 to 0.5: behaviour changes
 

@@ -5,18 +5,25 @@
 [![Downloads](https://img.shields.io/packagist/dt/yiggle/form-wizard-bundle.svg)](https://packagist.org/packages/yiggle/form-wizard-bundle)
 [![License](https://img.shields.io/github/license/Predjee/form-wizard-bundle.svg)](https://github.com/Predjee/form-wizard-bundle/blob/main/LICENSE)
 
-Multi-step forms for **Sulu 3**, built by editors in the Sulu admin and rendered on the website with Symfony Forms.
-Submissions, mails and webhooks are handled in the background, so the bundle runs on shared hosting. Payments are
-optional: a form without prices is a plain form.
+Multi-step forms for **Sulu 3**. Editors build them in a visual form builder in the Sulu admin: add steps and
+fields, drag them into place and say when a field or step shows, without touching code. The website renders them
+with Symfony Forms. Submissions, mails and webhooks are handled in the background, so the bundle runs on shared
+hosting. Payments are optional: a form without prices is a plain form.
 
-> **Status: pre-1.0.** Build on the types marked `@api` only; everything marked `@internal` may change in any release
-> ([ADR 005](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Every
-> breaking change is listed in [UPGRADE](https://github.com/Predjee/form-wizard-bundle/blob/main/UPGRADE.md).
+![Adding a field and a visibility rule in the form builder](https://raw.githubusercontent.com/Predjee/form-wizard-bundle/main/docs/images/form-builder.gif)
+
+The bundle follows [semantic versioning](https://semver.org): build on the types marked `@api`; everything marked
+`@internal` may change in any release
+([ADR 005](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/adr/005-public-api-boundary.md)). Breaking
+changes only come in a major release and are listed in
+[UPGRADE](https://github.com/Predjee/form-wizard-bundle/blob/main/UPGRADE.md).
 
 ## Features
 
-- **Form builder in the Sulu admin:** steps, fields, repeatable groups, file uploads, consent and content blocks.
-- **Conditions:** show fields and steps based on earlier answers, checked again on the server.
+- **Visual form builder:** steps as tabs, a searchable field list, settings next to the field, drag to reorder, a
+  problems overview before saving and a preview as visitors see it.
+- **Fields:** text, choices, dates, file uploads, consent, content blocks, hidden values and repeatable groups.
+- **Conditions:** show fields and steps based on earlier answers, built as a sentence, checked again on the server.
 - **Mails:** to the site and the customer, with variables, rules per receiver, branding and a test mail.
 - **Submissions:** list, detail with history, CSV/Excel export, retention per form and personal data requests.
 - **Payments (optional):** prices, VAT, discount codes, capacity and closing dates, Mollie built in, retry and
@@ -76,7 +83,8 @@ explains why.
    bin/console yiggle:form-wizard:check
    ```
 
-7. Grant the *Form Wizard* permissions to a role, add a form under *Yiggle Form Wizard > Forms* and tick *Published*.
+7. Grant the *Form Wizard* permissions to a role, add a form under *Yiggle Form Wizard > Forms*, build its
+   steps on *Steps & fields* and set its *Status* to *Online* on *Settings*.
 8. Add the form wizard block to a page and select the form.
 
 The [installation guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md) has every
