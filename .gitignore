@@ -29,3 +29,4 @@ __MACOSX/
 composer.lock
 
 /config/reference.php
+/tools/bc-check/vendor/

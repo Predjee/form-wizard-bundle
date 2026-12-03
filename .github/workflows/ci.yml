@@ -142,3 +142,22 @@ jobs:
       # Last: dumps the autoloader without autoload-dev and require-dev, so runtime code importing a dev-only class fails here.
       - name: Runtime without dev autoload
         run: composer smoke-no-dev
+
+  bc-check:
+    name: Backward compatibility (@api since 0.5)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The tool checks out the baseline tag from history.
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Backward-compatibility check
+        run: composer bc-check

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Approved breaks of the @api surface since the latest 0.5.x tag. @internal types are skipped by the tool itself.
+    Every entry needs an UPGRADE.md section and maintainer approval (docs/developer/testing.md).
+-->
+<roave-bc-check
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="tools/bc-check/vendor/roave/backward-compatibility-check/Resources/schema.xsd">
+    <baseline>
+        <!-- FW-948a, UPGRADE.md "0.5 to 1.0: form settings": replaced by FormSettingsSectionInterface. -->
+        <ignored-regex>#\[BC\] REMOVED: Class Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\WizardFormAdminSectionInterface has been deleted#</ignored-regex>
+    </baseline>
+</roave-bc-check>

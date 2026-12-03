@@ -148,3 +148,11 @@ requires the bundle from a `git archive` of the checkout (so `export-ignore` app
 `tests/FreshInstall/FreshInstallSmokeTest.php` inside the skeleton. The job runs nightly and on pull requests that
 touch the installation; before a release, start it by hand (*Actions → Fresh install → Run workflow*). A step that has
 to differ from the guide is a docs bug: fix the guide.
+
+`composer bc-check` compares the `@api` surface of the checkout with the newest `v0.5.*` tag (or the tag you pass:
+`sh tools/bc-check/check.sh v0.5.0`) using `roave/backward-compatibility-check`. The tool is installed on its own in
+`tools/bc-check/`, so its dependencies never meet the bundle's, and it skips `@internal` types. CI runs it on every
+push. A reported break is fixed with an adapter or deprecation where possible; otherwise it needs a section in
+`UPGRADE.md` with the reason and the maintainer's approval, and only then a matching `<ignored-regex>` in
+`.roave-backward-compatibility-check.xml` that names its ticket and UPGRADE section. Admin API and webhook payloads,
+templates and Stimulus controllers are outside what the tool sees: compare them with the tag by hand before a release.
