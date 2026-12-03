@@ -174,5 +174,9 @@ before anything is stored.
 
 ## Developer options
 
-`enable_sulu` and `objects` are for developers who use the bundle without Sulu or extend its entities. They are
-described in the [developer guide](../developer/README.md).
+`enable_sulu` switches the Sulu admin integration. Leave it out: it is on when `SuluAdminBundle` is registered and
+off in a plain Symfony application. `false` turns the admin off in a Sulu host; `true` without Sulu is a
+configuration error.
+
+`objects` is for developers who extend the bundle's entities; it is described in the
+[developer guide](../developer/README.md).

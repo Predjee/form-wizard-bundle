@@ -46,7 +46,7 @@ load `{{ importmap('app') }}` in your base template; the
 [installation guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md#starting-from-the-sulu-skeleton)
 explains why.
 
-1. Install the bundle; the Flex recipe adds the configuration, routes and migrations path:
+1. Install the bundle; the Flex recipe adds the configuration and routes:
 
    ```bash
    composer require yiggle/form-wizard-bundle

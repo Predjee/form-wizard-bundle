@@ -17,7 +17,8 @@ MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.
 ## Decision
 
 1. **The bundle owns its migrations.** `migrations/` holds them under the namespace
-   `Yiggle\FormWizardBundle\Migrations`; the Flex recipe adds that path to `doctrine_migrations.migrations_paths`.
+   `Yiggle\FormWizardBundle\Migrations`; the bundle prepends that path to `doctrine_migrations.migrations_paths`
+   when DoctrineMigrationsBundle is registered, so a host mapping for the namespace still wins and no recipe is needed.
    Hosts run `doctrine:migrations:migrate` and never diff the bundle tables.
 
 2. **A baseline and guarded upgrades.** `Version20260401000000` is the v0.4.2 schema and is skipped when

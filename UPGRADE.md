@@ -45,8 +45,8 @@ describe what works differently.
    `Mail\Application\Message\SendStatusMail` and `Webhook\Application\Message\SendWebhook` to an async transport.
    Do not route `Submission\Application\Message\CompleteWizard`, also not through `'*'`: it must run synchronously.
    See the [Messenger](#messenger) table.
-7. **Database.** Register the bundle's migrations path once (README, *Database*) and run
-   `bin/console doctrine:migrations:migrate`. Two bundle migrations run: `Version20260401000000` (the v0.4.2
+7. **Database.** The bundle registers its migrations itself; remove a `Yiggle\FormWizardBundle\Migrations` entry
+   from `doctrine_migrations.migrations_paths` if you added one. Run `bin/console doctrine:migrations:migrate`. Two bundle migrations run: `Version20260401000000` (the v0.4.2
    baseline) skips itself because `fw_forms` exists; `Version20261125120000` renames the columns to explicit
    snake_case names, adds the new columns and tables, moves the payment data into `fw_form_payment_settings` and
    `fw_submission_payment` and drops the old payment columns. Existing forms stay published. Do not run
@@ -382,9 +382,10 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 
 | v0.4.2 | 0.5.0 |
 | --- | --- |
-| `enable_sulu` | unchanged |
+| `enable_sulu` (default `true`) | `enable_sulu` (default `null`: on when `SuluAdminBundle` is registered; `true` without it is a configuration error) |
 | `notifiers.email.default_from_email`, `default_from_name` | unchanged |
 | `payment.mollie.api_key`, `webhook_url_base` | `commerce.payment.mollie.…`; the old path is deprecated but still read |
+| `notifiers.payment.mollie.…` (written by Flex recipe 0.2) | `commerce.payment.mollie.…`; the old path is deprecated but still read |
 | `payment.mollie.enabled` (default `true`) | `commerce.payment.mollie.enabled` (default `null`: on when an API key is set; `true` without a key is a configuration error) |
 
 New options, all with defaults: `objects`, `mail`, `uploads`, `limits`, `theme`, `page_template`, `processing`, `capacity`, `retention`, `spam_protection` (honeypot and rate limits on by default), `captcha`, `commerce.enabled`, `commerce.payment.fake`. Run `bin/console config:dump-reference yiggle_form_wizard` for the full tree.

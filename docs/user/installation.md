@@ -42,7 +42,6 @@ composer require yiggle/form-wizard-bundle
 The Flex recipe enables the bundle and adds:
 
 - `config/packages/yiggle_form_wizard.yaml` with the sender and the Mollie keys read from environment variables;
-- `config/packages/yiggle_form_wizard_migrations.yaml`, which registers the bundle's migrations;
 - the website routes (`/_wizard/…`) and the admin routes;
 - `YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL`, `YIGGLE_FORM_WIZARD_DEFAULT_FROM_NAME`,
   `YIGGLE_FORM_WIZARD_MOLLIE_API_KEY` and `YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE` in `.env`.
@@ -55,7 +54,8 @@ Composer also installs `symfony/stimulus-bundle` and `symfony/ux-turbo`. Check t
 
 ## 2. Create the tables
 
-The bundle owns its tables (`fw_*`) and ships the migrations for them.
+The bundle owns its tables (`fw_*`), ships the migrations for them and registers them with DoctrineMigrationsBundle
+itself, so there is no migrations path to configure.
 
 ```bash
 bin/console doctrine:migrations:migrate

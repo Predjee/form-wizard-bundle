@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle;
 
+use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -89,6 +91,8 @@ final class YiggleFormWizardBundle extends AbstractBundle
     #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        $config['enable_sulu'] = self::resolveEnableSulu($config['enable_sulu'] ?? null, $builder);
+
         // The context service files read their options from this parameter.
         $builder->setParameter('yiggle_form_wizard.config', $config);
 
@@ -114,6 +118,22 @@ final class YiggleFormWizardBundle extends AbstractBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
+    }
+
+    /**
+     * The admin handlers listen on sulu_message_bus (ADR 003), which only exists in a Sulu host.
+     */
+    private static function resolveEnableSulu(mixed $configured, ContainerBuilder $builder): bool
+    {
+        /** @var array<string, class-string> $bundles */
+        $bundles = $builder->getParameter('kernel.bundles');
+        $suluRegistered = \in_array(SuluAdminBundle::class, $bundles, true);
+
+        if ($configured === true && ! $suluRegistered) {
+            throw new InvalidConfigurationException(\sprintf('"yiggle_form_wizard.enable_sulu" is true but %s is not registered in config/bundles.php. Register it, or remove the option to detect Sulu automatically.', SuluAdminBundle::class));
+        }
+
+        return \is_bool($configured) ? $configured : $suluRegistered;
     }
 
     /**

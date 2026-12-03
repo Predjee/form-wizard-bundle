@@ -62,10 +62,23 @@ return static function (DefinitionConfigurator $definition): void {
                 return $config;
             })
         ->end()
+        // Recipe 0.2 still writes the payment options under notifiers.
+        ->beforeNormalization()
+            ->ifTrue(static fn (mixed $config): bool => \is_array($config) && \is_array($config['notifiers'] ?? null) && \array_key_exists('payment', $config['notifiers']))
+            ->then(static function (array $config): array {
+                trigger_deprecation('yiggle/form-wizard-bundle', '0.5', 'The "yiggle_form_wizard.notifiers.payment" option is deprecated, move it to "yiggle_form_wizard.commerce.payment"; it will be removed in 0.6.');
+                $commerce = \is_array($config['commerce'] ?? null) ? $config['commerce'] : [];
+                $commerce['payment'] ??= $config['notifiers']['payment'];
+                $config['commerce'] = $commerce;
+                unset($config['notifiers']['payment']);
+
+                return $config;
+            })
+        ->end()
         ->children()
             ->booleanNode('enable_sulu')
-                ->info('Register the Sulu admin integration (admin controllers, navigation, media and trash support). Disable for a host without Sulu.')
-                ->defaultTrue()
+                ->info('Register the Sulu admin integration (admin controllers, navigation, media and trash support). Null turns it on when SuluAdminBundle is registered.')
+                ->defaultNull()
             ->end()
             ->append($objectsNode())
             ->arrayNode('notifiers')

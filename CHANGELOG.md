@@ -30,7 +30,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Processing dashboard behind the `yiggle.dynamic_form_wizard_processing` permission: queue, consumer, failed messages, missing confirmations and open payments, with retry and delete (`processing.queue_transport`, `processing.failure_transport`).
 - `yiggle:form-wizard:check` checks migrations, Messenger routing, transports and consumer, the Sulu admin build, upload storage, mailer and payment providers, and exits non-zero on a failure (`--strict` also on warnings) for deploy and CI scripts.
 - Known misconfigurations (a synchronous bundle command routed to a Messenger transport, missing Sulu list metadata, Mollie without API key or with a localhost webhook) raise `Shared\Application\Check\Misconfiguration` naming the option and the fix, instead of a raw Messenger or provider error.
-- Flex recipe 0.5 (`docs/recipe/0.5`): config under `commerce.payment`, the bundle migrations path, and post-install steps for migrations, admin build, Messenger routing and `yiggle:form-wizard:check`.
+- Flex recipe 0.5 (`docs/recipe/0.5`): config under `commerce.payment` and post-install steps for migrations, admin build, Messenger routing and `yiggle:form-wizard:check`.
 - Retention per form (3/6/12/24 months, forever or the site default `retention.months`), purged by `yiggle:form-wizard:purge` and, with `symfony/scheduler`, a nightly `yiggle_form_wizard` schedule; paid submissions can be anonymised instead (`retention.anonymize_paid`).
 - `yiggle:form-wizard:personal-data <email>` finds, exports or deletes every submission containing an e-mail address.
 - Spam protection without extra packages (honeypot, minimum time, rate limits under `spam_protection`) plus an optional Cloudflare Turnstile captcha per form.
@@ -65,10 +65,12 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Admin, export and submission data are protected by the Sulu contexts `yiggle.dynamic_form_wizard_submissions` and `yiggle.dynamic_form_wizard_processing`; grant them to your roles.
 - Doctrine ORM 2 is no longer supported; ORM 3 with DBAL 4.5+ is required. Symfony 8 works with `doctrine/doctrine-bundle` 3.
 - Public API: every class is either `@api` or `@internal`, and `@api` signatures expose only `@api` types. Newly `@api`: `SubmissionPaymentRepositoryInterface`, `FormPaymentSettingsRepositoryInterface`, `PaymentSettings`, `PaymentMode`, `ReturnUrlServiceInterface`, `InvalidWizardDefinition` and the bundle class; the async messages and `WizardContentController` by class name only. The receipt model, submission creation and the admin write messages are `@internal`.
+- The bundle installs with Flex recipe 0.2, recipe 0.5 or no recipe: it registers its own migrations with DoctrineMigrationsBundle, and `enable_sulu` defaults to on only when `SuluAdminBundle` is registered (`true` without Sulu is a configuration error).
 - New requirements: `doctrine/migrations`, `symfony/messenger`, `symfony/html-sanitizer`, `symfony/http-client`, `symfony/clock`, `twig/intl-extra`, `league/flysystem` and `league/flysystem-local`.
 
 ### Deprecated
 - `yiggle_form_wizard.payment`: use `yiggle_form_wizard.commerce.payment`. Removed in 0.6.
+- `yiggle_form_wizard.notifiers.payment`, written by Flex recipe 0.2: use `yiggle_form_wizard.commerce.payment`. Removed in 0.6.
 - The class name `Yiggle\FormWizardBundle\Message\ProcessSubmission` stays deliverable for messages queued by 0.4.2. Removed in 0.6.
 
 ### Removed

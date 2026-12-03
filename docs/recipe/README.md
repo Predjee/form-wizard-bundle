@@ -6,7 +6,7 @@ recipe `0.2` it:
 
 - nests `payment` under `commerce` (recipe `0.2` nests it under `notifiers`, an invalid configuration);
 - drops `mollie.enabled` (Mollie is enabled when an API key is set);
-- registers the bundle migrations in `doctrine_migrations.migrations_paths`;
+- adds no migrations path: the bundle registers its migrations itself;
 - copies no `src/` directory;
 - lists the post-install steps: migrations, admin build, Messenger routing and consumer, AssetMapper Stimulus
   controllers and `yiggle:form-wizard:check`, instead of a Webpack import.
