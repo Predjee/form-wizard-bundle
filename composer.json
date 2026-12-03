@@ -1,14 +1,23 @@
 {
   "name": "yiggle/form-wizard-bundle",
   "type": "symfony-bundle",
-  "description": "Sulu 3 Form Wizard",
+  "description": "Multi-step forms for Sulu 3: visual builder, conditional fields, Mollie payments, email notifications and CSV export.",
   "license": "MIT",
   "keywords": [
     "symfony-ux",
     "sulu",
     "sulu-bundle",
-    "form-wizard"
+    "form-wizard",
+    "multi-step-form",
+    "form-builder",
+    "mollie"
   ],
+  "homepage": "https://github.com/Predjee/form-wizard-bundle",
+  "support": {
+    "issues": "https://github.com/Predjee/form-wizard-bundle/issues",
+    "source": "https://github.com/Predjee/form-wizard-bundle",
+    "docs": "https://github.com/Predjee/form-wizard-bundle/blob/main/docs/README.md"
+  },
   "autoload": {
     "psr-4": {
       "Yiggle\\FormWizardBundle\\": "src/"

@@ -24,5 +24,4 @@
 /AGENTS.md export-ignore
 /composer.lock export-ignore
 /composer-dependency-analyser.php export-ignore
-/package.json export-ignore
 /config/reference.php export-ignore

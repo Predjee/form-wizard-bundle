@@ -7,7 +7,8 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [0.5.0] - Unreleased
 
-Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate` after updating.
+Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate` after updating. `v0.5.0-rc.3` and
+`v0.5.0-rc.4` were tagged as release candidates before this release.
 
 ### Added
 - Visibility rules: a rule builder in the admin for steps, fields, repeatable row fields and choice options (operators include *contains*). Hidden fields appear live in the browser (`condition` Stimulus controller), skipped steps are left out of navigation and progress, "Finish" replaces "Next" once no later step can appear, and hidden answers are discarded server-side.
@@ -112,6 +113,33 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - The live receipt counts unknown discount codes against the same attempt limit as the form step, so codes cannot be guessed through it; the discount field refreshes the receipt when the code is finished, not on every keystroke.
 - Answers inside a repeatable group block in a mail text are no longer read as `{{variables}}`.
 - CSV exports also neutralise the full-width formula characters `＝＋－＠`.
+
+## [0.4.x] - 2026-03-23 to 2026-04-01
+
+### Changed
+- 0.4.0: mail notifications and the CSV export share one field value mapper, so both show answers the same way.
+- 0.4.0: repeatable group rows are validated in the browser; phone fields check their format.
+
+### Fixed
+- 0.4.1: dropdown options with the values `1` or `0` are no longer shown as yes/no.
+- 0.4.2: CSV export of submissions.
+
+## [0.3.x] - 2026-03-17 to 2026-03-19
+
+### Added
+- 0.3.5: live field validation while the visitor types.
+
+### Changed
+- 0.3.0: simpler wizard markup that is easier to override in templates; 0.3.1 and 0.3.2 adjust the styling.
+- 0.3.6: simpler mail templates.
+
+### Fixed
+- 0.3.3, 0.3.4: responsive notification mails and repeated values in mail text.
+
+## [0.2.3] - 2026-03-16
+
+### Fixed
+- Array to string conversion in the CSV export; mobile receipt layout.
 
 ## [0.2.0] - 2026-03-06
 
