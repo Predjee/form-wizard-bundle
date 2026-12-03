@@ -5,7 +5,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ---
 
-## [0.5.0] - Unreleased
+## [0.5.0] - 2026-12-03
 
 Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate` after updating. `v0.5.0-rc.3` and
 `v0.5.0-rc.4` were tagged as release candidates before this release.
