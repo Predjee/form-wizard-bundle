@@ -44,7 +44,7 @@ The *Settings* tab holds what applies to the whole form, grouped by task:
 ### Preview
 
 *Preview* in the toolbar of the *Settings* and *Steps & fields* tabs opens the saved form in a new tab, the way visitors see it
-on your site, also when it is a draft or is full or closed. A yellow *Preview* bar marks the page. You can click
+on your site, inside a page with your site's layout, also when it is a draft, is full or closed, or is not on any page yet. A yellow *Preview* bar marks the page. You can click
 through every step, conditions and prices included; finishing shows the success screen but stores no submission and
 sends no mails, payments or webhooks. Save your changes first: the preview shows the saved form. The preview opens on the
 website address of the admin's host and stays available in that browser for an hour.

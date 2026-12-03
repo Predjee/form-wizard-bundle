@@ -1,0 +1,6 @@
+{% trans_default_domain 'yiggle_form_wizard' %}
+<p class="{{ yw_class('preview_banner') }}" role="status">
+    <strong>{{ 'yiggle_form_wizard.submission.preview.label'|trans }}</strong>
+    {{ 'yiggle_form_wizard.submission.preview.notice'|trans }}
+</p>
+{% include '@YiggleFormWizard/submission/wizard/_widget.html.twig' %}

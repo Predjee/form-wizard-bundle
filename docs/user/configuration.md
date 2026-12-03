@@ -76,7 +76,13 @@ To change the default template for the whole site, override it the standard Symf
 |--------|---------|----------------|
 | `theme.classes.<element>` | none | You use a CSS framework. Adds classes per element, for example `button_primary: 'btn btn-primary'` or `input: 'form-control'`; `width_1` … `width_12` style the field widths. |
 | `theme.heading_level` | `2` | The page around the form already uses `h2` for something else. Sets the step title level (1–5). |
-| `theme.page_template` | `null` (minimal page) | The stand-alone pages, such as *Pay again* and the editor *Preview*, should use your site layout. The template must define a `body` block, for example `base.html.twig`. |
+| `theme.page_template` | `null` (minimal page) | The stand-alone pages, such as *Pay again*, should use your site layout. The template must define a `body` block, for example `base.html.twig`. |
+| `preview.template` | `null` (default page template of the webspace) | The editor *Preview* should use another page layout than your default page template. Set a Twig template that defines a `content` block, for example `pages/preview.html.twig`; `yiggle:form-wizard:check` reports a template that does not exist. |
+
+The editor *Preview* renders the form inside a page of the webspace that has the form's language (the first webspace
+when none has it), so your layout, stylesheet and scripts load as on a page with the form block. It does not look for
+a page that holds the form, so it also works for a form that is not on any page yet. Without a Sulu website, or when
+the default page template cannot be found, the preview falls back to `theme.page_template`.
 
 Developers who want to change the markup itself: see the [developer guide](../developer/README.md).
 

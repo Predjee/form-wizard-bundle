@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website;
 
+use Sulu\Component\Webspace\Analyzer\RequestAnalyzer;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,6 +15,8 @@ use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\FormPreviewAccess;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPage;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 
 /**
  * Shows a form to an editor as visitors see it, also when it is not published. A signed link from the admin opens
@@ -33,6 +36,7 @@ final class FormPreviewController extends AbstractController
         private readonly UriSigner $uriSigner,
         private readonly WizardFormRepositoryInterface $forms,
         private readonly FormLocale $locale,
+        private readonly ?PreviewPageResolverInterface $pages = null,
     ) {
     }
 
@@ -75,14 +79,33 @@ final class FormPreviewController extends AbstractController
             return $this->withPreviewHeaders($result->response);
         }
 
-        $template = $request->headers->has('Turbo-Frame')
-            ? '@YiggleFormWizard/submission/wizard/_widget.html.twig'
-            : '@YiggleFormWizard/submission/pages/form_preview.html.twig';
-
-        return $this->withPreviewHeaders($this->render($template, [
+        $parameters = [
             ...$result->viewData,
             'formAction' => $url,
-        ], new Response(null, $result->status)));
+        ];
+        $response = new Response(null, $result->status);
+
+        if ($request->headers->has('Turbo-Frame')) {
+            return $this->withPreviewHeaders(
+                $this->render('@YiggleFormWizard/submission/wizard/_widget.html.twig', $parameters, $response),
+            );
+        }
+
+        $page = $this->pages?->resolve($request->getLocale());
+        if (! $page instanceof PreviewPage) {
+            return $this->withPreviewHeaders(
+                $this->render('@YiggleFormWizard/submission/pages/form_preview.html.twig', $parameters, $response),
+            );
+        }
+
+        // The preview route lies outside any webspace; the page template needs one for its navigation and links.
+        $request->attributes->set(RequestAnalyzer::SULU_ATTRIBUTE, $page->suluAttributes);
+        $request->attributes->set('webspace', $page->webspaceKey);
+
+        return $this->withPreviewHeaders($this->render('@YiggleFormWizard/submission/pages/form_preview_page.html.twig', [
+            ...$parameters,
+            'previewTemplate' => $page->template,
+        ], $response));
     }
 
     private function withPreviewHeaders(Response $response): Response

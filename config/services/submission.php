@@ -21,6 +21,8 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubm
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPageResolverInterface;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\SuluPreviewPageResolver;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Twig\Component\FormWizard;
 
 /*
@@ -33,6 +35,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *     capacity: array{reservation_minutes: int},
      *     retention: array{months: ?int, anonymize_paid: bool},
      *     theme: array{classes: array<string, mixed>, heading_level: int, page_template: ?string},
+     *     preview: array{template: ?string},
      *     spam_protection: array{
      *         honeypot: bool,
      *         min_seconds: int,
@@ -52,6 +55,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_form_wizard.theme.classes', array_map(strval(...), $config['theme']['classes']));
     $builder->setParameter('yiggle_form_wizard.theme.heading_level', $config['theme']['heading_level']);
     $builder->setParameter('yiggle_form_wizard.theme.page_template', $config['theme']['page_template']);
+    $builder->setParameter('yiggle_form_wizard.preview.template', $config['preview']['template']);
     foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts'] as $option) {
         $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
     }
@@ -70,6 +74,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Submission/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Admin/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Website/WizardContentController.php',
+            __DIR__ . '/../../src/Submission/UserInterface/Preview/SuluPreviewPageResolver.php',
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
         ]);
 
@@ -95,6 +100,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(WizardContentController::class)
             ->public()
             ->tag('controller.service_arguments');
+
+        $services->set(SuluPreviewPageResolver::class);
+        $services->alias(PreviewPageResolverInterface::class, SuluPreviewPageResolver::class);
     }
 
     if (class_exists(\Symfony\UX\TwigComponent\Attribute\AsTwigComponent::class)) {

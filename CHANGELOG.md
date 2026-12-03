@@ -69,6 +69,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 - A new form starts as *Draft* instead of *Online*, so the overview no longer says *Online* while asking for a first question. A form can only be set *Online* once it has a question; otherwise *Status* shows *The form can only go online once it has a question.* Existing forms do not change; API clients that create forms see [UPGRADE.md](UPGRADE.md).
 - The *Status* column in *Forms* shows *Draft* or *Online* again, and *Places* shows "12 of 50 places taken" instead of the bare maximum: the extra forms list columns were never tagged in a Sulu host, for the same reason.
 - *Preview* shows a form in the form's own language (banner, buttons, step navigation and validation messages) instead of the browser or admin language.
+- *Preview* shows the form inside a page of your website, with its layout, stylesheet and scripts, instead of as bare HTML. It uses the default page template of the webspace of the form's language; the new option `yiggle_form_wizard.preview.template` sets another template, which `yiggle:form-wizard:check` reports when it does not exist.
 
 ## [0.5.0] - 2026-12-03
 
