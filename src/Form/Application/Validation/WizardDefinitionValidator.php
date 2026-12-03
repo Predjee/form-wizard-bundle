@@ -37,8 +37,55 @@ final readonly class WizardDefinitionValidator
      */
     public function validate(WizardFormInterface $form): array
     {
-        $problems = [];
         $fields = $this->fieldIndex($form);
+        [$problems, $hasPrices] = $this->scanSteps($form, $fields);
+
+        foreach ($form->getMailSettings()->getReceivers() as $index => $receiver) {
+            $receiverLabel = \sprintf('receiver %d (%s)', $index + 1, $receiver['email']);
+            if (filter_var($receiver['email'], \FILTER_VALIDATE_EMAIL) === false) {
+                $problems[] = \sprintf('%s is not a valid e-mail address.', ucfirst($receiverLabel));
+            }
+            $problems = [...$problems, ...$this->conditionProblems($this->conditions($receiver['conditions'] ?? null), $fields, $receiverLabel)];
+        }
+
+        foreach ($form->getMailSettings()->getCustomerTextBlocks() as $index => $block) {
+            $problems = [...$problems, ...$this->conditionProblems($this->conditions($block['conditions'] ?? null), $fields, \sprintf('extra customer text %d', $index + 1))];
+        }
+
+        if (! $form->getMailSettings()->isDisableAdminMails() && $form->getMailSettings()->getReceivers() === []) {
+            $problems[] = 'The mail to us is enabled, but there are no receivers.';
+        }
+
+        if (! $form->getMailSettings()->isDisableCustomerMails() && ($form->getMailSettings()->getCustomerEmailToField() ?? '') === '') {
+            $problems[] = 'The mail to the customer is enabled, but no e-mail field is chosen to send it to.';
+        }
+
+        foreach ($this->checks as $check) {
+            $problems = [...$problems, ...$check->problems($form, $hasPrices)];
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Problems in the steps and fields only, without mails and other contexts' checks (the form overview names
+     * those on their own).
+     *
+     * @return list<string>
+     */
+    public function stepProblems(WizardFormInterface $form): array
+    {
+        return $this->scanSteps($form, $this->fieldIndex($form))[0];
+    }
+
+    /**
+     * @param array<string, array<string, array{options: list<string>|null}>> $fields
+     *
+     * @return array{0: list<string>, 1: bool} the problems and whether the form has prices
+     */
+    private function scanSteps(WizardFormInterface $form, array $fields): array
+    {
+        $problems = [];
         $hasPrices = false;
 
         foreach ($form->getOrderedSteps() as $step) {
@@ -109,31 +156,7 @@ final readonly class WizardDefinitionValidator
             }
         }
 
-        foreach ($form->getMailSettings()->getReceivers() as $index => $receiver) {
-            $receiverLabel = \sprintf('receiver %d (%s)', $index + 1, $receiver['email']);
-            if (filter_var($receiver['email'], \FILTER_VALIDATE_EMAIL) === false) {
-                $problems[] = \sprintf('%s is not a valid e-mail address.', ucfirst($receiverLabel));
-            }
-            $problems = [...$problems, ...$this->conditionProblems($this->conditions($receiver['conditions'] ?? null), $fields, $receiverLabel)];
-        }
-
-        foreach ($form->getMailSettings()->getCustomerTextBlocks() as $index => $block) {
-            $problems = [...$problems, ...$this->conditionProblems($this->conditions($block['conditions'] ?? null), $fields, \sprintf('extra customer text %d', $index + 1))];
-        }
-
-        if (! $form->getMailSettings()->isDisableAdminMails() && $form->getMailSettings()->getReceivers() === []) {
-            $problems[] = 'The mail to us is enabled, but there are no receivers.';
-        }
-
-        if (! $form->getMailSettings()->isDisableCustomerMails() && ($form->getMailSettings()->getCustomerEmailToField() ?? '') === '') {
-            $problems[] = 'The mail to the customer is enabled, but no e-mail field is chosen to send it to.';
-        }
-
-        foreach ($this->checks as $check) {
-            $problems = [...$problems, ...$check->problems($form, $hasPrices)];
-        }
-
-        return $problems;
+        return [$problems, $hasPrices];
     }
 
     /**

@@ -33,3 +33,20 @@ export function summaryOf(summaries, section) {
 
   return { key: summary.key, parameters };
 }
+
+// A section another view asked to open (the overview's *Change*); its toggle takes the request once it mounts.
+let requestedSection = null;
+
+export function requestOpen(section) {
+  requestedSection = typeof section === 'string' && section !== '' ? section : null;
+}
+
+/** Whether `section` was asked to open; the request is used up. */
+export function takeOpenRequest(section) {
+  if (requestedSection === null || requestedSection !== section) {
+    return false;
+  }
+  requestedSection = null;
+
+  return true;
+}

@@ -3,7 +3,7 @@ import { toJS } from 'mobx';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { onSaveResult } from './saveErrors';
-import { hasFieldErrors, isOpen, opensForSaveError, sectionKeysOf, summaryOf } from './sectionToggleState';
+import { hasFieldErrors, isOpen, opensForSaveError, sectionKeysOf, summaryOf, takeOpenRequest } from './sectionToggleState';
 import { Card, color, fontSize, radius, space } from './ui';
 
 const h = React.createElement;
@@ -34,6 +34,9 @@ const styles = {
 class SectionToggle extends React.Component {
   componentDidMount() {
     this.stopSaveResult = onSaveResult(this.props.formInspector?.formStore, this.handleSaveResult);
+    if (!isOpen(this.props.value) && takeOpenRequest(this.props.schemaOptions?.section?.value)) {
+      this.setOpen(true);
+    }
     this.openOnFieldErrors();
   }
 

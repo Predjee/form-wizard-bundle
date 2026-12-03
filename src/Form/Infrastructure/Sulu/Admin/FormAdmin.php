@@ -34,6 +34,7 @@ final class FormAdmin extends Admin
         FormAdminKeys::ADD_VIEW . '.details',
         FormAdminKeys::EDIT_VIEW,
         FormAdminKeys::EDIT_VIEW . '.details',
+        FormAdminKeys::OVERVIEW_VIEW,
         FormAdminKeys::EDIT_VIEW . '.steps',
         FormAdminKeys::EDIT_VIEW . '.email',
         self::INSIGHTS_VIEW,
@@ -147,6 +148,16 @@ final class FormAdmin extends Admin
                     PermissionTypes::EDIT => 'sulu_admin.save',
                     PermissionTypes::DELETE => 'sulu_admin.delete',
                 ]), new ToolbarAction('yiggle_form_wizard.form_preview')])
+                ->setParent(FormAdminKeys::EDIT_VIEW)
+        );
+
+        // Read only: no toolbar actions, the tabs it links to save their own data (ADR 017).
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(FormAdminKeys::OVERVIEW_VIEW, '/overview', FormAdminKeys::OVERVIEW_VIEW_TYPE)
+                ->setOption('tabTitle', 'yiggle_form_wizard.form.tabs.overview')
+                ->setOption('tabOrder', FormAdminKeys::TAB_OVERVIEW)
+                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 

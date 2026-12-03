@@ -15,6 +15,10 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverview;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewBlockInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormWarnings;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
@@ -60,6 +64,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // a host's own sections (ADR 016).
     $builder->registerForAutoconfiguration(FormSettingsSectionInterface::class)
         ->addTag(FormSettingsSectionInterface::TAG);
+    $builder->registerForAutoconfiguration(FormOverviewBlockInterface::class)
+        ->addTag(FormOverviewBlockInterface::TAG);
+    $builder->registerForAutoconfiguration(FormOverviewWarningsInterface::class)
+        ->addTag(FormOverviewWarningsInterface::TAG);
     $builder->registerForAutoconfiguration(AdminListInterface::class)
         ->addTag(AdminListInterface::TAG);
     $builder->registerForAutoconfiguration(AdminFormInterface::class)
@@ -94,6 +102,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
         // The admin use case lives with its input DTOs, which the context service set excludes.
         $services->set(FormSettingsSections::class);
+        $services->set(FormOverview::class);
+        $services->set(FormWarnings::class);
         $services->set(WizardFormListColumns::class);
         $services->set(FormStatusListColumn::class);
         $services->set(AdminConditionParser::class);

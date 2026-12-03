@@ -20,9 +20,38 @@ yiggle_form_wizard:
       forms: 'Yiggle Form Wizard'
       manage: Forms
     tabs:
+      overview: 'Overview'
       steps: 'Steps & fields'
       settings: 'Settings'
       email: Emails
+    overview:
+      status_title: 'Status'
+      closes_on: 'Open until {date}'
+      never_closes: 'Never closes'
+      warnings_title: 'Needs your attention'
+      no_warnings: 'Nothing needs your attention.'
+      fix: 'Fix'
+      registrations_title: 'Registrations'
+      registrations_count: '{taken, plural, one {# registration} other {# registrations}}'
+      registrations_of_max: '{taken} of {max} places taken'
+      latest_title: 'Latest submissions'
+      latest_empty: 'No submissions yet.'
+      all_submissions: 'All submissions ({count})'
+      settings_title: 'Settings at a glance'
+      other_tab: 'Other'
+      change: 'Change'
+      empty_title: 'This form has no questions yet'
+      empty_text: 'Add a step with the questions visitors answer. The form can only go online once it has one.'
+      add_first: 'Add the first question'
+      load_error: 'The overview could not be loaded. Reload the page to try again.'
+      warnings:
+        draft: 'The form is a draft: visitors cannot see it.'
+        no_steps: 'The form has no questions yet.'
+        step_problems: '{count, plural, one {One thing in the steps and fields needs a look} other {# things in the steps and fields need a look}}.'
+        no_receivers: 'Nobody receives the mail for your organisation.'
+        closed: 'The closing date has passed: nobody can register any more.'
+        full: 'All {max} places are taken: nobody can register any more.'
+        no_provider: 'Payment is on, but no way of paying is ready.'
     settings:
       section_change: 'Change'
       section_close: 'Close'

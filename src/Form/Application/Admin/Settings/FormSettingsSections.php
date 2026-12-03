@@ -146,6 +146,20 @@ final readonly class FormSettingsSections
     }
 
     /**
+     * Tab of an available section, by its key.
+     */
+    public function tabOf(string $sectionKey): string
+    {
+        foreach ($this->available() as $section) {
+            if ($section::key() === $sectionKey) {
+                return $section->tab();
+            }
+        }
+
+        throw new \InvalidArgumentException(\sprintf('No settings section "%s" is available.', $sectionKey));
+    }
+
+    /**
      * Payload key of the toggle that opens a collapsed section.
      */
     public static function toggleName(string $sectionKey): string

@@ -40,9 +40,18 @@ final class FormAdminKeys
 
     public const string SETTINGS_VIEW = self::EDIT_VIEW . '.details';
 
+    public const string OVERVIEW_VIEW = self::EDIT_VIEW . '.overview';
+
+    /**
+     * Admin JavaScript view type of the overview tab.
+     */
+    public const string OVERVIEW_VIEW_TYPE = 'yiggle_form_wizard.form_overview';
+
     /**
      * Tab order of the form tabs (ADR 015): the lowest one opens first. Gaps leave room for host tabs.
      */
+    public const int TAB_OVERVIEW = 512;
+
     public const int TAB_STEPS = 1024;
 
     public const int TAB_SETTINGS = 2048;

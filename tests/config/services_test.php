@@ -16,6 +16,10 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverview;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewBlockInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormWarnings;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
@@ -34,6 +38,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormRegisteringSec
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler;
+use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
 use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController;
 use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
@@ -46,6 +51,9 @@ use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverview
 use Yiggle\FormWizardBundle\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
@@ -113,6 +121,18 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
     $services->set(FormSettingsSections::class)
         ->autowire();
+    // The overview contributions, tagged by hand: the test kernel runs without Sulu's admin registration.
+    $services->set(FormOverview::class);
+    $services->set(FormWarnings::class)
+        ->tag(FormOverviewWarningsInterface::TAG);
+    $services->set(CapacityWarnings::class)
+        ->tag(FormOverviewWarningsInterface::TAG);
+    $services->set(RegistrationsBlock::class)
+        ->tag(FormOverviewBlockInterface::TAG);
+    $services->set(LatestSubmissionsBlock::class)
+        ->tag(FormOverviewBlockInterface::TAG);
+    $services->set(FormOverviewAdminController::class)
+        ->tag('controller.service_arguments');
 
     $services->set(WizardFormListColumns::class)
         ->autowire();

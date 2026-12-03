@@ -49,3 +49,7 @@ admin_form_preview_link_controller:
 admin_webhook_integrations_controller:
     resource: ../../src/Webhook/UserInterface/Controller/Admin/WebhookIntegrationsAdminController.php
     type: attribute
+
+admin_form_overview_controller:
+    resource: ../../src/Form/UserInterface/Controller/Admin/FormOverviewAdminController.php
+    type: attribute

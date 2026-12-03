@@ -20,9 +20,38 @@ yiggle_form_wizard:
       forms: 'Yiggle Form Wizard'
       manage: Formulieren
     tabs:
+      overview: 'Overzicht'
       steps: 'Stappen & velden'
       settings: 'Instellingen'
       email: E-mails
+    overview:
+      status_title: 'Status'
+      closes_on: 'Open tot {date}'
+      never_closes: 'Sluit nooit'
+      warnings_title: 'Vraagt je aandacht'
+      no_warnings: 'Niets vraagt je aandacht.'
+      fix: 'Oplossen'
+      registrations_title: 'Inschrijvingen'
+      registrations_count: '{taken, plural, one {# inschrijving} other {# inschrijvingen}}'
+      registrations_of_max: '{taken} van {max} plaatsen bezet'
+      latest_title: 'Laatste inzendingen'
+      latest_empty: 'Nog geen inzendingen.'
+      all_submissions: 'Alle inzendingen ({count})'
+      settings_title: 'Instellingen in het kort'
+      other_tab: 'Overig'
+      change: 'Wijzigen'
+      empty_title: 'Dit formulier heeft nog geen vragen'
+      empty_text: 'Voeg een stap toe met de vragen die bezoekers beantwoorden. Pas dan kan het formulier online.'
+      add_first: 'Voeg de eerste vraag toe'
+      load_error: 'Het overzicht kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
+      warnings:
+        draft: 'Het formulier is een concept: bezoekers zien het niet.'
+        no_steps: 'Het formulier heeft nog geen vragen.'
+        step_problems: '{count, plural, one {Eén ding in de stappen en velden vraagt aandacht} other {# dingen in de stappen en velden vragen aandacht}}.'
+        no_receivers: 'Niemand ontvangt de mail voor je organisatie.'
+        closed: 'De sluitingsdatum is voorbij: niemand kan zich nog inschrijven.'
+        full: 'Alle {max} plaatsen zijn bezet: niemand kan zich nog inschrijven.'
+        no_provider: 'Betalen staat aan, maar er is nog geen betaalmanier klaar.'
     settings:
       section_change: 'Wijzigen'
       section_close: 'Sluiten'

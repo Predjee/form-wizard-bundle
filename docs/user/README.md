@@ -7,6 +7,7 @@
 |------|--------|
 | [Installation](installation.md) | Composer, recipe, migrations, admin build, Messenger worker, cron |
 | [Configuration](configuration.md) | Every option, when to change it, mail and upload storage |
+| [Form overview](form-overview.md) | The *Overview* tab of a form: status, registrations, latest submissions, warnings |
 | [Building forms](building-forms.md) | Steps, fields, repeatable groups, conditions, mails, payments |
 | [Integrations](integrations.md) | Sending submissions to other systems (webhooks), test messages, secrets, payload |
 | [Submissions](submissions.md) | List, detail, export filters, retention and purging |
