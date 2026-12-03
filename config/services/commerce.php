@@ -8,6 +8,7 @@ use Mollie\Api\MollieApiClient;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
@@ -117,6 +118,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(DiscountHolderInterface::class, SessionDiscountHolder::class);
     $services->alias(FormPaymentSettingsRepositoryInterface::class, FormPaymentSettingsRepository::class);
     $services->alias(SubmissionPaymentRepositoryInterface::class, SubmissionPaymentRepository::class);
+    $services->alias(LatestPaymentStatusesInterface::class, SubmissionPaymentRepository::class);
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
 
     if ($config['enable_sulu']) {

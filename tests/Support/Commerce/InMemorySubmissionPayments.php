@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Support\Commerce;
 
+use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
-final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInterface
+final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInterface, LatestPaymentStatusesInterface
 {
     /**
      * Payments listed here lose the claim, as if a concurrent request changed their status first.
@@ -56,6 +57,20 @@ final class InMemorySubmissionPayments implements SubmissionPaymentRepositoryInt
         $payments = $this->paymentsOf($submission);
 
         return $payments === [] ? null : $payments[array_key_last($payments)];
+    }
+
+    #[\Override]
+    public function latestStatusesOf(array $submissionUuids): array
+    {
+        $latest = [];
+        foreach ($this->payments as $payment) {
+            $uuid = $payment->getSubmission()->getUuid();
+            if (\in_array($uuid, $submissionUuids, true)) {
+                $latest[$uuid] = $payment->getStatus();
+            }
+        }
+
+        return $latest;
     }
 
     #[\Override]

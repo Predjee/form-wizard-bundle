@@ -24,7 +24,11 @@ interface SubmissionExportColumnsInterface
     public function headers(WizardFormInterface $form): array;
 
     /**
-     * @return array<string, string> cell per header returned by headers()
+     * Cells for one export batch at a time, so a column can look up what it needs once per batch.
+     *
+     * @param list<WizardSubmissionInterface> $submissions
+     *
+     * @return array<string, array<string, string>> per submission uuid, a cell per header returned by headers()
      */
-    public function cells(WizardFormInterface $form, WizardSubmissionInterface $submission): array;
+    public function cells(WizardFormInterface $form, array $submissions): array;
 }

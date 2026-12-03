@@ -103,8 +103,8 @@ final class WizardSubmissionExportController extends AbstractController implemen
     {
         $headers = $this->exporter->buildHeaders($form);
         $rows = (function () use ($form, $filter, $headers): \Generator {
-            foreach ($this->submissions->iterateForExport($form->getUuid(), $filter) as $submission) {
-                foreach ($this->exporter->exportRows($form, $submission, $filter) as $row) {
+            foreach ($this->submissions->batchesForExport($form->getUuid(), $filter) as $batch) {
+                foreach ($this->exporter->exportBatch($form, $batch, $filter) as $row) {
                     yield array_map(static fn (string $header): mixed => $row[$header] ?? '', $headers);
                 }
             }
@@ -122,9 +122,9 @@ final class WizardSubmissionExportController extends AbstractController implemen
     private function csv(WizardFormInterface $form, SubmissionExportFilter $filter): StreamedResponse
     {
         $headers = $this->exporter->buildHeaders($form);
-        $submissions = $this->submissions->iterateForExport($form->getUuid(), $filter);
+        $batches = $this->submissions->batchesForExport($form->getUuid(), $filter);
 
-        $response = new StreamedResponse(function () use ($headers, $submissions, $form, $filter): void {
+        $response = new StreamedResponse(function () use ($headers, $batches, $form, $filter): void {
             $handle = fopen('php://output', 'wb');
             if (! \is_resource($handle)) {
                 throw new \RuntimeException('Unable to open output stream for CSV export.');
@@ -133,8 +133,8 @@ final class WizardSubmissionExportController extends AbstractController implemen
             fwrite($handle, "\xEF\xBB\xBF");
             fputcsv($handle, array_map($this->cellSanitizer->sanitize(...), $headers), ';', escape: '\\');
 
-            foreach ($submissions as $submission) {
-                foreach ($this->exporter->exportRows($form, $submission, $filter) as $row) {
+            foreach ($batches as $batch) {
+                foreach ($this->exporter->exportBatch($form, $batch, $filter) as $row) {
                     $line = [];
                     foreach ($headers as $header) {
                         $line[] = $this->cellSanitizer->sanitize(SubmissionCsvExporter::formatCell($row[$header] ?? ''));

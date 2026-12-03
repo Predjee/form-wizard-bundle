@@ -72,6 +72,7 @@ use Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListener;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
+use Yiggle\FormWizardBundle\Tests\Support\Shared\QueryCounter;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingCacheManager;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
 use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
@@ -87,6 +88,9 @@ return static function (ContainerConfigurator $container): void {
         ->public();
 
     $services->set(SubmissionCsvExporter::class);
+
+    $services->set(QueryCounter::class)
+        ->tag('doctrine.middleware');
 
     $services->set(WizardSubmissionCreator::class);
 

@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
@@ -16,7 +17,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  *
  * @extends ServiceEntityRepository<SubmissionPayment>
  */
-final class SubmissionPaymentRepository extends ServiceEntityRepository implements SubmissionPaymentRepositoryInterface
+final class SubmissionPaymentRepository extends ServiceEntityRepository implements SubmissionPaymentRepositoryInterface, LatestPaymentStatusesInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -57,6 +58,31 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
         $payments = $this->paymentsOf($submission);
 
         return $payments === [] ? null : $payments[array_key_last($payments)];
+    }
+
+    #[\Override]
+    public function latestStatusesOf(array $submissionUuids): array
+    {
+        if ($submissionUuids === []) {
+            return [];
+        }
+
+        /** @var list<array{submission: string, status: PaymentStatus|string}> $rows */
+        $rows = $this->createQueryBuilder('p')
+            ->select('IDENTITY(p.submission) AS submission', 'p.status AS status')
+            ->andWhere('p.submission IN (:submissions)')
+            ->setParameter('submissions', $submissionUuids)
+            ->orderBy('p.createdAt', 'ASC')
+            ->addOrderBy('p.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+
+        $latest = [];
+        foreach ($rows as $row) {
+            $latest[$row['submission']] = $row['status'] instanceof PaymentStatus ? $row['status'] : PaymentStatus::from($row['status']);
+        }
+
+        return $latest;
     }
 
     #[\Override]

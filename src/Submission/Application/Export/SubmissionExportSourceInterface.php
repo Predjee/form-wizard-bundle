@@ -7,14 +7,15 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Export;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * Streams the submissions of one form that match an export filter.
+ * Streams the submissions of one form that match an export filter, oldest first, in batches. A batch is released
+ * once the next one is asked for, so memory stays flat however many submissions the form has.
  *
  * @internal
  */
 interface SubmissionExportSourceInterface
 {
     /**
-     * @return iterable<WizardSubmissionInterface>
+     * @return iterable<list<WizardSubmissionInterface>> non-empty batches
      */
-    public function iterateForExport(string $formUuid, SubmissionExportFilter $filter): iterable;
+    public function batchesForExport(string $formUuid, SubmissionExportFilter $filter): iterable;
 }

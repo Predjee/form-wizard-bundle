@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -29,6 +30,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionReposit
  */
 class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface, SubmissionAnswerSourceInterface
 {
+    private const int EXPORT_BATCH = 200;
+
     /**
      * @param class-string<BaseWizardSubmission> $entityClass
      */
@@ -95,35 +98,32 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
     }
 
     /**
-     * @return iterable<WizardSubmissionInterface>
+     * Pages by (createdAt, uuid) instead of an offset, so every batch costs one indexed query, and detaches each
+     * batch before loading the next.
+     *
+     * @return iterable<list<WizardSubmissionInterface>>
      *
      * @internal port of the CSV export, not part of the repository's public API
      */
-    public function iterateForExport(string $formUuid, SubmissionExportFilter $filter): iterable
+    public function batchesForExport(string $formUuid, SubmissionExportFilter $filter): iterable
     {
-        $qb = $this->createQueryBuilder('s')
-            ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->setParameter('formUuid', $formUuid)
-            ->orderBy('s.createdAt', 'ASC');
+        $em = $this->getEntityManager();
+        $after = null;
 
-        if ($filter->from !== null) {
-            $qb->andWhere('s.createdAt >= :from')->setParameter('from', $filter->from);
-        }
-        if ($filter->until !== null) {
-            $qb->andWhere('s.createdAt < :until')->setParameter('until', $filter->until);
-        }
-        if ($filter->statuses !== []) {
-            $qb->andWhere('s.status IN (:statuses)')
-                ->setParameter('statuses', array_map(static fn (SubmissionStatus $status): string => $status->value, $filter->statuses));
-        }
-        if ($filter->minTotalCents !== null) {
-            $qb->andWhere('COALESCE(s.totalAmountCents, 0) >= :minTotal')->setParameter('minTotal', $filter->minTotalCents);
-        }
-        if ($filter->maxTotalCents !== null) {
-            $qb->andWhere('COALESCE(s.totalAmountCents, 0) <= :maxTotal')->setParameter('maxTotal', $filter->maxTotalCents);
-        }
+        do {
+            $batch = $this->exportBatchAfter($formUuid, $filter, $after);
+            if ($batch === []) {
+                return;
+            }
 
-        return $qb->getQuery()->toIterable();
+            yield $batch;
+
+            $last = $batch[array_key_last($batch)];
+            $after = [$last->getCreatedAt(), $last->getUuid()];
+            foreach ($batch as $submission) {
+                $em->detach($submission);
+            }
+        } while (\count($batch) === self::EXPORT_BATCH);
     }
 
     /**
@@ -186,5 +186,45 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
         }
 
         return $qb->getQuery()->toIterable();
+    }
+
+    /**
+     * @param array{\DateTimeImmutable, string}|null $after
+     *
+     * @return list<WizardSubmissionInterface>
+     */
+    private function exportBatchAfter(string $formUuid, SubmissionExportFilter $filter, ?array $after): array
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->setParameter('formUuid', $formUuid)
+            ->orderBy('s.createdAt', 'ASC')
+            ->addOrderBy('s.uuid', 'ASC')
+            ->setMaxResults(self::EXPORT_BATCH);
+
+        if ($after !== null) {
+            $qb->andWhere('s.createdAt > :afterCreated OR (s.createdAt = :afterCreated AND s.uuid > :afterUuid)')
+                ->setParameter('afterCreated', $after[0], Types::DATETIME_IMMUTABLE)
+                ->setParameter('afterUuid', $after[1]);
+        }
+        if ($filter->from !== null) {
+            $qb->andWhere('s.createdAt >= :from')->setParameter('from', $filter->from);
+        }
+        if ($filter->until !== null) {
+            $qb->andWhere('s.createdAt < :until')->setParameter('until', $filter->until);
+        }
+        if ($filter->statuses !== []) {
+            $qb->andWhere('s.status IN (:statuses)')
+                ->setParameter('statuses', array_map(static fn (SubmissionStatus $status): string => $status->value, $filter->statuses));
+        }
+        if ($filter->minTotalCents !== null) {
+            $qb->andWhere('COALESCE(s.totalAmountCents, 0) >= :minTotal')->setParameter('minTotal', $filter->minTotalCents);
+        }
+        if ($filter->maxTotalCents !== null) {
+            $qb->andWhere('COALESCE(s.totalAmountCents, 0) <= :maxTotal')->setParameter('maxTotal', $filter->maxTotalCents);
+        }
+
+        /** @var list<WizardSubmissionInterface> */
+        return $qb->getQuery()->getResult();
     }
 }

@@ -106,6 +106,46 @@ final readonly class SubmissionCsvExporter
      */
     public function exportRows(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter): array
     {
+        return iterator_to_array($this->exportBatch($wizard, [$submission], $filter), false);
+    }
+
+    /**
+     * The rows of a batch of submissions, in order. Extra columns are looked up once for the whole batch.
+     *
+     * @param list<WizardSubmissionInterface> $submissions
+     *
+     * @return \Generator<int, array<string, string|\DateTimeImmutable|ExportAmount>>
+     */
+    public function exportBatch(WizardFormInterface $wizard, array $submissions, SubmissionExportFilter $filter): \Generator
+    {
+        $extraCells = [];
+        foreach ($this->columns as $columns) {
+            foreach ($columns->cells($wizard, $submissions) as $uuid => $cells) {
+                $extraCells[$uuid] = [...$extraCells[$uuid] ?? [], ...$cells];
+            }
+        }
+
+        foreach ($submissions as $submission) {
+            yield from $this->rowsOf($wizard, $submission, $filter, $extraCells[$submission->getUuid()] ?? []);
+        }
+    }
+
+    public static function formatCell(string|\DateTimeImmutable|ExportAmount $value): string
+    {
+        return match (true) {
+            $value instanceof \DateTimeImmutable => $value->format('d-m-Y H:i'),
+            $value instanceof ExportAmount => $value->format(),
+            default => $value,
+        };
+    }
+
+    /**
+     * @param array<string, string> $extraCells
+     *
+     * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
+     */
+    private function rowsOf(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter, array $extraCells): array
+    {
         $hasPayment = $this->commerce->collectsPayment($wizard);
 
         $data = $submission->getData();
@@ -137,9 +177,7 @@ final readonly class SubmissionCsvExporter
             $staticRow[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatCents());
             $staticRow[$this->trans('submission.csv.status')] = $this->trans('submission.status.' . $submission->getStatus()->value);
         }
-        foreach ($this->columns as $columns) {
-            $staticRow = [...$staticRow, ...$columns->cells($wizard, $submission)];
-        }
+        $staticRow = [...$staticRow, ...$extraCells];
 
         /** @var array<int, array<string, string|ExportAmount>> $nestedRows */
         $nestedRows = [];
@@ -236,15 +274,6 @@ final readonly class SubmissionCsvExporter
                 static fn (array $row): array => array_merge($staticRow, $row),
                 $nestedRows
             );
-    }
-
-    public static function formatCell(string|\DateTimeImmutable|ExportAmount $value): string
-    {
-        return match (true) {
-            $value instanceof \DateTimeImmutable => $value->format('d-m-Y H:i'),
-            $value instanceof ExportAmount => $value->format(),
-            default => $value,
-        };
     }
 
     /**

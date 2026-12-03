@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportColumnsInterface;
@@ -21,7 +20,7 @@ final readonly class PaymentStatusExportColumns implements SubmissionExportColum
     private const string DOMAIN = 'yiggle_form_wizard';
 
     public function __construct(
-        private SubmissionPaymentRepositoryInterface $payments,
+        private LatestPaymentStatusesInterface $payments,
         private CommerceFeature $commerce,
         private TranslatorInterface $translator,
     ) {
@@ -34,16 +33,24 @@ final readonly class PaymentStatusExportColumns implements SubmissionExportColum
     }
 
     #[\Override]
-    public function cells(WizardFormInterface $form, WizardSubmissionInterface $submission): array
+    public function cells(WizardFormInterface $form, array $submissions): array
     {
-        if (! $this->commerce->collectsPayment($form)) {
+        if (! $this->commerce->collectsPayment($form) || $submissions === []) {
             return [];
         }
-        $payment = $this->payments->latestOf($submission);
+        $uuids = array_map(static fn (WizardSubmissionInterface $submission): string => $submission->getUuid(), $submissions);
+        $statuses = $this->payments->latestStatusesOf($uuids);
+        $header = $this->header();
 
-        return [
-            $this->header() => $payment === null ? '' : $this->trans('commerce.payment_status.' . $payment->getStatus()->value),
-        ];
+        $cells = [];
+        foreach ($uuids as $uuid) {
+            $status = $statuses[$uuid] ?? null;
+            $cells[$uuid] = [
+                $header => $status === null ? '' : $this->trans('commerce.payment_status.' . $status->value),
+            ];
+        }
+
+        return $cells;
     }
 
     private function header(): string
