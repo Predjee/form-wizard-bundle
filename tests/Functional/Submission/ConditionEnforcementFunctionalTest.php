@@ -75,6 +75,29 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         self::assertSame(0, $this->em->getRepository(WizardSubmission::class)->count([]));
     }
 
+    public function testFailedStepRendersAnErrorSummaryLinkedToItsFields(): void
+    {
+        $wizard = $this->wizard();
+        $step = new WizardStep('contact');
+        $wizard->addStep($step);
+        $this->field($step, 'gate', 'checkbox', 0);
+        $this->conditionalFields($step, 'contact');
+        $this->save($wizard);
+        $crawler = $this->client->request('GET', '/_wizard/conditional');
+        self::assertCount(0, $crawler->filter('[data-yw-error-summary]'));
+        self::assertSame('-1', $crawler->filter('[data-yw-step-heading]')->attr('tabindex'));
+
+        $crawler = $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
+            'wizard_flow[contact][gate]' => '1',
+        ]));
+
+        self::assertResponseStatusCodeSame(422);
+        $summary = $crawler->filter('[data-yw-error-summary]');
+        self::assertSame('-1', $summary->attr('tabindex'));
+        $link = $summary->filter('a')->first();
+        self::assertCount(1, $crawler->filter((string) $link->attr('href')));
+    }
+
     public function testChangingEarlierAnswerRemovesSavedValuesFromLaterSteps(): void
     {
         $wizard = $this->wizard();

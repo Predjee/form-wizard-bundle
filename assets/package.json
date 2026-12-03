@@ -27,6 +27,11 @@
         "fetch": "eager",
         "enabled": true
       },
+      "step-focus": {
+        "main": "controllers/submission/step_focus_controller.js",
+        "fetch": "eager",
+        "enabled": true
+      },
       "captcha": {
         "main": "controllers/submission/captcha_controller.js",
         "fetch": "lazy",

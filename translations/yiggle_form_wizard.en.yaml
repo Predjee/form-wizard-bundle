@@ -52,6 +52,8 @@ yiggle_form_wizard:
       row_add: 'Add row'
       progress: 'Progress: step %current% of %count%'
       step_done: 'Done:'
+      step_announcement: 'Step %current% of %count%: %title%'
+      error_summary: 'Please check these answers'
       remove_row: 'Remove row'
       summary:
         details_title: Details

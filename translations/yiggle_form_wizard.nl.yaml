@@ -52,6 +52,8 @@ yiggle_form_wizard:
       row_add: 'Rij toevoegen'
       progress: 'Voortgang: stap %current% van %count%'
       step_done: 'Afgerond:'
+      step_announcement: 'Stap %current% van %count%: %title%'
+      error_summary: 'Controleer deze antwoorden'
       remove_row: 'Verwijder rij'
       summary:
         details_title: Details

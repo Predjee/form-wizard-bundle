@@ -6,7 +6,8 @@
     {% endif %}
 
     <div class="{{ yw_class('main') }}">
-        {% include '@YiggleFormWizard/submission/wizard/_step_intro.html.twig' with { step: currentStepEntity } only %}
+        {% include '@YiggleFormWizard/submission/wizard/_error_summary.html.twig' with { form: form } only %}
+        {% include '@YiggleFormWizard/submission/wizard/_step_intro.html.twig' with { step: currentStepEntity, stepIndex: stepIndex, stepCount: stepCount } only %}
         {% include '@YiggleFormWizard/submission/wizard/_fields.html.twig' with { form: form } only %}
         {% if showReceipt %}
             {% include '@YiggleFormWizard/submission/wizard/_sidebar.html.twig' with { receipt: receipt } only %}

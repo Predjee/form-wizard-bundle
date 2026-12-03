@@ -507,6 +507,37 @@
     display: none;
 }
 
+.yw-shell .yw-error-summary {
+    margin: 0 0 1.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--yw-danger-bg);
+    border: 1px solid var(--yw-danger-border);
+    border-radius: var(--yw-radius-md);
+    color: var(--yw-danger);
+}
+
+.yw-shell .yw-error-summary-title {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}
+
+.yw-shell .yw-error-summary-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    font-size: 0.875rem;
+}
+
+.yw-shell .yw-error-summary-list a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+/* Focus moves here after a step change; only keyboard users need the outline. */
+.yw-shell [data-yw-step-heading]:focus:not(:focus-visible),
+.yw-shell .yw-error-summary:focus:not(:focus-visible) {
+    outline: none;
+}
+
 /* ==========================================================================
    Field error states
    ========================================================================== */

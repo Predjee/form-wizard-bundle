@@ -13,6 +13,7 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). Flex adds 
 | `field-validation` | `yiggle--form-wizard-bundle--field-validation` | eager | Validates a field while the visitor types and when it loses focus, and shows the errors in `.yw-errors`. |
 | `receipt-trigger` | `yiggle--form-wizard-bundle--receipt-trigger` | eager | Refreshes the receipt when a priced answer changes. Commerce only. |
 | `repeatable` | `yw-repeatable` | eager | Adds and removes rows of a repeatable group. |
+| `step-focus` | `yiggle--form-wizard-bundle--step-focus` | eager | After a step change moves focus to the step heading, or to the error summary after a failed validation, and announces "Step x of y: title". |
 | `captcha` | `yiggle--form-wizard-bundle--captcha` | lazy | Loads and renders the Turnstile widget. |
 
 `yw_form_attributes()` puts the first three on the wizard's `<form>`; the others sit on their own elements.

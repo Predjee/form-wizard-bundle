@@ -17,6 +17,10 @@
         "enabled": true,
         "fetch": "eager"
       },
+      "step-focus": {
+        "enabled": true,
+        "fetch": "eager"
+      },
       "captcha": {
         "enabled": true,
         "fetch": "lazy"

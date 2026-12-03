@@ -31,6 +31,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/wizard/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: yw_form_attributes(wizardId) })` |
 | `submission/wizard/_header.html.twig` | Progress segments and stepper |
 | `submission/wizard/_step_intro.html.twig` | Step title (`yw_heading()`) and instruction |
+| `submission/wizard/_error_summary.html.twig` | List of the step's errors after a failed validation, each linked to its field |
 | `submission/wizard/_fields.html.twig` | Field grid of the current step |
 | `submission/wizard/_actions.html.twig` | Back / next / finish / reset buttons |
 | `submission/wizard/_sidebar.html.twig`; `commerce/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt (one partial for sidebar, mobile `<details>` and streams) |
@@ -57,6 +58,7 @@ stay auto-escaped.
 - Every field has an error container `.yw-errors` with id `{id}_errors`, also when empty; live validation streams `update` it.
 - Visibility rules use `data-yw-condition*` / `data-yw-option-condition` on rows and options; a choice input sits inside its `<label>`.
 - The step overview follows visibility rules live through `header[data-yw-stepper]`: segments and stepper items carry `data-yw-step`, later conditional steps `data-yw-step-condition` (rendered `hidden` while skipped), step numbers sit in `[data-yw-step-number]` and the total in `[data-yw-stepper-total]`. An overridden `_header.html.twig` without these attributes keeps the overview static until the next step.
+- `_widget.html.twig` wraps the Turbo frame in the `step-focus` controller with an `aria-live` announcer next to the frame. After a frame render focus moves to `[data-yw-error-summary]`, otherwise to the step heading `[data-yw-step-heading]` (`tabindex="-1"`), whose `data-yw-step-announcement` ("Step 2 of 3: title") is announced. Keep both attributes and `tabindex="-1"` in an overridden `_step_intro.html.twig` or `_error_summary.html.twig`.
 - Repeatable groups use `data-controller="yw-repeatable"` and `data-yw-repeatable-*` targets.
 - Receipt containers: `#wizard-receipt-container`, `#wizard-receipt-container-mobile`, `#wizard-receipt-mobile-body`.
 - Live validation listens to every `input`, `select` and `textarea` inside `.yw-field`, so your own input classes are fine.
@@ -98,6 +100,10 @@ stay auto-escaped.
 | `help` | `yw-help` |
 | `errors` | `yw-errors` |
 | `error` | `yw-error` |
+| `error_summary` | `yw-error-summary` |
+| `error_summary_title` | `yw-error-summary-title` |
+| `error_summary_list` | `yw-error-summary-list` |
+| `error_summary_item` | `yw-error-summary-item` |
 | `choices` | `yw-selection-cards-container` |
 | `choice` | `yw-selection-card` |
 | `choice_input` | `yw-selection-input` |

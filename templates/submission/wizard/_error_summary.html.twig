@@ -1,0 +1,32 @@
+{% trans_default_domain 'yiggle_form_wizard' %}
+
+{% macro items(view) %}
+    {%- set label = view.vars.label -%}
+    {%- if label is not empty and view.vars.translation_domain is not same as(false) -%}
+        {%- set label = label|trans(view.vars.label_translation_parameters|default({}), view.vars.translation_domain) -%}
+    {%- endif -%}
+    {%- for error in view.vars.errors -%}
+        <li class="{{ yw_class('error_summary_item') }}">
+            {%- if label is not empty -%}
+                <a href="#{{ view.vars.id }}">{{ label }}: {{ error.message }}</a>
+            {%- else -%}
+                {{ error.message }}
+            {%- endif -%}
+        </li>
+    {%- endfor -%}
+    {%- for child in view -%}
+        {%- if child.vars.name not in ['navigator', '_token'] -%}
+            {{- _self.items(child) -}}
+        {%- endif -%}
+    {%- endfor -%}
+{% endmacro %}
+
+{%- if not form.vars.valid -%}
+    {%- set items -%}{{ _self.items(form) }}{%- endset -%}
+    {%- if items|trim is not empty -%}
+        <div class="{{ yw_class('error_summary') }}" tabindex="-1" aria-labelledby="{{ form.vars.id }}_error_summary" data-yw-error-summary>
+            <p class="{{ yw_class('error_summary_title') }}" id="{{ form.vars.id }}_error_summary">{{ 'yiggle_form_wizard.submission.wizard.error_summary'|trans }}</p>
+            <ul class="{{ yw_class('error_summary_list') }}">{{ items }}</ul>
+        </div>
+    {%- endif -%}
+{%- endif -%}
