@@ -68,6 +68,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 - Payment settings and payment mails are read and saved in a Sulu host: their admin sections were never tagged there, as the interface sat in a directory the container does not scan.
 - A new form starts as *Draft* instead of *Online*, so the overview no longer says *Online* while asking for a first question. A form can only be set *Online* once it has a question; otherwise *Status* shows *The form can only go online once it has a question.* Existing forms do not change; API clients that create forms see [UPGRADE.md](UPGRADE.md).
 - The *Status* column in *Forms* shows *Draft* or *Online* again, and *Places* shows "12 of 50 places taken" instead of the bare maximum: the extra forms list columns were never tagged in a Sulu host, for the same reason.
+- *Preview* shows a form in the form's own language (banner, buttons, step navigation and validation messages) instead of the browser or admin language.
 
 ## [0.5.0] - 2026-12-03
 

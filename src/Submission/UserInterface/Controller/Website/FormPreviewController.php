@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\FormPreviewAccess;
 
@@ -29,6 +31,8 @@ final class FormPreviewController extends AbstractController
         private readonly FormPreviewAccess $access,
         #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
         private readonly UriSigner $uriSigner,
+        private readonly WizardFormRepositoryInterface $forms,
+        private readonly FormLocale $locale,
     ) {
     }
 
@@ -52,6 +56,16 @@ final class FormPreviewController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        $form = $this->forms->findByUuid($id) ?? throw $this->createNotFoundException();
+
+        // The preview route lies outside any webspace, so without this it follows the browser or admin locale (ADR 001).
+        $request->setLocale($this->locale->of($form));
+
+        return $this->locale->run($form, fn (): Response => $this->preview($request, $id, $url));
+    }
+
+    private function preview(Request $request, string $id, string $url): Response
+    {
         $result = $this->wizardRuntime->run($request, $id, preview: true);
         if ($result->notFound) {
             throw $this->createNotFoundException();

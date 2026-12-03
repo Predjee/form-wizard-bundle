@@ -99,6 +99,30 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
         self::assertCount(0, $crawler->filter('button[name$="[finish]"]'));
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function formLocales(): iterable
+    {
+        yield 'English form, Dutch browser' => ['en', 'nl', 'Preview'];
+        yield 'Dutch form, English browser' => ['nl', 'en', 'Voorbeeld'];
+    }
+
+    #[DataProvider('formLocales')]
+    public function testPreviewUsesTheFormsLanguage(string $formLocale, string $browserLocale, string $label): void
+    {
+        $this->createWizard($formLocale);
+        $this->openPreview();
+
+        $crawler = $this->client->request('GET', self::PATH, server: [
+            'HTTP_ACCEPT_LANGUAGE' => $browserLocale,
+        ]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame($formLocale, $crawler->filter('html')->attr('lang'));
+        self::assertSame($label, $crawler->filter('.yw-preview-banner strong')->text());
+    }
+
     private function openPreview(): void
     {
         $this->client->request('GET', $this->signer()->sign('http://localhost' . self::PATH, time() + 300));
@@ -113,11 +137,12 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
         return $signer;
     }
 
-    private function createWizard(): void
+    private function createWizard(?string $locale = null): void
     {
         $this->client->disableReboot();
         $wizard = new WizardForm('preview-form');
         $wizard->setTitle('Preview wizard');
+        $wizard->setLocale($locale);
         $wizard->setPublished(false);
         $wizard->setMailSettings($wizard->getMailSettings()->withFromEmail('office@example.test'));
         $step = new WizardStep('contact');
