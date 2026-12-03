@@ -435,7 +435,8 @@ yiggle_form_wizard:
         exempt: Exempt
         excludes: 'Prices are entered excluding VAT'
     status: Status
-    status_info: 'Online: visitors can view and submit this form. Draft: only shown as a preview.'
+    status_info: 'Online: visitors can view and submit this form. Draft: only shown as a preview. The form can only go online once it has a question.'
+    status_needs_questions: 'The form can only go online once it has a question.'
     status_draft: Draft
     status_online: Online
     captcha: 'Ask for a captcha'

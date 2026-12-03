@@ -7,7 +7,10 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 
 final class FormGeneralSectionTest extends TestCase
@@ -54,7 +57,7 @@ final class FormGeneralSectionTest extends TestCase
     #[DataProvider('statusUpdates')]
     public function testStatusUpdates(bool $initial, array $payload, bool $expected): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = self::withQuestion();
         $wizard->setPublished($initial);
 
         new FormGeneralSection()->write($wizard, $payload);
@@ -119,5 +122,78 @@ final class FormGeneralSectionTest extends TestCase
         new FormGeneralSection()->write(new WizardForm('wizard'), [
             'enabled' => 'yes',
         ]);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('onlineRequests')]
+    public function testAFormWithoutQuestionsCannotGoOnline(bool $initial, array $payload): void
+    {
+        $wizard = new WizardForm('wizard');
+        $wizard->addStep(new WizardStep('step'));
+        $wizard->setPublished($initial);
+
+        try {
+            new FormGeneralSection()->write($wizard, $payload);
+            self::fail('A form without questions went online.');
+        } catch (InvalidWizardDefinition $exception) {
+            self::assertSame('status', $exception->property);
+            self::assertSame('yiggle_form_wizard.form.status_needs_questions', $exception->getMessage());
+        }
+
+        self::assertSame($initial, $wizard->isPublished());
+    }
+
+    /**
+     * @return iterable<string, array{bool, array<string, mixed>}>
+     */
+    public static function onlineRequests(): iterable
+    {
+        yield 'status online' => [false, [
+            'status' => 'online',
+        ]];
+        yield 'old key publishes' => [false, [
+            'published' => true,
+        ]];
+        yield 'an online form without questions is saved as online' => [true, [
+            'status' => 'online',
+        ]];
+    }
+
+    public function testAFormWithoutQuestionsKeepsItsStatusWhenNoneIsSent(): void
+    {
+        $wizard = new WizardForm('wizard');
+
+        new FormGeneralSection()->write($wizard, [
+            'locale' => 'nl',
+        ]);
+
+        self::assertTrue($wizard->isPublished());
+    }
+
+    public function testAFormWithoutQuestionsCanBeADraft(): void
+    {
+        $wizard = new WizardForm('wizard');
+
+        new FormGeneralSection()->write($wizard, [
+            'status' => 'draft',
+        ]);
+
+        self::assertFalse($wizard->isPublished());
+    }
+
+    private static function withQuestion(): WizardForm
+    {
+        $wizard = new WizardForm('wizard');
+        $step = new WizardStep('step');
+        $wizard->addStep($step);
+        $field = new WizardField('field');
+        $field->setName('name');
+        $field->setLabel('Name');
+        $field->setType('text');
+        $step->addStepField(new WizardStepField($step, $field, 'step-field'));
+
+        return $wizard;
     }
 }

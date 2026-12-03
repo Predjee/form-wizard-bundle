@@ -21,7 +21,7 @@ A form without questions shows **Add the first question** instead of registratio
 
 | Warning | What it means | Where you fix it |
 |---------|---------------|------------------|
-| The form is a draft | Visitors cannot see the form, only the preview works. | *Settings* → *General*: set *Status* to *Online*. |
+| The form is a draft | Visitors cannot see the form, only the preview works. A new form is a draft until you put it online. | *Settings* → *General*: set *Status* to *Online*; this needs at least one question. |
 | The form has no questions yet | There is no step, so there is nothing to fill in. | *Steps & fields* |
 | Things in the steps and fields need a look | The steps contain problems, such as an empty step, a field without a label or a rule pointing to a deleted field. The problems bar on *Steps & fields* lists them. | *Steps & fields* |
 | Nobody receives the mail for your organisation | The mail to your organisation is on, but has no receivers, so nobody hears about new submissions. | *Emails* → *Mail to your organisation*: add a receiver or switch the mail off. |

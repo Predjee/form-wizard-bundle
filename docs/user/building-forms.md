@@ -23,8 +23,8 @@ existing form as well. The tabs follow the work: steps and fields, settings, mai
 
 The *Settings* tab holds what applies to the whole form, grouped by task:
 
-- **General:** title, **status** (*Draft* or *Online*) and **language**. A draft form shows nothing on the website and
-  accepts no submissions; submissions stay. A form has one language: everything you type is stored once, not per Sulu
+- **General:** title, **status** (*Draft* or *Online*) and **language**. A new form starts as a draft and can only go
+  online once it has a question. A draft form shows nothing on the website and accepts no submissions; submissions stay. A form has one language: everything you type is stored once, not per Sulu
   locale, and mails sent in the background use that language. For a site in two languages, create one form per
   language. Why: [ADR 001](../adr/001-one-language-per-form.md).
 - **Registering:** *Limit the number of registrations* and *Close the form on a date*, each a switch that shows its

@@ -34,6 +34,8 @@ final readonly class CreateWizardFormMessageHandler
         // Registered first: sections of other contexts store entities that take the form's identity.
         $form = $this->factory->createNew();
         $this->forms->add($form);
+        // A new form has no questions yet, so it cannot be online (FW-926).
+        $form->setPublished(false);
         $this->updater->apply($form, $message->input, $message->payload);
         $this->activity->record(FormActivity::created($form->getUuid(), $form->getTitle(), $message->payload));
 

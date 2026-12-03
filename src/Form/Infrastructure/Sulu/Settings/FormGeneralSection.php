@@ -62,7 +62,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
         $section->text('title', 'yiggle_form_wizard.form.title')->required()->colspan(8);
         $section->singleSelect('status', 'yiggle_form_wizard.form.status')->colspan(4)
             ->help('yiggle_form_wizard.form.status_info')
-            ->defaultValue(self::STATUS_ONLINE)
+            ->defaultValue(self::STATUS_DRAFT)
             ->choices([
                 self::STATUS_DRAFT => 'yiggle_form_wizard.form.status_draft',
                 self::STATUS_ONLINE => 'yiggle_form_wizard.form.status_online',
@@ -89,7 +89,14 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     public function write(WizardFormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
-        $form->setPublished($this->published($values->string('status'), $values->bool('published'), $form->isPublished()));
+        $status = $values->string('status');
+        $published = $values->bool('published');
+        $online = $this->published($status, $published, $form->isPublished());
+        if ($online && ($status !== null || $published !== null) && ! $this->hasQuestions($form)) {
+            throw InvalidWizardDefinition::forSetting('status', 'yiggle_form_wizard.form.status_needs_questions');
+        }
+
+        $form->setPublished($online);
         $enabled = $values->bool('enabled');
         if ($enabled !== null) {
             $form->setEnabled($enabled);
@@ -105,6 +112,17 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
             null => $published ?? $current,
             default => throw new InvalidWizardDefinition(\sprintf('"%s" is not a status.', $status), property: 'status'),
         };
+    }
+
+    private function hasQuestions(WizardFormInterface $form): bool
+    {
+        foreach ($form->getOrderedSteps() as $step) {
+            if ($step->getStepFields() !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

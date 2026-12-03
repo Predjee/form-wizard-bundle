@@ -435,7 +435,8 @@ yiggle_form_wizard:
         exempt: Vrijgesteld
         excludes: 'Prijzen zijn exclusief btw ingevoerd'
     status: Status
-    status_info: 'Online: bezoekers kunnen dit formulier bekijken en invullen. Concept: alleen te zien als voorbeeld.'
+    status_info: 'Online: bezoekers kunnen dit formulier bekijken en invullen. Concept: alleen te zien als voorbeeld. Het formulier kan pas online als het een vraag heeft.'
+    status_needs_questions: 'Het formulier kan pas online als het een vraag heeft.'
     status_draft: Concept
     status_online: Online
     captcha: 'Vraag om een captcha'

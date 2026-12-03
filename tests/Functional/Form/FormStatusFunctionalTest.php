@@ -14,6 +14,7 @@ use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 
 /**
  * One status (Draft / Online) on `published`; the old `published` and `enabled` keys keep working (FW-952).
+ * A new form starts as a draft and cannot go online without questions (FW-926).
  */
 final class FormStatusFunctionalTest extends FunctionalTestCase
 {
@@ -64,6 +65,42 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
         $this->send('PUT', '/admin/api/fw/forms/' . self::ID, [
             ...$this->detail(),
             'status' => 'archived',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('status', $this->json()['property']);
+    }
+
+    public function testANewFormIsADraftAndCannotGoOnlineWithoutQuestions(): void
+    {
+        $this->client->disableReboot();
+        $this->send('POST', '/admin/api/fw/forms', [
+            'title' => 'New form',
+        ]);
+        self::assertResponseIsSuccessful();
+        $form = $this->json();
+        self::assertSame('draft', $form['status']);
+        self::assertIsString($form['id']);
+
+        $stored = $this->em->getRepository(WizardForm::class)->findOneBy([
+            'uuid' => $form['id'],
+        ]);
+        self::assertInstanceOf(WizardForm::class, $stored);
+        self::assertFalse($stored->isPublished());
+
+        $this->send('PUT', '/admin/api/fw/forms/' . $form['id'], [
+            ...$form,
+            'status' => 'online',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('status', $this->json()['property']);
+    }
+
+    public function testANewFormCannotBeAddedOnlineWithoutQuestions(): void
+    {
+        $this->send('POST', '/admin/api/fw/forms', [
+            'title' => 'New form',
+            'status' => 'online',
         ]);
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);

@@ -37,7 +37,7 @@
                     {
                         "name": "default_value",
                         "type": "string",
-                        "value": "online",
+                        "value": "draft",
                         "title": null
                     },
                     {

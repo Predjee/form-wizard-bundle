@@ -35,6 +35,8 @@ change.
 - `WizardStep::removeStepField()` no longer deletes the step field ([PHP API](#05-to-10-php-api)).
 - The form payload no longer returns `published` and `enabled`, and the forms list column `enabled` is now `status`
   ([PHP API](#05-to-10-php-api)).
+- A form created through the admin API is a draft unless the request sends `status: online`, and a form without
+  questions cannot be set online ([PHP API](#05-to-10-php-api)).
 
 ### 0.5 to 1.0: recovery
 
@@ -245,6 +247,11 @@ must also remove them from the entity manager. `WizardStepField::moveTo()` moves
 The forms list column `enabled` is now `status`, so a host list visitor or saved column setting for `enabled` needs
 updating. `WizardFormInterface::isEnabled()` and `setEnabled()` are deprecated: `enabled` never had an effect, so
 use `isPublished()`. They and the `enabled` column are removed in 2.0.
+
+**New forms start as a draft.** `POST /admin/api/fw/forms` creates a draft unless it sends `status: online` (or
+`published: true`). Setting a form online while no step has a field is refused with a 422 on `status`; a save that
+does not send a status keeps the current one, and existing forms in the database do not change. Forms created in
+PHP with `new WizardForm()` are still online by default.
 
 **Setting errors.** `InvalidWizardDefinition` takes an optional `property` (last argument) and has
 `InvalidWizardDefinition::forSetting($property, $translationKey)` for a form setting that needs a change; the 422

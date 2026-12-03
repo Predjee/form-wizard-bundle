@@ -111,7 +111,11 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
     private function createForm(array $form): string
     {
         $this->client->disableReboot();
-        $this->request('POST', '/admin/api/fw/forms', $this->encode($form));
+        // A new form starts as a draft (FW-926); the website submit needs it online.
+        $this->request('POST', '/admin/api/fw/forms', $this->encode([
+            ...$form,
+            'status' => 'online',
+        ]));
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
         $id = $this->json()['id'];
         self::assertIsString($id);
