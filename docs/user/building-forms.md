@@ -31,7 +31,7 @@ The *Details* tab holds what applies to the whole form:
 ## Steps
 
 Each step is one page of the wizard, with a title and optional instructions. Visitors move forward with *Next* and back
-with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see.
+with *Previous*; answers are kept when they go back. The progress bar only counts steps the visitor will see and updates while they answer.
 
 ## Fields
 

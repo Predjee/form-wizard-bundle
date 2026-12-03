@@ -56,6 +56,7 @@ stay auto-escaped.
 - Every field row has class `yw-field`; required checkbox/radio groups are `fieldset.yw-field[data-required-group]`.
 - Every field has an error container `.yw-errors` with id `{id}_errors`, also when empty; live validation streams `update` it.
 - Visibility rules use `data-yw-condition*` / `data-yw-option-condition` on rows and options; a choice input sits inside its `<label>`.
+- The step overview follows visibility rules live through `header[data-yw-stepper]`: segments and stepper items carry `data-yw-step`, later conditional steps `data-yw-step-condition` (rendered `hidden` while skipped), step numbers sit in `[data-yw-step-number]` and the total in `[data-yw-stepper-total]`. An overridden `_header.html.twig` without these attributes keeps the overview static until the next step.
 - Repeatable groups use `data-controller="yw-repeatable"` and `data-yw-repeatable-*` targets.
 - Receipt containers: `#wizard-receipt-container`, `#wizard-receipt-container-mobile`, `#wizard-receipt-mobile-body`.
 - Live validation listens to every `input`, `select` and `textarea` inside `.yw-field`, so your own input classes are fine.

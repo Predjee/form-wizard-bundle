@@ -2,8 +2,8 @@
 <div class="{{ yw_class('card') }}">
     {{ form_start(form, formAction|default(null) ? { action: formAction, attr: yw_form_attributes(wizardId) } : { attr: yw_form_attributes(wizardId) }) }}
 
-    {% if stepCount > 1 %}
-        {% include '@YiggleFormWizard/submission/wizard/_header.html.twig' with { stepIndex: stepIndex, stepCount: stepCount, stepsView: stepsView, wizard: wizard } only %}
+    {% if (stepperSteps|default(stepsView))|length > 1 %}
+        {% include '@YiggleFormWizard/submission/wizard/_header.html.twig' with { stepIndex: stepIndex, stepCount: stepCount, stepsView: stepsView, stepperSteps: stepperSteps|default(stepsView), stepConditions: stepConditions|default({}), wizard: wizard } only %}
     {% endif %}
 
     <div class="{{ yw_class(hasReceipt ? 'layout_with_receipt' : 'layout') }}">

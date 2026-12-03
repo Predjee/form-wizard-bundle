@@ -89,6 +89,7 @@ Changes since 0.4.2. Rebuild the Sulu admin and run `doctrine:migrations:migrate
 - Choosing a retention period other than *Default* (3, 6, 12, 24 months or *Forever*) no longer fails on save with "This value should be of type null|string": the admin sends those choices as numbers.
 - Templates under `templates/bundles/YiggleFormWizardBundle/` override the bundle templates again.
 - Finishing a wizard through skipped steps keeps the answers of the last submitted step, so its prices are charged.
+- The progress bar, stepper and step count follow visibility rules while the visitor answers, instead of catching up on the next step.
 - Submitted empty steps and unticked receipt-preview checkboxes no longer restore stale session data.
 - The host's Twig Intl extension is reused instead of registered twice.
 - Payment return screens follow the provider status, payment initiation failures no longer show success, and failed payments can be retried on the same submission.

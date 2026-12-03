@@ -75,6 +75,16 @@ final readonly class ConditionRowAttributes
     }
 
     /**
+     * Rules of one later step, so the browser can show or hide it in the step overview.
+     *
+     * @param array<string, array<string, mixed>> $visibleAnswers
+     */
+    public function forStep(string $ownStep, ConditionSet $conditions, array $visibleAnswers): string
+    {
+        return $this->encode($ownStep, $conditions, $visibleAnswers);
+    }
+
+    /**
      * Rules of the later steps, so the browser can show "Finish" instead of "Next" when all of them are skipped.
      *
      * @param list<ConditionSet> $laterSteps
