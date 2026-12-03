@@ -60,6 +60,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 - The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.
 
 ### Fixed
+- Visual form builder, field palette: *Add field* now shows the field types in their groups (*Basic*, *Choices*, *Prices*, *Text & media*, *Advanced*) with their own icons, instead of listing all of them under *Advanced*.
 - Installation guide: installing without Flex now points to the recipe files on GitHub, because the Composer package does not contain `docs/`, and says how to register the bundle.
 - Forms with a *Quantity × price* field, or a number field with both a minimum and a maximum, no longer fail with a server error on the website. They now show one message, *Enter a value from … to …*, when a value is out of range. This was broken since 0.5.0.
 - A form that the server rejects on save now shows the reason in the admin toolbar instead of a generic server error: the 422 response of the form admin API also carries the message as `detail`.

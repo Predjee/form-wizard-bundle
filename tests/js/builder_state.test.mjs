@@ -76,6 +76,20 @@ test('the palette groups field types by category in a fixed order, sorted by tit
   assert.deepEqual(groups[3].types.map((type) => type.key), ['acme_odd', 'acme_rating']);
 });
 
+test('tags in an array-like list, as Sulu\'s MobX 4 schema holds them, still place types in their group', () => {
+  const arrayLike = (items) => ({ ...items, length: items.length });
+  const observable = { step: { form: { fields: { types: {
+    text: { title: 'Text', tags: arrayLike(tag('su-pen', 'basic')) },
+    checkbox_with_price: { title: 'Checkbox (with price)', tags: arrayLike(tag('su-euro', 'price')) },
+    hidden: { title: 'Hidden', tags: arrayLike(tag('su-hide', 'advanced')) },
+  } } } } };
+
+  const groups = paletteGroups(fieldTypeCatalog(observable));
+  assert.deepEqual(groups.map((group) => group.category), ['basic', 'price', 'advanced']);
+  assert.equal(groups[1].types[0].icon, 'su-euro');
+  assert.deepEqual(paletteGroups(fieldTypeCatalog(observable), 'checkbox').map((group) => group.category), ['price']);
+});
+
 test('the palette search matches titles regardless of case and accents and drops empty groups', () => {
   const catalog = fieldTypeCatalog(types);
 

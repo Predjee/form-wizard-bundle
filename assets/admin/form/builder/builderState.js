@@ -174,7 +174,9 @@ export function fieldTypeCatalog(types) {
   const fieldTypes = types?.step?.form?.fields?.types ?? {};
 
   return Object.entries(fieldTypes).map(([key, type]) => {
-    const tag = Array.isArray(type?.tags) ? type.tags.find((candidate) => candidate?.name === PRESENTATION_TAG) : null;
+    // Sulu keeps the schema in MobX 4, whose observable arrays fail `Array.isArray`; `Array.from` accepts them.
+    const tags = type?.tags && typeof type.tags === 'object' ? Array.from(type.tags) : [];
+    const tag = tags.find((candidate) => candidate?.name === PRESENTATION_TAG);
     const icon = textOf(tag?.attributes?.icon);
     const category = textOf(tag?.attributes?.category);
 
