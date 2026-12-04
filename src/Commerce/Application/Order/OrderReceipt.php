@@ -10,7 +10,6 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 
 /**
  * The receipt an order was placed with, rebuilt from its stored lines: lines sharing a position are one receipt line.
@@ -42,9 +41,9 @@ final class OrderReceipt
         $first = $lines[0];
         $vatParts = [];
         foreach ($lines as $line) {
-            $rate = $line->getTaxRate() === null ? null : VatRate::tryFrom($line->getTaxRate());
-            if ($rate !== null) {
-                $vatParts[] = new VatPart($rate, $line->getGrossCents(), $line->getTaxCents());
+            $tax = $line->getTaxDecision();
+            if ($tax !== null) {
+                $vatParts[] = new VatPart($tax, $line->getGrossCents(), $line->getTaxCents());
             }
         }
         $discount = $first->getKind() === OrderLineKind::Discount;

@@ -6,7 +6,6 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Pricing;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\VatFormFixture;
 
@@ -36,11 +35,11 @@ final class VatReceiptTest extends TestCase
 
         $breakdown = [];
         foreach ($receipt->getVatBreakdown() as $rate) {
-            $breakdown[$rate['rate']->value] = [$rate['net'], $rate['vat'], $rate['gross']];
+            $breakdown[$rate['rate']->key()] = [$rate['net'], $rate['vat'], $rate['gross']];
         }
         self::assertSame([
-            VatRate::Standard->value => [1000, 210, 1210],
-            VatRate::Reduced->value => [500, 45, 545],
+            'standard|2100|NL|domestic' => [1000, 210, 1210],
+            'reduced|900|NL|domestic' => [500, 45, 545],
         ], $breakdown);
     }
 

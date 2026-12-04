@@ -21,6 +21,9 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    organisation mail of every confirmed submission as `admin_notification` (see [PHP API](#05-to-10-php-api)).
    `Version20261205120000` adds the empty tables `fw_orders` and `fw_order_lines`. There is no backfill: submissions
    placed before the update keep recalculating their receipt from the current form (see [PHP API](#05-to-10-php-api)).
+   `Version20261206120000` adds the empty table `fw_tax_rates`, stores a tax decision on order lines and rewrites the
+   *VAT rate* of price fields from `21`/`9`/`0` to `standard`/`reduced`/`zero` (`exempt` stays). Totals do not change;
+   imports and code that still use the old values keep working until 2.0 (see [PHP API](#05-to-10-php-api)).
 6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
    `bin/adminconsole sulu:admin:update-build`.
 7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
@@ -326,6 +329,16 @@ saw, so a later price change or a deleted option no longer changes receipts, mai
 fields with several priced options selected now show one receipt line per option instead of one line with the
 labels joined; the total is unchanged. A custom price field can offer the same with
 `ItemizedPriceFieldTypeHandlerInterface`.
+
+**Tax categories (Commerce).** A price field's `vatRate` setting holds a category (`standard`, `reduced`,
+`reduced_2`, `zero`, `exempt`) instead of a Dutch percentage; the 0.5 values are still read until 2.0. The rate follows
+from the seller's country and the order date (ADR 021). `Form\Domain\Vat\VatRate` is removed (it was `@internal`);
+the VAT breakdown of a receipt holds a `TaxDecision` under `rate`. Templates that override the receipt or the mails and
+used `vat.rate.value` now use `vat.rate.percentage` and `vat.rate.exempt`. Webhook payloads keep `rate` (`"21"`,
+`"exempt"`) and add `category`, `country` and `scheme` to each `vat` row. `TaxRateResolverInterface`,
+`SellerTaxProfileInterface`, `TaxQuestion`, `TaxCategory`, `TaxDecision` and `TaxScheme` are new `@api` types, and
+`OrderLine::getTaxDecision()` reads what an order line stores; see
+[Tax rates and decisions](docs/developer/extending/tax.md).
 
 **Removing submissions.** `WizardSubmissionRepositoryInterface::remove()` only registers the removal, like the
 form and discount code repositories (ADR 003); call `EntityManagerInterface::flush()` after it. The submission's

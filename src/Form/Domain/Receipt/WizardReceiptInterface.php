@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Form\Domain\Receipt;
 
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
 
 /**
  * @internal
@@ -38,9 +38,9 @@ interface WizardReceiptInterface
     public function hasVat(): bool;
 
     /**
-     * Amounts per VAT rate, in cents.
+     * Amounts per tax decision, in cents.
      *
-     * @return list<array{rate: VatRate, net: int, vat: int, gross: int}>
+     * @return list<array{rate: TaxDecision, net: int, vat: int, gross: int}>
      */
     public function getVatBreakdown(): array;
 

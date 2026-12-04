@@ -430,10 +430,12 @@ yiggle_form_wizard:
       vat:
         rate: Btw-tarief
         none: 'Geen btw op de bon'
-        standard: 21%
-        reduced: 9%
-        zero: 0%
-        exempt: Vrijgesteld
+        standard: 'Standaard btw'
+        reduced: 'Verlaagde btw'
+        reduced_2: 'Tweede verlaagde btw'
+        zero: Nultarief
+        exempt: 'Geen btw (vrijgesteld)'
+        with_rate: '%label% (%rate%%)'
         excludes: 'Prijzen zijn exclusief btw ingevoerd'
     status: Status
     status_info: 'Online: bezoekers kunnen dit formulier bekijken en invullen. Concept: alleen te zien als voorbeeld. Het formulier kan pas online als het een vraag heeft.'

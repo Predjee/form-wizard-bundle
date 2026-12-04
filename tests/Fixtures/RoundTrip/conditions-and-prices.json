@@ -50,7 +50,8 @@
                                     ]
                                 }
                             }
-                        ]
+                        ],
+                        "vatRate": "standard"
                     },
                     {
                         "type": "quantity_with_price",
@@ -78,7 +79,9 @@
                                     "value": ["week", "vip"]
                                 }
                             ]
-                        }
+                        },
+                        "vatRate": "reduced",
+                        "pricesExcludeVat": true
                     },
                     {
                         "type": "integer",

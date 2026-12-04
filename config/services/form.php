@@ -29,8 +29,10 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumnInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\NoTaxRatePercentages;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
@@ -110,6 +112,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     // Commerce replaces this alias with its price calculator.
     $services->alias(PriceCalculatorInterface::class, NullPriceCalculator::class);
+    $services->alias(TaxRatePercentagesInterface::class, NoTaxRatePercentages::class);
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
 
     if ($config['enable_sulu']) {

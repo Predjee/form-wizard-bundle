@@ -41,9 +41,9 @@ final readonly class WizardReceipt implements WizardReceiptInterface
         $rates = [];
         foreach ($this->lines as $line) {
             foreach ($line->vatParts as $part) {
-                $key = $part->rate->value;
+                $key = $part->tax->key();
                 $rates[$key] ??= [
-                    'rate' => $part->rate,
+                    'rate' => $part->tax,
                     'net' => 0,
                     'vat' => 0,
                     'gross' => 0,

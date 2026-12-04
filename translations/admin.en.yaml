@@ -430,10 +430,12 @@ yiggle_form_wizard:
       vat:
         rate: 'VAT rate'
         none: 'No VAT on the receipt'
-        standard: 21%
-        reduced: 9%
-        zero: 0%
-        exempt: Exempt
+        standard: 'Standard VAT'
+        reduced: 'Reduced VAT'
+        reduced_2: 'Second reduced VAT'
+        zero: 'Zero VAT'
+        exempt: 'No VAT'
+        with_rate: '%label% (%rate%%)'
         excludes: 'Prices are entered excluding VAT'
     status: Status
     status_info: 'Online: visitors can view and submit this form. Draft: only shown as a preview. The form can only go online once it has a question.'

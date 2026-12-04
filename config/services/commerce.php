@@ -20,16 +20,23 @@ use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGenerato
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiator;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\DefaultSellerTaxProfile;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxRatePercentages;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolverInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\OrderRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\TaxRateEntryRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentController;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
@@ -42,6 +49,7 @@ use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountForm
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\SessionDiscountHolder;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\FormPaymentProfileInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
 
@@ -133,6 +141,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
+    $services->alias(TaxRateEntryRepositoryInterface::class, TaxRateEntryRepository::class);
+    $services->alias(TaxRateResolverInterface::class, TaxRateResolver::class);
+    $services->alias(SellerTaxProfileInterface::class, DefaultSellerTaxProfile::class);
+    $services->alias(TaxRatePercentagesInterface::class, SellerTaxRatePercentages::class);
 
     if ($config['enable_sulu']) {
         $services->load(

@@ -126,7 +126,7 @@
                                         </tr>
                                         {% for vat in receipt.vatBreakdown %}
                                             <tr>
-                                                <td style="padding:2px 16px; color:{{ c.muted }};">{{ ('yiggle_form_wizard.form.receipt.vat_' ~ (vat.rate.value == 'exempt' ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.value}, 'yiggle_form_wizard') }}</td>
+                                                <td style="padding:2px 16px; color:{{ c.muted }};">{{ ('yiggle_form_wizard.form.receipt.vat_' ~ (vat.rate.exempt ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.percentage}, 'yiggle_form_wizard') }}</td>
                                                 <td align="right" style="padding:2px 16px; color:{{ c.muted }}; white-space:nowrap;">{{ (vat.vat / 100)|format_currency(receipt.currency) }}</td>
                                             </tr>
                                         {% endfor %}

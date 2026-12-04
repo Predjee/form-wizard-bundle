@@ -242,9 +242,17 @@ payments are installed and you may edit forms.
 
 ### Prices, VAT and currency
 
-Every price field has a **VAT rate** (21%, 9%, 0% or exempt) and *Prices are entered excluding VAT*. With rates set,
-receipts and mails show the subtotal excluding VAT, the VAT per rate and the total. VAT is calculated per receipt line
-and rounded half up to whole cents. The **currency** is set per form (EUR by default).
+Every price field has a **VAT rate**: *Standard VAT (21%)*, *Reduced VAT (9%)*, *Zero VAT (0%)* or *No VAT*, and
+*Prices are entered excluding VAT*. Countries with a second reduced rate also offer *Second reduced VAT*. You pick the
+kind of VAT, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
+applies the rate in force on the day of the order. When a rate changes by law, existing price fields follow it on that
+date without editing them; orders placed earlier keep the VAT they were placed with.
+
+The bundle ships the EU rates and keeps them current in its releases. Until the *Shop settings* screen arrives, the
+seller is Dutch and charges VAT. You stay responsible for charging the right VAT: check the rates the dropdown shows.
+
+With rates set, receipts and mails show the subtotal excluding VAT, the VAT per rate and the total. VAT is calculated
+per receipt line and rounded half up to whole cents. The **currency** is set per form (EUR by default).
 
 ### Discount codes
 

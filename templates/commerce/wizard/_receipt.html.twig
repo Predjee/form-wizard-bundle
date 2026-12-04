@@ -45,7 +45,7 @@
             </div>
             {% for vat in receipt.vatBreakdown %}
                 <div class="{{ yw_class('receipt_line') }}">
-                    <dt>{{ ('yiggle_form_wizard.form.receipt.vat_' ~ (vat.rate.value == 'exempt' ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.value}) }}</dt>
+                    <dt>{{ ('yiggle_form_wizard.form.receipt.vat_' ~ (vat.rate.exempt ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.percentage}) }}</dt>
                     <dd>{{ (vat.vat / 100)|format_currency(receipt.currency) }}</dd>
                 </div>
             {% endfor %}

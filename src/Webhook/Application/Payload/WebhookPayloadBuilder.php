@@ -103,7 +103,10 @@ final readonly class WebhookPayloadBuilder
                 ], $receipt->getLines()),
                 'subtotalCents' => $receipt->getSubtotalCents(),
                 'vat' => array_map(static fn (array $vat): array => [
-                    'rate' => $vat['rate']->value,
+                    'rate' => $vat['rate']->isExempt() ? 'exempt' : $vat['rate']->getPercentage(),
+                    'category' => $vat['rate']->category->value,
+                    'country' => $vat['rate']->country,
+                    'scheme' => $vat['rate']->scheme->value,
                     'netCents' => $vat['net'],
                     'vatCents' => $vat['vat'],
                 ], $receipt->getVatBreakdown()),

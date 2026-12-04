@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
 use Yiggle\FormWizardBundle\Shared\Domain\Money\Money;
 
 /**
  * One line of an order, written once when the order is placed and never changed. Lines sharing a position form one
- * receipt line: a discount is split into a line per VAT rate. Amounts are cents in the order's currency; a discount
- * line has negative amounts. `taxRate` holds the VAT rate the receipt applied (`21`, `9`, `0`, `exempt`), or null
- * when the price had none.
+ * receipt line: a discount is split into a line per tax decision. Amounts are cents in the order's currency; a
+ * discount line has negative amounts. The tax decision is stored with the line, or absent when the price had no VAT
+ * category, so a later rate change never alters it.
  *
  * @api
  */
@@ -30,6 +33,18 @@ class OrderLine
 
     #[ORM\Column(name: 'discount_share_cents', type: 'integer')]
     private int $discountShareCents = 0;
+
+    #[ORM\Column(name: 'tax_category', type: 'string', length: 20, nullable: true, enumType: TaxCategory::class)]
+    private ?TaxCategory $taxCategory;
+
+    #[ORM\Column(name: 'tax_rate_basis_points', type: 'integer', nullable: true)]
+    private ?int $taxRateBasisPoints;
+
+    #[ORM\Column(name: 'tax_country', type: 'string', length: 2, nullable: true)]
+    private ?string $taxCountry;
+
+    #[ORM\Column(name: 'tax_scheme', type: 'string', length: 20, nullable: true, enumType: TaxScheme::class)]
+    private ?TaxScheme $taxScheme;
 
     /**
      * @internal lines are created from a receipt when an order is placed
@@ -53,8 +68,7 @@ class OrderLine
         private int $taxCents,
         #[ORM\Column(name: 'gross_cents', type: 'integer')]
         private int $grossCents,
-        #[ORM\Column(name: 'tax_rate', type: 'string', length: 10, nullable: true)]
-        private ?string $taxRate = null,
+        ?TaxDecision $tax = null,
         #[ORM\Column(name: 'description', type: 'text', nullable: true)]
         private ?string $description = null,
         #[ORM\Column(name: 'group_key', type: 'string', length: 255, nullable: true)]
@@ -76,6 +90,10 @@ class OrderLine
         if ($quantity < 1) {
             throw new \InvalidArgumentException('An order line needs a quantity of at least one.');
         }
+        $this->taxCategory = $tax?->category;
+        $this->taxRateBasisPoints = $tax?->rateBasisPoints;
+        $this->taxCountry = $tax?->country;
+        $this->taxScheme = $tax?->scheme;
     }
 
     /**
@@ -192,9 +210,16 @@ class OrderLine
         return new Money($this->grossCents, $this->order->getCurrency());
     }
 
-    public function getTaxRate(): ?string
+    /**
+     * The VAT decided when the order was placed; null when the price had no VAT category.
+     */
+    public function getTaxDecision(): ?TaxDecision
     {
-        return $this->taxRate;
+        if ($this->taxCategory === null || $this->taxRateBasisPoints === null || $this->taxCountry === null || $this->taxScheme === null) {
+            return null;
+        }
+
+        return new TaxDecision($this->taxCategory, $this->taxRateBasisPoints, $this->taxCountry, $this->taxScheme);
     }
 
     /**

@@ -11,8 +11,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**
  * Turns a receipt into order lines without recalculating anything: every amount comes from the receipt, so the
- * order equals what the customer saw to the cent. A receipt line with VAT at several rates (a discount) becomes a
- * line per rate, plus one for the part without VAT; all share the receipt line's position.
+ * order equals what the customer saw to the cent. A receipt line with VAT under several tax decisions (a discount)
+ * becomes a line per decision, plus one for the part without VAT; all share the receipt line's position.
  *
  * @internal
  */
@@ -42,7 +42,7 @@ final class OrderLineFactory
         $pieces = [];
         $rest = $line->amountCents;
         foreach ($line->vatParts as $part) {
-            $pieces[] = [$part->rate->value, $part->grossCents, $part->vatCents];
+            $pieces[] = [$part->tax, $part->grossCents, $part->vatCents];
             $rest -= $part->grossCents;
         }
         if ($rest !== 0 || $pieces === []) {
@@ -62,7 +62,7 @@ final class OrderLineFactory
             netCents: $piece[1] - $piece[2],
             taxCents: $piece[2],
             grossCents: $piece[1],
-            taxRate: $piece[0],
+            tax: $piece[0],
             description: $line->description,
             groupKey: $line->groupKey,
             groupTitle: $line->groupTitle,
@@ -74,8 +74,8 @@ final class OrderLineFactory
     }
 
     /**
-     * Spreads each discount line over the items at its VAT rate, in proportion to their amounts; the last item of a
-     * rate takes the rounding rest, so the shares add up to the discount exactly.
+     * Spreads each discount line over the items under its tax decision, in proportion to their amounts; the last item of a
+     * decision takes the rounding rest, so the shares add up to the discount exactly.
      *
      * @param list<OrderLine> $lines
      */
@@ -88,8 +88,8 @@ final class OrderLineFactory
             if ($discount->getKind() !== OrderLineKind::Discount) {
                 continue;
             }
-            $rate = $discount->getTaxRate() ?? self::NO_RATE;
-            $atRate = array_filter($items, static fn (OrderLine $item): bool => ($item->getTaxRate() ?? self::NO_RATE) === $rate);
+            $rate = $discount->getTaxDecision()?->key() ?? self::NO_RATE;
+            $atRate = array_filter($items, static fn (OrderLine $item): bool => ($item->getTaxDecision()?->key() ?? self::NO_RATE) === $rate);
             $base = array_sum(array_map(static fn (OrderLine $item): int => $item->getGrossCents(), $atRate));
             if ($base <= 0) {
                 continue;

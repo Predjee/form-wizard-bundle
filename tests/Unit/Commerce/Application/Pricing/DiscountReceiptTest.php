@@ -17,7 +17,6 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountReceiptTest extends TestCase
@@ -43,11 +42,11 @@ final class DiscountReceiptTest extends TestCase
 
         $breakdown = [];
         foreach ($receipt->getVatBreakdown() as $rate) {
-            $breakdown[$rate['rate']->value] = [$rate['gross'], $rate['vat']];
+            $breakdown[$rate['rate']->key()] = [$rate['gross'], $rate['vat']];
         }
         self::assertSame([
-            VatRate::Standard->value => [605, 105],
-            VatRate::Reduced->value => [545, 45],
+            'standard|2100|NL|domestic' => [605, 105],
+            'reduced|900|NL|domestic' => [545, 45],
         ], $breakdown);
     }
 

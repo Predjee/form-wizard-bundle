@@ -26,8 +26,10 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
@@ -98,9 +100,12 @@ final class OrderLinesTest extends TestCase
             'shirt' => '1',
         ]));
 
-        foreach ([[VatRate::Standard, 1210, true], [VatRate::Standard, 1000, true], [VatRate::Reduced, 1250, false]] as $index => [$rate, $price, $includesVat]) {
+        $standard = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic);
+        $reduced = new TaxDecision(TaxCategory::Reduced, 900, 'NL', TaxScheme::Domestic);
+        foreach ([[$standard, 1210, true], [$standard, 1000, true], [$reduced, 1250, false]] as $index => [$rate, $price, $includesVat]) {
             $expected = VatPart::forLine($rate, $price, $includesVat);
-            self::assertSame([$expected->grossCents, $expected->vatCents, $expected->netCents(), $rate->value], [$lines[$index]->getGrossCents(), $lines[$index]->getTaxCents(), $lines[$index]->getNetCents(), $lines[$index]->getTaxRate()]);
+            self::assertSame([$expected->grossCents, $expected->vatCents, $expected->netCents()], [$lines[$index]->getGrossCents(), $lines[$index]->getTaxCents(), $lines[$index]->getNetCents()]);
+            self::assertEquals($rate, $lines[$index]->getTaxDecision());
         }
     }
 
@@ -132,8 +137,8 @@ final class OrderLinesTest extends TestCase
         self::assertSame($discountCents, $shares);
         self::assertSame([$discount->code], array_values(array_unique(array_map(static fn (OrderLine $line): ?string => $line->getSourceOption(), $discountLines))));
 
-        foreach (['21', '9', null] as $rate) {
-            $atRate = array_filter($lines, static fn (OrderLine $line): bool => $line->getTaxRate() === $rate);
+        foreach (['standard|2100|NL|domestic', 'reduced|900|NL|domestic', null] as $rate) {
+            $atRate = array_filter($lines, static fn (OrderLine $line): bool => $line->getTaxDecision()?->key() === $rate);
             $discountAtRate = -array_sum(array_map(static fn (OrderLine $line): int => $line->getKind() === OrderLineKind::Discount ? $line->getGrossCents() : 0, $atRate));
             $sharesAtRate = array_sum(array_map(static fn (OrderLine $line): int => $line->getDiscountShareCents(), $atRate));
             self::assertSame($discountAtRate, $sharesAtRate);
@@ -186,7 +191,7 @@ final class OrderLinesTest extends TestCase
             'amount' => $line->amountCents,
             'description' => $line->description,
             'group' => [$line->groupKey, $line->groupTitle, $line->itemTitle],
-            'vat' => array_map(static fn (VatPart $part): array => [$part->rate->value, $part->grossCents, $part->vatCents], $line->vatParts),
+            'vat' => array_map(static fn (VatPart $part): array => [$part->tax->key(), $part->grossCents, $part->vatCents], $line->vatParts),
             'unit' => [$line->quantity, $line->unitPriceCents(), $line->unitIncludesVat],
             'source' => [$line->sourceField, $line->sourceKey, $line->sourceOption, $line->discountCode],
         ], array_values($receipt->getLines()));
@@ -210,7 +215,7 @@ final class OrderLinesTest extends TestCase
             ]],
             'meals' => [CoreFieldType::CHOICE_WITH_PRICE, [
                 'multiple' => true,
-                'vatRate' => '21',
+                'vatRate' => 'standard',
                 'options' => [[
                     'value' => 'veg',
                     'label' => 'Vegetarian',
@@ -223,7 +228,7 @@ final class OrderLinesTest extends TestCase
             ]],
             'shirt' => [CoreFieldType::CHECKBOX_WITH_PRICE, [
                 'price' => '12.50',
-                'vatRate' => '9',
+                'vatRate' => 'reduced',
                 'pricesExcludeVat' => true,
             ]],
             'people' => [CoreFieldType::REPEATABLE_GROUP, [

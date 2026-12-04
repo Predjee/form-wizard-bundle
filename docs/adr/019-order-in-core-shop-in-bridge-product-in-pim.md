@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-04). Amended by [ADR 021](021-shop-settings-and-tax-rates.md): administrators keep tax rates
+current in *Shop settings*, the seller has a VAT status, and a second reduced category exists.
 
 ## Context
 
@@ -63,12 +64,14 @@ flowchart LR
      `PaymentCompletionGate` still decides when a submission completes.
    - **Tax** is a category on the price field or product and a *tax decision* stored per line: rate, country applied
      and scheme (domestic, other EU country, reverse charge, exempt, outside the EU). An `@api` resolver decides it
-     from category, the customer's country and type, and the date. Rates are bundled data per EU country, maintained
-     by bundle releases and overridable by developers; administrators never type a rate. Rounding stays exactly as
-     `VatPart::forLine` does today. `VatRate`'s values become the categories `standard`, `reduced`, `zero` and
-     `exempt`.
-   - **Business details** (seller name, address, VAT number, bank account, invoice number format) are edited in the
-     Sulu admin, not in YAML, because an organiser changes them without a deploy.
+     from category, the seller's tax profile, the customer's country and type, and the date. Rates are bundled data
+     per EU country, maintained by bundle releases, plus entries administrators add with a start date in *Shop
+     settings* ([ADR 021](021-shop-settings-and-tax-rates.md)). Rounding stays exactly as `VatPart::forLine` does
+     today. `VatRate`'s values become the categories `standard`, `reduced`, `zero` and `exempt`; ADR 021 adds
+     `reduced_2`.
+   - **Business details** (seller name, address, VAT number, VAT status, bank account, invoice number format) and
+     tax rates are edited in the Sulu admin under *Shop settings*, not in YAML, because an organiser changes them
+     without a deploy (ADR 021).
    - **Invoices and credit notes** are immutable snapshots with gap-free numbering per series, allocated under a row
      lock in the payment status transaction. A refund creates a credit note; an invoice is never edited.
    - **Refunds** go through a separate `@api` provider interface, so `PaymentProviderInterface` keeps its signature

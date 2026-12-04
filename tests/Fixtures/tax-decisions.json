@@ -1,0 +1,526 @@
+{
+  "_comment": "FW-984 tax decision matrix (ADR 019, ADR 021). Rates in basis points. 'administratorRates' are entries as an administrator adds them in the shop settings; every case runs with them, so dates before 2027 show the bundled rates.",
+  "administratorRates": [
+    {
+      "country": "NL",
+      "category": "standard",
+      "rate": 2200,
+      "validFrom": "2027-01-01"
+    },
+    {
+      "country": "AT",
+      "category": "reduced",
+      "rate": 1400,
+      "validFrom": "2000-01-01"
+    },
+    {
+      "country": "NL",
+      "category": "reduced_2",
+      "rate": 500,
+      "validFrom": "2027-01-01"
+    },
+    {
+      "country": "BE",
+      "category": "standard",
+      "rate": 2150,
+      "validFrom": "2027-06-01"
+    }
+  ],
+  "cases": [
+    {
+      "case": "NL standard at home",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "NL reduced at home",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 900,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "NL zero at home",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "zero",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 0,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "NL exempt at home",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "exempt",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "rate": 0,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "NL customer in NL",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "NL",
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "NL business in NL with VAT number stays domestic",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "NL",
+      "business": true,
+      "validVatNumber": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "NL reduced the day before 9% took over",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced",
+      "date": "2018-12-31",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 600,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "NL reduced the day 9% took over",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced",
+      "date": "2019-01-01",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 900,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "EE standard before 24%",
+      "seller": "EE",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2025-06-30",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2200,
+        "country": "EE"
+      }
+    },
+    {
+      "case": "EE standard from 24%",
+      "seller": "EE",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2025-07-01",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2400,
+        "country": "EE"
+      }
+    },
+    {
+      "case": "BE consumer gets the Belgian standard rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2100,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "BE consumer gets the Belgian reduced rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 1200,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "DE consumer gets the German reduced rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "DE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 700,
+        "country": "DE"
+      }
+    },
+    {
+      "case": "BE business without a VAT number pays the Belgian rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2100,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "BE business with an unchecked VAT number pays the Belgian rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2100,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "rate": 0,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "BE business reverse charged on reduced too",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "rate": 0,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "BE consumer, exempt price",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "exempt",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "rate": 0,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "BE consumer, zero rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "zero",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 0,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "BE consumer, second reduced",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced_2",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 600,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "DE consumer, second reduced Germany lacks, falls back to seller",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "DE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced_2",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 0,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "US consumer",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "US"
+      }
+    },
+    {
+      "case": "CH business with a VAT number",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "CH",
+      "business": true,
+      "validVatNumber": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "CH"
+      }
+    },
+    {
+      "case": "GB consumer",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "GB"
+      }
+    },
+    {
+      "case": "Invalid country code falls back to the seller",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "xx",
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Seller without VAT, standard",
+      "seller": "NL",
+      "sellerChargesVat": false,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "rate": 0,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Seller without VAT, BE consumer",
+      "seller": "NL",
+      "sellerChargesVat": false,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "rate": 0,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Seller without VAT, US consumer",
+      "seller": "NL",
+      "sellerChargesVat": false,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "rate": 0,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Administrator rate from its start date",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2027-01-01",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2200,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Bundled rate the day before an administrator rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2026-12-31",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Administrator wins on the same date as a bundled rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "AT",
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 1400,
+        "country": "AT"
+      }
+    },
+    {
+      "case": "Administrator second reduced rate for NL",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced_2",
+      "date": "2027-01-01",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 500,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Administrator rate for a BE consumer",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "standard",
+      "date": "2027-06-01",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2150,
+        "country": "BE"
+      }
+    }
+  ]
+}

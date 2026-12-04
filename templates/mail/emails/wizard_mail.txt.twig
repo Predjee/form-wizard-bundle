@@ -30,7 +30,7 @@
 {% endfor %}{% endfor %}
 {% endfor %}
 {% if receipt.hasVat %}{{ 'yiggle_form_wizard.form.receipt.subtotal'|trans }}: {{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}
-{% for vat in receipt.vatBreakdown %}{{ ('yiggle_form_wizard.form.receipt.vat_' ~ (vat.rate.value == 'exempt' ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.value}) }}: {{ (vat.vat / 100)|format_currency(receipt.currency) }}
+{% for vat in receipt.vatBreakdown %}{{ ('yiggle_form_wizard.form.receipt.vat_' ~ (vat.rate.exempt ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.percentage}) }}: {{ (vat.vat / 100)|format_currency(receipt.currency) }}
 {% endfor %}{% endif %}
 {{ 'yiggle_form_wizard.mail.total'|trans }}: {{ (receipt.totalCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}
 {% endif %}

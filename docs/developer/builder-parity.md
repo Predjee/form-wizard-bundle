@@ -61,7 +61,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Field conditions, *When to show this field?* (`conditions`, all/any) | FW-907 | Done |
 | Readable summary of a condition, warning on rules pointing to deleted fields or options | FW-907 | Done |
 | Prefill parameter (`prefillParam`) and *locked for the visitor* (`prefillLocked`) on prefillable types | FW-906 | Done |
-| VAT rate (`vatRate`) and *prices exclude VAT* (`pricesExcludeVat`) on price types, only with commerce on | FW-906 | Done |
+| VAT category (`vatRate`: `standard`, `reduced`, `reduced_2`, `zero`, `exempt`, labelled with the seller's current rate) and *prices exclude VAT* (`pricesExcludeVat`) on price types, only with commerce on | FW-906, FW-984 | Done |
 | Price inputs (`price`, `receiptLabel`) hidden when commerce is off | FW-904, FW-906 | Done |
 
 ## Fields: core field types

@@ -9,12 +9,15 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\NoTaxRatePercentages;
+use Yiggle\FormWizardBundle\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
 
 /**
  * @phpstan-type SuluParam array{name: string, type?: string, value?: mixed}
@@ -44,6 +47,7 @@ final readonly class FieldMetadataFactory
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
         private CommerceFeature $commerce,
+        private TaxRatePercentagesInterface $taxRates = new NoTaxRatePercentages(),
     ) {
     }
 
@@ -181,16 +185,21 @@ final readonly class FieldMetadataFactory
         $values = new OptionMetadata();
         $values->setName('values');
         $values->setType('collection');
-        foreach ([
-            '' => 'none',
-            '21' => 'standard',
-            '9' => 'reduced',
-            '0' => 'zero',
-            'exempt' => 'exempt',
-        ] as $value => $key) {
+        $percentages = $this->taxRates->current();
+        foreach (['', ...array_map(static fn (TaxCategory $category): string => $category->value, TaxCategory::cases())] as $value) {
+            if ($value === TaxCategory::SecondReduced->value && ! isset($percentages[$value])) {
+                continue;
+            }
+            $label = $this->translator->trans('yiggle_form_wizard.form.field.vat.' . ($value === '' ? 'none' : $value), [], 'admin', $locale);
+            if (isset($percentages[$value])) {
+                $label = $this->translator->trans('yiggle_form_wizard.form.field.vat.with_rate', [
+                    '%label%' => $label,
+                    '%rate%' => $percentages[$value],
+                ], 'admin', $locale);
+            }
             $option = new OptionMetadata();
-            $option->setName((string) $value);
-            $option->setTitle($this->translator->trans('yiggle_form_wizard.form.field.vat.' . $key, [], 'admin', $locale), $locale);
+            $option->setName($value);
+            $option->setTitle($label, $locale);
             $values->addValueOption($option);
         }
         $rate->addOption($values);
@@ -199,7 +208,8 @@ final readonly class FieldMetadataFactory
         $exclusive = new FieldMetadata('pricesExcludeVat');
         $exclusive->setType('checkbox');
         $exclusive->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.form.field.vat.excludes', [], 'admin', $locale), $locale));
-        $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "0"');
+        // `0` is the 0.5 value of `zero`, still stored until the migration of Version20261206120000 has run.
+        $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "zero" || vatRate == "0"');
         $exclusive->setColSpan(6);
         $typeForm->addItem($exclusive);
     }

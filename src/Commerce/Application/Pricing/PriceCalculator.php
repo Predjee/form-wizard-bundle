@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Application\Pricing;
 
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\DefaultSellerTaxProfile;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxQuestion;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolverInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
@@ -20,8 +27,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\DiscountVat;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatRate;
 use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
 use Yiggle\FormWizardBundle\Shared\Domain\Types;
 
@@ -40,6 +47,9 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         private DiscountResolver $discounts = new DiscountResolver(),
         private ?TranslatorInterface $translator = null,
         private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
+        private TaxRateResolverInterface $taxRates = new TaxRateResolver(),
+        private SellerTaxProfileInterface $seller = new DefaultSellerTaxProfile(),
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -321,13 +331,19 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
      */
     private function withVat(int $cents, array $config): array
     {
-        $rate = VatRate::tryFrom(\is_scalar($config['vatRate'] ?? null) ? (string) $config['vatRate'] : '');
-        if ($rate === null) {
+        $category = TaxCategory::fromConfig($config['vatRate'] ?? null);
+        if ($category === null) {
             return [$cents, [], true];
         }
 
         $includesVat = ($config['pricesExcludeVat'] ?? false) !== true;
-        $part = VatPart::forLine($rate, $cents, $includesVat);
+        $decision = $this->taxRates->decide(new TaxQuestion(
+            category: $category,
+            sellerCountry: $this->seller->getCountry(),
+            date: $this->clock->now(),
+            sellerChargesVat: $this->seller->chargesVat(),
+        ));
+        $part = VatPart::forLine($decision, $cents, $includesVat);
 
         return [$part->grossCents, [$part], $includesVat];
     }
