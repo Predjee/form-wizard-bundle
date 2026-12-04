@@ -11,6 +11,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeHolds;
 use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderPaidEvent;
+use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderRefundedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
@@ -89,6 +90,9 @@ final readonly class PaymentStatusProcessor
 
         if ($order !== null && $orderChanged && $order->getState() === OrderState::Paid) {
             $this->events->dispatch(new OrderPaidEvent($order));
+        }
+        if ($order !== null && $newStatus === PaymentStatus::Refunded) {
+            $this->events->dispatch(new OrderRefundedEvent($order, 'refund:' . $payment->getId()));
         }
 
         if ($completes) {

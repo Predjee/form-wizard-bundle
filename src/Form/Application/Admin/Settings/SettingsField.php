@@ -89,6 +89,16 @@ final class SettingsField
     }
 
     /**
+     * Read-only while the Sulu condition holds, e.g. `invoicesBlocked == true`.
+     */
+    public function disabledIf(string $condition): self
+    {
+        $this->disabledCondition = $condition;
+
+        return $this;
+    }
+
+    /**
      * Never shown, but still sent with the form (e.g. an id).
      */
     public function hidden(): self

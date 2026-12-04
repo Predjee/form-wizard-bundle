@@ -13,6 +13,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarni
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
@@ -47,6 +48,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PaymentSection::class)
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(CustomerTaxSection::class)
+        ->tag(FormSettingsSectionInterface::TAG);
+    $services->set(InvoiceSection::class)
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(PaymentWarnings::class)
         ->tag(FormOverviewWarningsInterface::TAG);

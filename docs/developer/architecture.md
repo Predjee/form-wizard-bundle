@@ -172,6 +172,15 @@ carry `priced="true"` on their `fw_builder` tag, and their settings panel notes 
 | the latest attempt `failed`, `expired` or `cancelled` | `cancelled`, unless already paid |
 | no payment collected | stays `placed` |
 
+A payment refunded in full dispatches `OrderRefundedEvent` with a refund key per payment.
+
+**Invoices (FW-989).** `InvoiceIssuer` issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode is
+*on payment*, and a credit note on `OrderRefundedEvent`; it dispatches `InvoiceIssuedEvent` and
+`CreditNoteIssuedEvent`. `Invoice` (`fw_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate
+and scheme. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
+`fw_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
+stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
+
 `OrderPlacedEvent` follows the submission's created event. `PaymentStatusProcessor` changes the order in the same
 flush as the payment and the submission.
 

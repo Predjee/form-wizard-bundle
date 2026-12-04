@@ -7,8 +7,8 @@ namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes, receipt, and who buys
- * from where.
+ * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes, receipt, who buys
+ * from where, and whether an invoice is sent.
  *
  * @api
  */
@@ -46,6 +46,10 @@ final class PaymentSettings
             'default' => 'home_country',
         ])]
         private SalesRegion $salesRegion = SalesRegion::HomeCountry,
+        #[ORM\Column(name: 'invoice_mode', length: 20, enumType: InvoiceMode::class, options: [
+            'default' => 'off',
+        ])]
+        private InvoiceMode $invoiceMode = InvoiceMode::Off,
     ) {
         $this->currency = self::currency($currency);
         $this->fixedAmount = self::amount($fixedAmount);
@@ -95,6 +99,11 @@ final class PaymentSettings
     public function getSalesRegion(): SalesRegion
     {
         return $this->salesRegion;
+    }
+
+    public function getInvoiceMode(): InvoiceMode
+    {
+        return $this->invoiceMode;
     }
 
     public function withPaymentMode(PaymentMode $paymentMode): self
@@ -160,6 +169,14 @@ final class PaymentSettings
     {
         $clone = clone $this;
         $clone->salesRegion = $salesRegion;
+
+        return $clone;
+    }
+
+    public function withInvoiceMode(InvoiceMode $invoiceMode): self
+    {
+        $clone = clone $this;
+        $clone->invoiceMode = $invoiceMode;
 
         return $clone;
     }

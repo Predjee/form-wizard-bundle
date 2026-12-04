@@ -12,18 +12,8 @@ use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\Assert;
 use Psr\Log\NullLogger;
 use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
-use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261202120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261203120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261204120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261205120000;
 
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
-require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261202120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261203120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261204120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261205120000.php';
 
 /**
  * A real MySQL or MariaDB database for the migration and upgrade tests (FW-802, FW-920): released databases are
@@ -40,12 +30,7 @@ final class MigrationDatabase
 
     public const string V050 = __DIR__ . '/../../Fixtures/Migration/v0.5.0-mysql.sql';
 
-    /**
-     * Every bundle migration after the baseline, in order.
-     *
-     * @var list<class-string<AbstractMigration>>
-     */
-    private const array UPGRADES = [Version20261125120000::class, Version20261202120000::class, Version20261203120000::class, Version20261204120000::class, Version20261205120000::class];
+    private const string MIGRATIONS = __DIR__ . '/../../../migrations';
 
     public static function url(): ?string
     {
@@ -114,7 +99,7 @@ final class MigrationDatabase
      */
     public static function upgrade(Connection $connection): void
     {
-        foreach (self::UPGRADES as $migration) {
+        foreach (self::upgrades() as $migration) {
             self::execute($connection, new $migration($connection, new NullLogger()));
         }
     }
@@ -152,6 +137,31 @@ final class MigrationDatabase
         sort($tables);
 
         return $tables;
+    }
+
+    /**
+     * Every migration after the baseline, oldest first, read from the directory so a new one is never left out.
+     *
+     * @return list<class-string<AbstractMigration>>
+     */
+    private static function upgrades(): array
+    {
+        $files = glob(self::MIGRATIONS . '/Version*.php') ?: [];
+        sort($files);
+        $migrations = [];
+        foreach ($files as $file) {
+            $class = 'Yiggle\\FormWizardBundle\\Migrations\\' . basename($file, '.php');
+            if ($class === Version20260401000000::class) {
+                continue;
+            }
+            require_once $file;
+            if (! is_subclass_of($class, AbstractMigration::class)) {
+                throw new \LogicException(\sprintf('%s is not a migration.', $file));
+            }
+            $migrations[] = $class;
+        }
+
+        return $migrations;
     }
 
     private static function execute(Connection $connection, AbstractMigration $migration): bool

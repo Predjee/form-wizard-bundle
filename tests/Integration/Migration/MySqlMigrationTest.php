@@ -100,15 +100,22 @@ final class MySqlMigrationTest extends TestCase
         MigrationDatabase::upgrade($this->connection);
 
         self::assertSame([], $this->schemaDiff());
-        $added = ['fw_discount_code_series', 'fw_order_lines', 'fw_orders'];
+        $added = ['fw_discount_code_series', 'fw_invoice_sequences', 'fw_invoices', 'fw_order_lines', 'fw_orders', 'fw_shop_settings', 'fw_tax_rates'];
         $after = MigrationDatabase::bundleTables($this->connection);
         sort($added);
         self::assertSame($tables, array_values(array_diff($after, $added)));
         self::assertSame($added, array_values(array_intersect($after, $added)));
         $after = MigrationDatabase::rows($this->connection, [...$tables, 're_references']);
         $after['fw_sent_notifications'] = $this->withoutAdminMailEntries($after['fw_sent_notifications']);
-        self::assertSame($before, $this->withoutColumns($after, [
+        $after = $this->withoutColumns($after, [
             'fw_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
+        ]);
+        self::assertSame($before, $this->withoutDefaults($after, [
+            'fw_form_payment_settings' => [
+                'buyers' => 'consumers',
+                'sales_region' => 'home_country',
+                'invoice_mode' => 'off',
+            ],
         ]));
         self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
     }
@@ -171,6 +178,28 @@ final class MySqlMigrationTest extends TestCase
             foreach ($rows[$table] ?? [] as $index => $row) {
                 foreach ($names as $name) {
                     self::assertNull($row[$name] ?? null);
+                    unset($row[$name]);
+                }
+                $rows[$table][$index] = $row;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Checks that existing rows got the default of every added column, then returns the rows as they were before.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @param array<string, array<string, scalar>>      $defaults
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function withoutDefaults(array $rows, array $defaults): array
+    {
+        foreach ($defaults as $table => $columns) {
+            foreach ($rows[$table] ?? [] as $index => $row) {
+                foreach ($columns as $name => $default) {
+                    self::assertSame($default, $row[$name] ?? null, $table . '.' . $name);
                     unset($row[$name]);
                 }
                 $rows[$table][$index] = $row;

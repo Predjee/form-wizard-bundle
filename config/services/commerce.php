@@ -32,6 +32,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
@@ -39,6 +40,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInt
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\InvoiceRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\OrderRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
@@ -150,6 +152,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(RefundedSubmissionsInterface::class, SubmissionPaymentRepository::class);
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
+    $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
     $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
     $services->alias(TaxRateEntryRepositoryInterface::class, TaxRateEntryRepository::class);

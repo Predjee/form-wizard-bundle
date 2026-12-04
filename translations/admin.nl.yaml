@@ -739,6 +739,15 @@ yiggle_form_wizard:
       region_home_country: 'Alleen in mijn eigen land'
       region_eu: 'Ook in andere EU-landen'
       summary: '{buyers, select, businesses {Bedrijven} consumers_and_businesses {Consumenten en bedrijven} other {Consumenten}} {region, select, eu {in de EU} other {in je eigen land}}'
+    invoices:
+      title: 'Facturen'
+      info: 'Een genummerde factuur gaat naar de klant zodra de betaling binnen is. Terugbetalingen krijgen een creditfactuur.'
+      send: 'Factuur sturen?'
+      send_off: 'Uit'
+      send_on_payment: 'Als de betaling binnen is'
+      blocked: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vul die eerst in.'
+      complete_details: 'Bedrijfsgegevens invullen'
+      summary: '{mode, select, on_payment {Factuur als de betaling binnen is} other {Geen factuur}}'
     payment_texts:
       title: 'Teksten tijdens het betalen'
       info: 'Wat bezoekers zien terwijl hun betaling wordt verwerkt en als die mislukt. Leeg laten voor de standaardtekst.'

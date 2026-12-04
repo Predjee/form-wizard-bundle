@@ -12,6 +12,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 `@api` surface only breaks in a major release.
 
 ### Added
+- Invoices and credit notes: the *Payment* tab asks *Send an invoice?* (off by default; it cannot be turned on while business details are missing). A paid order then gets an invoice with a gap-free number from the shop settings' format, and a payment refunded in full gets a credit note. Each is an immutable snapshot of seller, customer, lines and VAT per rate (`Invoice`, events `InvoiceIssuedEvent`, `CreditNoteIssuedEvent` and `OrderRefundedEvent`). Adds a migration. See [Invoices](docs/user/invoices.md).
 - VAT number check: a customer's VAT number must be in the format of the country that issued it, and only a number of
   the customer's own billing country is reverse charged. The shop settings can also check numbers in the EU VAT
   register (VIES), off by default: an unknown number stops the step, and when the register cannot be reached the order

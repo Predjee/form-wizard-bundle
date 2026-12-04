@@ -27,7 +27,7 @@ use Doctrine\DBAL\Schema\TableEditor;
  *     primary: non-empty-list<non-empty-string>,
  *     unique?: array<non-empty-string, non-empty-list<non-empty-string>>,
  *     indexes?: array<non-empty-string, non-empty-list<non-empty-string>>,
- *     foreignKeys?: array<non-empty-string, array{0: non-empty-string, 1: non-empty-string, 2: non-empty-string, 3: 'CASCADE'|'RESTRICT'}>,
+ *     foreignKeys?: array<non-empty-string, array{0: non-empty-string, 1: non-empty-string, 2: non-empty-string, 3: 'CASCADE'|'RESTRICT'|'SET NULL'}>,
  * }
  *
  * Not part of the public API and not covered by the BC promise: only the bundle's own migrations use it. Not tagged
@@ -80,7 +80,7 @@ final class MigrationSchema
      *
      * @param non-empty-string $table
      * @param array<non-empty-string, non-empty-list<non-empty-string>> $indexes
-     * @param array<non-empty-string, array{0: non-empty-string, 1: non-empty-string, 2: non-empty-string, 3: 'CASCADE'|'RESTRICT'}> $foreignKeys
+     * @param array<non-empty-string, array{0: non-empty-string, 1: non-empty-string, 2: non-empty-string, 3: 'CASCADE'|'RESTRICT'|'SET NULL'}> $foreignKeys
      */
     public static function withKeys(Schema $schema, string $table, array $indexes, array $foreignKeys): Schema
     {
@@ -164,7 +164,7 @@ final class MigrationSchema
      * @param non-empty-string $column
      * @param non-empty-string $foreignTable
      * @param non-empty-string $foreignColumn
-     * @param 'CASCADE'|'RESTRICT' $onDelete
+     * @param 'CASCADE'|'RESTRICT'|'SET NULL' $onDelete
      */
     private static function foreignKey(string $name, string $column, string $foreignTable, string $foreignColumn, string $onDelete): ForeignKeyConstraint
     {

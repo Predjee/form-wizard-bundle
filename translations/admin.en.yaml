@@ -739,6 +739,15 @@ yiggle_form_wizard:
       region_home_country: 'Only in my own country'
       region_eu: 'Also in other EU countries'
       summary: '{buyers, select, businesses {Businesses} consumers_and_businesses {Consumers and businesses} other {Consumers}} {region, select, eu {in the EU} other {in your own country}}'
+    invoices:
+      title: 'Invoices'
+      info: 'An invoice with a number goes to the customer when the payment comes in. Refunds get a credit note.'
+      send: 'Send an invoice?'
+      send_off: 'Off'
+      send_on_payment: 'When the payment comes in'
+      blocked: 'An invoice needs your business details. Fill them in first.'
+      complete_details: 'Fill in business details'
+      summary: '{mode, select, on_payment {Invoice when the payment comes in} other {No invoice}}'
     payment_texts:
       title: 'Texts while paying'
       info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'
