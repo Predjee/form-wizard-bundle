@@ -98,6 +98,11 @@ jobs:
         if: matrix.quality
         run: composer deps
 
+      # Fails on any advisory for the resolved dependencies of this leg (FW-982).
+      - name: Security advisories
+        if: matrix.quality
+        run: composer audit --no-interaction
+
       - name: Coding Standard
         if: matrix.quality
         run: composer cs

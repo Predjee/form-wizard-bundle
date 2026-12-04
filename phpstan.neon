@@ -4,6 +4,9 @@ parameters:
         - src
         - migrations
         - tests
+    excludePaths:
+        # Deliberately unsafe code the guardrail rules must catch (FW-982).
+        - tests/Fixtures/PHPStan
     tmpDir: var/phpstan
     bootstrapFiles:
         - vendor/autoload.php
@@ -19,9 +22,19 @@ parameters:
         -
             identifier: missingType.generics
             path: src/Submission/UserInterface/Controller/Website/WizardContentController.php
+        # Migration tests replay generated migration SQL and database dumps; no visitor input reaches them.
+        -
+            identifier: yiggle.sqlLiteralString
+            paths:
+                - tests/Integration/Migration/*
+                - tests/Support/Migration/*
 
     # Symfony specifieke instellingen
     symfony:
         constantHassers: false
 
     treatPhpDocTypesAsCertain: false
+
+rules:
+    # ADR 006 enforcement: query text is a literal string, values are parameters.
+    - Yiggle\FormWizardBundle\Tests\Support\PHPStan\SqlLiteralStringRule

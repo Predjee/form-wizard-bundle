@@ -195,5 +195,21 @@ processing, discount codes), `Mail` (templates), `Webhook` (delivery), `Form` (w
   refused.
 - `tests/Functional/Shared/FormObjectPermissionFunctionalTest.php`: a role without access to a form reaches none of
   its admin endpoints, and other forms stay reachable.
+- Guardrails a build fails on (FW-982):
+  - SQL: `tests/Support/PHPStan/SqlLiteralStringRule.php` (registered in `phpstan.neon`) requires literal query text
+    for `QueryBuilder::where/andWhere/orWhere/having/andHaving/orHaving` (ORM and DBAL),
+    `Connection::executeQuery/executeStatement/prepare/fetch*/iterate*` and `EntityManager::createQuery/createNativeQuery`;
+    values go in as parameters. Only the migration tests, which replay generated migration SQL, are exempt.
+  - Templates: `tests/Unit/Shared/TwigRawOutputTest.php` fails on a `|raw` or `autoescape false` in `templates/` that
+    is not allowlisted with a reason. Rich text goes through `sanitize_html`.
+  - JavaScript: `tests/js/dom_sinks.test.mjs` fails on `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
+    `document.write`, `eval` and `new Function` in `assets/` outside its allowlist, and on `dangerouslySetInnerHTML`
+    in `assets/admin/`.
+  - Dependencies: `composer audit` in CI, `npm audit --omit=dev` on the admin build of the fresh-install job,
+    Dependabot for Composer, npm and GitHub Actions.
+  - Dynamic scan: `tests/Browser/zap-baseline.sh` runs an OWASP ZAP baseline nightly against the wizard page, its
+    Turbo frame, the payment return page and the receipt preview, and fails on a medium or high alert. The CSP and
+    anti-clickjacking headers are left to the host ([ADR 020](020-frontend-contract.md)).
+  - Disclosure: `SECURITY.md`.
 - Code review for the rest: CSRF and auto-escaping are framework defaults a test cannot meaningfully lock, and a new
   admin controller must implement `SecuredControllerInterface`, which reviewers check against this ADR.

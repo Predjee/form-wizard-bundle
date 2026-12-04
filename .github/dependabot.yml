@@ -1,0 +1,20 @@
+# Dependency and advisory updates (FW-982, ADR 006).
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    versioning-strategy: widen
+  - package-ecosystem: npm
+    directories:
+      - /assets
+      - /assets/admin
+      - /tests/Browser
+    schedule:
+      interval: weekly
+    versioning-strategy: widen
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

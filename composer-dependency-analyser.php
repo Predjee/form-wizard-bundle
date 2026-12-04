@@ -48,4 +48,6 @@ return $config
         // Property-info type extraction for the serializer (typed arrays in field definitions).
         'phpdocumentor/type-resolver',
         'phpstan/phpdoc-parser',
-    ], [ErrorType::UNUSED_DEPENDENCY]);
+    ], [ErrorType::UNUSED_DEPENDENCY])
+    // The PHPStan rule of the security guardrails (FW-982) uses the parser that phpstan/phpstan ships in its phar.
+    ->ignoreErrorsOnPackageAndPath('nikic/php-parser', __DIR__ . '/tests/Support/PHPStan', [ErrorType::SHADOW_DEPENDENCY]);

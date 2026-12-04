@@ -56,10 +56,11 @@ final readonly class DoctrineSentMailLog implements SentMailLogInterface
     #[\Override]
     public function release(WizardSubmissionInterface $submission, string $type): void
     {
-        $this->entityManager->getConnection()->executeStatement(
-            \sprintf('DELETE FROM %s WHERE submission_uuid = ? AND type = ? AND sent_at IS NULL', $this->table()),
-            [$submission->getUuid(), $type],
-        );
+        $this->entityManager->getConnection()->delete($this->table(), [
+            'submission_uuid' => $submission->getUuid(),
+            'type' => $type,
+            'sent_at' => null,
+        ]);
     }
 
     // One conditional update, so of two workers retrying the same stale claim only one gets an affected row.
@@ -67,10 +68,18 @@ final readonly class DoctrineSentMailLog implements SentMailLogInterface
     {
         $staleBefore = $now->modify(\sprintf('-%d minutes', self::STALE_CLAIM_MINUTES));
 
-        return $this->entityManager->getConnection()->executeStatement(
-            \sprintf('UPDATE %s SET claimed_at = ? WHERE submission_uuid = ? AND type = ? AND sent_at IS NULL AND claimed_at < ?', $this->table()),
-            [$now->format(self::DATE_FORMAT), $submission->getUuid(), $type, $staleBefore->format(self::DATE_FORMAT)],
-        ) === 1;
+        return $this->entityManager->getConnection()->createQueryBuilder()
+            ->update($this->table())
+            ->set('claimed_at', ':now')
+            ->where('submission_uuid = :submission')
+            ->andWhere('type = :type')
+            ->andWhere('sent_at IS NULL')
+            ->andWhere('claimed_at < :staleBefore')
+            ->setParameter('now', $now->format(self::DATE_FORMAT))
+            ->setParameter('submission', $submission->getUuid())
+            ->setParameter('type', $type)
+            ->setParameter('staleBefore', $staleBefore->format(self::DATE_FORMAT))
+            ->executeStatement() === 1;
     }
 
     private function table(): string
