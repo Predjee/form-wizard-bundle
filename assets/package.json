@@ -8,28 +8,28 @@
     "controllers": {
       "condition": {
         "main": "controllers/submission/condition_controller.js",
-        "fetch": "eager",
+        "fetch": "lazy",
         "enabled": true
       },
       "field-validation": {
         "main": "controllers/submission/field_validation_controller.js",
-        "fetch": "eager",
+        "fetch": "lazy",
         "enabled": true
       },
       "receipt-trigger": {
         "main": "controllers/commerce/receipt_trigger_controller.js",
-        "fetch": "eager",
+        "fetch": "lazy",
         "enabled": true
       },
       "repeatable": {
         "main": "controllers/submission/repeatable_controller.js",
         "name": "yw-repeatable",
-        "fetch": "eager",
+        "fetch": "lazy",
         "enabled": true
       },
       "step-focus": {
         "main": "controllers/submission/step_focus_controller.js",
-        "fetch": "eager",
+        "fetch": "lazy",
         "enabled": true
       },
       "captcha": {

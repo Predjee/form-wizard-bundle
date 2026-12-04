@@ -38,10 +38,12 @@
         --yw-primary: #a3c644;
         --yw-primary-dark: #8fb134;
         --yw-primary-soft: rgba(163, 198, 68, 0.12);
+        --yw-primary-text: #4d7c0f;
+        --yw-on-primary: #0f172a;
 
-        --yw-danger: #e11d48;
-        --yw-danger-bg: rgba(225, 29, 72, 0.08);
-        --yw-danger-border: rgba(225, 29, 72, 0.25);
+        --yw-danger: #be123c;
+        --yw-danger-bg: rgba(190, 18, 60, 0.08);
+        --yw-danger-border: rgba(190, 18, 60, 0.25);
 
         --yw-radius-xl: 24px;
         --yw-radius-lg: 16px;
@@ -231,7 +233,7 @@
     .yw-shell .yw-stepper-item.is-current .yw-stepper-dot {
         border-color: var(--yw-primary);
         background: var(--yw-primary-soft);
-        color: var(--yw-primary-dark);
+        color: var(--yw-primary-text);
     }
 
     /* ==========================================================================
@@ -663,7 +665,7 @@
 
     .yw-shell .yw-btn-primary {
         background: var(--yw-primary);
-        color: #fff;
+        color: var(--yw-on-primary);
     }
 
     .yw-shell .yw-btn-primary:hover {
@@ -1277,7 +1279,7 @@
 
     .yw-shell .yw-mobile-header .yw-receipt-total-value {
         font-size: 16px;
-        color: var(--yw-primary);
+        color: var(--yw-primary-text);
     }
 
     .yw-shell .yw-mobile-body {

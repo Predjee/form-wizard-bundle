@@ -135,7 +135,8 @@ Contributors run the suites with `composer qa`, or one part: `composer test`, `c
 `tests/Integration/IntegrationTestCase.php` and `tests/Functional/FunctionalTestCase.php` boot `MinimalTestKernel`
 and create the schema from the mapping for every test. `tests/Support/` holds in-memory repositories and recording
 buses for unit tests. `tests/js/` tests the browser's condition rules and the admin's mail variables with
-`node --test`; the condition cases in `tests/Fixtures/condition-cases.json` run against the PHP evaluator too
+`node --test`, and `js_budget.test.mjs` keeps the website controllers lazy and within 15 kB gzip together
+([ADR 020](../adr/020-frontend-contract.md) rule 8); the condition cases in `tests/Fixtures/condition-cases.json` run against the PHP evaluator too
 ([ADR 011](../adr/011-one-condition-evaluator.md)).
 
 `tests/Unit/Shared/PublicApiTest.php` keeps the `@api` boundary: it fails when an `@api` type exposes an
@@ -165,7 +166,10 @@ filter again on MariaDB 10.11.
 ### In a browser
 
 `tests/Browser/` holds Playwright smoke tests: a visitor completes a two-step form inside its Turbo frame and sees the
-success view, and an editor adds a field in the admin builder and saves it. They run against a Sulu project with the
+success view, and an editor adds a field in the admin builder and saves it. The visitor's page runs under
+`script-src 'self' 'nonce-…'; style-src 'self'` and fails on any CSP violation; axe checks each step, the error summary
+and the success view and fails on a serious or critical WCAG 2.2 AA issue ([ADR 020](../adr/020-frontend-contract.md)
+rules 4 and 6). The host page is standalone, so the skeleton's layout does not count against the bundle. They run against a Sulu project with the
 bundle installed, its admin built and the default `admin`/`admin` user (`bin/adminconsole sulu:build dev`):
 
 ```bash

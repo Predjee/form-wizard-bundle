@@ -1,5 +1,15 @@
-{% extends 'base.html.twig' %}
-
-{% block content %}
+{# Standalone, so the strict CSP of wizard.spec.mjs covers the whole page (ADR 020); the fixed nonce is test-only. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Form wizard browser smoke test</title>
+    <link rel="stylesheet" href="{{ asset('yiggle/form-wizard-bundle/form_wizard.css') }}">
+    {{ importmap('app', { nonce: 'fw-browser-smoke' }) }}
+</head>
+<body>
+<main>
     {{ form_wizard(app.request.attributes.get('id')) }}
-{% endblock %}
+</main>
+</body>
+</html>

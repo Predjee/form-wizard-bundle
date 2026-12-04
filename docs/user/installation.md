@@ -31,6 +31,10 @@ Then load the importmap in the `<head>` of your base template:
 {% block importmap %}{{ importmap('app') }}{% endblock %}
 ```
 
+The form needs no inline scripts or styles, so it runs under a strict Content Security Policy
+(`script-src 'self'; style-src 'self'`). The importmap itself is an inline script: give it a nonce, for example
+`importmap('app', { nonce: csp_nonce('script') })` with NelmioSecurityBundle, which also adds it to `script-src`.
+
 The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local` while you build locally.
 
 ## 1. Install the bundle
@@ -109,16 +113,20 @@ on install; without Flex, add them yourself:
 {
     "controllers": {
         "@yiggle/form-wizard-bundle": {
-            "condition": { "enabled": true, "fetch": "eager" },
-            "field-validation": { "enabled": true, "fetch": "eager" },
-            "receipt-trigger": { "enabled": true, "fetch": "eager" },
-            "repeatable": { "enabled": true, "fetch": "eager" },
+            "condition": { "enabled": true, "fetch": "lazy" },
+            "field-validation": { "enabled": true, "fetch": "lazy" },
+            "receipt-trigger": { "enabled": true, "fetch": "lazy" },
+            "repeatable": { "enabled": true, "fetch": "lazy" },
+            "step-focus": { "enabled": true, "fetch": "lazy" },
             "captcha": { "enabled": true, "fetch": "lazy" }
         }
     },
     "entrypoints": []
 }
 ```
+
+`lazy` loads a controller only on pages that show a form, so the rest of your site loads none of the bundle's
+JavaScript.
 
 The optional stylesheet gives the wizard a neutral look to build on. The bundle maps it for AssetMapper; link it in
 your base template:

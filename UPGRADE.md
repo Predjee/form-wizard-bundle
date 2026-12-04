@@ -72,6 +72,10 @@ whatever the specificity:
 - If your own CSS is in layers, declare the order before any stylesheet loads, with yours last:
   `@layer yiggle.tokens, yiggle.base, yiggle.components, site;`. A layer named earlier loses to one named later, so
   without this line your layers can lose to the bundle's.
+- The default colours changed for contrast: the main button's text is dark (`--yw-on-primary: #0f172a`) instead of
+  white, and `--yw-danger` is `#be123c` instead of `#e11d48`. Set the tokens to the old values to keep the old look.
+- Optional: set `"fetch": "lazy"` for the bundle's controllers in `assets/controllers.json`, so pages without a form
+  load none of its JavaScript.
 - A copy of `_sidebar.html.twig` should add the `#wizard-receipt-announcer` live region from the bundle's version, so
   screen readers hear the new total; without it the receipt still updates, silently.
 

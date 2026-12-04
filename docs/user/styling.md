@@ -33,9 +33,11 @@ To change one form only, set them on an element around it instead of `:root`.
 | `--yw-primary` | `#a3c644` | Main buttons, progress, selected choices, totals |
 | `--yw-primary-dark` | `#8fb134` | Main button when hovered |
 | `--yw-primary-soft` | `rgba(163, 198, 68, 0.12)` | Background of a selected or hovered choice |
-| `--yw-danger` | `#e11d48` | Error text and the remove buttons |
-| `--yw-danger-bg` | `rgba(225, 29, 72, 0.08)` | Background of error messages |
-| `--yw-danger-border` | `rgba(225, 29, 72, 0.25)` | Border of error messages |
+| `--yw-primary-text` | `#4d7c0f` | Text in the primary colour: current step number, mobile total |
+| `--yw-on-primary` | `#0f172a` | Text on a `--yw-primary` background, such as the main button |
+| `--yw-danger` | `#be123c` | Error text and the remove buttons |
+| `--yw-danger-bg` | `rgba(190, 18, 60, 0.08)` | Background of error messages |
+| `--yw-danger-border` | `rgba(190, 18, 60, 0.25)` | Border of error messages |
 | `--yw-radius-xl` | `24px` | Corners of the form card |
 | `--yw-radius-lg` | `16px` | Corners of repeated groups, the summary and the payment page card |
 | `--yw-radius-md` | `12px` | Corners of fields, buttons and choice cards |
@@ -44,6 +46,9 @@ To change one form only, set them on an element around it instead of `:root`.
 
 `--yw-radius`, `--yw-gap` and `--yw-padding` are defined for older overrides but no rule uses them; setting them
 changes nothing.
+
+Text needs a contrast of at least 4.5:1 against its background (WCAG 2.2 AA). When you change `--yw-primary`, check
+`--yw-on-primary` against it and `--yw-primary-text` against white; the defaults pass.
 
 ## Your CSS wins
 
