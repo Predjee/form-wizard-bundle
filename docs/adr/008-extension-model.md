@@ -49,7 +49,9 @@ and documented in `docs/developer/extending/`.
    `.repository` an optional repository service. `YiggleFormWizardBundle::OBJECTS` lists both roots;
    `ResolveTargetEntitiesPass` maps `WizardFormInterface` / `WizardSubmissionInterface` to the configured class,
    and `ReplacedModelMetadataListener` turns the bundle's default entity into a mapped superclass so the host's
-   entity keeps the bundle tables (`fw_forms`, `fw_submission`). Other entities are not replaceable.
+   entity keeps the bundle tables (`fw_forms`, `fw_submission`). Other entities are not replaceable. The bundle
+   maps with attributes; a host maps its own fields in its own style
+   ([ADR 012, amendment "attribute mapping"](012-bundle-owned-migrations.md#amendment-attribute-mapping)).
 
 5. **Template overrides and a class map for markup.** Templates under `templates/<context>/` render semantic
    HTML with stable `yw-*` hook classes. A host styles them through `yiggle_form_wizard.theme.classes`,

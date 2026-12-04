@@ -3,6 +3,7 @@
 ## Status
 
 Accepted (2026-11-27). Amended (2026-12-02): one exception for Sulu's `se_permissions`, see point 5.
+Amended (2026-12-04): why the mapping uses attributes and not XML, see [Amendment](#amendment-attribute-mapping).
 
 ## Context
 
@@ -47,6 +48,30 @@ MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.
    export for every role with view on submissions. It only adds missing rows, so running it twice changes nothing,
    and it is skipped when `se_permissions` does not exist. No other migration writes a table the bundle does not own.
 
+### Amendment: attribute mapping
+
+Sulu's own packages map their entities with XML in `config/doctrine/`. The bundle maps with `#[ORM\*]` attributes
+on the domain models instead, for three reasons:
+
+- **The mapping stays next to the field.** Point 3 makes every column name explicit; reviewing a model against
+  its migration means reading one file, not a PHP class and an `.orm.xml` side by side.
+- **It is Symfony's default.** `type: attribute` needs no extra files or naming conventions, and
+  hosts know it from their own entities.
+- **Point 4 still holds.** Attributes are metadata only: domain models depend on no Doctrine behaviour, and
+  loading and storing stays behind the repository interfaces.
+
+*For hosts that extend models ([ADR 008](008-extension-model.md), point 4).* `BaseWizardForm` and
+`BaseWizardSubmission` are `#[ORM\MappedSuperclass]`. A host's model extends one and maps its own fields in
+whatever style its own mapping uses (attributes or XML); Doctrine merges the superclass mapping either way, and
+`ReplacedModelMetadataListener` keeps the bundle tables. A host never reads, copies or overrides a bundle mapping
+file, so the mapping style is not part of the `@api` promise.
+
+*Moving to XML later.* It would take one `.orm.xml` file per entity under `config/doctrine/<Context>/`, the
+`orm.mappings` prepends in `config/prepend/*.php` switched to `type: xml` with the new directories, and the
+attributes removed from the models. The schema stays the same, so no migration is needed, and hosts are not
+affected as long as the `Base*` classes stay mapped superclasses. `MySqlMigrationTest` would prove the switch.
+It is not done now because it changes nothing for hosts or editors and splits every model over two files.
+
 ```mermaid
 flowchart TD
     Migrate[doctrine:migrations:migrate] --> Has{fw_forms exists?}
@@ -76,6 +101,8 @@ Guards make migrations longer than a generated diff.
   installed fresh after the baseline, would fail halfway.
 - **Doctrine repositories injected directly.** Rejected: ties application code to the ORM and makes the
   `@api` repository contracts depend on Doctrine's API.
+- **XML mapping in `config/doctrine/`, as in Sulu's packages.** Rejected for now: see the amendment "attribute
+  mapping"; the switch stays possible without a schema change or BC break.
 
 ## Affected contexts
 
