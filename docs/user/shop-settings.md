@@ -1,8 +1,8 @@
 # Shop settings
 
 > **Who is this for:** administrators of a site whose forms take payments.
-> **What you will know:** how to enter your business details, VAT status and invoice numbers, and who is told when
-> they change.
+> **What you will know:** how to enter your business details, VAT status, VAT rates and invoice numbers, what the
+> setup check on a form's overview tells you, and who is told when something changes.
 
 The shop settings say who sells: they appear on invoices and receipts and decide which VAT you charge. They apply to
 every form and every webspace. Open them under *Yiggle Form Wizard > Shop settings*. The menu item is there when
@@ -33,19 +33,49 @@ whatever its price field says; you do not need to change your forms.
 
 Until the shop settings are saved for the first time, the bundle sells as a Dutch seller who charges VAT.
 
+### VAT rates
+
+While you charge VAT, the section lists the VAT rates of your country: per kind of VAT (standard, reduced and, where
+your country has one, a second reduced rate) the rate in force and any change still to come, with its start date.
+*Official rate* means the rate ships with the bundle; bundle updates keep those current, so a change in the law usually
+applies without you doing anything. *Set by you* marks a rate an administrator added.
+
+Add a rate yourself only to follow a change before a bundle update, or to correct a rate. Under **New rate from a
+date** choose the kind of VAT, type the rate (0 to 100%, up to two decimals, for example `9` or `5.5`) and the first
+day it applies, from today on, then choose **Add rate**. Your rate applies from that day; on a day where an official
+rate and yours start together, yours wins.
+
+A rate that is in force cannot be changed or removed, so what applied on any past day stays known; to correct it, add a
+new rate from today. A rate of your own that has not started yet can be removed with **Remove**. Orders keep the VAT
+they were calculated with, so no change of rate alters what a customer already paid. You stay responsible for the rates
+you enter.
+
+The rates follow the country as it is saved: after choosing another country, save the shop settings to see its rates.
+
 ## Invoices
 
 Set how invoice numbers look: an optional **Text in front** (up to 12 letters, digits, `-`, `_`, `/` or `.`), whether
 the number **starts with the year**, and the **number of digits** (3 to 8). The line below the fields shows your next
 invoice number while you type, for example *Your next invoice: 2027-00001*.
 
+## The setup check on a form's overview
+
+The *Overview* tab of every form that takes payments shows, to whoever may see the shop settings, one sentence for each
+of these, with a link to the part of the shop settings where you deal with it:
+
+- business details an invoice still lacks;
+- a rate you set that differs from the official rate in force, or that replaces an official change still to come;
+- an official rate change that starts within 60 days. It needs nothing from you; it tells you prices change.
+
 ## Who is told about a change
 
 Every save that changes something is listed on the *Activity* tab of the shop settings, with who saved it and when.
 The old and new value of each setting are kept with it.
 
-When the **bank account**, the **VAT number**, the **VAT status** or the **e-mail address for invoices** changes, the
-e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself
+Adding or removing a VAT rate is listed there too, with the kind of VAT, the rate and its start date.
+
+When the **bank account**, the **VAT number**, the **VAT status**, a **VAT rate** or the **e-mail address for
+invoices** changes, the e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself
 changes, both the old and the new address get the message. If nobody in your organisation made the change, check the
 shop settings and your user accounts straight away.
 

@@ -8,6 +8,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterf
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarnings;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
@@ -39,6 +40,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(PaymentSection::class)
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(PaymentWarnings::class)
+        ->tag(FormOverviewWarningsInterface::TAG);
+    $services->set(ShopSetupWarnings::class)
         ->tag(FormOverviewWarningsInterface::TAG);
     $services->set(DiscountCodesSection::class)
         ->tag(FormSettingsSectionInterface::TAG);

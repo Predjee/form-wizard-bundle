@@ -62,6 +62,11 @@ final class CommerceAdminKeys
 
     public const string NAVIGATION_SHOP_SETTINGS = 'yiggle_form_wizard.commerce.navigation.shop_settings';
 
+    /**
+     * Tab key of an overview warning fixed in the shop settings, which is no tab of the form.
+     */
+    public const string OVERVIEW_TAB_SHOP_SETTINGS = 'shop_settings';
+
     private function __construct()
     {
     }

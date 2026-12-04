@@ -189,6 +189,10 @@ remove the host page from the project afterwards. CI runs them at the end of the
 with React from its UMD build, and goes through it with the keyboard only: focus stays inside, Escape cancels and
 gives focus back, and pressing Enter twice confirms once. Run it alone with `npx playwright test consequence_dialog`.
 
+`shop_settings.spec.mjs` goes through the *Shop settings* screen with the keyboard only: it opens the VAT section,
+adds a rate from a date and removes it again through the confirmation dialog, so it leaves no rate behind. It needs
+Commerce enabled in the project and is skipped when the seller's country has no rates.
+
 `tests/Browser/zap-baseline.sh <base-url> <form-id> <submission-uuid>` runs an OWASP ZAP baseline (passive) scan
 against the same project, with Docker and jq, and fails on a medium or high alert. The fresh-install job runs it
 nightly after the browser tests; reports land in `zap-report/`.

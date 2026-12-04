@@ -12,12 +12,19 @@ export const TAB_VIEWS = {
 
 export const SUBMISSIONS_VIEW = `${EDIT_VIEW}.submissions`;
 
+// Warnings fixed outside the form, by tab key, with the route attributes of the view they open.
+const OUTSIDE_VIEWS = {
+  shop_settings: { view: 'yiggle_form_wizard.shop_settings.details', attributes: { id: 'shop' } },
+};
+
 const TAB_ORDER = ['settings', 'emails', 'payment'];
 
 /** The view a tab key opens, or `null` for a tab the overview cannot link to (e.g. a host's own tab). */
 export function viewOf(tab) {
   return Object.prototype.hasOwnProperty.call(TAB_VIEWS, tab) ? TAB_VIEWS[tab] : null;
 }
+
+const outsideOf = (tab) => (Object.prototype.hasOwnProperty.call(OUTSIDE_VIEWS, tab) ? OUTSIDE_VIEWS[tab] : null);
 
 /** Summaries grouped per tab in tab order, bundle tabs first: `[{ tab, sections: [{ section, key, parameters }] }]`. */
 export function summaryGroups(summaries) {
@@ -38,7 +45,10 @@ export function summaryGroups(summaries) {
     .filter((group) => group.sections.length > 0);
 }
 
-/** Warnings with the view their fix lives on; a warning on an unknown tab keeps `view: null`. */
+/**
+ * Warnings with the view their fix lives on; a warning on an unknown tab keeps `view: null`. `attributes` is set for a
+ * view outside the form (e.g. the shop settings), `null` for a form tab.
+ */
 export function warningsOf(data) {
   const warnings = Array.isArray(data?.warnings) ? data.warnings : [];
 
@@ -47,7 +57,8 @@ export function warningsOf(data) {
     .map((warning) => ({
       key: warning.key,
       parameters: plainObject(warning.parameters),
-      view: viewOf(warning.tab),
+      view: viewOf(warning.tab) ?? outsideOf(warning.tab)?.view ?? null,
+      attributes: outsideOf(warning.tab)?.attributes ?? null,
       section: typeof warning.section === 'string' ? warning.section : null,
     }));
 }

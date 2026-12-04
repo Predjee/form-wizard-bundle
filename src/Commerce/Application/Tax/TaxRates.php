@@ -52,6 +52,16 @@ final class TaxRates implements ResetInterface
     }
 
     /**
+     * Every rate of a country and category, oldest first; on the same start date the one that applies comes last.
+     *
+     * @return list<ScheduledTaxRate>
+     */
+    public function schedule(string $country, TaxCategory $category): array
+    {
+        return $this->schedules()[$country . '|' . $category->value] ?? [];
+    }
+
+    /**
      * A Messenger worker lives long; it reads administrators' entries again for every message.
      */
     #[\Override]
@@ -83,6 +93,7 @@ final class TaxRates implements ResetInterface
                 $entry->getValidFrom(),
                 self::ADMINISTRATOR_SOURCE,
                 true,
+                $entry->getId(),
             );
         }
         foreach ($schedules as &$rates) {

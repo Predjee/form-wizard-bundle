@@ -11,8 +11,8 @@ use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxQuestion;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryTaxRateEntries;
 
 /**
  * Runs `tests/Fixtures/tax-decisions.json` (FW-984): country × business × VAT number × category → scheme and rate,
@@ -95,25 +95,7 @@ final class TaxDecisionMatrixTest extends TestCase
             self::matrix()['administratorRates'],
         );
 
-        return new TaxRateResolver(new TaxRates(new readonly class($entries) implements TaxRateEntryRepositoryInterface {
-            /**
-             * @param list<TaxRateEntry> $entries
-             */
-            public function __construct(
-                private array $entries,
-            ) {
-            }
-
-            public function add(TaxRateEntry $entry): void
-            {
-                throw new \LogicException('Not used.');
-            }
-
-            public function findAll(): array
-            {
-                return $this->entries;
-            }
-        }));
+        return new TaxRateResolver(new TaxRates(new InMemoryTaxRateEntries($entries)));
     }
 
     /**

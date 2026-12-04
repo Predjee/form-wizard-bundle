@@ -16,6 +16,7 @@ final readonly class ScheduledTaxRate
         public \DateTimeImmutable $since,
         public string $source,
         public bool $setByAdministrator = false,
+        public ?int $entryId = null,
     ) {
     }
 }

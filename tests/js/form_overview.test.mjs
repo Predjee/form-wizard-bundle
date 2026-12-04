@@ -43,14 +43,16 @@ test('warnings carry the view and section where they are fixed', () => {
       { key: 'draft', tab: 'settings', section: 'form.general', parameters: {} },
       { key: 'step_problems', tab: 'steps', section: null, parameters: { count: 2 } },
       { key: 'host', tab: 'app_costs', section: 'app.cost_center', parameters: [] },
+      { key: 'shop', tab: 'shop_settings', section: 'vat', parameters: { rate: '9' } },
       { tab: 'settings' },
     ],
   });
 
   assert.deepEqual(warnings, [
-    { key: 'draft', parameters: {}, view: TAB_VIEWS.settings, section: 'form.general' },
-    { key: 'step_problems', parameters: { count: 2 }, view: TAB_VIEWS.steps, section: null },
-    { key: 'host', parameters: {}, view: null, section: 'app.cost_center' },
+    { key: 'draft', parameters: {}, view: TAB_VIEWS.settings, attributes: null, section: 'form.general' },
+    { key: 'step_problems', parameters: { count: 2 }, view: TAB_VIEWS.steps, attributes: null, section: null },
+    { key: 'host', parameters: {}, view: null, attributes: null, section: 'app.cost_center' },
+    { key: 'shop', parameters: { rate: '9' }, view: 'yiggle_form_wizard.shop_settings.details', attributes: { id: 'shop' }, section: 'vat' },
   ]);
   assert.deepEqual(warningsOf({}), []);
 });

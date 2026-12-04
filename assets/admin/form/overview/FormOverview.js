@@ -135,12 +135,12 @@ class FormOverview extends React.Component {
       .catch(() => this.setResult(null, true));
   };
 
-  open(view, section = null) {
+  open(view, section = null, attributes = null) {
     if (!view) {
       return;
     }
     requestOpen(section);
-    this.props.router.navigate(view, { id: this.formId });
+    this.props.router.navigate(view, attributes ?? { id: this.formId });
   }
 
   renderStatus(data) {
@@ -161,7 +161,7 @@ class FormOverview extends React.Component {
           ? h('p', { style: styles.muted }, t('no_warnings'))
           : h('ul', { style: styles.list }, warnings.map((warning) => h('li', { key: `${warning.key}-${warning.section ?? ''}`, style: styles.warning },
             h('span', { style: { flex: '1 1 200px', minWidth: 0 } }, translate(warning.key, warning.parameters)),
-            reachable(warning.view) ? h(LinkButton, { label: t('fix'), description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section) }) : null)))));
+            reachable(warning.view) ? h(LinkButton, { label: t('fix'), description: translate(warning.key, warning.parameters), onClick: () => this.open(warning.view, warning.section, warning.attributes) }) : null)))));
   }
 
   renderRegistrations(registrations) {

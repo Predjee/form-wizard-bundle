@@ -9,7 +9,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
 
 /**
  * A rate an administrator set for a country and category from a date on (ADR 021). It is never changed: a correction
- * is a new entry, so what applied on any past date stays known.
+ * is a new entry, so what applied on any past date stays known. Only an entry that has not taken effect may be removed.
  *
  * @internal
  */
@@ -85,5 +85,10 @@ class TaxRateEntry
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function hasTakenEffect(\DateTimeImmutable $now): bool
+    {
+        return $this->validFrom <= $now->setTime(0, 0);
     }
 }

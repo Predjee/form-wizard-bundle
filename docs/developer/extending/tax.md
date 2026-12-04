@@ -34,8 +34,9 @@ The rounding is the same for every decision: per line, half up to whole cents.
 
 - **Bundled rates** in `config/tax/rates.php`: every EU member state, each category with the date it applies from, kept
   current by bundle releases. `reduced` is a country's higher reduced rate, `reduced_2` its lower one.
-- **Administrator rates** in `fw_tax_rates`: a rate with a start date, added in the shop settings. They are never
-  changed or deleted; a correction is a new entry.
+- **Administrator rates** in `fw_tax_rates`: a rate with a start date from today on, added in the shop settings. They
+  are never changed, and once in force never deleted; a correction is a new entry. An entry that has not started yet
+  may be removed.
 
 For a country, category and date the rate with the latest start date on or before that date applies; on the same
 date the administrator's wins. There is no configuration key for rates: administrators keep them current, and a

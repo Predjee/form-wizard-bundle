@@ -28,6 +28,18 @@ final class TaxRateEntryRepository extends ServiceEntityRepository implements Ta
     }
 
     #[\Override]
+    public function findById(int $id): ?TaxRateEntry
+    {
+        return parent::find($id);
+    }
+
+    #[\Override]
+    public function remove(TaxRateEntry $entry): void
+    {
+        $this->getEntityManager()->remove($entry);
+    }
+
+    #[\Override]
     public function findAll(): array
     {
         return array_values(parent::findBy([], [

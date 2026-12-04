@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { isValidStartDate, isoDate, ratesOf, toBasisPoints } from '../../assets/admin/commerce/taxRates.js';
+
+// Same cases as TaxRatePercentageTest, so the admin refuses what the server refuses.
+test('a percentage becomes basis points without floats', () => {
+  assert.equal(toBasisPoints('21'), 2100);
+  assert.equal(toBasisPoints('5.5'), 550);
+  assert.equal(toBasisPoints('5,55'), 555);
+  assert.equal(toBasisPoints(' 0 '), 0);
+  assert.equal(toBasisPoints('100'), 10000);
+  assert.equal(toBasisPoints(9), 900);
+});
+
+test('a rate outside 0 to 100% or with more decimals is refused', () => {
+  for (const value of ['100.01', '101', '-1', '5.555', 'abc', '', '1e2', null, 9.5]) {
+    assert.equal(toBasisPoints(value), null, String(value));
+  }
+});
+
+test('a start date is a real date from today on', () => {
+  const today = new Date(2027, 0, 15);
+  assert.equal(isoDate(today), '2027-01-15');
+  assert.equal(isValidStartDate('2027-01-15', today), true);
+  assert.equal(isValidStartDate('2027-07-01', today), true);
+  assert.equal(isValidStartDate('2027-01-14', today), false);
+  assert.equal(isValidStartDate('2027-02-30', today), false);
+  assert.equal(isValidStartDate('15-01-2027', today), false);
+  assert.equal(isValidStartDate(undefined, today), false);
+});
+
+test('the rates payload is read defensively', () => {
+  assert.deepEqual(ratesOf({
+    country: 'NL',
+    canEdit: true,
+    categories: [
+      {
+        category: 'standard',
+        current: { id: null, rate: '21', since: '2012-10-01', setByYou: false, removable: false },
+        upcoming: [{ id: 4, rate: '22', since: '2027-07-01', setByYou: true, removable: true }, { rate: 5 }],
+      },
+      { current: null },
+    ],
+  }), {
+    country: 'NL',
+    canEdit: true,
+    categories: [{
+      category: 'standard',
+      current: { id: null, rate: '21', since: '2012-10-01', setByYou: false, removable: false },
+      upcoming: [{ id: 4, rate: '22', since: '2027-07-01', setByYou: true, removable: true }],
+    }],
+  });
+  assert.deepEqual(ratesOf(null), { country: '', canEdit: false, categories: [] });
+});

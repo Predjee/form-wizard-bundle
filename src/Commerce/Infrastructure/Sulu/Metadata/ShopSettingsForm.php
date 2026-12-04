@@ -13,8 +13,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * The shop settings (ADR 021): business details, VAT status and invoice numbers, each a collapsed section with its
- * summary (ADR 017).
+ * The shop settings (ADR 021): business details, VAT status with the rates and invoice numbers, each a collapsed
+ * section with its summary (ADR 017).
  *
  * @internal
  */
@@ -63,6 +63,8 @@ final readonly class ShopSettingsForm implements AdminFormInterface
                 ShopSettingsDataMapper::VAT_CHARGED => self::LABEL . 'vat.charged',
                 ShopSettingsDataMapper::VAT_NOT_CHARGED => self::LABEL . 'vat.not_charged',
             ]);
+        $vat->field('taxRates', 'fw_tax_rates')
+            ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
 
         $invoices = $form->section(ShopSettingsSummaries::INVOICES)
             ->title(self::LABEL . 'invoices.title')
