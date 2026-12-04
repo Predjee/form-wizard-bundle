@@ -113,6 +113,14 @@ final class YiggleFormWizardBundle extends AbstractBundle
     #[\Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        // Prepended config of bundles that load before this one (sulu_admin) reads the model parameters.
+        foreach (self::OBJECTS as $name => $object) {
+            $builder->setParameter(
+                \sprintf('yiggle_form_wizard.model.%s.class', $name),
+                self::configuredModel($builder, $name) ?? $object['model'],
+            );
+        }
+
         // Not every context prepends configuration of other bundles.
         foreach (glob(\dirname(__DIR__) . '/config/prepend/*.php') ?: [] as $file) {
             $container->import($file);
@@ -123,6 +131,22 @@ final class YiggleFormWizardBundle extends AbstractBundle
     public function getPath(): string
     {
         return \dirname(__DIR__);
+    }
+
+    /**
+     * The raw, unvalidated model class of an object; the configuration tree validates it when the extension loads.
+     */
+    private static function configuredModel(ContainerBuilder $builder, string $name): ?string
+    {
+        $model = null;
+        foreach ($builder->getExtensionConfig('yiggle_form_wizard') as $config) {
+            $configured = $config['objects'][$name]['model'] ?? null;
+            if (\is_string($configured)) {
+                $model = $configured;
+            }
+        }
+
+        return $model;
     }
 
     /**
