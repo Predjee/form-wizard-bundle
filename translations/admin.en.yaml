@@ -568,6 +568,10 @@ yiggle_form_wizard:
         paid_via: 'Payment via %provider%'
         documents: Documents
         documents_empty: 'No documents yet.'
+        document:
+          invoice: 'Invoice %number% · %date% · %amount%'
+          credit_note: 'Credit note %number% · %date% · %amount%'
+        download: Download
         notice:
           awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
           payment_failed: 'The payment failed.'

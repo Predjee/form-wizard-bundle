@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Button } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
-import { allowedActions, createActionRunner } from './sectionActions';
+import { allowedActions, createActionRunner, isAllowedEndpoint } from './sectionActions';
 import { renderableSections } from './sectionRules';
 
 const h = React.createElement;
@@ -26,6 +26,8 @@ const styles = {
   timeline: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 },
   time: { color: color.muted, fontVariantNumeric: 'tabular-nums', marginRight: space.m },
   plain: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.xs },
+  document: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.border}` },
+  download: { color: color.accentStrong, fontWeight: 700, whiteSpace: 'nowrap' },
   actions: { display: 'flex', flexWrap: 'wrap', gap: space.s, marginTop: -space.m },
   actionError: { flexBasis: '100%', margin: 0, color: color.error },
 };
@@ -101,7 +103,14 @@ function Documents({ section }) {
   return h(Section, { title: t('documents') },
     section.items.length === 0
       ? h('p', { style: styles.empty }, t('documents_empty'))
-      : h('ul', { style: styles.plain }, ...section.items.map((item, index) => h('li', { key: index }, item.label))),
+      : h('ul', { style: styles.plain },
+        ...section.items.map((item, index) =>
+          h('li', { key: index, style: styles.document },
+            h('span', null, item.label),
+            isAllowedEndpoint(item.href) ? h('a', { href: item.href, download: '', style: styles.download }, t('download')) : null,
+          ),
+        ),
+      ),
   );
 }
 

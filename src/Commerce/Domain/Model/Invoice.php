@@ -252,13 +252,7 @@ class Invoice
      */
     public function isReverseCharged(): bool
     {
-        foreach ($this->vatBreakdown as $row) {
-            if ($row['scheme'] === TaxScheme::ReverseCharge->value) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->vatBreakdown, fn (array $row): bool => $row['scheme'] === TaxScheme::ReverseCharge->value);
     }
 
     public function getCreditedInvoiceNumber(): ?string

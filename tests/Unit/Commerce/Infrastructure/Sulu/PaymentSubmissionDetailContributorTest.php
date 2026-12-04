@@ -6,9 +6,11 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Infrastructure\Sulu;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\CustomerTaxProfile;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
@@ -21,7 +23,10 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetail
 use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Shared\Application\Money\MoneyFormatter;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryInvoices;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
 
 final class PaymentSubmissionDetailContributorTest extends TestCase
 {
@@ -63,7 +68,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $payment->transitionTo($status);
 
         $notices = array_values(array_filter(
-            array_map(static fn ($section): array => $section->toArray(), $this->contributor($payment, null)->sections($submission, 'en')),
+            array_map(static fn (\Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection $section): array => $section->toArray(), $this->contributor($payment, null)->sections($submission, 'en')),
             static fn (array $section): bool => $section['type'] === 'notice',
         ));
 
@@ -78,9 +83,31 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $submission = $this->submission(false);
         $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable(), customer: new CustomerTaxProfile('BE', true, vatNumber: 'BE0123456789', vatNumberCheck: VatNumberCheck::Pending));
 
-        $types = array_map(static fn ($section): string => $section->type->value, $this->contributor(null, $order)->sections($submission, 'en'));
+        $types = array_map(static fn (\Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection $section): string => $section->type->value, $this->contributor(null, $order)->sections($submission, 'en'));
 
         self::assertSame(['notice', 'money'], $types);
+    }
+
+    public function testTheOrdersInvoicesAreDocumentsWithADownloadPath(): void
+    {
+        $submission = $this->submission(false);
+        $order = InvoiceFixtures::order($submission);
+        $invoices = new InMemoryInvoices();
+        $invoices->issued[] = Invoice::forOrder($order, InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => '/admin/api/fw/invoices/' . $parameters['id']);
+        $payments = $this->createStub(SubmissionPaymentRepositoryInterface::class);
+        $orders = $this->createStub(OrderRepositoryInterface::class);
+        $orders->method('findBySubmission')->willReturn($order);
+        $contributor = new PaymentSubmissionDetailContributor($payments, $orders, new MoneyFormatter(), new IdentityTranslator(), $invoices, $urls);
+
+        $sections = array_map(static fn (SubmissionDetailSection $section): array => $section->toArray(), $contributor->sections($submission, 'en'));
+        $documents = array_column($sections, null, 'type')['documents'];
+
+        self::assertSame([[
+            'label' => 'yiggle_form_wizard.submission.inbox.detail.document.invoice',
+            'href' => '/admin/api/fw/invoices/' . $invoices->issued[0]->getId(),
+        ]], $documents['items']);
     }
 
     public function testNoMoneySectionWithoutAnOrder(): void

@@ -21,6 +21,18 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     private array $sequences = [];
 
     #[\Override]
+    public function find(string $id): ?Invoice
+    {
+        foreach ($this->issued as $invoice) {
+            if ($invoice->getId() === $id) {
+                return $invoice;
+            }
+        }
+
+        return null;
+    }
+
+    #[\Override]
     public function forOrder(Order $order): array
     {
         return array_values(array_filter($this->issued, static fn (Invoice $invoice): bool => $invoice->getOrder() === $order));

@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
 
 use Symfony\Component\Intl\Countries;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderReceipt;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
@@ -24,8 +27,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The payment in the inbox pane: a money section built from the stored order lines, so a later price change never
- * alters it, notices for an unfinished or failed payment and an unchecked VAT number, and every payment's start,
- * payment and refund in the history.
+ * alters it, the order's invoices and credit notes, notices for an unfinished or failed payment and an unchecked VAT
+ * number, and every payment's start, payment and refund in the history.
  *
  * @internal
  */
@@ -40,6 +43,8 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         private OrderRepositoryInterface $orders,
         private MoneyFormatter $money,
         private TranslatorInterface $translator,
+        private ?InvoiceRepositoryInterface $invoices = null,
+        private ?UrlGeneratorInterface $urls = null,
     ) {
     }
 
@@ -59,6 +64,19 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         }
         if ($order !== null) {
             $sections[] = $this->moneySection($order, $payment, $locale);
+            $documents = $this->invoices?->forOrder($order) ?? [];
+            if ($documents !== []) {
+                $sections[] = SubmissionDetailSection::documents(array_map(fn (Invoice $invoice): array => [
+                    'label' => $this->trans('document.' . $invoice->getType()->value, [
+                        '%number%' => $invoice->getNumber(),
+                        '%date%' => \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE], $locale),
+                        '%amount%' => $this->money->format($invoice->getTotalCents(), $invoice->getCurrency(), $locale),
+                    ], $locale),
+                    'href' => $this->urls?->generate('fw_invoice_download', [
+                        'id' => $invoice->getId(),
+                    ]) ?? '',
+                ], $documents));
+            }
         }
 
         return $sections;

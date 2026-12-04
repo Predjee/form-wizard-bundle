@@ -20,6 +20,12 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function find(string $id): ?Invoice
+    {
+        return $this->em->find(Invoice::class, $id);
+    }
+
+    #[\Override]
     public function forOrder(Order $order): array
     {
         /** @var list<Invoice> $invoices */

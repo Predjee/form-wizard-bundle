@@ -180,6 +180,10 @@ A payment refunded in full dispatches `OrderRefundedEvent` with a refund key per
 and scheme. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
 `fw_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
 stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
+`InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template
+`@YiggleFormWizard/commerce/invoice/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
+and JavaScript off) when `dompdf/dompdf` is installed. Customers open it through a signed link bound to invoice and
+order (`fw_wizard_invoice`, 30 days); editors through `fw_invoice_download` with per-form access.
 
 `OrderPlacedEvent` follows the submission's created event. `PaymentStatusProcessor` changes the order in the same
 flush as the payment and the submission.

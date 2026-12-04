@@ -12,6 +12,8 @@ use Yiggle\FormWizardBundle\Commerce\Application\Admin\Inbox\RefundedSubmissions
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderBook;
 use Yiggle\FormWizardBundle\Commerce\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
@@ -45,6 +47,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\OrderRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\TaxRateEntryRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Dompdf\PdfInvoiceRenderer;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentController;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
@@ -53,8 +56,10 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\InvoiceLinkGenerator;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\ShopSettingsAlertMailer;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Vies\ViesVatNumberRegistry;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\SessionDiscountHolder;
@@ -153,6 +158,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
+    $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
+    // PDF when the host installed dompdf (suggested), otherwise the HTML page.
+    $services->alias(InvoiceRendererInterface::class, PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class);
     $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
     $services->alias(TaxRateEntryRepositoryInterface::class, TaxRateEntryRepository::class);

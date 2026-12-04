@@ -568,6 +568,10 @@ yiggle_form_wizard:
         paid_via: 'Betaling via %provider%'
         documents: Documenten
         documents_empty: 'Nog geen documenten.'
+        document:
+          invoice: 'Factuur %number% · %date% · %amount%'
+          credit_note: 'Creditfactuur %number% · %date% · %amount%'
+        download: Downloaden
         notice:
           awaiting_payment: 'Begonnen met betalen, niet afgerond. Na %hours% uur gaat er een herinnering uit.'
           payment_failed: 'De betaling is mislukt.'

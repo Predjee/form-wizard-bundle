@@ -59,7 +59,7 @@ final readonly class SubmissionDetailSection
     }
 
     /**
-     * @param list<array{label: string}> $items
+     * @param list<array{label: string, href?: string}> $items `href` is an admin download path
      */
     public static function documents(array $items): self
     {

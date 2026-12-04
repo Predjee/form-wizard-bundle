@@ -11,7 +11,7 @@ const validators = {
   notice: (section) => isText(section.text) && TONES.includes(section.tone),
   answers: (section) => isList(section.steps),
   money: (section) => isList(section.lines) && isText(section.total),
-  documents: (section) => isList(section.items),
+  documents: (section) => isList(section.items) && section.items.every((item) => isText(item?.label)),
   history: (section) => isList(section.events),
 };
 

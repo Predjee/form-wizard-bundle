@@ -27,6 +27,17 @@ form, or when the submission is deleted. It keeps:
 - every line of the order with its quantity, price and VAT;
 - the VAT per rate, summed from the lines, and *VAT reverse-charged* when the customer accounts for the VAT.
 
+## How the customer gets it
+
+The confirmation mail has a **Download your invoice** button. The link is personal: it opens this one invoice, works
+for 30 days and is never shown to search engines. When `dompdf/dompdf` is installed the invoice is a PDF, otherwise a
+page the customer can print or save.
+
+## In the inbox
+
+In the *Submissions* tab, the person's **Documents** block lists their invoice and credit notes with number, date and
+amount. **Download** saves the file; it needs permission to view the form's submissions.
+
 ## Credit notes
 
 When a payment is refunded in full at the payment provider, a credit note is made for the invoice: the same lines with

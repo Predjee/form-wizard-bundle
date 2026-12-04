@@ -17,6 +17,7 @@ return $config
 
     // Optional integrations: guarded by class_exists()/interface_exists() and listed under "suggest".
     ->ignoreErrorsOnPackages([
+        'dompdf/dompdf',
         'mollie/mollie-api-php',
         'symfony/maker-bundle',
         'symfony/scheduler',

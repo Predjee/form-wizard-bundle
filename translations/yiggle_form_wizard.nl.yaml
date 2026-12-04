@@ -103,6 +103,24 @@ yiggle_form_wizard:
     mail:
       pay_now: 'Nu betalen'
       payment_status: Betaalstatus
+      invoice: 'Download je factuur'
+    invoice:
+      invoice: Factuur
+      credit_note: Creditfactuur
+      date: Datum
+      credits: 'Corrigeert factuur %number%'
+      customer: Klant
+      vat_number: Btw-nummer
+      chamber_of_commerce: KvK-nummer
+      iban: IBAN
+      description: Omschrijving
+      quantity: Aantal
+      unit_price: Prijs
+      vat: Btw
+      amount: Bedrag
+      over: 'over %amount%'
+      no_vat: 'Er wordt geen btw berekend.'
+      paid: 'Dit bedrag is betaald.'
     status_mail:
       payment_failed:
         subject: 'Je betaling is niet gelukt'

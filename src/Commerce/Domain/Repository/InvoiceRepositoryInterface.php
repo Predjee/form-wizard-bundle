@@ -14,6 +14,8 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
  */
 interface InvoiceRepositoryInterface
 {
+    public function find(string $id): ?Invoice;
+
     /**
      * @return list<Invoice> oldest first
      */

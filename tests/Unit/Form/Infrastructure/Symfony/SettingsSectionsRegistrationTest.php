@@ -21,6 +21,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountSeries
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\ShopSettingsForm;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
@@ -67,7 +68,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
 
     private const array COMMERCE = [
         PaymentSection::class, PaymentTextsSection::class, DiscountCodesSection::class, PaymentMailsSection::class,
-        CustomerTaxSection::class,
+        CustomerTaxSection::class, InvoiceSection::class,
     ];
 
     /**
@@ -76,7 +77,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
     private const array COLLAPSED = [
         FormAfterSendingSection::class, FormPrivacySection::class, FormAdvancedSection::class, WebhooksSection::class,
         MailSenderSection::class, MailBrandingSection::class, PaymentTextsSection::class, DiscountCodesSection::class,
-        PaymentMailsSection::class, CustomerTaxSection::class,
+        PaymentMailsSection::class, CustomerTaxSection::class, InvoiceSection::class,
     ];
 
     private const array CORE_LISTS = [

@@ -7,6 +7,9 @@
 {%- if paymentUrl|default(null) %}{{ 'yiggle_form_wizard.commerce.mail.pay_now'|trans }}: {{ paymentUrl }}
 
 {% endif %}
+{%- if invoiceUrl|default(null) %}{{ 'yiggle_form_wizard.commerce.mail.invoice'|trans }}: {{ invoiceUrl }}
+
+{% endif %}
 {%- if showData and fields|length > 0 %}{{ 'yiggle_form_wizard.mail.summary_title'|trans }}
 {% for field in fields %}
 {%- if field.value is iterable and field.value is not empty and field.value|first is iterable %}

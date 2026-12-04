@@ -41,3 +41,12 @@ test('keys stay stable and unique per position', () => {
 test('a response without sections renders nothing', () => {
   assert.deepEqual(renderableSections(undefined), []);
 });
+
+test('documents need a text label for every item', () => {
+  const sections = [
+    { type: 'documents', items: [{ label: 'Invoice 2027-00001', href: '/admin/api/fw/invoices/1' }] },
+    { type: 'documents', items: [{ label: { html: '<b>x</b>' } }] },
+  ];
+
+  assert.equal(renderableSections(sections).length, 1);
+});
