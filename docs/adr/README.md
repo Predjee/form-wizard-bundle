@@ -29,6 +29,8 @@ reopen settled questions without new arguments.
 | [016](016-settings-sections-in-php.md) | Define every form settings section, admin list and admin form in PHP | Accepted | `Form`, `Mail`, `Commerce`, `Webhook`, `Submission`, `Processing` |
 | [017](017-admin-follows-editor-tasks.md) | Show the state first and open details on demand, in tabs that follow the editor's tasks | Accepted | `Form`, `Mail`, `Commerce`, `Webhook`, `Submission`, `Shared` |
 | [018](018-form-pages-and-http-cache.md) | Share only a visitor's first view of a form page, and clear it when the form changes | Accepted | `Form`, `Submission` |
+| [019](019-order-in-core-shop-in-bridge-product-in-pim.md) | The bundle owns the order, a shop bridge owns the shop, the PIM owns the product | Proposed | `Commerce`, `Form`, `Submission`, `Mail`, `Webhook`, `Shared` |
+| [020](020-frontend-contract.md) | The server decides, the browser shows, and the frontend holds to a written contract | Proposed | `Submission`, `Commerce`, `Form`, `Mail`, `Shared` |
 
 ## Status legend
 
