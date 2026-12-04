@@ -40,12 +40,13 @@ final class DiscountCodeSeriesRepository extends ServiceEntityRepository impleme
     }
 
     #[\Override]
-    public function findPage(int $page, int $limit, ?string $search): array
+    public function findPage(int $page, int $limit, ?string $search, array $deniedForms = []): array
     {
         $qb = $this->createQueryBuilder('s');
         if ($search !== null && $search !== '') {
             $qb->andWhere('LOWER(s.name) LIKE :search')->setParameter('search', '%' . addcslashes(mb_strtolower($search), '%_\\') . '%');
         }
+        FormsColumnFilter::exclude($qb, 's.forms', $deniedForms);
 
         $total = (int) (clone $qb)->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
 

@@ -35,6 +35,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceAc
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
+use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\SessionDiscountHolder;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\FormPaymentProfileInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
@@ -139,6 +140,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
 
         $services->alias(CommerceActivityLogInterface::class, SuluCommerceActivityLog::class);
+        $services->set(DiscountFormAccess::class);
 
         $services->get(PaymentProviderValuesProvider::class)->public();
     }

@@ -24,9 +24,10 @@ interface DiscountCodeSeriesRepositoryInterface
     public function findByUuid(string $uuid): ?DiscountCodeSeries;
 
     /**
-     * Newest first; `$search` matches part of the name.
+     * Newest first; `$search` matches part of the name. Series limited to one of `$deniedForms` are left out.
      *
+     * @param list<string> $deniedForms
      * @return array{items: list<DiscountCodeSeries>, total: int}
      */
-    public function findPage(int $page, int $limit, ?string $search): array;
+    public function findPage(int $page, int $limit, ?string $search, array $deniedForms = []): array;
 }

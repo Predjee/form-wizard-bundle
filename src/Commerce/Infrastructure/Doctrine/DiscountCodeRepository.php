@@ -128,7 +128,7 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
     }
 
     #[\Override]
-    public function findPage(int $page, int $limit, ?string $search, ?string $seriesUuid = null): array
+    public function findPage(int $page, int $limit, ?string $search, ?string $seriesUuid = null, array $deniedForms = []): array
     {
         $qb = $this->createQueryBuilder('d');
         if ($seriesUuid === null) {
@@ -139,6 +139,7 @@ final class DiscountCodeRepository extends ServiceEntityRepository implements Di
         if ($search !== null && $search !== '') {
             $qb->andWhere('d.code LIKE :search')->setParameter('search', '%' . addcslashes(DiscountCode::normalize($search), '%_\\') . '%');
         }
+        FormsColumnFilter::exclude($qb, 'd.forms', $deniedForms);
 
         $total = (int) (clone $qb)->select('COUNT(d.uuid)')->getQuery()->getSingleScalarResult();
 

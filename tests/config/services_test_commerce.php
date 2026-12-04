@@ -15,6 +15,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSe
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
+use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
@@ -55,6 +56,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(SuluCommerceActivityLog::class);
     $services->alias(CommerceActivityLogInterface::class, SuluCommerceActivityLog::class);
 
+    $services->set(DiscountFormAccess::class);
     $services->set(DiscountCodeAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(DiscountCodeSeriesAdminController::class)

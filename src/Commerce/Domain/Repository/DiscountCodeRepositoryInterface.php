@@ -27,10 +27,12 @@ interface DiscountCodeRepositoryInterface
 
     /**
      * Newest first; `$search` matches part of the normalized code. Without `$seriesUuid` only codes outside a series.
+     * Codes limited to one of `$deniedForms` are left out.
      *
+     * @param list<string> $deniedForms
      * @return array{items: list<DiscountCode>, total: int}
      */
-    public function findPage(int $page, int $limit, ?string $search, ?string $seriesUuid = null): array;
+    public function findPage(int $page, int $limit, ?string $search, ?string $seriesUuid = null, array $deniedForms = []): array;
 
     /**
      * Codes and used codes per series.

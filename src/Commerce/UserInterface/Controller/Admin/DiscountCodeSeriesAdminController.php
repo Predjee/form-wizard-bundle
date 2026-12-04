@@ -37,7 +37,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWrite
 
 /**
  * @internal Series of single-use discount codes in the Sulu admin, guarded by the payment permission like single codes:
- *           reads need view, writes edit. Writes go as messages over `sulu_message_bus` (ADR 003).
+ *           reads need view, writes edit, on every form a series is limited to as well (ADR 006). Writes go as
+ *           messages over `sulu_message_bus` (ADR 003).
  */
 final class DiscountCodeSeriesAdminController extends AbstractController
 {
@@ -56,6 +57,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         private readonly SecurityCheckerInterface $securityChecker,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
+        private readonly DiscountFormAccess $formAccess,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -67,7 +69,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
-        $result = $this->series->findPage($page, $limit, $search !== '' ? $search : null);
+        $result = $this->series->findPage($page, $limit, $search !== '' ? $search : null, $this->formAccess->deniedForms(PermissionTypes::VIEW));
         $usage = $this->codes->usageBySeries(array_map(static fn (DiscountCodeSeries $series): string => $series->getUuid(), $result['items']));
 
         return new JsonResponse([
@@ -86,14 +88,16 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     {
         $this->require(PermissionTypes::VIEW);
 
-        return new JsonResponse($this->serialize($this->find($id), $request->getLocale()));
+        return new JsonResponse($this->serialize($this->find($id, PermissionTypes::VIEW), $request->getLocale()));
     }
 
     #[Route('/admin/api/fw/discount-code-series', name: 'fw_discount_code_series_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
-        $series = $this->write(new CreateDiscountCodeSeriesMessage($request->toArray()));
+        $payload = $request->toArray();
+        $this->formAccess->require(DiscountFormAccess::payloadForms($payload), PermissionTypes::EDIT);
+        $series = $this->write(new CreateDiscountCodeSeriesMessage($payload));
 
         return new JsonResponse($this->serialize($series, $request->getLocale()), Response::HTTP_CREATED);
     }
@@ -102,7 +106,10 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     public function update(string $id, Request $request): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
-        $series = $this->write(new ModifyDiscountCodeSeriesMessage($id, $request->toArray()));
+        $this->find($id, PermissionTypes::EDIT);
+        $payload = $request->toArray();
+        $this->formAccess->require(DiscountFormAccess::payloadForms($payload), PermissionTypes::EDIT);
+        $series = $this->write(new ModifyDiscountCodeSeriesMessage($id, $payload));
 
         return new JsonResponse($this->serialize($series, $request->getLocale()));
     }
@@ -111,6 +118,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     public function delete(string $id): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
+        $this->find($id, PermissionTypes::EDIT);
 
         try {
             $this->handleSynchronously(new Envelope(new RemoveDiscountCodeSeriesMessage($id), [new EnableFlushStamp()]));
@@ -128,7 +136,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     public function download(string $id, Request $request): Response
     {
         $this->require(PermissionTypes::VIEW);
-        $series = $this->find($id);
+        $series = $this->find($id, PermissionTypes::VIEW);
         $locale = $request->getLocale();
         $headers = array_map(fn (string $key): string => $this->trans('yiggle_form_wizard.commerce.discount_series.' . $key, $locale), ['export_code', 'export_used', 'export_used_on']);
         $yes = $this->trans('yiggle_form_wizard.commerce.discount_series.export_yes', $locale);
@@ -188,9 +196,12 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         $this->securityChecker->checkPermission(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
     }
 
-    private function find(string $id): DiscountCodeSeries
+    private function find(string $id, string $permission): DiscountCodeSeries
     {
-        return $this->series->findByUuid($id) ?? throw new NotFoundHttpException();
+        $series = $this->series->findByUuid($id) ?? throw new NotFoundHttpException();
+        $this->formAccess->require($series->getForms(), $permission);
+
+        return $series;
     }
 
     /**

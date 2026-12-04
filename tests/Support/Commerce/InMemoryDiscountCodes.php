@@ -64,12 +64,14 @@ final class InMemoryDiscountCodes implements DiscountCodeRepositoryInterface
     }
 
     #[\Override]
-    public function findPage(int $page, int $limit, ?string $search, ?string $seriesUuid = null): array
+    public function findPage(int $page, int $limit, ?string $search, ?string $seriesUuid = null, array $deniedForms = []): array
     {
         $needle = $search === null ? '' : DiscountCode::normalize($search);
         $items = array_values(array_filter(
             $this->codes,
-            static fn (DiscountCode $code): bool => ($needle === '' || str_contains($code->getCode(), $needle)) && $code->getSeries()?->getUuid() === $seriesUuid,
+            static fn (DiscountCode $code): bool => ($needle === '' || str_contains($code->getCode(), $needle))
+                && $code->getSeries()?->getUuid() === $seriesUuid
+                && array_intersect($code->getForms(), $deniedForms) === [],
         ));
         usort($items, static fn (DiscountCode $a, DiscountCode $b): int => $b->getCreatedAt() <=> $a->getCreatedAt());
 

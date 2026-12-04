@@ -27,11 +27,13 @@ use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RemoveDiscountCod
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeUsage;
 use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
 
 /**
- * @internal Discount codes in the Sulu admin, guarded by the payment permission: reads need view, writes edit.
+ * @internal Discount codes in the Sulu admin, guarded by the payment permission: reads need view, writes edit; a
+ *           code limited to forms also needs that permission on each of them (ADR 006).
  *           Not a SecuredControllerInterface, which would map POST and DELETE to permissions the payment context does
  *           not have. Writes go as messages over `sulu_message_bus` (ADR 003).
  */
@@ -50,6 +52,8 @@ final class DiscountCodeAdminController extends AbstractController
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
         private readonly DiscountCodeUsage $usage,
+        private readonly DiscountCodeSeriesRepositoryInterface $seriesRepository,
+        private readonly DiscountFormAccess $formAccess,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -62,7 +66,10 @@ final class DiscountCodeAdminController extends AbstractController
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
         $series = trim($request->query->getString('series'));
-        $result = $this->codes->findPage($page, $limit, $search !== '' ? $search : null, $series !== '' ? $series : null);
+        if ($series !== '') {
+            $this->formAccess->require($this->seriesRepository->findByUuid($series)?->getForms() ?? [], PermissionTypes::VIEW);
+        }
+        $result = $this->codes->findPage($page, $limit, $search !== '' ? $search : null, $series !== '' ? $series : null, $this->formAccess->deniedForms(PermissionTypes::VIEW));
         $locale = $request->getLocale();
         $row = $series !== '' ? $this->seriesRow(...) : fn (DiscountCode $code): array => $this->row($code, $locale);
 
@@ -82,14 +89,16 @@ final class DiscountCodeAdminController extends AbstractController
     {
         $this->require(PermissionTypes::VIEW);
 
-        return new JsonResponse($this->serialize($this->find($id)));
+        return new JsonResponse($this->serialize($this->find($id, PermissionTypes::VIEW)));
     }
 
     #[Route('/admin/api/fw/discount-codes', name: 'fw_discount_codes_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
-        $code = $this->write(new CreateDiscountCodeMessage($request->toArray()));
+        $payload = $request->toArray();
+        $this->formAccess->require(DiscountFormAccess::payloadForms($payload), PermissionTypes::EDIT);
+        $code = $this->write(new CreateDiscountCodeMessage($payload));
 
         return new JsonResponse($this->serialize($code), Response::HTTP_CREATED);
     }
@@ -98,7 +107,10 @@ final class DiscountCodeAdminController extends AbstractController
     public function update(string $id, Request $request): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
-        $code = $this->write(new ModifyDiscountCodeMessage($id, $request->toArray()));
+        $this->find($id, PermissionTypes::EDIT);
+        $payload = $request->toArray();
+        $this->formAccess->require(DiscountFormAccess::payloadForms($payload), PermissionTypes::EDIT);
+        $code = $this->write(new ModifyDiscountCodeMessage($id, $payload));
 
         return new JsonResponse($this->serialize($code));
     }
@@ -107,6 +119,7 @@ final class DiscountCodeAdminController extends AbstractController
     public function delete(string $id): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
+        $this->find($id, PermissionTypes::EDIT);
 
         try {
             $this->handleSynchronously(new Envelope(new RemoveDiscountCodeMessage($id), [new EnableFlushStamp()]));
@@ -123,9 +136,12 @@ final class DiscountCodeAdminController extends AbstractController
         $this->securityChecker->checkPermission(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
     }
 
-    private function find(string $id): DiscountCode
+    private function find(string $id, string $permission): DiscountCode
     {
-        return $this->codes->findByUuid($id) ?? throw new NotFoundHttpException();
+        $code = $this->codes->findByUuid($id) ?? throw new NotFoundHttpException();
+        $this->formAccess->require($code->getForms(), $permission);
+
+        return $code;
     }
 
     /**
