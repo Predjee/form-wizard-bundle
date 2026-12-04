@@ -558,6 +558,64 @@ yiggle_form_wizard:
       no_texts: 'Er zijn geen extra teksten.'
       reset: 'Antwoorden wissen'
   commerce:
+    navigation:
+      shop_settings: 'Winkelinstellingen'
+    shop_settings:
+      title: 'Winkelinstellingen'
+      business:
+        title: 'Bedrijfsgegevens'
+        info: 'Wie verkoopt: deze gegevens staan op facturen en bonnen.'
+        summary: '{missing, plural, =0 {{company}, {city}} one {nog # gegeven ontbreekt} other {nog # gegevens ontbreken}}'
+        company_name: 'Naam bedrijf of organisatie'
+        address: 'Straat en huisnummer'
+        postal_code: 'Postcode'
+        city: 'Plaats'
+        country: 'Land'
+        country_info: 'De btw-tarieven van dit land gelden voor wat je verkoopt.'
+        vat_number: 'Btw-nummer'
+        vat_number_info: 'Met de landcode, bijvoorbeeld NL123456789B01.'
+        chamber_of_commerce_number: 'KvK-nummer'
+        iban: 'Bankrekening (IBAN)'
+        iban_info: 'Klanten die per overboeking betalen, betalen op deze rekening.'
+        invoice_email: 'E-mailadres voor facturen'
+        invoice_email_info: 'Staat op facturen. Een wijziging van bankrekening, btw-nummer of btw-status wordt ook aan dit adres gemeld.'
+        payment_term: 'Betaaltermijn in dagen'
+      vat:
+        title: 'Btw'
+        info: 'Of je btw rekent over wat je verkoopt.'
+        summary: '{charges, select, yes {Je rekent btw, tegen de tarieven van {country}} other {Je rekent geen btw}}'
+        status: 'Btw'
+        charged: 'Ik reken btw'
+        not_charged: 'Ik reken geen btw (kleineondernemersregeling of vrijgestelde organisatie)'
+      invoices:
+        title: 'Facturen'
+        info: 'Hoe je factuurnummers eruitzien.'
+        summary: 'Je volgende factuur: {number}'
+        prefix: 'Tekst ervoor'
+        prefix_info: 'Optioneel, tot 12 letters, cijfers, - _ / of .'
+        with_year: 'Begin met het jaar'
+        digits: 'Aantal cijfers'
+        preview: 'Je volgende factuur:'
+        preview_invalid: 'Kies 3 tot 8 cijfers en een tekst ervoor van hoogstens 12 letters, cijfers, - _ / of . om je volgende factuurnummer te zien.'
+      errors:
+        text: 'Deze tekst is te lang of bevat tekens die niet zijn toegestaan.'
+        country: 'Kies een land van de Europese Unie.'
+        vat_number: 'Dit btw-nummer past niet bij het formaat van het gekozen land. Begin met de landcode, bijvoorbeeld NL123456789B01.'
+        chamber_of_commerce_number: 'Gebruik in het KvK-nummer alleen letters, cijfers, spaties, punten, - of /.'
+        iban: 'Dit is geen geldig IBAN. Controleer het rekeningnummer.'
+        invoice_email: 'Dit is geen geldig e-mailadres.'
+        payment_term: 'Kies een betaaltermijn van 0 tot 365 dagen.'
+        vat_status: 'Kies of je btw rekent.'
+        invoice_number_digits: 'Kies 3 tot 8 cijfers.'
+        invoice_prefix: 'De tekst ervoor heeft hoogstens 12 letters, cijfers, - _ / of .'
+      alert:
+        subject: 'Je winkelinstellingen zijn gewijzigd'
+        body: "Deze winkelinstellingen zijn zojuist gewijzigd in het websitebeheer:\n\n{settings}\n\nHeb jij of een collega dit gewijzigd? Dan kun je dit bericht negeren. Zo niet, controleer de winkelinstellingen dan meteen: betalingen en facturen hangen ervan af."
+        settings:
+          iban: 'Bankrekening (IBAN)'
+          vatNumber: 'Btw-nummer'
+          chargesVat: 'Of je btw rekent'
+          invoiceEmail: 'E-mailadres voor facturen'
     show_receipt: 'Toon bezoekers regel voor regel waarvoor ze betalen'
     tabs:
       payment: 'Betaling'
@@ -789,6 +847,7 @@ sulu_activity:
     fw_discount_codes: 'Kortingscode'
     fw_discount_code_series: 'Kortingscodereeks'
     fw_failed_messages: 'Mislukt achtergrondbericht'
+    fw_shop_settings: 'Winkelinstellingen'
   description:
     fw_forms:
       created: '{userFullName} heeft het formulier "{resourceTitle}" aangemaakt'
@@ -804,3 +863,5 @@ sulu_activity:
       removed: '{userFullName} heeft de kortingscodereeks "{resourceTitle}" en de codes ervan verwijderd'
     fw_failed_messages:
       removed: '{userFullName} heeft het mislukte achtergrondbericht "{resourceTitle}" verwijderd'
+    fw_shop_settings:
+      modified: '{userFullName} heeft de winkelinstellingen gewijzigd'

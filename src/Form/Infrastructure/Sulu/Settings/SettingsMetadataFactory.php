@@ -77,7 +77,11 @@ final readonly class SettingsMetadataFactory
         $form = new FormMetadata();
         $form->setKey($key);
         foreach ($builder->items() as $item) {
-            $form->addItem($item instanceof SettingsSectionBuilder ? $this->plainSection($item, $locale) : $this->field($item, $locale));
+            $form->addItem(match (true) {
+                ! $item instanceof SettingsSectionBuilder => $this->field($item, $locale),
+                $item->isCollapsed() => $this->collapsedSection($item, $item->name(), array_map(static fn (SettingsField $field): string => $field->name(), $item->fields()), $locale),
+                default => $this->plainSection($item, $locale),
+            });
         }
 
         return $form;

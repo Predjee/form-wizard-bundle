@@ -18,6 +18,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSe
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodeForm;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodesList;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\ShopSettingsForm;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
@@ -115,7 +116,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
             self::sorted(array_keys($builder->findTaggedServiceIds(AdminListInterface::TAG))),
         );
         self::assertSame(
-            self::sorted($commerce ? [...self::CORE_FORMS, DiscountCodeForm::class, DiscountCodeSeriesAddForm::class, DiscountCodeSeriesForm::class, DiscountSeriesCodeForm::class] : self::CORE_FORMS),
+            self::sorted($commerce ? [...self::CORE_FORMS, DiscountCodeForm::class, DiscountCodeSeriesAddForm::class, DiscountCodeSeriesForm::class, DiscountSeriesCodeForm::class, ShopSettingsForm::class] : self::CORE_FORMS),
             self::sorted(array_keys($builder->findTaggedServiceIds(AdminFormInterface::TAG))),
         );
         self::assertTrue($builder->getDefinition(AdminLists::class)->hasTag('sulu_admin.list_metadata_loader'));

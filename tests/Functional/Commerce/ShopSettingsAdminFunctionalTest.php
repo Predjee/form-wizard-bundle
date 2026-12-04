@@ -1,0 +1,301 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mime\Email;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
+use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+
+/**
+ * The shop settings in the admin (FW-987a): the payment permission, server-side checks of every value, the invoice
+ * number preview, the activity log and the alert to the invoice address.
+ */
+final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
+{
+    private const string URI = '/admin/api/fw/shop-settings/shop';
+
+    public function testBeforeTheFirstSaveTheDutchSellerChargingVatIsShown(): void
+    {
+        $this->send('GET', self::URI);
+
+        self::assertResponseIsSuccessful();
+        $data = $this->json();
+        self::assertSame('NL', $data['country']);
+        self::assertSame('charged', $data['vatStatus']);
+        self::assertSame([], $data['_readOnly']);
+        self::assertSame('yiggle_form_wizard.commerce.shop_settings.invoices.summary', $data['_summaries']['invoices']['key']);
+        self::assertSame(date('Y') . '-00001', $data['_summaries']['invoices']['parameters']['number']);
+        self::assertSame(7, $data['_summaries']['business']['parameters']['missing']);
+    }
+
+    public function testSavingStoresTheSettingsAndTheSellerFollows(): void
+    {
+        $this->send('PUT', self::URI, [
+            'country' => 'BE',
+            'vatNumber' => 'BE0123456789',
+            'vatStatus' => 'not_charged',
+        ] + $this->complete());
+
+        self::assertResponseIsSuccessful();
+        $data = $this->json();
+        self::assertSame('NL91 ABNA 0417 1643 00', $data['iban']);
+        self::assertSame('BE0123456789', $data['vatNumber']);
+        self::assertSame(0, $data['_summaries']['business']['parameters']['missing']);
+
+        $seller = self::getContainer()->get(SellerTaxProfileInterface::class);
+        self::assertInstanceOf(SellerTaxProfileInterface::class, $seller);
+        self::assertSame('BE', $seller->getCountry());
+        self::assertFalse($seller->chargesVat());
+    }
+
+    public function testTheInvoiceNumberPreviewFollowsTheFormat(): void
+    {
+        $this->send('PUT', self::URI, [
+            'invoicePrefix' => 'INV-',
+            'invoiceNumberWithYear' => false,
+            'invoiceNumberDigits' => '4',
+        ]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('INV-0001', $this->json()['_summaries']['invoices']['parameters']['number']);
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     */
+    #[DataProvider('invalidSettings')]
+    public function testInvalidValuesAreRefusedWithTheSettingNamed(array $payload, string $property): void
+    {
+        $this->send('PUT', self::URI, $payload);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        $data = $this->json();
+        self::assertSame($property, $data['property']);
+        self::assertIsString($data['detail']);
+        self::assertNull($this->stored());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidSettings(): iterable
+    {
+        yield 'IBAN with wrong check digits' => [[
+            'iban' => 'NL92ABNA0417164300',
+        ], 'iban'];
+        yield 'VAT number without country code' => [[
+            'vatNumber' => '123456789B01',
+        ], 'vatNumber'];
+        yield 'VAT number of another country' => [[
+            'country' => 'NL',
+            'vatNumber' => 'DE123456789',
+        ], 'vatNumber'];
+        yield 'country outside the EU' => [[
+            'country' => 'US',
+        ], 'country'];
+        yield 'invoice address that is not one' => [[
+            'invoiceEmail' => 'invoices',
+        ], 'invoiceEmail'];
+        yield 'payment term over a year' => [[
+            'paymentTermDays' => 400,
+        ], 'paymentTermDays'];
+        yield 'unknown VAT status' => [[
+            'vatStatus' => 'sometimes',
+        ], 'vatStatus'];
+        yield 'markup in the invoice prefix' => [[
+            'invoicePrefix' => '<b>',
+        ], 'invoicePrefix'];
+        yield 'two invoice digits' => [[
+            'invoiceNumberDigits' => 2,
+        ], 'invoiceNumberDigits'];
+        yield 'company name that is too long' => [[
+            'companyName' => str_repeat('a', 121),
+        ], 'companyName'];
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function deniedRequests(): iterable
+    {
+        yield 'reading without view' => ['GET', PermissionTypes::VIEW];
+        yield 'saving without view' => ['PUT', PermissionTypes::VIEW];
+        yield 'saving without edit' => ['PUT', PermissionTypes::EDIT];
+    }
+
+    #[DataProvider('deniedRequests')]
+    public function testThePaymentPermissionIsRequired(string $method, string $permission): void
+    {
+        $this->securityChecker()->deny(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
+
+        $this->send($method, self::URI, $method === 'PUT' ? $this->complete() : null);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+        self::assertNull($this->stored());
+    }
+
+    public function testWhoMayOnlyViewGetsEverySectionReadOnly(): void
+    {
+        $this->securityChecker()->deny(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
+
+        $this->send('GET', self::URI);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(['business', 'vat', 'invoices'], $this->json()['_readOnly']);
+    }
+
+    public function testEveryChangeIsLoggedWithItsOldAndNewValue(): void
+    {
+        $this->send('PUT', self::URI, $this->complete());
+        $this->send('PUT', self::URI, [
+            'iban' => 'DE89 3704 0044 0532 0130 00',
+            'city' => 'Utrecht',
+        ]);
+
+        $events = array_values(array_filter(
+            $this->collector()->collected,
+            static fn (object $event): bool => $event instanceof ShopSettingsModifiedActivityEvent,
+        ));
+        self::assertCount(2, $events);
+        self::assertSame('shop', $events[1]->getResourceId());
+        self::assertSame([
+            'changes' => [
+                'city' => [
+                    'old' => 'Amsterdam',
+                    'new' => 'Utrecht',
+                ],
+                'iban' => [
+                    'old' => 'NL91ABNA0417164300',
+                    'new' => 'DE89370400440532013000',
+                ],
+            ],
+        ], $events[1]->getEventPayload());
+    }
+
+    public function testASaveWithoutChangesIsNotLogged(): void
+    {
+        $this->send('PUT', self::URI, $this->complete());
+        $this->send('PUT', self::URI, $this->complete());
+
+        self::assertCount(1, array_filter(
+            $this->collector()->collected,
+            static fn (object $event): bool => $event instanceof ShopSettingsModifiedActivityEvent,
+        ));
+    }
+
+    public function testChangingTheBankAccountAlertsTheInvoiceAddressWithoutTheNewValue(): void
+    {
+        $this->send('PUT', self::URI, $this->complete());
+        $this->send('PUT', self::URI, [
+            'iban' => 'DE89370400440532013000',
+        ]);
+
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertEmailAddressContains($email, 'To', 'invoices@example.org');
+        self::assertEmailTextBodyContains($email, 'Bank account (IBAN)');
+        self::assertEmailTextBodyNotContains($email, 'DE89');
+    }
+
+    public function testMovingTheInvoiceAddressAlertsTheOldAndTheNewAddress(): void
+    {
+        $this->send('PUT', self::URI, $this->complete());
+        $this->send('PUT', self::URI, [
+            'invoiceEmail' => 'elsewhere@example.org',
+        ]);
+
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame(['invoices@example.org', 'elsewhere@example.org'], array_map(
+            static fn ($address): string => $address->getAddress(),
+            $email->getTo(),
+        ));
+    }
+
+    public function testAChangeElsewhereSendsNoAlert(): void
+    {
+        $this->send('PUT', self::URI, $this->complete());
+        $this->send('PUT', self::URI, [
+            'city' => 'Utrecht',
+            'paymentTermDays' => 30,
+        ]);
+
+        self::assertEmailCount(0);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function complete(): array
+    {
+        return [
+            'companyName' => 'Yiggle B.V.',
+            'address' => 'Damrak 1',
+            'postalCode' => '1012 LG',
+            'city' => 'Amsterdam',
+            'country' => 'NL',
+            'vatNumber' => 'NL123456789B01',
+            'chamberOfCommerceNumber' => '12345678',
+            'iban' => 'NL91 ABNA 0417 1643 00',
+            'invoiceEmail' => 'invoices@example.org',
+            'paymentTermDays' => 14,
+            'vatStatus' => 'charged',
+        ];
+    }
+
+    private function stored(): ?ShopSettings
+    {
+        $this->em->clear();
+
+        return $this->em->find(ShopSettings::class, ShopSettings::ID);
+    }
+
+    private function securityChecker(): TestSecurityChecker
+    {
+        $checker = self::getContainer()->get(TestSecurityChecker::class);
+        self::assertInstanceOf(TestSecurityChecker::class, $checker);
+
+        return $checker;
+    }
+
+    private function collector(): RecordingDomainEventCollector
+    {
+        $collector = self::getContainer()->get(RecordingDomainEventCollector::class);
+        self::assertInstanceOf(RecordingDomainEventCollector::class, $collector);
+
+        return $collector;
+    }
+
+    /**
+     * @param array<string, mixed>|null $payload
+     */
+    private function send(string $method, string $uri, ?array $payload = null): void
+    {
+        $this->client->disableReboot();
+        $this->client->request($method, $uri, server: [
+            'CONTENT_TYPE' => 'application/json',
+        ], content: $payload === null ? null : json_encode($payload, \JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function json(): array
+    {
+        $data = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+
+        return $data;
+    }
+}

@@ -33,14 +33,14 @@ use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Admin\WebhookAdmin;
  */
 final class ContextAdminsTest extends TestCase
 {
-    public function testManageAndProcessingAreSubItemsOfOneMenuItem(): void
+    public function testManageShopSettingsAndProcessingAreSubItemsOfOneMenuItem(): void
     {
         $parent = $this->navigation(new TestSecurityChecker());
 
         self::assertNotNull($parent);
         self::assertNull($parent->getView());
         self::assertSame(
-            [FormAdminKeys::ROOT_VIEW, ProcessingAdminKeys::VIEW],
+            [FormAdminKeys::ROOT_VIEW, CommerceAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }
@@ -69,7 +69,18 @@ final class ContextAdminsTest extends TestCase
 
         self::assertNotNull($parent);
         self::assertSame(
-            [FormAdminKeys::ROOT_VIEW],
+            [FormAdminKeys::ROOT_VIEW, CommerceAdminKeys::SHOP_SETTINGS_VIEW],
+            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
+        );
+    }
+
+    public function testShopSettingsAreHiddenWithoutThePaymentPermission(): void
+    {
+        $parent = $this->navigation($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));
+
+        self::assertNotNull($parent);
+        self::assertNotContains(
+            CommerceAdminKeys::SHOP_SETTINGS_VIEW,
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }

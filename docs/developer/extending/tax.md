@@ -58,8 +58,9 @@ it first.
 
 ## Who sells
 
-Until the shop settings exist, `SellerTaxProfileInterface` answers a Dutch seller who charges VAT. Alias the interface
-to your own service to sell from another country:
+`SellerTaxProfileInterface` answers the country and VAT status an administrator saved in the shop settings (see
+[Shop settings](../../user/shop-settings.md)); until they are saved, a Dutch seller who charges VAT. Alias the
+interface to your own service only when the seller follows from something else, such as the webspace:
 
 ```yaml
 Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface: '@App\Tax\BelgianSeller'

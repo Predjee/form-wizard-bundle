@@ -558,6 +558,64 @@ yiggle_form_wizard:
       no_texts: 'There are no extra texts.'
       reset: 'Clear answers'
   commerce:
+    navigation:
+      shop_settings: 'Shop settings'
+    shop_settings:
+      title: 'Shop settings'
+      business:
+        title: 'Business details'
+        info: 'Who sells: these details appear on invoices and receipts.'
+        summary: '{missing, plural, =0 {{company}, {city}} one {# detail still missing} other {# details still missing}}'
+        company_name: 'Company or organisation name'
+        address: 'Street and number'
+        postal_code: 'Postal code'
+        city: 'City'
+        country: 'Country'
+        country_info: 'The VAT rates of this country apply to what you sell.'
+        vat_number: 'VAT number'
+        vat_number_info: 'With the country code, for example NL123456789B01.'
+        chamber_of_commerce_number: 'Chamber of commerce number'
+        iban: 'Bank account (IBAN)'
+        iban_info: 'Customers who pay by bank transfer pay into this account.'
+        invoice_email: 'E-mail address for invoices'
+        invoice_email_info: 'Shown on invoices. A change to the bank account, VAT number or VAT status is also reported to this address.'
+        payment_term: 'Payment term in days'
+      vat:
+        title: 'VAT'
+        info: 'Whether you charge VAT on what you sell.'
+        summary: '{charges, select, yes {You charge VAT, at the rates of {country}} other {You do not charge VAT}}'
+        status: 'VAT'
+        charged: 'I charge VAT'
+        not_charged: 'I do not charge VAT (small-business scheme or exempt organisation)'
+      invoices:
+        title: 'Invoices'
+        info: 'How your invoice numbers look.'
+        summary: 'Your next invoice: {number}'
+        prefix: 'Text in front'
+        prefix_info: 'Optional, up to 12 letters, digits, - _ / or .'
+        with_year: 'Start with the year'
+        digits: 'Number of digits'
+        preview: 'Your next invoice:'
+        preview_invalid: 'Choose 3 to 8 digits and a text in front of up to 12 letters, digits, - _ / or . to see your next invoice number.'
+      errors:
+        text: 'This text is too long or contains characters that are not allowed.'
+        country: 'Choose a country of the European Union.'
+        vat_number: 'This VAT number does not match the format of the chosen country. Start with the country code, for example NL123456789B01.'
+        chamber_of_commerce_number: 'Use only letters, digits, spaces, dots, - or / in the chamber of commerce number.'
+        iban: 'This is not a valid IBAN. Check the bank account number.'
+        invoice_email: 'This is not a valid e-mail address.'
+        payment_term: 'Choose a payment term from 0 to 365 days.'
+        vat_status: 'Choose whether you charge VAT.'
+        invoice_number_digits: 'Choose 3 to 8 digits.'
+        invoice_prefix: 'The text in front holds up to 12 letters, digits, - _ / or .'
+      alert:
+        subject: 'Your shop settings have been changed'
+        body: "These shop settings have just been changed in the website administration:\n\n{settings}\n\nDid you or a colleague make this change? Then you can ignore this message. If not, check the shop settings right away: payments and invoices depend on them."
+        settings:
+          iban: 'Bank account (IBAN)'
+          vatNumber: 'VAT number'
+          chargesVat: 'Whether you charge VAT'
+          invoiceEmail: 'E-mail address for invoices'
     show_receipt: 'Show visitors what they pay for, line by line'
     tabs:
       payment: 'Payment'
@@ -789,6 +847,7 @@ sulu_activity:
     fw_discount_codes: 'Discount code'
     fw_discount_code_series: 'Discount code series'
     fw_failed_messages: 'Failed background message'
+    fw_shop_settings: 'Shop settings'
   description:
     fw_forms:
       created: '{userFullName} has created the form "{resourceTitle}"'
@@ -804,3 +863,5 @@ sulu_activity:
       removed: '{userFullName} has deleted the discount code series "{resourceTitle}" and its codes'
     fw_failed_messages:
       removed: '{userFullName} has deleted the failed background message "{resourceTitle}"'
+    fw_shop_settings:
+      modified: '{userFullName} has changed the shop settings'

@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 
 /**
- * Sulu view and metadata keys of the discount code admin and the payment tab of a form.
+ * Sulu view and metadata keys of the discount code admin, the shop settings and the payment tab of a form.
  *
  * @internal
  */
@@ -53,6 +53,14 @@ final class CommerceAdminKeys
     public const string DOWNLOAD_CODES_ACTION = 'yiggle_form_wizard.download_codes';
 
     public const string PAYMENT_VIEW = FormAdminKeys::EDIT_VIEW . '.payment';
+
+    public const string RESOURCE_KEY_SHOP_SETTINGS = 'fw_shop_settings';
+
+    public const string FORM_SHOP_SETTINGS = 'fw_shop_settings_details';
+
+    public const string SHOP_SETTINGS_VIEW = 'yiggle_form_wizard.shop_settings';
+
+    public const string NAVIGATION_SHOP_SETTINGS = 'yiggle_form_wizard.commerce.navigation.shop_settings';
 
     private function __construct()
     {

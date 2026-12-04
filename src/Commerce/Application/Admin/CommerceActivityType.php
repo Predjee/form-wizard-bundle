@@ -11,4 +11,5 @@ enum CommerceActivityType: string
 {
     case DiscountCodeRemoved = 'discount_code_removed';
     case DiscountCodeSeriesRemoved = 'discount_code_series_removed';
+    case ShopSettingsModified = 'shop_settings_modified';
 }

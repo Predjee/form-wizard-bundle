@@ -58,7 +58,8 @@ final class SettingsSectionBuilder extends SettingsFields
 
     /**
      * Closed until the editor opens it; shows the section's summary (FormSettingsSummaryInterface) meanwhile.
-     * For sections that are rarely changed (ADR 017).
+     * For sections that are rarely changed (ADR 017). In an AdminFormInterface form, the resource sends the summary
+     * under `_summaries`, keyed by section name.
      */
     public function collapsed(): self
     {

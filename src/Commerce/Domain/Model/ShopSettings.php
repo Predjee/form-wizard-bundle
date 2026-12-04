@@ -1,0 +1,235 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+
+use Doctrine\ORM\Mapping as ORM;
+use Yiggle\FormWizardBundle\Commerce\Domain\Shop\Iban;
+use Yiggle\FormWizardBundle\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
+
+/**
+ * Who sells: business details, VAT status and the invoice number format, one record per installation (ADR 021).
+ *
+ * @internal
+ */
+#[ORM\Entity]
+#[ORM\Table(name: 'fw_shop_settings')]
+class ShopSettings
+{
+    public const int ID = 1;
+
+    public const string DEFAULT_COUNTRY = 'NL';
+
+    #[ORM\Id]
+    #[ORM\Column(name: 'id', type: 'integer')]
+    private int $id = self::ID;
+
+    #[ORM\Column(name: 'company_name', type: 'string', length: 120, nullable: true)]
+    private ?string $companyName = null;
+
+    #[ORM\Column(name: 'address', type: 'string', length: 160, nullable: true)]
+    private ?string $address = null;
+
+    #[ORM\Column(name: 'postal_code', type: 'string', length: 20, nullable: true)]
+    private ?string $postalCode = null;
+
+    #[ORM\Column(name: 'city', type: 'string', length: 80, nullable: true)]
+    private ?string $city = null;
+
+    #[ORM\Column(name: 'country', type: 'string', length: 2)]
+    private string $country = self::DEFAULT_COUNTRY;
+
+    #[ORM\Column(name: 'vat_number', type: 'string', length: 20, nullable: true)]
+    private ?string $vatNumber = null;
+
+    #[ORM\Column(name: 'chamber_of_commerce_number', type: 'string', length: 20, nullable: true)]
+    private ?string $chamberOfCommerceNumber = null;
+
+    #[ORM\Column(name: 'iban', type: 'string', length: 34, nullable: true)]
+    private ?string $iban = null;
+
+    #[ORM\Column(name: 'invoice_email', type: 'string', length: 180, nullable: true)]
+    private ?string $invoiceEmail = null;
+
+    #[ORM\Column(name: 'payment_term_days', type: 'integer')]
+    private int $paymentTermDays = 14;
+
+    #[ORM\Column(name: 'charges_vat', type: 'boolean')]
+    private bool $chargesVat = true;
+
+    #[ORM\Column(name: 'invoice_prefix', type: 'string', length: 12)]
+    private string $invoicePrefix = '';
+
+    #[ORM\Column(name: 'invoice_number_with_year', type: 'boolean')]
+    private bool $invoiceNumberWithYear = true;
+
+    #[ORM\Column(name: 'invoice_number_digits', type: 'integer')]
+    private int $invoiceNumberDigits = 5;
+
+    #[ORM\Column(name: 'updated_at', type: 'datetime_immutable')]
+    private \DateTimeImmutable $updatedAt;
+
+    public function __construct()
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): int
+    {
+        return $this->id;
+    }
+
+    public function getCompanyName(): ?string
+    {
+        return $this->companyName;
+    }
+
+    public function getAddress(): ?string
+    {
+        return $this->address;
+    }
+
+    public function getPostalCode(): ?string
+    {
+        return $this->postalCode;
+    }
+
+    public function getCity(): ?string
+    {
+        return $this->city;
+    }
+
+    public function changeAddress(?string $companyName, ?string $address, ?string $postalCode, ?string $city): void
+    {
+        $this->companyName = $companyName;
+        $this->address = $address;
+        $this->postalCode = $postalCode;
+        $this->city = $city;
+    }
+
+    public function getCountry(): string
+    {
+        return $this->country;
+    }
+
+    /**
+     * The country and the VAT number change together: a number belongs to the state that issued it.
+     */
+    public function changeCountry(string $country, ?VatNumber $vatNumber): void
+    {
+        if (! \in_array($country, VatNumber::countries(), true)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" is not an EU member state.', $country));
+        }
+
+        $this->country = $country;
+        $this->vatNumber = $vatNumber?->value;
+    }
+
+    public function getVatNumber(): ?string
+    {
+        return $this->vatNumber;
+    }
+
+    public function getChamberOfCommerceNumber(): ?string
+    {
+        return $this->chamberOfCommerceNumber;
+    }
+
+    public function changeChamberOfCommerceNumber(?string $number): void
+    {
+        $this->chamberOfCommerceNumber = $number;
+    }
+
+    public function getIban(): ?Iban
+    {
+        return $this->iban === null ? null : Iban::tryFrom($this->iban);
+    }
+
+    public function changeIban(?Iban $iban): void
+    {
+        $this->iban = $iban?->value;
+    }
+
+    public function getInvoiceEmail(): ?string
+    {
+        return $this->invoiceEmail;
+    }
+
+    public function changeInvoiceEmail(?string $email): void
+    {
+        $this->invoiceEmail = $email;
+    }
+
+    public function getPaymentTermDays(): int
+    {
+        return $this->paymentTermDays;
+    }
+
+    public function changePaymentTerm(int $days): void
+    {
+        if ($days < 0 || $days > 365) {
+            throw new \InvalidArgumentException('A payment term is 0 to 365 days.');
+        }
+
+        $this->paymentTermDays = $days;
+    }
+
+    public function chargesVat(): bool
+    {
+        return $this->chargesVat;
+    }
+
+    public function changeVatStatus(bool $chargesVat): void
+    {
+        $this->chargesVat = $chargesVat;
+    }
+
+    public function getInvoiceNumberFormat(): InvoiceNumberFormat
+    {
+        return new InvoiceNumberFormat($this->invoicePrefix, $this->invoiceNumberWithYear, $this->invoiceNumberDigits);
+    }
+
+    public function changeInvoiceNumberFormat(InvoiceNumberFormat $format): void
+    {
+        $this->invoicePrefix = $format->prefix;
+        $this->invoiceNumberWithYear = $format->withYear;
+        $this->invoiceNumberDigits = $format->digits;
+    }
+
+    public function getUpdatedAt(): \DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function touch(\DateTimeImmutable $now): void
+    {
+        $this->updatedAt = $now;
+    }
+
+    /**
+     * Every stored value by setting name, to compare before and after a change.
+     *
+     * @return array<string, string|int|bool|null>
+     */
+    public function values(): array
+    {
+        return [
+            'companyName' => $this->companyName,
+            'address' => $this->address,
+            'postalCode' => $this->postalCode,
+            'city' => $this->city,
+            'country' => $this->country,
+            'vatNumber' => $this->vatNumber,
+            'chamberOfCommerceNumber' => $this->chamberOfCommerceNumber,
+            'iban' => $this->iban,
+            'invoiceEmail' => $this->invoiceEmail,
+            'paymentTermDays' => $this->paymentTermDays,
+            'chargesVat' => $this->chargesVat,
+            'invoicePrefix' => $this->invoicePrefix,
+            'invoiceNumberWithYear' => $this->invoiceNumberWithYear,
+            'invoiceNumberDigits' => $this->invoiceNumberDigits,
+        ];
+    }
+}

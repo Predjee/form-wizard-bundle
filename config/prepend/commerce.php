@@ -39,6 +39,11 @@ return static function (ContainerBuilder $builder): void {
                     'detail' => 'fw_discount_code_series_detail',
                 ],
             ],
+            CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS => [
+                'routes' => [
+                    'detail' => 'fw_shop_settings_detail',
+                ],
+            ],
         ],
     ]);
 };

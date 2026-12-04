@@ -1,0 +1,52 @@
+# Shop settings
+
+> **Who is this for:** administrators of a site whose forms take payments.
+> **What you will know:** how to enter your business details, VAT status and invoice numbers, and who is told when
+> they change.
+
+The shop settings say who sells: they appear on invoices and receipts and decide which VAT you charge. They apply to
+every form and every webspace. Open them under *Yiggle Form Wizard > Shop settings*. The menu item is there when
+payments are switched on (`yiggle_form_wizard.commerce.enabled`) and your role has the *Payment* permission in
+*Settings > User roles*: *View* to read them, *Edit* to change them.
+
+Each part opens with a click and shows a one-line summary while closed. Save with the button in the toolbar.
+
+## Business details
+
+| Setting | What to enter |
+|---------|---------------|
+| Company or organisation name, street and number, postal code, city | As they should appear on an invoice |
+| Country | The EU member state you sell from. Its VAT rates apply to what you sell |
+| VAT number | With the country code, for example `NL123456789B01`. It must match the format of the chosen country |
+| Chamber of commerce number | Optional |
+| Bank account (IBAN) | Checked for typing errors before it is saved; shown in groups of four |
+| E-mail address for invoices | Shown on invoices, and where changes to the settings below are reported |
+| Payment term in days | 0 to 365, 14 by default |
+
+The summary tells you how many details an invoice still lacks. A VAT number only counts while you charge VAT.
+
+## VAT
+
+Choose **I charge VAT** (the default) or **I do not charge VAT** when you use a small-business scheme (such as the
+Dutch *kleineondernemersregeling*) or are an exempt organisation. Without VAT, every price is sold without VAT,
+whatever its price field says; you do not need to change your forms.
+
+Until the shop settings are saved for the first time, the bundle sells as a Dutch seller who charges VAT.
+
+## Invoices
+
+Set how invoice numbers look: an optional **Text in front** (up to 12 letters, digits, `-`, `_`, `/` or `.`), whether
+the number **starts with the year**, and the **number of digits** (3 to 8). The line below the fields shows your next
+invoice number while you type, for example *Your next invoice: 2027-00001*.
+
+## Who is told about a change
+
+Every save that changes something is listed on the *Activity* tab of the shop settings, with who saved it and when.
+The old and new value of each setting are kept with it.
+
+When the **bank account**, the **VAT number**, the **VAT status** or the **e-mail address for invoices** changes, the
+e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself
+changes, both the old and the new address get the message. If nobody in your organisation made the change, check the
+shop settings and your user accounts straight away.
+
+The mail goes out from the sender in `yiggle_form_wizard.notifiers.email` (see [Configuration](configuration.md)).

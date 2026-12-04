@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Admin;
 
+use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
@@ -13,14 +14,15 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivity;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 
 /**
- * Discount codes tab next to the form list and the payment tab of a form, guarded by the payment permission (ADR 006,
- * "permissions per task"). Only registered with commerce enabled.
+ * Discount codes tab next to the form list, the payment tab of a form and the shop settings, guarded by the payment
+ * permission (ADR 006, "permissions per task"). Only registered with commerce enabled.
  *
  * @internal
  */
@@ -45,6 +47,7 @@ final class CommerceAdmin extends Admin
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
         private readonly SecurityCheckerInterface $securityChecker,
+        private readonly ?ActivityViewBuilderFactoryInterface $activityViewBuilderFactory = null,
     ) {
     }
 
@@ -67,6 +70,13 @@ final class CommerceAdmin extends Admin
             ->findChildren(new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE));
         foreach (self::DETAIL_VIEWS as $view) {
             $manage?->addChildView($view);
+        }
+
+        if ($this->canForm(PermissionTypes::VIEW) && $this->canPayment(PermissionTypes::VIEW)) {
+            $shop = new NavigationItem(CommerceAdminKeys::NAVIGATION_SHOP_SETTINGS);
+            $shop->setPosition(15);
+            $shop->setView(CommerceAdminKeys::SHOP_SETTINGS_VIEW);
+            $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($shop);
         }
     }
 
@@ -135,6 +145,7 @@ final class CommerceAdmin extends Admin
 
         $this->configureSeries($viewCollection, $canEdit);
         $this->configurePaymentTab($viewCollection);
+        $this->configureShopSettings($viewCollection, $canEdit);
     }
 
     #[\Override]
@@ -257,6 +268,37 @@ final class CommerceAdmin extends Admin
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
+    }
+
+    /**
+     * One record without a list: the id is a route default, so the navigation item opens it directly.
+     */
+    private function configureShopSettings(ViewCollection $viewCollection, bool $canEdit): void
+    {
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createResourceTabViewBuilder(CommerceAdminKeys::SHOP_SETTINGS_VIEW, '/shop-settings')
+                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS)
+                ->setTitleProperty('')
+                ->setAttributeDefault('id', CommerceActivity::SHOP_SETTINGS_ID)
+        );
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createFormViewBuilder(CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details', '/details')
+                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS)
+                ->setFormKey(CommerceAdminKeys::FORM_SHOP_SETTINGS)
+                ->setTabTitle('yiggle_form_wizard.commerce.shop_settings.title')
+                ->addToolbarActions($canEdit ? [new ToolbarAction('sulu_admin.save')] : [])
+                ->setParent(CommerceAdminKeys::SHOP_SETTINGS_VIEW)
+        );
+
+        if ($this->activityViewBuilderFactory?->hasActivityListPermission() === true) {
+            $viewCollection->add(
+                $this->activityViewBuilderFactory
+                    ->createActivityListViewBuilder(CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.activity', '/activities', CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS)
+                    ->setParent(CommerceAdminKeys::SHOP_SETTINGS_VIEW)
+            );
+        }
     }
 
     private function canForm(string $permission): bool

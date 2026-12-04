@@ -27,6 +27,7 @@ final readonly class SuluCommerceActivityLog implements CommerceActivityLogInter
         $this->events->collect(match ($activity->type) {
             CommerceActivityType::DiscountCodeRemoved => new DiscountCodeRemovedActivityEvent($activity->uuid, $activity->title),
             CommerceActivityType::DiscountCodeSeriesRemoved => new DiscountCodeSeriesRemovedActivityEvent($activity->uuid, $activity->title),
+            CommerceActivityType::ShopSettingsModified => new ShopSettingsModifiedActivityEvent($activity->uuid, $activity->title, $activity->context),
         });
     }
 }

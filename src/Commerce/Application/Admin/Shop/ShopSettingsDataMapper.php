@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop;
+
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Shop\Iban;
+use Yiggle\FormWizardBundle\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
+
+/**
+ * Turns the admin payload into shop settings and back. Every value is checked here, whatever the admin form allowed;
+ * a missing key keeps the stored value.
+ *
+ * @internal
+ */
+final readonly class ShopSettingsDataMapper
+{
+    public const string VAT_CHARGED = 'charged';
+
+    public const string VAT_NOT_CHARGED = 'not_charged';
+
+    private const string ERROR = 'yiggle_form_wizard.commerce.shop_settings.errors.';
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @throws InvalidShopSettings
+     */
+    public function apply(ShopSettings $settings, array $data): void
+    {
+        $settings->changeAddress(
+            self::textOr($data, 'companyName', 120, $settings->getCompanyName()),
+            self::textOr($data, 'address', 160, $settings->getAddress()),
+            self::textOr($data, 'postalCode', 20, $settings->getPostalCode()),
+            self::textOr($data, 'city', 80, $settings->getCity()),
+        );
+
+        $country = \array_key_exists('country', $data) ? self::string($data, 'country') : $settings->getCountry();
+        if (! \in_array($country, VatNumber::countries(), true)) {
+            throw InvalidShopSettings::for('country', self::ERROR . 'country');
+        }
+        $vatNumber = \array_key_exists('vatNumber', $data) ? self::text($data, 'vatNumber', 20) : $settings->getVatNumber();
+        $validVatNumber = $vatNumber === null ? null : VatNumber::tryFrom($vatNumber, $country);
+        if ($vatNumber !== null && $validVatNumber === null) {
+            throw InvalidShopSettings::for('vatNumber', self::ERROR . 'vat_number');
+        }
+        $settings->changeCountry($country, $validVatNumber);
+
+        if (\array_key_exists('chamberOfCommerceNumber', $data)) {
+            $number = self::text($data, 'chamberOfCommerceNumber', 20);
+            if ($number !== null && preg_match('/^[A-Za-z0-9 .\/-]+$/', $number) !== 1) {
+                throw InvalidShopSettings::for('chamberOfCommerceNumber', self::ERROR . 'chamber_of_commerce_number');
+            }
+            $settings->changeChamberOfCommerceNumber($number);
+        }
+
+        if (\array_key_exists('iban', $data)) {
+            $iban = self::text($data, 'iban', 42);
+            $validIban = $iban === null ? null : Iban::tryFrom($iban);
+            if ($iban !== null && $validIban === null) {
+                throw InvalidShopSettings::for('iban', self::ERROR . 'iban');
+            }
+            $settings->changeIban($validIban);
+        }
+
+        if (\array_key_exists('invoiceEmail', $data)) {
+            $email = self::text($data, 'invoiceEmail', 180);
+            if ($email !== null && filter_var($email, \FILTER_VALIDATE_EMAIL) === false) {
+                throw InvalidShopSettings::for('invoiceEmail', self::ERROR . 'invoice_email');
+            }
+            $settings->changeInvoiceEmail($email);
+        }
+
+        if (\array_key_exists('paymentTermDays', $data)) {
+            $days = self::integer($data, 'paymentTermDays');
+            if ($days === null || $days < 0 || $days > 365) {
+                throw InvalidShopSettings::for('paymentTermDays', self::ERROR . 'payment_term');
+            }
+            $settings->changePaymentTerm($days);
+        }
+
+        if (\array_key_exists('vatStatus', $data)) {
+            $settings->changeVatStatus(match ($data['vatStatus']) {
+                self::VAT_CHARGED => true,
+                self::VAT_NOT_CHARGED => false,
+                default => throw InvalidShopSettings::for('vatStatus', self::ERROR . 'vat_status'),
+            });
+        }
+
+        $settings->changeInvoiceNumberFormat(self::invoiceNumberFormat($settings->getInvoiceNumberFormat(), $data));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function read(ShopSettings $settings): array
+    {
+        $format = $settings->getInvoiceNumberFormat();
+
+        return [
+            'companyName' => $settings->getCompanyName(),
+            'address' => $settings->getAddress(),
+            'postalCode' => $settings->getPostalCode(),
+            'city' => $settings->getCity(),
+            'country' => $settings->getCountry(),
+            'vatNumber' => $settings->getVatNumber(),
+            'chamberOfCommerceNumber' => $settings->getChamberOfCommerceNumber(),
+            'iban' => $settings->getIban()?->formatted(),
+            'invoiceEmail' => $settings->getInvoiceEmail(),
+            'paymentTermDays' => $settings->getPaymentTermDays(),
+            'vatStatus' => $settings->chargesVat() ? self::VAT_CHARGED : self::VAT_NOT_CHARGED,
+            'invoicePrefix' => $format->prefix,
+            'invoiceNumberWithYear' => $format->withYear,
+            'invoiceNumberDigits' => $format->digits,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function invoiceNumberFormat(InvoiceNumberFormat $current, array $data): InvoiceNumberFormat
+    {
+        $prefix = \array_key_exists('invoicePrefix', $data) ? (self::text($data, 'invoicePrefix', InvoiceNumberFormat::MAX_PREFIX_LENGTH) ?? '') : $current->prefix;
+        $withYear = \array_key_exists('invoiceNumberWithYear', $data) ? $data['invoiceNumberWithYear'] === true : $current->withYear;
+        $digits = \array_key_exists('invoiceNumberDigits', $data) ? self::integer($data, 'invoiceNumberDigits') : $current->digits;
+        if ($digits === null || $digits < InvoiceNumberFormat::MIN_DIGITS || $digits > InvoiceNumberFormat::MAX_DIGITS) {
+            throw InvalidShopSettings::for('invoiceNumberDigits', self::ERROR . 'invoice_number_digits');
+        }
+
+        try {
+            return new InvoiceNumberFormat($prefix, $withYear, $digits);
+        } catch (\InvalidArgumentException) {
+            throw InvalidShopSettings::for('invoicePrefix', self::ERROR . 'invoice_prefix');
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function textOr(array $data, string $property, int $limit, ?string $stored): ?string
+    {
+        return \array_key_exists($property, $data) ? self::text($data, $property, $limit) : $stored;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function text(array $data, string $property, int $limit): ?string
+    {
+        $value = $data[$property] ?? null;
+        if ($value === null) {
+            return null;
+        }
+        if (! \is_string($value) || preg_match('/[\x00-\x1F\x7F]/', $value) === 1 || mb_strlen(trim($value)) > $limit) {
+            throw InvalidShopSettings::for($property, self::ERROR . 'text');
+        }
+
+        $value = trim($value);
+
+        return $value === '' ? null : $value;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function string(array $data, string $property): string
+    {
+        $value = $data[$property] ?? null;
+
+        return \is_string($value) ? $value : '';
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function integer(array $data, string $property): ?int
+    {
+        $value = $data[$property] ?? null;
+        if (\is_int($value)) {
+            return $value;
+        }
+
+        return \is_string($value) && preg_match('/^\d{1,4}$/', $value) === 1 ? (int) $value : null;
+    }
+}

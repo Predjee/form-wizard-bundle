@@ -8,6 +8,7 @@ use Mollie\Api\MollieApiClient;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderBook;
@@ -20,21 +21,23 @@ use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGenerato
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiator;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\DefaultSellerTaxProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxRatePercentages;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\StoredSellerTaxProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolverInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\OrderRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\TaxRateEntryRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentController;
@@ -44,7 +47,9 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\ShopSettingsAlertMailer;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\SessionDiscountHolder;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\FormPaymentProfileInterface;
@@ -143,7 +148,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
     $services->alias(TaxRateEntryRepositoryInterface::class, TaxRateEntryRepository::class);
     $services->alias(TaxRateResolverInterface::class, TaxRateResolver::class);
-    $services->alias(SellerTaxProfileInterface::class, DefaultSellerTaxProfile::class);
+    $services->alias(ShopSettingsRepositoryInterface::class, ShopSettingsRepository::class);
+    $services->alias(SellerTaxProfileInterface::class, StoredSellerTaxProfile::class);
+    $services->alias(ShopSettingsAlertInterface::class, ShopSettingsAlertMailer::class);
     $services->alias(TaxRatePercentagesInterface::class, SellerTaxRatePercentages::class);
 
     if ($config['enable_sulu']) {
@@ -165,6 +172,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(DiscountFormAccess::class);
 
         $services->get(PaymentProviderValuesProvider::class)->public();
+        $services->get(SellerCountryValuesProvider::class)->public();
     }
 
     $providers = $container->services();
