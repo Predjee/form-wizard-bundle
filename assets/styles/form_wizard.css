@@ -116,7 +116,8 @@
             border-radius: var(--yw-radius-xl);
             box-shadow: var(--yw-shadow-lg);
             border: 1px solid var(--yw-border);
-            overflow: hidden;
+            /* clip, not hidden: hidden makes the card a scroll container and stops the sticky receipt. */
+            overflow: clip;
         }
 
         .yw-shell .yw-layout.yw-has-receipt .yw-aside {
