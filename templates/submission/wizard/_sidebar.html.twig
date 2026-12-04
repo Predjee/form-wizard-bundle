@@ -6,3 +6,8 @@
 </aside>
 
 {% include '@YiggleFormWizard/commerce/wizard/_receipt_mobile.html.twig' with { receipt: receipt } only %}
+
+{# Outside the aside and the mobile bar, so the new total is announced at every screen width. #}
+<p class="yw-sr-only" id="wizard-receipt-announcer" aria-live="polite" aria-atomic="true">
+    {{- 'yiggle_form_wizard.form.receipt.total'|trans }}: {{ (receipt.totalInCents / 100)|format_currency(receipt.currency) -}}
+</p>

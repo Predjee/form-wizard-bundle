@@ -2,7 +2,8 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-04). Amended on acceptance after the FW-981 audit: rule 4 names the importmap nonce, rule 8
+says how the budget is measured.
 
 ## Context
 
@@ -32,8 +33,10 @@ announce, and the bridge drifts from the bundle.
 2. **Progressive enhancement.** Every step and message works with a plain form post; JavaScript makes it live.
 3. **Money is formatted on the server** for the form's locale, never from JavaScript numbers.
 4. **Strict CSP.** No inline `<script>`, inline event handlers, inline `style`, `eval` or `new Function` in website
-   templates and controllers; the website part runs under `script-src 'self'; style-src 'self'`. Mail templates are
-   exempt, because mail clients need inline styles.
+   templates and controllers; the website part runs under `script-src 'self'; style-src 'self'`. The one inline
+   script on a form page is AssetMapper's importmap in the host layout, which the bundle does not render: a host
+   with a strict CSP gives it a nonce (`importmap('app', { nonce: ... })`) and adds that nonce to `script-src`. Mail
+   templates are exempt, because mail clients need inline styles.
 5. **No HTML from data.** Templates rely on Twig autoescape; `|raw` only on an allowlist of values built with escaping;
    rich text through `sanitize_html`. Controllers insert server-rendered markup only, never strings built from input.
 6. **Accessible by default, WCAG 2.2 AA:** an error summary per step, live totals in a polite live region, managed
@@ -42,7 +45,8 @@ announce, and the bridge drifts from the bundle.
    host styles win without specificity. Custom property names listed in the user docs and `yw_class` names are
    covered by the backward compatibility promise; other selectors are not.
 8. **Budget.** At most 15 kB gzip JavaScript from the bundle per form page, controllers lazy, no layout shift from
-   live fragments.
+   live fragments. The budget counts every website controller and module of the bundle, each gzipped, as if one page
+   loaded them all; AssetMapper serves them unchanged apart from import paths, so the source files are the measure.
 9. **Cache-friendly.** Personal fragments (order summary, cart badge) load in lazy `turbo-frame`s, so pages keep the
    shared-cache behaviour of [ADR 018](018-form-pages-and-http-cache.md).
 10. **Template blocks are an extension point** ([ADR 008](008-extension-model.md)): the documented blocks are covered by
@@ -94,7 +98,8 @@ stylesheet in `assets/styles`.
 ## Enforcement
 
 - FW-982: tests fail on non-allowlisted `|raw`, `innerHTML`-style sinks and `dangerouslySetInnerHTML`.
-- FW-981: browser smoke test under a strict CSP header with an axe check; JavaScript size budget in CI.
+- FW-981b: browser smoke test under a strict CSP header with an axe check; JavaScript size budget as a test in
+  `tests/js`.
 - Rule 1 (server decides) is checked in code review, because no tool can tell display logic from a decision; the
   functional tests in FW-985 render every money state without JavaScript, which catches a decision that only exists
   in the browser.

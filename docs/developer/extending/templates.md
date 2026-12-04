@@ -20,7 +20,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
    ```
 
    With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_form_wizard.yaml";` and `@source "../../vendor/yiggle/form-wizard-bundle/templates";`.
-2. **Bundle stylesheet.** `assets/styles/form_wizard.css` styles the hook classes with CSS custom properties (`--yw-primary`, `--yw-radius`, …). Import it only if you want the default look.
+2. **Bundle stylesheet.** `assets/styles/form_wizard.css` styles the hook classes with CSS custom properties (`--yw-primary`, `--yw-radius-md`, …) inside the cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so unlayered host CSS wins without extra specificity. Import it only if you want the default look; the tokens are listed in [Styling](../../user/styling.md).
 3. **Override small parts.** Override one partial or one form-theme block in `templates/bundles/YiggleFormWizardBundle/…` instead of copying everything (list below).
 
 ## Templates and blocks
@@ -36,9 +36,18 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | `submission/wizard/_actions.html.twig` | Back / next / finish / reset buttons |
 | `submission/wizard/_sidebar.html.twig`; `commerce/wizard/_receipt.html.twig`, `_receipt_mobile.html.twig` | Receipt (one partial for sidebar, mobile `<details>` and streams) |
 | `submission/wizard/_success.html.twig`, `_summary_details.html.twig`; `commerce/wizard/_payment_result.html.twig` | End states |
-| `submission/form/wizard_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `wizard_repeatable_group_row`, `yw_repeatable_row`, `wizard_content_block_row`, `wizard_file_upload_row`, `yw_width`, `yw_describedby` |
+| `submission/form/wizard_theme.html.twig` | Form theme; blocks `form_row`, `form_label`, `form_label_content`, `form_widget_simple`, `textarea_widget`, `choice_widget_collapsed`, `form_help`, `form_errors`, `choice_row`, `choice_widget_expanded`, `checkbox_row`, `wizard_repeatable_group_row`, `yw_repeatable_row`, `wizard_content_block_row`, `wizard_file_upload_row`, `yw_width`, `yw_describedby`, `yw_condition_row_attributes` |
 | `commerce/payment/retry.html.twig` | Pay-again page, extends `theme.page_template` |
+| `shared/pages/_standalone.html.twig` | Page used when no `theme.page_template` is set; blocks `title`, `stylesheets`, `body` |
 | `mail/emails/wizard_mail.html.twig`, `.txt.twig` | Mail, see [Mails](mails.md) |
+
+The templates, the form-theme blocks and the Twig functions on this page, the [JavaScript contract](#javascript-contract-keep-these-when-you-override)
+and the hook classes are an extension point under the backward compatibility promise
+([ADR 020](../../adr/020-frontend-contract.md) rule 10): a minor release does not rename or remove them. The markup
+inside a template is not covered, so an override can still need a change after an upgrade.
+
+Website templates must work under `script-src 'self'; style-src 'self'`: keep inline `<script>`, `style` attributes
+and `on…` handlers out of your overrides and use a Stimulus controller instead.
 
 ## Twig functions
 
@@ -60,7 +69,7 @@ stay auto-escaped.
 - The step overview follows visibility rules live through `header[data-yw-stepper]`: segments and stepper items carry `data-yw-step`, later conditional steps `data-yw-step-condition` (rendered `hidden` while skipped), step numbers sit in `[data-yw-step-number]` and the total in `[data-yw-stepper-total]`. An overridden `_header.html.twig` without these attributes keeps the overview static until the next step.
 - `_widget.html.twig` wraps the Turbo frame in the `step-focus` controller with an `aria-live` announcer next to the frame. After a frame render focus moves to `[data-yw-error-summary]`, otherwise to the step heading `[data-yw-step-heading]` (`tabindex="-1"`), whose `data-yw-step-announcement` ("Step 2 of 3: title") is announced. Keep both attributes and `tabindex="-1"` in an overridden `_step_intro.html.twig` or `_error_summary.html.twig`.
 - Repeatable groups use `data-controller="yw-repeatable"` and `data-yw-repeatable-*` targets.
-- Receipt containers: `#wizard-receipt-container`, `#wizard-receipt-container-mobile`, `#wizard-receipt-mobile-body`.
+- Receipt containers: `#wizard-receipt-container`, `#wizard-receipt-container-mobile`, `#wizard-receipt-mobile-body`, and the visually hidden `#wizard-receipt-announcer` (`aria-live="polite"`) that tells screen readers the new total. Keep it outside elements hidden by a media query, as `_sidebar.html.twig` does.
 - Live validation listens to every `input`, `select` and `textarea` inside `.yw-field`, so your own input classes are fine.
 
 ## Element keys and hook classes

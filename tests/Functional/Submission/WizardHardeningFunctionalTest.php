@@ -60,6 +60,7 @@ final class WizardHardeningFunctionalTest extends FunctionalTestCase
         $this->client->request('POST', '/_wizard/preview/hardened');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('turbo-stream');
+        self::assertSelectorExists('turbo-stream[target="wizard-receipt-announcer"]');
     }
 
     public function testPublishedWizardSanitizesInstructionsAndSuccessText(): void

@@ -30,8 +30,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
 
 ### 0.5 to 1.0: breaking changes
 
-Only code that changes the admin screens is affected; stored values, the admin API payload and the database do not
-change.
+Only code that changes the admin screens and sites that load the bundle stylesheet are affected; stored values, the
+admin API payload and the database do not change.
 
 - Host XML for the settings tabs and `WizardFormAdminSectionInterface` are replaced by settings sections in PHP
   ([form settings](#05-to-10-form-settings)).
@@ -47,6 +47,8 @@ change.
   questions cannot be set online ([PHP API](#05-to-10-php-api)).
 - The queue no longer sends a submission's mails through `SubmissionMailerInterface::sendSubmissionMails()`, so a
   decorator of that method no longer changes them ([PHP API](#05-to-10-php-api)).
+- The bundle stylesheet moved into cascade layers, so host CSS outside a layer now always wins
+  ([stylesheet](#05-to-10-stylesheet)).
 
 ### 0.5 to 1.0: recovery
 
@@ -55,6 +57,23 @@ change.
 - **Something else goes wrong.** Restore the database backup, run `composer require yiggle/form-wizard-bundle:^0.5`,
   refresh the admin package and rebuild the admin. The 1.0 migration has no `down()` step: the backup is the way
   back.
+
+## 0.5 to 1.0: stylesheet
+
+Only sites that load `assets/styles/form_wizard.css` are affected. Its rules now sit in the cascade layers
+`yiggle.tokens`, `yiggle.base` and `yiggle.components` (ADR 020). CSS outside a layer always wins over CSS inside one,
+whatever the specificity:
+
+- Overrides of `yw-*` classes and `--yw-*` tokens keep working; class names and token names are unchanged.
+- A host rule that used to lose to a more specific bundle selector, for example a framework's `.btn` against
+  `.yw-shell .yw-btn`, now wins. Check buttons, inputs and choice cards after the upgrade; add `theme.classes` or
+  scope the framework rule if it should not apply inside the form.
+- `!important` added only to beat the bundle can go.
+- If your own CSS is in layers, declare the order before any stylesheet loads, with yours last:
+  `@layer yiggle.tokens, yiggle.base, yiggle.components, site;`. A layer named earlier loses to one named later, so
+  without this line your layers can lose to the bundle's.
+- A copy of `_sidebar.html.twig` should add the `#wizard-receipt-announcer` live region from the bundle's version, so
+  screen readers hear the new total; without it the receipt still updates, silently.
 
 ## 0.5 to 1.0: form editor
 
