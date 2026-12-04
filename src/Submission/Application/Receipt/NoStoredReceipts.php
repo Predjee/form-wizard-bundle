@@ -24,4 +24,10 @@ final readonly class NoStoredReceipts implements StoredReceiptsInterface
     {
         return null;
     }
+
+    #[\Override]
+    public function countForForm(string $formUuid): int
+    {
+        return 0;
+    }
 }

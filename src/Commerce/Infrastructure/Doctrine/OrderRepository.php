@@ -35,4 +35,16 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
             'submission' => $submission->getUuid(),
         ]);
     }
+
+    #[\Override]
+    public function countByForm(string $formUuid): int
+    {
+        return (int) $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->join('o.submission', 's')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->setParameter('formUuid', $formUuid)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

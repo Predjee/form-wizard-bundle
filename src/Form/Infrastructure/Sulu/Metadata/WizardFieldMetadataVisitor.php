@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
@@ -34,7 +35,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
     public const string BUILDER_FIELD_TYPE = 'fw_steps_builder';
 
     /**
-     * Tag on every field type with the `icon` and `category` the builder palette shows.
+     * Tag on every field type with the `icon` and `category` the builder palette shows, and whether it adds a price.
      */
     public const string PRESENTATION_TAG = 'fw_builder';
 
@@ -124,6 +125,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         $tag->setAttributes([
             'icon' => $icon,
             'category' => $category,
+            'priced' => $handler instanceof PriceAwareFieldTypeHandlerInterface ? 'true' : 'false',
         ]);
 
         return $tag;

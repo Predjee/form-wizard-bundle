@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
@@ -12,8 +15,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 
 /**
- * The builder warns before a field name changes (FW-909): the endpoint reports what depends on the saved names, and
- * a rename never rewrites stored answers.
+ * The builder warns before a field name or a price changes (FW-909, FW-983): the endpoint reports what depends on the
+ * saved definition, and a rename never rewrites stored answers.
  */
 final class FieldUsageFunctionalTest extends FunctionalTestCase
 {
@@ -51,6 +54,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
         self::assertSame([
             'submissions' => 2,
             'webhooks' => 1,
+            'orders' => 0,
             'fields' => [
                 [
                     'id' => self::NAME_FIELD,
@@ -66,6 +70,26 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
                 ],
             ],
         ], json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR));
+    }
+
+    public function testItCountsTheOrdersThatKeepTheirPrices(): void
+    {
+        $id = $this->create();
+        $form = $this->em->getRepository(WizardForm::class)->find($id);
+        self::assertInstanceOf(WizardForm::class, $form);
+        $this->submission($form, self::ANSWERS);
+        $this->em->persist(new Order($this->submission($form, self::ANSWERS), 'EUR', [
+            new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1500, true, 1500, 0, 1500),
+        ], new \DateTimeImmutable()));
+        $this->em->flush();
+
+        $this->client->request('GET', '/admin/api/fw/forms/' . $id . '/field-usage');
+
+        self::assertResponseIsSuccessful();
+        $usage = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($usage);
+        self::assertSame(2, $usage['submissions']);
+        self::assertSame(1, $usage['orders']);
     }
 
     public function testAnUnknownFormIsNotFound(): void

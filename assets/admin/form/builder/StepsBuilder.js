@@ -7,7 +7,7 @@ import { Renderer } from 'sulu-admin-bundle/containers';
 import TextArea from 'sulu-admin-bundle/components/TextArea';
 import { translate } from 'sulu-admin-bundle/utils';
 import {
-  addStep, canRemoveStep, fieldRows, fieldsOf, fieldTypeCatalog, load, moveStep, removeStep, rowFieldRows, rowFieldsOf, save,
+  addStep, canRemoveStep, fieldRows, fieldsOf, fieldTypeCatalog, isPricedType, load, moveStep, removeStep, rowFieldRows, rowFieldsOf, save,
   selectedStep, selectField, selectRow, selectStep, stepDeleteImpact, stepTitle, updateStep,
 } from './builderState';
 import {
@@ -1076,6 +1076,13 @@ class StepsBuilder extends React.Component {
         status.broken ? t('condition_broken') : translate('yiggle_form_wizard.form.condition.badge')));
   }
 
+  // Orders keep the lines they were placed with, so a price change only reaches new orders (FW-983).
+  priceNotice(type) {
+    const orders = this.state.usage?.orders ?? 0;
+
+    return orders > 0 && isPricedType(this.props.types, type) ? t('price_change_notice', { count: orders }) : null;
+  }
+
   renderFieldSettings(builder) {
     const { data, dataPath, error, formInspector, router, schemaPath, showAllErrors, types } = this.props;
     const stepIndex = builder.selectedStep;
@@ -1087,6 +1094,7 @@ class StepsBuilder extends React.Component {
       key: row.key,
       field,
       typeLabel: row.typeLabel,
+      notice: this.priceNotice(field?.type),
       schema: fieldTypeSchema(types, field?.type),
       schemaPath: `${schemaPath}/types/step/form/fields/types/${field?.type}/form`,
       dataPath: `${dataPath}/${stepIndex}/fields/${fieldIndex}`,
@@ -1117,6 +1125,7 @@ class StepsBuilder extends React.Component {
       field: rowField,
       typeLabel: row.typeLabel,
       backLabel: t('back_to_group'),
+      notice: this.priceNotice(rowField?.type),
       schema: rowFieldTypeSchema(types, group?.type, rowField?.type),
       schemaPath: `${schemaPath}/types/step/form/fields/types/${group?.type}/form/rowFields/types/${rowField?.type}/form`,
       dataPath: `${dataPath}/${stepIndex}/fields/${fieldIndex}/rowFields/${rowIndex}`,

@@ -162,6 +162,10 @@ Mails, exports, webhook payloads, the submission detail and the receipt page rea
 through `SubmissionReceipts`: the stored lines, or a recalculation from the current form for submissions placed
 before orders existed. `total_amount_cents` stays on the submission and equals the order total.
 
+The builder's field usage (`GET /admin/api/fw/forms/{id}/field-usage`) counts a form's orders through
+`StoredReceiptsInterface::countForForm()`, 0 in core. Field types implementing `PriceAwareFieldTypeHandlerInterface`
+carry `priced="true"` on their `fw_builder` tag, and their settings panel notes that earlier orders keep their price.
+
 | Payment event | Order |
 |---------------|-------|
 | an attempt is `completed` | `paid` (`OrderPaidEvent`), also after an earlier attempt cancelled it |

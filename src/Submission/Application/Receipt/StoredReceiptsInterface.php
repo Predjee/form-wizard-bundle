@@ -24,4 +24,9 @@ interface StoredReceiptsInterface
      * @return WizardReceiptInterface|null null when nothing was stored for the submission
      */
     public function find(WizardSubmissionInterface $submission): ?WizardReceiptInterface;
+
+    /**
+     * How many submissions of the form keep a stored receipt; the builder tells editors a price change leaves them alone.
+     */
+    public function countForForm(string $formUuid): int;
 }

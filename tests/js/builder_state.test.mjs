@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fieldRows, fieldTypeCatalog, load, paletteGroups, save, selectedStep, selectStep, stepTitle } from '../../assets/admin/form/builder/builderState.js';
+import { fieldRows, fieldTypeCatalog, isPricedType, load, paletteGroups, save, selectedStep, selectStep, stepTitle } from '../../assets/admin/form/builder/builderState.js';
 
 const steps = [
   { id: 'step-1', title: ' Your details ', fields: [
@@ -104,4 +104,18 @@ test('the palette search matches titles regardless of case and accents and drops
 test('step titles are trimmed text', () => {
   assert.equal(stepTitle(steps[0]), 'Your details');
   assert.equal(stepTitle({ title: null }), '');
+});
+
+test('a field type adds to the price only when its presentation tag says so', () => {
+  const priced = { step: { form: { fields: { types: {
+    choice_with_price: { tags: [{ name: 'fw_builder', attributes: { icon: 'su-list-ul', category: 'price', priced: 'true' } }] },
+    text: { tags: [{ name: 'fw_builder', attributes: { icon: 'su-pen', category: 'basic', priced: 'false' } }] },
+    acme_rating: {},
+  } } } } };
+
+  assert.equal(isPricedType(priced, 'choice_with_price'), true);
+  assert.equal(isPricedType(priced, 'text'), false);
+  assert.equal(isPricedType(priced, 'acme_rating'), false);
+  assert.equal(isPricedType(priced, 'acme_unknown'), false);
+  assert.equal(isPricedType(undefined, 'text'), false);
 });

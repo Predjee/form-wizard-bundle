@@ -26,4 +26,13 @@ final class InMemoryOrders implements OrderRepositoryInterface
     {
         return $this->orders[$submission->getUuid()] ?? null;
     }
+
+    #[\Override]
+    public function countByForm(string $formUuid): int
+    {
+        return \count(array_filter(
+            $this->orders,
+            static fn (Order $order): bool => $order->getSubmission()->getForm()->getUuid() === $formUuid,
+        ));
+    }
 }

@@ -190,6 +190,17 @@ export function fieldTypeCatalog(types) {
 }
 
 /**
+ * Whether a field type adds to the price, from the `priced` attribute of its `fw_builder` tag. Row fields of a group
+ * use the same field types, so the main catalog answers for them too.
+ */
+export function isPricedType(types, key) {
+  const type = types?.step?.form?.fields?.types?.[key];
+  const tags = type?.tags && typeof type.tags === 'object' ? Array.from(type.tags) : [];
+
+  return textOf(tags.find((candidate) => candidate?.name === PRESENTATION_TAG)?.attributes?.priced) === 'true';
+}
+
+/**
  * The palette: field types grouped by category in a fixed order, sorted by title within a group, filtered by a
  * search on the title that ignores case and accents. Empty groups are left out.
  */

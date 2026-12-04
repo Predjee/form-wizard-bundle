@@ -17,15 +17,17 @@ const styles = {
   typeLabel: { display: 'block', color: '#666', fontSize: 12 },
   typeName: { display: 'block', fontWeight: 700 },
   typeHint: { display: 'block', marginTop: 4, color: '#666', fontSize: 12 },
+  notice: { margin: '0 0 16px', padding: '10px 12px', border: '1px solid #9cc5e8', borderRadius: 3, background: '#eef6fc' },
   group: { margin: '0 0 8px', padding: '16px 0 0', border: 0, borderTop: '1px solid #e1e1e1' },
 };
 
 /**
  * Settings of the selected field, rendered with Sulu's own form fields from the field type's metadata (ADR 014).
  * `schema` is `null` for a field type that is not registered: its settings are shown as kept, not editable.
- * `nameSetting` is the builder's own name setting, shown first under *Advanced* (FW-909).
+ * `nameSetting` is the builder's own name setting, shown first under *Advanced* (FW-909). `notice` is an optional
+ * line above the settings, such as the reminder that a price change leaves earlier orders alone (FW-983).
  */
-function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, onChange, onFinish, onBack, disabled = false }) {
+function FieldSettings({ field, typeLabel, notice = null, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, onChange, onFinish, onBack, disabled = false }) {
   const groups = schema ? settingsGroups(schema) : [];
 
   return h('div', { style: styles.panel },
@@ -34,6 +36,7 @@ function FieldSettings({ field, typeLabel, backLabel, schema, schemaPath, dataPa
       h('span', { style: styles.typeLabel }, t('field_type')),
       h('span', { style: styles.typeName }, typeLabel),
       h('span', { style: styles.typeHint }, schema ? t('field_type_fixed') : t('unknown_field_type'))),
+    notice ? h('p', { role: 'status', style: styles.notice }, notice) : null,
     readOnlyGroup(disabled, groups.map((group) => h('section', { key: group.key, 'aria-labelledby': `fw-builder-settings-${group.key}`, style: styles.group },
       h(SectionHeader, { id: `fw-builder-settings-${group.key}`, title: t(`settings_group.${group.key}`) }),
       group.name ? nameSetting : null,

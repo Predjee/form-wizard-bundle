@@ -142,6 +142,7 @@ yiggle_form_wizard:
         less_than: 'is less than'
     builder:
       live_form: 'This form is live. Changes apply to new submissions immediately.'
+      price_change_notice: '{count, plural, one {This applies to new orders. One earlier order keeps the price it paid.} other {This applies to new orders. # earlier orders keep the price they paid.}}'
       steps: Steps
       fields: 'Fields in this step'
       settings: Settings

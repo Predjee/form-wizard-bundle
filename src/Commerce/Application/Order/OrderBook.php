@@ -51,4 +51,10 @@ final readonly class OrderBook implements StoredReceiptsInterface
 
         return $order === null ? null : OrderReceipt::of($order);
     }
+
+    #[\Override]
+    public function countForForm(string $formUuid): int
+    {
+        return $this->orders->countByForm($formUuid);
+    }
 }

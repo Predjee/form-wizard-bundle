@@ -17,6 +17,7 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMeta
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\WizardFieldMetadataVisitor;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\RatingFieldTypeHandler;
 
 final class WizardFieldMetadataVisitorTest extends TestCase
@@ -73,6 +74,7 @@ final class WizardFieldMetadataVisitorTest extends TestCase
         $steps = $this->visit(WizardFieldMetadataVisitor::EDITOR_BUILDER, [
             EmailFieldTypeHandler::KEY => static fn (): EmailFieldTypeHandler => new EmailFieldTypeHandler($translator),
             RatingFieldTypeHandler::KEY => static fn (): RatingFieldTypeHandler => new RatingFieldTypeHandler(),
+            QuantityWithPriceFieldTypeHandler::KEY => static fn (): QuantityWithPriceFieldTypeHandler => new QuantityWithPriceFieldTypeHandler($translator),
         ]);
         $fields = $steps->getTypes()['step']->getItems()['fields'];
         self::assertInstanceOf(FieldMetadata::class, $fields);
@@ -83,11 +85,14 @@ final class WizardFieldMetadataVisitorTest extends TestCase
         self::assertSame([
             'icon' => 'su-envelope',
             'category' => 'basic',
+            'priced' => 'false',
         ], $presentation(EmailFieldTypeHandler::KEY));
         self::assertSame([
             'icon' => WizardFieldMetadataVisitor::DEFAULT_ICON,
             'category' => 'advanced',
+            'priced' => 'true',
         ], $presentation(RatingFieldTypeHandler::KEY));
+        self::assertSame('true', $presentation(QuantityWithPriceFieldTypeHandler::KEY)['priced'] ?? null);
     }
 
     public function testOtherFormsAreLeftAlone(): void

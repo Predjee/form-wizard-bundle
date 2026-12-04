@@ -142,6 +142,7 @@ yiggle_form_wizard:
         less_than: 'is minder dan'
     builder:
       live_form: 'Dit formulier is live. Wijzigingen gelden direct voor nieuwe inzendingen.'
+      price_change_notice: '{count, plural, one {Dit geldt voor nieuwe bestellingen. Eén eerdere bestelling houdt de prijs die is betaald.} other {Dit geldt voor nieuwe bestellingen. # eerdere bestellingen houden de prijs die is betaald.}}'
       steps: Stappen
       fields: 'Velden in deze stap'
       settings: Instellingen

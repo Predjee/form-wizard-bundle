@@ -21,4 +21,6 @@ interface OrderRepositoryInterface
     public function add(Order $order): void;
 
     public function findBySubmission(WizardSubmissionInterface $submission): ?Order;
+
+    public function countByForm(string $formUuid): int;
 }
