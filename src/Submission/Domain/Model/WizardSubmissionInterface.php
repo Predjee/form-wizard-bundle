@@ -7,7 +7,10 @@ namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
+ * Hosts extend BaseWizardSubmission and never implement this interface, so a minor release may add methods (ADR 005).
+ *
  * @api
+ * @use-only
  */
 interface WizardSubmissionInterface
 {

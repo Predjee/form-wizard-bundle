@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
 
 /**
  * @api
+ * @use-only
  */
 interface WizardSubmissionFactoryInterface
 {

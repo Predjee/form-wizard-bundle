@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  * disables it.
  *
  * @api
+ * @use-only
  */
 interface SubmissionMailerInterface
 {

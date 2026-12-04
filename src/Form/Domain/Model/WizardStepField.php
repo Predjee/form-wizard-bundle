@@ -9,7 +9,7 @@ use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 
 /**
- * @api
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_step_fields')]

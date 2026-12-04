@@ -215,11 +215,17 @@ abstract class BaseWizardForm implements WizardFormInterface
         return $this;
     }
 
+    /**
+     * @internal
+     */
     public function getMailSettings(): MailSettings
     {
         return $this->mailSettings;
     }
 
+    /**
+     * @internal
+     */
     public function setMailSettings(MailSettings $mailSettings): self
     {
         $this->mailSettings = $mailSettings;
@@ -227,11 +233,17 @@ abstract class BaseWizardForm implements WizardFormInterface
         return $this;
     }
 
+    /**
+     * @internal
+     */
     public function getAvailabilitySettings(): AvailabilitySettings
     {
         return $this->availabilitySettings;
     }
 
+    /**
+     * @internal
+     */
     public function setAvailabilitySettings(AvailabilitySettings $availabilitySettings): self
     {
         $this->availabilitySettings = $availabilitySettings;
@@ -239,11 +251,17 @@ abstract class BaseWizardForm implements WizardFormInterface
         return $this;
     }
 
+    /**
+     * @internal
+     */
     public function getCompletionMessages(): CompletionMessages
     {
         return $this->completionMessages;
     }
 
+    /**
+     * @internal
+     */
     public function setCompletionMessages(CompletionMessages $completionMessages): self
     {
         $this->completionMessages = $completionMessages;
@@ -252,6 +270,8 @@ abstract class BaseWizardForm implements WizardFormInterface
     }
 
     /**
+     * @internal
+     *
      * @return Collection<int, WizardStep>
      */
     public function getSteps(): Collection
@@ -270,6 +290,9 @@ abstract class BaseWizardForm implements WizardFormInterface
         return $this;
     }
 
+    /**
+     * @internal
+     */
     public function addStep(WizardStep $step): self
     {
         if (! $this->steps->contains($step)) {
@@ -279,6 +302,9 @@ abstract class BaseWizardForm implements WizardFormInterface
         return $this;
     }
 
+    /**
+     * @internal
+     */
     public function removeStep(WizardStep $step): self
     {
         $this->steps->removeElement($step);
@@ -286,6 +312,8 @@ abstract class BaseWizardForm implements WizardFormInterface
     }
 
     /**
+     * @internal
+     *
      * @return list<WizardStep>
      */
     public function getOrderedSteps(): array
@@ -301,6 +329,9 @@ abstract class BaseWizardForm implements WizardFormInterface
         return $steps;
     }
 
+    /**
+     * @internal
+     */
     public function clearSteps(): self
     {
         $this->steps->clear();

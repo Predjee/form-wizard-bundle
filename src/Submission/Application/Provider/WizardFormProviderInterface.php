@@ -13,6 +13,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  * Inject this interface; it is the stable public API, the Doctrine repositories are not.
  *
  * @api
+ * @use-only
  */
 interface WizardFormProviderInterface
 {

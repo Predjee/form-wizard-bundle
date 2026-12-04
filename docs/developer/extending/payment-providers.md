@@ -8,7 +8,7 @@ per form on the payment tab.
 
 | `@api` type | Role |
 |-------------|------|
-| `Commerce\Infrastructure\Symfony\AsPaymentProvider` | Attribute that registers the provider under its alias (tag `AsPaymentProvider::TAG`). |
+| `Commerce\Application\Payment\AsPaymentProvider` | Attribute that registers the provider under its alias (tag `AsPaymentProvider::TAG`). |
 | `Commerce\Application\Payment\PaymentProviderInterface` | The contract: start an attempt, fetch its status. |
 | `Commerce\Domain\Model\SubmissionPayment` | The attempt: amount, currency, submission, provider reference. |
 | `Commerce\Domain\Model\PaymentStatus` | The status you map the provider's status to. |
@@ -32,10 +32,10 @@ namespace App\FormWizard;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 
 #[AsPaymentProvider(self::ALIAS)]

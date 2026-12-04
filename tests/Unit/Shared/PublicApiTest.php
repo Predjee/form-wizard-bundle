@@ -11,8 +11,8 @@ use Symfony\Component\TypeInfo\TypeResolver\TypeResolverInterface;
 
 /**
  * Keeps the public API boundary honest: every type is either `@api` or `@internal`, an `@api` type exposes only
- * `@api` bundle types (parents, interfaces, signatures, also in PHPDoc), and the host-facing docs name only `@api`
- * types.
+ * `@api` bundle types (parents, interfaces, signatures, also in PHPDoc), only `@use-only` interfaces may gain methods
+ * in a minor release, and the host-facing docs name only `@api` types.
  */
 final class PublicApiTest extends TestCase
 {
@@ -68,6 +68,38 @@ final class PublicApiTest extends TestCase
 
         self::assertSame([], $unmarked, 'Mark these types @api or @internal.');
         self::assertSame([], $both, 'These types are marked both @api and @internal.');
+    }
+
+    public function testUseOnlyMarksApiInterfaces(): void
+    {
+        $misplaced = [];
+        foreach (self::types() as $class => $reflection) {
+            if (self::hasTag((string) $reflection->getDocComment(), 'use-only')
+                && (! $reflection->isInterface() || ! self::isApi($class))) {
+                $misplaced[] = $class;
+            }
+        }
+
+        self::assertSame([], $misplaced, 'Only @api interfaces can be @use-only.');
+    }
+
+    /**
+     * A @use-only interface may gain methods in a minor release (ADR 005); the BC check must know exactly these.
+     */
+    public function testBcBaselineAllowsAddedMethodsOnlyOnUseOnlyInterfaces(): void
+    {
+        $useOnly = array_keys(array_filter(
+            self::types(),
+            static fn (\ReflectionClass $r): bool => self::hasTag((string) $r->getDocComment(), 'use-only'),
+        ));
+
+        $baseline = (string) file_get_contents(self::ROOT . '/.roave-backward-compatibility-check.xml');
+        preg_match_all('/was added to interface ([^<$]+)\$#<\/ignored-regex>/', $baseline, $matches);
+        $allowed = array_map(stripslashes(...), $matches[1]);
+        sort($allowed);
+
+        self::assertNotSame([], $useOnly);
+        self::assertSame($useOnly, $allowed, 'Add one "was added to interface" regex per @use-only interface.');
     }
 
     public function testApiTypesExposeOnlyApiTypes(): void

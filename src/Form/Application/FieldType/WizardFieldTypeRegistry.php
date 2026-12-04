@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Form\Application\FieldType;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Contracts\Service\ServiceProviderInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 

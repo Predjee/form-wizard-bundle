@@ -4,19 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony;
 
-/**
- * Registers a payment provider under its alias, e.g. `#[AsPaymentProvider('stripe')]`. The alias is part of the
- * webhook URL and stored with each payment, so it must not change once payments use it.
- *
- * @api
- */
-#[\Attribute(\Attribute::TARGET_CLASS)]
-final readonly class AsPaymentProvider
-{
-    public const string TAG = 'yiggle_form_wizard.payment_provider';
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider as MovedAttribute;
 
-    public function __construct(
-        public string $alias,
-    ) {
-    }
-}
+/*
+ * Keeps host code that uses the 0.5 name working until 2.0. Autoloaded only when the old name is used; the bundle's
+ * service loading excludes this file.
+ */
+trigger_deprecation('yiggle/form-wizard-bundle', '1.0', 'The "%s" class is deprecated, use "%s" instead; it will be removed in 2.0.', 'Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider', MovedAttribute::class);
+
+class_alias(MovedAttribute::class, 'Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider');

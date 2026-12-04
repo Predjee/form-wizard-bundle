@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * When a form accepts submissions: a capacity, a closing moment and the message shown once it is closed.
  *
- * @api
+ * @internal
  */
 #[ORM\Embeddable]
 final class AvailabilitySettings

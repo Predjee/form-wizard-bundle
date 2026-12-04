@@ -29,10 +29,10 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumnInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
@@ -63,14 +63,17 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_form_wizard.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
     $builder->setParameter('yiggle_form_wizard.admin.form_editor', $config['admin']['form_editor']);
 
-    $builder->registerAttributeForAutoconfiguration(
-        AsWizardFieldType::class,
-        static function (ChildDefinition $definition, AsWizardFieldType $attribute): void {
-            $definition->addTag(AsWizardFieldType::TAG, [
-                'key' => $attribute->key,
-            ]);
-        }
-    );
+    // The 0.5 name is a class_alias kept until 2.0; Symfony matches attributes by the name written in the class.
+    foreach ([AsWizardFieldType::class, 'Yiggle\\FormWizardBundle\\Form\\Application\\FieldType\\AsWizardFieldType'] as $attributeName) {
+        $builder->registerAttributeForAutoconfiguration(
+            $attributeName,
+            static function (ChildDefinition $definition, AsWizardFieldType $attribute): void {
+                $definition->addTag(AsWizardFieldType::TAG, [
+                    'key' => $attribute->key,
+                ]);
+            }
+        );
+    }
 
     // Explicit, as the interface lives in an excluded directory where its attributes are never read; this also tags
     // a host's own sections (ADR 016).
@@ -97,6 +100,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\FormWizardBundle\\Form\\', '../../src/Form/')
         ->exclude([
             __DIR__ . '/../../src/Form/Application/Admin/',
+            __DIR__ . '/../../src/Form/Application/FieldType/AsWizardFieldType.php',
             __DIR__ . '/../../src/Form/Infrastructure/Maker/',
             __DIR__ . '/../../src/Form/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Form/Infrastructure/Symfony/DependencyInjection/',

@@ -7,7 +7,11 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Model;
 use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
 
 /**
+ * Hosts extend BaseWizardForm and never implement this interface, so a minor release may add methods (ADR 005).
+ * The steps and the mail, availability and completion settings are edited in the admin only, hence `@internal`.
+ *
  * @api
+ * @use-only
  */
 interface WizardFormInterface
 {
@@ -72,19 +76,39 @@ interface WizardFormInterface
 
     public function setShowSummary(bool $showSummary = false): self;
 
+    /**
+     * @internal
+     */
     public function getMailSettings(): MailSettings;
 
+    /**
+     * @internal
+     */
     public function setMailSettings(MailSettings $mailSettings): self;
 
+    /**
+     * @internal
+     */
     public function getAvailabilitySettings(): AvailabilitySettings;
 
+    /**
+     * @internal
+     */
     public function setAvailabilitySettings(AvailabilitySettings $availabilitySettings): self;
 
+    /**
+     * @internal
+     */
     public function getCompletionMessages(): CompletionMessages;
 
+    /**
+     * @internal
+     */
     public function setCompletionMessages(CompletionMessages $completionMessages): self;
 
     /**
+     * @internal
+     *
      * @return iterable<int, WizardStep>
      */
     public function getSteps(): iterable;
@@ -93,15 +117,26 @@ interface WizardFormInterface
 
     public function setRenderVariant(WizardRenderVariant $renderVariant): self;
 
+    /**
+     * @internal
+     */
     public function addStep(WizardStep $step): self;
 
+    /**
+     * @internal
+     */
     public function removeStep(WizardStep $step): self;
 
     /**
+     * @internal
+     *
      * @return list<WizardStep>
      */
     public function getOrderedSteps(): array;
 
+    /**
+     * @internal
+     */
     public function clearSteps(): self;
 
     public function getRevision(): int;

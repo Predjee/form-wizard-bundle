@@ -80,6 +80,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Submission/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Admin/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Website/WizardContentController.php',
+            __DIR__ . '/../../src/Submission/UserInterface/FieldType/AbstractWizardFieldTypeHandler.php',
             __DIR__ . '/../../src/Submission/UserInterface/HttpCache/',
             __DIR__ . '/../../src/Submission/UserInterface/Preview/SuluPreviewPageResolver.php',
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',

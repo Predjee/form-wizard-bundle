@@ -7,6 +7,10 @@ parameters:
     tmpDir: var/phpstan
     bootstrapFiles:
         - vendor/autoload.php
+        # class_alias files for the 0.5 extension point names (FW-960); PHPStan only sees aliases that are loaded.
+        - src/Form/Application/FieldType/AsWizardFieldType.php
+        - src/Commerce/Infrastructure/Symfony/AsPaymentProvider.php
+        - src/Submission/UserInterface/FieldType/AbstractWizardFieldTypeHandler.php
     scanDirectories:
         - vendor/mollie/mollie-api-php/src
 

@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  * Payment attempts of submissions. The submission does not know its payments; Commerce looks them up here.
  *
  * @api
+ * @use-only
  */
 interface SubmissionPaymentRepositoryInterface
 {

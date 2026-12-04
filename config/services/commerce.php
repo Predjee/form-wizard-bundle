@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
@@ -33,7 +34,6 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\SessionDiscountHolder;
@@ -81,14 +81,17 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $payment['mollie']['api_key']);
     $builder->setParameter('yiggle_form_wizard.payment.mollie.webhook_url_base', $payment['mollie']['webhook_url_base']);
 
-    $builder->registerAttributeForAutoconfiguration(
-        AsPaymentProvider::class,
-        static function (ChildDefinition $definition, AsPaymentProvider $attribute): void {
-            $definition->addTag(AsPaymentProvider::TAG, [
-                'alias' => $attribute->alias,
-            ]);
-        }
-    );
+    // The 0.5 name is a class_alias kept until 2.0; Symfony matches attributes by the name written in the class.
+    foreach ([AsPaymentProvider::class, 'Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Symfony\\AsPaymentProvider'] as $attributeName) {
+        $builder->registerAttributeForAutoconfiguration(
+            $attributeName,
+            static function (ChildDefinition $definition, AsPaymentProvider $attribute): void {
+                $definition->addTag(AsPaymentProvider::TAG, [
+                    'alias' => $attribute->alias,
+                ]);
+            }
+        );
+    }
 
     $services = $container->services();
 
@@ -106,6 +109,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Commerce/Infrastructure/Mollie/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Maker/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Sulu/',
+            __DIR__ . '/../../src/Commerce/Infrastructure/Symfony/AsPaymentProvider.php',
             __DIR__ . '/../../src/Commerce/UserInterface/Controller/Admin/',
         ]);
 

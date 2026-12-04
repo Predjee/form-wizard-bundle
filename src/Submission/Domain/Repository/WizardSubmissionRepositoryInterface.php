@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  * This prevents Application services from depending directly on Doctrine.
  *
  * @api
+ * @use-only
  */
 interface WizardSubmissionRepositoryInterface
 {

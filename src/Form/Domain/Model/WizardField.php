@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * @api
+ * @internal
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_fields')]

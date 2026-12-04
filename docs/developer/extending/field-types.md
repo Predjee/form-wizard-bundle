@@ -8,9 +8,9 @@ field, which settings editors fill in, and which constraints validate the answer
 
 | `@api` type | Role |
 |-------------|------|
-| `Form\Application\FieldType\AsWizardFieldType` | Attribute that registers the handler under its key (tag `AsWizardFieldType::TAG`). |
+| `Form\Domain\FieldType\AsWizardFieldType` | Attribute that registers the handler under its key (tag `AsWizardFieldType::TAG`). |
 | `Form\Domain\FieldType\WizardFieldTypeHandlerInterface` | The contract every handler implements. |
-| `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` | Base class with defaults for operators, `required` and repeatable groups. |
+| `Form\Domain\FieldType\AbstractWizardFieldTypeHandler` | Base class with defaults for operators, `required` and repeatable groups. |
 | `Form\Domain\Condition\ConditionOperator` | The operators conditions on this field may use. |
 
 ## 1. Generate the handler
@@ -36,9 +36,9 @@ declare(strict_types=1);
 namespace App\FormWizard;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 
 #[AsWizardFieldType(self::KEY)]
 final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler

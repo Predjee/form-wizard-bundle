@@ -192,10 +192,14 @@ The job runs nightly and on pull requests that touch the installation; before a 
 
 ### Backward compatibility
 
-`composer bc-check` compares the `@api` surface of the checkout with the newest `v0.5.*` tag (or the tag you pass:
+`composer bc-check` compares the `@api` surface of the last commit (`HEAD`, not uncommitted changes) with the newest `v0.5.*` tag (or the tag you pass:
 `sh tools/bc-check/check.sh v0.5.0`) using `roave/backward-compatibility-check`. The tool is installed on its own in
 `tools/bc-check/`, so its dependencies never meet the bundle's, and it skips `@internal` types. CI runs it on every
 push. A reported break is fixed with an adapter or deprecation where possible; otherwise it needs a section in
 `UPGRADE.md` with the reason and the maintainer's approval, and only then a matching `<ignored-regex>` in
 `.roave-backward-compatibility-check.xml` that names its ticket and UPGRADE section. Admin API and webhook payloads,
 templates and Stimulus controllers are outside what the tool sees: compare them with the tag by hand before a release.
+
+A method added to a `@use-only` interface is not a break ([ADR 005](../adr/005-public-api-boundary.md)): the
+baseline holds one `was added to interface` regex per such interface, anchored on its name, so removed and changed
+methods are still reported. `PublicApiTest` fails when that list and the `@use-only` tags disagree.

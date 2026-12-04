@@ -8,6 +8,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 
 /**
  * @api
+ * @use-only
  */
 interface WizardFormRepositoryInterface
 {

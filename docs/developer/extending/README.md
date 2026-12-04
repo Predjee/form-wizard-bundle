@@ -6,7 +6,10 @@
 You extend the bundle in five ways only: attributes for plug-ins with a key, autoconfigured interfaces, service
 aliases, object configuration for own data, and template overrides ([ADR 008](../../adr/008-extension-model.md)).
 Every type on these pages is `@api` and keeps its signature within a minor version
-([ADR 005](../../adr/005-public-api-boundary.md)). Anything else, such as decorating an `@internal` service or
+([ADR 005](../../adr/005-public-api-boundary.md)). Interfaces you implement, such as field types and payment
+providers, get no new methods outside a major release unless the matching `Abstract*` class supplies them. Interfaces
+marked `@use-only`, such as the form and submission models and repositories, are for injecting and calling: extend the
+`Base*` classes instead of implementing them, because a minor release may add methods. Anything else, such as decorating an `@internal` service or
 extending a class that is not `Base*` or `Abstract*`, is unsupported and may break in any release.
 
 | You want to | Page | Registered by |

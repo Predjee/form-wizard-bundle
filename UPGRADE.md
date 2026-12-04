@@ -37,7 +37,9 @@ change.
   ([form settings](#05-to-10-form-settings)).
 - Host XML for the bundle's admin lists and forms is no longer read; decorate the PHP list or form instead
   ([form settings](#05-to-10-form-settings)).
-- `WizardStep::removeStepField()` no longer deletes the step field ([PHP API](#05-to-10-php-api)).
+- Steps, fields and step fields and the mail, availability and completion settings of a form are `@internal`, and
+  so are the `WizardFormInterface` methods that return or take them ([PHP API](#05-to-10-php-api)).
+- Removing a step field from its step no longer deletes it ([PHP API](#05-to-10-php-api)).
 - `WizardSubmissionRepositoryInterface::remove()` no longer flushes ([PHP API](#05-to-10-php-api)).
 - The form payload no longer returns `published` and `enabled`, and the forms list column `enabled` is now `status`
   ([PHP API](#05-to-10-php-api)).
@@ -245,9 +247,31 @@ save. A `PUT` that sends an older `revision` answers `409` with the reason in `d
 without `revision` is saved as before, so existing integrations keep working; send the `revision` you read to be
 protected against overwriting someone else's changes.
 
-**Step fields.** The builder moves step fields between steps with their uuid, so `WizardStep::stepFields` no longer
-uses orphan removal. `WizardStep::removeStepField()` only detaches a step field; code that deletes step fields itself
-must also remove them from the entity manager. `WizardStepField::moveTo()` moves a step field to another step.
+**Public API.** 1.0 settles which types the backward compatibility promise covers
+([ADR 005](docs/adr/005-public-api-boundary.md)):
+
+- *Moved extension points.* Each extension point now has its interface, registration attribute and base class in one
+  namespace. The old names are deprecated aliases that keep working, also as attributes, until 2.0:
+
+  | 0.5 | 1.0 |
+  |-----|-----|
+  | `Form\Application\FieldType\AsWizardFieldType` | `Form\Domain\FieldType\AsWizardFieldType` |
+  | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` | `Form\Domain\FieldType\AbstractWizardFieldTypeHandler` |
+  | `Commerce\Infrastructure\Symfony\AsPaymentProvider` | `Commerce\Application\Payment\AsPaymentProvider` |
+
+- *Now `@internal`.* Steps, fields, step fields (`Form\Domain\Model`), the mail settings with their status mails and
+  branding, the availability settings and the completion messages are edited in the admin only. The
+  `WizardFormInterface` methods that return or take them (`getSteps()`, `getOrderedSteps()`, `addStep()`,
+  `removeStep()`, `clearSteps()` and the getters and setters of the three settings) are `@internal` as well; they stay
+  on `BaseWizardForm` but may change in a minor release. Read a form's questions through Twig or the form admin API.
+- *Use only.* `WizardFormInterface`, `WizardSubmissionInterface`, their factories and repositories, the payment
+  lookups, `WizardFormProviderInterface`, `ConditionEvaluatorInterface` and `SubmissionMailerInterface` are for calling,
+  not for implementing: extend `BaseWizardForm`, `BaseWizardSubmission` and the Doctrine repositories, decorate the
+  services. A minor release may add methods to them.
+
+**Step fields.** The builder moves step fields between steps with their uuid, so a step's step fields no longer use
+orphan removal. Removing a step field from its step only detaches it; code that deletes step fields itself must also
+remove them from the entity manager.
 
 **One status (no database change).** *Published* and *Enabled* are one setting *Status*. The form payload has
 `status` (`draft` or `online`), read from and written to `published`; `GET /admin/api/fw/forms/{id}` no longer returns
@@ -469,7 +493,7 @@ templates receive a `showReceipt` variable instead of `wizard.showReceipt`; over
 **Custom entities.** Extend `BaseWizardForm` and `BaseWizardSubmission` and register them under
 `objects.form` / `objects.submission` instead of implementing the interfaces from scratch; create instances through
 `WizardFormFactoryInterface` / `WizardSubmissionFactoryInterface`. Steps, fields and step fields are plain classes
-(`Form\Domain\Model\WizardStep`, `WizardField`, `WizardStepField`) without interfaces or factories.
+without interfaces or factories (`@internal` since 1.0).
 `WizardFormInterface` gained `getLocale()` / `setLocale()`; `BaseWizardForm` implements them.
 
 **Field types.** The key moves to the attribute and `getKey()` is gone. Direct implementations of
@@ -594,8 +618,8 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\Factory\WizardStepFactory` | removed: `new WizardStep($uuid)` |
 | `Infrastructure\Factory\WizardStepFieldFactory` | removed: `new WizardStepField($step, $field, $uuid)` |
 | `Infrastructure\Factory\WizardSubmissionFactory` | `Submission\Infrastructure\Doctrine\WizardSubmissionFactory` |
-| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler` | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` |
-| `Infrastructure\FieldType\AsWizardFieldType` | `Form\Application\FieldType\AsWizardFieldType` |
+| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler` | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` (1.0: `Form\Domain\FieldType\AbstractWizardFieldTypeHandler`) |
+| `Infrastructure\FieldType\AsWizardFieldType` | `Form\Application\FieldType\AsWizardFieldType` (1.0: `Form\Domain\FieldType\AsWizardFieldType`) |
 | `Infrastructure\FieldType\Handler\CheckboxFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler` |
 | `Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler` |
 | `Infrastructure\FieldType\Handler\ChoiceWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler` |
@@ -610,7 +634,7 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\FieldType\Handler\TextFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler` |
 | `Infrastructure\FieldType\WizardFieldTypeRegistry` | `Form\Application\FieldType\WizardFieldTypeRegistry` |
 | `Infrastructure\Notification\EmailNotifier` | `Mail\Infrastructure\Symfony\SubmissionMailer` (inject `SubmissionMailerInterface`) |
-| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` |
+| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` (1.0: `Commerce\Application\Payment\AsPaymentProvider`) |
 | `Infrastructure\Payment\Mollie\MollieClientFactory` | `Commerce\Infrastructure\Mollie\MollieClientFactory` |
 | `Infrastructure\Payment\Provider\MollieProvider` | `Commerce\Infrastructure\Mollie\MollieProvider` |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardFieldRepository` | removed: load fields through `Form\Domain\Repository\WizardFormRepositoryInterface` |

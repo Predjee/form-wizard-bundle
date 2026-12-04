@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Fixtures\Extension;
 
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
 /**
  * A host's own field type whose config keys (`acme`, `stars`) the bundle and its admin do not know.
