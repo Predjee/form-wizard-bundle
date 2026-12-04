@@ -92,6 +92,6 @@ final class VatExportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn (string $id): string => $id);
 
-        return new SubmissionCsvExporter($this->calculator(), new FieldValueMapper(), $translator, new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
+        return new SubmissionCsvExporter(new \Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $translator, new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
     }
 }

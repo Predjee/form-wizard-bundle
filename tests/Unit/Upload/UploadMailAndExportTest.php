@@ -64,7 +64,7 @@ final class UploadMailAndExportTest extends TestCase
 
     public function testCsvShowsNameAndAdminLink(): void
     {
-        $exporter = new SubmissionCsvExporter($this->prices(), new FieldValueMapper(), new IdentityTranslator(), new ConditionEvaluator(), downloads: $this->downloads());
+        $exporter = new SubmissionCsvExporter(new \Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts($this->prices()), new FieldValueMapper(), new IdentityTranslator(), new ConditionEvaluator(), downloads: $this->downloads());
         $rows = $exporter->rowsForSubmission($this->wizard('link'), $this->submission());
 
         self::assertSame('medical.pdf https://example.test/admin/file/' . $this->file->id, $rows[0]['Document']);

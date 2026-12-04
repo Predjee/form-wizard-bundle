@@ -11,8 +11,9 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\AbstractWizardFieldTypeHandler
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceItem;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
@@ -21,7 +22,7 @@ use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
  * @internal Built-in field type handler.
  */
 #[AsWizardFieldType(self::KEY)]
-final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
+final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements ItemizedPriceFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
 {
     use ConvertsMoney;
 
@@ -184,20 +185,27 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
     #[\Override]
     public function calculatePriceInCents(array $config, mixed $value): int
     {
+        return array_sum(array_map(static fn (PriceItem $item): int => $item->totalCents(), $this->priceItems($config, $value)));
+    }
+
+    #[\Override]
+    public function priceItems(array $config, mixed $value): array
+    {
         if ($value === null || $value === '') {
-            return 0;
+            return [];
         }
 
         $selected = array_map(strval(...), is_array($value) ? $value : [$value]);
 
-        $sum = 0;
+        $items = [];
         foreach (FieldConfig::of($config)->options() as $option) {
-            if (in_array((string) $option['value'], $selected, true)) {
-                $sum += $this->eurosToCents($option['price'] ?? 0);
+            $cents = $this->eurosToCents($option['price'] ?? 0);
+            if ($cents > 0 && in_array((string) $option['value'], $selected, true)) {
+                $items[] = new PriceItem(1, $cents, (string) $option['value'], (string) $option['label']);
             }
         }
 
-        return $sum;
+        return $items;
     }
 
     #[\Override]

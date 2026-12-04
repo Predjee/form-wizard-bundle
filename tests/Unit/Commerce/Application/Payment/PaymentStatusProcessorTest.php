@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Payment;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -14,7 +15,12 @@ use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderMismatch;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderPaidEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
@@ -25,6 +31,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEve
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryOrders;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model\PaymentStatusTest;
@@ -177,6 +184,49 @@ final class PaymentStatusProcessorTest extends TestCase
         yield 'switched off' => [PaymentStatus::Open, PaymentStatus::Failed, false, false];
         yield 'already failed' => [PaymentStatus::Failed, PaymentStatus::Cancelled, true, false];
         yield 'paid' => [PaymentStatus::Open, PaymentStatus::Completed, true, false];
+    }
+
+    public function testCompletedPaymentPaysTheOrderAndAnnouncesItOnce(): void
+    {
+        $payment = $this->payment(PaymentStatus::Open);
+        $orders = new InMemoryOrders();
+        $order = new Order($payment->getSubmission(), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
+        $orders->add($order);
+        $provider = new TestPaymentProvider();
+        $provider->status = PaymentStatus::Completed;
+        $registry = $this->createStub(PaymentProviderRegistryInterface::class);
+        $registry->method('get')->willReturn($provider);
+        $events = new EventDispatcher();
+        $paid = [];
+        $events->addListener(OrderPaidEvent::class, static function (OrderPaidEvent $event) use (&$paid): void {
+            $paid[] = $event->order;
+        });
+        $bus = $this->createStub(MessageBusInterface::class);
+        $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
+        $processor = new PaymentStatusProcessor($this->createStub(WizardSubmissionRepositoryInterface::class), $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
+
+        $processor->processByTransactionId('test', 'tr_123');
+        $processor->processByTransactionId('test', 'tr_123');
+
+        self::assertSame(OrderState::Paid, $order->getState());
+        self::assertSame([$order], $paid);
+    }
+
+    public function testFailedLatestAttemptCancelsTheOrder(): void
+    {
+        $payment = $this->payment(PaymentStatus::Open);
+        $orders = new InMemoryOrders();
+        $order = new Order($payment->getSubmission(), 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable());
+        $orders->add($order);
+        $provider = new TestPaymentProvider();
+        $provider->status = PaymentStatus::Failed;
+        $registry = $this->createStub(PaymentProviderRegistryInterface::class);
+        $registry->method('get')->willReturn($provider);
+        $processor = new PaymentStatusProcessor($this->createStub(WizardSubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
+
+        $processor->processByTransactionId('test', 'tr_123');
+
+        self::assertSame(OrderState::Cancelled, $order->getState());
     }
 
     private function payment(PaymentStatus $status): SubmissionPayment

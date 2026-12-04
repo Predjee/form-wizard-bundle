@@ -2,7 +2,7 @@
 
 ## 0.5 to 1.0: steps
 
-1.0 changes no table, no Messenger message and no Composer dependency, and every configuration option keeps its
+1.0 adds tables but changes no Messenger message and no Composer dependency, and every configuration option keeps its
 default. Editors get the visual form builder and the reorganised form tabs once you rebuild the Sulu admin. Code that
 only uses `@api` types needs no change unless it hooks into the admin screens; see
 [breaking changes](#05-to-10-breaking-changes) below.
@@ -19,6 +19,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    `fw_discount_code_series` and four empty columns to `fw_discount_codes`; existing codes keep working unchanged.
    `Version20261204120000` adds `claimed_at` to `fw_sent_notifications`, makes `sent_at` nullable and logs the
    organisation mail of every confirmed submission as `admin_notification` (see [PHP API](#05-to-10-php-api)).
+   `Version20261205120000` adds the empty tables `fw_orders` and `fw_order_lines`. There is no backfill: submissions
+   placed before the update keep recalculating their receipt from the current form (see [PHP API](#05-to-10-php-api)).
 6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
    `bin/adminconsole sulu:admin:update-build`.
 7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
@@ -317,6 +319,13 @@ migration adds an `admin_notification` entry for every logged confirmation. Repo
 should count only rows with a `sent_at`. The queue now sends the two mails one by one through an internal
 service; `SubmissionMailerInterface::sendSubmissionMails()` still sends both and stays
 `@api`, but decorating it no longer affects the queued mails.
+
+**Orders (Commerce).** A submission with a price now places an `Order` whose `OrderLine`s keep what the customer
+saw, so a later price change or a deleted option no longer changes receipts, mails, exports or webhook payloads.
+`OrderRepositoryInterface` (use only), `OrderPlacedEvent`, `OrderPaidEvent` and `Money` are new `@api` types. Choice
+fields with several priced options selected now show one receipt line per option instead of one line with the
+labels joined; the total is unchanged. A custom price field can offer the same with
+`ItemizedPriceFieldTypeHandlerInterface`.
 
 **Removing submissions.** `WizardSubmissionRepositoryInterface::remove()` only registers the removal, like the
 form and discount code repositories (ADR 003); call `EntityManagerInterface::flush()` after it. The submission's

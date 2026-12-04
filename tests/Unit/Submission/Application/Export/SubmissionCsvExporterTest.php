@@ -79,7 +79,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = new FieldValueMapper();
 
-        $exporter = new SubmissionCsvExporter($priceCalculator, $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator());
+        $exporter = new SubmissionCsvExporter(new \Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator());
 
         $field = $this->createConfiguredStub(WizardField::class, [
             'getName' => 'first_name',
@@ -287,7 +287,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
     private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, CommerceFeature $commerce): SubmissionCsvExporter
     {
-        return new SubmissionCsvExporter($prices, $values, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator(), commerce: $commerce, columns: [
+        return new SubmissionCsvExporter(new \Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts($prices), $values, $translator, new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator(), commerce: $commerce, columns: [
             new PaymentStatusExportColumns(new InMemorySubmissionPayments(), $commerce, $translator),
         ]);
     }

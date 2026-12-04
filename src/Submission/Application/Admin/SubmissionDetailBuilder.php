@@ -7,11 +7,11 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
@@ -28,7 +28,7 @@ final readonly class SubmissionDetailBuilder
      */
     public function __construct(
         private FieldValueMapper $values,
-        private PriceCalculatorInterface $prices,
+        private SubmissionReceipts $receipts,
         private ConditionEvaluatorInterface $conditions,
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
@@ -68,7 +68,7 @@ final readonly class SubmissionDetailBuilder
             }
         }
 
-        $receipt = $this->prices->getReceipt($form, $visible);
+        $receipt = $this->receipts->of($submission, $visible);
 
         return [
             'id' => $submission->getUuid(),

@@ -10,6 +10,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderBook;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
@@ -22,10 +23,12 @@ use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\OrderRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentController;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
@@ -40,6 +43,7 @@ use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\SessionDiscountHolde
 use Yiggle\FormWizardBundle\Form\Application\Commerce\FormPaymentProfileInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
 
 /*
  * Commerce module: prices, receipts, discounts and payments. Registers nothing while
@@ -127,6 +131,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(SubmissionPaymentRepositoryInterface::class, SubmissionPaymentRepository::class);
     $services->alias(LatestPaymentStatusesInterface::class, SubmissionPaymentRepository::class);
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
+    $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
+    $services->alias(StoredReceiptsInterface::class, OrderBook::class);
 
     if ($config['enable_sulu']) {
         $services->load(

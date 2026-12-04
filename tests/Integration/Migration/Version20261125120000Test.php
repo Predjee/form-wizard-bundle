@@ -17,12 +17,16 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261203120000;
+use Yiggle\FormWizardBundle\Migrations\Version20261204120000;
+use Yiggle\FormWizardBundle\Migrations\Version20261205120000;
 use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
 use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
 
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261203120000.php';
+require_once __DIR__ . '/../../../migrations/Version20261204120000.php';
+require_once __DIR__ . '/../../../migrations/Version20261205120000.php';
 
 /**
  * The upgrade migration from v0.4.2 to 0.5.0 (FW-800b), on SQLite: data moves, camelCase hosts, re-runs.
@@ -184,6 +188,8 @@ final class Version20261125120000Test extends TestCase
     private function databaseColumnsAfterLaterMigrations(): array
     {
         $this->execute(new Version20261203120000($this->connection, new NullLogger()));
+        $this->execute(new Version20261204120000($this->connection, new NullLogger()));
+        $this->execute(new Version20261205120000($this->connection, new NullLogger()));
 
         return $this->databaseColumns();
     }

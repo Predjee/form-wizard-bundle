@@ -150,6 +150,27 @@ stateDiagram-v2
 | `open`, `pending` | stays `awaiting_payment` |
 | `refunded` | unchanged; a completed submission stays completed |
 
+### Orders
+
+A submission with a non-empty receipt places an *order* ([ADR 019](../adr/019-order-in-core-shop-in-bridge-product-in-pim.md)).
+`WizardSubmissionCreator` hands the receipt to `StoredReceiptsInterface` before it flushes, so the submission and its
+order are written together. Core binds `NoStoredReceipts`, which stores nothing; Commerce binds `OrderBook`, which
+turns the receipt into `Order` and `OrderLine` rows without recalculating anything. Lines are written once and never
+updated. A discount becomes a line per VAT rate; lines sharing a position are one receipt line again when read.
+
+Mails, exports, webhook payloads, the submission detail and the receipt page read a placed submission's receipt
+through `SubmissionReceipts`: the stored lines, or a recalculation from the current form for submissions placed
+before orders existed. `total_amount_cents` stays on the submission and equals the order total.
+
+| Payment event | Order |
+|---------------|-------|
+| an attempt is `completed` | `paid` (`OrderPaidEvent`), also after an earlier attempt cancelled it |
+| the latest attempt `failed`, `expired` or `cancelled` | `cancelled`, unless already paid |
+| no payment collected | stays `placed` |
+
+`OrderPlacedEvent` follows the submission's created event. `PaymentStatusProcessor` changes the order in the same
+flush as the payment and the submission.
+
 `SubmissionPayment::transitionTo()` applies `PaymentStatus::canTransitionTo()`: a completed attempt only moves to
 refunded, and a refunded one never moves. The webhook and the return page both go through `PaymentStatusProcessor`,
 so a repeated notification or return never completes a submission twice. Return URLs are signed
@@ -192,6 +213,8 @@ erDiagram
     fw_submission ||--o{ fw_sent_notifications : "mail log"
     fw_forms ||--o| fw_form_payment_settings : "Commerce"
     fw_submission ||--o{ fw_submission_payment : "Commerce attempts"
+    fw_submission ||--o| fw_orders : "Commerce order"
+    fw_orders ||--|{ fw_order_lines : contains
     fw_submission ||..o{ fw_webhook_attempts : "by submission_uuid"
 ```
 
@@ -202,6 +225,7 @@ erDiagram
 | `fw_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
 | `fw_sent_notifications` | One row per mail type per submission, which keeps mails idempotent: claimed before sending (`claimed_at`), `sent_at` set after. |
 | `fw_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
+| `fw_orders`, `fw_order_lines` | Commerce: the order of a submission with prices (state, currency, total) and its lines as the customer saw them: quantity, unit price, discount share, net, VAT, gross, VAT rate and where the price came from (field uuid, sub-field path, option value or discount code). Never recalculated. |
 | `fw_form_payment_settings`, `fw_submission_payment`, `fw_discount_codes`, `fw_discount_code_series` | Commerce: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
 
 Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings

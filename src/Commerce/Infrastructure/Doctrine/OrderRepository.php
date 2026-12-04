@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine;
+
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+
+/**
+ * @internal
+ *
+ * @extends ServiceEntityRepository<Order>
+ */
+final class OrderRepository extends ServiceEntityRepository implements OrderRepositoryInterface
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Order::class);
+    }
+
+    #[\Override]
+    public function add(Order $order): void
+    {
+        $this->getEntityManager()->persist($order);
+    }
+
+    #[\Override]
+    public function findBySubmission(WizardSubmissionInterface $submission): ?Order
+    {
+        return $this->findOneBy([
+            'submission' => $submission->getUuid(),
+        ]);
+    }
+}

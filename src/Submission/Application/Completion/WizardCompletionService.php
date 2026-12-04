@@ -15,6 +15,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\SubmittedDataRejected;
 use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
 use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\NoStoredReceipts;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
@@ -33,6 +35,7 @@ final readonly class WizardCompletionService
         private WizardSubmissionRepositoryInterface $submissions,
         private ?CaptchaVerifierInterface $captcha = null,
         private ?CapacityService $capacity = null,
+        private StoredReceiptsInterface $receipts = new NoStoredReceipts(),
     ) {
     }
 
@@ -98,7 +101,7 @@ final readonly class WizardCompletionService
         }
 
         if ($wizard->getShowSummary()) {
-            $this->completionState->storeSummary($id, $summary);
+            $this->completionState->storeSummary($id, $this->placedReceipt($result->submissionId) ?? $summary);
         }
 
         if ($result->requiresRedirect()) {
@@ -184,5 +187,12 @@ final readonly class WizardCompletionService
         }
 
         return $result;
+    }
+
+    private function placedReceipt(string $submissionUuid): ?WizardReceiptInterface
+    {
+        $submission = $this->submissions->findByUuid($submissionUuid);
+
+        return $submission === null ? null : $this->receipts->find($submission);
     }
 }

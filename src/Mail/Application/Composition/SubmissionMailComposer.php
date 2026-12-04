@@ -8,7 +8,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
 use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -17,6 +16,7 @@ use Yiggle\FormWizardBundle\Mail\Application\Branding\MailBrandingResolver;
 use Yiggle\FormWizardBundle\Mail\Application\Port\MailContextProviderInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Template\MailTemplateRenderer;
 use Yiggle\FormWizardBundle\Mail\Application\Template\MailVariableBuilder;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\FormWizardBundle\Submission\Application\Security\UrlOrigin;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
@@ -36,7 +36,7 @@ final readonly class SubmissionMailComposer
     public function __construct(
         private MailConditions $conditions,
         private MailVariableBuilder $variables,
-        private PriceCalculatorInterface $priceCalculator,
+        private SubmissionReceipts $receipts,
         private FormLocale $locale,
         #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_email')]
         private string $defaultFromEmail,
@@ -65,7 +65,7 @@ final readonly class SubmissionMailComposer
         $fromName = $settings->getFromName() ?: $this->defaultFromName;
         $submissionData = $this->conditions->visibleData($wizard, $submission);
         $displayFields = $this->displayFields($wizard, $submission, $submissionData, $isAdmin);
-        $receipt = $this->priceCalculator->getReceipt($wizard, $submissionData);
+        $receipt = $this->receipts->of($submission, $submissionData);
         $variables = $this->variables->variables($wizard, $submission, $submissionData, $receipt);
         $lists = $this->variables->lists($wizard, $submissionData);
         $introText = $statusMail['text'] ?? ($isAdmin ? $settings->getMailTextAdmin() : $settings->getMailTextCustomer());

@@ -136,6 +136,7 @@ Implement these interfaces next to the handler when the field needs them. All li
 | `DisplayOnlyFieldTypeInterface` | The field only shows something and leaves no data in submissions, mails or exports. |
 | `ReceiptAwareFieldTypeHandlerInterface` | The answer appears on the receipt (`getReceiptDescription()`). |
 | `PriceAwareFieldTypeHandlerInterface` | The answer adds a price in cents (`calculatePriceInCents()`). Commerce only; without Commerce prices are zero. |
+| `ItemizedPriceFieldTypeHandlerInterface` | The answer consists of items with a quantity, a unit price and a chosen option (`priceItems()` returns `PriceItem`s). Each item becomes its own receipt and order line. Build the items from the field's settings only, so a posted value the settings do not offer yields nothing. Without it, a priced answer is one line. |
 | `ReceiptTriggeringFieldTypeHandlerInterface` | Changing the answer refreshes the receipt in the browser. |
 | `FieldTypePresentationInterface` | You want to choose the icon and group of the field type in the visual form builder palette. |
 

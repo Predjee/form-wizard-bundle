@@ -12,8 +12,9 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\AbstractWizardFieldTypeHandler
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceItem;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
@@ -26,7 +27,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\NumberRangeConstr
  * @internal
  */
 #[AsWizardFieldType(self::KEY)]
-final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
+final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandler implements ItemizedPriceFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
 {
     use ConvertsMoney;
 
@@ -133,13 +134,20 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
     #[\Override]
     public function calculatePriceInCents(array $config, mixed $value): int
     {
+        return array_sum(array_map(static fn (PriceItem $item): int => $item->totalCents(), $this->priceItems($config, $value)));
+    }
+
+    #[\Override]
+    public function priceItems(array $config, mixed $value): array
+    {
         $quantity = $this->quantity($value);
         [, $max] = $this->bounds($config);
-        if ($quantity <= 0 || $quantity > $max) {
-            return 0;
+        $unitCents = max(0, $this->eurosToCents(FieldConfig::of($config)->get('price')));
+        if ($quantity <= 0 || $quantity > $max || $unitCents === 0) {
+            return [];
         }
 
-        return $quantity * max(0, $this->eurosToCents(FieldConfig::of($config)->get('price')));
+        return [new PriceItem($quantity, $unitCents, description: $this->getReceiptDescription($config, $value))];
     }
 
     #[\Override]

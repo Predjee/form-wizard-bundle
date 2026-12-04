@@ -10,8 +10,9 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptAwareFieldTypeHandlerInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceItem;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
@@ -90,6 +91,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                         groupValue: $value,
                         lines: $lines,
                         totalCents: $totalCents,
+                        sourceField: $field->getUuid(),
                     );
 
                     $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $groupKey, $groupTitle);
@@ -111,6 +113,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                     groupKey: null,
                     groupTitle: null,
                     itemTitle: null,
+                    sourceField: $field->getUuid(),
+                    sourceKey: null,
                 );
 
                 $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents);
@@ -123,7 +127,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             $label = $this->translator?->trans('yiggle_form_wizard.commerce.receipt.discount', [
                 '%code%' => $discount->code,
             ], 'yiggle_form_wizard') ?? 'Discount ' . $discount->code;
-            $lines[] = new ReceiptLine($label, -$discountCents, vatParts: DiscountVat::parts($lines, $discountCents, $totalCents));
+            $lines[] = new ReceiptLine($label, -$discountCents, vatParts: DiscountVat::parts($lines, $discountCents, $totalCents), discountCode: $discount->code);
             $totalCents -= $discountCents;
         }
 
@@ -140,7 +144,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         array $groupConfig,
         mixed $groupValue,
         array &$lines,
-        int &$totalCents
+        int &$totalCents,
+        string $sourceField,
     ): void {
         if (! is_array($groupValue)) {
             return;
@@ -191,7 +196,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                         groupConfig: $rowFieldConfig,
                         groupValue: $subValue,
                         lines: $lines,
-                        totalCents: $totalCents
+                        totalCents: $totalCents,
+                        sourceField: $sourceField,
                     );
                     continue;
                 }
@@ -212,6 +218,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                     groupKey: $groupKey,
                     groupTitle: $groupTitle,
                     itemTitle: $itemTitle,
+                    sourceField: $sourceField,
+                    sourceKey: $groupKey . '.' . $subName,
                 );
             }
         }
@@ -231,32 +239,42 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         ?string $groupKey,
         ?string $groupTitle,
         ?string $itemTitle,
+        string $sourceField,
+        ?string $sourceKey,
     ): void {
         $handler = $this->registry->get($typeKey);
+        if (! $handler instanceof PriceAwareFieldTypeHandlerInterface) {
+            return;
+        }
 
         $label = (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallbackLabel);
+        $items = $handler instanceof ItemizedPriceFieldTypeHandlerInterface
+            ? $handler->priceItems($config, $value)
+            : [new PriceItem(1, max(0, $handler->calculatePriceInCents($config, $value)), description: $handler->getReceiptDescription($config, $value))];
 
-        $description = ($handler instanceof ReceiptAwareFieldTypeHandlerInterface)
-            ? $handler->getReceiptDescription($config, $value)
-            : null;
-
-        if ($handler instanceof PriceAwareFieldTypeHandlerInterface) {
-            $cents = $handler->calculatePriceInCents($config, $value);
-
-            if ($cents > 0) {
-                [$gross, $vatParts] = $this->withVat($cents, $config);
-                $totalCents += $gross;
-
-                $lines[] = new ReceiptLine(
-                    label: $label,
-                    amountCents: $gross,
-                    description: $description,
-                    groupKey: $groupKey,
-                    groupTitle: $groupTitle,
-                    itemTitle: $itemTitle,
-                    vatParts: $vatParts,
-                );
+        foreach ($items as $item) {
+            $cents = $item->totalCents();
+            if ($cents <= 0) {
+                continue;
             }
+            [$gross, $vatParts, $includesVat] = $this->withVat($cents, $config);
+            $totalCents += $gross;
+
+            $lines[] = new ReceiptLine(
+                label: $label,
+                amountCents: $gross,
+                description: $item->description,
+                groupKey: $groupKey,
+                groupTitle: $groupTitle,
+                itemTitle: $itemTitle,
+                vatParts: $vatParts,
+                quantity: $item->quantity,
+                unitCents: $item->unitCents,
+                unitIncludesVat: $includesVat,
+                sourceField: $sourceField,
+                sourceKey: $sourceKey,
+                sourceOption: $item->optionValue,
+            );
         }
     }
 
@@ -277,7 +295,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $baseCents = $this->eurosToCents($base);
 
         if ($baseCents > 0) {
-            [$gross, $vatParts] = $this->withVat($baseCents, $config);
+            [$gross, $vatParts, $includesVat] = $this->withVat($baseCents, $config);
             $totalCents += $gross;
 
             $label = (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback);
@@ -287,26 +305,31 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 groupKey: $groupKey,
                 groupTitle: $groupTitle,
                 vatParts: $vatParts,
+                unitCents: $baseCents,
+                unitIncludesVat: $includesVat,
+                sourceField: $stepField->getField()->getUuid(),
             );
         }
     }
 
     /**
-     * The amount the customer pays for a price, and the VAT in it when the field has a rate.
+     * The amount the customer pays for a price, the VAT in it when the field has a rate, and whether the entered
+     * price already includes that VAT.
      *
      * @param Config $config
-     * @return array{0: int, 1: list<VatPart>}
+     * @return array{0: int, 1: list<VatPart>, 2: bool}
      */
     private function withVat(int $cents, array $config): array
     {
         $rate = VatRate::tryFrom(\is_scalar($config['vatRate'] ?? null) ? (string) $config['vatRate'] : '');
         if ($rate === null) {
-            return [$cents, []];
+            return [$cents, [], true];
         }
 
-        $part = VatPart::forLine($rate, $cents, ($config['pricesExcludeVat'] ?? false) !== true);
+        $includesVat = ($config['pricesExcludeVat'] ?? false) !== true;
+        $part = VatPart::forLine($rate, $cents, $includesVat);
 
-        return [$part->grossCents, [$part]];
+        return [$part->grossCents, [$part], $includesVat];
     }
 
     private function isEmptyValue(mixed $value): bool

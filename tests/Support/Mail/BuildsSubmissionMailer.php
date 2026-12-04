@@ -50,7 +50,7 @@ trait BuildsSubmissionMailer
             new SubmissionMailComposer(
                 $conditions,
                 new MailVariableBuilder($fieldValueMapper, $translator, $commerce, $contextProviders),
-                $priceCalculator,
+                new \Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts($priceCalculator),
                 $locale,
                 $defaultFromEmail,
                 $defaultFromName,

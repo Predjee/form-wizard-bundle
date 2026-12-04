@@ -12,6 +12,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 `@api` surface only breaks in a major release.
 
 ### Added
+- Orders with stored lines: a submission with a price places an order whose lines keep the description, quantity, unit price, discount share, VAT and source of each price. Receipt page, mails, exports, webhook payloads and the submission detail read these lines, so changing a price or deleting an option later no longer changes what a customer paid. Submissions placed before this update still recalculate. The order follows the payment (*placed*, *paid*, *cancelled*) and announces `OrderPlacedEvent` and `OrderPaidEvent`.
 - Visual form builder: the *Steps & fields* tab shows the steps, the fields of the selected step and a settings panel side by side.
 - Visual form builder, steps: add a step after the selected one, edit its title and instruction, reorder steps by dragging or with *Move up* / *Move down*, and delete a step after a confirmation that names the fields and visibility rules it affects. A form keeps at least one step.
 - Visual form builder, field palette: *Add field* opens a searchable list of field types, grouped as *Basic*, *Choices*, *Prices*, *Text & media* and *Advanced*, each with an icon. Field types choose their icon and group with the optional `FieldTypePresentationInterface`; custom field types without it are listed under *Advanced*.
@@ -44,6 +45,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 - Security guardrails that fail the build (ADR 006 *Enforcement*): PHPStan requires literal query text for Doctrine query builders, connections and `createQuery`; tests fail on a new `|raw` in a template or an `innerHTML`-style sink in the JavaScript; CI runs `composer audit`, `npm audit` on the admin build and a nightly OWASP ZAP baseline scan; Dependabot and a `SECURITY.md` with the private reporting channel.
 
 ### Changed
+- Receipts list each selected option of a priced choice field on its own line instead of one line with the labels joined; totals are unchanged.
 - Form settings use switches for optional values: *Limit the number of registrations*, *Close the form on a date* and *Send people to another page after sending* show their value only when on, and turning one off clears it. *Send a mail to your organisation* and *Send a confirmation to the person who filled in the form* replace the negative *Do not send …* checkboxes. A switch that is on without a value is refused with a message naming what to fill in; the 422 response returns the setting as `property`. Stored values do not change.
 - Form tabs follow the work: an existing form opens on *Steps & fields* (was *Wizard Steps*), then *Settings*, *Emails*, *Payment* and *Submissions*: everything of one task on one tab. *Add* asks only for the title and then opens *Steps & fields*.
 - The *Details* tab is now *Settings*, grouped as *General*, *Registering*, *After sending*, *Privacy & security*, *Advanced* and *Connections* (the webhooks, only with the integrations permission), each with a help line. Stored values and the admin API do not change; see [UPGRADE.md](UPGRADE.md).

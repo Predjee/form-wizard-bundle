@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
 
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeHolds;
 use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
+use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderPaidEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
@@ -31,6 +36,8 @@ final readonly class PaymentStatusProcessor
         private SubmissionPaymentRepositoryInterface $payments,
         private PaymentMailTypes $mailTypes,
         private ?DiscountCodeHolds $discountHolds = null,
+        private ?OrderRepositoryInterface $orders = null,
+        private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
@@ -75,14 +82,20 @@ final readonly class PaymentStatusProcessor
         if ($completes) {
             $submission->setStatus(SubmissionStatus::Completed);
         }
+        $isLatest = $this->payments->latestOf($submission) === $payment;
+        $order = $this->orders?->findBySubmission($submission);
+        $orderChanged = $order?->followPayment($newStatus, $isLatest, $this->clock->now()) ?? false;
         $this->submissions->save($submission);
+
+        if ($order !== null && $orderChanged && $order->getState() === OrderState::Paid) {
+            $this->events->dispatch(new OrderPaidEvent($order));
+        }
 
         if ($completes) {
             $this->events->dispatch(new WizardSubmissionCompletedEvent($submission->getForm(), $submission));
             $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
         }
 
-        $isLatest = $this->payments->latestOf($submission) === $payment;
         if ($isLatest && \in_array($newStatus, [PaymentStatus::Failed, PaymentStatus::Expired, PaymentStatus::Cancelled], true)) {
             $this->discountHolds?->release($submission->getData());
         }

@@ -8,12 +8,12 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
@@ -34,7 +34,7 @@ final readonly class SubmissionCsvExporter
      * @param iterable<SubmissionExportColumnsInterface> $columns
      */
     public function __construct(
-        private PriceCalculatorInterface $priceCalculator,
+        private SubmissionReceipts $receipts,
         private FieldValueMapper $fieldValueMapper,
         private TranslatorInterface $translator,
         private ConditionEvaluatorInterface $conditionEvaluator,
@@ -162,7 +162,7 @@ final readonly class SubmissionCsvExporter
         $receipt = null;
 
         if ($hasPayment) {
-            $receipt = $this->priceCalculator->getReceipt($wizard, $data);
+            $receipt = $this->receipts->of($submission, $data);
             $grouped = $receipt->getGroupedLines();
         }
 

@@ -11,6 +11,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\NoStoredReceipts;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCreatedEvent;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionFactoryInterface;
@@ -38,6 +40,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         private ?CapacityService $capacity = null,
         #[AutowireIterator(SubmittedDataProcessorInterface::TAG)]
         private iterable $dataProcessors = [],
+        private StoredReceiptsInterface $receipts = new NoStoredReceipts(),
     ) {
     }
 
@@ -56,7 +59,8 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
 
         $submission->setForm($wizard);
         $submission->setData($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData);
-        $submission->setTotalAmountCents($this->priceCalculator->getReceipt($wizard, $submittedData)->getTotalCents());
+        $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
+        $submission->setTotalAmountCents($receipt->getTotalCents());
         $submission->setCurrency($currency);
 
         if ($returnUrl !== null && $returnUrl !== '') {
@@ -67,7 +71,10 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         $held = $this->completionGate->holds($wizard, $submission);
         $submission->setStatus($held ? SubmissionStatus::AwaitingPayment : SubmissionStatus::Completed);
 
-        $save = fn () => $this->submissions->save($submission);
+        $save = function () use ($submission, $receipt): void {
+            $this->receipts->store($submission, $receipt);
+            $this->submissions->save($submission);
+        };
         if ($this->capacity !== null) {
             $this->capacity->guard($wizard, $submittedData, $save);
         } else {

@@ -14,6 +14,8 @@ use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGa
 use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\NoStoredReceipts;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
@@ -97,6 +99,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     // Commerce replaces this alias with its payment gate.
     $services->alias(CompletionGateInterface::class, DirectCompletionGate::class);
+    // Commerce replaces this alias with its orders.
+    $services->alias(StoredReceiptsInterface::class, NoStoredReceipts::class);
 
     if ($config['enable_sulu']) {
         $services->load(
