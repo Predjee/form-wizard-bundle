@@ -63,6 +63,34 @@ final readonly class VatNumber
     }
 
     /**
+     * A number that starts with the prefix of the state that issued it, as a customer types it.
+     */
+    public static function fromPrefixed(string $input): ?self
+    {
+        $prefix = strtoupper(substr(ltrim($input), 0, 2));
+
+        return self::tryFrom($input, $prefix === 'EL' ? 'GR' : $prefix);
+    }
+
+    /**
+     * ISO 3166 alpha-2 code of the state that issued the number.
+     */
+    public function country(): string
+    {
+        $prefix = substr($this->value, 0, 2);
+
+        return $prefix === 'EL' ? 'GR' : $prefix;
+    }
+
+    /**
+     * The national part VIES asks for, without the prefix.
+     */
+    public function nationalNumber(): string
+    {
+        return substr($this->value, 2);
+    }
+
+    /**
      * @return list<string> ISO 3166 alpha-2 codes of the states whose numbers are known
      */
     public static function countries(): array

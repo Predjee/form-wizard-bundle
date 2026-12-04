@@ -10,6 +10,9 @@ use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\SellerTaxRateSchedul
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSetupCheck;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSetupIssue;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
@@ -145,6 +148,19 @@ final class ShopSetupCheckTest extends TestCase
                 'upcoming' => [],
             ],
         ], $schedule->of('NL'));
+    }
+
+    public function testAFormSellingToEuBusinessesAsksForTheVatNumberCheck(): void
+    {
+        $settings = $this->complete();
+        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::EuropeanUnion);
+
+        self::assertContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form));
+        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withSalesRegion(SalesRegion::HomeCountry)));
+        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withBuyers(Buyers::Consumers)));
+
+        $settings->changeVatNumberCheck(true);
+        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form));
     }
 
     /**

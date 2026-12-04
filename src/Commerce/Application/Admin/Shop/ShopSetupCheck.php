@@ -7,6 +7,9 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop;
 use Psr\Clock\ClockInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\ScheduledTaxRate;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Shop\TaxRatePercentage;
@@ -14,7 +17,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
 
 /**
  * What the shop settings still need or an administrator should know (ADR 021): business details an invoice lacks, a
- * bundled rate the administrator overrides, and a bundled rate change within {@see self::NOTICE_DAYS} days.
+ * bundled rate the administrator overrides, a bundled rate change within {@see self::NOTICE_DAYS} days, and for a form
+ * that sells to businesses in other EU countries, VAT numbers that are not checked in the EU VAT register.
  *
  * @internal
  */
@@ -30,9 +34,10 @@ final readonly class ShopSetupCheck
     }
 
     /**
+     * @param PaymentSettings|null $form the Payment tab answers of the form the issues are shown for
      * @return list<ShopSetupIssue>
      */
-    public function issues(): array
+    public function issues(?PaymentSettings $form = null): array
     {
         $settings = $this->settings->find() ?? new ShopSettings();
         $issues = [];
@@ -42,6 +47,9 @@ final readonly class ShopSetupCheck
         }
         if (! $settings->chargesVat()) {
             return $issues;
+        }
+        if ($form !== null && self::sellsToEuBusinesses($form) && ! $settings->checksVatNumbers()) {
+            $issues[] = ShopSetupIssue::vatNumbersUnchecked();
         }
 
         $this->rates->reset();
@@ -97,6 +105,11 @@ final readonly class ShopSetupCheck
         }
 
         return $issues;
+    }
+
+    private static function sellsToEuBusinesses(PaymentSettings $form): bool
+    {
+        return $form->getBuyers() !== Buyers::Consumers && $form->getSalesRegion() === SalesRegion::EuropeanUnion;
     }
 
     private static function percentage(ScheduledTaxRate $rate): string

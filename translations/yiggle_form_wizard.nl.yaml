@@ -93,6 +93,8 @@ yiggle_form_wizard:
     validation:
       discount_invalid: 'Deze kortingscode is niet geldig.'
       discount_rate_limited: 'Er zijn te veel kortingscodes geprobeerd. Probeer het later opnieuw.'
+      vat_number_format: 'Vul een geldig btw-nummer in, te beginnen met de landcode (bijvoorbeeld BE0123456789).'
+      vat_number_unknown: 'Dit btw-nummer is niet bekend in het EU-btw-register (VIES). Controleer het nummer.'
     discount_code:
       label: Kortingscode
       help: 'Heb je een kortingscode? Vul die hier in.'

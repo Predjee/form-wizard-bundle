@@ -54,4 +54,15 @@ final class VatNumberTest extends TestCase
         self::assertContains('GR', VatNumber::countries());
         self::assertNotContains('EL', VatNumber::countries());
     }
+
+    public function testACustomersNumberIsReadByItsOwnPrefix(): void
+    {
+        $number = VatNumber::fromPrefixed(' el 123.456.789');
+
+        self::assertSame(['EL123456789', 'GR', '123456789'], [$number?->value, $number?->country(), $number?->nationalNumber()]);
+        self::assertSame('BE', VatNumber::fromPrefixed('be0123456789')?->country());
+        self::assertNull(VatNumber::fromPrefixed('0123456789'));
+        self::assertNull(VatNumber::fromPrefixed('GR123456789'));
+        self::assertNull(VatNumber::fromPrefixed('BE123'));
+    }
 }

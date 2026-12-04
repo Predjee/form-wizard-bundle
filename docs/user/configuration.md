@@ -138,6 +138,7 @@ See [Retention and purging](submissions.md#retention-and-purging).
 | `spam_protection.max_completions` | `20` | Many visitors share one IP address, for example a school network. |
 | `spam_protection.max_previews` | `600` | Long forms with many priced fields hit the limit. |
 | `spam_protection.max_discount_attempts` | `10` | You see guessing of discount codes (lower) or visitors complain (higher). |
+| `spam_protection.max_vat_checks` | `10` | Many VAT numbers are left "still to be checked" although the EU VAT register is up (higher). |
 | `spam_protection.max_customer_mails` | `5` | One person legitimately registers many times, for example a parent for several children. |
 | `spam_protection.interval` | `3600` | The window the limits above count in, in seconds (at least 60). |
 | `spam_protection.captcha.provider` | `null` | Bots get through the checks above. Set `turnstile`. |

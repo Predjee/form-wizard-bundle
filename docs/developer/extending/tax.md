@@ -64,7 +64,14 @@ The customer side of the question comes from the form: the *Payment* tab answers
 never asks as a business, a form for the own country never with another country, and a country outside the EU counts
 as the seller's country. Only visible answers count. The order keeps the result as `Order::getCustomer()`, a
 `Commerce\Domain\Model\CustomerTaxProfile` with the country, whether the customer buys as a business, the company name
-and the VAT number. Until the VAT number check arrives, a business that gave a number is reverse charged.
+and the VAT number.
+
+A VAT number counts only in the format of the state that issued it (`Commerce\Domain\Shop\VatNumber`) and only for a
+customer of that state. When the shop settings turn on the VAT number check, the EU VAT register (VIES) is asked through
+the internal `VatNumberRegistryInterface`: a fixed European Commission host, a five-second timeout, cached answers and
+`spam_protection.max_vat_checks` checks per IP address. `CustomerTaxProfile::$vatNumberCheck` says how far the number
+was checked: `format_only`, `confirmed`, or `pending` when the register could not answer. A pending number is never
+reverse charged.
 
 ## Who sells
 

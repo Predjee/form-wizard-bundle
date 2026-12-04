@@ -191,6 +191,7 @@ Every wizard is protected without extra setup. Tune it under `yiggle_form_wizard
 | `max_completions` | `20` | Finished wizards per IP address per interval. |
 | `max_previews` | `600` | Price previews and live checks per IP address per interval. |
 | `max_discount_attempts` | `10` | Wrong discount codes per IP address per interval. |
+| `max_vat_checks` | `10` | VAT numbers checked in the EU VAT register (VIES) per IP address per interval; answers already known do not count. |
 | `max_customer_mails` | `5` | Confirmation mails to one e-mail address per interval. |
 | `interval` | `3600` | Length of the counting window, in seconds. |
 | `captcha.provider` | `null` | Set to `turnstile` with `site_key` and `secret_key`, then tick *Ask for a captcha* on a form. |

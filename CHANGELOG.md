@@ -12,6 +12,12 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 `@api` surface only breaks in a major release.
 
 ### Added
+- VAT number check: a customer's VAT number must be in the format of the country that issued it, and only a number of
+  the customer's own billing country is reverse charged. The shop settings can also check numbers in the EU VAT
+  register (VIES), off by default: an unknown number stops the step, and when the register cannot be reached the order
+  goes through with VAT and shows "VAT number still to be checked". Checks are cached and limited per IP address
+  (`spam_protection.max_vat_checks`, default 10). The setup check on a form selling to EU businesses suggests turning it
+  on. Adds a migration. See [Checking customers' VAT numbers](docs/user/shop-settings.md#checking-customers-vat-numbers).
 - Who buys and where: the *Payment* tab asks *Who buys?* (consumers, consumers and businesses, businesses) and *Where
   are your customers?* (own country, also other EU countries). Consumers in another EU country pay their country's VAT
   and businesses there with a VAT number are reverse charged, from the answers to the fields *Used for* billing country,

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
 
 /**
  * Who bought, as far as VAT is concerned (ADR 019): the customer's country (ISO 3166 alpha-2, null for the seller's
- * own country), whether they buy as a business, and the company name and VAT number they gave.
+ * own country), whether they buy as a business, the company name and VAT number they gave, and how far that number was
+ * checked.
  *
  * @api
  */
@@ -26,6 +28,10 @@ final readonly class CustomerTaxProfile
         public ?string $companyName = null,
         #[ORM\Column(name: 'vat_number', type: 'string', length: 20, nullable: true)]
         public ?string $vatNumber = null,
+        #[ORM\Column(name: 'vat_number_check', type: 'string', length: 20, enumType: VatNumberCheck::class, options: [
+            'default' => 'format_only',
+        ])]
+        public VatNumberCheck $vatNumberCheck = VatNumberCheck::FormatOnly,
     ) {
         if ($country !== null && preg_match('/^[A-Z]{2}$/D', $country) !== 1) {
             throw new \InvalidArgumentException('A customer country is a two-letter ISO 3166 code.');
@@ -36,10 +42,20 @@ final readonly class CustomerTaxProfile
     }
 
     /**
-     * Whether a reverse charge may apply. Until the VAT number check (FW-988c), a business that gave a number has one.
+     * Whether a reverse charge may apply: a business with a number issued by its own country that VIES did not leave
+     * unchecked.
      */
     public function hasValidVatNumber(): bool
     {
-        return $this->business && $this->vatNumber !== null;
+        if (! $this->business || $this->vatNumber === null || ! $this->vatNumberCheck->allowsReverseCharge()) {
+            return false;
+        }
+
+        return VatNumber::fromPrefixed($this->vatNumber)?->country() === $this->country;
+    }
+
+    public function isVatNumberPending(): bool
+    {
+        return $this->business && $this->vatNumber !== null && $this->vatNumberCheck === VatNumberCheck::Pending;
     }
 }

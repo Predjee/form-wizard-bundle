@@ -26,6 +26,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxRatePercentages;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\StoredSellerTaxProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolverInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -50,6 +51,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesPr
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\ShopSettingsAlertMailer;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Vies\ViesVatNumberRegistry;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\SessionDiscountHolder;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\FormPaymentProfileInterface;
@@ -152,6 +154,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(SellerTaxProfileInterface::class, StoredSellerTaxProfile::class);
     $services->alias(ShopSettingsAlertInterface::class, ShopSettingsAlertMailer::class);
     $services->alias(TaxRatePercentagesInterface::class, SellerTaxRatePercentages::class);
+    $services->alias(VatNumberRegistryInterface::class, ViesVatNumberRegistry::class);
 
     if ($config['enable_sulu']) {
         $services->load(

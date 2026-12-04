@@ -50,6 +50,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *         max_previews: int,
      *         max_customer_mails: int,
      *         max_discount_attempts: int,
+     *         max_vat_checks: int,
      *         captcha: array{provider: ?string, site_key: ?string, secret_key: ?string},
      *     },
      * } $config
@@ -62,7 +63,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_form_wizard.theme.heading_level', $config['theme']['heading_level']);
     $builder->setParameter('yiggle_form_wizard.theme.page_template', $config['theme']['page_template']);
     $builder->setParameter('yiggle_form_wizard.preview.template', $config['preview']['template']);
-    foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts'] as $option) {
+    foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts', 'max_vat_checks'] as $option) {
         $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
     }
 

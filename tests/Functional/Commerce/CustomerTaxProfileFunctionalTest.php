@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
 
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
@@ -11,6 +12,8 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\VatNumberCheck;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
@@ -21,9 +24,11 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\FakeVatNumberRegistry;
 
 /**
- * Who buys and where decide the VAT of every line, and the order keeps the profile it was decided on (FW-988b).
+ * Who buys and where decide the VAT of every line, and the order keeps the profile it was decided on (FW-988b); a VAT
+ * number is checked for its format and, when the shop asks for it, in the EU VAT register (FW-988c).
  */
 final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 {
@@ -45,6 +50,66 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         self::assertSame(2100, $order->getTotal()->cents);
         $customer = $order->getCustomer();
         self::assertSame(['BE', true, 'Acme BV', 'BE0123456789'], [$customer->country, $customer->business, $customer->companyName, $customer->vatNumber]);
+        self::assertSame(VatNumberCheck::FormatOnly, $customer->vatNumberCheck);
+        self::assertSame([], $this->registry()->lookups);
+    }
+
+    public function testAVatNumberInTheWrongFormatStopsTheStep(): void
+    {
+        $this->wizard(Buyers::ConsumersAndBusinesses);
+
+        $this->post([
+            'country' => 'BE',
+            'vat' => 'BE123',
+        ], accepted: false);
+
+        self::assertSelectorTextContains('body', 'Enter a valid VAT number');
+    }
+
+    public function testAVatNumberTheRegisterConfirmsIsReverseCharged(): void
+    {
+        $this->wizard(Buyers::Businesses, checkVatNumbers: true);
+        $this->registry()->registered = ['BE0123456789'];
+
+        $this->post([
+            'country' => 'BE',
+            'vat' => 'BE0123456789',
+        ]);
+
+        $order = $this->onlyOrder();
+        self::assertSame('reverse_charge', self::taxes($order)[0][0]);
+        self::assertSame(VatNumberCheck::Confirmed, $order->getCustomer()->vatNumberCheck);
+    }
+
+    public function testAVatNumberTheRegisterDoesNotKnowStopsTheStep(): void
+    {
+        $this->wizard(Buyers::Businesses, checkVatNumbers: true);
+
+        $this->post([
+            'country' => 'BE',
+            'vat' => 'BE0123456789',
+        ], accepted: false);
+
+        self::assertSelectorTextContains('body', 'not known in the EU VAT register');
+    }
+
+    public function testWhileTheRegisterIsDownTheOrderGoesThroughWithVatAndIsMarkedToBeChecked(): void
+    {
+        $this->wizard(Buyers::Businesses, checkVatNumbers: true);
+        $this->registry()->down = true;
+
+        $this->post([
+            'country' => 'BE',
+            'vat' => 'BE0123456789',
+        ]);
+
+        $order = $this->onlyOrder();
+        self::assertSame([
+            ['other_eu_country', 2100, 'BE', 2178, 378],
+            ['other_eu_country', 1200, 'BE', 336, 36],
+        ], self::taxes($order));
+        self::assertSame('BE0123456789', $order->getCustomer()->vatNumber);
+        self::assertTrue($order->getCustomer()->isVatNumberPending());
     }
 
     public function testABelgianConsumerPaysTheBelgianRates(): void
@@ -95,7 +160,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     /**
      * @param array<string, string> $answers
      */
-    private function post(array $answers): void
+    private function post(array $answers, bool $accepted = true): void
     {
         $crawler = $this->client->request('GET', '/_wizard/tickets');
         self::assertResponseIsSuccessful();
@@ -110,7 +175,22 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             ...$answers,
         ];
         $this->client->request('POST', $form->getUri(), $values);
-        self::assertResponseRedirects();
+        if ($accepted) {
+            self::assertResponseRedirects();
+
+            return;
+        }
+        self::assertFalse($this->client->getResponse()->isRedirect());
+        $this->em->clear();
+        self::assertSame([], $this->em->getRepository(Order::class)->findAll());
+    }
+
+    private function registry(): FakeVatNumberRegistry
+    {
+        $registry = self::getContainer()->get(VatNumberRegistryInterface::class);
+        self::assertInstanceOf(FakeVatNumberRegistry::class, $registry);
+
+        return $registry;
     }
 
     private function onlyOrder(): Order
@@ -126,9 +206,12 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         return $order;
     }
 
-    private function wizard(Buyers $buyers): void
+    private function wizard(Buyers $buyers, bool $checkVatNumbers = false): void
     {
         $this->client->disableReboot();
+        $shop = new ShopSettings();
+        $shop->changeVatNumberCheck($checkVatNumbers);
+        $this->em->persist($shop);
         $wizard = new WizardForm('tickets');
         $wizard->setTitle('Tickets');
         $settings = new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: FakePaymentProvider::ALIAS)

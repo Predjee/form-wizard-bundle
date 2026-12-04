@@ -85,6 +85,7 @@ export default function SubmissionOverlay({ id, editable, onClose, onSaved }) {
         h('span', null, `${t('reference')}: `, h('strong', null, overview.reference)),
         h('span', null, `${t('status')}: `, h('strong', null, overview.status)),
         overview.paymentStatus ? h('span', null, `${t('payment_status')}: `, h(StatusBadge, { kind: 'payment', status: overview.paymentStatus })) : null,
+        overview.vatNumberPending ? h('strong', null, t('vat_number_pending')) : null,
       ),
       ...overview.steps.map((step) =>
         h(Section, { key: step.title, title: step.title },

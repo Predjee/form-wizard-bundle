@@ -89,6 +89,10 @@ final readonly class ShopSettingsDataMapper
             });
         }
 
+        if (\array_key_exists('checkVatNumbers', $data)) {
+            $settings->changeVatNumberCheck($data['checkVatNumbers'] === true);
+        }
+
         $settings->changeInvoiceNumberFormat(self::invoiceNumberFormat($settings->getInvoiceNumberFormat(), $data));
     }
 
@@ -111,6 +115,7 @@ final readonly class ShopSettingsDataMapper
             'invoiceEmail' => $settings->getInvoiceEmail(),
             'paymentTermDays' => $settings->getPaymentTermDays(),
             'vatStatus' => $settings->chargesVat() ? self::VAT_CHARGED : self::VAT_NOT_CHARGED,
+            'checkVatNumbers' => $settings->checksVatNumbers(),
             'invoicePrefix' => $format->prefix,
             'invoiceNumberWithYear' => $format->withYear,
             'invoiceNumberDigits' => $format->digits,

@@ -6,6 +6,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarnings;
@@ -22,6 +23,7 @@ use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\ShopSettings
 use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\FakeVatNumberRegistry;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
 
 return static function (ContainerConfigurator $container): void {
@@ -36,6 +38,10 @@ return static function (ContainerConfigurator $container): void {
         ->tag(AsPaymentProvider::TAG, [
             'alias' => 'test',
         ]);
+
+    // Tests never call the real EU VAT register.
+    $services->set(FakeVatNumberRegistry::class);
+    $services->alias(VatNumberRegistryInterface::class, FakeVatNumberRegistry::class)->public();
 
     // The test kernel runs with enable_sulu off, so nothing loads the Sulu settings sections.
     $services->set(PaymentSection::class)

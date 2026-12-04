@@ -10,9 +10,11 @@ use Psr\Log\AbstractLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\CustomerTaxProfileReader;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxQuestion;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
+use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberVerifier;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
@@ -26,16 +28,19 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\FakeVatNumberRegistry;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryShopSettings;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryTaxRateEntries;
 
 /**
  * Runs `tests/Fixtures/tax-decisions.json` (FW-984): country × business × VAT number × category → scheme and rate,
  * on the bundled rates plus the administrator entries the fixture lists. The profile cases (FW-988b) start one step
- * earlier, from the Payment tab answers and the answers to the role fields, through the price calculator.
+ * earlier, from the Payment tab answers and the answers to the role fields, through the price calculator, with a
+ * faked EU VAT register when the case sets `vies` (FW-988c).
  *
  * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
- * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
+ * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
  * @phpstan-type Matrix array{administratorRates: list<array{country: string, category: string, rate: int, validFrom: string}>, cases: list<TaxCase>, profileCases: list<ProfileCase>}
  */
 final class TaxDecisionMatrixTest extends TestCase
@@ -125,6 +130,7 @@ final class TaxDecisionMatrixTest extends TestCase
             paymentSettings: InMemoryFormPaymentSettings::with($form, $settings),
             taxRates: self::resolver(),
             clock: new MockClock($case['date'] . ' 14:30'),
+            customers: self::customers($case['vies'] ?? null, $case['answers']['vatNumber']),
         );
 
         $lines = $calculator->getReceipt($form, [
@@ -182,6 +188,17 @@ final class TaxDecisionMatrixTest extends TestCase
         $step->addStepField($stepField);
 
         return $stepField;
+    }
+
+    private static function customers(?string $vies, ?string $vatNumber): CustomerTaxProfileReader
+    {
+        if ($vies === null) {
+            return new CustomerTaxProfileReader();
+        }
+        $registry = new FakeVatNumberRegistry($vies === 'registered' && $vatNumber !== null ? [$vatNumber] : []);
+        $registry->down = $vies === 'down';
+
+        return new CustomerTaxProfileReader(new VatNumberVerifier(InMemoryShopSettings::checkingVatNumbers(), $registry));
     }
 
     private static function resolver(): TaxRateResolver

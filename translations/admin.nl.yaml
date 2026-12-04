@@ -60,6 +60,7 @@ yiggle_form_wizard:
           rate_overridden: 'Je rekent {category, select, standard {standaard btw} reduced {verlaagde btw} other {tweede verlaagde btw}} tegen {rate}%, terwijl het officiële tarief {other}% is.'
           rate_change_overridden: 'Het officiële tarief voor {category, select, standard {standaard btw} reduced {verlaagde btw} other {tweede verlaagde btw}} wordt {other}% op {date}, maar jij hebt vanaf dan {rate}% ingesteld.'
           rate_change_coming: 'Op {date} gaat {category, select, standard {standaard btw} reduced {verlaagde btw} other {tweede verlaagde btw}} van {other}% naar {rate}%. Dat gebeurt vanzelf.'
+          vat_numbers_unchecked: 'Je verkoopt aan bedrijven in andere EU-landen, maar hun btw-nummers worden alleen op vorm gecontroleerd. Zet in de winkelinstellingen de controle in het EU-btw-register aan.'
     settings:
       section_change: 'Wijzigen'
       section_close: 'Sluiten'
@@ -531,6 +532,7 @@ yiggle_form_wizard:
       reference: Referentie
       status: Status
       payment_status: Betaalstatus
+      vat_number_pending: 'Btw-nummer nog te controleren'
       receipt: Kosten
       total: Totaal
       timeline: Geschiedenis
@@ -606,6 +608,8 @@ yiggle_form_wizard:
         status: 'Btw'
         charged: 'Ik reken btw'
         not_charged: 'Ik reken geen btw (kleineondernemersregeling of vrijgestelde organisatie)'
+        check_vat_numbers: 'Controleer btw-nummers van zakelijke klanten in het EU-btw-register (VIES)'
+        check_vat_numbers_info: 'Zonder deze controle hoeft een btw-nummer uit een ander EU-land alleen de juiste vorm te hebben om zonder btw te verkopen (btw verlegd). Met de controle geldt dat alleen voor nummers die de EU kent. Is het register niet bereikbaar, dan gaat de bestelling toch door, met btw, en staat erbij "Btw-nummer nog te controleren".'
       invoices:
         title: 'Facturen'
         info: 'Hoe je factuurnummers eruitzien.'
@@ -667,6 +671,7 @@ yiggle_form_wizard:
           iban: 'Bankrekening (IBAN)'
           vatNumber: 'Btw-nummer'
           chargesVat: 'Of je btw rekent'
+          checkVatNumbers: 'Of btw-nummers in het EU-btw-register worden gecontroleerd'
           invoiceEmail: 'E-mailadres voor facturen'
           taxRate: 'Een btw-tarief'
     show_receipt: 'Toon bezoekers regel voor regel waarvoor ze betalen'

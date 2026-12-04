@@ -52,6 +52,26 @@ you enter.
 
 The rates follow the country as it is saved: after choosing another country, save the shop settings to see its rates.
 
+### Checking customers' VAT numbers
+
+A business customer in another EU country who gives a valid VAT number pays no VAT: the VAT is reverse-charged (see
+[Who buys and where](building-forms.md#who-buys-and-where)). A VAT number is always checked for its format: it starts
+with the country code (Greece uses `EL`) and has the length and characters that country issues. A number in the wrong
+format stops the step with "Enter a valid VAT number, starting with the country code".
+
+Turn on **Check VAT numbers of business customers in the EU VAT register (VIES)** to also ask the European Commission's
+register whether the number exists. It is off by default. With the check on:
+
+- a number the register does not know stops the step, so the customer can correct it;
+- a number the register confirms is reverse-charged;
+- when the register cannot be reached (it is down, slow, or one visitor checked too many numbers), the order still goes
+  through, but with the VAT of the customer's country. The submission shows **VAT number still to be checked**: check the
+  number yourself and correct the invoice if it is valid.
+
+Only the country code and the number are sent to the register; answers are kept for a day, so a customer who comes back
+is not checked again. Each visitor can have 10 numbers checked per hour (`spam_protection.max_vat_checks`, see
+[Configuration](configuration.md)).
+
 ## Invoices
 
 Set how invoice numbers look: an optional **Text in front** (up to 12 letters, digits, `-`, `_`, `/` or `.`), whether
@@ -65,7 +85,8 @@ of these, with a link to the part of the shop settings where you deal with it:
 
 - business details an invoice still lacks;
 - a rate you set that differs from the official rate in force, or that replaces an official change still to come;
-- an official rate change that starts within 60 days. It needs nothing from you; it tells you prices change.
+- an official rate change that starts within 60 days. It needs nothing from you; it tells you prices change;
+- a form that sells to businesses in other EU countries while VAT numbers are only checked for their format.
 
 ## Who is told about a change
 
@@ -74,8 +95,8 @@ The old and new value of each setting are kept with it.
 
 Adding or removing a VAT rate is listed there too, with the kind of VAT, the rate and its start date.
 
-When the **bank account**, the **VAT number**, the **VAT status**, a **VAT rate** or the **e-mail address for
-invoices** changes, the e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself
+When the **bank account**, the **VAT number**, the **VAT status**, the **VAT number check**, a **VAT rate** or the
+**e-mail address for invoices** changes, the e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself
 changes, both the old and the new address get the message. If nobody in your organisation made the change, check the
 shop settings and your user accounts straight away.
 

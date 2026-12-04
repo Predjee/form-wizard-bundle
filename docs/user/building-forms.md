@@ -278,6 +278,10 @@ The *Overview* tab warns when an answer needs a field the form does not have, fo
 the form has no VAT number field." The receipt shows the effect while the visitor fills in the form, but the server
 decides when the order is placed, and the order keeps the country and business details the VAT was based on.
 
+A VAT number only leads to a reverse charge when it is in the right format and was issued by the customer's billing
+country. To also check it in the EU VAT register, turn on the check in the shop settings, see
+[Checking customers' VAT numbers](shop-settings.md#checking-customers-vat-numbers).
+
 ### Discount codes
 
 Manage codes under *Yiggle Form Wizard > Forms > Discount codes*: an amount or percentage, from/until, a maximum number

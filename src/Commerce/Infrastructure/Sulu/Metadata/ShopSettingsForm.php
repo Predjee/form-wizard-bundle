@@ -63,6 +63,9 @@ final readonly class ShopSettingsForm implements AdminFormInterface
                 ShopSettingsDataMapper::VAT_CHARGED => self::LABEL . 'vat.charged',
                 ShopSettingsDataMapper::VAT_NOT_CHARGED => self::LABEL . 'vat.not_charged',
             ]);
+        $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
+            ->help(self::LABEL . 'vat.check_vat_numbers_info')
+            ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
         $vat->field('taxRates', 'fw_tax_rates')
             ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
 

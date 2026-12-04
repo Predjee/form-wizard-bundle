@@ -60,6 +60,7 @@ yiggle_form_wizard:
           rate_overridden: 'You charge {category, select, standard {standard VAT} reduced {reduced VAT} other {second reduced VAT}} at {rate}%, where the official rate is {other}%.'
           rate_change_overridden: 'The official {category, select, standard {standard VAT} reduced {reduced VAT} other {second reduced VAT}} changes to {other}% on {date}, but you set {rate}% from then on.'
           rate_change_coming: 'On {date} the {category, select, standard {standard VAT} reduced {reduced VAT} other {second reduced VAT}} changes from {other}% to {rate}%. This happens by itself.'
+          vat_numbers_unchecked: 'You sell to businesses in other EU countries, but their VAT numbers are only checked for their format. Turn on the check in the EU VAT register in the shop settings.'
     settings:
       section_change: 'Change'
       section_close: 'Close'
@@ -531,6 +532,7 @@ yiggle_form_wizard:
       reference: Reference
       status: Status
       payment_status: 'Payment status'
+      vat_number_pending: 'VAT number still to be checked'
       receipt: Costs
       total: Total
       timeline: History
@@ -606,6 +608,8 @@ yiggle_form_wizard:
         status: 'VAT'
         charged: 'I charge VAT'
         not_charged: 'I do not charge VAT (small-business scheme or exempt organisation)'
+        check_vat_numbers: 'Check VAT numbers of business customers in the EU VAT register (VIES)'
+        check_vat_numbers_info: 'Without this check, a VAT number from another EU country only needs the right format to sell without VAT (reverse charge). With it, only numbers the EU knows do. If the register cannot be reached, the order still goes through with VAT and is marked "VAT number still to be checked".'
       invoices:
         title: 'Invoices'
         info: 'How your invoice numbers look.'
@@ -667,6 +671,7 @@ yiggle_form_wizard:
           iban: 'Bank account (IBAN)'
           vatNumber: 'VAT number'
           chargesVat: 'Whether you charge VAT'
+          checkVatNumbers: 'Whether VAT numbers are checked in the EU VAT register'
           invoiceEmail: 'E-mail address for invoices'
           taxRate: 'A VAT rate'
     show_receipt: 'Show visitors what they pay for, line by line'

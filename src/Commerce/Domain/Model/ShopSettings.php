@@ -59,6 +59,11 @@ class ShopSettings
     #[ORM\Column(name: 'charges_vat', type: 'boolean')]
     private bool $chargesVat = true;
 
+    #[ORM\Column(name: 'check_vat_numbers', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $checkVatNumbers = false;
+
     #[ORM\Column(name: 'invoice_prefix', type: 'string', length: 12)]
     private string $invoicePrefix = '';
 
@@ -186,6 +191,19 @@ class ShopSettings
         $this->chargesVat = $chargesVat;
     }
 
+    /**
+     * Whether customers' VAT numbers are checked with VIES before they are reverse-charged.
+     */
+    public function checksVatNumbers(): bool
+    {
+        return $this->checkVatNumbers;
+    }
+
+    public function changeVatNumberCheck(bool $checkVatNumbers): void
+    {
+        $this->checkVatNumbers = $checkVatNumbers;
+    }
+
     public function getInvoiceNumberFormat(): InvoiceNumberFormat
     {
         return new InvoiceNumberFormat($this->invoicePrefix, $this->invoiceNumberWithYear, $this->invoiceNumberDigits);
@@ -227,6 +245,7 @@ class ShopSettings
             'invoiceEmail' => $this->invoiceEmail,
             'paymentTermDays' => $this->paymentTermDays,
             'chargesVat' => $this->chargesVat,
+            'checkVatNumbers' => $this->checkVatNumbers,
             'invoicePrefix' => $this->invoicePrefix,
             'invoiceNumberWithYear' => $this->invoiceNumberWithYear,
             'invoiceNumberDigits' => $this->invoiceNumberDigits,

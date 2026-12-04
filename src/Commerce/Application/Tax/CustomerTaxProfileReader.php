@@ -8,6 +8,8 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\CustomerTaxProfile;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\VatNumberCheck;
+use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldRole;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Shared\Domain\Country\EuMemberStates;
@@ -15,6 +17,8 @@ use Yiggle\FormWizardBundle\Shared\Domain\Country\EuMemberStates;
 /**
  * Reads the customer's tax profile from the answers of the fields with a role (FW-988a), within what the form's
  * Payment tab allows: a form for consumers never sees a business, a form for the own country never another country.
+ * Only a VAT number in its issuing state's format counts; when the shop checks numbers, the EU VAT register is asked
+ * for a number of the customer's own country, the only one a reverse charge can follow from.
  *
  * @internal
  */
@@ -22,7 +26,10 @@ final readonly class CustomerTaxProfileReader
 {
     private const int MAX_COMPANY_NAME = 255;
 
-    private const int MAX_VAT_NUMBER = 20;
+    public function __construct(
+        private ?VatNumberVerifier $verifier = null,
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $visibleData answers keyed by step uuid, hidden fields already removed
@@ -39,11 +46,23 @@ final readonly class CustomerTaxProfileReader
             Buyers::ConsumersAndBusinesses => $companyName !== null || $vatNumber !== null,
         };
 
+        $country = $this->country($settings->getSalesRegion(), $answers[FieldRole::BillingCountry->value] ?? null);
+        $check = VatNumberCheck::FormatOnly;
+        if ($business && $vatNumber !== null && $this->verifier !== null && $vatNumber->country() === $country) {
+            $verified = $this->verifier->verify($vatNumber);
+            if ($verified === null) {
+                $vatNumber = null;
+            } else {
+                $check = $verified;
+            }
+        }
+
         return new CustomerTaxProfile(
-            country: $this->country($settings->getSalesRegion(), $answers[FieldRole::BillingCountry->value] ?? null),
+            country: $country,
             business: $business,
             companyName: $business ? $companyName : null,
-            vatNumber: $business ? $vatNumber : null,
+            vatNumber: $business ? $vatNumber?->value : null,
+            vatNumberCheck: $check,
         );
     }
 
@@ -93,17 +112,8 @@ final readonly class CustomerTaxProfileReader
         return mb_substr(trim($answer), 0, self::MAX_COMPANY_NAME);
     }
 
-    private function vatNumber(mixed $answer): ?string
+    private function vatNumber(mixed $answer): ?VatNumber
     {
-        if (! \is_string($answer)) {
-            return null;
-        }
-
-        $number = strtoupper((string) preg_replace('/[\s.\-]+/', '', $answer));
-        if ($number === '' || \strlen($number) > self::MAX_VAT_NUMBER || preg_match('/^[A-Z0-9+*]+$/D', $number) !== 1) {
-            return null;
-        }
-
-        return $number;
+        return \is_string($answer) ? VatNumber::fromPrefixed($answer) : null;
     }
 }

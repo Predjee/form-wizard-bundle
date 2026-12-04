@@ -8,7 +8,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
 
 /**
  * One thing in the shop settings an administrator should look at (ADR 021): missing business details, a bundled
- * rate they override, or a bundled rate change coming soon.
+ * rate they override, a bundled rate change coming soon, or VAT numbers of EU businesses checked for their format only.
  *
  * @internal
  */
@@ -21,6 +21,8 @@ final readonly class ShopSetupIssue
     public const string RATE_CHANGE_OVERRIDDEN = 'rate_change_overridden';
 
     public const string RATE_CHANGE_COMING = 'rate_change_coming';
+
+    public const string VAT_NUMBERS_UNCHECKED = 'vat_numbers_unchecked';
 
     /**
      * @param list<string> $settings names of missing settings
@@ -62,5 +64,10 @@ final readonly class ShopSetupIssue
     public static function rateChangeComing(TaxCategory $category, string $from, string $to, \DateTimeImmutable $since): self
     {
         return new self(self::RATE_CHANGE_COMING, category: $category, rate: $to, otherRate: $from, date: $since);
+    }
+
+    public static function vatNumbersUnchecked(): self
+    {
+        return new self(self::VAT_NUMBERS_UNCHECKED);
     }
 }
