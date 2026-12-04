@@ -41,7 +41,7 @@ final class ConfirmationResendAdminController extends AbstractController impleme
 
         return new JsonResponse([
             'result' => $result->value,
-            'message' => $this->translator->trans('yiggle_form_wizard.submission.resend.' . $result->value, [], 'admin', $request->getLocale()),
+            'message' => $this->translator->trans('yiggle_form_wizard.submission.inbox.resend.' . $result->value, [], 'admin', $request->getLocale()),
         ], $result->isSent() ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 

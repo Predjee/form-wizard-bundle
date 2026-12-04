@@ -23,6 +23,14 @@ interface SubmissionDetailContributorInterface
     public function sections(WizardSubmissionInterface $submission, string $locale): array;
 
     /**
+     * Names of the admin routes the actions in this contributor's sections may post to; any other route is refused
+     * when the detail is built.
+     *
+     * @return list<string>
+     */
+    public function actionRoutes(): array;
+
+    /**
      * @return list<array{string, \DateTimeImmutable}> events as [label key, moment]; the admin translates
      *         `yiggle_form_wizard.submission.timeline.<key>`
      */

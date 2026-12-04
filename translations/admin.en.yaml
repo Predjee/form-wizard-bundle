@@ -550,38 +550,37 @@ yiggle_form_wizard:
         irreversible: 'This cannot be undone.'
         confirm: 'Delete submission'
         error: 'The submission could not be deleted. Please try again.'
-    resend:
-      button: 'Send confirmation again'
-      sent_all: 'The confirmation has been sent.'
-      sent_to_customer: 'The confirmation has been sent to the participant again.'
-      no_customer_address: 'This submission has no email address to send the confirmation to.'
-      not_finished: 'Only paid or free submissions get a confirmation.'
-      error: 'The confirmation could not be sent. Please try again later.'
-      done: 'Confirmations sent: {count}.'
+      resend:
+        button: 'Send confirmation again'
+        sent_all: 'The confirmation has been sent.'
+        sent_to_customer: 'The confirmation has been sent to the participant again.'
+        no_customer_address: 'This submission has no email address to send the confirmation to.'
+        not_finished: 'Only paid or free submissions get a confirmation.'
+        error: 'The confirmation could not be sent. Please try again later.'
+      detail:
+        reference: Reference
+        status: Status
+        vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'
+        payment: Payment
+        quantity: '{quantity} × {price}'
+        subtotal: 'Subtotal excl. VAT'
+        total: Total
+        paid_via: 'Payment via %provider%'
+        documents: Documents
+        documents_empty: 'No documents yet.'
+        notice:
+          awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
+          payment_failed: 'The payment failed.'
+          payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
+        timeline: History
+        handling: Handling
+        handled: 'Mark as handled'
+        internal_note: 'Internal note (only visible to administrators)'
+        error: 'The submission could not be loaded or saved.'
+        action_error: 'That did not work. Please try again.'
+        delete: Delete
     payment_status: 'Payment status'
     handled: Handled
-    detail:
-      open: Open
-      title: Submission
-      reference: Reference
-      status: Status
-      vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'
-      payment: Payment
-      quantity: '{quantity} × {price}'
-      subtotal: 'Subtotal excl. VAT'
-      total: Total
-      paid_via: 'Payment via %provider%'
-      documents: Documents
-      documents_empty: 'No documents yet.'
-      notice:
-        awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
-        payment_failed: 'The payment failed.'
-        payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
-      timeline: History
-      handling: Handling
-      handled: 'Mark as handled'
-      internal_note: 'Internal note (only visible to administrators)'
-      error: 'The submission could not be loaded or saved.'
     timeline:
       created: Submitted
       payment_started: 'Payment started'

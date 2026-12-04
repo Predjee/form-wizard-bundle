@@ -10,7 +10,7 @@ import { requestOpen } from '../../shared/sectionToggleState';
 import { Badge, ConsequenceDialog, MoneyText, StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
 import SubmissionDetail from '../SubmissionDetail';
-import { downloadExport, loadList, removeSubmission, resendConfirmation } from './inboxRequests';
+import { downloadExport, loadList, removeSubmission } from './inboxRequests';
 import {
   ALL_CHIP,
   appendPage,
@@ -20,6 +20,7 @@ import {
   listQuery,
   moveSelection,
   relativeTime,
+  replaceRow,
   selectionFromAttribute,
 } from './inboxState';
 
@@ -88,7 +89,6 @@ class InboxView extends React.Component {
       exportOpen: false,
       exporting: false,
       deleteOpen: false,
-      resending: false,
     });
 
     this.set = action((values) => Object.assign(this, values));
@@ -212,24 +212,13 @@ class InboxView extends React.Component {
     }
   };
 
-  handleSaved = (id, detail) => {
-    this.set({ rows: this.rows.map((row) => (row.id === id ? { ...row, handled: Boolean(detail?.handled) } : row)) });
-    this.load(1);
-  };
-
-  handleResend = () => {
-    const id = this.selectedId;
-    if (!id) {
-      return;
-    }
-    this.set({ resending: true });
-    resendConfirmation(id)
-      .then((data) => notify('success', data?.message || translate('yiggle_form_wizard.submission.resend.sent_all')))
-      .catch((error) => notify('error', error.message || translate('yiggle_form_wizard.submission.resend.error')))
-      .finally(() => {
-        this.set({ resending: false });
-        this.load(1);
-      });
+  // An action changed one person: their row is replaced in place and only the chip counts reload, so the selection
+  // and the loaded pages stay.
+  handleChanged = (row) => {
+    this.set({ rows: replaceRow(this.rows, row) });
+    loadList(this.formId, listQuery({ page: 1, limit: 1, chip: this.chip, search: this.search.trim() }))
+      .then((data) => this.set({ counts: data.counts ?? this.counts, total: data.total ?? this.total }))
+      .catch(() => {});
   };
 
   handleDelete = () => {
@@ -372,7 +361,14 @@ class InboxView extends React.Component {
     },
     this.narrow ? h('button', { type: 'button', style: { ...styles.link, marginBottom: space.l }, onClick: () => this.select(null) }, `← ${t('back_to_list')}`) : null,
     id
-      ? h(SubmissionDetail, { key: id, id, editable: this.options.editable === true, onSaved: this.handleSaved })
+      ? h(SubmissionDetail, {
+        key: id,
+        id,
+        editable: this.options.editable === true,
+        deletable: this.options.deletable === true,
+        onChanged: this.handleChanged,
+        onDelete: () => this.set({ deleteOpen: true }),
+      })
       : h('p', { style: styles.muted }, t('pick_someone')));
   }
 
@@ -402,18 +398,9 @@ class InboxView extends React.Component {
 }
 
 export default withToolbar(observer(InboxView), function () {
-  const { editable, deletable, exportable } = this.options;
-  const nobody = this.selectedId === null;
   const items = [];
-
-  if (exportable) {
+  if (this.options.exportable) {
     items.push({ type: 'button', label: t('download_list'), icon: 'su-download', loading: this.exporting, disabled: this.exporting, onClick: () => this.set({ exportOpen: true }) });
-  }
-  if (editable) {
-    items.push({ type: 'button', label: translate('yiggle_form_wizard.submission.resend.button'), icon: 'su-envelope', loading: this.resending, disabled: nobody || this.resending, onClick: this.handleResend });
-  }
-  if (deletable) {
-    items.push({ type: 'button', label: translate('sulu_admin.delete'), icon: 'su-trash-alt', disabled: nobody, onClick: () => this.set({ deleteOpen: true }) });
   }
 
   return { items };

@@ -90,6 +90,9 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
             ['Submitted', 'Payment started', 'Paid', 'Completed', 'Confirmation sent'],
             array_column($sections['history']['events'], 'label'),
         );
+        self::assertSame([], $sections['answers']['actions']);
+        self::assertSame('paid-new', $data['row']['id']);
+        self::assertFalse($data['row']['handled']);
     }
 
     public function testDetailShowsThePaymentFromTheStoredOrderLinesAfterThePriceChanged(): void

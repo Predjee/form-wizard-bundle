@@ -65,6 +65,12 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
     }
 
     #[\Override]
+    public function actionRoutes(): array
+    {
+        return [];
+    }
+
+    #[\Override]
     public function timeline(WizardSubmissionInterface $submission): array
     {
         $events = [];
@@ -188,6 +194,6 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
      */
     private function trans(string $key, array $parameters, string $locale): string
     {
-        return $this->translator->trans('yiggle_form_wizard.submission.detail.' . $key, $parameters, self::DOMAIN, $locale);
+        return $this->translator->trans('yiggle_form_wizard.submission.inbox.detail.' . $key, $parameters, self::DOMAIN, $locale);
     }
 }

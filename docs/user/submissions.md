@@ -38,15 +38,19 @@ The right side shows one person in blocks, always in the same order:
 - **Documents**: invoices and credit notes, once they exist.
 - **History**: submitted, payment started, every payment attempt, paid, every mail sent, marked handled.
 
-With `EDIT` you can tick **Mark as handled** and keep an **Internal note**; the customer never sees the note. Files are
-downloaded from the details, the link in the mail or the export.
+The top of the right side holds what you can do to this person. You only see the buttons your role allows:
 
-The toolbar acts on the person you picked:
-
+- **Mark as handled** (needs `EDIT`) is saved as soon as you tick or untick it; *To do* in the list follows.
+- **Internal note** (needs `EDIT`) for your colleagues; the customer never sees it. **Save** appears once you change
+  it.
 - **Send confirmation again** (needs `EDIT`) sends the confirmation of a paid or free submission right away. When it
   was never sent, the customer mail and the mail to you both go out and the queue will not send them a second time.
   When it was sent before, only the customer gets it again.
 - **Delete** (needs `DELETE`) asks first, then deletes the submission including its files.
+
+Some blocks have their own buttons, such as downloading or mailing an invoice again. After any of these actions the
+person stays selected and their row in the list is updated. Files are downloaded from the details, the link in the
+mail or the export.
 
 ## Export
 

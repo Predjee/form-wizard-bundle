@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
@@ -23,6 +24,8 @@ final readonly class SubmissionDetailBuilder
 {
     private const string DOMAIN = 'admin';
 
+    private const string ADMIN_API = '/admin/api/fw/';
+
     /**
      * @param iterable<SubmissionDetailContributorInterface> $contributors
      */
@@ -31,6 +34,7 @@ final readonly class SubmissionDetailBuilder
         private ConditionEvaluatorInterface $conditions,
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
+        private UrlGeneratorInterface $urls,
         #[AutowireIterator(SubmissionDetailContributorInterface::TAG)]
         private iterable $contributors = [],
     ) {
@@ -74,7 +78,7 @@ final readonly class SubmissionDetailBuilder
             'handled' => $submission->getHandledAt() !== null,
             'internalNote' => $submission->getInternalNote(),
             'sections' => array_map(
-                static fn (SubmissionDetailSection $section): array => $section->toArray(),
+                fn (SubmissionDetailSection $section): array => $section->toArray($this->endpoint(...)),
                 $this->sections($submission, $locale, $steps),
             ),
         ];
@@ -89,7 +93,9 @@ final readonly class SubmissionDetailBuilder
     {
         $sections = $steps === [] ? [] : [SubmissionDetailSection::answers($steps)];
         foreach ($this->contributors as $contributor) {
-            $sections = [...$sections, ...$contributor->sections($submission, $locale)];
+            $contributed = $contributor->sections($submission, $locale);
+            $this->assertAllowedActions($contributor, $contributed);
+            $sections = [...$sections, ...$contributed];
         }
         $sections[] = SubmissionDetailSection::history($this->timeline($submission, $locale));
 
@@ -97,6 +103,31 @@ final readonly class SubmissionDetailBuilder
         usort($sections, static fn (SubmissionDetailSection $a, SubmissionDetailSection $b): int => $a->type->position() <=> $b->type->position());
 
         return $sections;
+    }
+
+    /**
+     * @param list<SubmissionDetailSection> $sections
+     */
+    private function assertAllowedActions(SubmissionDetailContributorInterface $contributor, array $sections): void
+    {
+        $allowed = $contributor->actionRoutes();
+        foreach ($sections as $section) {
+            foreach ($section->actions as $action) {
+                if (! \in_array($action->route, $allowed, true)) {
+                    throw new \LogicException(\sprintf('The action "%s" of %s posts to route "%s", which is not in its actionRoutes().', $action->key, $contributor::class, $action->route));
+                }
+            }
+        }
+    }
+
+    private function endpoint(SectionAction $action): string
+    {
+        $path = $this->urls->generate($action->route, $action->parameters, UrlGeneratorInterface::ABSOLUTE_PATH);
+        if (! str_starts_with($path, self::ADMIN_API)) {
+            throw new \LogicException(\sprintf('The action "%s" posts to "%s", outside the Form Wizard admin API.', $action->key, $path));
+        }
+
+        return $path;
     }
 
     /**

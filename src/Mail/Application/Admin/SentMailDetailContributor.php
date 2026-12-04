@@ -25,6 +25,12 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     }
 
     #[\Override]
+    public function actionRoutes(): array
+    {
+        return [];
+    }
+
+    #[\Override]
     public function timeline(WizardSubmissionInterface $submission): array
     {
         $events = [];

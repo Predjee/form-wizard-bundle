@@ -32,11 +32,11 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
     {
         $awaiting = [[
             'tone' => 'pending',
-            'text' => 'yiggle_form_wizard.submission.detail.notice.awaiting_payment',
+            'text' => 'yiggle_form_wizard.submission.inbox.detail.notice.awaiting_payment',
         ]];
         $stopped = [[
             'tone' => 'problem',
-            'text' => 'yiggle_form_wizard.submission.detail.notice.payment_stopped',
+            'text' => 'yiggle_form_wizard.submission.inbox.detail.notice.payment_stopped',
         ]];
 
         yield 'open with reminder' => [PaymentStatus::Open, true, $awaiting];
@@ -44,7 +44,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         yield 'open without reminder' => [PaymentStatus::Open, false, []];
         yield 'failed' => [PaymentStatus::Failed, false, [[
             'tone' => 'problem',
-            'text' => 'yiggle_form_wizard.submission.detail.notice.payment_failed',
+            'text' => 'yiggle_form_wizard.submission.inbox.detail.notice.payment_failed',
         ]]];
         yield 'cancelled' => [PaymentStatus::Cancelled, false, $stopped];
         yield 'expired' => [PaymentStatus::Expired, false, $stopped];

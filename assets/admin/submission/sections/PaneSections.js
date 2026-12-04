@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import { Button } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
+import { allowedActions, createActionRunner } from './sectionActions';
 import { renderableSections } from './sectionRules';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.submission.detail.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_form_wizard.submission.inbox.detail.${key}`, parameters);
 
 const styles = {
   heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `0 0 ${space.s}px` },
@@ -24,6 +26,8 @@ const styles = {
   timeline: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 },
   time: { color: color.muted, fontVariantNumeric: 'tabular-nums', marginRight: space.m },
   plain: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.xs },
+  actions: { display: 'flex', flexWrap: 'wrap', gap: space.s, marginTop: -space.m },
+  actionError: { flexBasis: '100%', margin: 0, color: color.error },
 };
 
 const noticeStyles = {
@@ -111,11 +115,37 @@ function History({ section }) {
   );
 }
 
+// Buttons a section carries (FW-989 documents, FW-990 refunds); one runs at a time and its error stays in the section.
+function SectionActions({ section, post, onDone }) {
+  const [state, setState] = useState({ running: null, error: null });
+  const runner = useMemo(() => createActionRunner(post, setState, t('action_error')), [post]);
+  const actions = allowedActions(section);
+  if (actions.length === 0) {
+    return null;
+  }
+
+  return h('div', { style: styles.actions },
+    ...actions.map((action) =>
+      h(Button, {
+        key: action.key,
+        skin: 'secondary',
+        loading: state.running === action.key,
+        disabled: state.running !== null,
+        onClick: () => runner.run(action).then((done) => done && onDone?.()),
+      }, action.label),
+    ),
+    state.error ? h('p', { role: 'alert', style: styles.actionError }, state.error) : null,
+  );
+}
+
 const renderers = { notice: Notice, answers: Answers, money: Money, documents: Documents, history: History };
 
 /** The typed sections of one submission, in the order the server decided; the pane adds nothing of its own. */
-export default function PaneSections({ sections }) {
+export default function PaneSections({ sections, post, onDone }) {
   return h(React.Fragment, null,
-    ...renderableSections(sections).map(({ key, section }) => h(renderers[section.type], { key, section })),
+    ...renderableSections(sections).flatMap(({ key, section }) => [
+      h(renderers[section.type], { key, section }),
+      post ? h(SectionActions, { key: `${key}-actions`, section, post, onDone }) : null,
+    ]),
   );
 }

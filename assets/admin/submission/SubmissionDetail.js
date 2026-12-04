@@ -1,101 +1,134 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Checkbox, Loader } from 'sulu-admin-bundle/components';
 import TextArea from 'sulu-admin-bundle/components/TextArea';
+import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { color, fontSize, space } from '../shared/ui';
+import { loadSubmission, postAction, resendConfirmation, updateSubmission } from './inbox/inboxRequests';
 import PaneSections from './sections/PaneSections';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_form_wizard.submission.detail.${key}`);
-
-const url = (id) => `/admin/api/fw/submissions/${encodeURIComponent(id)}`;
-const request = (id, options = {}) =>
-  fetch(url(id), {
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-    ...options,
-  }).then((response) => {
-    if (!response.ok) {
-      throw new Error(String(response.status));
-    }
-
-    return response.json();
-  });
+const t = (key) => translate(`yiggle_form_wizard.submission.inbox.detail.${key}`);
 
 const styles = {
   body: { display: 'grid', gap: 28 },
-  heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `0 0 ${space.s}px` },
+  header: { display: 'grid', gap: space.m, paddingBottom: space.l, borderBottom: `1px solid ${color.border}` },
   meta: { display: 'flex', flexWrap: 'wrap', gap: 24, color: color.text },
+  actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: space.m },
+  spacer: { flex: '1 1 auto' },
+  noteLabel: { display: 'block', marginBottom: 6, fontSize: fontSize.body },
+  save: { marginTop: space.s },
   error: { color: color.error },
-  save: { marginTop: space.m },
 };
 
-function Section({ title, children }) {
-  return h('section', null, h('h3', { style: styles.heading }, title), children);
-}
+const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
 
-/** Everything about one person in the inbox pane: the sections from the server, then handling. */
-export default function SubmissionDetail({ id, editable, onSaved }) {
+/**
+ * One person in the inbox pane: a header with what the editor can do to them, then the sections from the server.
+ * After any action the detail reloads and the list gets the person's new row.
+ */
+export default function SubmissionDetail({ id, editable, deletable, onChanged, onDelete }) {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(false);
-  const [handled, setHandled] = useState(false);
   const [note, setNote] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [busy, setBusy] = useState(null);
+  const [version, setVersion] = useState(0);
+  const changed = useRef(false);
 
   useEffect(() => {
     let current = true;
-    setDetail(null);
     setError(false);
-    request(id)
+    loadSubmission(id)
       .then((data) => {
         if (!current) {
           return;
         }
         setDetail(data);
-        setHandled(Boolean(data.handled));
-        setNote(data.internalNote || '');
+        if (version === 0) {
+          setNote(data.internalNote || '');
+        }
+        if (changed.current) {
+          changed.current = false;
+          onChanged?.(data.row);
+        }
       })
       .catch(() => current && setError(true));
 
-    // A newer selection wins when answers arrive out of order.
+    // A newer selection or reload wins when answers arrive out of order.
     return () => {
       current = false;
     };
-  }, [id]);
+  }, [id, version]);
 
-  const save = () => {
-    setSaving(true);
-    request(id, { method: 'PUT', body: JSON.stringify({ handled, internalNote: note }) })
-      .then((data) => onSaved?.(id, data))
-      .catch(() => setError(true))
-      .finally(() => setSaving(false));
+  const refresh = useCallback(() => {
+    changed.current = true;
+    setVersion((value) => value + 1);
+  }, []);
+
+  // `busy` blocks a second click before the request returns; the buttons show it as loading.
+  const run = (key, request, onError) => {
+    if (busy !== null) {
+      return;
+    }
+    setBusy(key);
+    request()
+      .then(refresh)
+      .catch(onError)
+      .finally(() => setBusy(null));
   };
+
+  const toggleHandled = (handled) =>
+    run('save', () => updateSubmission(id, { handled, internalNote: detail.internalNote }), () => setError(true));
+
+  const saveNote = () =>
+    run('save', () => updateSubmission(id, { handled: Boolean(detail.handled), internalNote: note }).then((data) => setNote(data.internalNote || '')), () => setError(true));
+
+  const resend = () =>
+    run(
+      'resend',
+      () => resendConfirmation(id).then((data) => notify('success', data?.message || translate('yiggle_form_wizard.submission.inbox.resend.sent_all'))),
+      (failure) => notify('error', failure.message || translate('yiggle_form_wizard.submission.inbox.resend.error')),
+    );
 
   if (error) {
     return h('p', { style: styles.error, role: 'alert' }, t('error'));
   }
-
   if (!detail) {
     return h(Loader);
   }
 
+  const noteId = `fw-internal-note-${id}`;
+
   return h(
     'div',
     { style: styles.body },
-    h('div', { style: styles.meta },
-      h('span', null, `${t('reference')}: `, h('strong', null, detail.reference)),
-      h('span', null, `${t('status')}: `, h('strong', null, detail.status)),
-    ),
-    h(PaneSections, { sections: detail.sections }),
-    h(Section, { title: t('handling') },
-      h(Checkbox, { checked: handled, disabled: !editable, onChange: setHandled }, t('handled')),
-      h('div', { style: { marginTop: space.l } },
-        h('label', { htmlFor: `fw-internal-note-${id}`, style: { display: 'block', marginBottom: 6 } }, t('internal_note')),
-        h(TextArea, { id: `fw-internal-note-${id}`, disabled: !editable, maxCharacters: 10000, onChange: (value) => setNote(value || ''), value: note }),
+    h('header', { style: styles.header },
+      h('div', { style: styles.meta },
+        h('span', null, `${t('reference')}: `, h('strong', null, detail.reference)),
+        h('span', null, `${t('status')}: `, h('strong', null, detail.status)),
       ),
-      editable
-        ? h('div', { style: styles.save }, h(Button, { skin: 'primary', loading: saving, onClick: save }, translate('sulu_admin.save')))
-        : null,
+      h('div', { style: styles.actions },
+        h(Checkbox, {
+          checked: Boolean(detail.handled),
+          disabled: !editable || busy !== null,
+          onChange: toggleHandled,
+        }, t('handled')),
+        h('span', { style: styles.spacer }),
+        editable
+          ? h(Button, { skin: 'secondary', icon: 'su-envelope', loading: busy === 'resend', disabled: busy !== null, onClick: resend }, translate('yiggle_form_wizard.submission.inbox.resend.button'))
+          : null,
+        deletable
+          ? h(Button, { skin: 'secondary', icon: 'su-trash-alt', disabled: busy !== null, onClick: onDelete }, t('delete'))
+          : null,
+      ),
+      h('div', null,
+        h('label', { htmlFor: noteId, style: styles.noteLabel }, t('internal_note')),
+        h(TextArea, { id: noteId, disabled: !editable, maxCharacters: 10000, onChange: (value) => setNote(value || ''), value: note }),
+        editable && note !== (detail.internalNote || '')
+          ? h('div', { style: styles.save }, h(Button, { skin: 'primary', loading: busy === 'save', disabled: busy !== null, onClick: saveNote }, translate('sulu_admin.save')))
+          : null,
+      ),
     ),
+    h(PaneSections, { sections: detail.sections, post: postAction, onDone: refresh }),
   );
 }

@@ -17,6 +17,21 @@ export const loadList = (formId, query) =>
 export const resendConfirmation = (id) =>
   fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}/resend-confirmation`, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
 
+export const updateSubmission = (id, body) =>
+  fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    credentials: 'same-origin',
+    headers: { ...HEADERS, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).then(json);
+
+export const loadSubmission = (id) =>
+  fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+
+/** Posts a section action; callers pass only endpoints that passed `isAllowedEndpoint`. */
+export const postAction = (endpoint) =>
+  fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
+
 export const removeSubmission = (id) =>
   fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin', headers: HEADERS }).then((response) => {
     if (!response.ok) {

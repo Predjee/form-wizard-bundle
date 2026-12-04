@@ -550,38 +550,37 @@ yiggle_form_wizard:
         irreversible: 'Dit kan niet ongedaan worden gemaakt.'
         confirm: 'Inzending verwijderen'
         error: 'De inzending kon niet worden verwijderd. Probeer het opnieuw.'
-    resend:
-      button: 'Bevestiging opnieuw versturen'
-      sent_all: 'De bevestiging is verstuurd.'
-      sent_to_customer: 'De bevestiging is opnieuw naar de deelnemer verstuurd.'
-      no_customer_address: 'Deze inzending heeft geen e-mailadres om de bevestiging naar te sturen.'
-      not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'
-      error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
-      done: 'Bevestigingen verstuurd: {count}.'
+      resend:
+        button: 'Bevestiging opnieuw versturen'
+        sent_all: 'De bevestiging is verstuurd.'
+        sent_to_customer: 'De bevestiging is opnieuw naar de deelnemer verstuurd.'
+        no_customer_address: 'Deze inzending heeft geen e-mailadres om de bevestiging naar te sturen.'
+        not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'
+        error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
+      detail:
+        reference: Referentie
+        status: Status
+        vat_number_pending: 'Het btw-nummer moet nog worden gecontroleerd in het Europese btw-register.'
+        payment: Betaling
+        quantity: '{quantity} × {price}'
+        subtotal: 'Subtotaal excl. btw'
+        total: Totaal
+        paid_via: 'Betaling via %provider%'
+        documents: Documenten
+        documents_empty: 'Nog geen documenten.'
+        notice:
+          awaiting_payment: 'Begonnen met betalen, niet afgerond. Na %hours% uur gaat er een herinnering uit.'
+          payment_failed: 'De betaling is mislukt.'
+          payment_stopped: 'Begonnen met betalen, maar de betaling is afgebroken of verlopen.'
+        timeline: Geschiedenis
+        handling: Afhandeling
+        handled: 'Markeren als afgehandeld'
+        internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
+        error: 'De inzending kon niet worden geladen of opgeslagen.'
+        action_error: 'Dat is niet gelukt. Probeer het opnieuw.'
+        delete: Verwijderen
     payment_status: Betaalstatus
     handled: Afgehandeld
-    detail:
-      open: Openen
-      title: Inzending
-      reference: Referentie
-      status: Status
-      vat_number_pending: 'Het btw-nummer moet nog worden gecontroleerd in het Europese btw-register.'
-      payment: Betaling
-      quantity: '{quantity} × {price}'
-      subtotal: 'Subtotaal excl. btw'
-      total: Totaal
-      paid_via: 'Betaling via %provider%'
-      documents: Documenten
-      documents_empty: 'Nog geen documenten.'
-      notice:
-        awaiting_payment: 'Begonnen met betalen, niet afgerond. Na %hours% uur gaat er een herinnering uit.'
-        payment_failed: 'De betaling is mislukt.'
-        payment_stopped: 'Begonnen met betalen, maar de betaling is afgebroken of verlopen.'
-      timeline: Geschiedenis
-      handling: Afhandeling
-      handled: 'Markeren als afgehandeld'
-      internal_note: 'Interne notitie (alleen zichtbaar voor beheerders)'
-      error: 'De inzending kon niet worden geladen of opgeslagen.'
     timeline:
       created: Ingezonden
       payment_started: 'Betaling gestart'

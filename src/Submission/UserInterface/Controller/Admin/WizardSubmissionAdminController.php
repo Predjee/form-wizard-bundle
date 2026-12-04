@@ -103,7 +103,13 @@ final class WizardSubmissionAdminController extends AbstractController implement
     {
         $submission = $this->grantedSubmission($uuid, PermissionTypes::VIEW);
 
-        return new JsonResponse($this->details->build($submission, $request->getLocale()));
+        $locale = $request->getLocale();
+
+        // The row lets the inbox update the person in its list in place after an action.
+        return new JsonResponse([
+            ...$this->details->build($submission, $locale),
+            'row' => [...$this->row($submission, $locale), ...$this->columns->for([$submission], $locale)[$submission->getUuid()] ?? []],
+        ]);
     }
 
     #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_update', methods: ['PUT'])]

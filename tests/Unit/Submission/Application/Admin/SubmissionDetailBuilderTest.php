@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Admin;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap;
@@ -14,6 +15,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\NoticeTone;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SectionAction;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SectionActionTone;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection;
@@ -62,6 +65,48 @@ final class SubmissionDetailBuilderTest extends TestCase
         $detail = $this->builder([])->build($submission, 'en');
 
         self::assertSame(['history'], array_column($detail['sections'], 'type'));
+    }
+
+    public function testAnActionOnTheAllowlistGetsItsAdminEndpoint(): void
+    {
+        $contributor = $this->contributor([
+            SubmissionDetailSection::documents([])->withActions(new SectionAction('mail_again', 'Mail again', 'fw_test_mail_again', [
+                'uuid' => 'submission',
+            ], SectionActionTone::Danger)),
+        ], ['fw_test_mail_again']);
+
+        $documents = $this->build([$contributor])[1];
+
+        self::assertSame([[
+            'key' => 'mail_again',
+            'label' => 'Mail again',
+            'tone' => 'danger',
+            'endpoint' => '/admin/api/fw/fw_test_mail_again/submission',
+        ]], $documents['actions']);
+    }
+
+    public function testAnActionOutsideTheAllowlistIsRejectedWhenTheSectionIsBuilt(): void
+    {
+        $contributor = $this->contributor([
+            SubmissionDetailSection::documents([])->withActions(new SectionAction('wipe', 'Wipe', 'fw_test_wipe')),
+        ], ['fw_test_mail_again']);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('fw_test_wipe');
+
+        $this->build([$contributor]);
+    }
+
+    public function testAnAllowedRouteOutsideTheAdminApiIsRejected(): void
+    {
+        $contributor = $this->contributor([
+            SubmissionDetailSection::documents([])->withActions(new SectionAction('leave', 'Leave', 'website_page')),
+        ], ['website_page']);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('outside the Form Wizard admin API');
+
+        $this->build([$contributor]);
     }
 
     /**
@@ -117,21 +162,36 @@ final class SubmissionDetailBuilderTest extends TestCase
         $fieldTypes = $this->createStub(WizardFieldTypeRegistryInterface::class);
         $fieldTypes->method('has')->willReturn(false);
 
-        return new SubmissionDetailBuilder(new FieldValueMapper(), $conditions, $fieldTypes, new IdentityTranslator(), $contributors);
+        $urls = $this->createStub(UrlGeneratorInterface::class);
+        $urls->method('generate')->willReturnCallback(
+            static fn (string $route, array $parameters): string => str_starts_with($route, 'fw_')
+                ? '/admin/api/fw/' . $route . '/' . implode('/', $parameters)
+                : '/page',
+        );
+
+        return new SubmissionDetailBuilder(new FieldValueMapper(), $conditions, $fieldTypes, new IdentityTranslator(), $urls, $contributors);
     }
 
     /**
      * @param list<SubmissionDetailSection> $sections
+     * @param list<string>                  $routes
      */
-    private function contributor(array $sections): SubmissionDetailContributorInterface
+    private function contributor(array $sections, array $routes = []): SubmissionDetailContributorInterface
     {
-        return new readonly class($sections) implements SubmissionDetailContributorInterface {
+        return new readonly class($sections, $routes) implements SubmissionDetailContributorInterface {
             /**
              * @param list<SubmissionDetailSection> $sections
+             * @param list<string>                  $routes
              */
             public function __construct(
                 private array $sections,
+                private array $routes,
             ) {
+            }
+
+            public function actionRoutes(): array
+            {
+                return $this->routes;
             }
 
             public function sections(WizardSubmissionInterface $submission, string $locale): array

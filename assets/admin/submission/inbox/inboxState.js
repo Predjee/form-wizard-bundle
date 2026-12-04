@@ -117,3 +117,12 @@ export function debounce(fn, ms = DEBOUNCE_MS, timers = { setTimeout, clearTimeo
 
   return debounced;
 }
+
+/** The list with one person's row replaced where it stands, so the selection and loaded pages stay. */
+export function replaceRow(rows, row) {
+  if (!row || typeof row.id !== 'string') {
+    return rows;
+  }
+
+  return rows.map((current) => (current.id === row.id ? { ...current, ...row } : current));
+}

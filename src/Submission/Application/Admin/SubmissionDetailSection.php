@@ -26,11 +26,18 @@ final readonly class SubmissionDetailSection
 {
     /**
      * @param array<string, mixed> $content
+     * @param list<SectionAction>  $actions
      */
     private function __construct(
         public SubmissionDetailSectionType $type,
         private array $content,
+        public array $actions = [],
     ) {
+    }
+
+    public function withActions(SectionAction ...$actions): self
+    {
+        return new self($this->type, $this->content, [...$this->actions, ...array_values($actions)]);
     }
 
     /**
@@ -80,13 +87,21 @@ final readonly class SubmissionDetailSection
     }
 
     /**
+     * @param \Closure(SectionAction): string $endpoint the admin path an action posts to
+     *
      * @return array<string, mixed>
      */
-    public function toArray(): array
+    public function toArray(?\Closure $endpoint = null): array
     {
         return [
             'type' => $this->type->value,
             ...$this->content,
+            'actions' => $endpoint === null ? [] : array_map(static fn (SectionAction $action): array => [
+                'key' => $action->key,
+                'label' => $action->label,
+                'tone' => $action->tone->value,
+                'endpoint' => $endpoint($action),
+            ], $this->actions),
         ];
     }
 }
