@@ -759,6 +759,9 @@ sulu_activity:
   resource:
     fw_forms: Form
     fw_submissions: Submission
+    fw_discount_codes: 'Discount code'
+    fw_discount_code_series: 'Discount code series'
+    fw_failed_messages: 'Failed background message'
   description:
     fw_forms:
       created: '{userFullName} has created the form "{resourceTitle}"'
@@ -768,3 +771,9 @@ sulu_activity:
     fw_submissions:
       modified: '{userFullName} has changed a submission of the form "{resourceTitle}"'
       removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
+    fw_discount_codes:
+      removed: '{userFullName} has deleted the discount code "{resourceTitle}"'
+    fw_discount_code_series:
+      removed: '{userFullName} has deleted the discount code series "{resourceTitle}" and its codes'
+    fw_failed_messages:
+      removed: '{userFullName} has deleted the failed background message "{resourceTitle}"'

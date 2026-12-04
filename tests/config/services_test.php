@@ -49,7 +49,9 @@ use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSectio
 use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
 use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\ConfirmationResendAdminController;
 use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\WizardTestMailController;
+use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 use Yiggle\FormWizardBundle\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
@@ -214,6 +216,8 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(ConditionFieldMetadataFactory::class);
     $services->set(ProcessingOverviewBuilder::class);
+    $services->set(SuluProcessingActivityLog::class);
+    $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     $services->set(ProcessingAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(WizardSubmissionAdminController::class)

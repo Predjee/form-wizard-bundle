@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
@@ -26,6 +27,26 @@ return static function (ContainerBuilder $builder): void {
             ],
         ],
     ]);
+
+    if ($builder->hasExtension('sulu_search')) {
+        $builder->prependExtensionConfig('sulu_search', [
+            'admin' => [
+                'resources' => [
+                    FormAdminKeys::RESOURCE_KEY => [
+                        'name' => 'yiggle_form_wizard.form.forms',
+                        'icon' => 'su-forms',
+                        'route' => [
+                            'name' => FormAdminKeys::EDIT_VIEW,
+                            'resultToRoute' => [
+                                'resourceId' => 'id',
+                            ],
+                        ],
+                        'securityContext' => FormAdminPermissions::SECURITY_CONTEXT,
+                    ],
+                ],
+            ],
+        ]);
+    }
 
     if (! $builder->hasExtension('sulu_admin')) {
         return;

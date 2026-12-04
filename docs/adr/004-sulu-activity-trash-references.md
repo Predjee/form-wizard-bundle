@@ -40,6 +40,11 @@ the handlers are the single place where every admin change to a form passes.
    so the admin use case and controller depend on no Sulu class (ADR 007). Submissions follow the same pattern
    (FW-962): `Submission\Application\Admin\SubmissionActivityLogInterface` records modified and removed as
    `Submission*ActivityEvent` under resource key `fw_submissions`, titled with the form title; they have no trash.
+   Every other admin delete is logged the same way (FW-969): `Commerce\Application\Admin\CommerceActivityLogInterface`
+   records removed discount codes (`fw_discount_codes`, titled with the code) and series (`fw_discount_code_series`,
+   one entry for the series and its codes), and `Processing\Application\Admin\ProcessingActivityLogInterface` records
+   removed failed messages (`fw_failed_messages`, titled with the transport id). Removing a failed message flushes no
+   entity manager, so `SuluProcessingActivityLog` dispatches the collector itself.
 2. **These are not bundle domain events.** ADR 002 events are framework-free facts in `<Context>/Domain/Event` that
    hosts listen to. Activity events are Sulu admin integration: they extend a Sulu class, live in
    `Infrastructure/Sulu/Activity`, are `@internal`, and are named `*ActivityEvent` so the two never mix.
@@ -72,6 +77,13 @@ the handlers are the single place where every admin change to a form passes.
    - `DELETE /admin/api/fw/forms/{id}` answers 409 with Sulu's referencing-resources payload (code 1106) while the form
      is referenced, unless `force=true`. Sulu's delete toolbar action and list show their "delete anyway?" dialog and
      repeat the request with `force=true`. The warning is not a block: removing still goes to the trash (3).
+
+5. **Admin search follows the activity.** Forms are a resource of Sulu's admin search (`sulu_search.admin.resources`,
+   prepended only when SuluSearchBundle is installed), opening the edit view and limited to the forms security
+   context. `Form\Infrastructure\Sulu\Search\AdminFormReindexProvider` feeds the `admin` index with the title of every
+   form that is not trashed; `AdminFormIndexListener` listens to the four `WizardForm*ActivityEvent`s and asks Sulu to
+   reindex that one form, so a trashed form's document is deleted and a restored one comes back. Forms are not
+   localised in the admin, so the documents carry no locale.
 
 ```mermaid
 sequenceDiagram

@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Mollie\Api\MollieApiClient;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
@@ -30,6 +31,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
@@ -135,6 +137,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             'Yiggle\\FormWizardBundle\\Commerce\\Application\\Admin\\MessageHandler\\',
             '../../src/Commerce/Application/Admin/MessageHandler/'
         );
+
+        $services->alias(CommerceActivityLogInterface::class, SuluCommerceActivityLog::class);
 
         $services->get(PaymentProviderValuesProvider::class)->public();
     }

@@ -759,6 +759,9 @@ sulu_activity:
   resource:
     fw_forms: Formulier
     fw_submissions: Inzending
+    fw_discount_codes: 'Kortingscode'
+    fw_discount_code_series: 'Kortingscodereeks'
+    fw_failed_messages: 'Mislukt achtergrondbericht'
   description:
     fw_forms:
       created: '{userFullName} heeft het formulier "{resourceTitle}" aangemaakt'
@@ -768,3 +771,9 @@ sulu_activity:
     fw_submissions:
       modified: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" gewijzigd'
       removed: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" verwijderd'
+    fw_discount_codes:
+      removed: '{userFullName} heeft de kortingscode "{resourceTitle}" verwijderd'
+    fw_discount_code_series:
+      removed: '{userFullName} heeft de kortingscodereeks "{resourceTitle}" en de codes ervan verwijderd'
+    fw_failed_messages:
+      removed: '{userFullName} heeft het mislukte achtergrondbericht "{resourceTitle}" verwijderd'

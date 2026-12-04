@@ -25,6 +25,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    `bin/console yiggle:form-wizard:check`; it reports an admin build without the builder.
 8. **Roles.** In *Settings > User roles*, narrow the new *Integrations*, *Payment* and *Export submissions*
    permissions where a role should not have them.
+9. **Admin search.** Run `bin/adminconsole cmsig:seal:reindex --index=admin` once, so existing forms show up in
+   Sulu's admin search. Forms created or changed afterwards are indexed on save.
 
 ### 0.5 to 1.0: breaking changes
 

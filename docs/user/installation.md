@@ -205,6 +205,9 @@ after every deploy.
    and set its *Status* to *Online* on *Settings*.
 3. Add the form wizard block to a page and select the form.
 
+Forms show up in Sulu's admin search by title and open their edit view. To find forms that existed before the bundle
+was installed or updated, index them once with `bin/adminconsole cmsig:seal:reindex --index=admin`.
+
 [Building forms](building-forms.md) covers everything a form can do.
 
 ### Outside Sulu content

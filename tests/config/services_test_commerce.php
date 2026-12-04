@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
@@ -49,6 +51,9 @@ return static function (ContainerConfigurator $container): void {
         'Yiggle\\FormWizardBundle\\Commerce\\Application\\Admin\\MessageHandler\\',
         '../../src/Commerce/Application/Admin/MessageHandler/'
     );
+
+    $services->set(SuluCommerceActivityLog::class);
+    $services->alias(CommerceActivityLogInterface::class, SuluCommerceActivityLog::class);
 
     $services->set(DiscountCodeAdminController::class)
         ->tag('controller.service_arguments');

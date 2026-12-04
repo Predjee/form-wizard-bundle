@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
 use Yiggle\FormWizardBundle\Processing\Infrastructure\Doctrine\DoctrineProcessingQuery;
 use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\MessageQueueInspector;
 use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\WorkerHeartbeat;
+use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
 
 /*
  * Processing context: background queue monitoring and the processing dashboard.
@@ -43,5 +45,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             '../../src/Processing/UserInterface/Controller/Admin/'
         );
         $services->load('Yiggle\\FormWizardBundle\\Processing\\Infrastructure\\Sulu\\', '../../src/Processing/Infrastructure/Sulu/');
+        $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     }
 };

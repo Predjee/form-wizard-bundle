@@ -35,6 +35,10 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormCreatedActivityEvent;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormModifiedActivityEvent;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
@@ -42,6 +46,8 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoade
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 
@@ -100,7 +106,27 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
 
     if ($config['enable_sulu']) {
-        $services->load('Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/');
+        $services->load('Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/')
+            ->exclude(__DIR__ . '/../../src/Form/Infrastructure/Sulu/Search/');
+
+        if ($builder->hasExtension('sulu_search')) {
+            $services->set(AdminFormReindexProvider::class)
+                ->arg('$formClass', param('yiggle_form_wizard.model.form.class'))
+                ->tag('cmsig_seal.reindex_provider');
+
+            $listener = $services->set(AdminFormIndexListener::class)
+                ->arg('$messageBus', service('sulu_message_bus'));
+            foreach ([
+                WizardFormCreatedActivityEvent::class,
+                WizardFormModifiedActivityEvent::class,
+                WizardFormRemovedActivityEvent::class,
+                WizardFormRestoredActivityEvent::class,
+            ] as $event) {
+                $listener->tag('kernel.event_listener', [
+                    'event' => $event,
+                ]);
+            }
+        }
         $services->load(
             'Yiggle\\FormWizardBundle\\Form\\UserInterface\\Controller\\Admin\\',
             '../../src/Form/UserInterface/Controller/Admin/'

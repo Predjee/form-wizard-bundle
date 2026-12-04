@@ -16,6 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationDelivery;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
 use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
 use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
@@ -44,6 +45,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
         private readonly ProcessingQueryInterface $processing,
         private readonly WizardSubmissionRepositoryInterface $submissions,
         private readonly TranslatorInterface $translator,
+        private readonly ProcessingActivityLogInterface $activity,
         private readonly ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -85,6 +87,8 @@ final class ProcessingAdminController extends AbstractController implements Secu
         if (! $this->queue->remove($id)) {
             throw new NotFoundHttpException();
         }
+
+        $this->activity->failedMessageRemoved($id);
 
         return new Response(null, Response::HTTP_NO_CONTENT);
     }
