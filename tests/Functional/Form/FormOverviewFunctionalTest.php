@@ -82,6 +82,28 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         self::assertArrayNotHasKey('commerce.discount_codes', $overview['summaries']['payment'] ?? []);
     }
 
+    public function testSellingToBusinessesInTheEuWarnsAboutMissingFields(): void
+    {
+        $id = $this->createForm([
+            'paymentMode' => 'required',
+            'paymentProvider' => 'test',
+            'currency' => 'EUR',
+            'fixedAmount' => '15',
+            'buyers' => 'businesses',
+            'salesRegion' => 'eu',
+        ]);
+
+        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        self::assertSame(['businesses', 'eu'], [$this->json()['buyers'] ?? null, $this->json()['salesRegion'] ?? null]);
+
+        $warnings = array_values(array_filter(
+            $this->overview($id)['warnings'],
+            static fn (array $warning): bool => str_starts_with((string) $warning['key'], self::WARNING . 'missing_role.'),
+        ));
+        self::assertSame([self::WARNING . 'missing_role.vat_number', self::WARNING . 'missing_role.billing_country'], array_column($warnings, 'key'));
+        self::assertSame(['steps', 'steps'], array_column($warnings, 'tab'));
+    }
+
     public function testTheOverviewNeedsTheFormViewPermission(): void
     {
         $id = $this->createForm();

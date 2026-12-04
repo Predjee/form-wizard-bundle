@@ -243,6 +243,7 @@ payments are installed and you may edit forms.
   the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.
+- **Customers:** *Who buys?* and *Where are your customers?*, see [Who buys and where](#who-buys-and-where).
 - **Payment mails:** the mail when a payment failed and the reminder, see [Payment mails](#payment-mails).
 - **Discount codes:** *Show a discount code field* and a *Manage discount codes* button to the list of codes.
 
@@ -259,6 +260,23 @@ seller is Dutch and charges VAT. You stay responsible for charging the right VAT
 
 With rates set, receipts and mails show the subtotal excluding VAT, the VAT per rate and the total. VAT is calculated
 per receipt line and rounded half up to whole cents. The **currency** is set per form (EUR by default).
+
+### Who buys and where
+
+Two questions on the **Payment** tab decide which VAT each customer pays. You answer the questions; the bundle picks
+the VAT.
+
+- **Who buys?** *Consumers only* (the default), *Consumers and businesses* or *Businesses only*. With businesses, add a
+  text field *Used for* the *VAT number*, and one for the *Company name* if you need it. With *Consumers and
+  businesses*, a customer who fills in a company name or a VAT number buys as a business.
+- **Where are your customers?** *Only in my own country* (the default) or *Also in other EU countries*. With the second,
+  add a *Country* field *Used for* the *Billing country*. A consumer in another EU country then pays the VAT of their
+  own country, and a business there with a VAT number pays no VAT: the receipt says "VAT reverse-charged" and the
+  business accounts for the VAT itself. A country outside the EU is charged as your own country.
+
+The *Overview* tab warns when an answer needs a field the form does not have, for example "You sell to businesses, but
+the form has no VAT number field." The receipt shows the effect while the visitor fills in the form, but the server
+decides when the order is placed, and the order keeps the country and business details the VAT was based on.
 
 ### Discount codes
 

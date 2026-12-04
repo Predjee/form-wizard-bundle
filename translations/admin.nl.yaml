@@ -52,6 +52,9 @@ yiggle_form_wizard:
         closed: 'De sluitingsdatum is voorbij: niemand kan zich nog inschrijven.'
         full: 'Alle {max} plaatsen zijn bezet: niemand kan zich nog inschrijven.'
         no_provider: 'Betalen staat aan, maar er is nog geen betaalmanier klaar.'
+        missing_role:
+          vat_number: 'Je verkoopt aan bedrijven, maar het formulier heeft geen veld voor het btw-nummer.'
+          billing_country: 'Je verkoopt aan andere EU-landen, maar het formulier heeft geen veld voor het land.'
         shop:
           missing_details: '{count, plural, one {In de winkelinstellingen ontbreekt nog een bedrijfsgegeven voor facturen.} other {In de winkelinstellingen ontbreken nog # bedrijfsgegevens voor facturen.}}'
           rate_overridden: 'Je rekent {category, select, standard {standaard btw} reduced {verlaagde btw} other {tweede verlaagde btw}} tegen {rate}%, terwijl het officiële tarief {other}% is.'
@@ -678,6 +681,18 @@ yiggle_form_wizard:
       amount: 'een bedrag van'
       amount_info: 'Komt bovenop de prijzen van de velden. Leeg laten als alleen de velden een prijs hebben.'
       provider: 'via'
+    customers:
+      title: 'Klanten'
+      info: 'Wie er koopt en waar die woont, bepaalt welke btw elke klant betaalt.'
+      buyers: 'Wie koopt er?'
+      buyers_consumers: 'Alleen consumenten'
+      buyers_consumers_and_businesses: 'Consumenten en bedrijven'
+      buyers_businesses: 'Alleen bedrijven'
+      region: 'Waar wonen je klanten?'
+      region_info: 'Met andere EU-landen voeg je een veld Land toe dat gebruikt wordt voor het factuurland. De btw van het land van de klant wordt dan vanzelf gerekend.'
+      region_home_country: 'Alleen in mijn eigen land'
+      region_eu: 'Ook in andere EU-landen'
+      summary: '{buyers, select, businesses {Bedrijven} consumers_and_businesses {Consumenten en bedrijven} other {Consumenten}} {region, select, eu {in de EU} other {in je eigen land}}'
     payment_texts:
       title: 'Teksten tijdens het betalen'
       info: 'Wat bezoekers zien terwijl hun betaling wordt verwerkt en als die mislukt. Leeg laten voor de standaardtekst.'

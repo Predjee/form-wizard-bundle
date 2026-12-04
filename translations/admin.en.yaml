@@ -52,6 +52,9 @@ yiggle_form_wizard:
         closed: 'The closing date has passed: nobody can register any more.'
         full: 'All {max} places are taken: nobody can register any more.'
         no_provider: 'Payment is on, but no way of paying is ready.'
+        missing_role:
+          vat_number: 'You sell to businesses, but the form has no VAT number field.'
+          billing_country: 'You sell to other EU countries, but the form has no country field.'
         shop:
           missing_details: '{count, plural, one {The shop settings still lack one business detail for invoices.} other {The shop settings still lack # business details for invoices.}}'
           rate_overridden: 'You charge {category, select, standard {standard VAT} reduced {reduced VAT} other {second reduced VAT}} at {rate}%, where the official rate is {other}%.'
@@ -678,6 +681,18 @@ yiggle_form_wizard:
       amount: 'an amount of'
       amount_info: 'Added to the prices of the fields. Leave empty when only the fields have a price.'
       provider: 'via'
+    customers:
+      title: 'Customers'
+      info: 'Who buys and where they live decide the VAT each customer pays.'
+      buyers: 'Who buys?'
+      buyers_consumers: 'Consumers only'
+      buyers_consumers_and_businesses: 'Consumers and businesses'
+      buyers_businesses: 'Businesses only'
+      region: 'Where are your customers?'
+      region_info: 'With other EU countries, add a Country field used for the billing country. The VAT of the customer''s country is then charged automatically.'
+      region_home_country: 'Only in my own country'
+      region_eu: 'Also in other EU countries'
+      summary: '{buyers, select, businesses {Businesses} consumers_and_businesses {Consumers and businesses} other {Consumers}} {region, select, eu {in the EU} other {in your own country}}'
     payment_texts:
       title: 'Texts while paying'
       info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'

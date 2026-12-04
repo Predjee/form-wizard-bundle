@@ -7,7 +7,8 @@ namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes and receipt.
+ * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes, receipt, and who buys
+ * from where.
  *
  * @api
  */
@@ -37,6 +38,14 @@ final class PaymentSettings
         private bool $discountCodesEnabled = false,
         #[ORM\Column(name: 'show_receipt', type: 'boolean')]
         private bool $showReceipt = false,
+        #[ORM\Column(name: 'buyers', length: 30, enumType: Buyers::class, options: [
+            'default' => 'consumers',
+        ])]
+        private Buyers $buyers = Buyers::Consumers,
+        #[ORM\Column(name: 'sales_region', length: 20, enumType: SalesRegion::class, options: [
+            'default' => 'home_country',
+        ])]
+        private SalesRegion $salesRegion = SalesRegion::HomeCountry,
     ) {
         $this->currency = self::currency($currency);
         $this->fixedAmount = self::amount($fixedAmount);
@@ -76,6 +85,16 @@ final class PaymentSettings
     public function getShowReceipt(): bool
     {
         return $this->showReceipt;
+    }
+
+    public function getBuyers(): Buyers
+    {
+        return $this->buyers;
+    }
+
+    public function getSalesRegion(): SalesRegion
+    {
+        return $this->salesRegion;
     }
 
     public function withPaymentMode(PaymentMode $paymentMode): self
@@ -125,6 +144,22 @@ final class PaymentSettings
     {
         $clone = clone $this;
         $clone->showReceipt = $showReceipt;
+
+        return $clone;
+    }
+
+    public function withBuyers(Buyers $buyers): self
+    {
+        $clone = clone $this;
+        $clone->buyers = $buyers;
+
+        return $clone;
+    }
+
+    public function withSalesRegion(SalesRegion $salesRegion): self
+    {
+        $clone = clone $this;
+        $clone->salesRegion = $salesRegion;
 
         return $clone;
     }

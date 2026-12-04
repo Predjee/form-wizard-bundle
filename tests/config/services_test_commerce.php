@@ -10,6 +10,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceAc
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarnings;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
@@ -38,6 +39,8 @@ return static function (ContainerConfigurator $container): void {
 
     // The test kernel runs with enable_sulu off, so nothing loads the Sulu settings sections.
     $services->set(PaymentSection::class)
+        ->tag(FormSettingsSectionInterface::TAG);
+    $services->set(CustomerTaxSection::class)
         ->tag(FormSettingsSectionInterface::TAG);
     $services->set(PaymentWarnings::class)
         ->tag(FormOverviewWarningsInterface::TAG);

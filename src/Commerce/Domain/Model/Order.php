@@ -34,9 +34,6 @@ class Order
     #[ORM\Column(name: 'state', length: 20, enumType: OrderState::class)]
     private OrderState $state = OrderState::Placed;
 
-    #[ORM\Column(name: 'placed_at', type: 'datetime_immutable')]
-    private \DateTimeImmutable $placedAt;
-
     #[ORM\Column(name: 'paid_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $paidAt = null;
 
@@ -64,12 +61,14 @@ class Order
         private WizardSubmissionInterface $submission,
         string $currency,
         array $lines,
-        \DateTimeImmutable $placedAt,
+        #[ORM\Column(name: 'placed_at', type: 'datetime_immutable')]
+        private \DateTimeImmutable $placedAt,
         ?string $id = null,
+        #[ORM\Embedded(class: CustomerTaxProfile::class, columnPrefix: 'customer_')]
+        private CustomerTaxProfile $customer = new CustomerTaxProfile(),
     ) {
         $this->id = $id ?? Uuid::v7()->toRfc4122();
         $this->currency = (new Money(0, $currency))->currency;
-        $this->placedAt = $placedAt;
         $this->lines = new ArrayCollection();
         $this->totalCents = 0;
         foreach ($lines as $line) {
@@ -90,6 +89,14 @@ class Order
     public function getSubmission(): WizardSubmissionInterface
     {
         return $this->submission;
+    }
+
+    /**
+     * The customer's country and business details the VAT of the lines was decided on.
+     */
+    public function getCustomer(): CustomerTaxProfile
+    {
+        return $this->customer;
     }
 
     public function getCurrency(): string

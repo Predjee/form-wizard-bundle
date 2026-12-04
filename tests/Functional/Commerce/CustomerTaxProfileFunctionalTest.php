@@ -1,0 +1,187 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
+
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldRole;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+
+/**
+ * Who buys and where decide the VAT of every line, and the order keeps the profile it was decided on (FW-988b).
+ */
+final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
+{
+    public function testABelgianBusinessWithAVatNumberIsReverseChargedOnEveryLine(): void
+    {
+        $this->wizard(Buyers::ConsumersAndBusinesses);
+
+        $this->post([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+            'vat' => 'be 0123.456.789',
+        ]);
+
+        $order = $this->onlyOrder();
+        self::assertSame([
+            ['reverse_charge', 0, 'BE', 1800, 0],
+            ['reverse_charge', 0, 'BE', 300, 0],
+        ], self::taxes($order));
+        self::assertSame(2100, $order->getTotal()->cents);
+        $customer = $order->getCustomer();
+        self::assertSame(['BE', true, 'Acme BV', 'BE0123456789'], [$customer->country, $customer->business, $customer->companyName, $customer->vatNumber]);
+    }
+
+    public function testABelgianConsumerPaysTheBelgianRates(): void
+    {
+        $this->wizard(Buyers::ConsumersAndBusinesses);
+
+        $this->post([
+            'country' => 'BE',
+        ]);
+
+        $order = $this->onlyOrder();
+        self::assertSame([
+            ['other_eu_country', 2100, 'BE', 2178, 378],
+            ['other_eu_country', 1200, 'BE', 336, 36],
+        ], self::taxes($order));
+        $customer = $order->getCustomer();
+        self::assertSame(['BE', false, null, null], [$customer->country, $customer->business, $customer->companyName, $customer->vatNumber]);
+    }
+
+    public function testAFormForConsumersIgnoresAVatNumber(): void
+    {
+        $this->wizard(Buyers::Consumers);
+
+        $this->post([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+            'vat' => 'BE0123456789',
+        ]);
+
+        $order = $this->onlyOrder();
+        self::assertSame('other_eu_country', self::taxes($order)[0][0]);
+        self::assertFalse($order->getCustomer()->business);
+        self::assertNull($order->getCustomer()->vatNumber);
+    }
+
+    /**
+     * @return list<array{string|null, int|null, string|null, int, int}>
+     */
+    private static function taxes(Order $order): array
+    {
+        return array_map(static function (OrderLine $line): array {
+            $tax = $line->getTaxDecision();
+
+            return [$tax?->scheme->value, $tax?->rateBasisPoints, $tax?->country, $line->getGrossCents(), $line->getTaxCents()];
+        }, $order->getLines());
+    }
+
+    /**
+     * @param array<string, string> $answers
+     */
+    private function post(array $answers): void
+    {
+        $crawler = $this->client->request('GET', '/_wizard/tickets');
+        self::assertResponseIsSuccessful();
+        $form = $crawler->filter('button[name$="[finish]"]')->form();
+        $values = $form->getPhpValues();
+        self::assertIsArray($values['wizard_flow']);
+        self::assertIsArray($values['wizard_flow']['only']);
+        $values['wizard_flow']['only'] = [
+            ...$values['wizard_flow']['only'],
+            'ticket' => 'day',
+            'drink' => 'coffee',
+            ...$answers,
+        ];
+        $this->client->request('POST', $form->getUri(), $values);
+        self::assertResponseRedirects();
+    }
+
+    private function onlyOrder(): Order
+    {
+        $this->em->clear();
+        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        self::assertCount(1, $submissions);
+        $orders = self::getContainer()->get(OrderRepositoryInterface::class);
+        self::assertInstanceOf(OrderRepositoryInterface::class, $orders);
+        $order = $orders->findBySubmission($submissions[0]);
+        self::assertNotNull($order);
+
+        return $order;
+    }
+
+    private function wizard(Buyers $buyers): void
+    {
+        $this->client->disableReboot();
+        $wizard = new WizardForm('tickets');
+        $wizard->setTitle('Tickets');
+        $settings = new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: FakePaymentProvider::ALIAS)
+            ->withBuyers($buyers)
+            ->withSalesRegion(SalesRegion::EuropeanUnion);
+        $this->em->persist(new FormPaymentSettings($wizard, $settings));
+        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
+        $step = new WizardStep('only');
+        $step->setTitle('Only');
+        $wizard->addStep($step);
+
+        $position = 0;
+        foreach ([
+            'ticket' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('day', '18.00', 'standard')],
+            'drink' => [CoreFieldType::CHOICE_WITH_PRICE, self::priced('coffee', '3.00', 'reduced')],
+            'country' => [CoreFieldType::COUNTRY, [
+                'role' => FieldRole::BillingCountry->value,
+            ]],
+            'company' => [CoreFieldType::TEXT, [
+                'role' => FieldRole::CompanyName->value,
+            ]],
+            'vat' => [CoreFieldType::TEXT, [
+                'role' => FieldRole::VatNumber->value,
+            ]],
+        ] as $name => [$type, $config]) {
+            $field = new WizardField($name . '-field');
+            $field->setName($name);
+            $field->setLabel(ucfirst($name));
+            $field->setType($type);
+            $field->setConfig($config);
+            $link = new WizardStepField($step, $field);
+            $link->setPosition($position++);
+            $step->addStepField($link);
+            $this->em->persist($field);
+        }
+
+        $this->em->persist($wizard);
+        $this->em->flush();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function priced(string $value, string $price, string $vatRate): array
+    {
+        return [
+            'vatRate' => $vatRate,
+            'pricesExcludeVat' => true,
+            'options' => [[
+                'value' => $value,
+                'label' => ucfirst($value),
+                'price' => $price,
+            ]],
+        ];
+    }
+}

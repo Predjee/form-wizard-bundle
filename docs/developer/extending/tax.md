@@ -57,6 +57,15 @@ App\Tax\MyTaxRateResolver:
 The resolver runs on the server only. Never pass it a country or customer type the browser posted without validating
 it first.
 
+## Who buys
+
+The customer side of the question comes from the form: the *Payment* tab answers (`PaymentSettings::getBuyers()`,
+`getSalesRegion()`) and the answers to the fields with a role (`Form\Domain\FieldType\FieldRole`). A form for consumers
+never asks as a business, a form for the own country never with another country, and a country outside the EU counts
+as the seller's country. Only visible answers count. The order keeps the result as `Order::getCustomer()`, a
+`Commerce\Domain\Model\CustomerTaxProfile` with the country, whether the customer buys as a business, the company name
+and the VAT number. Until the VAT number check arrives, a business that gave a number is reverse charged.
+
 ## Who sells
 
 `SellerTaxProfileInterface` answers the country and VAT status an administrator saved in the shop settings (see

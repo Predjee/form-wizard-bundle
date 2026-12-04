@@ -1,5 +1,5 @@
 {
-  "_comment": "FW-984 tax decision matrix (ADR 019, ADR 021). Rates in basis points. 'administratorRates' are entries as an administrator adds them in the shop settings; every case runs with them, so dates before 2027 show the bundled rates.",
+  "_comment": "FW-984 tax decision matrix; 'profileCases' (FW-988b) start from the Payment tab answers and the role fields of a form sold by an NL seller charging VAT (ADR 019, ADR 021). Rates in basis points. 'administratorRates' are entries as an administrator adds them in the shop settings; every case runs with them, so dates before 2027 show the bundled rates.",
   "administratorRates": [
     {
       "country": "NL",
@@ -522,5 +522,18 @@
         "country": "BE"
       }
     }
+  ],
+  "profileCases": [
+    {"case": "Consumers in the own country ignore the country answer", "buyers": "consumers", "salesRegion": "home_country", "answers": {"country": "BE", "companyName": null, "vatNumber": "BE0123456789"}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "domestic", "rate": 2100, "country": "NL"}},
+    {"case": "Consumer in BE with other EU countries on", "buyers": "consumers", "salesRegion": "eu", "answers": {"country": "BE", "companyName": null, "vatNumber": null}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "other_eu_country", "rate": 2100, "country": "BE"}},
+    {"case": "Consumers only never reverse charge, even with a VAT number", "buyers": "consumers", "salesRegion": "eu", "answers": {"country": "BE", "companyName": "Acme BV", "vatNumber": "BE0123456789"}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "other_eu_country", "rate": 2100, "country": "BE"}},
+    {"case": "Business in BE with a VAT number is reverse charged", "buyers": "consumers_and_businesses", "salesRegion": "eu", "answers": {"country": "BE", "companyName": "Acme BV", "vatNumber": "BE 0123.456.789"}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "reverse_charge", "rate": 0, "country": "BE"}},
+    {"case": "Business in BE without a VAT number pays the BE rate", "buyers": "consumers_and_businesses", "salesRegion": "eu", "answers": {"country": "BE", "companyName": "Acme BV", "vatNumber": null}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "other_eu_country", "rate": 2100, "country": "BE"}},
+    {"case": "Consumer in DE pays the German reduced rate", "buyers": "consumers_and_businesses", "salesRegion": "eu", "answers": {"country": "DE", "companyName": null, "vatNumber": null}, "category": "reduced", "date": "2026-12-04", "expect": {"scheme": "other_eu_country", "rate": 700, "country": "DE"}},
+    {"case": "Businesses only in BE with a VAT number", "buyers": "businesses", "salesRegion": "eu", "answers": {"country": "BE", "companyName": null, "vatNumber": "BE0123456789"}, "category": "reduced", "date": "2026-12-04", "expect": {"scheme": "reverse_charge", "rate": 0, "country": "BE"}},
+    {"case": "Businesses only in the own country stay domestic", "buyers": "businesses", "salesRegion": "home_country", "answers": {"country": "BE", "companyName": "Acme BV", "vatNumber": "BE0123456789"}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "domestic", "rate": 2100, "country": "NL"}},
+    {"case": "Dutch business with a VAT number stays domestic", "buyers": "businesses", "salesRegion": "eu", "answers": {"country": "NL", "companyName": "Acme BV", "vatNumber": "NL123456789B01"}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "domestic", "rate": 2100, "country": "NL"}},
+    {"case": "A country outside the EU falls back to the own country", "buyers": "consumers", "salesRegion": "eu", "answers": {"country": "US", "companyName": null, "vatNumber": null}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "domestic", "rate": 2100, "country": "NL"}},
+    {"case": "No country answer falls back to the own country", "buyers": "businesses", "salesRegion": "eu", "answers": {"country": null, "companyName": "Acme BV", "vatNumber": "BE0123456789"}, "category": "standard", "date": "2026-12-04", "expect": {"scheme": "domestic", "rate": 2100, "country": "NL"}}
   ]
 }
