@@ -166,6 +166,17 @@
                     "width": "shrink"
                 },
                 {
+                    "name": "paymentStatus",
+                    "label": "yiggle_form_wizard.submission.payment_status",
+                    "type": "fw_payment_status",
+                    "visibility": "yes",
+                    "sortable": false,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "shrink"
+                },
+                {
                     "name": "confirmation",
                     "label": "yiggle_form_wizard.submission.confirmation.title",
                     "type": "string",
@@ -224,6 +235,14 @@
                 "status": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
                     "translation": "yiggle_form_wizard.submission.status",
+                    "searchability": "never",
+                    "fieldName": null,
+                    "entityName": null,
+                    "joins": null
+                },
+                "paymentStatus": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
+                    "translation": "yiggle_form_wizard.submission.payment_status",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,

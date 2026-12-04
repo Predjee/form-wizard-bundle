@@ -185,6 +185,10 @@ FW_BROWSER_BASE_URL=http://127.0.0.1:8000 npx playwright test
 `FW_BROWSER_ADMIN_USER` and `FW_BROWSER_ADMIN_PASSWORD` override the admin login. The tests create their own forms;
 remove the host page from the project afterwards. CI runs them at the end of the fresh-install job.
 
+`consequence_dialog.spec.mjs` needs no Sulu project. It serves the admin's `ConsequenceDialog` on a fixture page,
+with React from its UMD build, and goes through it with the keyboard only: focus stays inside, Escape cancels and
+gives focus back, and pressing Enter twice confirms once. Run it alone with `npx playwright test consequence_dialog`.
+
 `tests/Browser/zap-baseline.sh <base-url> <form-id> <submission-uuid>` runs an OWASP ZAP baseline (passive) scan
 against the same project, with Docker and jq, and fails on a medium or high alert. The fresh-install job runs it
 nightly after the browser tests; reports land in `zap-report/`.

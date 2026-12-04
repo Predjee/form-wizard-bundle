@@ -504,6 +504,7 @@ yiggle_form_wizard:
       not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'
       error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
       done: 'Bevestigingen verstuurd: {count}.'
+    payment_status: Betaalstatus
     handled: Afgehandeld
     detail:
       open: Openen
@@ -756,6 +757,29 @@ yiggle_form_wizard:
       queued: 'Het bericht staat weer in de wachtrij.'
       done: 'Opnieuw in de wachtrij: {count}.'
       error: 'Het bericht kon niet opnieuw in de wachtrij worden gezet.'
+  status:
+    unknown: Onbekend
+    payment:
+      open: 'Nog niet betaald'
+      pending: 'In behandeling'
+      completed: Betaald
+      cancelled: Geannuleerd
+      failed: Mislukt
+      expired: Verlopen
+      refunded: Terugbetaald
+    order:
+      placed: Geplaatst
+      paid: Betaald
+      cancelled: Geannuleerd
+      partially_refunded: 'Deels terugbetaald'
+      refunded: Terugbetaald
+    invoice:
+      issued: Verstuurd
+      credited: Gecrediteerd
+    refund:
+      pending: 'Wordt terugbetaald'
+      completed: Terugbetaald
+      failed: 'Terugbetaling mislukt'
 
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
 sulu_activity:

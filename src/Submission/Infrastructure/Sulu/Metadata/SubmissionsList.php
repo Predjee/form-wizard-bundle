@@ -49,6 +49,10 @@ final readonly class SubmissionsList implements AdminListInterface
         }
         $list->column('status', 'yiggle_form_wizard.submission.status')->alwaysVisible()->notSortable()->shrink()
             ->filterOptions($statuses);
+        if ($commerce) {
+            $list->column('paymentStatus', 'yiggle_form_wizard.submission.payment_status')->visible()->notSortable()
+                ->type('fw_payment_status')->shrink();
+        }
         $list->column('confirmation', 'yiggle_form_wizard.submission.confirmation.title')->alwaysVisible()->notSortable();
         $list->column('handled', 'yiggle_form_wizard.submission.handled')->alwaysVisible()->notSortable()
             ->type('bool')->shrink()->filter('boolean');

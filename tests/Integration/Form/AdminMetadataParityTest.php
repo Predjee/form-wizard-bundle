@@ -116,6 +116,7 @@ final class AdminMetadataParityTest extends TestCase
 
         $fields = $metadata->getFields();
         self::assertArrayNotHasKey('total', $fields);
+        self::assertArrayNotHasKey('paymentStatus', $fields);
         self::assertSame(['submitted', 'completed', 'cancelled'], array_keys($fields['status']->getFilterTypeParameters()['options'] ?? []));
     }
 

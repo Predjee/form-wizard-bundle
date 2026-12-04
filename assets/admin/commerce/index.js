@@ -1,9 +1,11 @@
-import { fieldRegistry } from 'sulu-admin-bundle/containers';
+import { fieldRegistry, listFieldTransformerRegistry } from 'sulu-admin-bundle/containers';
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
 import DownloadCodesToolbarAction from './DownloadCodesToolbarAction';
+import PaymentStatusFieldTransformer from './PaymentStatusFieldTransformer';
 import ViewLinkField from './ViewLinkField';
 
 export function registerCommerce() {
   fieldRegistry.add('fw_view_link', ViewLinkField);
+  listFieldTransformerRegistry.add('fw_payment_status', new PaymentStatusFieldTransformer());
   formToolbarActionRegistry.add('yiggle_form_wizard.download_codes', DownloadCodesToolbarAction);
 }

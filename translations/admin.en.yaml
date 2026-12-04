@@ -504,6 +504,7 @@ yiggle_form_wizard:
       not_finished: 'Only paid or free submissions get a confirmation.'
       error: 'The confirmation could not be sent. Please try again later.'
       done: 'Confirmations sent: {count}.'
+    payment_status: 'Payment status'
     handled: Handled
     detail:
       open: Open
@@ -756,6 +757,29 @@ yiggle_form_wizard:
       queued: 'The message is back in the queue.'
       done: 'Back in the queue: {count}.'
       error: 'The message could not be put back in the queue.'
+  status:
+    unknown: Unknown
+    payment:
+      open: 'Not paid yet'
+      pending: Pending
+      completed: Paid
+      cancelled: Cancelled
+      failed: Failed
+      expired: Expired
+      refunded: Refunded
+    order:
+      placed: Placed
+      paid: Paid
+      cancelled: Cancelled
+      partially_refunded: 'Partly refunded'
+      refunded: Refunded
+    invoice:
+      issued: Issued
+      credited: Credited
+    refund:
+      pending: 'Being refunded'
+      completed: Refunded
+      failed: 'Refund failed'
 
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
 sulu_activity:

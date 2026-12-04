@@ -237,6 +237,12 @@ Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-p
 screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder
 ([ADR 015](../adr/015-settings-screens-for-editors.md)).
 
+Money screens use three more parts of that kit ([ADR 020](../adr/020-frontend-contract.md) rules 11 to 13):
+
+- `MoneyText` shows an amount in minor units (cents) with the currency and locale the server sends. `money.js` builds the exact decimal string and lets `Intl` format it, so no float ever holds money.
+- `StatusBadge` shows a payment, order, invoice or refund state with one tone and EN/NL label (`yiggle_form_wizard.status.<kind>.<state>` in the `admin` domain), defined in `statusBadges.js`. A state the admin does not know yet reads *Unknown*.
+- `ConsequenceDialog` confirms a money action: a title, the consequences as sentences, an optional irreversibility notice and a confirm button that names the action and the amount ("Refund € 45,00"). Focus stays inside, Escape cancels, and both buttons are disabled while `onConfirm`'s promise runs. `consequenceDialogState.js` refuses a second confirm in the same tick. The caller passes translated texts and closes the dialog on success.
+
 ## Sulu internals we rely on
 
 Sulu gives no BC promise for types it marks `@internal`. The bundle uses each one in a single class, so a Sulu change

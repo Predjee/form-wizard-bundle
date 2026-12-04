@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Checkbox, Loader, Overlay } from 'sulu-admin-bundle/components';
 import TextArea from 'sulu-admin-bundle/components/TextArea';
 import { translate } from 'sulu-admin-bundle/utils';
+import { StatusBadge } from '../shared/ui';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_form_wizard.submission.detail.${key}`);
@@ -83,7 +84,7 @@ export default function SubmissionOverlay({ id, editable, onClose, onSaved }) {
       h('div', { style: styles.meta },
         h('span', null, `${t('reference')}: `, h('strong', null, overview.reference)),
         h('span', null, `${t('status')}: `, h('strong', null, overview.status)),
-        overview.paymentStatus ? h('span', null, `${t('payment_status')}: `, h('strong', null, overview.paymentStatus)) : null,
+        overview.paymentStatus ? h('span', null, `${t('payment_status')}: `, h(StatusBadge, { kind: 'payment', status: overview.paymentStatus })) : null,
       ),
       ...overview.steps.map((step) =>
         h(Section, { key: step.title, title: step.title },
