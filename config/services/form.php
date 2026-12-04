@@ -7,6 +7,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
@@ -48,6 +49,8 @@ use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Security\FormAccessControlProvider;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Security\SuluFormAccess;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 
@@ -148,6 +151,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->arg('$cacheManager', service('sulu_http_cache.cache_manager')->nullOnInvalid());
         $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
         $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
+        // Per-form permissions on Sulu's object permissions, off until a form gets permissions of its own (ADR 006).
+        $services->alias(FormAccessInterface::class, SuluFormAccess::class);
+        $services->get(FormAccessControlProvider::class)
+            ->tag('sulu.access_control');
         $services->alias(StepFieldRemoverInterface::class, DoctrineStepFieldRemover::class);
         // Admin writes are messages on Sulu's bus, which only exists with Sulu.
         $services->load(

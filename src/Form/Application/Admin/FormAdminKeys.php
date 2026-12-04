@@ -64,6 +64,8 @@ final class FormAdminKeys
 
     public const int TAB_INSIGHTS = 6144;
 
+    public const int TAB_PERMISSIONS = 7168;
+
     private function __construct()
     {
     }

@@ -40,9 +40,12 @@ final class FormAdmin extends Admin
         self::INSIGHTS_VIEW,
         self::INSIGHTS_VIEW . '.activity',
         self::INSIGHTS_VIEW . '.reference',
+        self::PERMISSIONS_VIEW,
     ];
 
     private const string INSIGHTS_VIEW = FormAdminKeys::EDIT_VIEW . '.insights';
+
+    private const string PERMISSIONS_VIEW = FormAdminKeys::EDIT_VIEW . '.permissions';
 
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
@@ -193,6 +196,7 @@ final class FormAdmin extends Admin
         );
 
         $this->configureInsightsViews($viewCollection);
+        $this->configurePermissionsView($viewCollection);
     }
 
     #[\Override]
@@ -206,6 +210,7 @@ final class FormAdmin extends Admin
                         PermissionTypes::ADD,
                         PermissionTypes::EDIT,
                         PermissionTypes::DELETE,
+                        PermissionTypes::SECURITY,
                     ],
                 ],
             ],
@@ -297,5 +302,30 @@ final class FormAdmin extends Admin
                     ->setParent(self::INSIGHTS_VIEW)
             );
         }
+    }
+
+    /**
+     * Sulu's own permissions form, as on pages: a form without permissions of its own follows the roles (ADR 006).
+     */
+    private function configurePermissionsView(ViewCollection $viewCollection): void
+    {
+        if (! $this->securityChecker->hasPermission(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::SECURITY)) {
+            return;
+        }
+
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createFormViewBuilder(self::PERMISSIONS_VIEW, '/permissions')
+                ->setResourceKey('permissions')
+                ->setFormKey('permission_details')
+                ->addRequestParameters([
+                    'resourceKey' => FormAdminKeys::RESOURCE_KEY,
+                ])
+                ->setTabTitle('sulu_security.permissions')
+                ->setTabOrder(FormAdminKeys::TAB_PERMISSIONS)
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
+                ->setTitleVisible(true)
+                ->setParent(FormAdminKeys::EDIT_VIEW)
+        );
     }
 }

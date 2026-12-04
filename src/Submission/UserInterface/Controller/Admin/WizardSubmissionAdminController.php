@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -11,11 +12,13 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\ModifySubmissionMessage;
@@ -50,6 +53,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         private readonly SubmissionListColumns $columns,
         private readonly TranslatorInterface $translator,
         private readonly SubmissionDetailBuilder $details,
+        private readonly FormAccessInterface $formAccess,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
     ) {
@@ -59,6 +63,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     #[Route('/admin/api/fw/forms/{id}/submissions', name: 'fw_submissions_list', methods: ['GET'])]
     public function list(string $id, Request $request): JsonResponse
     {
+        $this->formAccess->isGranted($id, SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
         $form = $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
@@ -86,7 +91,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_detail', methods: ['GET'])]
     public function detail(string $uuid, Request $request): JsonResponse
     {
-        $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
+        $submission = $this->grantedSubmission($uuid, PermissionTypes::VIEW);
 
         return new JsonResponse($this->details->build($submission, $request->getLocale()));
     }
@@ -94,6 +99,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_update', methods: ['PUT'])]
     public function update(string $uuid, Request $request): JsonResponse
     {
+        $this->grantedSubmission($uuid, PermissionTypes::EDIT);
         $payload = $request->toArray();
         $note = $payload['internalNote'] ?? null;
         $this->dispatch(new ModifySubmissionMessage($uuid, ($payload['handled'] ?? false) === true, \is_string($note) ? $note : null));
@@ -104,6 +110,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_delete', methods: ['DELETE'])]
     public function delete(string $uuid): JsonResponse
     {
+        $this->grantedSubmission($uuid, PermissionTypes::DELETE);
         $this->dispatch(new RemoveSubmissionMessage($uuid));
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
@@ -119,6 +126,14 @@ final class WizardSubmissionAdminController extends AbstractController implement
     public function getLocale(Request $request): ?string
     {
         return null;
+    }
+
+    private function grantedSubmission(string $uuid, string $permission): WizardSubmissionInterface
+    {
+        $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();
+        $this->formAccess->isGranted($submission->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, $permission) || throw new AccessDeniedHttpException();
+
+        return $submission;
     }
 
     private function dispatch(ModifySubmissionMessage|RemoveSubmissionMessage $message): void

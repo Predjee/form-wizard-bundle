@@ -96,9 +96,17 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.email',
             CommerceAdminKeys::PAYMENT_VIEW,
             FormAdminKeys::EDIT_VIEW . '.submissions',
+            FormAdminKeys::EDIT_VIEW . '.permissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
         self::assertSame('yiggle_form_wizard.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
         self::assertSame('fw_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
+    }
+
+    public function testThePermissionsTabNeedsTheSecurityPermissionOnForms(): void
+    {
+        $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::SECURITY));
+
+        self::assertArrayNotHasKey(FormAdminKeys::EDIT_VIEW . '.permissions', $views);
     }
 
     public function testTheOldIntegrationsAndLogAddressesForwardToTheSettingsTab(): void
@@ -199,7 +207,7 @@ final class ContextAdminsTest extends TestCase
         }
 
         self::assertSame([
-            FormAdminPermissions::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::ADD, PermissionTypes::EDIT, PermissionTypes::DELETE],
+            FormAdminPermissions::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::ADD, PermissionTypes::EDIT, PermissionTypes::DELETE, PermissionTypes::SECURITY],
             SubmissionAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
             SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT => [PermissionTypes::VIEW],
             WebhookAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],

@@ -9,6 +9,7 @@ use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilderFactoryInterface
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
 use Sulu\Component\Rest\RestHelperInterface;
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,6 +22,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
@@ -67,6 +69,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly string $formClass,
         private readonly FormReferencesInterface $references,
         private readonly TranslatorInterface $translator,
+        private readonly FormAccessInterface $formAccess,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -81,6 +84,10 @@ final class WizardFormAdminController extends AbstractController implements Secu
         $listBuilder->setIdField($fieldDescriptors['id']);
         // Trashed forms stay in the table until the trash item is removed (ADR 004).
         $listBuilder->where($fieldDescriptors['trashedAt'], null);
+        $denied = $this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        if ($denied !== []) {
+            $listBuilder->notIn($fieldDescriptors['id'], $denied);
+        }
 
         $this->restHelper->initializeListBuilder($listBuilder, $fieldDescriptors);
 
@@ -113,6 +120,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('/{id}', name: 'fw_forms_detail', methods: ['GET'])]
     public function getOne(string $id): JsonResponse
     {
+        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
         $form = $this->forms->findWithStructure($id);
         if (! $form) {
             return $this->json([
@@ -126,6 +134,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('/{id}', name: 'fw_forms_update', methods: ['PUT'])]
     public function update(Request $request, string $id, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
+        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
         try {
             $form = $this->write(new ModifyWizardFormMessage($id, $input, $request->toArray()));
         } catch (WizardFormNotFound) {
@@ -148,6 +157,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     #[Route('/{id}', name: 'fw_forms_delete', methods: ['DELETE'])]
     public function delete(Request $request, string $id): JsonResponse
     {
+        $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE) || throw new AccessDeniedHttpException();
         if (! $request->query->getBoolean('force')) {
             $referencing = $this->references->referencingResources($id);
             if ($referencing !== []) {

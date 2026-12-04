@@ -12,6 +12,7 @@ use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
@@ -72,6 +73,7 @@ use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestWizardController
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\UnavailableListServices;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListener;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestFormAccess;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\QueryCounter;
@@ -110,6 +112,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(TestAccessDeniedListener::class);
 
     $services->alias(SecurityCheckerInterface::class, TestSecurityChecker::class);
+    $services->set(TestFormAccess::class);
+    $services->alias(FormAccessInterface::class, TestFormAccess::class);
 
     $services->set(SuluSecurityListener::class)
         ->arg('$securityChecker', service(TestSecurityChecker::class))

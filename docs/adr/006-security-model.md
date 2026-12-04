@@ -3,6 +3,7 @@
 ## Status
 
 Accepted (2026-11-27). Amended (2026-12-02): permissions per task, see [Amendment](#amendment-permissions-per-task).
+Amended (2026-12-04): permissions per form, see [Amendment](#amendment-permissions-per-form).
 
 ## Context
 
@@ -128,6 +129,27 @@ settings. With the settings tabs of [ADR 015](015-settings-screens-for-editors.m
 Sulu permission types are fixed, so export is its own context, `yiggle.dynamic_form_wizard_submissions_export`, with
 view only. Implemented in FW-947; point 6 is superseded where it differs.
 
+### Amendment: permissions per form
+
+Security contexts are per area, so a role that may view submissions sees those of every form, which blocks
+organisations with several teams. Forms now carry Sulu object permissions:
+
+- **Sulu's own model.** Permissions per role are stored in Sulu's `se_access_controls` table against the configured
+  form class and the form's uuid, edited on a *Permissions* tab built from Sulu's `permission_details` form. The tab
+  and saving need the *security* permission on `FormAdminPermissions::SECURITY_CONTEXT`. `FormAccessControlProvider`
+  accepts the form class for Sulu, so the domain entity does not implement Sulu's `SecuredEntityInterface`.
+- **One form, every context.** `FormAccessInterface::isGranted()` checks a `SecurityCondition` with the endpoint's own
+  security context and the form as object. Sulu then narrows that context's permission by the form's permissions, so
+  one setting covers the form, its submissions, exports, file downloads, resent confirmations and integrations.
+- **Off by default.** A form without permissions of its own falls back to the security contexts, as before.
+- **Every path is checked on the server.** Each admin endpoint for a form or one of its submissions checks the form,
+  with the permission Sulu's security listener derives from the HTTP method. The forms list (and with it the form
+  picker on pages) leaves out `deniedFormUuids()` in SQL; the submissions list is per form.
+
+Accepted risks: Sulu's admin search filters by security context only, so a restricted form's title can appear in its
+results; opening it is refused. The processing dashboard lists across forms and is for technical roles (ADR 017).
+Discount codes and code series follow in FW-970b.
+
 ## Consequences
 
 *Positive.* A feature that adds a website surface has a checklist: validate per field on the server, limit per IP or
@@ -167,5 +189,7 @@ processing, discount codes), `Mail` (templates), `Webhook` (delivery), `Form` (w
   `tests/Functional/Submission/ExportControllerFunctionalTest.php`: formula prefixes and export access.
 - `tests/Functional/Webhook/WebhookDeliveryFunctionalTest.php`: signature header format and private addresses
   refused.
+- `tests/Functional/Shared/FormObjectPermissionFunctionalTest.php`: a role without access to a form reaches none of
+  its admin endpoints, and other forms stay reachable.
 - Code review for the rest: CSRF and auto-escaping are framework defaults a test cannot meaningfully lock, and a new
   admin controller must implement `SecuredControllerInterface`, which reviewers check against this ADR.

@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
@@ -29,12 +32,14 @@ final class SubmissionFileDownloadController extends AbstractController implemen
     public function __construct(
         private readonly WizardSubmissionRepositoryInterface $submissions,
         private readonly WizardFileStorageInterface $storage,
+        private readonly FormAccessInterface $formAccess,
     ) {
     }
 
     public function __invoke(string $submission, string $file): StreamedResponse
     {
         $found = $this->submissions->findByUuid($submission) ?? throw new NotFoundHttpException();
+        $this->formAccess->isGranted($found->getForm()->getUuid(), SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
         $reference = $this->find($found->getData(), $file) ?? throw new NotFoundHttpException();
         $stream = $this->storage->readStream($found->getUuid(), $reference->id) ?? throw new NotFoundHttpException();
 

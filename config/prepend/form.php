@@ -100,6 +100,9 @@ return static function (ContainerBuilder $builder): void {
                     'list' => 'fw_forms_list',
                     'detail' => 'fw_forms_detail',
                 ],
+                // Read by Sulu's permissions tab (ADR 006).
+                'security_context' => FormAdminPermissions::SECURITY_CONTEXT,
+                'security_class' => '%yiggle_form_wizard.model.form.class%',
             ],
         ],
     ]);

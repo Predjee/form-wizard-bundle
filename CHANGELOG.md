@@ -39,6 +39,7 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
   forms. Trashed forms are left out. Run `bin/adminconsole cmsig:seal:reindex --index=admin` once to index existing
   forms; see [UPGRADE.md](UPGRADE.md).
 - Deleting a discount code, a discount code series or a failed background message now shows in Sulu's activity log.
+- Permissions per form: a *Permissions* tab on a form limits it to some roles, and with it its submissions, file downloads, exports and webhooks, in lists and by direct address. Forms without permissions of their own behave as before; the tab needs the new *Security* permission on `yiggle.dynamic_form_wizard`. See [Permissions per form](docs/user/form-permissions.md).
 
 ### Changed
 - Form settings use switches for optional values: *Limit the number of registrations*, *Close the form on a date* and *Send people to another page after sending* show their value only when on, and turning one off clears it. *Send a mail to your organisation* and *Send a confirmation to the person who filled in the form* replace the negative *Do not send …* checkboxes. A switch that is on without a value is refused with a message naming what to fill in; the 422 response returns the setting as `property`. Stored values do not change.

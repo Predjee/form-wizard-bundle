@@ -11,5 +11,6 @@
 | [Building forms](building-forms.md) | Steps, fields, repeatable groups, conditions, mails, payments |
 | [Integrations](integrations.md) | Sending submissions to other systems (webhooks), test messages, secrets, payload |
 | [Submissions](submissions.md) | List, detail, export filters, retention and purging |
+| [Permissions per form](form-permissions.md) | Limiting a form, its submissions and exports to the roles of one team |
 | [Operating](operating.md) | Monitoring, failed messages, spam guard, troubleshooting |
 | [Upgrading](upgrading.md) | Where to find the upgrade steps for your version |

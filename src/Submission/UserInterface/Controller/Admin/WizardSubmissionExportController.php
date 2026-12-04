@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -12,8 +13,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
@@ -39,6 +42,7 @@ final class WizardSubmissionExportController extends AbstractController implemen
         private readonly CsvCellSanitizer $cellSanitizer,
         private readonly ExportFilterFactory $filters,
         private readonly SpreadsheetExportWriterInterface $spreadsheets,
+        private readonly FormAccessInterface $formAccess,
     ) {
     }
 
@@ -87,6 +91,8 @@ final class WizardSubmissionExportController extends AbstractController implemen
 
     private function form(string $id): WizardFormInterface
     {
+        $this->formAccess->isGranted($id, SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
+
         return $this->forms->findByUuid($id) ?? throw new NotFoundHttpException();
     }
 

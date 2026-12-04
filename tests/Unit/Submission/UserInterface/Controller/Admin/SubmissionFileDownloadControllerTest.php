@@ -6,6 +6,8 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\Controller
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
@@ -36,6 +38,7 @@ final class SubmissionFileDownloadControllerTest extends TestCase
     private function controller(FileReference $file): SubmissionFileDownloadController
     {
         $submission = new WizardSubmission('sub-1');
+        $submission->setForm(new WizardForm('form-1'));
         $submission->setData([
             'step' => [
                 'upload' => [$file->toArray()],
@@ -46,6 +49,9 @@ final class SubmissionFileDownloadControllerTest extends TestCase
         $storage = $this->createStub(WizardFileStorageInterface::class);
         $storage->method('readStream')->willReturnCallback(static fn () => fopen('php://memory', 'rb'));
 
-        return new SubmissionFileDownloadController($submissions, $storage);
+        $formAccess = $this->createStub(FormAccessInterface::class);
+        $formAccess->method('isGranted')->willReturn(true);
+
+        return new SubmissionFileDownloadController($submissions, $storage, $formAccess);
     }
 }

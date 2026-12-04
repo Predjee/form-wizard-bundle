@@ -151,6 +151,8 @@ your hosting setup. Go through this list before you go live.
    Integrations and payment also need view on forms. With view but not edit, a tab opens read-only: fields are
    greyed out and there is no *Save*. Without view on integrations, *Connections* is left out of *Settings* and webhook secrets never reach the browser.
 
+   To limit a single form to the roles of one team, see [Permissions per form](form-permissions.md).
+
 5. **Use a shared cache and a shared lock store when you run more than one web server.** The limits are counted in
    the application cache, and every count holds a lock so requests at the same moment cannot pass on the same count.
    With a cache per server, each server counts on its own. The default lock store (`semaphore` or `flock`) only
