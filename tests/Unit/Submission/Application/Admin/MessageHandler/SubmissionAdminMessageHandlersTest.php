@@ -118,7 +118,7 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
 
     private function activityLog(): SubmissionActivityLogInterface
     {
-        $log = $this->log = new class() implements SubmissionActivityLogInterface {
+        return $this->log = new class() implements SubmissionActivityLogInterface {
             /**
              * @var list<SubmissionActivity>
              */
@@ -129,8 +129,6 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
                 $this->recorded[] = $activity;
             }
         };
-
-        return $log;
     }
 
     /**

@@ -16,8 +16,8 @@ final class SuluInternalsTest extends TestCase
     private const string ROOT = __DIR__ . '/../../..';
 
     private const array EXPECTED = [
-        'Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider' => 'src/Form/Infrastructure/Sulu/Metadata/FormSchema.php',
-        'Sulu\Content\Application\ContentResolver\Value\ContentView' => 'src/Form/Infrastructure/Sulu/Content/WizardSelectionPropertyResolver.php',
+        \Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider::class => 'src/Form/Infrastructure/Sulu/Metadata/FormSchema.php',
+        \Sulu\Content\Application\ContentResolver\Value\ContentView::class => 'src/Form/Infrastructure/Sulu/Content/WizardSelectionPropertyResolver.php',
     ];
 
     public function testEachInternalSuluTypeIsUsedByOneListedClass(): void
@@ -43,7 +43,7 @@ final class SuluInternalsTest extends TestCase
     private static function internalSuluTypesInUse(): array
     {
         $users = [];
-        foreach ((new Finder())->files()->in(self::ROOT . '/src')->name('*.php')->sortByName() as $file) {
+        foreach (new Finder()->files()->in(self::ROOT . '/src')->name('*.php')->sortByName() as $file) {
             preg_match_all('/^use (Sulu\\\\[\w\\\\]+);$/m', $file->getContents(), $matches);
             foreach ($matches[1] as $type) {
                 if (self::isInternal($type)) {
@@ -66,7 +66,7 @@ final class SuluInternalsTest extends TestCase
             return false;
         }
 
-        return (bool) preg_match('/@internal\b/', (string) (new \ReflectionClass($type))->getDocComment());
+        return (bool) preg_match('/@internal\b/', (string) new \ReflectionClass($type)->getDocComment());
     }
 
     private static function shortName(string $name): string

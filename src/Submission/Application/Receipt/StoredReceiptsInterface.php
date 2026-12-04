@@ -26,6 +26,15 @@ interface StoredReceiptsInterface
     public function find(WizardSubmissionInterface $submission): ?WizardReceiptInterface;
 
     /**
+     * The stored receipts of a batch in one lookup, for screens that show many submissions at once.
+     *
+     * @param list<WizardSubmissionInterface> $submissions
+     *
+     * @return array<string, WizardReceiptInterface> keyed by submission uuid; submissions without one are left out
+     */
+    public function findAll(array $submissions): array;
+
+    /**
      * How many submissions of the form keep a stored receipt; the builder tells editors a price change leaves them alone.
      */
     public function countForForm(string $formUuid): int;

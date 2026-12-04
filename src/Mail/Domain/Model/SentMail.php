@@ -23,9 +23,6 @@ class SentMail
     #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\Column(name: 'claimed_at', type: 'datetime_immutable')]
-    private \DateTimeImmutable $claimedAt;
-
     #[ORM\Column(name: 'sent_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $sentAt;
 
@@ -35,11 +32,11 @@ class SentMail
         private WizardSubmissionInterface $submission,
         #[ORM\Column(name: 'type', type: 'string', length: 40)]
         private string $type,
-        \DateTimeImmutable $claimedAt = new \DateTimeImmutable(),
+        #[ORM\Column(name: 'claimed_at', type: 'datetime_immutable')]
+        private \DateTimeImmutable $claimedAt = new \DateTimeImmutable(),
         bool $sent = true,
     ) {
-        $this->claimedAt = $claimedAt;
-        $this->sentAt = $sent ? $claimedAt : null;
+        $this->sentAt = $sent ? $this->claimedAt : null;
     }
 
     public function getId(): ?int

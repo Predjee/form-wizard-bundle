@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\FormWizardBundle\Commerce\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
@@ -15,7 +16,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  *
  * @extends ServiceEntityRepository<Order>
  */
-final class OrderRepository extends ServiceEntityRepository implements OrderRepositoryInterface
+final class OrderRepository extends ServiceEntityRepository implements OrderRepositoryInterface, OrdersOfSubmissionsInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -34,6 +35,30 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
         return $this->findOneBy([
             'submission' => $submission->getUuid(),
         ]);
+    }
+
+    #[\Override]
+    public function ordersOf(array $submissionUuids): array
+    {
+        if ($submissionUuids === []) {
+            return [];
+        }
+
+        /** @var list<Order> $orders */
+        $orders = $this->createQueryBuilder('o')
+            ->addSelect('l')
+            ->leftJoin('o.lines', 'l')
+            ->andWhere('o.submission IN (:submissions)')
+            ->setParameter('submissions', $submissionUuids)
+            ->getQuery()
+            ->getResult();
+
+        $bySubmission = [];
+        foreach ($orders as $order) {
+            $bySubmission[$order->getSubmission()->getUuid()] = $order;
+        }
+
+        return $bySubmission;
     }
 
     #[\Override]

@@ -33,9 +33,9 @@ final class StoredSellerTaxProfileTest extends TestCase
 
     private function repository(?ShopSettings $settings): ShopSettingsRepositoryInterface
     {
-        return new class($settings) implements ShopSettingsRepositoryInterface {
+        return new readonly class($settings) implements ShopSettingsRepositoryInterface {
             public function __construct(
-                private readonly ?ShopSettings $settings,
+                private ?ShopSettings $settings,
             ) {
             }
 

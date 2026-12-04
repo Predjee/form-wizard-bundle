@@ -19,8 +19,8 @@ use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\QueryCounter;
 
 /**
- * The export reads submissions in batches of 200 and looks up their payments once per batch, so neither the
- * number of queries per batch nor memory grows with the number of submissions.
+ * The export reads submissions in batches of 200 and looks up their payments and orders once per batch, so neither
+ * the number of queries per batch nor memory grows with the number of submissions.
  */
 final class ExportScaleFunctionalTest extends FunctionalTestCase
 {
@@ -33,6 +33,11 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
     private const int BATCH = 200;
 
     private const int FIXED_QUERIES = 10;
+
+    /**
+     * Submissions, their latest payment statuses and their orders.
+     */
+    private const int QUERIES_PER_BATCH = 3;
 
     private const int MEMORY_BUDGET = 32 * 1024 * 1024;
 
@@ -54,7 +59,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
 
         $batches = intdiv(self::SUBMISSIONS, self::BATCH) + 1;
-        self::assertLessThanOrEqual(2 * $batches + self::FIXED_QUERIES, QueryCounter::count());
+        self::assertLessThanOrEqual(self::QUERIES_PER_BATCH * $batches + self::FIXED_QUERIES, QueryCounter::count());
         self::assertLessThan(self::MEMORY_BUDGET, $peak, \sprintf('The export used %.1f MB.', $peak / 1048576));
         self::assertSame([], $this->managedSubmissions(), 'Every exported batch is detached.');
 

@@ -27,6 +27,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
         private OrderRepositoryInterface $orders,
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private ConditionEvaluatorInterface $conditions,
+        private OrdersOfSubmissionsInterface $ordersOfSubmissions,
         private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
         private ClockInterface $clock = new NativeClock(),
     ) {
@@ -60,6 +61,17 @@ final readonly class OrderBook implements StoredReceiptsInterface
         $order = $this->orders->findBySubmission($submission);
 
         return $order === null ? null : OrderReceipt::of($order);
+    }
+
+    #[\Override]
+    public function findAll(array $submissions): array
+    {
+        $orders = $this->ordersOfSubmissions->ordersOf(array_map(
+            static fn (WizardSubmissionInterface $submission): string => $submission->getUuid(),
+            $submissions,
+        ));
+
+        return array_map(OrderReceipt::of(...), $orders);
     }
 
     #[\Override]

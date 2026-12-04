@@ -12,6 +12,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptGroup;
+use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
@@ -125,8 +126,10 @@ final readonly class SubmissionCsvExporter
             }
         }
 
+        $storedReceipts = $this->commerce->collectsPayment($wizard) ? $this->receipts->storedOf($submissions) : [];
+
         foreach ($submissions as $submission) {
-            yield from $this->rowsOf($wizard, $submission, $filter, $extraCells[$submission->getUuid()] ?? []);
+            yield from $this->rowsOf($wizard, $submission, $filter, $extraCells[$submission->getUuid()] ?? [], $storedReceipts);
         }
     }
 
@@ -141,10 +144,11 @@ final readonly class SubmissionCsvExporter
 
     /**
      * @param array<string, string> $extraCells
+     * @param array<string, WizardReceiptInterface> $storedReceipts
      *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    private function rowsOf(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter, array $extraCells): array
+    private function rowsOf(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter, array $extraCells, array $storedReceipts): array
     {
         $hasPayment = $this->commerce->collectsPayment($wizard);
 
@@ -162,7 +166,7 @@ final readonly class SubmissionCsvExporter
         $receipt = null;
 
         if ($hasPayment) {
-            $receipt = $this->receipts->of($submission, $data);
+            $receipt = $this->receipts->of($submission, $data, $storedReceipts);
             $grouped = $receipt->getGroupedLines();
         }
 

@@ -26,9 +26,23 @@ final readonly class SubmissionReceipts
 
     /**
      * @param SubmittedData $visibleData the submission's answers on visible fields, used for the recalculation
+     * @param array<string, WizardReceiptInterface>|null $storedBatch the result of `storedOf()` for a batch that
+     *     holds this submission; null looks the stored receipt up on its own
      */
-    public function of(WizardSubmissionInterface $submission, array $visibleData): WizardReceiptInterface
+    public function of(WizardSubmissionInterface $submission, array $visibleData, ?array $storedBatch = null): WizardReceiptInterface
     {
-        return $this->stored->find($submission) ?? $this->prices->getReceipt($submission->getForm(), $visibleData);
+        $stored = $storedBatch === null ? $this->stored->find($submission) : $storedBatch[$submission->getUuid()] ?? null;
+
+        return $stored ?? $this->prices->getReceipt($submission->getForm(), $visibleData);
+    }
+
+    /**
+     * @param list<WizardSubmissionInterface> $submissions
+     *
+     * @return array<string, WizardReceiptInterface>
+     */
+    public function storedOf(array $submissions): array
+    {
+        return $this->stored->findAll($submissions);
     }
 }

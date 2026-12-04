@@ -54,12 +54,12 @@ final class WizardPageCacheLifetimeTest extends TestCase
         $lifetimes->setCacheLifetime(self::TEMPLATE_LIFETIME);
         $clock = new MockClock(self::NOW);
 
-        (new WizardPageCacheLifetime(
+        new WizardPageCacheLifetime(
             $lifetimes,
             new CapacityService($this->createStub(CapacityCounterInterface::class), 30, $clock),
             30,
             $clock,
-        ))->limitTo($form);
+        )->limitTo($form);
 
         return $lifetimes->getCacheLifetime();
     }

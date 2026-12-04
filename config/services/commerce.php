@@ -13,6 +13,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsAlertInt
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderBook;
+use Yiggle\FormWizardBundle\Commerce\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
@@ -149,6 +150,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(RefundedSubmissionsInterface::class, SubmissionPaymentRepository::class);
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
+    $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
     $services->alias(TaxRateEntryRepositoryInterface::class, TaxRateEntryRepository::class);
     $services->alias(TaxRateResolverInterface::class, TaxRateResolver::class);

@@ -10,6 +10,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 
 /**
@@ -116,13 +117,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
 
     private function hasQuestions(WizardFormInterface $form): bool
     {
-        foreach ($form->getOrderedSteps() as $step) {
-            if ($step->getStepFields() !== []) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($form->getOrderedSteps(), static fn (WizardStep $step): bool => $step->getStepFields() !== []);
     }
 
     /**

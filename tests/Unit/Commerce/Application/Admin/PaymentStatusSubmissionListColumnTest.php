@@ -20,7 +20,7 @@ final class PaymentStatusSubmissionListColumnTest extends TestCase
                 'paid' => PaymentStatus::Completed,
             ]);
 
-        $columns = (new PaymentStatusSubmissionListColumn($payments))->columns([$this->submission('paid'), $this->submission('free')], 'en');
+        $columns = new PaymentStatusSubmissionListColumn($payments)->columns([$this->submission('paid'), $this->submission('free')], 'en');
 
         self::assertSame([
             'paid' => [
@@ -37,7 +37,7 @@ final class PaymentStatusSubmissionListColumnTest extends TestCase
         $payments = $this->createMock(LatestPaymentStatusesInterface::class);
         $payments->expects(self::never())->method('latestStatusesOf');
 
-        self::assertSame([], (new PaymentStatusSubmissionListColumn($payments))->columns([], 'en'));
+        self::assertSame([], new PaymentStatusSubmissionListColumn($payments)->columns([], 'en'));
     }
 
     private function submission(string $uuid): WizardSubmissionInterface

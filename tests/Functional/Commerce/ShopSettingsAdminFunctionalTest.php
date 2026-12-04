@@ -218,7 +218,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         self::assertSame(['invoices@example.org', 'elsewhere@example.org'], array_map(
-            static fn ($address): string => $address->getAddress(),
+            static fn (\Symfony\Component\Mime\Address $address): string => $address->getAddress(),
             $email->getTo(),
         ));
     }

@@ -23,7 +23,7 @@ final class AttemptLimiterConcurrencyTest extends TestCase
 
     protected function tearDown(): void
     {
-        (new Filesystem())->remove($this->directory);
+        new Filesystem()->remove($this->directory);
     }
 
     public function testParallelAttemptsNeverPassMoreThanTheLimit(): void

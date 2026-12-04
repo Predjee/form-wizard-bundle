@@ -13,7 +13,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * @internal
  */
-final readonly class CountryName implements TranslatableInterface
+final readonly class CountryName implements TranslatableInterface, \Stringable
 {
     private function __construct(
         private string $code,
