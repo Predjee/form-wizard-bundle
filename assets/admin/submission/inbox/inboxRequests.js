@@ -1,0 +1,49 @@
+import { parseFilenameFromContentDisposition } from '../../shared/download';
+
+const HEADERS = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+
+const json = (response) =>
+  response.json().catch(() => ({})).then((data) => {
+    if (!response.ok) {
+      throw new Error(data?.message || `HTTP ${response.status}`);
+    }
+
+    return data;
+  });
+
+export const loadList = (formId, query) =>
+  fetch(`/admin/api/fw/forms/${encodeURIComponent(formId)}/submissions?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+
+export const resendConfirmation = (id) =>
+  fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}/resend-confirmation`, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
+
+export const removeSubmission = (id) =>
+  fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin', headers: HEADERS }).then((response) => {
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+  });
+
+/** The export file as `{ blob, filename }`; the server message is the error text when it sends one. */
+export function downloadExport(formId, format, query) {
+  const url = `/admin/api/fw/forms/${encodeURIComponent(formId)}/submissions.${format}${query ? `?${query}` : ''}`;
+
+  return fetch(url, {
+    credentials: 'same-origin',
+    headers: {
+      Accept: format === 'xlsx' ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+  }).then((response) => {
+    if (!response.ok) {
+      return (response.headers.get('content-type') || '').includes('application/json')
+        ? json(response)
+        : response.text().then((text) => {
+          throw new Error(text || `HTTP ${response.status}`);
+        });
+    }
+    const filename = parseFilenameFromContentDisposition(response.headers.get('Content-Disposition'), `wizard_${formId}_submissions.${format}`);
+
+    return response.blob().then((blob) => ({ blob, filename }));
+  });
+}

@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\AbstractQuery;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
@@ -135,26 +136,12 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->setParameter('formUuid', $formUuid);
-
-        if ($filter->statuses !== []) {
-            $qb->andWhere('s.status IN (:statuses)')->setParameter('statuses', $filter->statuses);
-        }
-        if ($filter->from !== null) {
-            $qb->andWhere('s.createdAt >= :from')->setParameter('from', $filter->from);
-        }
-        if ($filter->until !== null) {
-            $qb->andWhere('s.createdAt < :until')->setParameter('until', $filter->until);
-        }
-        if ($filter->handled !== null) {
-            $qb->andWhere($filter->handled ? 's.handledAt IS NOT NULL' : 's.handledAt IS NULL');
-        }
-
-        if ($search !== null && $search !== '') {
-            $qb->andWhere('s.uuid LIKE :search OR s.data LIKE :search')
-                ->setParameter('search', '%' . addcslashes($search, '%_\\') . '%');
+        $qb = $this->queryForForm($formUuid, $search, $filter);
+        if ($qb === null) {
+            return [
+                'items' => [],
+                'total' => 0,
+            ];
         }
 
         $total = (int) (clone $qb)->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
@@ -173,6 +160,16 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
     }
 
     /**
+     * @internal port of the admin inbox counts, not part of the repository's public API
+     */
+    public function countForForm(string $formUuid, ?string $search, SubmissionListFilter $filter): int
+    {
+        $qb = $this->queryForForm($formUuid, $search, $filter);
+
+        return $qb === null ? 0 : (int) $qb->select('COUNT(s.uuid)')->getQuery()->getSingleScalarResult();
+    }
+
+    /**
      * @return iterable<WizardSubmissionInterface>
      */
     public function iterateCreatedBefore(\DateTimeImmutable $before, ?string $formUuid = null): iterable
@@ -186,6 +183,43 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
         }
 
         return $qb->getQuery()->toIterable();
+    }
+
+    /**
+     * Null when the filter can match nothing, so no query runs with an empty IN list.
+     */
+    private function queryForForm(string $formUuid, ?string $search, SubmissionListFilter $filter): ?QueryBuilder
+    {
+        if ($filter->matchesNothing()) {
+            return null;
+        }
+
+        $qb = $this->createQueryBuilder('s')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->setParameter('formUuid', $formUuid);
+
+        if ($filter->uuids !== null) {
+            $qb->andWhere('s.uuid IN (:uuids)')->setParameter('uuids', $filter->uuids);
+        }
+        if ($filter->statuses !== []) {
+            $qb->andWhere('s.status IN (:statuses)')->setParameter('statuses', $filter->statuses);
+        }
+        if ($filter->from !== null) {
+            $qb->andWhere('s.createdAt >= :from')->setParameter('from', $filter->from);
+        }
+        if ($filter->until !== null) {
+            $qb->andWhere('s.createdAt < :until')->setParameter('until', $filter->until);
+        }
+        if ($filter->handled !== null) {
+            $qb->andWhere($filter->handled ? 's.handledAt IS NOT NULL' : 's.handledAt IS NULL');
+        }
+
+        if ($search !== null && $search !== '') {
+            $qb->andWhere('s.uuid LIKE :search OR s.data LIKE :search')
+                ->setParameter('search', '%' . addcslashes($search, '%_\\') . '%');
+        }
+
+        return $qb;
     }
 
     /**

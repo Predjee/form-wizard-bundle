@@ -516,6 +516,40 @@ yiggle_form_wizard:
       sent: 'Verstuurd %date%'
       unsent: 'Nog niet verstuurd'
       not_applicable: 'Niet betaald'
+    inbox:
+      list: Mensen
+      pane: 'Geselecteerde persoon'
+      search: 'Zoek op naam, e-mail of antwoord'
+      filters: 'Toon'
+      chip:
+        all: Alles
+        to_do: 'Nog te doen'
+        awaiting_payment: 'Wacht op betaling'
+        refunded: Terugbetaald
+      to_do: 'Nog te doen'
+      without_email: 'Geen e-mailadres'
+      load_more: 'Meer laden'
+      load_error: 'De lijst kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
+      pick_someone: 'Kies links iemand om de antwoorden te zien.'
+      back_to_list: 'Terug naar lijst'
+      download_list: 'Lijst downloaden'
+      empty:
+        nobody: 'Nog niemand heeft dit formulier ingevuld.'
+        put_online: 'Online zetten'
+        search: 'Niemand gevonden voor “{search}”.'
+        show_all: 'Alles tonen'
+        chip:
+          all: 'Niemand gevonden.'
+          to_do: 'Er is niets meer te doen.'
+          awaiting_payment: 'Niemand wacht op betaling.'
+          refunded: 'Niemand is terugbetaald.'
+          other: 'Niemand past bij dit filter.'
+      delete:
+        title: 'Deze inzending verwijderen?'
+        consequence: 'De antwoorden en geüploade bestanden van {name} worden verwijderd.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: 'Inzending verwijderen'
+        error: 'De inzending kon niet worden verwijderd. Probeer het opnieuw.'
     resend:
       button: 'Bevestiging opnieuw versturen'
       sent_all: 'De bevestiging is verstuurd.'

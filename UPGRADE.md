@@ -45,6 +45,11 @@ admin API payload and the database do not change.
 - Steps, fields and step fields and the mail, availability and completion settings of a form are `@internal`, and
   so are the `WizardFormInterface` methods that return or take them ([PHP API](#05-to-10-php-api)).
 - Removing a step field from its step no longer deletes it ([PHP API](#05-to-10-php-api)).
+- The *Submissions* tab is an inbox instead of a Sulu table. Values added with `SubmissionListColumnInterface` still
+  arrive in the list response but are no longer shown as columns, and a decorator of the `fw_submissions_list` admin
+  list no longer changes the screen. The admin toolbar actions `yiggle_form_wizard.export`,
+  `yiggle_form_wizard.open_submission` and `yiggle_form_wizard.resend_confirmation` are gone; the inbox has them
+  built in.
 - `WizardSubmissionRepositoryInterface::remove()` no longer flushes ([PHP API](#05-to-10-php-api)).
 - The form payload no longer returns `published` and `enabled`, and the forms list column `enabled` is now `status`
   ([PHP API](#05-to-10-php-api)).

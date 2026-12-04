@@ -165,22 +165,26 @@ final class ContextAdminsTest extends TestCase
         self::assertSame([], $this->toolbarActions($views[CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details']));
     }
 
-    public function testTheExportActionNeedsTheExportPermission(): void
+    public function testTheInboxOffersOnlyWhatThePermissionsAllow(): void
     {
-        $settings = FormAdminKeys::EDIT_VIEW . '.details';
+        $inbox = FormAdminKeys::EDIT_VIEW . '.submissions';
 
-        self::assertContains('yiggle_form_wizard.export', $this->toolbarActions($this->views()[$settings]));
-        self::assertNotContains(
-            'yiggle_form_wizard.export',
-            $this->toolbarActions($this->views($this->denying(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT))[$settings]),
-        );
+        $view = $this->views()[$inbox];
+        self::assertSame('yiggle_form_wizard.inbox', $view->getType());
+        self::assertTrue($view->getOption('exportable'));
+        self::assertTrue($view->getOption('editable'));
+        self::assertTrue($view->getOption('deletable'));
+
+        self::assertFalse($this->views($this->denying(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT))[$inbox]->getOption('exportable'));
+        self::assertFalse($this->views($this->denying(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE))[$inbox]->getOption('deletable'));
+        self::assertNotContains('yiggle_form_wizard.export', $this->toolbarActions($this->views()[FormAdminKeys::EDIT_VIEW . '.details']));
     }
 
     public function testAViewOnlyEditorIsOfferedNoActionThatWouldFail(): void
     {
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT));
 
-        self::assertSame(['sulu_admin.delete', 'yiggle_form_wizard.form_preview', 'yiggle_form_wizard.export'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
+        self::assertSame(['sulu_admin.delete', 'yiggle_form_wizard.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
         self::assertSame(['yiggle_form_wizard.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.steps']));
         self::assertNotContains('sulu_admin.save', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
 

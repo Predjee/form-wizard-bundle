@@ -1,34 +1,48 @@
 # Submissions
 
 > **Who is this for:** editors and site builders working with what visitors sent.
-> **What you will know:** how to find, read and export submissions, and how retention removes them.
+> **What you will know:** how to find, read and export submissions in the inbox, and how retention removes them.
 
 Submissions contain personal data. Only roles with `VIEW` on `yiggle.dynamic_form_wizard_submissions` see them; see
 [Operating](operating.md#before-you-go-live) for the permissions.
 
-## The list
+## The inbox
 
-Open a form and go to its **Submissions** tab. The list shows the newest first, with reference, date, the customer's
-e-mail address, total, payment status and whether the confirmation was sent.
+Open a form and go to its **Submissions** tab. It is an inbox: the people who filled in the form on the left, newest
+first, and the person you pick on the right. Each row shows the e-mail address, the amount, how long ago they sent it,
+the payment or submission status and *To do* until someone marks it handled.
 
-- **Search** matches the reference and any answer.
-- **Filter** on payment status, period and *Handled*.
-- **Send confirmation again** (needs `EDIT`) sends the confirmation of the selected paid or free submissions right away.
-  When it was never sent, the customer mail and the mail to you both go out and the queue will not send them a second
-  time. When it was sent before, only the customer gets it again.
+- **Search** matches the reference and any answer, such as a name or an e-mail address.
+- **Filter chips** above the list show how many people each one holds, following the search: *Everything*, *To do*
+  (not handled yet) and, with payments, *Awaiting payment* and *Refunded*.
+- **Load more** at the bottom adds the next people; there are no page numbers.
+- **Keyboard:** ↑ and ↓ move through the list and the right side follows; *Home* and *End* jump to the first and last
+  person. *Enter* or *Tab* moves into the person's details, *Escape* goes back to the list.
+- **Links:** the person you picked is part of the address, so *Back*, a reload or a link you share opens the same
+  person.
+- On a narrow screen the list fills the screen; picking someone opens their details with *Back to list*.
 
-## The detail
+When nobody filled in the form yet, the inbox says so; when the form is a draft, *Put online* opens its settings.
 
-**Open** a submission to see all answers with their label, per step, the costs, and the history: submitted, payment
-started, every payment attempt, paid, every mail sent, marked handled.
+## One person
+
+The right side shows all answers with their label, per step, the costs, and the history: submitted, payment started,
+every payment attempt, paid, every mail sent, marked handled.
 
 With `EDIT` you can tick **Mark as handled** and keep an **Internal note**; the customer never sees the note. Files are
-downloaded from the detail, the link in the mail or the export. With `DELETE` a submission can be deleted, including its
-files.
+downloaded from the details, the link in the mail or the export.
+
+The toolbar acts on the person you picked:
+
+- **Send confirmation again** (needs `EDIT`) sends the confirmation of a paid or free submission right away. When it
+  was never sent, the customer mail and the mail to you both go out and the queue will not send them a second time.
+  When it was sent before, only the customer gets it again.
+- **Delete** (needs `DELETE`) asks first, then deletes the submission including its files.
 
 ## Export
 
-**Export** on a form (needs `VIEW` on `yiggle.dynamic_form_wizard_submissions_export`) opens a dialog:
+**Download list** in the inbox toolbar (needs `VIEW` on `yiggle.dynamic_form_wizard_submissions_export`) opens a
+dialog:
 
 | Choice | Options |
 |--------|---------|

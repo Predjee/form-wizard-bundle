@@ -1,0 +1,119 @@
+// Pure state of the inbox: selection, paging and empty states. No Sulu or DOM imports, so node tests run it as is.
+
+export const DEBOUNCE_MS = 150;
+
+export const ALL_CHIP = 'all';
+
+/**
+ * The id one step up (delta -1) or down (+1) from the current one; stays at the first or last row instead of wrapping.
+ * Without a current selection, down starts at the first row and up at the last.
+ */
+export function moveSelection(ids, currentId, delta) {
+  if (ids.length === 0) {
+    return null;
+  }
+
+  const index = ids.indexOf(currentId);
+  if (index === -1) {
+    return delta < 0 ? ids[ids.length - 1] : ids[0];
+  }
+
+  return ids[Math.min(ids.length - 1, Math.max(0, index + delta))];
+}
+
+/** Rows of a next page appended; a row already shown (new submissions shift the pages) is not repeated. */
+export function appendPage(rows, nextRows) {
+  const seen = new Set(rows.map((row) => row.id));
+
+  return [...rows, ...nextRows.filter((row) => !seen.has(row.id))];
+}
+
+export function hasMore(rows, total) {
+  return rows.length < total;
+}
+
+/** The selection taken from the URL attribute; anything but a non-empty string means nobody is selected. */
+export function selectionFromAttribute(value) {
+  return typeof value === 'string' && value !== '' ? value : null;
+}
+
+/** Query string of the list request. */
+export function listQuery({ page, limit, chip, search }) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  if (chip && chip !== ALL_CHIP) {
+    query.set('chip', chip);
+  }
+  if (search) {
+    query.set('search', search);
+  }
+
+  return query.toString();
+}
+
+/**
+ * `'nobody'` when the form has no submissions at all, `'filtered'` when only the chip or search hides them,
+ * `null` when there are rows to show.
+ */
+export function emptyStateOf({ rows, counts, chip, search }) {
+  if (rows.length > 0) {
+    return null;
+  }
+
+  const all = counts.find((count) => count.key === ALL_CHIP);
+  if (!search && (chip === ALL_CHIP || !chip) && (all === undefined || all.count === 0)) {
+    return 'nobody';
+  }
+
+  return 'filtered';
+}
+
+const UNITS = [
+  ['year', 365 * 24 * 3600],
+  ['month', 30 * 24 * 3600],
+  ['week', 7 * 24 * 3600],
+  ['day', 24 * 3600],
+  ['hour', 3600],
+  ['minute', 60],
+];
+
+/** "3 hours ago" in the editor's language; under a minute reads "now". */
+export function relativeTime(iso, now, locale) {
+  const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
+  if (Number.isNaN(seconds)) {
+    return '';
+  }
+
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  for (const [unit, size] of UNITS) {
+    if (Math.abs(seconds) >= size) {
+      return format.format(Math.trunc(seconds / size), unit);
+    }
+  }
+
+  return format.format(0, 'second');
+}
+
+/**
+ * Runs `fn` once calls have paused for `ms`; `cancel()` drops a pending call, e.g. when the view unmounts.
+ * The timer functions are injectable so tests do not wait.
+ */
+export function debounce(fn, ms = DEBOUNCE_MS, timers = { setTimeout, clearTimeout }) {
+  let handle = null;
+  const debounced = (...args) => {
+    if (handle !== null) {
+      timers.clearTimeout(handle);
+    }
+    handle = timers.setTimeout(() => {
+      handle = null;
+      fn(...args);
+    }, ms);
+  };
+  debounced.cancel = () => {
+    if (handle !== null) {
+      timers.clearTimeout(handle);
+      handle = null;
+    }
+  };
+
+  return debounced;
+}

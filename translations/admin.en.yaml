@@ -516,6 +516,40 @@ yiggle_form_wizard:
       sent: 'Sent %date%'
       unsent: 'Not sent yet'
       not_applicable: 'Not paid'
+    inbox:
+      list: People
+      pane: 'Selected person'
+      search: 'Search by name, email or answer'
+      filters: 'Show'
+      chip:
+        all: Everything
+        to_do: 'To do'
+        awaiting_payment: 'Awaiting payment'
+        refunded: Refunded
+      to_do: 'To do'
+      without_email: 'No email address'
+      load_more: 'Load more'
+      load_error: 'The list could not be loaded. Reload the page to try again.'
+      pick_someone: 'Choose someone on the left to see their answers.'
+      back_to_list: 'Back to list'
+      download_list: 'Download list'
+      empty:
+        nobody: 'Nobody has filled in this form yet.'
+        put_online: 'Put online'
+        search: 'Nobody found for “{search}”.'
+        show_all: 'Show everything'
+        chip:
+          all: 'Nobody found.'
+          to_do: 'Nothing left to do.'
+          awaiting_payment: 'Nobody is awaiting payment.'
+          refunded: 'Nobody has been refunded.'
+          other: 'Nobody matches this filter.'
+      delete:
+        title: 'Delete this submission?'
+        consequence: 'The answers and uploaded files of {name} are deleted.'
+        irreversible: 'This cannot be undone.'
+        confirm: 'Delete submission'
+        error: 'The submission could not be deleted. Please try again.'
     resend:
       button: 'Send confirmation again'
       sent_all: 'The confirmation has been sent.'

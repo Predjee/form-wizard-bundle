@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\Inbox\RefundedSubmissionsInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
@@ -17,7 +18,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
  *
  * @extends ServiceEntityRepository<SubmissionPayment>
  */
-final class SubmissionPaymentRepository extends ServiceEntityRepository implements SubmissionPaymentRepositoryInterface, LatestPaymentStatusesInterface
+final class SubmissionPaymentRepository extends ServiceEntityRepository implements SubmissionPaymentRepositoryInterface, LatestPaymentStatusesInterface, RefundedSubmissionsInterface
 {
     public function __construct(ManagerRegistry $registry)
     {
@@ -83,6 +84,23 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
         }
 
         return $latest;
+    }
+
+    #[\Override]
+    public function refundedSubmissionsOf(string $formUuid): array
+    {
+        /** @var list<array{submission: string}> $rows */
+        $rows = $this->createQueryBuilder('p')
+            ->select('DISTINCT IDENTITY(p.submission) AS submission')
+            ->join('p.submission', 's')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->andWhere('p.status = :refunded')
+            ->setParameter('formUuid', $formUuid)
+            ->setParameter('refunded', PaymentStatus::Refunded->value)
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_column($rows, 'submission');
     }
 
     #[\Override]

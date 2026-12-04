@@ -191,11 +191,12 @@ answers those keys before Sulu's XML loader. The bundle tests run this setup in
 ## Own columns in the admin lists
 
 Add values to the forms list with a `Form\Application\Admin\WizardFormListColumnInterface` service and to the
-submissions list with a `Submission\Application\Admin\SubmissionListColumnInterface` service (both autoconfigured).
-The submissions hook gets a whole page at once, so it can load its data in one query; it returns the fields per
-submission uuid. Show them as a column by decorating the bundle's list service (key `fw_forms_list` or
-`fw_submissions_list`; `bin/console debug:container --tag=yiggle_form_wizard.admin.list` lists the service ids) and
-adding it after the bundle's columns:
+submissions list response with a `Submission\Application\Admin\SubmissionListColumnInterface` service (both
+autoconfigured). The submissions hook gets a whole page at once, so it can load its data in one query; it returns the
+fields per submission uuid. The *Submissions* tab is an inbox, not a table, so those fields arrive in the response of
+`GET /admin/api/fw/forms/{id}/submissions` but are not shown as columns. On the forms list, show a value as a column
+by decorating the bundle's list service (key `fw_forms_list`; `bin/console debug:container
+--tag=yiggle_form_wizard.admin.list` lists the service ids) and adding it after the bundle's columns:
 
 ```php
 #[AsDecorator('Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList')]

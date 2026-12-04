@@ -21,6 +21,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\Inbox\InboxFilters;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\ModifySubmissionMessage;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\RemoveSubmissionMessage;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
@@ -54,6 +55,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         private readonly TranslatorInterface $translator,
         private readonly SubmissionDetailBuilder $details,
         private readonly FormAccessInterface $formAccess,
+        private readonly InboxFilters $inboxFilters,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
     ) {
@@ -68,9 +70,13 @@ final class WizardSubmissionAdminController extends AbstractController implement
         $page = max(1, $request->query->getInt('page', 1));
         $limit = min(self::MAX_LIMIT, max(1, $request->query->getInt('limit', self::DEFAULT_LIMIT)));
         $search = trim($request->query->getString('search'));
-
-        $filter = SubmissionListFilter::fromQuery($request->query->all('filter'));
-        $result = $this->queries->findPageForForm($form->getUuid(), $page, $limit, $search !== '' ? $search : null, $filter);
+        $search = $search !== '' ? $search : null;
+        // The inbox sends a chip; Sulu-style `filter[...]` stays for other callers of this endpoint.
+        $chip = $request->query->getString('chip');
+        $filter = $chip !== ''
+            ? $this->inboxFilters->filterFor($chip, $form->getUuid())
+            : SubmissionListFilter::fromQuery($request->query->all('filter'));
+        $result = $this->queries->findPageForForm($form->getUuid(), $page, $limit, $search, $filter);
         $locale = $request->getLocale();
         $columns = $this->columns->for($result['items'], $locale);
 
@@ -85,6 +91,10 @@ final class WizardSubmissionAdminController extends AbstractController implement
             'page' => $page,
             'pages' => max(1, (int) ceil($result['total'] / $limit)),
             'limit' => $limit,
+            'counts' => $this->inboxFilters->counts($form->getUuid(), $search, $locale),
+            'form' => [
+                'published' => $form->isPublished(),
+            ],
         ]);
     }
 
@@ -146,7 +156,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
     }
 
     /**
-     * @return array<string, string|bool|null>
+     * @return array<string, string|int|bool|null>
      */
     private function row(WizardSubmissionInterface $submission, string $locale): array
     {
@@ -158,6 +168,9 @@ final class WizardSubmissionAdminController extends AbstractController implement
             'total' => $cents !== null && $cents > 0 ? \sprintf('%s %s', $submission->getCurrency() === 'EUR' ? '€' : $submission->getCurrency(), number_format($cents / 100, 2, ',', '.')) : null,
             'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
             'handled' => $submission->getHandledAt() !== null,
+            'amount' => $cents,
+            'currency' => $submission->getCurrency(),
+            'submissionStatus' => $submission->getStatus()->value,
         ];
     }
 }

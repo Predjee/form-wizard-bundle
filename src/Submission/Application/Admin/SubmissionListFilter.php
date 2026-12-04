@@ -13,13 +13,20 @@ final readonly class SubmissionListFilter
 {
     /**
      * @param list<SubmissionStatus> $statuses
+     * @param list<string>|null $uuids only these submissions; null does not restrict
      */
     public function __construct(
         public array $statuses = [],
         public ?\DateTimeImmutable $from = null,
         public ?\DateTimeImmutable $until = null,
         public ?bool $handled = null,
+        public ?array $uuids = null,
     ) {
+    }
+
+    public function matchesNothing(): bool
+    {
+        return $this->uuids === [];
     }
 
     /**

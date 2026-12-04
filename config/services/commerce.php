@@ -8,6 +8,7 @@ use Mollie\Api\MollieApiClient;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Admin\Inbox\RefundedSubmissionsInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
@@ -145,6 +146,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(FormPaymentSettingsRepositoryInterface::class, FormPaymentSettingsRepository::class);
     $services->alias(SubmissionPaymentRepositoryInterface::class, SubmissionPaymentRepository::class);
     $services->alias(LatestPaymentStatusesInterface::class, SubmissionPaymentRepository::class);
+    $services->alias(RefundedSubmissionsInterface::class, SubmissionPaymentRepository::class);
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);

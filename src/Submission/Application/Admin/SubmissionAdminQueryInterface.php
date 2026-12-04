@@ -19,4 +19,6 @@ interface SubmissionAdminQueryInterface
      * @return array{items: list<WizardSubmissionInterface>, total: int}
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array;
+
+    public function countForForm(string $formUuid, ?string $search, SubmissionListFilter $filter): int;
 }

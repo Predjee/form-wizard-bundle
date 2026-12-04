@@ -39,6 +39,7 @@ final class FormObjectPermissionFunctionalTest extends FunctionalTestCase
         yield 'webhook test message' => ['POST', '/admin/api/fw/forms/form-a/webhooks/hook/test'];
         yield 'webhook secret' => ['POST', '/admin/api/fw/forms/form-a/webhooks/hook/secret'];
         yield 'submissions list' => ['GET', '/admin/api/fw/forms/form-a/submissions'];
+        yield 'inbox chip and counts' => ['GET', '/admin/api/fw/forms/form-a/submissions?chip=to_do'];
         yield 'csv export' => ['GET', '/admin/api/fw/forms/form-a/submissions.csv'];
         yield 'export options' => ['GET', '/admin/api/fw/forms/form-a/export-options'];
         yield 'submission detail' => ['GET', '/admin/api/fw/submissions/submission-a'];
