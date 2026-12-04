@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Validation;
 
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Validation\PaymentDefinitionCheck;
@@ -22,6 +23,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 
 final class WizardDefinitionValidatorTest extends TestCase
@@ -257,6 +259,87 @@ final class WizardDefinitionValidatorTest extends TestCase
         );
     }
 
+    public function testFieldsHoldingTheirRoleOnceHaveNoProblems(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'country', CoreFieldType::COUNTRY, [
+            'role' => 'billing_country',
+        ]);
+        $this->addField($form, 'company', 'text', [
+            'role' => 'company_name',
+        ]);
+        $this->addField($form, 'vat', 'text', [
+            'role' => 'vat_number',
+        ]);
+
+        self::assertSame([], $this->validator()->validate($form));
+    }
+
+    public function testARoleIsHeldByOneFieldOnly(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'vat', 'text', [
+            'role' => 'vat_number',
+        ]);
+        $this->addField($form, 'vat_again', 'text', [
+            'role' => 'vat_number',
+        ]);
+
+        self::assertSame(
+            ['Field "vat" in step "Details" and field "vat_again" in step "Details" are both used for the same details; only one field can be.'],
+            $this->validator()->validate($form),
+        );
+    }
+
+    public function testARoleMustFitTheFieldType(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'other_email', 'email', [
+            'role' => 'billing_country',
+        ]);
+        $this->addField($form, 'what', 'text', [
+            'role' => 'favourite_colour',
+        ]);
+
+        self::assertSame([
+            'Field "other_email" in step "Details" is used for details this kind of field cannot hold.',
+            'Field "what" in step "Details" is used for details this kind of field cannot hold.',
+        ], $this->validator()->validate($form));
+    }
+
+    public function testARowFieldCannotHoldARole(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'people', CoreFieldType::REPEATABLE_GROUP, [
+            'rowFields' => [[
+                'name' => 'vat',
+                'type' => 'text',
+                'label' => 'VAT number',
+                'role' => 'vat_number',
+            ]],
+        ]);
+
+        self::assertSame(
+            ['Row field "vat" of field "people" in step "Details" is used for business or tax details, which a field inside a group cannot be.'],
+            $this->validator()->validate($form),
+        );
+    }
+
+    public function testACountryRuleMustNameAKnownCountry(): void
+    {
+        $form = $this->validForm();
+        $this->addField($form, 'country', CoreFieldType::COUNTRY);
+        $this->addField($form, 'note', 'text');
+        $this->stepFields($form)['note']->setConditions(new ConditionSet(rules: [
+            new ConditionRule(new ConditionFieldReference('step-1', 'country'), ConditionOperator::IsOneOf, ['BE', 'XX']),
+        ]));
+
+        self::assertSame(
+            ['A rule of field "note" in step "Details" refers to the option "XX" of "country", which no longer exists.'],
+            $this->validator()->validate($form),
+        );
+    }
+
     private function validator(): WizardDefinitionValidator
     {
         $plain = $this->createStub(WizardFieldTypeHandlerInterface::class);
@@ -265,6 +348,7 @@ final class WizardDefinitionValidatorTest extends TestCase
             'text' => $plain,
             'email' => $plain,
             'choice' => $plain,
+            CoreFieldType::COUNTRY => new CountryFieldTypeHandler(new IdentityTranslator()),
             CoreFieldType::REPEATABLE_GROUP => $plain,
             'priced' => $priced,
         ];

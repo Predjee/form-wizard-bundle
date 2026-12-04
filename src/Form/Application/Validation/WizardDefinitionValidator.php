@@ -9,6 +9,8 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldRole;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -87,6 +89,7 @@ final readonly class WizardDefinitionValidator
     {
         $problems = [];
         $hasPrices = false;
+        $roles = [];
 
         foreach ($form->getOrderedSteps() as $step) {
             $stepLabel = \sprintf('step "%s"', $step->getTitle());
@@ -108,6 +111,7 @@ final readonly class WizardDefinitionValidator
                 if (trim($field->getLabel() ?? '') === '') {
                     $problems[] = \sprintf('%s has no label.', ucfirst($label));
                 }
+                $problems = [...$problems, ...$this->roleProblems($config['role'] ?? null, $field->getType(), $label, $roles)];
                 $conditionProblems = $this->conditionProblems($stepField->getConditions(), $fields, $label);
                 $problems = [...$problems, ...$conditionProblems];
                 if ($conditionProblems === [] && $stepField->isRequired() && ContradictoryConditions::contradict($stepField->getConditions())) {
@@ -133,6 +137,9 @@ final readonly class WizardDefinitionValidator
                 }
                 foreach ($rowNames as $rowName => $row) {
                     $rowLabel = \sprintf('row field "%s" of %s', $rowName, $label);
+                    if (($row['role'] ?? '') !== '') {
+                        $problems[] = \sprintf('%s is used for business or tax details, which a field inside a group cannot be.', ucfirst($rowLabel));
+                    }
                     if (! \is_string($row['label'] ?? null) || trim($row['label']) === '') {
                         $problems[] = \sprintf('%s has no label.', ucfirst($rowLabel));
                     }
@@ -197,6 +204,28 @@ final readonly class WizardDefinitionValidator
     }
 
     /**
+     * @param array<string, string> $roles labels of the fields that already hold a role, by role
+     * @return list<string>
+     */
+    private function roleProblems(mixed $value, string $type, string $label, array &$roles): array
+    {
+        if ($value === null || $value === '') {
+            return [];
+        }
+
+        $role = FieldRole::fromConfig($value);
+        if ($role === null || ! $role->fitsType($type)) {
+            return [\sprintf('%s is used for details this kind of field cannot hold.', ucfirst($label))];
+        }
+        if (isset($roles[$role->value])) {
+            return [\sprintf('%s and %s are both used for the same details; only one field can be.', ucfirst($roles[$role->value]), $label)];
+        }
+        $roles[$role->value] = $label;
+
+        return [];
+    }
+
+    /**
      * Option values per field, or null for fields without a fixed list of options.
      *
      * @return array<string, array<string, array{options: list<string>|null}>>
@@ -208,6 +237,10 @@ final readonly class WizardDefinitionValidator
             foreach ($step->getStepFields() as $stepField) {
                 $config = $stepField->getField()->getConfig();
                 $options = null;
+                $handler = $this->fieldTypes->has($stepField->getField()->getType()) ? $this->fieldTypes->get($stepField->getField()->getType()) : null;
+                if ($handler instanceof FixedOptionsFieldTypeInterface) {
+                    $options = $handler->getFixedOptionValues();
+                }
                 if (\is_array($config['options'] ?? null)) {
                     $options = [];
                     foreach ($config['options'] as $option) {

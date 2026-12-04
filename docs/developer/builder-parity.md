@@ -56,6 +56,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Name (`name`, unique, key of stored answers) | FW-906, FW-909 | Done |
 | Width (`width`: 100%, 75%, 66%, 50%, 33%, 25%) | FW-906 | Done |
 | Required (`required`) | FW-906 | Done |
+| Used for (`role`: `billing_country`, `company_name`, `vat_number`; one field per role, top-level fields only) | FW-988a | Done |
 | Include in mail to us (`includeInAdminMail`) | FW-906 | Done |
 | Include in mail to the customer (`includeInCustomerMail`) | FW-906 | Done |
 | Field conditions, *When to show this field?* (`conditions`, all/any) | FW-907 | Done |
@@ -71,6 +72,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Text (`text`) | shared settings only | FW-906 | Done |
 | Email (`email`) | shared settings only | FW-906 | Done |
 | Phone (`tel`) | shared settings only | FW-906 | Done |
+| Country (`country`) | `help`, `role` (`billing_country`); options come with the type | FW-988a | Done |
 | Text area (`textarea`) | `rows` | FW-906 | Done |
 | Number (`number`) | `min`, `max`, `step` | FW-906 | Done |
 | Whole number (`integer`) | `min`, `max` | FW-906 | Done |

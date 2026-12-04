@@ -191,6 +191,7 @@ yiggle_form_wizard:
         missing_label: 'Een veld in stap "{step}" heeft geen label.'
         missing_label_in_group: 'Een veld in de groep "{field}" heeft geen label.'
         duplicate_name: 'Twee velden in stap "{step}" hebben de naam "{name}". Elk veld heeft een eigen naam nodig.'
+        duplicate_role: 'Veld "{field}" wordt voor dezelfde gegevens gebruikt als een eerder veld. Kies "Gebruikt voor" bij maar één veld.'
         duplicate_name_in_group: 'Twee velden in de groep "{field}" hebben de naam "{name}". Elk veld heeft een eigen naam nodig.'
         broken_condition: 'De zichtbaarheidsregel van "{owner}" gebruikt een veld of keuze die niet meer eerder in het formulier staat.'
         broken_option_condition: 'De regel van de keuze "{option}" in "{field}" gebruikt een veld of keuze die niet meer eerder in het formulier staat.'
@@ -340,6 +341,7 @@ yiggle_form_wizard:
         textarea: 'Tekstveld (meerdere regels)'
         email: E-mailadres
         tel: Telefoonnummer
+        country: Land
         date: Datum
         integer: 'Getal (heel)'
         number: 'Getal (decimal)'
@@ -386,6 +388,15 @@ yiggle_form_wizard:
         admin_mail: 'In de mail aan ons'
         admin_mail_link: 'Als downloadlink (alleen voor beheerders)'
         admin_mail_attachment: 'Als bijlage'
+      country:
+        help: Helptekst
+      role:
+        label: 'Gebruikt voor'
+        info: 'Laat betalingen dit antwoord lezen, bijvoorbeeld om de juiste btw te rekenen. Gebruik elke keuze bij maar één veld.'
+        none: 'Niets anders'
+        billing_country: Factuurland
+        company_name: Bedrijfsnaam
+        vat_number: Btw-nummer
       tel:
         placeholder: Placeholder
         help: Helptekst

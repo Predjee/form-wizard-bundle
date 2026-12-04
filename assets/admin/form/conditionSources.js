@@ -135,12 +135,17 @@ function visitWithOptions(field, location, sourcesByKey, visit) {
   });
 }
 
-export function optionsOf(source, valueKind, labels) {
+// `choices` are the values a field type brings itself (only country codes so far), named in the admin language.
+export function optionsOf(source, valueKind, labels, choices = null) {
   if (valueKind === 'yes_no') {
     return [
       { value: '1', label: source.data.yesLabel || labels.yes },
       { value: '0', label: source.data.noLabel || labels.no },
     ];
+  }
+
+  if (valueKind === 'options' && Array.isArray(choices)) {
+    return choices.map((value) => ({ value, label: regionName(value) }));
   }
 
   if (valueKind !== 'options' || !Array.isArray(source.data.options)) {
@@ -174,7 +179,7 @@ export function ruleIssue(rule, sourcesByKey, fieldTypes, labels) {
 
   const valueKind = fieldTypes[source.type]?.values;
   if (valueKind === 'options' || valueKind === 'yes_no') {
-    const known = new Set(optionsOf(source, valueKind, labels).map((option) => option.value));
+    const known = new Set(optionsOf(source, valueKind, labels, fieldTypes[source.type]?.choices).map((option) => option.value));
     if (values.some((value) => !known.has(String(value)))) {
       return 'missing_option';
     }
@@ -187,4 +192,16 @@ export function canNeverMatch(conditions, issues) {
   const missing = issues.map((issue) => issue === 'missing_field');
 
   return conditions.match === 'any' ? missing.length > 0 && missing.every(Boolean) : missing.some(Boolean);
+}
+
+let regionNames = null;
+
+function regionName(code) {
+  try {
+    regionNames ??= new Intl.DisplayNames([globalThis.document?.documentElement?.lang || 'en'], { type: 'region' });
+
+    return regionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
 }

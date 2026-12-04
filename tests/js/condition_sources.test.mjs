@@ -86,3 +86,14 @@ test('detects conditions that can never match', () => {
   assert.equal(canNeverMatch({ match: 'any' }, [null, 'missing_field']), false);
   assert.equal(canNeverMatch({ match: 'any' }, ['missing_field']), true);
 });
+
+test('a field type with options of its own offers them named in the admin language', () => {
+  const countries = [{ id: 'c', title: 'Where', fields: [{ name: 'country', label: 'Country', type: 'country' }, { name: 'next', type: 'text' }] }];
+  const types = { country: { operators: ['is', 'is_one_of'], values: 'options', choices: ['NL', 'BE'] } };
+  const source = byKey(earlierSources(countries, { step: 0, field: 1 })).get('c::country');
+
+  assert.deepEqual(optionsOf(source, 'options', labels, types.country.choices), [{ value: 'NL', label: 'Netherlands' }, { value: 'BE', label: 'Belgium' }]);
+  const sources = new Map([['c::country', source]]);
+  assert.equal(ruleIssue({ field: { step: 'c', name: 'country' }, operator: 'is_one_of', value: ['BE'] }, sources, types, labels), null);
+  assert.equal(ruleIssue({ field: { step: 'c', name: 'country' }, operator: 'is', value: 'XX' }, sources, types, labels), 'missing_option');
+});

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Submission\Application\FieldValue;
 
 use Symfony\Component\Translation\TranslatableMessage;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
 
@@ -17,6 +18,10 @@ final readonly class FieldValueMapper
 
     public function map(WizardField $field, mixed $value): mixed
     {
+        if ($field->getType() === CoreFieldType::COUNTRY) {
+            return CountryName::fromValue($value);
+        }
+
         $config = $field->getConfig();
         $options = is_array($config['options'] ?? null) ? $config['options'] : [];
         $rowFields = $config['rowFields'] ?? [];
@@ -31,6 +36,10 @@ final readonly class FieldValueMapper
      */
     public function mapFromConfig(mixed $value, array $config, array $options = [], array $rowFields = []): mixed
     {
+        if (($config['type'] ?? null) === CoreFieldType::COUNTRY) {
+            return CountryName::fromValue($value);
+        }
+
         return $this->resolve($value, $config, $options, $rowFields);
     }
 

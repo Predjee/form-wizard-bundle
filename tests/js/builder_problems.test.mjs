@@ -137,3 +137,12 @@ test('save results reach the listeners and Sulu still gets the original outcome'
   assert.deepEqual(outcomes, [{ detail: 'No' }, 'second', null, 'second', 'second']);
   assert.doesNotThrow(() => onSaveResult(null, () => {})());
 });
+
+test('a role held by a second field anywhere in the form is reported', () => {
+  const steps = valid();
+  steps[0].fields[1].role = 'vat_number';
+  steps[1].fields.push({ id: 'f5', type: 'text', name: 'vat', label: 'VAT', role: 'vat_number' });
+  steps[1].fields.push({ id: 'f6', type: 'text', name: 'company', label: 'Company', role: 'company_name' });
+
+  assert.deepEqual(problems(steps), [['duplicate_role', 1, 1, null]]);
+});

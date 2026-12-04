@@ -22,6 +22,8 @@ final class CoreFieldType
 
     public const string CONTENT_BLOCK = 'content_block';
 
+    public const string COUNTRY = 'country';
+
     public const string DATE = 'date';
 
     public const string EMAIL = 'email';

@@ -19,6 +19,8 @@ export function definitionProblems(steps, types, fieldTypes) {
   const list = Array.isArray(steps) ? steps : [];
   const statuses = conditionStatuses(list, fieldTypes);
   const isBroken = (step, field = null, row = null, option = null) => statuses.of(step, field, row, option)?.broken === true;
+  // One field per role in the whole form, like the server's role check.
+  const roles = new Set();
 
   return list.flatMap((step, stepIndex) => {
     const problems = [];
@@ -36,6 +38,13 @@ export function definitionProblems(steps, types, fieldTypes) {
 
     fields.forEach((field, fieldIndex) => {
       fieldProblems(field, (option) => isBroken(stepIndex, fieldIndex, null, option)).forEach(([kind, extra]) => add(kind, fieldIndex, null, extra));
+      const role = textOf(field?.role);
+      if (role !== '') {
+        if (roles.has(role)) {
+          add('duplicate_role', fieldIndex);
+        }
+        roles.add(role);
+      }
 
       if (!rowFieldsSchema(types, field?.type)) {
         return;

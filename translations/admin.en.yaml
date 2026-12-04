@@ -191,6 +191,7 @@ yiggle_form_wizard:
         missing_label: 'A field in step "{step}" has no label.'
         missing_label_in_group: 'A field in the group "{field}" has no label.'
         duplicate_name: 'Two fields in step "{step}" have the name "{name}". Every field needs its own name.'
+        duplicate_role: 'Field "{field}" is used for the same details as an earlier field. Choose "Used for" on one field only.'
         duplicate_name_in_group: 'Two fields in the group "{field}" have the name "{name}". Every field needs its own name.'
         broken_condition: 'The visibility rule of "{owner}" uses a field or option that no longer comes earlier in the form.'
         broken_option_condition: 'The rule of the choice "{option}" in "{field}" uses a field or option that no longer comes earlier in the form.'
@@ -340,6 +341,7 @@ yiggle_form_wizard:
         textarea: 'Text field (multiple lines)'
         email: 'Email address'
         tel: 'Phone number'
+        country: Country
         date: Date
         integer: 'Number (integer)'
         number: 'Number (decimal)'
@@ -386,6 +388,15 @@ yiggle_form_wizard:
         admin_mail: 'In the mail to us'
         admin_mail_link: 'As download link (admins only)'
         admin_mail_attachment: 'As attachment'
+      country:
+        help: 'Help text'
+      role:
+        label: 'Used for'
+        info: 'Lets payments read this answer, for example to apply the right VAT. Use each option on one field only.'
+        none: 'Nothing else'
+        billing_country: 'Billing country'
+        company_name: 'Company name'
+        vat_number: 'VAT number'
       tel:
         placeholder: Placeholder
         help: 'Help text'

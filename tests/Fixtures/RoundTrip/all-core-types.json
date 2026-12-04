@@ -37,6 +37,22 @@
                         "placeholder": "+31 6 12345678"
                     },
                     {
+                        "type": "country",
+                        "name": "country",
+                        "label": "Country",
+                        "width": 33,
+                        "required": true,
+                        "role": "billing_country",
+                        "help": "Where we send the invoice"
+                    },
+                    {
+                        "type": "text",
+                        "name": "vatNumber",
+                        "label": "VAT number",
+                        "width": 33,
+                        "role": "vat_number"
+                    },
+                    {
                         "type": "textarea",
                         "name": "message",
                         "label": "Message",
@@ -213,7 +229,9 @@
                 "email": "ada@example.test",
                 "age": 36,
                 "source": "web",
-                "terms": true
+                "terms": true,
+                "country": "BE",
+                "vatNumber": "BE0123456789"
             },
             "0192e7a0-0000-7000-8000-00000000a002": {
                 "newsletter": true,

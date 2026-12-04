@@ -68,6 +68,7 @@ final readonly class SampleSubmissionFactory
             'integer', 'number' => 1,
             'date' => $this->clock->now()->format('Y-m-d'),
             'tel' => '0612345678',
+            'country' => 'NL',
             'wizard_repeatable_group' => [$this->row(\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [], $email)],
             default => $this->translator->trans('yiggle_form_wizard.mail.test_mail.sample', [
                 '%field%' => $label ?: $type,

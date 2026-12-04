@@ -100,6 +100,7 @@ way. The block editor will disappear in a later major version.
 |------------|------------|
 | Text, Multi-line text | Names, remarks. Limited to 255 and 5000 characters. |
 | E-mail, Phone | Contact details. The e-mail field can receive the customer mail. |
+| Country | A list of all countries in the visitor's language, EU countries first. Mails and exports show the country's name. |
 | Date, Whole number, Decimal number | Birth dates, ages, amounts; numbers can have a minimum and maximum. |
 | Checkbox | Consent, yes/no without a price. |
 | Checkbox with price, Yes/no with price | Optional extras, for example a medal for € 3. |
@@ -122,6 +123,11 @@ its label (`Your e-mail` becomes `your_e_mail`, unique within the form) and foll
 Once a form has submissions a saved name is read-only, because the answers already sent stay stored under it. *Change
 anyway* first shows how many submissions answered the field and which visibility rules, mails, prefill link and
 webhooks use it.
+
+With payments turned on, a country field and a text field have the setting **Used for**: *Billing country* on a country
+field, *Company name* or *VAT number* on a text field. Payments read these answers, for example to charge the right VAT.
+Each choice can be used by one field in the form, and not by a field inside a repeatable group; the problems overview
+says so before saving.
 
 ### Repeatable groups
 

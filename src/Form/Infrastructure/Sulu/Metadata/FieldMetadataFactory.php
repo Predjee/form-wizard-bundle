@@ -13,6 +13,7 @@ use Yiggle\FormWizardBundle\Form\Application\Pricing\NoTaxRatePercentages;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldRole;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
@@ -69,6 +70,10 @@ final readonly class FieldMetadataFactory
 
         if ($handler instanceof PriceAwareFieldTypeHandlerInterface && $this->commerce->isEnabled()) {
             $this->addVatFields($fieldType, $locale);
+        }
+
+        if ($prefillable && $this->commerce->isEnabled() && FieldRole::forType($key) !== []) {
+            $this->addRoleField($fieldType, FieldRole::forType($key), $locale);
         }
 
         if ($prefillable && $handler instanceof PrefillableFieldTypeInterface) {
@@ -212,6 +217,29 @@ final readonly class FieldMetadataFactory
         $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "zero" || vatRate == "0"');
         $exclusive->setColSpan(6);
         $typeForm->addItem($exclusive);
+    }
+
+    /**
+     * @param list<FieldRole> $roles
+     */
+    private function addRoleField(FormMetadata $typeForm, array $roles, string $locale): void
+    {
+        $role = new FieldMetadata('role');
+        $role->setType('single_select');
+        $role->setLabel($this->translator->trans('yiggle_form_wizard.form.field.role.label', [], 'admin', $locale), $locale);
+        $role->setDescription($this->translator->trans('yiggle_form_wizard.form.field.role.info', [], 'admin', $locale), $locale);
+        $role->setColSpan(12);
+        $values = new OptionMetadata();
+        $values->setName('values');
+        $values->setType('collection');
+        foreach (['', ...array_map(static fn (FieldRole $role): string => $role->value, $roles)] as $value) {
+            $option = new OptionMetadata();
+            $option->setName($value);
+            $option->setTitle($this->translator->trans('yiggle_form_wizard.form.field.role.' . ($value === '' ? 'none' : $value), [], 'admin', $locale), $locale);
+            $values->addValueOption($option);
+        }
+        $role->addOption($values);
+        $typeForm->addItem($role);
     }
 
     private function addPrefillFields(FormMetadata $typeForm, string $locale, bool $lockable): void

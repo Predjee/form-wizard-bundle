@@ -19,6 +19,8 @@ yiggle_form_wizard:
         max: 'Maximum must be less than'
     choice:
       select_option: 'Make your choice...'
+    country:
+      select: 'Choose a country...'
     receipt:
       checkbox_label: 'Yes'
       radio_yes: 'Yes'

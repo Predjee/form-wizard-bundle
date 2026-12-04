@@ -52,7 +52,7 @@ final readonly class ExportFilterFactory
                 'label' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $status->value, [], 'yiggle_form_wizard', $locale),
             ], array_values($statuses)),
             'defaultStatuses' => $hasPayment ? [SubmissionStatus::Completed->value] : [],
-            'fields' => array_values($this->fields($form)),
+            'fields' => array_values($this->fields($form, $locale)),
         ];
     }
 
@@ -120,7 +120,7 @@ final readonly class ExportFilterFactory
     /**
      * @return array<string, FilterField>
      */
-    private function fields(WizardFormInterface $form): array
+    private function fields(WizardFormInterface $form, ?string $locale = null): array
     {
         $types = $this->conditionFields->all();
         $fields = [];
@@ -132,7 +132,7 @@ final readonly class ExportFilterFactory
                 $config = $field->getConfig();
 
                 if ($field->getType() !== self::REPEATABLE_GROUP) {
-                    $this->addField($fields, $types, $step->getUuid(), $step->getTitle(), null, null, $field->getName(), $label, $field->getType(), $config);
+                    $this->addField($fields, $types, $locale, $step->getUuid(), $step->getTitle(), null, null, $field->getName(), $label, $field->getType(), $config);
                     continue;
                 }
 
@@ -142,7 +142,7 @@ final readonly class ExportFilterFactory
                     }
                     $rowLabel = \is_string($rowField['label'] ?? null) && $rowField['label'] !== '' ? $rowField['label'] : $rowField['name'];
                     /** @var array<string, mixed> $rowField */
-                    $this->addField($fields, $types, $step->getUuid(), $step->getTitle(), $field->getName(), $label, $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
+                    $this->addField($fields, $types, $locale, $step->getUuid(), $step->getTitle(), $field->getName(), $label, $rowField['name'], $label . ' › ' . $rowLabel, $rowField['type'], $rowField);
                 }
             }
         }
@@ -152,10 +152,10 @@ final readonly class ExportFilterFactory
 
     /**
      * @param array<string, FilterField> $fields
-     * @param array<string, array{operators: list<string>, values: string}> $types
+     * @param array<string, array{operators: list<string>, values: string, choices?: list<string>}> $types
      * @param array<string, mixed> $config
      */
-    private function addField(array &$fields, array $types, string $step, string $stepTitle, ?string $group, ?string $groupLabel, string $name, string $label, string $type, array $config): void
+    private function addField(array &$fields, array $types, ?string $locale, string $step, string $stepTitle, ?string $group, ?string $groupLabel, string $name, string $label, string $type, array $config): void
     {
         $operators = $types[$type]['operators'] ?? [];
         if ($operators === []) {
@@ -174,7 +174,7 @@ final readonly class ExportFilterFactory
             'type' => $type,
             'operators' => $operators,
             'values' => $types[$type]['values'],
-            'options' => $this->choices($types[$type]['values'], $config),
+            'options' => $locale !== null && isset($types[$type]['choices']) ? $this->conditionFields->fixedOptions($type, $locale) : $this->choices($types[$type]['values'], $config),
         ];
     }
 
