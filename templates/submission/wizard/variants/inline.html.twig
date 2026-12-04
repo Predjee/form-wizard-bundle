@@ -10,7 +10,7 @@
         {% include '@YiggleFormWizard/submission/wizard/_step_intro.html.twig' with { step: currentStepEntity, stepIndex: stepIndex, stepCount: stepCount } only %}
         {% include '@YiggleFormWizard/submission/wizard/_fields.html.twig' with { form: form } only %}
         {% if showReceipt %}
-            {% include '@YiggleFormWizard/submission/wizard/_sidebar.html.twig' with { receipt: receipt } only %}
+            {% include '@YiggleFormWizard/submission/wizard/_sidebar.html.twig' with { receipt: receipt, wizard: wizard } only %}
         {% endif %}
         {% include '@YiggleFormWizard/submission/wizard/_actions.html.twig' with { form: form, wizard: wizard } only %}
     </div>

@@ -50,6 +50,23 @@ changes nothing.
 Text needs a contrast of at least 4.5:1 against its background (WCAG 2.2 AA). When you change `--yw-primary`, check
 `--yw-on-primary` against it and `--yw-primary-text` against white; the defaults pass.
 
+## Order summary
+
+The cost overview next to the form, on the payment page and after sending uses the same tokens:
+
+| Token | Used for |
+|---|---|
+| `--yw-text`, `--yw-muted` | Lines and totals; subtotal, VAT lines and the reverse-charge note |
+| `--yw-border` | Dividers between lines, groups and the total; border of a message |
+| `--yw-primary-text` | Discount lines |
+| `--yw-bg` | Background of a message such as "A price changed" |
+| `--yw-danger`, `--yw-danger-bg`, `--yw-danger-border` | Messages the visitor must act on: sold out, VAT number not valid |
+| `--yw-radius-md` | Corners of a message |
+
+To change its wording or layout, override one of its Twig blocks (`order_summary_lines`, `order_summary_tax_lines`,
+`order_summary_total` and others); the list is in
+[Templates and styling](../developer/extending/templates.md#order-summary).
+
 ## Your CSS wins
 
 The stylesheet sits in three cascade layers, `yiggle.tokens`, `yiggle.base` and `yiggle.components`. CSS outside a
@@ -75,5 +92,7 @@ selectors.
 - Buttons and links are at least `--yw-target-min` high.
 - Screen readers hear the new total when the receipt changes; the amounts use equal-width digits, so the receipt
   does not jump.
+- Amounts are formatted on the server in the form's language, so a Dutch form shows `€ 12,50` and an English one
+  `€12.50`.
 - The stylesheet and the bundle's scripts need no inline styles or scripts, so they work under a strict
   Content Security Policy.

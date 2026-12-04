@@ -1239,6 +1239,71 @@
     }
 
     /* ==========================================================================
+       Order summary: also outside the shell, on the payment retry page
+       ========================================================================== */
+
+    .yw-order-summary {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .yw-order-summary .yw-receipt-lines {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .yw-order-summary .yw-receipt-line,
+    .yw-order-summary .yw-receipt-total {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .yw-order-summary .yw-receipt-vat dt,
+    .yw-order-summary .yw-receipt-vat dd {
+        margin: 0;
+    }
+
+    .yw-order-summary-discount {
+        color: var(--yw-primary-text);
+    }
+
+    .yw-order-summary-note {
+        margin: 0 0 0.75rem;
+        color: var(--yw-muted);
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .yw-order-summary-notices {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .yw-order-summary-notice {
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid var(--yw-border);
+        border-radius: var(--yw-radius-md);
+        background: var(--yw-bg);
+        color: var(--yw-text);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .yw-order-summary-notice-blocking {
+        border-color: var(--yw-danger-border);
+        background: var(--yw-danger-bg);
+        color: var(--yw-danger);
+    }
+
+    .yw-order-summary-notice:focus-visible {
+        outline: 2px solid var(--yw-primary);
+        outline-offset: 2px;
+    }
+
+    /* ==========================================================================
        Mobile receipt
        ========================================================================== */
 

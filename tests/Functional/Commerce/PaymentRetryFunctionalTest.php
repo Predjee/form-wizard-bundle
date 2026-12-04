@@ -7,12 +7,18 @@ namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
 use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailLogInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
@@ -38,6 +44,22 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $this->client->submit($crawler->selectButton('Pay')->form());
         self::assertResponseRedirects('https://payments.example/checkout', 303);
         self::assertSame([$submission->getUuid()], $this->provider()->startedSubmissions);
+    }
+
+    public function testRetryPageShowsTheOrderSummaryOfTheStoredOrder(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Failed);
+        $tax = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic);
+        $this->em->persist(new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 826, 174, 1000, $tax)], new \DateTimeImmutable()));
+        $this->em->flush();
+
+        $this->client->request('GET', $this->url($submission));
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main .yw-order-summary', 'Ticket');
+        self::assertSelectorTextContains('main .yw-order-summary .yw-receipt-vat', 'VAT 21%');
+        self::assertSelectorTextContains('main .yw-order-summary .yw-receipt-total-value', '10.00');
+        self::assertSelectorNotExists('main .yw-page-amount');
     }
 
     public function testLinkUsesTheHostOfTheFormPage(): void

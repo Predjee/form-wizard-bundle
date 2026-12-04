@@ -15,7 +15,7 @@
         </div>
 
         {% if hasReceipt %}
-            {% include '@YiggleFormWizard/submission/wizard/_sidebar.html.twig' with { receipt: receipt } only %}
+            {% include '@YiggleFormWizard/submission/wizard/_sidebar.html.twig' with { receipt: receipt, wizard: wizard } only %}
         {% endif %}
     </div>
 

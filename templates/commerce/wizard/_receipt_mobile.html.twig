@@ -1,10 +1,14 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
-<details class="{{ yw_class('receipt_mobile') }}">
+{% set wizard = wizard|default(null) %}
+{% set locale = wizard ? form_wizard_locale(wizard) : null %}
+{# Opened when the visitor must act on a message, so it is seen and can take focus. #}
+{% set mustAct = wizard and form_wizard_order_notices(wizard, receipt)|filter(notice => notice.kind.blocking) is not empty %}
+<details class="{{ yw_class('receipt_mobile') }}"{% if mustAct %} open{% endif %}>
     <summary class="{{ yw_class('receipt_mobile_summary') }}">
         <span>{{ 'yiggle_form_wizard.form.receipt.mobile_toggle'|trans }}</span>
-        <span class="{{ yw_class('receipt_total_value') }}" id="wizard-receipt-container-mobile">{{ (receipt.totalInCents / 100)|format_currency(receipt.currency) }}</span>
+        <span class="{{ yw_class('receipt_total_value') }}" id="wizard-receipt-container-mobile">{{ (receipt.totalCents / 100)|format_currency(receipt.currency, {}, locale) }}</span>
     </summary>
     <div class="{{ yw_class('receipt_mobile_body') }}" id="wizard-receipt-mobile-body">
-        {% include '@YiggleFormWizard/commerce/wizard/_receipt.html.twig' with { receipt: receipt, compact: true } only %}
+        {% include '@YiggleFormWizard/commerce/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard, compact: true } only %}
     </div>
 </details>

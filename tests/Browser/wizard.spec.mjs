@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { createForm, expectAccessible, logInToAdmin, withStrictCsp } from './support.mjs';
+import { createForm, createPricedForm, expectAccessible, logInToAdmin, withStrictCsp } from './support.mjs';
 
 // The page comes from tests/Browser/host: a Twig page that embeds the form with form_wizard(), as a host does.
 // It runs under the strict CSP of ADR 020, with an axe check on every state the visitor sees.
@@ -36,5 +36,29 @@ test('a visitor completes a two-step form inside its Turbo frame', async ({ page
   await expect(frame.getByText('Thank you')).toBeVisible();
   await expectAccessible(page, wizard, 'the success message');
   expect(await page.evaluate(() => window.fwSamePage)).toBe(true);
+  expect(cspViolations).toEqual([]);
+});
+
+// FW-985: the server renders the order summary and streams it; the total reaches screen readers through the live region.
+test('the order summary announces a new total without breaking the CSP', async ({ page }) => {
+  await logInToAdmin(page);
+  const id = await createPricedForm(page, 'Browser smoke order summary', [['Adult', 25], ['Child', 12.5]]);
+  await page.context().clearCookies();
+
+  const cspViolations = await withStrictCsp(page);
+  const wizard = `turbo-frame#wizard-frame-${id}`;
+  await page.goto(`/fw-browser-smoke/${id}`);
+  const frame = page.locator(wizard);
+  await expect(frame.locator('.yw-order-summary').first()).toBeVisible();
+
+  await frame.getByLabel('Adult').check();
+  const announcer = page.locator('#wizard-receipt-announcer');
+  await expect(announcer).toHaveAttribute('aria-live', 'polite');
+  await expect(announcer).toContainText('25.00');
+
+  await frame.getByLabel('Child').check();
+  await expect(announcer).toContainText('12.50');
+  await expect(frame.locator('#wizard-receipt-container .yw-receipt-total-value')).toContainText('12.50');
+  await expectAccessible(page, wizard, 'the order summary after a live update');
   expect(cspViolations).toEqual([]);
 });

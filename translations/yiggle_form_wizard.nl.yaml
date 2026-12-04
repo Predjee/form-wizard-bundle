@@ -30,6 +30,16 @@ yiggle_form_wizard:
       subtotal: 'Subtotaal excl. btw'
       vat_rate: 'Btw %rate%%'
       vat_exempt: 'Vrijgesteld van btw'
+    order_summary:
+      vat_rate_country: 'Btw %rate%% (%country%)'
+      vat_reverse_charge: 'Btw verlegd'
+      reverse_charge_note: 'Btw verlegd: je draagt de btw af in je eigen land.'
+      notice:
+        vat_number_checking: 'Je btw-nummer wordt gecontroleerd…'
+        vat_number_invalid: 'Dit btw-nummer kon niet worden bevestigd, dus rekenen we btw. Controleer het nummer of ga verder als particulier.'
+        sold_out: 'Een van je keuzes is uitverkocht. Kies iets anders om verder te gaan.'
+        sold_out_named: '%item% is uitverkocht. Kies iets anders om verder te gaan.'
+        price_changed: 'Een prijs is gewijzigd sinds je deze pagina opende. Controleer het totaal voordat je verdergaat.'
     value:
       'yes': Ja
       'no': Nee

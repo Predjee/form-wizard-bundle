@@ -17,6 +17,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
@@ -35,6 +36,7 @@ final class PaymentRetryController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
         private readonly PaymentMailTypes $mailTypes,
+        private readonly StoredReceiptsInterface $receipts,
     ) {
     }
 
@@ -70,6 +72,7 @@ final class PaymentRetryController extends AbstractController
         return $this->render('@YiggleFormWizard/commerce/payment/retry.html.twig', [
             'wizard' => $wizard,
             'submission' => $found,
+            'receipt' => $payable ? $this->receipts->find($found) : null,
             'payable' => $payable,
             'failed' => $failed,
             'action' => $request->getUri(),

@@ -1,13 +1,14 @@
 {% trans_default_domain 'yiggle_form_wizard' %}
+{% set wizard = wizard|default(null) %}
 <aside class="{{ yw_class('aside') }}">
     <div class="{{ yw_class('aside_card') }}" id="wizard-receipt-container">
-        {% include '@YiggleFormWizard/commerce/wizard/_receipt.html.twig' with { receipt: receipt } only %}
+        {% include '@YiggleFormWizard/commerce/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard } only %}
     </div>
 </aside>
 
-{% include '@YiggleFormWizard/commerce/wizard/_receipt_mobile.html.twig' with { receipt: receipt } only %}
+{% include '@YiggleFormWizard/commerce/wizard/_receipt_mobile.html.twig' with { receipt: receipt, wizard: wizard } only %}
 
 {# Outside the aside and the mobile bar, so the new total is announced at every screen width. #}
 <p class="yw-sr-only" id="wizard-receipt-announcer" aria-live="polite" aria-atomic="true">
-    {{- 'yiggle_form_wizard.form.receipt.total'|trans }}: {{ (receipt.totalInCents / 100)|format_currency(receipt.currency) -}}
+    {{- 'yiggle_form_wizard.form.receipt.total'|trans }}: {{ (receipt.totalCents / 100)|format_currency(receipt.currency, {}, wizard ? form_wizard_locale(wizard) : null) -}}
 </p>

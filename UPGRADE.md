@@ -54,6 +54,12 @@ admin API payload and the database do not change.
   decorator of that method no longer changes them ([PHP API](#05-to-10-php-api)).
 - The bundle stylesheet moved into cascade layers, so host CSS outside a layer now always wins
   ([stylesheet](#05-to-10-stylesheet)).
+- The success page shows the cost overview with `commerce/order_summary/_order_summary.html.twig` instead of
+  `submission/wizard/_summary_details.html.twig`, and `commerce/wizard/_receipt.html.twig` now only includes that
+  summary. An override of either partial no longer changes the success page or the receipt; move it into a block of
+  the order summary ([order summary](docs/developer/extending/templates.md#order-summary)). Overrides of
+  `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream should pass `wizard` on to `_receipt.html.twig`,
+  so amounts follow the form's language.
 
 ### 0.5 to 1.0: recovery
 

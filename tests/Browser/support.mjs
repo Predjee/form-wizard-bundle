@@ -32,6 +32,33 @@ export async function createForm(page, title, stepFields) {
   return (await response.json()).id;
 }
 
+/** Creates a published one-step form with a priced choice shown as radio buttons and returns its id. */
+export async function createPricedForm(page, title, options) {
+  const response = await page.request.post('/admin/api/fw/forms', {
+    data: {
+      title,
+      published: true,
+      steps: [{
+        id: randomUUID(),
+        type: 'step',
+        title: 'Your ticket',
+        fields: [{
+          type: 'choice_with_price',
+          name: 'ticket',
+          label: 'Ticket',
+          required: true,
+          presentation: 'radio',
+          vatRate: 'standard',
+          options: options.map(([label, price]) => ({ type: 'option', label, value: label.toLowerCase(), price })),
+        }],
+      }],
+    },
+  });
+  expect(response.status(), await response.text()).toBe(201);
+
+  return (await response.json()).id;
+}
+
 /** The form as the admin API returns it. */
 export async function fetchForm(page, id) {
   const response = await page.request.get(`/admin/api/fw/forms/${id}`);

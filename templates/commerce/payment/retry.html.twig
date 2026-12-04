@@ -15,8 +15,10 @@
 
         {% if payable %}
             <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.commerce.payment_retry.intro'|trans }}</p>
-            {% if submission.totalAmountCents %}
-                <p class="{{ yw_class('page_amount') }}">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency) }}</p>
+            {% if receipt is not null and not receipt.isEmpty() %}
+                {% include '@YiggleFormWizard/commerce/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: form_wizard_locale(wizard) } only %}
+            {% elseif submission.totalAmountCents %}
+                <p class="{{ yw_class('page_amount') }}">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency, {}, form_wizard_locale(wizard)) }}</p>
             {% endif %}
             <form method="post" action="{{ action }}">
                 <button type="submit" class="{{ yw_class('button_primary') }}">{{ 'yiggle_form_wizard.commerce.payment_retry.button'|trans }}</button>

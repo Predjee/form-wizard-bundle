@@ -1,12 +1,14 @@
 /**
- * Where focus goes after the wizard frame rendered a step: the error summary of a failed validation, otherwise
- * the heading of the step.
+ * Where focus goes after the wizard frame rendered a step: the first shown error summary of a failed validation or
+ * a sold-out item, otherwise the heading of the step.
  *
  * @param {ParentNode} root the rendered frame
  * @returns {HTMLElement|null}
  */
 export function stepFocusTarget(root) {
-  return root.querySelector('[data-yw-error-summary]') ?? root.querySelector('[data-yw-step-heading]');
+  const summary = Array.from(root.querySelectorAll('[data-yw-error-summary]')).find(isShown);
+
+  return summary ?? root.querySelector('[data-yw-step-heading]');
 }
 
 /**
@@ -18,4 +20,9 @@ export function stepFocusTarget(root) {
  */
 export function stepAnnouncement(target) {
   return target?.getAttribute('data-yw-step-announcement') ?? '';
+}
+
+// The order summary renders twice (sidebar and mobile), and only one of them is shown at a time.
+function isShown(element) {
+  return typeof element.checkVisibility !== 'function' || element.checkVisibility();
 }

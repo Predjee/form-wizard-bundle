@@ -30,6 +30,16 @@ yiggle_form_wizard:
       subtotal: 'Subtotal excl. VAT'
       vat_rate: 'VAT %rate%%'
       vat_exempt: 'Exempt from VAT'
+    order_summary:
+      vat_rate_country: 'VAT %rate%% (%country%)'
+      vat_reverse_charge: 'VAT reverse-charged'
+      reverse_charge_note: 'VAT reverse-charged: you account for the VAT in your own country.'
+      notice:
+        vat_number_checking: 'Checking your VAT number…'
+        vat_number_invalid: 'This VAT number could not be confirmed, so VAT is charged. Check the number or continue as a private customer.'
+        sold_out: 'One of your choices is sold out. Choose something else to continue.'
+        sold_out_named: '%item% is sold out. Choose something else to continue.'
+        price_changed: 'A price changed since you opened this page. Check the total before you continue.'
     value:
       'yes': 'Yes'
       'no': 'No'
