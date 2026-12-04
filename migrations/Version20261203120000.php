@@ -110,27 +110,29 @@ final class Version20261203120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         $this->abortIf(! $schema->hasTable(self::CODES), 'fw_discount_codes does not exist: Version20261125120000 has not run.');
-        $this->skipIf($schema->hasTable(self::SERIES) && $schema->getTable(self::CODES)->hasColumn('series_uuid'), 'Discount code series are already installed.');
+        $codes = $schema->getTable(self::CODES);
+        // Guarded on the foreign key, the last step: MySQL does not roll back DDL, so a run that failed halfway
+        // leaves the table and columns behind and must still be able to finish.
+        $this->skipIf($schema->hasTable(self::SERIES) && $codes->hasForeignKey(self::SERIES_FOREIGN_KEY), 'Discount code series are already installed.');
 
         $sm = $this->connection->createSchemaManager();
-        $forms = $schema->getTable('fw_forms');
         $options = $sm->createSchemaConfig()->getDefaultTableOptions();
-        // Same charset and collation as the existing tables, or MySQL rejects the foreign key.
+        // Same charset and collation as fw_discount_codes, or MySQL rejects the foreign key (error 3780). Taken from
+        // that table, not fw_forms: hosts that installed it before v0.5.0-rc.3 have it in the server default collation.
         foreach (['charset', 'collation'] as $option) {
-            if ($forms->hasOption($option)) {
-                $options[$option] = $forms->getOption($option);
+            if ($codes->hasOption($option)) {
+                $options[$option] = $codes->getOption($option);
             }
         }
 
         $to = $schema->hasTable(self::SERIES) ? $schema : MigrationSchema::withTables($schema, [
             self::SERIES => self::SERIES_TABLE,
         ], $options);
-        $codes = $schema->getTable(self::CODES);
         $missing = array_filter(self::CODE_COLUMNS, static fn (string $name): bool => ! $codes->hasColumn($name), \ARRAY_FILTER_USE_KEY);
         if ($missing !== []) {
             $to = MigrationSchema::withColumns($to, self::CODES, $missing);
         }
-        $to = MigrationSchema::withKeys($to, self::CODES, [
+        $to = MigrationSchema::withKeys($to, self::CODES, $codes->hasIndex(self::SERIES_INDEX) ? [] : [
             self::SERIES_INDEX => ['series_uuid'],
         ], [
             self::SERIES_FOREIGN_KEY => ['series_uuid', self::SERIES, 'uuid', 'CASCADE'],
