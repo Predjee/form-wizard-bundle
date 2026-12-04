@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * Adds overview fields and timeline events to the submission detail in the admin.
+ * Adds sections and timeline events to the submission detail in the admin inbox.
  *
  * @internal
  */
@@ -18,9 +18,9 @@ interface SubmissionDetailContributorInterface
     public const string TAG = 'yiggle_form_wizard.submission_detail_contributor';
 
     /**
-     * @return array<string, mixed> overview fields, added after `status`
+     * @return list<SubmissionDetailSection> placed in the pane by their type, after the core sections of that type
      */
-    public function overview(WizardSubmissionInterface $submission, string $locale): array;
+    public function sections(WizardSubmissionInterface $submission, string $locale): array;
 
     /**
      * @return list<array{string, \DateTimeImmutable}> events as [label key, moment]; the admin translates

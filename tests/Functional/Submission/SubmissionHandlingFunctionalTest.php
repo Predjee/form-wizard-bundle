@@ -4,12 +4,21 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
 
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
 use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
@@ -17,7 +26,7 @@ use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 
 /**
- * FW-501: list filters, detail with timeline, handled/internal note and delete.
+ * FW-501: list filters, detail with timeline, handled/internal note and delete; FW-996b: detail sections.
  */
 final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
 {
@@ -70,15 +79,53 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
 
         $data = $this->request('GET', '/admin/api/fw/submissions/paid-new');
 
-        self::assertSame('paid-new', $data['overview']['reference']);
+        $sections = array_column($data['sections'], null, 'type');
+
+        self::assertSame('paid-new', $data['reference']);
         self::assertSame([[
             'label' => 'E-mail',
             'value' => 'paid-new@example.test',
-        ]], $data['overview']['steps'][0]['answers']);
+        ]], $sections['answers']['steps'][0]['answers']);
         self::assertSame(
             ['Submitted', 'Payment started', 'Paid', 'Completed', 'Confirmation sent'],
-            array_column($data['overview']['timeline'], 'label'),
+            array_column($sections['history']['events'], 'label'),
         );
+    }
+
+    public function testDetailShowsThePaymentFromTheStoredOrderLinesAfterThePriceChanged(): void
+    {
+        $this->createSubmissions();
+        $submission = $this->find('paid-new');
+        self::assertNotNull($submission);
+        $tax = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic);
+        $this->em->persist(new Order($submission, 'EUR', [
+            new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 625, true, 1033, 217, 1250, $tax),
+        ], new \DateTimeImmutable('2026-02-10 10:01')));
+        $this->em->persist(new FormPaymentSettings($submission->getForm(), new PaymentSettings(PaymentMode::Required, 'mollie', 'EUR', '99.00')));
+        $this->em->flush();
+
+        $money = array_column($this->request('GET', '/admin/api/fw/submissions/paid-new')['sections'], null, 'type')['money'];
+
+        self::assertSame('completed', $money['status']);
+        self::assertSame('Ticket', $money['lines'][0]['label']);
+        self::assertSame(2, $money['lines'][0]['quantity']);
+        self::assertSame('€6.25', $money['lines'][0]['unitPrice']);
+        self::assertSame('€12.50', $money['lines'][0]['amount']);
+        self::assertSame([[
+            'label' => 'VAT 21%',
+            'amount' => '€2.17',
+        ]], $money['vat']);
+        self::assertSame('€12.50', $money['total']);
+        self::assertSame('Payment via Test', $money['method']);
+    }
+
+    public function testDetailHasNoPaymentWithoutAnOrder(): void
+    {
+        $this->createSubmissions();
+
+        $types = array_column($this->request('GET', '/admin/api/fw/submissions/paid-old')['sections'], 'type');
+
+        self::assertSame(['answers', 'history'], $types);
     }
 
     public function testUpdateMarksHandledOnceAndStoresTrimmedNote(): void

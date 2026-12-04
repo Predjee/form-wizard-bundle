@@ -1,0 +1,121 @@
+import React from 'react';
+import { translate } from 'sulu-admin-bundle/utils';
+import { StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
+import { renderableSections } from './sectionRules';
+
+const h = React.createElement;
+const t = (key, parameters) => translate(`yiggle_form_wizard.submission.detail.${key}`, parameters);
+
+const styles = {
+  heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `0 0 ${space.s}px` },
+  headingRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.m, marginBottom: space.s },
+  list: { display: 'grid', gridTemplateColumns: 'minmax(120px, 35%) 1fr', gap: `${space.xs}px ${space.l}px`, margin: 0 },
+  term: { color: color.muted },
+  value: { margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+  amounts: { margin: 0 },
+  row: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.border}` },
+  rowLabel: { margin: 0, overflowWrap: 'anywhere' },
+  amount: { margin: 0, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+  quantity: { display: 'block', color: color.muted, fontSize: fontSize.small },
+  minor: { color: color.muted },
+  total: { display: 'flex', justifyContent: 'space-between', gap: space.l, paddingTop: space.s, fontWeight: 700 },
+  footnote: { margin: `${space.s}px 0 0`, color: color.muted, fontSize: fontSize.small },
+  empty: { margin: 0, color: color.muted },
+  timeline: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 },
+  time: { color: color.muted, fontVariantNumeric: 'tabular-nums', marginRight: space.m },
+  plain: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.xs },
+};
+
+const noticeStyles = {
+  info: { border: `1px solid ${color.border}`, background: color.surfaceSubtle, color: color.text },
+  pending: { border: `1px solid ${color.warningBorder}`, background: color.warningSurface, color: color.warningText },
+  problem: { border: `1px solid ${color.dangerBorder}`, background: color.dangerSurface, color: color.dangerText },
+};
+
+const formatTime = (value) =>
+  new Date(value).toLocaleString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+function Section({ title, aside = null, children }) {
+  return h('section', null,
+    aside
+      ? h('div', { style: styles.headingRow }, h('h3', { style: { ...styles.heading, margin: 0 } }, title), aside)
+      : h('h3', { style: styles.heading }, title),
+    children,
+  );
+}
+
+function AmountRow({ label, detail = null, amount, muted = false }) {
+  return h('div', { style: muted ? { ...styles.row, ...styles.minor } : styles.row },
+    h('dt', { style: styles.rowLabel }, label, detail ? h('span', { style: styles.quantity }, detail) : null),
+    h('dd', { style: styles.amount }, amount),
+  );
+}
+
+function Notice({ section }) {
+  const role = section.tone === 'problem' ? 'alert' : 'status';
+
+  return h('p', { role, style: { ...noticeStyles[section.tone], margin: 0, padding: `${space.s}px ${space.m}px`, borderRadius: radius.control } }, section.text);
+}
+
+function Answers({ section }) {
+  return h(React.Fragment, null,
+    ...section.steps.map((step, stepIndex) =>
+      h(Section, { key: stepIndex, title: step.title },
+        h('dl', { style: styles.list },
+          ...step.answers.flatMap((answer, index) => [
+            h('dt', { key: `t${index}`, style: styles.term }, answer.label),
+            h('dd', { key: `d${index}`, style: styles.value }, answer.value),
+          ]),
+        ),
+      ),
+    ),
+  );
+}
+
+function Money({ section }) {
+  return h(Section, { title: t('payment'), aside: section.status ? h(StatusBadge, { kind: 'payment', status: section.status }) : null },
+    h('dl', { style: styles.amounts },
+      ...section.lines.map((line, index) =>
+        h(AmountRow, {
+          key: `l${index}`,
+          label: line.label,
+          detail: line.unitPrice ? t('quantity', { quantity: line.quantity, price: line.unitPrice }) : null,
+          amount: line.amount,
+        }),
+      ),
+      ...(section.discounts ?? []).map((discount, index) => h(AmountRow, { key: `d${index}`, label: discount.label, amount: discount.amount })),
+      section.subtotal ? h(AmountRow, { key: 'subtotal', label: t('subtotal'), amount: section.subtotal, muted: true }) : null,
+      ...(section.vat ?? []).map((vat, index) => h(AmountRow, { key: `v${index}`, label: vat.label, amount: vat.amount, muted: true })),
+      h('div', { key: 'total', style: styles.total }, h('dt', null, t('total')), h('dd', { style: styles.amount }, section.total)),
+    ),
+    section.note ? h('p', { style: styles.footnote }, section.note) : null,
+    section.method ? h('p', { style: styles.footnote }, section.method) : null,
+  );
+}
+
+function Documents({ section }) {
+  return h(Section, { title: t('documents') },
+    section.items.length === 0
+      ? h('p', { style: styles.empty }, t('documents_empty'))
+      : h('ul', { style: styles.plain }, ...section.items.map((item, index) => h('li', { key: index }, item.label))),
+  );
+}
+
+function History({ section }) {
+  return h(Section, { title: t('timeline') },
+    h('ol', { style: styles.timeline },
+      ...section.events.map((event, index) =>
+        h('li', { key: index }, h('time', { dateTime: event.at, style: styles.time }, formatTime(event.at)), event.label),
+      ),
+    ),
+  );
+}
+
+const renderers = { notice: Notice, answers: Answers, money: Money, documents: Documents, history: History };
+
+/** The typed sections of one submission, in the order the server decided; the pane adds nothing of its own. */
+export default function PaneSections({ sections }) {
+  return h(React.Fragment, null,
+    ...renderableSections(sections).map(({ key, section }) => h(renderers[section.type], { key, section })),
+  );
+}

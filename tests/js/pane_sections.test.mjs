@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { renderableSections, sectionTypes } from '../../assets/admin/submission/sections/sectionRules.js';
+
+test('the pane knows the five section types of the detail response', () => {
+  assert.deepEqual(sectionTypes().sort(), ['answers', 'documents', 'history', 'money', 'notice']);
+});
+
+test('unknown section types are skipped, not rendered as raw data', () => {
+  const sections = [
+    { type: 'notice', tone: 'pending', text: 'Started paying, not finished.' },
+    { type: 'spreadsheet', rows: [['<b>raw</b>']] },
+    { type: 'history', events: [] },
+  ];
+
+  assert.deepEqual(renderableSections(sections).map(({ section }) => section.type), ['notice', 'history']);
+});
+
+test('a known type with content of the wrong shape is skipped as well', () => {
+  const sections = [
+    { type: 'notice', tone: 'loud', text: 'Unknown tone' },
+    { type: 'notice', tone: 'info', text: { html: '<i>x</i>' } },
+    { type: 'money', lines: 'all of them', total: '€10.00' },
+    { type: 'answers', steps: [] },
+    null,
+    'history',
+  ];
+
+  assert.deepEqual(renderableSections(sections).map(({ section }) => section.type), ['answers']);
+});
+
+test('keys stay stable and unique per position', () => {
+  const keys = renderableSections([
+    { type: 'notice', tone: 'info', text: 'a' },
+    { type: 'notice', tone: 'problem', text: 'b' },
+  ]).map(({ key }) => key);
+
+  assert.deepEqual(keys, ['notice-0', 'notice-1']);
+});
+
+test('a response without sections renders nothing', () => {
+  assert.deepEqual(renderableSections(undefined), []);
+});

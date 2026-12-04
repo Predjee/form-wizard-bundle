@@ -26,8 +26,17 @@ When nobody filled in the form yet, the inbox says so; when the form is a draft,
 
 ## One person
 
-The right side shows all answers with their label, per step, the costs, and the history: submitted, payment started,
-every payment attempt, paid, every mail sent, marked handled.
+The right side shows one person in blocks, always in the same order:
+
+- **Notices** at the top, one plain sentence each, only when something needs your attention: a payment that was
+  started but not finished (with when the reminder goes out, if the reminder mail is on), a payment that failed or
+  was cancelled, or a VAT number that still has to be checked in the EU VAT register.
+- **Answers** with their label, per step.
+- **Payment** (forms with payments only): the payment status, each line with its quantity, discounts, VAT per rate,
+  the total and how it was paid. It shows what the person ordered at the time, so changing a price later does not
+  change it.
+- **Documents**: invoices and credit notes, once they exist.
+- **History**: submitted, payment started, every payment attempt, paid, every mail sent, marked handled.
 
 With `EDIT` you can tick **Mark as handled** and keep an **Internal note**; the customer never sees the note. Files are
 downloaded from the details, the link in the mail or the export.

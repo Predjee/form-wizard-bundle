@@ -565,10 +565,18 @@ yiggle_form_wizard:
       title: Inzending
       reference: Referentie
       status: Status
-      payment_status: Betaalstatus
-      vat_number_pending: 'Btw-nummer nog te controleren'
-      receipt: Kosten
+      vat_number_pending: 'Het btw-nummer moet nog worden gecontroleerd in het Europese btw-register.'
+      payment: Betaling
+      quantity: '{quantity} × {price}'
+      subtotal: 'Subtotaal excl. btw'
       total: Totaal
+      paid_via: 'Betaling via %provider%'
+      documents: Documenten
+      documents_empty: 'Nog geen documenten.'
+      notice:
+        awaiting_payment: 'Begonnen met betalen, niet afgerond. Na %hours% uur gaat er een herinnering uit.'
+        payment_failed: 'De betaling is mislukt.'
+        payment_stopped: 'Begonnen met betalen, maar de betaling is afgebroken of verlopen.'
       timeline: Geschiedenis
       handling: Afhandeling
       handled: 'Markeren als afgehandeld'

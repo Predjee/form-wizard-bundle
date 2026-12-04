@@ -11,11 +11,11 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * Everything an editor needs to handle one submission: the answers by label, the receipt and what happened when.
+ * Everything an editor needs to handle one submission, as typed sections: the answers by label, what happened when
+ * and whatever other contexts contribute, such as the payment.
  *
  * @internal
  */
@@ -28,7 +28,6 @@ final readonly class SubmissionDetailBuilder
      */
     public function __construct(
         private FieldValueMapper $values,
-        private SubmissionReceipts $receipts,
         private ConditionEvaluatorInterface $conditions,
         private WizardFieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
@@ -68,27 +67,36 @@ final readonly class SubmissionDetailBuilder
             }
         }
 
-        $receipt = $this->receipts->of($submission, $visible);
-
         return [
             'id' => $submission->getUuid(),
+            'reference' => $submission->getUuid(),
+            'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
             'handled' => $submission->getHandledAt() !== null,
             'internalNote' => $submission->getInternalNote(),
-            'overview' => [
-                'reference' => $submission->getUuid(),
-                'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
-                ...$this->contributedOverview($submission, $locale),
-                'steps' => $steps,
-                'receipt' => $receipt->isEmpty() ? null : [
-                    'lines' => array_map(fn (\Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine $line): array => [
-                        'label' => trim(($line->itemTitle !== null ? $line->itemTitle . ' – ' : '') . $line->label . ($line->description !== null ? ': ' . $line->description : '')),
-                        'amount' => $this->money($line->amountCents, $submission->getCurrency(), $locale),
-                    ], $receipt->getLines()),
-                    'total' => $this->money($receipt->getTotalCents(), $submission->getCurrency(), $locale),
-                ],
-                'timeline' => $this->timeline($submission, $locale),
-            ],
+            'sections' => array_map(
+                static fn (SubmissionDetailSection $section): array => $section->toArray(),
+                $this->sections($submission, $locale, $steps),
+            ),
         ];
+    }
+
+    /**
+     * @param list<array{title: string, answers: list<array{label: string, value: string}>}> $steps
+     *
+     * @return list<SubmissionDetailSection>
+     */
+    private function sections(WizardSubmissionInterface $submission, string $locale, array $steps): array
+    {
+        $sections = $steps === [] ? [] : [SubmissionDetailSection::answers($steps)];
+        foreach ($this->contributors as $contributor) {
+            $sections = [...$sections, ...$contributor->sections($submission, $locale)];
+        }
+        $sections[] = SubmissionDetailSection::history($this->timeline($submission, $locale));
+
+        // usort is stable, so sections of one type keep the core-first, contributor order.
+        usort($sections, static fn (SubmissionDetailSection $a, SubmissionDetailSection $b): int => $a->type->position() <=> $b->type->position());
+
+        return $sections;
     }
 
     /**
@@ -115,19 +123,6 @@ final readonly class SubmissionDetailBuilder
             'label' => $this->label('yiggle_form_wizard.submission.timeline.' . $event[0], $locale),
             'at' => $event[1]->format(\DATE_ATOM),
         ], $events);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function contributedOverview(WizardSubmissionInterface $submission, string $locale): array
-    {
-        $overview = [];
-        foreach ($this->contributors as $contributor) {
-            $overview = [...$overview, ...$contributor->overview($submission, $locale)];
-        }
-
-        return $overview;
     }
 
     private function label(string $key, string $locale): string
@@ -162,12 +157,5 @@ final readonly class SubmissionDetailBuilder
         }
 
         return \is_scalar($value) || $value instanceof \Stringable ? (string) $value : '–';
-    }
-
-    private function money(int $cents, string $currency, string $locale): string
-    {
-        $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
-
-        return (string) $formatter->formatCurrency($cents / 100, $currency);
     }
 }

@@ -565,10 +565,18 @@ yiggle_form_wizard:
       title: Submission
       reference: Reference
       status: Status
-      payment_status: 'Payment status'
-      vat_number_pending: 'VAT number still to be checked'
-      receipt: Costs
+      vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'
+      payment: Payment
+      quantity: '{quantity} × {price}'
+      subtotal: 'Subtotal excl. VAT'
       total: Total
+      paid_via: 'Payment via %provider%'
+      documents: Documents
+      documents_empty: 'No documents yet.'
+      notice:
+        awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
+        payment_failed: 'The payment failed.'
+        payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
       timeline: History
       handling: Handling
       handled: 'Mark as handled'

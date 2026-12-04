@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Button, Checkbox, Loader } from 'sulu-admin-bundle/components';
 import TextArea from 'sulu-admin-bundle/components/TextArea';
 import { translate } from 'sulu-admin-bundle/utils';
-import { StatusBadge, color, fontSize, space } from '../shared/ui';
+import { color, fontSize, space } from '../shared/ui';
+import PaneSections from './sections/PaneSections';
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_form_wizard.submission.detail.${key}`);
@@ -24,26 +25,16 @@ const request = (id, options = {}) =>
 const styles = {
   body: { display: 'grid', gap: 28 },
   heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `0 0 ${space.s}px` },
-  list: { display: 'grid', gridTemplateColumns: 'minmax(120px, 35%) 1fr', gap: `${space.xs}px ${space.l}px`, margin: 0 },
-  term: { color: color.muted },
-  value: { margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
-  row: { display: 'flex', justifyContent: 'space-between', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.border}` },
-  total: { display: 'flex', justifyContent: 'space-between', gap: space.l, paddingTop: space.s, fontWeight: 700 },
-  timeline: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 },
-  time: { color: color.muted, fontVariantNumeric: 'tabular-nums', marginRight: space.m },
   meta: { display: 'flex', flexWrap: 'wrap', gap: 24, color: color.text },
   error: { color: color.error },
   save: { marginTop: space.m },
 };
 
-const formatTime = (value) =>
-  new Date(value).toLocaleString(undefined, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-
 function Section({ title, children }) {
   return h('section', null, h('h3', { style: styles.heading }, title), children);
 }
 
-/** Everything about one person in the inbox pane: answers, receipt, history and handling. */
+/** Everything about one person in the inbox pane: the sections from the server, then handling. */
 export default function SubmissionDetail({ id, editable, onSaved }) {
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState(false);
@@ -84,8 +75,7 @@ export default function SubmissionDetail({ id, editable, onSaved }) {
     return h('p', { style: styles.error, role: 'alert' }, t('error'));
   }
 
-  const overview = detail?.overview;
-  if (!overview) {
+  if (!detail) {
     return h(Loader);
   }
 
@@ -93,34 +83,10 @@ export default function SubmissionDetail({ id, editable, onSaved }) {
     'div',
     { style: styles.body },
     h('div', { style: styles.meta },
-      h('span', null, `${t('reference')}: `, h('strong', null, overview.reference)),
-      h('span', null, `${t('status')}: `, h('strong', null, overview.status)),
-      overview.paymentStatus ? h('span', null, `${t('payment_status')}: `, h(StatusBadge, { kind: 'payment', status: overview.paymentStatus })) : null,
-      overview.vatNumberPending ? h('strong', null, t('vat_number_pending')) : null,
+      h('span', null, `${t('reference')}: `, h('strong', null, detail.reference)),
+      h('span', null, `${t('status')}: `, h('strong', null, detail.status)),
     ),
-    ...overview.steps.map((step) =>
-      h(Section, { key: step.title, title: step.title },
-        h('dl', { style: styles.list },
-          ...step.answers.flatMap((answer, index) => [
-            h('dt', { key: `t${index}`, style: styles.term }, answer.label),
-            h('dd', { key: `d${index}`, style: styles.value }, answer.value),
-          ]),
-        ),
-      ),
-    ),
-    overview.receipt && h(Section, { title: t('receipt') },
-      ...overview.receipt.lines.map((line, index) =>
-        h('div', { key: index, style: styles.row }, h('span', null, line.label), h('span', null, line.amount)),
-      ),
-      h('div', { style: styles.total }, h('span', null, t('total')), h('span', null, overview.receipt.total)),
-    ),
-    h(Section, { title: t('timeline') },
-      h('ol', { style: styles.timeline },
-        ...overview.timeline.map((event, index) =>
-          h('li', { key: index }, h('time', { dateTime: event.at, style: styles.time }, formatTime(event.at)), event.label),
-        ),
-      ),
-    ),
+    h(PaneSections, { sections: detail.sections }),
     h(Section, { title: t('handling') },
       h(Checkbox, { checked: handled, disabled: !editable, onChange: setHandled }, t('handled')),
       h('div', { style: { marginTop: space.l } },

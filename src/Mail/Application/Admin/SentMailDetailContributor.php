@@ -19,7 +19,7 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     }
 
     #[\Override]
-    public function overview(WizardSubmissionInterface $submission, string $locale): array
+    public function sections(WizardSubmissionInterface $submission, string $locale): array
     {
         return [];
     }
