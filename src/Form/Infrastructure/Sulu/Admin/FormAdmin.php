@@ -19,6 +19,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
 use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindInterface;
+use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
 
 /**
  * Owns the shared "Forms" menu item and the form views. Other contexts run after it (lower priority) and hang their
@@ -53,6 +55,7 @@ final class FormAdmin extends Admin
         private readonly CommerceFeature $commerce = new CommerceFeature(true),
         private readonly ?ActivityViewBuilderFactoryInterface $activityViewBuilderFactory = null,
         private readonly ?ReferenceViewBuilderFactoryInterface $referenceViewBuilderFactory = null,
+        private readonly FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
     }
 
@@ -83,6 +86,17 @@ final class FormAdmin extends Admin
         // Adding and editing a form live outside /form-wizard, so the path prefix does not cover them.
         $manage->setChildViews(self::FORM_DETAIL_VIEWS);
         $parent->addChild($manage);
+
+        foreach ($this->navigableKinds() as $key => $kind) {
+            $navigation = $kind->navigation();
+            \assert($navigation !== null);
+            $item = new NavigationItem($navigation->label);
+            $item->setIcon($navigation->icon);
+            $item->setPosition($navigation->position);
+            $item->setView(self::kindListView($key));
+            $item->setChildViews([self::kindAddView($key), self::kindAddView($key) . '.details']);
+            $navigationItemCollection->add($item);
+        }
     }
 
     #[\Override]
@@ -169,6 +183,8 @@ final class FormAdmin extends Admin
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.steps', '/steps')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_STEPS)
+                // The palette offers the field types of the form's kind (FW-992).
+                ->addRouterAttributesToFormMetadata(['id'])
                 ->setTabTitle('yiggle_form_wizard.form.tabs.steps')
                 ->setTabOrder(FormAdminKeys::TAB_STEPS)
                 ->addToolbarActions([...$this->actions([
@@ -197,6 +213,7 @@ final class FormAdmin extends Admin
 
         $this->configureInsightsViews($viewCollection);
         $this->configurePermissionsView($viewCollection);
+        $this->configureKindViews($viewCollection);
     }
 
     #[\Override]
@@ -234,6 +251,71 @@ final class FormAdmin extends Admin
     public function getConfigKey(): string
     {
         return 'yiggle_form_wizard';
+    }
+
+    /**
+     * A list and an add view per form kind with a menu item; editing uses the form views above (FW-992).
+     */
+    private function configureKindViews(ViewCollection $viewCollection): void
+    {
+        foreach ($this->navigableKinds() as $key => $kind) {
+            $viewCollection->add(
+                $this->viewBuilderFactory
+                    ->createListViewBuilder(self::kindListView($key), '/form-kinds/' . $key)
+                    ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                    ->setListKey(FormAdminKeys::LIST_KEY)
+                    ->setTitle($kind->label())
+                    ->addListAdapters(['table'])
+                    ->addRequestParameters([
+                        'kind' => $key,
+                    ])
+                    ->addToolbarActions($this->actions([
+                        PermissionTypes::ADD => 'sulu_admin.add',
+                        PermissionTypes::DELETE => 'sulu_admin.delete',
+                    ]))
+                    ->setAddView(self::kindAddView($key))
+                    ->setEditView(FormAdminKeys::EDIT_VIEW)
+            );
+
+            $viewCollection->add(
+                $this->viewBuilderFactory
+                    ->createViewBuilder(self::kindAddView($key), '/form-kinds/' . $key . '/add', 'sulu_admin.resource_tabs')
+                    ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
+                    ->setOption('backView', self::kindListView($key))
+            );
+
+            $viewCollection->add(
+                $this->viewBuilderFactory
+                    ->createFormViewBuilder(self::kindAddView($key) . '.details', '/details')
+                    ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
+                    ->setFormKey(FormAdminKeys::FORM_ADD)
+                    ->setTabTitle('yiggle_form_wizard.form.tabs.settings')
+                    ->addRequestParameters([
+                        'kind' => $key,
+                    ])
+                    ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
+                    ->setEditView(FormAdminKeys::EDIT_VIEW)
+                    ->setParent(self::kindAddView($key))
+            );
+        }
+    }
+
+    /**
+     * @return array<string, FormKindInterface>
+     */
+    private function navigableKinds(): array
+    {
+        return array_filter($this->kinds->all(), static fn (FormKindInterface $kind): bool => $kind->navigation() !== null);
+    }
+
+    private static function kindListView(string $key): string
+    {
+        return FormAdminKeys::LIST_VIEW . '.kind.' . $key;
+    }
+
+    private static function kindAddView(string $key): string
+    {
+        return FormAdminKeys::ADD_VIEW . '.kind.' . $key;
     }
 
     private function canView(): bool

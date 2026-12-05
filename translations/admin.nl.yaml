@@ -1,5 +1,7 @@
 yiggle_form_wizard:
   form:
+    kind:
+      form: 'Formulier'
     revision_conflict: 'Iemand anders heeft dit formulier gewijzigd. Laad de pagina opnieuw om de wijzigingen te zien.'
     switches:
       limit_registrations: 'Het aantal inschrijvingen beperken'

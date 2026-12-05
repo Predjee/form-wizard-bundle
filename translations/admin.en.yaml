@@ -1,5 +1,7 @@
 yiggle_form_wizard:
   form:
+    kind:
+      form: 'Form'
     revision_conflict: 'Someone else changed this form. Reload to see their changes.'
     switches:
       limit_registrations: 'Limit the number of registrations'

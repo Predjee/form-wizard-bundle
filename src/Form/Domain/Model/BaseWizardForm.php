@@ -76,6 +76,11 @@ abstract class BaseWizardForm implements WizardFormInterface
     #[ORM\Column(name: 'revision', type: 'integer')]
     private int $revision = 1;
 
+    #[ORM\Column(name: 'kind', type: 'string', length: 64, options: [
+        'default' => 'form',
+    ])]
+    private string $kind = 'form';
+
     #[ORM\Column(name: 'render_variant', length: 50, enumType: WizardRenderVariant::class)]
     private WizardRenderVariant $renderVariant = WizardRenderVariant::Card;
 
@@ -277,6 +282,18 @@ abstract class BaseWizardForm implements WizardFormInterface
     public function getSteps(): Collection
     {
         return $this->steps;
+    }
+
+    public function getKind(): string
+    {
+        return $this->kind;
+    }
+
+    public function setKind(string $kind): self
+    {
+        $this->kind = $kind;
+
+        return $this;
     }
 
     public function getRenderVariant(): WizardRenderVariant

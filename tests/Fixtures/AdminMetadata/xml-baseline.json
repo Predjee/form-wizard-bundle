@@ -56,6 +56,17 @@
                     "filterType": "",
                     "filterTypeParameters": null,
                     "width": "auto"
+                },
+                {
+                    "name": "kind",
+                    "label": "Kind",
+                    "type": "string",
+                    "visibility": "never",
+                    "sortable": true,
+                    "transformerTypeParameters": [],
+                    "filterType": "",
+                    "filterTypeParameters": null,
+                    "width": "auto"
                 }
             ],
             "descriptors": {
@@ -96,6 +107,14 @@
                     "translation": "TrashedAt",
                     "searchability": "never",
                     "fieldName": "trashedAt",
+                    "entityName": "App\\Entity\\Form",
+                    "joins": []
+                },
+                "kind": {
+                    "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
+                    "translation": "Kind",
+                    "searchability": "never",
+                    "fieldName": "kind",
                     "entityName": "App\\Entity\\Form",
                     "joins": []
                 }

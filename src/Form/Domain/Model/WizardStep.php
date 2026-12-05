@@ -49,6 +49,12 @@ class WizardStep
     #[ORM\Column(name: 'conditions', type: 'json', nullable: true)]
     private ?array $conditions = null;
 
+    /**
+     * Key of the form kind's required step this step is, which the editor cannot remove (FW-992).
+     */
+    #[ORM\Column(name: 'kind_step', type: 'string', length: 64, nullable: true)]
+    private ?string $kindStep = null;
+
     public function __construct(?string $uuid = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
@@ -63,6 +69,18 @@ class WizardStep
     public function setConditions(?ConditionSet $conditions): self
     {
         $this->conditions = $conditions?->toArray();
+
+        return $this;
+    }
+
+    public function getKindStep(): ?string
+    {
+        return $this->kindStep;
+    }
+
+    public function setKindStep(?string $kindStep): self
+    {
+        $this->kindStep = $kindStep;
 
         return $this;
     }

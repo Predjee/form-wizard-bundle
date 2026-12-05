@@ -111,6 +111,12 @@ final class MySqlMigrationTest extends TestCase
             'fw_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
         ]);
         self::assertSame($before, $this->withoutDefaults($after, [
+            'fw_forms' => [
+                'kind' => 'form',
+            ],
+            'fw_steps' => [
+                'kind_step' => null,
+            ],
             'fw_form_payment_settings' => [
                 'buyers' => 'consumers',
                 'sales_region' => 'home_country',
@@ -191,7 +197,7 @@ final class MySqlMigrationTest extends TestCase
      * Checks that existing rows got the default of every added column, then returns the rows as they were before.
      *
      * @param array<string, list<array<string, mixed>>> $rows
-     * @param array<string, array<string, scalar>>      $defaults
+     * @param array<string, array<string, scalar|null>> $defaults
      * @return array<string, list<array<string, mixed>>>
      */
     private function withoutDefaults(array $rows, array $defaults): array

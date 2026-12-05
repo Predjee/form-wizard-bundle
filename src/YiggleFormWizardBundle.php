@@ -12,6 +12,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
@@ -81,6 +82,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $container->addCompilerPass(new UniqueTaggedKeysPass([
             AsWizardFieldType::TAG => 'key',
             AsPaymentProvider::TAG => 'alias',
+            AsFormKind::TAG => 'key',
         ]));
     }
 

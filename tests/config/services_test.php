@@ -68,6 +68,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\Submission
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\RatingFieldTypeHandler;
+use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopFormKind;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestCachedPageController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestExportController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestWizardController;
@@ -123,6 +124,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(UnavailableListServices::class);
 
     $services->set(RatingFieldTypeHandler::class);
+    $services->set(WorkshopFormKind::class);
 
     // The settings sections a Sulu host gets (ADR 016); the test kernel runs without enable_sulu.
     foreach ([

@@ -11,10 +11,12 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TagMetadata;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
 /**
@@ -48,6 +50,8 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         private ConditionFieldMetadataFactory $conditionFields,
         #[Autowire(param: 'yiggle_form_wizard.admin.form_editor')]
         private string $formEditor = self::EDITOR_BUILDER,
+        private ?WizardFormRepositoryInterface $forms = null,
+        private FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
     }
 
@@ -75,7 +79,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         $fieldsBlock->setType('block');
         $fieldsBlock->setLabel($this->translator->trans('yiggle_form_wizard.form.fields', [], 'admin', $locale), $locale);
 
-        $handlers = $this->registry->all();
+        $handlers = $this->handlersFor($metadataOptions['id'] ?? null);
         if (! empty($handlers)) {
             $firstHandlerKey = array_key_first($handlers);
             $fieldsBlock->setDefaultType((string) $firstHandlerKey);
@@ -90,6 +94,22 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         $stepType->addItem($fieldsBlock);
         $stepsBlock->addType($stepType);
         $formMetadata->addItem($stepsBlock);
+    }
+
+    /**
+     * The field types the form's kind offers (FW-992); every type while the form is unknown.
+     *
+     * @return array<string, WizardFieldTypeHandlerInterface>
+     */
+    private function handlersFor(mixed $formId): array
+    {
+        $handlers = $this->registry->all();
+        $form = \is_string($formId) && $formId !== '' ? $this->forms?->findByUuid($formId) : null;
+        if ($form === null) {
+            return $handlers;
+        }
+
+        return array_filter($handlers, fn (string $key): bool => $this->kinds->allowsFieldType($form, $key), \ARRAY_FILTER_USE_KEY);
     }
 
     private function addStepFields(FormMetadata $stepType, string $locale): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 
 use Symfony\Component\Uid\Uuid;
+use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -29,6 +30,7 @@ final readonly class FormStructureSynchronizer
         private WizardFormRepositoryInterface $forms,
         private StepFieldRemoverInterface $stepFields,
         private AdminConditionParser $conditions = new AdminConditionParser(),
+        private FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
     }
 
@@ -88,6 +90,43 @@ final readonly class FormStructureSynchronizer
         foreach ($form->getSteps() as $existingStep) {
             if (! isset($keep[$existingStep->getUuid()])) {
                 $form->removeStep($existingStep);
+            }
+        }
+
+        $this->assertKindRules($form);
+    }
+
+    /**
+     * The form kind decides which field types a form may use and which steps it keeps (FW-992); the builder only
+     * offers those, so this catches a request that bypasses it.
+     */
+    private function assertKindRules(WizardFormInterface $form): void
+    {
+        $kind = $this->kinds->of($form);
+        if ($kind === null) {
+            return;
+        }
+
+        $present = [];
+        foreach ($form->getSteps() as $step) {
+            if ($step->getKindStep() !== null) {
+                $present[$step->getKindStep()] = true;
+            }
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                $rows = $field->getConfig()['rowFields'] ?? [];
+                $rowTypes = \is_array($rows) ? array_map(static fn (mixed $row): string => \is_array($row) && \is_string($row['type'] ?? null) ? $row['type'] : '', $rows) : [];
+                foreach ([$field->getType(), ...array_filter($rowTypes)] as $type) {
+                    if (! $this->kinds->allowsFieldType($form, $type)) {
+                        throw new InvalidWizardDefinition(\sprintf('The field "%s" cannot be used in this kind of form.', $field->getLabel() ?: $field->getName()), stepId: $step->getUuid(), fieldId: $stepField->getUuid());
+                    }
+                }
+            }
+        }
+
+        foreach ($kind->requiredSteps() as $required) {
+            if (! isset($present[$required->key])) {
+                throw new InvalidWizardDefinition(\sprintf('The step "%s" is needed for this kind of form and cannot be removed.', $required->title));
             }
         }
     }

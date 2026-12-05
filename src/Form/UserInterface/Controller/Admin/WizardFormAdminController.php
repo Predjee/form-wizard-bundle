@@ -35,6 +35,8 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormRevisionConflict;
+use Yiggle\FormWizardBundle\Form\Application\Kind\DefaultFormKind;
+use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
@@ -70,13 +72,24 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly FormReferencesInterface $references,
         private readonly TranslatorInterface $translator,
         private readonly FormAccessInterface $formAccess,
+        private readonly FormKindRegistry $kinds = new FormKindRegistry(),
     ) {
         $this->messageBus = $messageBus;
     }
 
+    /**
+     * Lists the forms of one kind (`?kind=`), the bundle's own forms by default (FW-992).
+     */
     #[Route('', name: 'fw_forms_list', methods: ['GET'])]
-    public function list(): JsonResponse
+    public function list(Request $request): JsonResponse
     {
+        $kind = $request->query->getString('kind', DefaultFormKind::KEY);
+        if (! $this->kinds->has($kind)) {
+            return $this->json([
+                'message' => \sprintf('There is no form kind "%s".', $kind),
+            ], 400);
+        }
+
         $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors(FormAdminKeys::LIST_KEY)
             ?? throw Misconfiguration::missingListMetadata(FormAdminKeys::LIST_KEY);
         $listBuilder = $this->listBuilderFactory->create($this->formClass);
@@ -84,6 +97,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         $listBuilder->setIdField($fieldDescriptors['id']);
         // Trashed forms stay in the table until the trash item is removed (ADR 004).
         $listBuilder->where($fieldDescriptors['trashedAt'], null);
+        $listBuilder->where($fieldDescriptors['kind'], $kind);
         $denied = $this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
         if ($denied !== []) {
             $listBuilder->notIn($fieldDescriptors['id'], $denied);
@@ -109,7 +123,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     public function postAction(Request $request, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
         try {
-            $form = $this->write(new CreateWizardFormMessage($input, $request->toArray()));
+            $form = $this->write(new CreateWizardFormMessage($input, $request->toArray(), $request->query->getString('kind', DefaultFormKind::KEY)));
         } catch (InvalidWizardDefinition $exception) {
             return $this->invalid($request, $exception);
         }
