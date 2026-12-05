@@ -13,8 +13,10 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Message\PurgeExpiredSubmissions;
+use Yiggle\FormWizardBundle\Submission\Application\Retention\SubmissionRecordHoldInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\SubmissionPurger;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
@@ -55,6 +57,35 @@ final class RetentionFunctionalTest extends FunctionalTestCase
             'anonymized' => 0,
         ], $this->purger(null)->purgeExpired(false));
         self::assertSame(['old'], $this->remainingUuids());
+    }
+
+    public function testAHeldSubmissionIsAnonymisedInsteadOfDeleted(): void
+    {
+        $form = $this->persistForm('form', 3);
+        $held = $this->persistSubmission($form, 'held', '-4 months', SubmissionStatus::Completed);
+        $held->setInternalNote('Called back');
+        $this->persistSubmission($form, 'free', '-4 months', SubmissionStatus::Completed);
+        $this->em->flush();
+        $this->writeUpload('held');
+        $hold = new class() implements SubmissionRecordHoldInterface {
+            public function holds(WizardSubmissionInterface $submission): bool
+            {
+                return $submission->getUuid() === 'held';
+            }
+        };
+
+        self::assertSame([
+            'deleted' => 1,
+            'anonymized' => 1,
+        ], $this->purger(null, [$hold])->purgeExpired(false));
+
+        $this->em->clear();
+        self::assertSame(['held'], $this->remainingUuids());
+        $kept = $this->em->find(WizardSubmission::class, 'held');
+        self::assertNotNull($kept);
+        self::assertSame([], $kept->getData());
+        self::assertNull($kept->getInternalNote());
+        self::assertFalse($this->filesystem()->fileExists('submissions/held/file'));
     }
 
     public function testPaidSubmissionsAreAnonymisedAndUploadsDeleted(): void
@@ -277,7 +308,10 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('Pass a valid e-mail address.', $tester->getDisplay());
     }
 
-    private function purger(?int $defaultMonths): SubmissionPurger
+    /**
+     * @param list<SubmissionRecordHoldInterface> $holds
+     */
+    private function purger(?int $defaultMonths, array $holds = []): SubmissionPurger
     {
         $container = self::getContainer();
         $submissions = $container->get(WizardSubmissionRepository::class);
@@ -287,7 +321,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
         self::assertInstanceOf(WizardFileStorageInterface::class, $storage);
 
-        return new SubmissionPurger($submissions, $forms, $storage, $this->em, $defaultMonths);
+        return new SubmissionPurger($submissions, $forms, $storage, $this->em, $defaultMonths, $holds);
     }
 
     private function tester(string $name): CommandTester

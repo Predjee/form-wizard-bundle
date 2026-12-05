@@ -6,8 +6,11 @@ namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Retention\SubmissionRecordHoldInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
@@ -26,6 +29,11 @@ final readonly class SubmissionPurger
         private EntityManagerInterface $em,
         #[Autowire(param: 'yiggle_form_wizard.retention.months')]
         private ?int $defaultMonths = null,
+        /**
+         * @var iterable<SubmissionRecordHoldInterface>
+         */
+        #[AutowireIterator(SubmissionRecordHoldInterface::TAG)]
+        private iterable $holds = [],
     ) {
     }
 
@@ -63,7 +71,7 @@ final readonly class SubmissionPurger
         $anonymized = 0;
         foreach ($this->submissions->iterateCreatedBefore($before, $formUuid) as $submission) {
             $paid = $submission->getStatus() === SubmissionStatus::Completed;
-            if ($anonymizePaid && $paid) {
+            if (($anonymizePaid && $paid) || $this->isHeld($submission)) {
                 if ($submission->getData() === []) {
                     continue;
                 }
@@ -96,5 +104,16 @@ final readonly class SubmissionPurger
             'deleted' => $deleted,
             'anonymized' => $anonymized,
         ];
+    }
+
+    private function isHeld(WizardSubmissionInterface $submission): bool
+    {
+        foreach ($this->holds as $hold) {
+            if ($hold->holds($submission)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

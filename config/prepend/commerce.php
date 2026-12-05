@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
     // Mapped even while the module is off, so switching it does not make schema tools drop the commerce tables
@@ -20,6 +21,27 @@ return static function (ContainerBuilder $builder): void {
             ],
         ],
     ]);
+
+    if ($builder->hasExtension('sulu_search')) {
+        $builder->prependExtensionConfig('sulu_search', [
+            'admin' => [
+                'resources' => [
+                    CommerceAdminKeys::RESOURCE_KEY_INVOICES => [
+                        'name' => 'yiggle_form_wizard.commerce.invoice.search_resource',
+                        'icon' => 'su-euro',
+                        'route' => [
+                            'name' => SubmissionAdminKeys::INBOX_VIEW,
+                            'resultToRoute' => [
+                                'metadata.formId' => 'id',
+                                'metadata.submissionId' => 'submission',
+                            ],
+                        ],
+                        'securityContext' => SubmissionAdminKeys::SECURITY_CONTEXT,
+                    ],
+                ],
+            ],
+        ]);
+    }
 
     if (! $builder->hasExtension('sulu_admin')) {
         return;

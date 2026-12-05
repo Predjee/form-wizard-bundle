@@ -151,6 +151,8 @@ yiggle_form_wizard:
         other: 'This registration cannot be paid right now.'
     csv:
       payment_status: 'Payment status'
+      invoice_number: 'Invoice number'
+      credit_note_number: 'Credit note number'
     payment:
       success_title: 'Thank you'
       success_text: 'Your submission has been completed.'

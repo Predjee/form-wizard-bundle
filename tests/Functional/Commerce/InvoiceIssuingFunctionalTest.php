@@ -13,14 +13,16 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
+use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookPayloadBuilder;
 
 /**
- * FW-989a: a paid order gets one invoice, a repeated webhook none, a refund a credit note.
+ * FW-989a/c: a paid order gets one invoice, a repeated webhook none, a refund a credit note; the webhook reports both.
  */
 final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
 {
@@ -49,6 +51,14 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         self::assertMatchesRegularExpression('/^\d{4}-00002$/', $invoices[1]->getNumber());
         self::assertSame(-2800, $invoices[1]->getTotalCents());
         self::assertSame($invoices[0]->getNumber(), $invoices[1]->getCreditedInvoiceNumber());
+
+        $submission = $this->em->find(WizardSubmission::class, 'invoice-submission');
+        self::assertNotNull($submission);
+        $payloads = self::getContainer()->get(WebhookPayloadBuilder::class);
+        self::assertInstanceOf(WebhookPayloadBuilder::class, $payloads);
+        $payload = $payloads->build($submission, WebhookEvent::Completed, 'delivery');
+        self::assertSame($invoices[0]->getNumber(), $payload['submission']['invoiceNumber'] ?? null);
+        self::assertSame($invoices[1]->getNumber(), $payload['submission']['creditNoteNumber'] ?? null);
     }
 
     public function testAFormThatSendsNoInvoiceGetsNone(): void

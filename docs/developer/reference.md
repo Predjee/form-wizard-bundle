@@ -78,6 +78,7 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 | `yiggle_form_wizard.submission_list_column` | `SubmissionListColumnInterface` |
 | `yiggle_form_wizard.lifecycle_mail_type_provider` | `LifecycleMailTypeProviderInterface` |
 | `yiggle_form_wizard.personal_data_section` | `PersonalDataSectionInterface` |
+| `yiggle_form_wizard.submission_record_hold` | `SubmissionRecordHoldInterface`: retention anonymises a held submission instead of deleting it |
 
 ## Twig functions
 

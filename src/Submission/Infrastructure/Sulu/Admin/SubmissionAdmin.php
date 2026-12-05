@@ -25,7 +25,7 @@ use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
 #[AutoconfigureTag('sulu.admin')]
 final class SubmissionAdmin extends Admin
 {
-    private const string VIEW = FormAdminKeys::EDIT_VIEW . '.submissions';
+    private const string VIEW = SubmissionAdminKeys::INBOX_VIEW;
 
     private const string INBOX_VIEW_TYPE = 'yiggle_form_wizard.inbox';
 

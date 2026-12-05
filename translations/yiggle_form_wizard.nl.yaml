@@ -151,6 +151,8 @@ yiggle_form_wizard:
         other: 'Voor deze aanmelding kan nu niet betaald worden.'
     csv:
       payment_status: Betaalstatus
+      invoice_number: Factuurnummer
+      credit_note_number: Creditnotanummer
     payment:
       success_title: Bedankt
       success_text: 'Je inzending is afgerond.'

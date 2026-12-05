@@ -88,6 +88,10 @@ bin/console yiggle:form-wizard:purge --anonymize-paid
 | `--older-than=<months>` | Overrides every form's period. |
 | `--form=<uuid>` | With `--older-than`, limits the purge to one form. |
 
+A submission with an invoice is never deleted while the invoice must be kept (`commerce.invoices.keep_years`, 7 years
+by default): the purge removes its answers, files and internal note and keeps it as a record, also without
+`--anonymize-paid`. The invoice itself always stays. See [Invoices](invoices.md#keeping-invoices).
+
 Files of forms that were never finished are removed separately:
 
 ```bash

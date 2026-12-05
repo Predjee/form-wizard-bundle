@@ -31,6 +31,8 @@ use Yiggle\FormWizardBundle\Commerce\Application\Tax\StoredSellerTaxProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolverInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Event\CreditNoteIssuedEvent;
+use Yiggle\FormWizardBundle\Commerce\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -55,6 +57,8 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\InvoiceLinkGenerator;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
@@ -81,6 +85,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *         enabled: bool,
      *         payment: array{mollie: array{enabled: ?bool, api_key: ?string, webhook_url_base: ?string}, fake: array{enabled: ?bool}},
      *         discount_codes: array{max_codes_per_run: int},
+     *         invoices: array{keep_years: int},
      *     },
      * } $config
      */
@@ -88,6 +93,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $commerce = $config['commerce'];
     $builder->setParameter('yiggle_form_wizard.commerce.enabled', $commerce['enabled']);
     $builder->setParameter('yiggle_form_wizard.commerce.discount_codes.max_codes_per_run', $commerce['discount_codes']['max_codes_per_run']);
+    $builder->setParameter('yiggle_form_wizard.commerce.invoices.keep_years', $commerce['invoices']['keep_years']);
     $payment = $commerce['payment'];
     $fakeEnabled = $commerce['enabled'] && ($payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug'));
 
@@ -175,7 +181,28 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->load(
             'Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Sulu\\',
             '../../src/Commerce/Infrastructure/Sulu/'
-        );
+        )->exclude(__DIR__ . '/../../src/Commerce/Infrastructure/Sulu/Search/');
+
+        if ($builder->hasExtension('sulu_search')) {
+            $services->set(AdminInvoiceReindexProvider::class)
+                ->tag('cmsig_seal.reindex_provider');
+            $services->set(AdminInvoiceIndexListener::class)
+                ->arg('$messageBus', service('sulu_message_bus'))
+                ->tag('kernel.event_listener', [
+                    'event' => InvoiceIssuedEvent::class,
+                    'method' => 'onIssued',
+                ])
+                ->tag('kernel.event_listener', [
+                    'event' => CreditNoteIssuedEvent::class,
+                    'method' => 'onIssued',
+                ])
+                ->tag('doctrine.event_listener', [
+                    'event' => 'preRemove',
+                ])
+                ->tag('doctrine.event_listener', [
+                    'event' => 'postFlush',
+                ]);
+        }
         $services->load(
             'Yiggle\\FormWizardBundle\\Commerce\\UserInterface\\Controller\\Admin\\',
             '../../src/Commerce/UserInterface/Controller/Admin/'

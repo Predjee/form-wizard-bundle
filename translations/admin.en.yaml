@@ -956,6 +956,7 @@ yiggle_form_wizard:
       partially_refunded: 'Partly refunded'
       refunded: Refunded
     invoice:
+      search_resource: 'Invoices and credit notes'
       issued: Issued
       credited: Credited
     refund:

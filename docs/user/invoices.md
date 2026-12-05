@@ -38,6 +38,13 @@ page the customer can print or save.
 In the *Submissions* tab, the person's **Documents** block lists their invoice and credit notes with number, date and
 amount. **Download** saves the file; it needs permission to view the form's submissions.
 
+## Finding an invoice
+
+Type an invoice or credit note number in Sulu's search: the result opens the person's submission in the form's inbox.
+You see it when you may view the form's submissions.
+
+In the export, forms that issued an invoice get the columns **Invoice number** and **Credit note number**.
+
 ## Credit notes
 
 When a payment is refunded in full at the payment provider, a credit note is made for the invoice: the same lines with
@@ -48,3 +55,20 @@ negative amounts, and the number of the invoice it corrects.
 Invoices and credit notes share one series in the format you set in the [shop settings](shop-settings.md#invoices).
 Numbers run on without gaps: two payments at the same moment never get the same number, and no number is skipped.
 With the year in the number, the series starts at 1 again each year.
+
+## Keeping invoices
+
+The law asks you to keep invoices for years, so they outlive the answers:
+
+- Retention never deletes a submission with an invoice younger than `commerce.invoices.keep_years` (7 by default, see
+  [Configuration](configuration.md#payments)). It removes the answers, files and internal note and keeps the record
+  that links the invoice to its order. After that period the submission is deleted as usual.
+- The invoice itself is never deleted, also not when the submission is: it keeps the business details, the customer's
+  country, company name and VAT number, and the lines.
+- A personal data request (`yiggle:form-wizard:personal-data`) lists a person's invoice and credit note numbers and
+  exports each document under `invoices`. `--delete` removes the submission, not the invoices you must keep.
+
+## For integrations
+
+The webhook payload carries `submission.invoiceNumber` and `submission.creditNoteNumber`, see
+[Integrations](integrations.md). Code can listen to `InvoiceIssuedEvent` and `CreditNoteIssuedEvent`.

@@ -49,6 +49,50 @@ final readonly class InvoiceRepository implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function forSubmissions(array $submissionUuids): array
+    {
+        if ($submissionUuids === []) {
+            return [];
+        }
+
+        /** @var list<array{0: Invoice, submissionUuid: string}> $rows */
+        $rows = $this->em->createQueryBuilder()
+            ->select('invoice', 'IDENTITY(o.submission) AS submissionUuid')
+            ->from(Invoice::class, 'invoice')
+            ->join('invoice.order', 'o')
+            ->where('o.submission IN (:uuids)')
+            ->setParameter('uuids', $submissionUuids)
+            ->orderBy('invoice.issuedAt', 'ASC')
+            ->addOrderBy('invoice.number', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        $invoices = [];
+        foreach ($rows as $row) {
+            $invoices[$row['submissionUuid']][] = $row[0];
+        }
+
+        return $invoices;
+    }
+
+    #[\Override]
+    public function existForForm(string $formUuid): bool
+    {
+        $found = $this->em->createQueryBuilder()
+            ->select('invoice.id')
+            ->from(Invoice::class, 'invoice')
+            ->join('invoice.order', 'o')
+            ->join('o.submission', 'submission')
+            ->where('IDENTITY(submission.form) = :form')
+            ->setParameter('form', $formUuid)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $found !== null;
+    }
+
+    #[\Override]
     public function issueNumbered(string $series, int $year, \Closure $create): Invoice
     {
         $sequence = new InvoiceNumberSequence($this->em->getConnection());

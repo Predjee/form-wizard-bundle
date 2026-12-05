@@ -51,6 +51,32 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     }
 
     #[\Override]
+    public function forSubmissions(array $submissionUuids): array
+    {
+        $invoices = [];
+        foreach ($this->issued as $invoice) {
+            $uuid = $invoice->getOrder()?->getSubmission()->getUuid();
+            if ($uuid !== null && \in_array($uuid, $submissionUuids, true)) {
+                $invoices[$uuid][] = $invoice;
+            }
+        }
+
+        return $invoices;
+    }
+
+    #[\Override]
+    public function existForForm(string $formUuid): bool
+    {
+        foreach ($this->issued as $invoice) {
+            if ($invoice->getOrder()?->getSubmission()->getForm()->getUuid() === $formUuid) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    #[\Override]
     public function issueNumbered(string $series, int $year, \Closure $create): Invoice
     {
         $key = $series . '|' . $year;

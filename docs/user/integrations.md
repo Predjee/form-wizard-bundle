@@ -97,6 +97,8 @@ A `POST` with `Content-Type: application/json` and these headers:
   VAT rates. Each `vat` row is one tax decision: `rate` as a percentage (`"21"`, `"5.5"`) or `"exempt"`, `category`
   (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`), the `country` whose rate applied and the `scheme`
   (`domestic`, `other_eu_country`, `reverse_charge`, `exempt`, `outside_eu`).
+- With payments switched on, `submission` also carries `paymentStatus` (the latest payment, `null` before one was
+  started), `invoiceNumber` and `creditNoteNumber` (the latest of each, `null` while none was issued).
 - New keys may be added within version 1; existing keys keep their meaning.
 
 ### Checking the signature

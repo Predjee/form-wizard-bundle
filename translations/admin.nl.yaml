@@ -956,6 +956,7 @@ yiggle_form_wizard:
       partially_refunded: 'Deels terugbetaald'
       refunded: Terugbetaald
     invoice:
+      search_resource: 'Facturen en creditnota''s'
       issued: Verstuurd
       credited: Gecrediteerd
     refund:

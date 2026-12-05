@@ -56,6 +56,8 @@ final class CommerceAdminKeys
 
     public const string RESOURCE_KEY_SHOP_SETTINGS = 'fw_shop_settings';
 
+    public const string RESOURCE_KEY_INVOICES = 'fw_invoices';
+
     public const string FORM_SHOP_SETTINGS = 'fw_shop_settings_details';
 
     public const string SHOP_SETTINGS_VIEW = 'yiggle_form_wizard.shop_settings';
