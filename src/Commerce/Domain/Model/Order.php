@@ -40,6 +40,9 @@ class Order
     #[ORM\Column(name: 'cancelled_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $cancelledAt = null;
 
+    #[ORM\Column(name: 'refunded_at', type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $refundedAt = null;
+
     /**
      * @var Collection<int, OrderLine>
      */
@@ -133,6 +136,14 @@ class Order
     }
 
     /**
+     * When the order last moved to partially refunded or refunded.
+     */
+    public function getRefundedAt(): ?\DateTimeImmutable
+    {
+        return $this->refundedAt;
+    }
+
+    /**
      * @return list<OrderLine> in receipt order
      */
     public function getLines(): array
@@ -150,7 +161,7 @@ class Order
      */
     public function followPayment(PaymentStatus $status, bool $latestAttempt, \DateTimeImmutable $at): bool
     {
-        if ($status === PaymentStatus::Completed && $this->state !== OrderState::Paid) {
+        if ($status === PaymentStatus::Completed && \in_array($this->state, [OrderState::Placed, OrderState::Cancelled], true)) {
             $this->state = OrderState::Paid;
             $this->paidAt = $at;
 
@@ -166,5 +177,27 @@ class Order
         }
 
         return false;
+    }
+
+    /**
+     * A paid order is partially refunded once some of its money went back, and refunded once all of it did.
+     *
+     * @return bool whether the state changed
+     *
+     * @internal driven by the bundle's refund service
+     */
+    public function followRefunds(int $refundedCents, \DateTimeImmutable $at): bool
+    {
+        if (! \in_array($this->state, [OrderState::Paid, OrderState::PartiallyRefunded], true) || $refundedCents <= 0) {
+            return false;
+        }
+        $state = $refundedCents >= $this->totalCents ? OrderState::Refunded : OrderState::PartiallyRefunded;
+        if ($state === $this->state) {
+            return false;
+        }
+        $this->state = $state;
+        $this->refundedAt = $at;
+
+        return true;
     }
 }

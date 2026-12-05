@@ -160,6 +160,62 @@ class Invoice
         );
     }
 
+    /**
+     * A credit note for part of the invoice: one line per refunded item, with the amount and VAT the refund sent
+     * back (what the customer paid for it after the discount).
+     *
+     * @internal issued by the bundle when part of an order is refunded
+     */
+    public static function creditNoteForRefund(self $invoice, Refund $refund, ShopSettings $shop, string $number, string $issueKey, \DateTimeImmutable $issuedAt): self
+    {
+        if ($invoice->type !== InvoiceType::Invoice) {
+            throw new \LogicException('A credit note corrects an invoice, not another credit note.');
+        }
+        $orderLines = [];
+        foreach ($refund->getOrder()->getLines() as $orderLine) {
+            if ($orderLine->getId() !== null) {
+                $orderLines[$orderLine->getId()] = $orderLine;
+            }
+        }
+
+        $lines = [];
+        foreach ($refund->getLines() as $refunded) {
+            $orderLine = $orderLines[$refunded['line']] ?? throw new \LogicException('A refund line belongs to an order line.');
+            $line = self::line($orderLine);
+            $quantity = $refunded['quantity'];
+            $gross = $refunded['grossCents'];
+            // A unit price that does not divide evenly would not add up to the line, so the line becomes one unit.
+            $even = $gross % $quantity === 0;
+            $lines[] = [
+                ...$line,
+                'label' => $even ? $line['label'] : $quantity . ' × ' . $line['label'],
+                'quantity' => $even ? $quantity : 1,
+                'unitPriceCents' => -($even ? intdiv($gross, $quantity) : $gross),
+                'unitPriceIncludesTax' => true,
+                'netCents' => -($gross - $refunded['taxCents']),
+                'taxCents' => -$refunded['taxCents'],
+                'grossCents' => -$gross,
+            ];
+        }
+
+        return new self(
+            InvoiceType::CreditNote,
+            $number,
+            $invoice->order,
+            $issueKey,
+            $issuedAt,
+            $invoice->currency,
+            array_sum(array_column($lines, 'netCents')),
+            array_sum(array_column($lines, 'taxCents')),
+            -$refund->getAmountCents(),
+            self::seller($shop),
+            $invoice->customer,
+            $lines,
+            self::breakdown($lines),
+            $invoice->number,
+        );
+    }
+
     public function getId(): string
     {
         return $this->id;

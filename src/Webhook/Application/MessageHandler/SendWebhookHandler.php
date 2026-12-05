@@ -50,7 +50,7 @@ final readonly class SendWebhookHandler
             return;
         }
 
-        $deliveryId = hash('sha256', $message->submissionUuid . '|' . $message->webhookId . '|' . $message->event);
+        $deliveryId = hash('sha256', $message->submissionUuid . '|' . $message->webhookId . '|' . $message->event . ($message->occurrence === null ? '' : '|' . $message->occurrence));
         $payload = $this->locale->run($submission->getForm(), fn (): array => $this->payloads->build($submission, $event, $deliveryId));
         $result = $this->sender->send($webhook, $event, $deliveryId, $payload);
 

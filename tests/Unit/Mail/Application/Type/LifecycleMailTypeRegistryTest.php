@@ -21,7 +21,7 @@ final class LifecycleMailTypeRegistryTest extends TestCase
     {
         $registry = new LifecycleMailTypeRegistry([new PaymentMailTypes(new InMemorySubmissionPayments())]);
 
-        self::assertSame(['payment_failed', 'payment_reminder'], array_keys($registry->all()));
+        self::assertSame(['payment_failed', 'payment_reminder', 'payment_refunded'], array_keys($registry->all()));
         self::assertSame(StatusMailType::PaymentReminder, $registry->get('payment_reminder'));
         self::assertTrue(StatusMailType::PaymentReminder->isDelayed());
         self::assertFalse(StatusMailType::PaymentFailed->isDelayed());

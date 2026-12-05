@@ -14,6 +14,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\InvoiceMode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
@@ -64,9 +65,11 @@ final readonly class InvoiceIssuer
     }
 
     /**
+     * Credits the whole invoice, or only the refund's lines when the refund sent back part of the order.
+     *
      * @return Invoice|null null when the order has no invoice to credit or the business details are incomplete
      */
-    public function creditNote(Order $order, string $refundKey): ?Invoice
+    public function creditNote(Order $order, string $refundKey, ?Refund $refund = null): ?Invoice
     {
         if ($refundKey === Invoice::INVOICE_KEY) {
             throw new \InvalidArgumentException('A refund key cannot be the invoice key.');
@@ -84,7 +87,10 @@ final readonly class InvoiceIssuer
             return null;
         }
 
-        $creditNote = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): Invoice => Invoice::creditNoteFor($invoice, $shop, $number, $refundKey, $at));
+        $whole = $refund === null || $refund->getAmountCents() === $order->getTotal()->cents;
+        $creditNote = $this->numbered($shop, static fn (string $number, \DateTimeImmutable $at): Invoice => $whole
+            ? Invoice::creditNoteFor($invoice, $shop, $number, $refundKey, $at)
+            : Invoice::creditNoteForRefund($invoice, $refund, $shop, $number, $refundKey, $at));
         $this->events->dispatch(new CreditNoteIssuedEvent($creditNote));
 
         return $creditNote;

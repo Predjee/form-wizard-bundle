@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendStatusMailHandler;
 use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
 use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
@@ -81,7 +82,9 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
 
         $counts = [];
         foreach ($rows as $row) {
-            $counts[$row['type']] = (int) $row['count'];
+            // A mail sent once per occurrence (each refund) counts under its type.
+            $type = explode(SendStatusMailHandler::OCCURRENCE_SEPARATOR, $row['type'], 2)[0];
+            $counts[$type] = ($counts[$type] ?? 0) + (int) $row['count'];
         }
 
         return $counts;

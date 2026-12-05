@@ -104,6 +104,7 @@ yiggle_form_wizard:
       pay_now: 'Pay now'
       payment_status: 'Payment status'
       invoice: 'Download your invoice'
+      credit_note: 'Download your credit note'
     invoice:
       invoice: Invoice
       credit_note: 'Credit note'
@@ -128,6 +129,9 @@ yiggle_form_wizard:
       payment_reminder:
         subject: 'Your payment is still open'
         text: 'We have not received your payment for %form% yet. Use the button below to pay.'
+      payment_refunded:
+        subject: 'Money is on its way back to you'
+        text: 'We have refunded money for %form% to you. It can take a few days before it is in your account.'
     payment_status:
       open: 'Not paid yet'
       pending: Pending

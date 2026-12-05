@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Infrastructure\Mollie;
 
 use Mollie\Api\Exceptions\ApiException;
+use Mollie\Api\Http\Data\Money;
+use Mollie\Api\Http\Requests\CreatePaymentRefundRequest;
 use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
+use Mollie\Api\Resources\Refund;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
 use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
+use Yiggle\FormWizardBundle\Shared\Domain\Money\Money as Amount;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 
@@ -115,6 +120,65 @@ final class MollieProviderTest extends TestCase
         $this->expectException(Misconfiguration::class);
         $this->expectExceptionMessage('webhook_url_base');
         $provider->startPayment($payment);
+    }
+
+    public function testARefundSendsTheAmountAndTheIdempotencyKey(): void
+    {
+        $client = $this->createMock(MollieApiClient::class);
+        $refund = new Refund($client);
+        $refund->id = 're_123';
+        $refund->status = 'pending';
+        $client->expects(self::once())->method('setIdempotencyKey')->with('dialog-key')->willReturnSelf();
+        $client->expects(self::once())->method('send')->with(self::equalTo(new CreatePaymentRefundRequest('tr_paid', '', new Money(currency: 'EUR', value: '9.00'))))->willReturn($refund);
+
+        $answer = $this->provider($client)->refund($this->paidPayment(), new Amount(900, 'EUR'), 'dialog-key');
+
+        self::assertSame('re_123', $answer->reference);
+        self::assertSame(RefundStatus::Pending, $answer->status);
+    }
+
+    #[DataProvider('refundStatuses')]
+    public function testRefundStatusMapping(string $status, RefundStatus $expected): void
+    {
+        $client = $this->createStub(MollieApiClient::class);
+        $refund = new Refund($client);
+        $refund->status = $status;
+        $client->method('send')->willReturn($refund);
+
+        self::assertSame($expected, $this->provider($client)->fetchRefundStatus($this->paidPayment(), 're_123'));
+    }
+
+    /**
+     * @return iterable<string, array{string, RefundStatus}>
+     */
+    public static function refundStatuses(): iterable
+    {
+        yield 'queued' => ['queued', RefundStatus::Pending];
+        yield 'pending' => ['pending', RefundStatus::Pending];
+        yield 'processing' => ['processing', RefundStatus::Pending];
+        yield 'refunded' => ['refunded', RefundStatus::Refunded];
+        yield 'failed' => ['failed', RefundStatus::Failed];
+        yield 'canceled' => ['canceled', RefundStatus::Failed];
+    }
+
+    public function testARefusedRefundIsReportedAsAFailure(): void
+    {
+        $client = $this->createStub(MollieApiClient::class);
+        $client->method('setIdempotencyKey')->willReturnSelf();
+        $failure = $this->createStub(ApiException::class);
+        $client->method('send')->willThrowException($failure);
+
+        try {
+            $this->provider($client)->refund($this->paidPayment(), new Amount(900, 'EUR'), 'dialog-key');
+            self::fail('Expected an exception for a refused refund.');
+        } catch (\RuntimeException $exception) {
+            self::assertSame($failure, $exception->getPrevious());
+        }
+    }
+
+    private function paidPayment(): SubmissionPayment
+    {
+        return new SubmissionPayment(new WizardSubmission('paid'), 2800, 'EUR', 'mollie')->setProviderReference('tr_paid');
     }
 
     private function provider(MollieApiClient $client): MollieProvider

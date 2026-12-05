@@ -10,11 +10,12 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeHolds;
 use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
+use Yiggle\FormWizardBundle\Commerce\Application\Refund\OrderRefunds;
 use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderPaidEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderRefundedEvent;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
@@ -39,6 +40,7 @@ final readonly class PaymentStatusProcessor
         private ?DiscountCodeHolds $discountHolds = null,
         private ?OrderRepositoryInterface $orders = null,
         private ClockInterface $clock = new NativeClock(),
+        private ?OrderRefunds $refunds = null,
     ) {
     }
 
@@ -68,6 +70,9 @@ final readonly class PaymentStatusProcessor
         $oldStatus = $payment->getStatus();
 
         if ($newStatus === $oldStatus || ! $oldStatus->canTransitionTo($newStatus)) {
+            // The provider also calls the webhook when a refund of a paid payment changes.
+            $this->syncRefunds($payment);
+
             return $oldStatus;
         }
         // The webhook and the customer's return often arrive together; only the request that claims the change
@@ -92,7 +97,7 @@ final readonly class PaymentStatusProcessor
             $this->events->dispatch(new OrderPaidEvent($order));
         }
         if ($order !== null && $newStatus === PaymentStatus::Refunded) {
-            $this->events->dispatch(new OrderRefundedEvent($order, 'refund:' . $payment->getId()));
+            $this->refunds?->recordProviderRefund($order, $payment);
         }
 
         if ($completes) {
@@ -130,5 +135,16 @@ final readonly class PaymentStatusProcessor
         }
 
         return $this->processByTransactionId($payment->getProvider(), $transactionId);
+    }
+
+    private function syncRefunds(SubmissionPayment $payment): void
+    {
+        if ($this->refunds === null || $payment->getStatus() !== PaymentStatus::Completed) {
+            return;
+        }
+        $order = $this->orders?->findBySubmission($payment->getSubmission());
+        if ($order !== null) {
+            $this->refunds->sync($order);
+        }
     }
 }

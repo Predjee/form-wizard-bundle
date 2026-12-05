@@ -49,6 +49,7 @@ receiving system right away. Do this when the secret may have leaked.
 |-------|-----------|
 | `submission.created` | The submission is stored, before any payment. |
 | `submission.completed` | The payment succeeded, or the form completed without payment. |
+| `submission.refunded` | Money went back to the customer: once per refund, also for a partial one. |
 
 A `POST` with `Content-Type: application/json` and these headers:
 

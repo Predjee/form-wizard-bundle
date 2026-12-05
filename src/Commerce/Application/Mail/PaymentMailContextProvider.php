@@ -10,6 +10,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentReposito
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Port\MailContextProviderInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
@@ -33,7 +34,8 @@ final readonly class PaymentMailContextProvider implements MailContextProviderIn
     public function context(WizardFormInterface $form, WizardSubmissionInterface $submission, bool $statusMail): array
     {
         return [
-            'paymentUrl' => $statusMail ? $this->retryUrls?->generate($submission) : null,
+            // The refund mail goes out after payment, so only a mail while the payment is open gets the button.
+            'paymentUrl' => $statusMail && $submission->getStatus() === SubmissionStatus::AwaitingPayment ? $this->retryUrls?->generate($submission) : null,
             'paymentStatus' => $this->commerce->collectsPayment($form) ? $this->payments->latestOf($submission)?->getStatus()->value : null,
         ];
     }

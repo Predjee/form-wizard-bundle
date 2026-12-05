@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Domain\Event;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
 
 /**
- * A payment of the order was refunded in full at the payment provider. Dispatched synchronously once per refunded
- * payment; `refundKey` identifies that refund.
+ * Money of the order went back to the customer: all of it or part of it. Dispatched synchronously once per refund,
+ * when the payment provider confirms it; `refundKey` identifies that refund and `refund` holds its lines and amount.
  *
  * @api
  */
@@ -17,6 +18,7 @@ final readonly class OrderRefundedEvent
     public function __construct(
         public Order $order,
         public string $refundKey,
+        public ?Refund $refund = null,
     ) {
     }
 }

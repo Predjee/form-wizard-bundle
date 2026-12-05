@@ -341,6 +341,12 @@ fields with several priced options selected now show one receipt line per option
 labels joined; the total is unchanged. A custom price field can offer the same with
 `ItemizedPriceFieldTypeHandlerInterface`.
 
+**Refunds (Commerce).** `RefundingPaymentProviderInterface`, `ProviderRefund`, `Refund` and `RefundStatus` are new
+`@api` types; a custom provider implements the interface to offer refunds from the admin. `OrderState` has two new
+cases, `PartiallyRefunded` and `Refunded`: a `match` over it needs them. `OrderRefundedEvent` is now dispatched for
+every refund, also a partial one, and has a third property `refund`; a listener that assumed a full refund checks
+`$event->order->getState() === OrderState::Refunded`.
+
 **Tax categories (Commerce).** A price field's `vatRate` setting holds a category (`standard`, `reduced`,
 `reduced_2`, `zero`, `exempt`) instead of a Dutch percentage; the 0.5 values are still read until 2.0. The rate follows
 from the seller's country and the order date (ADR 021). `Form\Domain\Vat\VatRate` is removed (it was `@internal`);

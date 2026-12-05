@@ -28,6 +28,7 @@ final readonly class SuluCommerceActivityLog implements CommerceActivityLogInter
             CommerceActivityType::DiscountCodeRemoved => new DiscountCodeRemovedActivityEvent($activity->uuid, $activity->title),
             CommerceActivityType::DiscountCodeSeriesRemoved => new DiscountCodeSeriesRemovedActivityEvent($activity->uuid, $activity->title),
             CommerceActivityType::ShopSettingsModified => new ShopSettingsModifiedActivityEvent($activity->uuid, $activity->title, $activity->context),
+            CommerceActivityType::SubmissionRefunded => new SubmissionRefundedActivityEvent($activity->uuid, $activity->title, $activity->context),
         });
     }
 }

@@ -12,12 +12,15 @@ namespace Yiggle\FormWizardBundle\Webhook\Application\Message;
 final readonly class SendWebhook
 {
     /**
+     * @param string|null $occurrence tells repeated events of one submission apart, such as the second refund
+     *
      * @internal
      */
     public function __construct(
         public string $submissionUuid,
         public string $webhookId,
         public string $event,
+        public ?string $occurrence = null,
     ) {
     }
 }

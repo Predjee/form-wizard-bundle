@@ -254,6 +254,7 @@ yiggle_form_wizard:
         customer: 'Mail naar de klant'
         payment_failed: 'Mail bij een mislukte betaling'
         payment_reminder: 'Betaalherinnering'
+        payment_refunded: 'Mail bij een terugbetaling'
       field_category:
         basic: Basis
         choice: Keuzes
@@ -300,11 +301,13 @@ yiggle_form_wizard:
       template: Mailtemplate
       template_default: Standaard
       section_payment: 'Betaalmails'
-      section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. Deze mails bevatten een knop om alsnog te betalen en gaan maximaal één keer per aanmelding weg.'
-      section_payment_summary: '{failed, select, yes {Mail als een betaling mislukt} other {Geen mail als een betaling mislukt}} · {reminder, select, yes {herinnering na {hours} uur} other {geen herinnering}}'
+      section_payment_info: 'De mail aan de klant hierboven is de bevestiging na een gelukte betaling. De betaalmails bevatten een knop om alsnog te betalen en gaan maximaal één keer per aanmelding weg. De mail bij een terugbetaling gaat bij elke terugbetaling weg.'
+      section_payment_summary: '{failed, select, yes {Mail als een betaling mislukt} other {Geen mail als een betaling mislukt}} · {reminder, select, yes {herinnering na {hours} uur} other {geen herinnering}}{refunded, select, yes { · mail bij een terugbetaling} other {}}'
       payment_failed_mail: 'Mail sturen als de betaling mislukt of wordt afgebroken'
       payment_reminder_mail: 'Herinnering sturen als de betaling nog openstaat'
       payment_reminder_after: 'Herinneren na (uren)'
+      payment_refunded_mail: 'Mail sturen als er geld wordt terugbetaald'
+      refund_text_info: 'Laat leeg voor een standaardtekst. Als het formulier facturen stuurt, komt onder de tekst een link naar de creditfactuur.'
       status_subject: Onderwerp
       status_subject_info: 'Laat leeg voor een standaard onderwerp.'
       status_text: Tekst
@@ -596,6 +599,7 @@ yiggle_form_wizard:
         confirmation: 'Bevestiging verstuurd'
         payment_failed: 'Mail betaling mislukt verstuurd'
         payment_reminder: 'Betaalherinnering verstuurd'
+        payment_refunded: 'Mail terugbetaling verstuurd'
         other: 'Mail verstuurd'
       handled: 'Gemarkeerd als afgehandeld'
     filter:
@@ -752,6 +756,14 @@ yiggle_form_wizard:
       blocked: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vul die eerst in.'
       complete_details: 'Bedrijfsgegevens invullen'
       summary: '{mode, select, on_payment {Factuur als de betaling binnen is} other {Geen factuur}}'
+    refund:
+      errors:
+        not_paid: 'Alleen een betaalde bestelling kan worden terugbetaald.'
+        nothing_selected: 'Kies wat je wilt terugbetalen.'
+        unknown_line: 'Deze regel hoort niet bij de bestelling.'
+        more_than_left: 'Dat is meer dan er nog terug te betalen is.'
+        provider_cannot_refund: 'Deze betaling kan niet vanuit hier worden terugbetaald. Betaal hem terug in het dashboard van de betaalprovider.'
+        provider_failed: 'De betaalprovider is niet bereikbaar. Probeer het zo nog eens; het geld wordt nooit twee keer terugbetaald.'
     payment_texts:
       title: 'Teksten tijdens het betalen'
       info: 'Wat bezoekers zien terwijl hun betaling wordt verwerkt en als die mislukt. Leeg laten voor de standaardtekst.'
@@ -919,6 +931,7 @@ yiggle_form_wizard:
         confirmation: 'Bevestigingen verstuurd'
         payment_failed: 'Mails bij mislukte betaling'
         payment_reminder: Betaalherinneringen
+        payment_refunded: 'Mails bij terugbetaling'
     columns:
       id: Id
       failed_at: 'Mislukt op'
@@ -932,6 +945,7 @@ yiggle_form_wizard:
       confirmation: 'Bevestiging na inschrijving'
       payment_failed: 'Mail bij mislukte betaling'
       payment_reminder: Betaalherinnering
+      payment_refunded: 'Mail bij terugbetaling'
       status_mail: Statusmail
     submission_gone: 'Inschrijving bestaat niet meer'
     retry:
@@ -982,6 +996,7 @@ sulu_activity:
     fw_submissions:
       modified: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" gewijzigd'
       removed: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" verwijderd'
+      refunded: '{userFullName} heeft geld terugbetaald voor een inzending van het formulier "{resourceTitle}"'
     fw_discount_codes:
       removed: '{userFullName} heeft de kortingscode "{resourceTitle}" verwijderd'
     fw_discount_code_series:

@@ -40,7 +40,7 @@ final readonly class IssueInvoiceOnPayment
     public function onRefunded(OrderRefundedEvent $event): void
     {
         try {
-            $this->issuer->creditNote($event->order, $event->refundKey);
+            $this->issuer->creditNote($event->order, $event->refundKey, $event->refund);
         } catch (\Throwable $exception) {
             $this->logger->critical('The credit note of order {order} could not be issued.', [
                 'order' => $event->order->getId(),

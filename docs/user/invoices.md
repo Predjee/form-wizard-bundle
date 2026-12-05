@@ -47,8 +47,9 @@ In the export, forms that issued an invoice get the columns **Invoice number** a
 
 ## Credit notes
 
-When a payment is refunded in full at the payment provider, a credit note is made for the invoice: the same lines with
-negative amounts, and the number of the invoice it corrects.
+Every refund gets a credit note with the number of the invoice it corrects. A refund of everything credits the
+invoice line by line; a partial refund credits only the refunded items, at what the customer paid for them after the
+discount. A full refund made in the payment provider's dashboard gets a credit note for whatever was not refunded yet.
 
 ## Numbers
 

@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
+use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundCalculator;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\CustomerTaxProfile;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\InvoiceType;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\VatNumberCheck;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\RefundFixtures;
 
 final class InvoiceTest extends TestCase
 {
@@ -86,6 +89,29 @@ final class InvoiceTest extends TestCase
         self::assertSame(-312, $credit->getVatBreakdown()[0]['taxCents']);
         self::assertSame(2, $credit->getLines()[0]['quantity']);
         self::assertSame(-2000, $credit->getLines()[0]['grossCents']);
+    }
+
+    public function testAPartialCreditNoteCreditsTheRefundedLinesOnly(): void
+    {
+        [$order, $payment] = RefundFixtures::paidOrder();
+        $shop = InvoiceFixtures::completeShop();
+        $invoice = Invoice::forOrder($order, $shop, '2027-00001', new \DateTimeImmutable('2027-03-01'));
+        $plan = RefundCalculator::plan($order, [], [
+            RefundFixtures::TICKETS => 1,
+            RefundFixtures::BOOK => 1,
+        ]);
+        $refund = new Refund($order, $payment, 1, 'dialog', $plan->amount->cents, $plan->lines, new \DateTimeImmutable('2027-03-05'));
+
+        $credit = Invoice::creditNoteForRefund($invoice, $refund, $shop, '2027-00002', 'refund:' . $refund->getId(), new \DateTimeImmutable('2027-03-05'));
+
+        self::assertSame(InvoiceType::CreditNote, $credit->getType());
+        self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
+        self::assertSame(-1900, $credit->getTotalCents());
+        self::assertSame(-(156 + 83), $credit->getTaxCents());
+        self::assertSame(-1900, $credit->getNetCents() + $credit->getTaxCents());
+        self::assertSame([1, 1], array_column($credit->getLines(), 'quantity'));
+        self::assertSame([-900, -1000], array_column($credit->getLines(), 'unitPriceCents'));
+        self::assertSame([-156, -83], array_column($credit->getVatBreakdown(), 'taxCents'));
     }
 
     public function testACreditNoteIsNotCreditedAgain(): void

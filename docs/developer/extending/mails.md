@@ -11,7 +11,7 @@
 
 ## Lifecycle mails
 
-Status mails come from `Mail\Application\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed` and `payment_reminder`; implement a provider to add mails for your own lifecycle states.
+Status mails come from `Mail\Application\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed`, `payment_reminder` and `payment_refunded` (sent once per refund); implement a provider to add mails for your own lifecycle states.
 
 ```php
 // src/FormWizard/ApprovalMails.php

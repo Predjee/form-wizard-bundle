@@ -14,8 +14,8 @@ use Yiggle\FormWizardBundle\Mail\Application\Port\MailContextProviderInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * The signed link to the order's invoice in the confirmation mail (`invoiceUrl`). Status mails go out before payment,
- * so they never have one.
+ * The signed link to the order's invoice in the confirmation mail (`invoiceUrl`), and to the latest credit note in
+ * the refund mail (`creditNoteUrl`). The other status mails go out before payment, so they have neither.
  *
  * @internal
  */
@@ -31,11 +31,22 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     #[\Override]
     public function context(WizardFormInterface $form, WizardSubmissionInterface $submission, bool $statusMail): array
     {
-        $order = $statusMail ? null : $this->orders->findBySubmission($submission);
-        $invoice = $order === null ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
+        $order = $this->orders->findBySubmission($submission);
+        if ($order === null) {
+            return [
+                'invoiceUrl' => null,
+                'creditNoteUrl' => null,
+            ];
+        }
+        $invoice = $statusMail ? null : $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY);
+        $creditNotes = $statusMail
+            ? array_filter($this->invoices->forOrder($order), static fn (Invoice $document): bool => $document->getType() === InvoiceType::CreditNote)
+            : [];
+        $creditNote = $creditNotes === [] ? null : end($creditNotes);
 
         return [
             'invoiceUrl' => $invoice?->getType() === InvoiceType::Invoice ? $this->links->generate($invoice) : null,
+            'creditNoteUrl' => $creditNote === null ? null : $this->links->generate($creditNote),
         ];
     }
 

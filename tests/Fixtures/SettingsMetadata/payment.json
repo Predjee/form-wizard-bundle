@@ -366,6 +366,24 @@
                                 "type": null,
                                 "value": "reminderMailText",
                                 "title": null
+                            },
+                            {
+                                "name": "refundedMailEnabled",
+                                "type": null,
+                                "value": "refundedMailEnabled",
+                                "title": null
+                            },
+                            {
+                                "name": "refundedMailSubject",
+                                "type": null,
+                                "value": "refundedMailSubject",
+                                "title": null
+                            },
+                            {
+                                "name": "refundedMailText",
+                                "type": null,
+                                "value": "refundedMailText",
+                                "title": null
                             }
                         ],
                         "title": null
@@ -464,6 +482,48 @@
                 "description": "yiggle_form_wizard.form.email.status_text_info",
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true && (reminderMailEnabled == true)",
+                "disabledCondition": null,
+                "type": "fw_mail_text",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "refundedMailEnabled",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.payment_refunded_mail",
+                "description": null,
+                "colspan": 12,
+                "visibleCondition": "_open_commerce_payment_mails == true",
+                "disabledCondition": null,
+                "type": "checkbox",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "refundedMailSubject",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.status_subject",
+                "description": "yiggle_form_wizard.form.email.status_subject_info",
+                "colspan": 12,
+                "visibleCondition": "_open_commerce_payment_mails == true && (refundedMailEnabled == true)",
+                "disabledCondition": null,
+                "type": "fw_mail_subject",
+                "required": false,
+                "defaultType": null,
+                "options": [],
+                "types": []
+            },
+            {
+                "name": "refundedMailText",
+                "kind": "field",
+                "label": "yiggle_form_wizard.form.email.status_text",
+                "description": "yiggle_form_wizard.form.email.refund_text_info",
+                "colspan": 12,
+                "visibleCondition": "_open_commerce_payment_mails == true && (refundedMailEnabled == true)",
                 "disabledCondition": null,
                 "type": "fw_mail_text",
                 "required": false,

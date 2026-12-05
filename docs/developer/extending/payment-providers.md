@@ -112,6 +112,38 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
 - **Return.** Send the visitor back to the signed URL from `buildSignedFinalUrl()`. The return page also calls
   `fetchStatus()`; URL parameters never mark a payment paid.
 
+## Refunds
+
+Implement `RefundingPaymentProviderInterface` as well to let editors refund from the admin. Without it the admin
+offers no refund for your provider's payments and points the editor to your dashboard instead.
+
+```php
+public function refund(SubmissionPayment $payment, Money $amount, string $idempotencyKey): ProviderRefund
+{
+    $response = $this->acme->request('POST', '/payments/' . $payment->getProviderReference() . '/refunds', [
+        'headers' => ['Idempotency-Key' => $idempotencyKey],
+        'json' => ['amount' => $amount->cents, 'currency' => $amount->currency],
+    ])->toArray();
+
+    return new ProviderRefund($response['id'], match ($response['status']) {
+        'succeeded' => RefundStatus::Refunded,
+        'failed', 'cancelled' => RefundStatus::Failed,
+        default => RefundStatus::Pending,
+    });
+}
+
+public function fetchRefundStatus(SubmissionPayment $payment, string $refundReference): RefundStatus
+{
+    // Same mapping, for the refund the provider calls back about.
+}
+```
+
+- **The amount** is worked out by the bundle from the stored order lines, never by the provider or the browser.
+- **The idempotency key** is the same when the bundle retries a refund it could not deliver. Pass it on, so a retry
+  never sends money twice. Throw when the provider cannot be reached: the refund stays pending and is sent again.
+- **Status.** Return `Pending` while the money is on its way. The bundle asks `fetchRefundStatus()` again when your
+  webhook calls `/wizard/webhook/{provider}` for the payment; only `Refunded` issues the credit note and the mail.
+
 ## What the bundle guarantees
 
 - Every attempt is a new `SubmissionPayment`; a retry never overwrites an earlier one.

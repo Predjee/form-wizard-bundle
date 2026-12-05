@@ -8,24 +8,31 @@ use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\Exceptions\LogicException;
 use Mollie\Api\Exceptions\MollieException;
 use Mollie\Api\Http\Data\Money;
+use Mollie\Api\Http\Requests\CreatePaymentRefundRequest;
 use Mollie\Api\Http\Requests\CreatePaymentRequest;
+use Mollie\Api\Http\Requests\GetPaymentRefundRequest;
 use Mollie\Api\Http\Requests\GetPaymentRequest;
 use Mollie\Api\MollieApiClient;
 use Mollie\Api\Resources\Payment;
+use Mollie\Api\Resources\Refund;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\ProviderRefund;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\RefundingPaymentProviderInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
+use Yiggle\FormWizardBundle\Shared\Domain\Money\Money as Amount;
 use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal Built-in Mollie payment provider implementation.
  */
-final readonly class MollieProvider implements PaymentProviderInterface
+final readonly class MollieProvider implements PaymentProviderInterface, RefundingPaymentProviderInterface
 {
     public const string ALIAS = 'mollie';
 
@@ -135,6 +142,54 @@ final readonly class MollieProvider implements PaymentProviderInterface
         } catch (ApiException $exception) {
             throw new \RuntimeException('Could not refresh payment status.', 0, $exception);
         }
+    }
+
+    #[\Override]
+    public function refund(SubmissionPayment $payment, Amount $amount, string $idempotencyKey): ProviderRefund
+    {
+        $paymentId = $payment->getProviderReference() ?? throw new \RuntimeException('The payment has no Mollie payment id.');
+        if ($amount->currency !== $payment->getCurrency()) {
+            throw new \InvalidArgumentException('A refund is made in the currency of its payment.');
+        }
+
+        try {
+            $client = $this->client();
+            $client->setIdempotencyKey($idempotencyKey);
+            /** @var Refund $refund */
+            $refund = $client->send(new CreatePaymentRefundRequest(
+                $paymentId,
+                '',
+                new Money(currency: $amount->currency, value: number_format($amount->cents / 100, 2, '.', '')),
+            ));
+
+            return new ProviderRefund($refund->id, $this->refundStatus($refund));
+        } catch (ApiException|LogicException|MollieException $exception) {
+            throw new \RuntimeException('Mollie did not accept the refund.', 0, $exception);
+        }
+    }
+
+    #[\Override]
+    public function fetchRefundStatus(SubmissionPayment $payment, string $refundReference): RefundStatus
+    {
+        $paymentId = $payment->getProviderReference() ?? throw new \RuntimeException('The payment has no Mollie payment id.');
+
+        try {
+            /** @var Refund $refund */
+            $refund = $this->client()->send(new GetPaymentRefundRequest($paymentId, $refundReference));
+
+            return $this->refundStatus($refund);
+        } catch (ApiException|LogicException|MollieException $exception) {
+            throw new \RuntimeException('Could not refresh the refund status.', 0, $exception);
+        }
+    }
+
+    private function refundStatus(Refund $refund): RefundStatus
+    {
+        return match (true) {
+            $refund->isTransferred() => RefundStatus::Refunded,
+            $refund->isFailed(), $refund->isCanceled() => RefundStatus::Failed,
+            default => RefundStatus::Pending,
+        };
     }
 
     private function client(): MollieApiClient

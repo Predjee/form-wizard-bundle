@@ -104,6 +104,7 @@ yiggle_form_wizard:
       pay_now: 'Nu betalen'
       payment_status: Betaalstatus
       invoice: 'Download je factuur'
+      credit_note: 'Download je creditfactuur'
     invoice:
       invoice: Factuur
       credit_note: Creditfactuur
@@ -128,6 +129,9 @@ yiggle_form_wizard:
       payment_reminder:
         subject: 'Je betaling staat nog open'
         text: 'Je betaling voor %form% hebben we nog niet ontvangen. Met de knop hieronder kun je alsnog betalen.'
+      payment_refunded:
+        subject: 'Je krijgt geld terug'
+        text: 'We hebben geld voor %form% aan je terugbetaald. Het kan een paar dagen duren voordat het op je rekening staat.'
     payment_status:
       open: 'Nog niet betaald'
       pending: 'In behandeling'

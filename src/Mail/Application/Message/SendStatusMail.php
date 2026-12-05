@@ -12,11 +12,14 @@ namespace Yiggle\FormWizardBundle\Mail\Application\Message;
 final readonly class SendStatusMail
 {
     /**
+     * @param string|null $occurrence tells repeated mails of one type apart, such as the second refund; each is sent once
+     *
      * @internal
      */
     public function __construct(
         public string $submissionUuid,
         public string $type,
+        public ?string $occurrence = null,
     ) {
     }
 }

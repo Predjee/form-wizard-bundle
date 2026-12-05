@@ -6,12 +6,13 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
 
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
 use Yiggle\FormWizardBundle\Commerce\Domain\Shop\TaxRatePercentage;
 
 /**
- * An admin change to a discount code, series or the shop settings for the activity log (ADR 004). Carries the id and
+ * An admin change to a discount code, series, the shop settings or a refund for the activity log (ADR 004). Carries the id and
  * title instead of the entity, so a removed code can still be described.
  *
  * @internal
@@ -31,6 +32,20 @@ final readonly class CommerceActivity
         public string $title,
         public array $context = [],
     ) {
+    }
+
+    /**
+     * Logged on the submission, titled with its form, like the other changes to a submission.
+     */
+    public static function refunded(Refund $refund): self
+    {
+        $submission = $refund->getOrder()->getSubmission();
+
+        return new self(CommerceActivityType::SubmissionRefunded, $submission->getUuid(), $submission->getForm()->getTitle(), [
+            'refundId' => $refund->getId(),
+            'amountCents' => $refund->getAmountCents(),
+            'currency' => $refund->getAmount()->currency,
+        ]);
     }
 
     public static function discountCodeRemoved(DiscountCode $code): self

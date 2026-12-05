@@ -8,17 +8,21 @@ use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\ProviderRefund;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\RefundingPaymentProviderInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\FormWizardBundle\Shared\Domain\Money\Money;
 
 /**
  * Payment provider for local development and CI: a page with "Paid", "Cancelled" and "Failed" buttons
- * replaces the checkout, and the choice runs through the normal webhook processing. Only registered when
- * `yiggle_form_wizard.commerce.payment.fake.enabled` is on (by default in debug mode).
+ * replaces the checkout, and the choice runs through the normal webhook processing. Refunds go through at once.
+ * Only registered when `yiggle_form_wizard.commerce.payment.fake.enabled` is on (by default in debug mode).
  *
  * @internal
  */
-final readonly class FakePaymentProvider implements PaymentProviderInterface
+final readonly class FakePaymentProvider implements PaymentProviderInterface, RefundingPaymentProviderInterface
 {
     public const string ALIAS = 'fake';
 
@@ -66,6 +70,25 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface
         $status = $item->isHit() ? $item->get() : null;
 
         return \is_string($status) ? (PaymentStatus::tryFrom($status) ?? PaymentStatus::Open) : PaymentStatus::Open;
+    }
+
+    /**
+     * The reference follows from the idempotency key, so a retried refund is the same refund.
+     */
+    #[\Override]
+    public function refund(SubmissionPayment $payment, Money $amount, string $idempotencyKey): ProviderRefund
+    {
+        if ($payment->getProviderReference() === null || $amount->cents <= 0 || $amount->cents > $payment->getAmountCents()) {
+            throw new \RuntimeException('The fake provider refuses this refund.');
+        }
+
+        return new ProviderRefund('fake_refund_' . hash('xxh128', $payment->getId() . '|' . $idempotencyKey), RefundStatus::Refunded);
+    }
+
+    #[\Override]
+    public function fetchRefundStatus(SubmissionPayment $payment, string $refundReference): RefundStatus
+    {
+        return RefundStatus::Refunded;
     }
 
     public function choose(string $transactionId, PaymentStatus $status): void

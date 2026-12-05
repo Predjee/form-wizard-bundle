@@ -38,6 +38,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesReposit
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\FormWizardBundle\Commerce\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
@@ -46,6 +47,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeSeriesR
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\InvoiceRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\OrderRepository;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\RefundRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\TaxRateEntryRepository;
@@ -164,6 +166,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(CompletionGateInterface::class, PaymentCompletionGate::class);
     $services->alias(OrderRepositoryInterface::class, OrderRepository::class);
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
+    $services->alias(RefundRepositoryInterface::class, RefundRepository::class);
     $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
     // PDF when the host installed dompdf (suggested), otherwise the HTML page.
     $services->alias(InvoiceRendererInterface::class, PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class);

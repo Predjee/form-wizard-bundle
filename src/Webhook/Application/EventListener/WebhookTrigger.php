@@ -37,11 +37,16 @@ final readonly class WebhookTrigger
         $this->queue($event->wizard, $event->submission, WebhookEvent::Completed);
     }
 
-    private function queue(WizardFormInterface $form, WizardSubmissionInterface $submission, WebhookEvent $event): void
+    /**
+     * Queues the event for every webhook of the form that listens to it; other contexts call this for their events.
+     *
+     * @param string|null $occurrence tells repeated events of one submission apart, such as the second refund
+     */
+    public function queue(WizardFormInterface $form, WizardSubmissionInterface $submission, WebhookEvent $event, ?string $occurrence = null): void
     {
         foreach ($form->getWebhooks() as $webhook) {
             if ($webhook->listensTo($event)) {
-                $this->bus->dispatch(new SendWebhook($submission->getUuid(), $webhook->id, $event->value));
+                $this->bus->dispatch(new SendWebhook($submission->getUuid(), $webhook->id, $event->value, $occurrence));
             }
         }
     }

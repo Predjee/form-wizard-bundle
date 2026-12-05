@@ -64,22 +64,24 @@ final class CommerceSectionSummariesTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{bool, bool, int, string, string}>
+     * @return iterable<string, array{0: bool, 1: bool, 2: int, 3: string, 4: string, 5?: bool}>
      */
     public static function paymentMails(): iterable
     {
         yield 'none' => [false, false, 24, 'No mail when a payment fails · no reminder', 'Geen mail als een betaling mislukt · geen herinnering'];
         yield 'both' => [true, true, 48, 'Mail when a payment fails · reminder after 48 hours', 'Mail als een betaling mislukt · herinnering na 48 uur'];
         yield 'one hour' => [false, true, 1, 'No mail when a payment fails · reminder after 1 hour', 'Geen mail als een betaling mislukt · herinnering na 1 uur'];
+        yield 'refund' => [false, false, 24, 'No mail when a payment fails · no reminder · mail when money is refunded', 'Geen mail als een betaling mislukt · geen herinnering · mail bij een terugbetaling', true];
     }
 
     #[DataProvider('paymentMails')]
-    public function testPaymentMails(bool $failed, bool $reminder, int $hours, string $en, string $nl): void
+    public function testPaymentMails(bool $failed, bool $reminder, int $hours, string $en, string $nl, bool $refunded = false): void
     {
         $form = new WizardForm('form');
         $form->setMailSettings($form->getMailSettings()
             ->withStatusMail(StatusMailType::PaymentFailed, new StatusMail($failed))
-            ->withStatusMail(StatusMailType::PaymentReminder, new StatusMail($reminder, afterHours: $hours)));
+            ->withStatusMail(StatusMailType::PaymentReminder, new StatusMail($reminder, afterHours: $hours))
+            ->withStatusMail(StatusMailType::PaymentRefunded, new StatusMail($refunded)));
 
         $this->assertSentences(new PaymentMailsSection()->summary($form), $en, $nl);
     }

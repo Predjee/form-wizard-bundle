@@ -171,11 +171,23 @@ carry `priced="true"` on their `fw_builder` tag, and their settings panel notes 
 | an attempt is `completed` | `paid` (`OrderPaidEvent`), also after an earlier attempt cancelled it |
 | the latest attempt `failed`, `expired` or `cancelled` | `cancelled`, unless already paid |
 | no payment collected | stays `placed` |
+| a refund is confirmed by the provider | `partially_refunded`, or `refunded` once all money went back |
 
-A payment refunded in full dispatches `OrderRefundedEvent` with a refund key per payment.
+**Refunds (FW-990).** `OrderRefunds` refunds a selection of an order's items through a provider implementing
+`RefundingPaymentProviderInterface`. `RefundCalculator` works out the amount from the stored lines only: each item at
+what was paid for it after its share of the discount, units at cumulative shares so they add up to the line, and the
+refund that empties the order takes what is left, so all refunds add up to the paid total. `RefundRepository::reserve()`
+locks the order row (`SELECT … FOR UPDATE`) and stores the `Refund` (`fw_refunds`) before the provider is called;
+parallel requests wait for the lock, and the unique (order, idempotency key) makes a repeated dialog return the refund
+it already made. A provider that cannot be reached leaves the refund pending without a reference; `sync()`, run on
+every webhook for the payment, sends it again with the same key and refreshes pending refunds. A full refund made in
+the provider's dashboard is recorded as a refund of whatever was left. Each confirmed refund dispatches
+`OrderRefundedEvent` with the refund; `RefundNotifier` then queues the `payment_refunded` mail and the
+`submission.refunded` webhook, both once per refund (the occurrence is the refund's sequence).
 
 **Invoices (FW-989).** `InvoiceIssuer` issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode is
-*on payment*, and a credit note on `OrderRefundedEvent`; it dispatches `InvoiceIssuedEvent` and
+*on payment*, and a credit note on `OrderRefundedEvent`: for the whole invoice on a full refund, for the refunded
+lines only otherwise; it dispatches `InvoiceIssuedEvent` and
 `CreditNoteIssuedEvent`. `Invoice` (`fw_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate
 and scheme. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
 `fw_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that

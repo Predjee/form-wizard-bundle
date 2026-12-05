@@ -21,6 +21,8 @@ use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionReposit
 #[AsMessageHandler]
 final readonly class SendStatusMailHandler
 {
+    public const string OCCURRENCE_SEPARATOR = ':';
+
     public function __construct(
         private WizardSubmissionRepositoryInterface $submissions,
         private SentMailLogInterface $log,
@@ -38,21 +40,22 @@ final readonly class SendStatusMailHandler
             return;
         }
 
-        if (! $this->log->claim($submission, $type->key())) {
+        $key = $message->occurrence === null ? $type->key() : $type->key() . self::OCCURRENCE_SEPARATOR . $message->occurrence;
+        if (! $this->log->claim($submission, $key)) {
             return;
         }
 
         try {
             $sent = $this->mailer->sendStatusMail($submission, $type);
         } catch (\Throwable $exception) {
-            $this->log->release($submission, $type->key());
+            $this->log->release($submission, $key);
             throw $exception;
         }
 
         if ($sent) {
-            $this->log->markSent($submission, $type->key());
+            $this->log->markSent($submission, $key);
         } else {
-            $this->log->release($submission, $type->key());
+            $this->log->release($submission, $key);
         }
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\FormWizardBundle\Mail\Application\Admin;
 
+use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendStatusMailHandler;
 use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailQueryInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
@@ -35,7 +36,7 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     {
         $events = [];
         foreach ($this->sentMails->sentFor($submission->getUuid()) as $type => $sentAt) {
-            $events[] = ['mail.' . $type, $sentAt];
+            $events[] = ['mail.' . explode(SendStatusMailHandler::OCCURRENCE_SEPARATOR, $type, 2)[0], $sentAt];
         }
 
         return $events;

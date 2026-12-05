@@ -254,6 +254,7 @@ yiggle_form_wizard:
         customer: 'Mail to the customer'
         payment_failed: 'Mail when the payment fails'
         payment_reminder: 'Payment reminder'
+        payment_refunded: 'Mail when money is refunded'
       field_category:
         basic: Basic
         choice: Choices
@@ -300,11 +301,13 @@ yiggle_form_wizard:
       template: 'Mail template'
       template_default: Standard
       section_payment: 'Payment mails'
-      section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. These mails contain a button to pay again and are sent at most once per registration.'
-      section_payment_summary: '{failed, select, yes {Mail when a payment fails} other {No mail when a payment fails}} · {reminder, select, yes {reminder after {hours, plural, one {# hour} other {# hours}}} other {no reminder}}'
+      section_payment_info: 'The mail to the customer above is the confirmation after a successful payment. The payment mails contain a button to pay again and are sent at most once per registration. The refund mail is sent for every refund.'
+      section_payment_summary: '{failed, select, yes {Mail when a payment fails} other {No mail when a payment fails}} · {reminder, select, yes {reminder after {hours, plural, one {# hour} other {# hours}}} other {no reminder}}{refunded, select, yes { · mail when money is refunded} other {}}'
       payment_failed_mail: 'Send a mail when the payment fails or is cancelled'
       payment_reminder_mail: 'Send a reminder when the payment is still open'
       payment_reminder_after: 'Remind after (hours)'
+      payment_refunded_mail: 'Send a mail when money is refunded'
+      refund_text_info: 'Leave empty for a standard text. When the form sends invoices, a link to the credit note is added below the text.'
       status_subject: Subject
       status_subject_info: 'Leave empty for a standard subject.'
       status_text: Text
@@ -596,6 +599,7 @@ yiggle_form_wizard:
         confirmation: 'Confirmation sent'
         payment_failed: 'Payment failed mail sent'
         payment_reminder: 'Payment reminder sent'
+        payment_refunded: 'Refund mail sent'
         other: 'Mail sent'
       handled: 'Marked as handled'
     filter:
@@ -752,6 +756,14 @@ yiggle_form_wizard:
       blocked: 'An invoice needs your business details. Fill them in first.'
       complete_details: 'Fill in business details'
       summary: '{mode, select, on_payment {Invoice when the payment comes in} other {No invoice}}'
+    refund:
+      errors:
+        not_paid: 'Only a paid order can be refunded.'
+        nothing_selected: 'Choose what to refund.'
+        unknown_line: 'This line is not part of the order.'
+        more_than_left: 'That is more than is left to refund.'
+        provider_cannot_refund: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
+        provider_failed: 'The payment provider could not be reached. Try again in a moment; the money is never refunded twice.'
     payment_texts:
       title: 'Texts while paying'
       info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'
@@ -919,6 +931,7 @@ yiggle_form_wizard:
         confirmation: 'Confirmations sent'
         payment_failed: 'Payment failed mails'
         payment_reminder: 'Payment reminders'
+        payment_refunded: 'Refund mails'
     columns:
       id: Id
       failed_at: 'Failed at'
@@ -932,6 +945,7 @@ yiggle_form_wizard:
       confirmation: 'Confirmation after registration'
       payment_failed: 'Payment failed mail'
       payment_reminder: 'Payment reminder'
+      payment_refunded: 'Refund mail'
       status_mail: 'Status mail'
     submission_gone: 'Registration no longer exists'
     retry:
@@ -982,6 +996,7 @@ sulu_activity:
     fw_submissions:
       modified: '{userFullName} has changed a submission of the form "{resourceTitle}"'
       removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
+      refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
     fw_discount_codes:
       removed: '{userFullName} has deleted the discount code "{resourceTitle}"'
     fw_discount_code_series:

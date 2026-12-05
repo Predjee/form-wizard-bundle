@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
 
 /**
- * Where an order stands with its payment. An order on a form that collects no payment stays placed.
+ * Where an order stands with its payment and refunds. An order on a form that collects no payment stays placed.
  *
  * @api
  */
@@ -14,4 +14,14 @@ enum OrderState: string
     case Placed = 'placed';
     case Paid = 'paid';
     case Cancelled = 'cancelled';
+    case PartiallyRefunded = 'partially_refunded';
+    case Refunded = 'refunded';
+
+    /**
+     * Whether money was received for the order and part of it is still with the seller.
+     */
+    public function hasRefundableMoney(): bool
+    {
+        return \in_array($this, [self::Paid, self::PartiallyRefunded], true);
+    }
 }
