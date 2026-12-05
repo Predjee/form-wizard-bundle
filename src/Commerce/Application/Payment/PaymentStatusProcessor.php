@@ -19,6 +19,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
@@ -41,6 +42,7 @@ final readonly class PaymentStatusProcessor
         private ?OrderRepositoryInterface $orders = null,
         private ClockInterface $clock = new NativeClock(),
         private ?OrderRefunds $refunds = null,
+        private ?SubmissionReservations $reservations = null,
     ) {
     }
 
@@ -101,12 +103,14 @@ final readonly class PaymentStatusProcessor
         }
 
         if ($completes) {
+            $this->reservations?->confirm($submission);
             $this->events->dispatch(new WizardSubmissionCompletedEvent($submission->getForm(), $submission));
             $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
         }
 
         if ($isLatest && \in_array($newStatus, [PaymentStatus::Failed, PaymentStatus::Expired, PaymentStatus::Cancelled], true)) {
             $this->discountHolds?->release($submission->getData());
+            $this->reservations?->release($submission);
         }
 
         $failed = StatusMailType::PaymentFailed;

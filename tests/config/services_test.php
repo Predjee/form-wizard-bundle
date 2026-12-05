@@ -63,6 +63,7 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\LatestSubmis
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
+use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
@@ -233,6 +234,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(SuluSubmissionActivityLog::class);
     $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);
     $services->set(FieldUsageAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(OptionPlacesAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(FormPreviewLinkController::class)
         ->tag('controller.service_arguments');

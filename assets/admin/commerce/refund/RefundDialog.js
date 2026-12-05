@@ -29,6 +29,7 @@ const styles = {
   quantity: { width: 64, minHeight: 32, padding: `0 ${space.s}px`, border: `1px solid ${color.border}`, borderRadius: 3, fontSize: fontSize.body, fontVariantNumeric: 'tabular-nums' },
   status: { margin: 0, color: color.muted, fontSize: fontSize.body },
   problem: { margin: `${space.s}px 0 0`, color: color.error, fontSize: fontSize.body },
+  places: { display: 'flex', alignItems: 'center', gap: space.s, marginTop: space.l, fontSize: fontSize.body, cursor: 'pointer' },
 };
 
 function Choice({ name, value, checked, onChange, children }) {
@@ -93,6 +94,7 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
   const [preview, setPreview] = useState({ state: 'idle', data: null, message: null });
   const [attempted, setAttempted] = useState(false);
   const [errorText, setErrorText] = useState(t('error'));
+  const [releasePlaces, setReleasePlaces] = useState(false);
 
   useEffect(() => {
     let current = true;
@@ -130,11 +132,13 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
   }, [endpoint, query, selected]);
 
   const ready = preview.state === 'ready' && preview.data !== null;
+  const places = Number.isInteger(options?.places) ? options.places : 0;
+  const releasing = releasePlaces && places > 0;
 
   const confirm = () => {
     setAttempted(true);
 
-    return postRefund(endpoint, quantities, key).then(
+    return postRefund(endpoint, quantities, key, releasing).then(
       (result) => onDone(result?.message ?? null),
       (error) => {
         setErrorText(error.message || t('error'));
@@ -153,6 +157,13 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
       // A retry after a failure must post what the first attempt posted, under the same key.
       h('fieldset', { disabled: attempted, style: { margin: 0, padding: 0, border: 0, minWidth: 0 } },
         h(Selection, { name, lines, selection, onChange: setSelection }),
+        // Only shown when the submission holds places of a form or option with a limit (FW-991).
+        places > 0
+          ? h('label', { style: styles.places },
+            h('input', { type: 'checkbox', checked: releasePlaces, onChange: (event) => setReleasePlaces(event.target.checked) }),
+            t('release_places', { count: places }),
+          )
+          : null,
       ),
       !selected ? h('p', { role: 'status', style: styles.status }, translate('yiggle_form_wizard.commerce.refund.errors.nothing_selected')) : null,
       preview.state === 'failed' ? h('p', { role: 'alert', style: styles.problem }, preview.message) : null,
@@ -163,6 +174,7 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
     ready ? preview.data.sentence : t('calculating'),
     ...(options?.consequences?.creditNote ? [t('credit_note')] : []),
     ...(options?.consequences?.mail ? [t('mail')] : []),
+    ...(releasing ? [t('places_released', { count: places })] : []),
   ];
 
   return h(ConsequenceDialog, {

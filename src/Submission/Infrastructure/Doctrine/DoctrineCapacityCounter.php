@@ -9,6 +9,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityCounterInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\Reservation;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\ReservationState;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
 
@@ -57,10 +60,15 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
             ->andWhere('IDENTITY(s.form) = :form')
             // An awaiting submission holds its place from its latest hold start (a payment attempt), or from creation.
             ->andWhere('s.status = :completed OR (s.status = :awaiting AND COALESCE(s.holdStartedAt, s.createdAt) >= :since)')
+            // Places given back for someone else (a failed payment, a refund) no longer count (FW-991).
+            ->andWhere('NOT EXISTS (SELECT r.id FROM ' . Reservation::class . ' r WHERE r.submission = s AND r.state = :released AND SUBSTRING(r.itemReference, 1, :prefixLength) = :prefix)')
             ->setParameter('form', $formUuid)
             ->setParameter('completed', SubmissionStatus::Completed->value)
             ->setParameter('awaiting', SubmissionStatus::AwaitingPayment->value)
-            ->setParameter('since', $reservedSince);
+            ->setParameter('since', $reservedSince)
+            ->setParameter('released', ReservationState::Released->value)
+            ->setParameter('prefixLength', mb_strlen(ItemReference::formPrefix($formUuid)))
+            ->setParameter('prefix', ItemReference::formPrefix($formUuid));
 
         if ($excludeSubmission !== null) {
             $qb->andWhere('s.uuid != :exclude')->setParameter('exclude', $excludeSubmission);

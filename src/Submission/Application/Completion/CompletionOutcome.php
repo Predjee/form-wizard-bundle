@@ -16,6 +16,7 @@ final readonly class CompletionOutcome
         public ?string $redirectUrl = null,
         public ?string $unavailableReason = null,
         public ?string $rejectionMessage = null,
+        public ?string $stepUuid = null,
     ) {
     }
 
@@ -41,11 +42,11 @@ final readonly class CompletionOutcome
     }
 
     /**
-     * A chosen option is full; the visitor can pick another one.
+     * A chosen option is full; the visitor can pick another one on the step named by `stepUuid`, when known.
      */
-    public static function optionFull(): self
+    public static function optionFull(?string $stepUuid = null): self
     {
-        return new self(CompletionOutcomeType::OptionFull);
+        return new self(CompletionOutcomeType::OptionFull, stepUuid: $stepUuid);
     }
 
     /**

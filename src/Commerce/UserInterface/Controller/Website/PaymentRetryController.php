@@ -17,6 +17,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
@@ -52,6 +53,7 @@ final class PaymentRetryController extends AbstractController
         $payable = $this->paymentSettings->settingsFor($wizard)->getPaymentProvider() !== null
             && ($this->mailTypes->appliesToSubmission(StatusMailType::PaymentFailed, $found) || $this->mailTypes->appliesToSubmission(StatusMailType::PaymentReminder, $found));
         $failed = false;
+        $soldOut = false;
 
         // The page has no form token (hosts override its template), so a POST must come from this site.
         if ($request->isMethod('POST') && ! $this->isSameOrigin($request)) {
@@ -61,6 +63,10 @@ final class PaymentRetryController extends AbstractController
         if ($payable && $request->isMethod('POST')) {
             try {
                 return $this->redirect($this->paymentInitiator->startPayment($wizard, $found), Response::HTTP_SEE_OTHER);
+            } catch (CapacityExceeded) {
+                // Checked again on retry (FW-991): the places were taken while the payment was open.
+                $soldOut = true;
+                $payable = false;
             } catch (\Throwable $exception) {
                 $this->logger->error('Could not restart the payment.', [
                     'exception' => $exception,
@@ -75,6 +81,7 @@ final class PaymentRetryController extends AbstractController
             'receipt' => $payable ? $this->receipts->find($found) : null,
             'payable' => $payable,
             'failed' => $failed,
+            'soldOut' => $soldOut,
             'action' => $request->getUri(),
         ]);
     }

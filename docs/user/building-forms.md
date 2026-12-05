@@ -323,7 +323,7 @@ used it), the visitor sees the message on the last step instead of paying the fu
 With *Limit the number of registrations* or *Close the form on a date* turned on, the form shows the *Message when full or closed* once it is
 full or past the date. Options of a choice field with price can have *Places*: a full option stays visible as "– full"
 but cannot be chosen. Paid and completed submissions hold a place; a submission waiting for payment holds it for 30
-minutes after its payment started. Two visitors can never take the last place. The forms list shows the places taken.
+minutes after its payment started. A payment that fails, expires or is cancelled gives its places back at once; trying again checks for a free place first. In the form builder, an option's *Places* shows how many are taken, for example "12 of 50 taken, 3 waiting for payment". Two visitors can never take the last place. The forms list shows the places taken.
 
 ### What happens to a payment
 

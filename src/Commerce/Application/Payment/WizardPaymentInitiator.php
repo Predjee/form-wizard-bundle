@@ -18,6 +18,8 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsReposi
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
@@ -38,6 +40,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         private SubmissionPaymentRepositoryInterface $payments,
         private ?CapacityService $capacity = null,
         private ?DiscountCodeHolds $discountHolds = null,
+        private ?SubmissionReservations $reservations = null,
     ) {
     }
 
@@ -62,7 +65,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
             $provider = $this->providers->get($alias);
 
             // The place is reserved before the payment starts, outside the lock so the provider call never holds it.
-            $reserve = fn (): SubmissionPayment => $this->reserve($submission, $alias);
+            $reserve = fn (): SubmissionPayment => $this->reserve($wizard, $submission, $alias);
             $payment = $this->capacity?->guard($wizard, $submission->getData(), $reserve, $submission->getUuid()) ?? $reserve();
 
             $paymentUrl = $provider->startPayment($payment);
@@ -76,6 +79,10 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
             }
             if (! $exception instanceof DiscountCodeTaken) {
                 $this->discountHolds?->release($submission->getData());
+            }
+            // A refusal under the capacity lock rolled back and held nothing new.
+            if (! $exception instanceof CapacityExceeded) {
+                $this->reservations?->release($submission);
             }
             $this->eventDispatcher->dispatch(new WizardPaymentFailedEvent($wizard, $submission, $exception, $payment instanceof SubmissionPayment ? $payment : null));
 
@@ -91,7 +98,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         return $paymentUrl;
     }
 
-    private function reserve(WizardSubmissionInterface $submission, string $alias): SubmissionPayment
+    private function reserve(WizardFormInterface $wizard, WizardSubmissionInterface $submission, string $alias): SubmissionPayment
     {
         $this->discountHolds?->renew($submission->getData());
         $payment = new SubmissionPayment($submission, $submission->getTotalAmountCents() ?? 0, $submission->getCurrency(), $alias);
@@ -101,6 +108,7 @@ final readonly class WizardPaymentInitiator implements WizardPaymentInitiatorInt
         $submission->startHold($payment->getStartedAt() ?? new \DateTimeImmutable());
         $submission->setStatus(SubmissionStatus::AwaitingPayment);
         $this->submissions->save($submission);
+        $this->reservations?->hold($wizard, $submission, $submission->getData());
 
         return $payment;
     }

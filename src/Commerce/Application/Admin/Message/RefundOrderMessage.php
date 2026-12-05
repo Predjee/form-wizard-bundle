@@ -13,12 +13,14 @@ namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Message;
 final readonly class RefundOrderMessage
 {
     /**
-     * @param array<int, int>|null $quantities quantity per order line id; null refunds everything that is left
+     * @param array<int, int>|null $quantities    quantity per order line id; null refunds everything that is left
+     * @param bool                 $releasePlaces gives the places the submission holds to someone else once refunded
      */
     public function __construct(
         public string $submissionUuid,
         public string $idempotencyKey,
         public ?array $quantities = null,
+        public bool $releasePlaces = false,
     ) {
     }
 }

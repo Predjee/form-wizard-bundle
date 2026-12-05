@@ -440,6 +440,7 @@ yiggle_form_wizard:
         option: Option
         price: Price
         capacity: 'Places (empty = unlimited)'
+        places: '{taken} of {capacity} taken{waiting, plural, =0 {} other {, # waiting for payment}}'
       radio_with_price:
         yes_label: "Label 'Yes'"
         no_label: "Label 'No'"
@@ -780,6 +781,8 @@ yiggle_form_wizard:
         amount_sentence: '%amount% goes back to the customer''s bank account.'
         credit_note: 'A credit note is created.'
         mail: 'The customer gets a mail that the money is on its way.'
+        release_places: '{count, plural, one {Release the place for someone else} other {Release # places for someone else}}'
+        places_released: '{count, plural, one {The place becomes free for someone else once the money is refunded.} other {# places become free for someone else once the money is refunded.}}'
         irreversible: 'This cannot be undone.'
         confirm: Refund
         cancel: Cancel

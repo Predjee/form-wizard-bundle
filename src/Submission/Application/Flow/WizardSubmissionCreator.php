@@ -9,6 +9,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\NoStoredReceipts;
@@ -41,6 +42,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         #[AutowireIterator(SubmittedDataProcessorInterface::TAG)]
         private iterable $dataProcessors = [],
         private StoredReceiptsInterface $receipts = new NoStoredReceipts(),
+        private ?SubmissionReservations $reservations = null,
     ) {
     }
 
@@ -71,9 +73,10 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         $held = $this->completionGate->holds($wizard, $submission);
         $submission->setStatus($held ? SubmissionStatus::AwaitingPayment : SubmissionStatus::Completed);
 
-        $save = function () use ($submission, $receipt): void {
+        $save = function () use ($wizard, $submission, $receipt, $submittedData): void {
             $this->receipts->store($submission, $receipt);
             $this->submissions->save($submission);
+            $this->reservations?->place($wizard, $submission, $submittedData);
         };
         if ($this->capacity !== null) {
             $this->capacity->guard($wizard, $submittedData, $save);

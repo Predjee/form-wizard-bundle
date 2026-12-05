@@ -65,6 +65,10 @@ admin API payload and the database do not change.
   the order summary ([order summary](docs/developer/extending/templates.md#order-summary)). Overrides of
   `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream should pass `wizard` on to `_receipt.html.twig`,
   so amounts follow the form's language.
+- `capacity.reservation_minutes` accepts at most `1440` (one day); a higher value stops the container from building.
+- A place held for an open payment is given back as soon as that payment fails, expires or is cancelled, instead of
+  after `capacity.reservation_minutes`. Starting the payment again checks for a free place first
+  ([availability](docs/developer/extending/availability.md)).
 
 ### 0.5 to 1.0: recovery
 

@@ -76,6 +76,9 @@ yiggle_form_wizard:
       full_text: 'Alle plekken zijn bezet.'
       option_full: 'Deze keuze is vol. Kies een andere.'
       option_full_label: vol
+      option_full_on_step: 'Een van je keuzes bij "%step%" is net uitverkocht. Ga terug naar die stap om een andere te kiezen.'
+      sold_out_title: Uitverkocht
+      sold_out_text: 'De plekken die je koos zijn bezet terwijl je betaling openstond. Er is niets afgeschreven.'
     csv:
       status: Status
       date: Indiendatum

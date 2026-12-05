@@ -76,6 +76,9 @@ yiggle_form_wizard:
       full_text: 'All places have been taken.'
       option_full: 'This option is full. Please choose another one.'
       option_full_label: full
+      option_full_on_step: 'One of your choices in "%step%" has just sold out. Go back to that step to choose another one.'
+      sold_out_title: 'Sold out'
+      sold_out_text: 'The places you chose were taken while your payment was open. Nothing has been charged.'
     csv:
       status: Status
       date: 'Submission Date'

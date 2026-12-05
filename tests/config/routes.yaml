@@ -45,6 +45,10 @@ admin_field_usage_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/FieldUsageAdminController.php
     type: attribute
 
+admin_option_places_controller:
+    resource: ../../src/Submission/UserInterface/Controller/Admin/OptionPlacesAdminController.php
+    type: attribute
+
 admin_form_preview_link_controller:
     resource: ../../src/Submission/UserInterface/Controller/Admin/FormPreviewLinkController.php
     type: attribute

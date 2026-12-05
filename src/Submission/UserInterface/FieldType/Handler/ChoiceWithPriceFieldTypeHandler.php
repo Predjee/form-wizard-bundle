@@ -135,7 +135,8 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                             ],
                             [
                                 'name' => 'capacity',
-                                'type' => 'number',
+                                // Sulu's number field, with the places taken below it.
+                                'type' => 'fw_option_capacity',
                                 'mandatory' => false,
                                 'colspan' => 4,
                                 'meta' => [

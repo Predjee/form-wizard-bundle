@@ -17,8 +17,10 @@ use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderIn
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\ReservationRepositoryInterface;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
+use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\ReservationRepository;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxExportWriter;
 use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
@@ -94,6 +96,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(SubmissionExportSourceInterface::class, WizardSubmissionRepository::class);
     $services->alias(SubmissionAnswerSourceInterface::class, WizardSubmissionRepository::class);
     $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);
+    $services->alias(ReservationRepositoryInterface::class, ReservationRepository::class);
 
     $services->get(ReturnUrlService::class)
         ->arg('$uriSigner', service('yiggle_form_wizard.uri_signer'));

@@ -90,7 +90,7 @@ final readonly class WizardCompletionService
             ));
         } catch (CapacityExceeded $exception) {
             return $exception->reason === CapacityService::OPTION_FULL
-                ? CompletionOutcome::optionFull()
+                ? CompletionOutcome::optionFull($exception->stepUuid)
                 : CompletionOutcome::unavailable($exception->reason);
         } catch (SubmittedDataRejected $exception) {
             return CompletionOutcome::rejected($exception->translationKey);
@@ -155,8 +155,11 @@ final readonly class WizardCompletionService
                         return HeldResult::redirect($redirectUrl);
                     }
                     $status = CompletionStatus::Pending;
-                } catch (CompletionStartFailed) {
+                } catch (CompletionStartFailed $exception) {
                     // The gate has recorded the failed attempt.
+                    if ($exception->getPrevious() instanceof CapacityExceeded) {
+                        return HeldResult::soldOut();
+                    }
                     $status = CompletionStatus::Failed;
                 }
             }

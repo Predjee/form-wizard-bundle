@@ -26,6 +26,8 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
+use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
 use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
 use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
@@ -34,6 +36,9 @@ use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionReposit
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryOrders;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
+use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryCapacityCounter;
+use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryReservations;
+use Yiggle\FormWizardBundle\Tests\Support\Submission\RecordingAvailability;
 use Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model\PaymentStatusTest;
 
 final class PaymentStatusProcessorTest extends TestCase
@@ -227,6 +232,37 @@ final class PaymentStatusProcessorTest extends TestCase
         $processor->processByTransactionId('test', 'tr_123');
 
         self::assertSame(OrderState::Cancelled, $order->getState());
+    }
+
+    #[DataProvider('reservationOutcomes')]
+    public function testTheLatestAttemptConfirmsOrReleasesThePlaces(PaymentStatus $to, ?string $expected): void
+    {
+        $this->payment(PaymentStatus::Open);
+        $provider = new TestPaymentProvider();
+        $provider->status = $to;
+        $registry = $this->createStub(PaymentProviderRegistryInterface::class);
+        $registry->method('get')->willReturn($provider);
+        $availability = new RecordingAvailability();
+        $reservations = new SubmissionReservations(new CapacityService(new InMemoryCapacityCounter()), new InMemoryReservations(), [$availability]);
+        $bus = $this->createStub(MessageBusInterface::class);
+        $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => new Envelope($message));
+        $processor = new PaymentStatusProcessor($this->createStub(WizardSubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $bus, $this->payments, new PaymentMailTypes($this->payments), reservations: $reservations);
+
+        $processor->processByTransactionId('test', 'tr_123');
+
+        self::assertSame($expected === null ? [] : [$expected . ' sub-123'], $availability->calls);
+    }
+
+    /**
+     * @return iterable<string, array{PaymentStatus, string|null}>
+     */
+    public static function reservationOutcomes(): iterable
+    {
+        yield 'paid' => [PaymentStatus::Completed, 'confirm'];
+        yield 'failed' => [PaymentStatus::Failed, 'release'];
+        yield 'expired' => [PaymentStatus::Expired, 'release'];
+        yield 'cancelled' => [PaymentStatus::Cancelled, 'release'];
+        yield 'still open' => [PaymentStatus::Pending, null];
     }
 
     private function payment(PaymentStatus $status): SubmissionPayment

@@ -12,7 +12,10 @@
    than is left of a line.
 4. Read the amount: "€ 45,00 goes back to the customer's bank account." The amount is worked out by the site from what
    the person paid, discounts included, and refreshes on every change.
-5. Click *Refund € 45,00*. The button names the amount, so you see what you confirm.
+5. On a form with *Limit the number of registrations* or options with *Places*, tick *Release the place for someone
+   else* when the person no longer comes. The place becomes free once the money is refunded; leave it unticked to
+   keep it taken.
+6. Click *Refund € 45,00*. The button names the amount, so you see what you confirm.
 
 The dialog works with the keyboard alone: *Tab* moves between the choices and the buttons, the arrow keys switch
 between *Everything that is left* and *Part of it* and change a quantity, *Escape* closes the dialog without a refund.

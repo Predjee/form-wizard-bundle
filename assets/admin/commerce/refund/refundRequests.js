@@ -17,11 +17,11 @@ export const loadRefundOptions = (endpoint) =>
 export const loadRefundPreview = (endpoint, query) =>
   fetch(`${endpoint}/preview${query ? `?${query}` : ''}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
-/** Posts only the selection and the dialog's key; the server works out the amount. */
-export const postRefund = (endpoint, quantities, idempotencyKey) =>
+/** Posts only the selection, the places choice and the dialog's key; the server works out the amount. */
+export const postRefund = (endpoint, quantities, idempotencyKey, releasePlaces = false) =>
   fetch(endpoint, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { ...HEADERS, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ quantities, idempotencyKey }),
+    body: JSON.stringify({ quantities, idempotencyKey, releasePlaces }),
   }).then(json);

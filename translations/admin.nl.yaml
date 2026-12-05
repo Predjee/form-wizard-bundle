@@ -440,6 +440,7 @@ yiggle_form_wizard:
         option: Optie
         price: Prijs
         capacity: 'Plekken (leeg = onbeperkt)'
+        places: '{taken} van {capacity} bezet{waiting, plural, =0 {} one {, # wacht op betaling} other {, # wachten op betaling}}'
       radio_with_price:
         yes_label: "Label 'Ja'"
         no_label: "Label 'Nee'"
@@ -780,6 +781,8 @@ yiggle_form_wizard:
         amount_sentence: '%amount% gaat terug naar de bankrekening van de klant.'
         credit_note: 'Er wordt een creditfactuur gemaakt.'
         mail: 'De klant krijgt een mail dat het geld onderweg is.'
+        release_places: '{count, plural, one {Geef de plek vrij voor iemand anders} other {Geef # plekken vrij voor iemand anders}}'
+        places_released: '{count, plural, one {De plek komt vrij voor iemand anders zodra het geld is teruggestort.} other {# plekken komen vrij voor iemand anders zodra het geld is teruggestort.}}'
         irreversible: 'Dit kan niet ongedaan worden gemaakt.'
         confirm: Terugbetalen
         cancel: Annuleren

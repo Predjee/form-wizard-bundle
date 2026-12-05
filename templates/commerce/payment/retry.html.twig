@@ -13,7 +13,9 @@
             <p class="{{ yw_class('alert_error') }}" role="alert">{{ 'yiggle_form_wizard.commerce.payment_retry.error'|trans }}</p>
         {% endif %}
 
-        {% if payable %}
+        {% if soldOut|default(false) %}
+            <p class="{{ yw_class('status_text') }}" role="alert">{{ 'yiggle_form_wizard.submission.capacity.sold_out_text'|trans }}</p>
+        {% elseif payable %}
             <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.commerce.payment_retry.intro'|trans }}</p>
             {% if receipt is not null and not receipt.isEmpty() %}
                 {% include '@YiggleFormWizard/commerce/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: form_wizard_locale(wizard) } only %}

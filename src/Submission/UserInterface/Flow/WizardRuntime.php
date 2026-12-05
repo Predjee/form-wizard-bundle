@@ -19,6 +19,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionOutcome;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionOutcomeType;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\HeldResultType;
 use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionService;
@@ -38,6 +39,8 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
  */
 final readonly class WizardRuntime
 {
+    private const string SOLD_OUT = 'sold_out';
+
     public function __construct(
         private FormFactoryInterface $formFactory,
         private WizardFormRepositoryInterface $wizardFormRepository,
@@ -172,12 +175,12 @@ final readonly class WizardRuntime
             );
 
             if ($outcome->type === CompletionOutcomeType::OptionFull || $outcome->type === CompletionOutcomeType::Rejected) {
-                $message = $outcome->rejectionMessage ?? 'yiggle_form_wizard.submission.capacity.option_full';
+                [$message, $parameters] = $this->refusalMessage($wizard, $outcome);
                 $this->logger->notice('Form wizard: submission refused.', [
                     'wizard' => $id,
                     'reason' => $message,
                 ]);
-                $flow->addError(new FormError($this->translator?->trans($message, [], 'yiggle_form_wizard') ?? $message));
+                $flow->addError(new FormError($this->translator?->trans($message, $parameters, 'yiggle_form_wizard') ?? $message));
 
                 return WizardRuntimeResult::render(
                     wizard: $wizard,
@@ -280,6 +283,7 @@ final readonly class WizardRuntime
             HeldResultType::NotFound => WizardRuntimeResult::notFound(),
             HeldResultType::Forbidden => WizardRuntimeResult::response(new Response('', Response::HTTP_FORBIDDEN)),
             HeldResultType::Redirect => $this->redirectOutOfFrame($request, (string) $held->redirectUrl),
+            HeldResultType::SoldOut => $this->renderUnavailable($wizard, $wizard->getUuid(), $wizard->getRenderVariant()->template(), self::SOLD_OUT, Response::HTTP_CONFLICT),
             HeldResultType::Show => WizardRuntimeResult::render(
                 wizard: $wizard,
                 wizardId: $wizard->getUuid(),
@@ -328,6 +332,28 @@ final readonly class WizardRuntime
                 $session->set($key, $hostUrl);
             }
         }
+    }
+
+    /**
+     * The translation key and parameters of a refused submission. A full option names its step, so the visitor
+     * knows where to choose another one.
+     *
+     * @return array{string, array<string, string>}
+     */
+    private function refusalMessage(WizardFormInterface $wizard, CompletionOutcome $outcome): array
+    {
+        if ($outcome->rejectionMessage !== null) {
+            return [$outcome->rejectionMessage, []];
+        }
+        foreach ($wizard->getSteps() as $step) {
+            if ($outcome->stepUuid !== null && $step->getUuid() === $outcome->stepUuid && $step->getTitle() !== '') {
+                return ['yiggle_form_wizard.submission.capacity.option_full_on_step', [
+                    '%step%' => $step->getTitle(),
+                ]];
+            }
+        }
+
+        return ['yiggle_form_wizard.submission.capacity.option_full', []];
     }
 
     private function renderUnavailable(WizardFormInterface $wizard, string $id, string $variantTemplate, string $reason, int $status = Response::HTTP_OK): WizardRuntimeResult

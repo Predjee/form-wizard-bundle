@@ -34,6 +34,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\FormWizardBundle\Shared\Application\Money\MoneyFormatter;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
@@ -61,6 +62,7 @@ final class RefundAdminController extends AbstractController
         private readonly TranslatorInterface $translator,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
+        private readonly ?SubmissionReservations $reservations = null,
     ) {
         $this->messageBus = $messageBus;
     }
@@ -84,6 +86,8 @@ final class RefundAdminController extends AbstractController
                 'creditNote' => $this->invoices->findByIssueKey($order, Invoice::INVOICE_KEY) !== null,
                 'mail' => $mail->enabled,
             ],
+            // Places the submission holds and the dialog may give to someone else; 0 hides that choice.
+            'places' => $this->reservations?->heldPlaces($order->getSubmission()) ?? 0,
         ]);
     }
 
@@ -124,11 +128,18 @@ final class RefundAdminController extends AbstractController
             ], Response::HTTP_BAD_REQUEST);
         }
         $quantities = $this->quantities($payload['quantities'] ?? null);
+        $releasePlaces = $payload['releasePlaces'] ?? false;
+        if (! \is_bool($releasePlaces)) {
+            return new JsonResponse([
+                'message' => 'releasePlaces must be true or false.',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+        $releasePlaces = $releasePlaces && ($this->reservations?->heldPlaces($order->getSubmission()) ?? 0) > 0;
         $locale = $request->getLocale();
 
         try {
             $refund = $this->handleSynchronously(new Envelope(
-                new RefundOrderMessage($uuid, $key, $this->selection($order, $quantities)),
+                new RefundOrderMessage($uuid, $key, $this->selection($order, $quantities), $releasePlaces),
                 [new EnableFlushStamp()],
             ));
         } catch (RefundNotPossible $exception) {

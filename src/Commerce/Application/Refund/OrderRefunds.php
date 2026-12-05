@@ -72,7 +72,7 @@ final readonly class OrderRefunds
      *
      * @throws RefundNotPossible
      */
-    public function refund(Order $order, ?array $selection, string $idempotencyKey): Refund
+    public function refund(Order $order, ?array $selection, string $idempotencyKey, bool $releasePlaces = false): Refund
     {
         if ($idempotencyKey === '' || \strlen($idempotencyKey) > self::MAX_KEY_LENGTH || str_starts_with($idempotencyKey, Refund::PROVIDER_KEY_PREFIX)) {
             throw new \InvalidArgumentException('A refund needs an idempotency key of at most 64 characters.');
@@ -80,7 +80,7 @@ final readonly class OrderRefunds
         $payment = $this->paidPayment($order) ?? throw RefundNotPossible::because(RefundNotPossible::NOT_PAID);
         $provider = $this->refundingProvider($payment) ?? throw RefundNotPossible::because(RefundNotPossible::PROVIDER_CANNOT_REFUND);
 
-        $refund = $this->refunds->reserve($order, $idempotencyKey, fn (array $earlier): Refund => $this->newRefund($order, $payment, $earlier, $selection, $idempotencyKey));
+        $refund = $this->refunds->reserve($order, $idempotencyKey, fn (array $earlier): Refund => $this->newRefund($order, $payment, $earlier, $selection, $idempotencyKey, $releasePlaces));
         if ($refund->getProviderReference() === null && ! $refund->getStatus()->isFinal()) {
             $this->send($refund, $provider);
         }
@@ -138,11 +138,11 @@ final readonly class OrderRefunds
      * @param list<Refund>         $earlier
      * @param array<int, int>|null $selection
      */
-    private function newRefund(Order $order, SubmissionPayment $payment, array $earlier, ?array $selection, string $key): Refund
+    private function newRefund(Order $order, SubmissionPayment $payment, array $earlier, ?array $selection, string $key, bool $releasePlaces = false): Refund
     {
         $plan = RefundCalculator::plan($order, $earlier, $selection);
 
-        return new Refund($order, $payment, \count($earlier) + 1, $key, $plan->amount->cents, $plan->lines, $this->clock->now());
+        return new Refund($order, $payment, \count($earlier) + 1, $key, $plan->amount->cents, $plan->lines, $this->clock->now(), $releasePlaces);
     }
 
     /**

@@ -47,7 +47,7 @@ final readonly class RefundOrderMessageHandler
         // A retry after the provider could not be reached sends the same refund: that is still the first time it is made.
         $repeated = array_filter($this->refunds->forOrder($order), static fn (Refund $refund): bool => $refund->getIdempotencyKey() === $message->idempotencyKey
             && ($refund->getProviderReference() !== null || $refund->getStatus()->isFinal())) !== [];
-        $refund = $this->orderRefunds->refund($order, $message->quantities, $message->idempotencyKey);
+        $refund = $this->orderRefunds->refund($order, $message->quantities, $message->idempotencyKey, $message->releasePlaces);
         if (! $repeated) {
             $this->activityLog->record(CommerceActivity::refunded($refund));
         }

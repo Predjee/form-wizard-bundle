@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\FormWizardBundle\Submission\Application\Availability;
+
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Repository\ReservationRepositoryInterface;
+
+/**
+ * The places a submission holds, through the availability of each item: held when it is placed or its payment
+ * starts, confirmed when it is paid or free, released when the payment fails or the order is refunded.
+ *
+ * @internal
+ */
+final readonly class SubmissionReservations
+{
+    /**
+     * @param iterable<AvailabilityInterface> $availabilities
+     */
+    public function __construct(
+        private CapacityService $capacity,
+        private ReservationRepositoryInterface $reservations,
+        #[AutowireIterator(AvailabilityInterface::TAG)]
+        private iterable $availabilities = [],
+        private ClockInterface $clock = new NativeClock(),
+    ) {
+    }
+
+    /**
+     * Holds the places of a submission that was just stored; one that needs no payment keeps them at once. Runs
+     * inside {@see CapacityService::guard()}, so the places are counted under the form's lock.
+     *
+     * @param array<string, mixed> $answers
+     * @throws CapacityExceeded
+     */
+    public function place(WizardFormInterface $form, WizardSubmissionInterface $submission, array $answers): void
+    {
+        $this->hold($form, $submission, $answers);
+        if ($submission->getStatus() === SubmissionStatus::Completed) {
+            $this->confirm($submission);
+        }
+    }
+
+    /**
+     * Holds the places again for a new payment attempt, for the reservation period.
+     *
+     * @param array<string, mixed> $answers
+     * @throws CapacityExceeded
+     */
+    public function hold(WizardFormInterface $form, WizardSubmissionInterface $submission, array $answers): void
+    {
+        $until = \DateTimeImmutable::createFromInterface($this->clock->now())
+            ->modify(\sprintf('+%d minutes', $this->capacity->reservationMinutes()));
+        foreach ($this->capacity->items($form, $answers) as $item) {
+            try {
+                $this->availabilityOf($item)?->reserve($item, 1, $submission->getUuid(), $until);
+            } catch (ItemUnavailable $exception) {
+                throw new CapacityExceeded($item->equals(ItemReference::form($form->getUuid())) ? CapacityService::FULL : CapacityService::OPTION_FULL);
+            }
+        }
+    }
+
+    public function confirm(WizardSubmissionInterface $submission): void
+    {
+        foreach ($this->availabilities as $availability) {
+            $availability->confirm($submission->getUuid());
+        }
+    }
+
+    public function release(WizardSubmissionInterface $submission): void
+    {
+        foreach ($this->availabilities as $availability) {
+            $availability->release($submission->getUuid());
+        }
+    }
+
+    /**
+     * How many places the submission holds and can give back: the largest quantity of one of its items, so a
+     * registration that takes a place on the form and on an option counts once.
+     */
+    public function heldPlaces(WizardSubmissionInterface $submission): int
+    {
+        $now = \DateTimeImmutable::createFromInterface($this->clock->now());
+        $places = 0;
+        foreach ($this->reservations->forSubmission($submission->getUuid()) as $reservation) {
+            if ($reservation->isActiveAt($now)) {
+                $places = max($places, $reservation->getQuantity());
+            }
+        }
+
+        return $places;
+    }
+
+    private function availabilityOf(ItemReference $item): ?AvailabilityInterface
+    {
+        foreach ($this->availabilities as $availability) {
+            if ($availability->supports($item)) {
+                return $availability;
+            }
+        }
+
+        return null;
+    }
+}

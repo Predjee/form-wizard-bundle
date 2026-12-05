@@ -15,6 +15,7 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
+use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
 use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
@@ -133,6 +134,24 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
             [['transaction-original', PaymentStatus::Failed], ['transaction-1', PaymentStatus::Completed]],
             array_map(static fn (SubmissionPayment $payment): array => [$payment->getProviderReference(), $payment->getStatus()], $this->payments()->paymentsOf($stored)),
         );
+    }
+
+    public function testARetryAfterTheLastPlaceWasTakenSaysItSoldOut(): void
+    {
+        $submission = $this->createSubmission(PaymentStatus::Failed);
+        $wizard = $submission->getForm();
+        $wizard->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 1));
+        $this->em->persist(new WizardSubmission('other-visitor')->setForm($wizard)->setData([])->setStatus(SubmissionStatus::Completed));
+        $this->em->flush();
+
+        $this->client->request('POST', $this->url($submission), server: [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('main [role="alert"]', 'Nothing has been charged');
+        self::assertSelectorNotExists('main button');
+        self::assertSame([], $this->provider()->startedSubmissions);
     }
 
     public function testRestartingThePaymentQueuesNoEarlyReminder(): void

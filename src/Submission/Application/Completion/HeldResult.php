@@ -35,6 +35,11 @@ final readonly class HeldResult
         return new self(HeldResultType::Forbidden);
     }
 
+    public static function soldOut(): self
+    {
+        return new self(HeldResultType::SoldOut);
+    }
+
     public static function redirect(string $url): self
     {
         return new self(HeldResultType::Redirect, redirectUrl: $url);

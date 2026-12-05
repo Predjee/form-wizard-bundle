@@ -100,7 +100,7 @@ final class MySqlMigrationTest extends TestCase
         MigrationDatabase::upgrade($this->connection);
 
         self::assertSame([], $this->schemaDiff());
-        $added = ['fw_discount_code_series', 'fw_invoice_sequences', 'fw_invoices', 'fw_order_lines', 'fw_orders', 'fw_refunds', 'fw_shop_settings', 'fw_tax_rates'];
+        $added = ['fw_discount_code_series', 'fw_invoice_sequences', 'fw_invoices', 'fw_order_lines', 'fw_orders', 'fw_refunds', 'fw_reservations', 'fw_shop_settings', 'fw_tax_rates'];
         $after = MigrationDatabase::bundleTables($this->connection);
         sort($added);
         self::assertSame($tables, array_values(array_diff($after, $added)));

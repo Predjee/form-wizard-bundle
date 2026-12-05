@@ -10,6 +10,12 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
+use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
+use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\Reservation;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\ReservationState;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -110,6 +116,59 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
         self::assertSame([1, 1], array_column($options['lines'], 'left'));
     }
 
+    public function testAFormWithoutPlacesOffersNoPlacesToRelease(): void
+    {
+        $this->paidSubmission();
+
+        self::assertSame(0, $this->request('GET', self::ENDPOINT)['places']);
+    }
+
+    public function testTheRefundGivesThePlaceToSomeoneElseWhenAsked(): void
+    {
+        $this->paidSubmissionWithAPlace();
+        self::assertSame(1, $this->request('GET', self::ENDPOINT)['places']);
+
+        $this->request('POST', self::ENDPOINT, [
+            'idempotencyKey' => 'dialog-places',
+            'releasePlaces' => true,
+        ]);
+
+        self::assertResponseIsSuccessful();
+        $refunds = $this->em->getRepository(Refund::class)->findAll();
+        self::assertCount(1, $refunds);
+        self::assertTrue($refunds[0]->releasesPlaces());
+        self::assertSame(ReservationState::Released, $this->reservation()->getState());
+        self::assertSame(0, $this->request('GET', self::ENDPOINT)['places']);
+    }
+
+    public function testTheRefundKeepsThePlaceUnlessAsked(): void
+    {
+        $this->paidSubmissionWithAPlace();
+
+        $this->request('POST', self::ENDPOINT, [
+            'quantities' => [
+                '1' => 1,
+            ],
+            'idempotencyKey' => 'dialog-keep',
+        ]);
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(ReservationState::Confirmed, $this->reservation()->getState());
+    }
+
+    public function testTheChoiceToReleasePlacesIsAYesOrNo(): void
+    {
+        $this->paidSubmissionWithAPlace();
+
+        $this->request('POST', self::ENDPOINT, [
+            'idempotencyKey' => 'dialog-odd',
+            'releasePlaces' => 'yes',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        self::assertSame([], $this->em->getRepository(Refund::class)->findAll());
+    }
+
     public function testTheRefundNeedsAKeyFromTheDialog(): void
     {
         $this->paidSubmission();
@@ -189,6 +248,33 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
         $this->securityChecker()->deny(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
 
         self::assertSame([], $this->moneyActions());
+    }
+
+    /**
+     * The paid submission on a form with a maximum, holding one place since before its payment.
+     */
+    private function paidSubmissionWithAPlace(): void
+    {
+        $this->paidSubmission();
+        $form = $this->em->find(WizardForm::class, 'refund-wizard');
+        $submission = $this->em->find(WizardSubmission::class, 'refund-submission');
+        self::assertNotNull($form);
+        self::assertNotNull($submission);
+        $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));
+        $now = new \DateTimeImmutable();
+        $reservation = new Reservation($submission, ItemReference::form('refund-wizard'), 1, $now->modify('+30 minutes'), $now);
+        $reservation->confirm();
+        $this->em->persist($reservation);
+        $this->em->flush();
+    }
+
+    private function reservation(): Reservation
+    {
+        $reservation = $this->em->getRepository(Reservation::class)->findOneBy([]);
+        self::assertInstanceOf(Reservation::class, $reservation);
+        $this->em->refresh($reservation);
+
+        return $reservation;
     }
 
     /**

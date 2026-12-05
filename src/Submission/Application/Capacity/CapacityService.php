@@ -8,6 +8,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
 
 /**
  * Registration limits: a closing moment, a maximum number of places and places per choice option.
@@ -121,11 +122,90 @@ final readonly class CapacityService
             foreach ($fields as $name => $values) {
                 foreach ($values as $value => $count) {
                     if (($taken[$stepUuid][$name][$value] ?? 0) + $count > $capacities[$stepUuid][$name][$value]) {
-                        throw new CapacityExceeded(self::OPTION_FULL);
+                        throw new CapacityExceeded(self::OPTION_FULL, (string) $stepUuid);
                     }
                 }
             }
         }
+    }
+
+    /**
+     * The form's own items the answers take places of: the form when it has a maximum, and every chosen option
+     * with places. One place each.
+     *
+     * @param array<string, mixed> $answers
+     * @return list<ItemReference>
+     */
+    public function items(WizardFormInterface $form, array $answers): array
+    {
+        $items = [];
+        if ($form->getAvailabilitySettings()->getMaxRegistrations() !== null) {
+            $items[] = ItemReference::form($form->getUuid());
+        }
+
+        $capacities = $this->optionCapacities($form);
+        foreach ($this->countOptions($capacities, [$answers]) as $stepUuid => $fields) {
+            foreach ($fields as $name => $values) {
+                foreach (array_keys($values) as $value) {
+                    $items[] = ItemReference::option($form->getUuid(), (string) $stepUuid, (string) $name, (string) $value);
+                }
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * Places left of one of the form's own items, or null when it has no limit.
+     */
+    public function left(WizardFormInterface $form, ItemReference $item, ?string $excludeSubmission = null): ?int
+    {
+        if ($item->equals(ItemReference::form($form->getUuid()))) {
+            $max = $form->getAvailabilitySettings()->getMaxRegistrations();
+
+            return $max === null ? null : max(0, $max - $this->counter->countTaken($form->getUuid(), $this->reservedSince(), $excludeSubmission));
+        }
+
+        $capacities = $this->optionCapacities($form);
+        foreach ($this->optionReferences($form, $capacities) as [$stepUuid, $name, $value, $reference]) {
+            if ($reference->equals($item)) {
+                $taken = $this->countOptions($capacities, $this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
+
+                return max(0, $capacities[$stepUuid][$name][$value] - ($taken[$stepUuid][$name][$value] ?? 0));
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Places taken per option with places, keyed by item reference: paid and free ones and those held for a payment.
+     *
+     * @return array<string, array{item: ItemReference, capacity: int, taken: int}>
+     */
+    public function optionPlaces(WizardFormInterface $form): array
+    {
+        $capacities = $this->optionCapacities($form);
+        if ($capacities === []) {
+            return [];
+        }
+
+        $taken = $this->countOptions($capacities, $this->counter->takenAnswers($form->getUuid(), $this->reservedSince()));
+        $places = [];
+        foreach ($this->optionReferences($form, $capacities) as [$stepUuid, $name, $value, $reference]) {
+            $places[$reference->value] = [
+                'item' => $reference,
+                'capacity' => $capacities[$stepUuid][$name][$value],
+                'taken' => $taken[$stepUuid][$name][$value] ?? 0,
+            ];
+        }
+
+        return $places;
+    }
+
+    public function reservationMinutes(): int
+    {
+        return $this->reservationMinutes;
     }
 
     /**
@@ -171,6 +251,21 @@ final readonly class CapacityService
         }
 
         return $capacities;
+    }
+
+    /**
+     * @param array<string, array<string, array<string, int>>> $capacities
+     * @return \Generator<int, array{string, string, string, ItemReference}>
+     */
+    private function optionReferences(WizardFormInterface $form, array $capacities): \Generator
+    {
+        foreach ($capacities as $stepUuid => $fields) {
+            foreach ($fields as $name => $options) {
+                foreach (array_keys($options) as $value) {
+                    yield [(string) $stepUuid, (string) $name, (string) $value, ItemReference::option($form->getUuid(), (string) $stepUuid, (string) $name, (string) $value)];
+                }
+            }
+        }
     }
 
     /**
