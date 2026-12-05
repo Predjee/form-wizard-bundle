@@ -30,11 +30,12 @@ The right side shows one person in blocks, always in the same order:
 
 - **Notices** at the top, one plain sentence each, only when something needs your attention: a payment that was
   started but not finished (with when the reminder goes out, if the reminder mail is on), a payment that failed or
-  was cancelled, or a VAT number that still has to be checked in the EU VAT register.
+  was cancelled, a VAT number that still has to be checked in the EU VAT register, or a refund on its way.
 - **Answers** with their label, per step.
 - **Payment** (forms with payments only): the payment status, each line with its quantity, discounts, VAT per rate,
   the total and how it was paid. It shows what the person ordered at the time, so changing a price later does not
-  change it.
+  change it. Refunded lines say how much of them went back, and *Refund money…* sends money back; see
+  [Refunds](refunds.md).
 - **Documents**: invoices and credit notes, once they exist.
 - **History**: submitted, payment started, every payment attempt, paid, every mail sent, marked handled.
 

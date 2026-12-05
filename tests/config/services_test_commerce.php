@@ -21,6 +21,7 @@ use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCode
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\InvoiceAdminController;
+use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\RefundAdminController;
 use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\ShopSettingsAdminController;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
@@ -81,5 +82,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ShopSettingsAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(InvoiceAdminController::class)
+        ->tag('controller.service_arguments');
+    $services->set(RefundAdminController::class)
         ->tag('controller.service_arguments');
 };

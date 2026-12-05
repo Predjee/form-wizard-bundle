@@ -26,6 +26,19 @@ test('actions with a foreign endpoint or missing label are not shown', () => {
   assert.deepEqual(allowedActions({}), []);
 });
 
+test('an action that opens a dialog is shown only when that dialog is registered', () => {
+  const section = {
+    actions: [
+      { key: 'refund', label: 'Refund money…', endpoint: '/admin/api/fw/submissions/abc/refund', dialog: 'refund' },
+      { key: 'mail', label: 'Mail again', endpoint: '/admin/api/fw/invoices/1/mail', dialog: null },
+      { key: 'odd', label: 'Odd', endpoint: '/admin/api/fw/x', dialog: 42 },
+    ],
+  };
+
+  assert.deepEqual(allowedActions(section).map((action) => action.key), ['mail']);
+  assert.deepEqual(allowedActions(section, (name) => name === 'refund').map((action) => action.key), ['refund', 'mail']);
+});
+
 test('a double click on an action posts once', async () => {
   let posts = 0;
   let release;

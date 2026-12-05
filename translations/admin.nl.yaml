@@ -575,10 +575,16 @@ yiggle_form_wizard:
           invoice: 'Factuur %number% · %date% · %amount%'
           credit_note: 'Creditfactuur %number% · %date% · %amount%'
         download: Downloaden
+        refund_action: 'Geld terugbetalen…'
+        refund_elsewhere: 'Deze betaling kan hier niet worden terugbetaald. Doe dat in het dashboard van de betaalprovider.'
+        refunded: Terugbetaald
+        line_refunded: Terugbetaald
+        line_refunded_count: '%refunded% van %quantity% terugbetaald'
         notice:
           awaiting_payment: 'Begonnen met betalen, niet afgerond. Na %hours% uur gaat er een herinnering uit.'
           payment_failed: 'De betaling is mislukt.'
           payment_stopped: 'Begonnen met betalen, maar de betaling is afgebroken of verlopen.'
+          refund_pending: '%amount% is onderweg naar de klant.'
         timeline: Geschiedenis
         handling: Afhandeling
         handled: 'Markeren als afgehandeld'
@@ -764,6 +770,24 @@ yiggle_form_wizard:
         more_than_left: 'Dat is meer dan er nog terug te betalen is.'
         provider_cannot_refund: 'Deze betaling kan niet vanuit hier worden terugbetaald. Betaal hem terug in het dashboard van de betaalprovider.'
         provider_failed: 'De betaalprovider is niet bereikbaar. Probeer het zo nog eens; het geld wordt nooit twee keer terugbetaald.'
+      dialog:
+        title: 'Geld terugbetalen'
+        what: 'Wat gaat er terug naar de klant?'
+        everything: 'Alles wat nog over is'
+        part: 'Een deel ervan'
+        quantity: '{label}: hoeveel?'
+        left: '{left, plural, =0 {niets meer over} one {# van {quantity} over} other {# van {quantity} over}}'
+        amount_sentence: '%amount% gaat terug naar de bankrekening van de klant.'
+        credit_note: 'Er wordt een creditfactuur gemaakt.'
+        mail: 'De klant krijgt een mail dat het geld onderweg is.'
+        irreversible: 'Dit kan niet ongedaan worden gemaakt.'
+        confirm: Terugbetalen
+        cancel: Annuleren
+        calculating: 'Het bedrag wordt berekend…'
+        load_error: 'De terugbetaling kon niet worden voorbereid. Sluit dit venster en probeer het opnieuw.'
+        error: 'De terugbetaling is niet gelukt. Probeer het opnieuw.'
+        done: '%amount% is terugbetaald.'
+        on_its_way: '%amount% is onderweg naar de klant.'
     payment_texts:
       title: 'Teksten tijdens het betalen'
       info: 'Wat bezoekers zien terwijl hun betaling wordt verwerkt en als die mislukt. Leeg laten voor de standaardtekst.'
@@ -852,6 +876,7 @@ yiggle_form_wizard:
       when_completed: 'een formulier is afgerond (na betaling, als dat nodig is)'
       when_created: 'een formulier is verstuurd'
       when_both: 'een formulier is verstuurd en als het is afgerond'
+      when_refunded: 'Ook als er geld wordt terugbetaald'
       test: 'Testbericht versturen'
       save_first: 'Sla je wijzigingen eerst op.'
       history_show: 'Eerdere verzendingen tonen ({count})'

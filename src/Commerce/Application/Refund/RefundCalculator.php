@@ -96,6 +96,25 @@ final class RefundCalculator
     }
 
     /**
+     * The quantity per order line id the refunds take, failed ones left out.
+     *
+     * @param list<Refund> $earlier
+     *
+     * @return array<int, int>
+     */
+    public static function refundedQuantities(array $earlier): array
+    {
+        $refunded = [];
+        foreach (self::counted($earlier) as $refund) {
+            foreach ($refund->getQuantities() as $line => $quantity) {
+                $refunded[$line] = ($refunded[$line] ?? 0) + $quantity;
+            }
+        }
+
+        return $refunded;
+    }
+
+    /**
      * The order's items by id, with what the customer paid for each after the discount, gross and VAT.
      *
      * @return array<int, array{id: int, line: OrderLine, grossCents: int, taxCents: int}>
@@ -171,23 +190,6 @@ final class RefundCalculator
         $rounded = intdiv(abs($total) * $part + intdiv($base, 2), $base);
 
         return $total < 0 ? -$rounded : $rounded;
-    }
-
-    /**
-     * @param list<Refund> $earlier
-     *
-     * @return array<int, int>
-     */
-    private static function refundedQuantities(array $earlier): array
-    {
-        $refunded = [];
-        foreach (self::counted($earlier) as $refund) {
-            foreach ($refund->getQuantities() as $line => $quantity) {
-                $refunded[$line] = ($refunded[$line] ?? 0) + $quantity;
-            }
-        }
-
-        return $refunded;
     }
 
     /**

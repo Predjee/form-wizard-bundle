@@ -33,7 +33,7 @@ class MinimalTestKernel extends Kernel
     #[\Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v12' . ($this->commerceEnabled() ? '' : '_nocommerce');
+        return sys_get_temp_dir() . '/fw_bundle/cache/' . $this->environment . '_minimal_v13' . ($this->commerceEnabled() ? '' : '_nocommerce');
     }
 
     #[\Override]
@@ -154,6 +154,7 @@ class MinimalTestKernel extends Kernel
             $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/DiscountCodeSeriesAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/ShopSettingsAdminController.php', 'attribute');
             $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/InvoiceAdminController.php', 'attribute');
+            $routes->import(dirname(__DIR__, 2) . '/src/Commerce/UserInterface/Controller/Admin/RefundAdminController.php', 'attribute');
         }
     }
 }

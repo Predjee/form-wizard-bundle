@@ -14,6 +14,7 @@
 | [Submissions](submissions.md) | List, detail, export filters, retention and purging |
 | [Shop settings](shop-settings.md) | Business details, VAT status and invoice numbers for forms that take payments |
 | [Invoices](invoices.md) | Turning invoices on, what an invoice holds, credit notes, numbering |
+| [Refunds](refunds.md) | Sending money back from the inbox, partial refunds, what the customer gets |
 | [Permissions per form](form-permissions.md) | Limiting a form, its submissions and exports to the roles of one team |
 | [Operating](operating.md) | Monitoring, failed messages, spam guard, troubleshooting |
 | [Upgrading](upgrading.md) | Where to find the upgrade steps for your version |

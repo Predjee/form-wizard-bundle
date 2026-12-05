@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { eventsOf, maskSecret, newWebhook, outcomeOf, savedAsShown, savedIndex, whenOf } from '../../assets/admin/webhook/webhookRows.js';
+import { eventsOf, eventsWithWhen, maskSecret, newWebhook, outcomeOf, refundedOf, savedAsShown, savedIndex, whenOf, withRefunded } from '../../assets/admin/webhook/webhookRows.js';
 
 test('the "when" choice round-trips the stored events', () => {
   for (const events of [['submission.created'], ['submission.completed'], ['submission.created', 'submission.completed']]) {
@@ -38,4 +38,21 @@ test('outcomes read without technical details', () => {
   assert.deepEqual(outcomeOf({ succeeded: false, refused: true }), { key: 'refused', tone: 'warning', params: {} });
   assert.deepEqual(outcomeOf({ succeeded: false, statusCode: 500 }), { key: 'answered_error', tone: 'warning', params: { status: 500 } });
   assert.deepEqual(outcomeOf({ succeeded: false, statusCode: null, error: 'Timeout' }), { key: 'unreachable', tone: 'warning', params: {} });
+});
+
+test('the refund checkbox adds or removes only the refund event and survives a new "when" choice', () => {
+  const events = withRefunded(['submission.completed'], true);
+
+  assert.deepEqual(events, ['submission.completed', 'submission.refunded']);
+  assert.equal(whenOf(events), 'completed');
+  assert.equal(refundedOf(events), true);
+  assert.deepEqual(eventsWithWhen(events, 'both'), ['submission.created', 'submission.completed', 'submission.refunded']);
+  assert.deepEqual(withRefunded(events, false), ['submission.completed']);
+  assert.deepEqual(withRefunded(withRefunded(events, true), true), events);
+});
+
+test('a changed refund checkbox counts as unsaved', () => {
+  const saved = savedIndex([{ id: 'a', url: 'https://x.test/hook', events: ['submission.completed'] }]);
+
+  assert.equal(savedAsShown({ id: 'a', url: 'https://x.test/hook', events: ['submission.completed', 'submission.refunded'] }, saved), false);
 });

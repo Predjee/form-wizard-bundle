@@ -1,6 +1,16 @@
 // Pure helpers of the webhooks field: the stored row shape ({ id, url, events, secret }) stays exactly as before.
 export const EVENT_CREATED = 'submission.created';
 export const EVENT_COMPLETED = 'submission.completed';
+export const EVENT_REFUNDED = 'submission.refunded';
+
+let refundsAvailable = false;
+
+// Set from the admin config (yiggle_form_wizard.commerceEnabled): refunds only exist with Commerce.
+export function setRefundsAvailable(enabled) {
+  refundsAvailable = enabled === true;
+}
+
+export const areRefundsAvailable = () => refundsAvailable;
 
 // The "when" dropdown of a card; "both" keeps webhooks that listen to both events readable.
 export const WHEN_CHOICES = ['completed', 'created', 'both'];
@@ -26,6 +36,18 @@ export function eventsOf(when) {
   return [...(EVENTS_BY_CHOICE[when] ?? [])];
 }
 
+export const refundedOf = (events) => Array.isArray(events) && events.includes(EVENT_REFUNDED);
+
+/** The events with the refund checkbox applied; the "when" choice stays as it was. */
+export function withRefunded(events, refunded) {
+  const others = (Array.isArray(events) ? events : []).filter((event) => event !== EVENT_REFUNDED);
+
+  return refunded ? [...others, EVENT_REFUNDED] : others;
+}
+
+/** A new "when" choice keeps the refund checkbox. */
+export const eventsWithWhen = (events, when) => withRefunded(eventsOf(when), refundedOf(events));
+
 export function newWebhook() {
   return { url: '', events: eventsOf('completed') };
 }
@@ -34,7 +56,7 @@ export function rowsOf(value) {
   return Array.isArray(value) ? value.filter((row) => row && typeof row === 'object') : [];
 }
 
-const sameEvents = (a, b) => whenOf(a) === whenOf(b);
+const sameEvents = (a, b) => whenOf(a) === whenOf(b) && refundedOf(a) === refundedOf(b);
 
 /**
  * A test message and a new secret act on the saved webhook, so they wait until the card is saved as shown.

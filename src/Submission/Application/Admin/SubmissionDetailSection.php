@@ -7,7 +7,7 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
 /**
  * One typed block of the inbox pane. Every text and amount is final, so the pane only renders.
  *
- * @phpstan-type MoneyLine array{label: string, quantity: int, unitPrice: ?string, amount: string}
+ * @phpstan-type MoneyLine array{label: string, quantity: int, unitPrice: ?string, amount: string, refunded?: ?string}
  * @phpstan-type Amount array{label: string, amount: string}
  * @phpstan-type Money array{
  *     status: ?string,
@@ -18,6 +18,8 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
  *     total: string,
  *     note: ?string,
  *     method: ?string,
+ *     refunded?: ?string,
+ *     refundHint?: ?string,
  * }
  *
  * @internal
@@ -101,6 +103,7 @@ final readonly class SubmissionDetailSection
                 'label' => $action->label,
                 'tone' => $action->tone->value,
                 'endpoint' => $endpoint($action),
+                'dialog' => $action->dialog,
             ], $this->actions),
         ];
     }

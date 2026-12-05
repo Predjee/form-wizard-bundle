@@ -82,6 +82,7 @@ final class SubmissionDetailBuilderTest extends TestCase
             'label' => 'Mail again',
             'tone' => 'danger',
             'endpoint' => '/admin/api/fw/fw_test_mail_again/submission',
+            'dialog' => null,
         ]], $documents['actions']);
     }
 

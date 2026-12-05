@@ -65,6 +65,14 @@ export default function SubmissionDetail({ id, editable, deletable, onChanged, o
     setVersion((value) => value + 1);
   }, []);
 
+  // A dialog action (the refund) reports the server's message; a plain action only reloads.
+  const actionDone = useCallback((message) => {
+    if (typeof message === 'string' && message !== '') {
+      notify('success', message);
+    }
+    refresh();
+  }, [refresh]);
+
   // `busy` blocks a second click before the request returns; the buttons show it as loading.
   const run = (key, request, onError) => {
     if (busy !== null) {
@@ -129,6 +137,6 @@ export default function SubmissionDetail({ id, editable, deletable, onChanged, o
           : null,
       ),
     ),
-    h(PaneSections, { sections: detail.sections, post: postAction, onDone: refresh }),
+    h(PaneSections, { sections: detail.sections, post: postAction, onDone: actionDone }),
   );
 }

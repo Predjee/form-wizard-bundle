@@ -10,14 +10,20 @@ export function isAllowedEndpoint(endpoint) {
   return typeof endpoint === 'string' && ADMIN_API.test(endpoint) && !endpoint.split('/').includes('..');
 }
 
-/** The actions of a section the pane can show: complete and with an allowed endpoint. */
-export function allowedActions(section) {
+/**
+ * The actions of a section the pane can show: complete, with an allowed endpoint and, when they open a dialog, one
+ * that is registered (`hasDialog`).
+ */
+export function allowedActions(section, hasDialog = () => false) {
   if (!Array.isArray(section?.actions)) {
     return [];
   }
 
   return section.actions.filter((action) =>
-    typeof action?.key === 'string' && typeof action.label === 'string' && isAllowedEndpoint(action.endpoint),
+    typeof action?.key === 'string'
+    && typeof action.label === 'string'
+    && isAllowedEndpoint(action.endpoint)
+    && (action.dialog === undefined || action.dialog === null || (typeof action.dialog === 'string' && hasDialog(action.dialog))),
   );
 }
 

@@ -47,6 +47,7 @@ const styles = {
     fontSize: fontSize.body,
   },
   error: { margin: `0 0 ${space.m}px`, color: color.error, fontSize: fontSize.body },
+  choices: { margin: `0 0 ${space.m}px`, padding: 0, border: 0, minWidth: 0 },
   actions: { display: 'flex', justifyContent: 'flex-end', gap: space.s, marginTop: space.l },
   cancel: { ...button, border: `1px solid ${color.border}`, background: color.surface, color: color.text },
   confirm: { ...button, border: `1px solid ${color.accentStrong}`, background: color.accentStrong, color: color.surface, fontWeight: 700 },
@@ -56,11 +57,16 @@ const disabled = (style, isDisabled) => (isDisabled ? { ...style, opacity: 0.5, 
 
 let instances = 0;
 
-const focusableIn = (element) => [...element.querySelectorAll('button:not([disabled])')];
+// Of a radio group only the checked radio takes Tab; the arrow keys move inside the group, as in any form.
+const FOCUSABLE = 'button:not([disabled]), select:not([disabled]), input:not([disabled]):not([type="radio"]), input[type="radio"]:checked:not([disabled])';
+
+const focusableIn = (element) => [...element.querySelectorAll(FOCUSABLE)];
 
 /**
  * Confirms a money action after stating its consequences. `onConfirm` returns a promise; while it runs both buttons
  * are disabled and Escape does nothing, so the action can never start twice. The caller closes the dialog on success.
+ * `children` are choices above the consequences (the refund's selection); they are disabled while the action runs, and
+ * `confirmDisabled` holds the confirm button back until the choices make sense.
  */
 export default function ConsequenceDialog({
   open,
@@ -73,6 +79,8 @@ export default function ConsequenceDialog({
   errorText,
   onConfirm,
   onCancel,
+  children = null,
+  confirmDisabled = false,
 }) {
   const [phase, setPhase] = useState(Phase.IDLE);
   const [ids] = useState(() => {
@@ -118,7 +126,7 @@ export default function ConsequenceDialog({
   }
 
   const submitting = phase === Phase.SUBMITTING;
-  const canConfirm = phase === Phase.IDLE || phase === Phase.FAILED;
+  const canConfirm = !confirmDisabled && (phase === Phase.IDLE || phase === Phase.FAILED);
   const cancel = () => {
     if (confirmation.current.canCancel()) {
       onCancel();
@@ -158,6 +166,7 @@ export default function ConsequenceDialog({
           onKeyDown: handleKeyDown,
         },
         h('h2', { id: ids.title, style: styles.title }, title),
+        children ? h('fieldset', { disabled: submitting, style: styles.choices }, children) : null,
         h(
           'div',
           { id: ids.body },

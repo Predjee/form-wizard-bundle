@@ -6,8 +6,14 @@ namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Infrastructure\Sulu;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\Refund\OrderRefunds;
+use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundableLines;
 use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\CustomerTaxProfile;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
@@ -15,18 +21,25 @@ use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\FormWizardBundle\Commerce\Domain\Model\VatNumberCheck;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
+use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
 use Yiggle\FormWizardBundle\Shared\Application\Money\MoneyFormatter;
 use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryInvoices;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryRefunds;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
 use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\RecordingRefundProvider;
+use Yiggle\FormWizardBundle\Tests\Support\Commerce\RefundFixtures;
+use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
 
 final class PaymentSubmissionDetailContributorTest extends TestCase
 {
@@ -115,6 +128,97 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $submission = $this->submission(false);
 
         self::assertSame([], $this->contributor(null, null)->sections($submission, 'en'));
+    }
+
+    public function testAPaidOrderOffersTheRefundDialogToAnEditorWhoMayRefund(): void
+    {
+        $money = $this->refundMoney(new RecordingRefundProvider(), true);
+
+        self::assertSame([[
+            'key' => 'refund',
+            'dialog' => 'refund',
+        ]], array_map(static fn (array $action): array => [
+            'key' => $action['key'],
+            'dialog' => $action['dialog'],
+        ], $money['actions']));
+        self::assertNull($money['refundHint']);
+    }
+
+    public function testAnEditorWhoMayNotRefundGetsNoRefundAction(): void
+    {
+        $money = $this->refundMoney(new RecordingRefundProvider(), false);
+
+        self::assertSame([], $money['actions']);
+    }
+
+    public function testAProviderThatCannotRefundHidesTheActionAndSaysWhereToRefund(): void
+    {
+        $money = $this->refundMoney(new TestPaymentProvider(), true);
+
+        self::assertSame([], $money['actions']);
+        self::assertSame('yiggle_form_wizard.submission.inbox.detail.refund_elsewhere', $money['refundHint']);
+    }
+
+    public function testRefundsShowPerLineAndMoneyOnItsWayIsANotice(): void
+    {
+        [$order, $payment] = RefundFixtures::paidOrder();
+        $provider = new RecordingRefundProvider();
+        $refunds = new InMemoryRefunds();
+        $orderRefunds = $this->orderRefunds($provider, $refunds, $payment);
+        $orderRefunds->refund($order, [
+            RefundFixtures::TICKETS => 1,
+        ], 'dialog-1');
+        $provider->answer = RefundStatus::Pending;
+        $orderRefunds->refund($order, [
+            RefundFixtures::BOOK => 1,
+        ], 'dialog-2');
+
+        $sections = $this->refundSections($order, $payment, $orderRefunds, $refunds, true);
+
+        self::assertSame(['notice', 'money'], array_column($sections, 'type'));
+        self::assertSame('pending', $sections[0]['tone']);
+        self::assertSame(['yiggle_form_wizard.submission.inbox.detail.line_refunded_count', null, null], array_column($sections[1]['lines'], 'refunded'));
+        self::assertNotNull($sections[1]['refunded']);
+        self::assertSame(['refund'], array_column($sections[1]['actions'], 'key'), 'One ticket is still left to refund.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function refundMoney(PaymentProviderInterface $provider, bool $granted): array
+    {
+        [$order, $payment] = RefundFixtures::paidOrder();
+        $refunds = new InMemoryRefunds();
+        $sections = $this->refundSections($order, $payment, $this->orderRefunds($provider, $refunds, $payment), $refunds, $granted);
+
+        return array_column($sections, null, 'type')['money'];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function refundSections(Order $order, SubmissionPayment $payment, OrderRefunds $orderRefunds, InMemoryRefunds $refunds, bool $granted): array
+    {
+        $payments = $this->createStub(SubmissionPaymentRepositoryInterface::class);
+        $payments->method('latestOf')->willReturn($payment);
+        $orders = $this->createStub(OrderRepositoryInterface::class);
+        $orders->method('findBySubmission')->willReturn($order);
+        $access = $this->createStub(FormAccessInterface::class);
+        $access->method('isGranted')->willReturn($granted);
+        $contributor = new PaymentSubmissionDetailContributor($payments, $orders, new MoneyFormatter(), new IdentityTranslator(), orderRefunds: $orderRefunds, refundableLines: new RefundableLines($refunds), formAccess: $access);
+
+        return array_map(
+            static fn (SubmissionDetailSection $section): array => $section->toArray(static fn (): string => '/admin/api/fw/submissions/refund-submission/refund'),
+            $contributor->sections($order->getSubmission(), 'en'),
+        );
+    }
+
+    private function orderRefunds(PaymentProviderInterface $provider, InMemoryRefunds $refunds, SubmissionPayment $payment): OrderRefunds
+    {
+        $registry = $this->createStub(PaymentProviderRegistryInterface::class);
+        $registry->method('get')->willReturn($provider);
+
+        return new OrderRefunds($refunds, InMemorySubmissionPayments::with($payment), $registry, new EventDispatcher(), new MockClock('2027-03-02 09:00'));
     }
 
     private function submission(bool $reminder): WizardSubmission

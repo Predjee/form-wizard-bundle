@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Button } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
+import { actionDialog, hasActionDialog } from './actionDialogs';
 import { allowedActions, createActionRunner, isAllowedEndpoint } from './sectionActions';
 import { renderableSections } from './sectionRules';
 
@@ -51,8 +52,10 @@ function Section({ title, aside = null, children }) {
 }
 
 function AmountRow({ label, detail = null, amount, muted = false }) {
+  const details = (Array.isArray(detail) ? detail : [detail]).filter(Boolean);
+
   return h('div', { style: muted ? { ...styles.row, ...styles.minor } : styles.row },
-    h('dt', { style: styles.rowLabel }, label, detail ? h('span', { style: styles.quantity }, detail) : null),
+    h('dt', { style: styles.rowLabel }, label, ...details.map((text, index) => h('span', { key: index, style: styles.quantity }, text))),
     h('dd', { style: styles.amount }, amount),
   );
 }
@@ -85,7 +88,7 @@ function Money({ section }) {
         h(AmountRow, {
           key: `l${index}`,
           label: line.label,
-          detail: line.unitPrice ? t('quantity', { quantity: line.quantity, price: line.unitPrice }) : null,
+          detail: [line.unitPrice ? t('quantity', { quantity: line.quantity, price: line.unitPrice }) : null, line.refunded ?? null],
           amount: line.amount,
         }),
       ),
@@ -93,9 +96,11 @@ function Money({ section }) {
       section.subtotal ? h(AmountRow, { key: 'subtotal', label: t('subtotal'), amount: section.subtotal, muted: true }) : null,
       ...(section.vat ?? []).map((vat, index) => h(AmountRow, { key: `v${index}`, label: vat.label, amount: vat.amount, muted: true })),
       h('div', { key: 'total', style: styles.total }, h('dt', null, t('total')), h('dd', { style: styles.amount }, section.total)),
+      section.refunded ? h(AmountRow, { key: 'refunded', label: t('refunded'), amount: section.refunded, muted: true }) : null,
     ),
     section.note ? h('p', { style: styles.footnote }, section.note) : null,
     section.method ? h('p', { style: styles.footnote }, section.method) : null,
+    section.refundHint ? h('p', { style: styles.footnote }, section.refundHint) : null,
   );
 }
 
@@ -125,13 +130,16 @@ function History({ section }) {
 }
 
 // Buttons a section carries (FW-989 documents, FW-990 refunds); one runs at a time and its error stays in the section.
+// An action with a dialog opens it; the dialog posts and reports back with the server's message.
 function SectionActions({ section, post, onDone }) {
   const [state, setState] = useState({ running: null, error: null });
+  const [dialog, setDialog] = useState(null);
   const runner = useMemo(() => createActionRunner(post, setState, t('action_error')), [post]);
-  const actions = allowedActions(section);
+  const actions = allowedActions(section, hasActionDialog);
   if (actions.length === 0) {
     return null;
   }
+  const Dialog = dialog ? actionDialog(dialog.dialog) : null;
 
   return h('div', { style: styles.actions },
     ...actions.map((action) =>
@@ -139,11 +147,21 @@ function SectionActions({ section, post, onDone }) {
         key: action.key,
         skin: 'secondary',
         loading: state.running === action.key,
-        disabled: state.running !== null,
-        onClick: () => runner.run(action).then((done) => done && onDone?.()),
+        disabled: state.running !== null || dialog !== null,
+        onClick: () => (action.dialog ? setDialog(action) : runner.run(action).then((done) => done && onDone?.())),
       }, action.label),
     ),
     state.error ? h('p', { role: 'alert', style: styles.actionError }, state.error) : null,
+    Dialog
+      ? h(Dialog, {
+        endpoint: dialog.endpoint,
+        onClose: () => setDialog(null),
+        onDone: (message) => {
+          setDialog(null);
+          onDone?.(message);
+        },
+      })
+      : null,
   );
 }
 

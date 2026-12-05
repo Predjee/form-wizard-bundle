@@ -575,10 +575,16 @@ yiggle_form_wizard:
           invoice: 'Invoice %number% · %date% · %amount%'
           credit_note: 'Credit note %number% · %date% · %amount%'
         download: Download
+        refund_action: 'Refund money…'
+        refund_elsewhere: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
+        refunded: Refunded
+        line_refunded: Refunded
+        line_refunded_count: '%refunded% of %quantity% refunded'
         notice:
           awaiting_payment: 'Started paying, not finished. A reminder goes out after %hours% hours.'
           payment_failed: 'The payment failed.'
           payment_stopped: 'Started paying, but the payment was cancelled or has expired.'
+          refund_pending: '%amount% is on its way to the customer.'
         timeline: History
         handling: Handling
         handled: 'Mark as handled'
@@ -764,6 +770,24 @@ yiggle_form_wizard:
         more_than_left: 'That is more than is left to refund.'
         provider_cannot_refund: 'This payment cannot be refunded from here. Refund it in the dashboard of the payment provider.'
         provider_failed: 'The payment provider could not be reached. Try again in a moment; the money is never refunded twice.'
+      dialog:
+        title: 'Refund money'
+        what: 'What goes back to the customer?'
+        everything: 'Everything that is left'
+        part: 'Part of it'
+        quantity: '{label}: how many?'
+        left: '{left, plural, =0 {nothing left} one {# of {quantity} left} other {# of {quantity} left}}'
+        amount_sentence: '%amount% goes back to the customer''s bank account.'
+        credit_note: 'A credit note is created.'
+        mail: 'The customer gets a mail that the money is on its way.'
+        irreversible: 'This cannot be undone.'
+        confirm: Refund
+        cancel: Cancel
+        calculating: 'Working out the amount…'
+        load_error: 'The refund could not be prepared. Close this window and try again.'
+        error: 'The refund did not go through. Please try again.'
+        done: '%amount% has been refunded.'
+        on_its_way: '%amount% is on its way to the customer.'
     payment_texts:
       title: 'Texts while paying'
       info: 'What visitors see while their payment is processed and when it fails. Leave empty for the standard text.'
@@ -852,6 +876,7 @@ yiggle_form_wizard:
       when_completed: 'a form is completed (after payment, if needed)'
       when_created: 'a form is sent'
       when_both: 'a form is sent and when it is completed'
+      when_refunded: 'Also when money is refunded'
       test: 'Send test message'
       save_first: 'Save your changes first.'
       history_show: 'Show earlier deliveries ({count})'
