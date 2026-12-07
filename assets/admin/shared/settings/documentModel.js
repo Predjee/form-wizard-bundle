@@ -1,0 +1,185 @@
+// Logic of the settings document (ADR 024), free of React and Sulu so node tests cover it. A schema comes from
+// /admin/api/hive/settings-schema/{screen}: sections in order, each with its fields.
+
+// Fields that show something and hold no value of their own.
+export const DISPLAY_TYPES = ['fw_view_link', 'fw_section_toggle', 'fw_invoice_number_preview', 'hive_tax_rates'];
+
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/** Anchor id of a section, stable for the overview's *Change* links. */
+export function sectionId(section, index) {
+  const key = typeof section?.key === 'string' && section.key !== '' ? section.key : `part-${index}`;
+
+  return `section-${key.replace(/[^A-Za-z0-9_-]/g, '-')}`;
+}
+
+export function valueNames(section) {
+  return (section?.fields ?? []).filter((field) => !DISPLAY_TYPES.includes(field.type)).map((field) => field.name);
+}
+
+/** Ids of the sections with a value that differs from the saved data. */
+export function changedSections(sections, saved, current) {
+  const changed = new Set();
+  sections.forEach((section, index) => {
+    if (valueNames(section).some((name) => !same(saved?.[name], current?.[name]))) {
+      changed.add(sectionId(section, index));
+    }
+  });
+
+  return changed;
+}
+
+/** Ids of the sections with a field that has an error, from Sulu's form store errors keyed by field name. */
+export function errorSections(sections, errors) {
+  const failing = new Set();
+  if (errors === null || typeof errors !== 'object') {
+    return failing;
+  }
+  sections.forEach((section, index) => {
+    if ((section.fields ?? []).some((field) => errors[field.name] !== undefined && errors[field.name] !== null)) {
+      failing.add(sectionId(section, index));
+    }
+  });
+
+  return failing;
+}
+
+/** The field a rejected save is about: `property` names the payload key, possibly with a path behind it. */
+export function serverErrorTarget(sections, error) {
+  const property = typeof error?.property === 'string' ? error.property.split(/[.[/]/)[0] : '';
+  if (property === '') {
+    return null;
+  }
+  for (const [index, section] of sections.entries()) {
+    if ((section.fields ?? []).some((field) => field.name === property)) {
+      return { sectionId: sectionId(section, index), field: property };
+    }
+  }
+
+  return null;
+}
+
+/** The summary a section shows in the index, from the resource's `_summaries`. */
+export function summaryOf(summaries, section) {
+  if (summaries === null || typeof summaries !== 'object') {
+    return null;
+  }
+  const summary = summaries[section.key] ?? summaries[section.name];
+  if (typeof summary?.key !== 'string' || summary.key === '') {
+    return null;
+  }
+  const parameters = summary.parameters !== null && typeof summary.parameters === 'object' && !Array.isArray(summary.parameters)
+    ? summary.parameters
+    : {};
+
+  return { key: summary.key, parameters };
+}
+
+/**
+ * One entry per titled section: an error outweighs a change, a change outweighs needing attention.
+ *
+ * @param {{changed?: Set<string>, errors?: Set<string>, attention?: Set<string>, summaries?: object}} state
+ */
+export function indexEntries(sections, state = {}) {
+  const { changed = new Set(), errors = new Set(), attention = new Set(), summaries = null } = state;
+
+  return sections.flatMap((section, index) => {
+    if (typeof section.title !== 'string' || section.title === '') {
+      return [];
+    }
+    const id = sectionId(section, index);
+    const mark = errors.has(id) ? 'error' : changed.has(id) ? 'changed' : attention.has(id) ? 'attention' : null;
+
+    return [{ id, title: section.title, summary: summaryOf(summaries, section), mark, technical: section.technical === true }];
+  });
+}
+
+/**
+ * The section in view: the last one whose top passed the offset, or the last one when the page is scrolled to the
+ * bottom, so a short last section can still become current.
+ *
+ * @param {Array<{id: string, top: number}>} tops
+ */
+export function currentSection(tops, offset, atBottom) {
+  if (tops.length === 0) {
+    return null;
+  }
+  if (atBottom) {
+    return tops[tops.length - 1].id;
+  }
+  let current = tops[0].id;
+  for (const { id, top } of tops) {
+    if (top <= offset) {
+      current = id;
+    }
+  }
+
+  return current;
+}
+
+export function isReadOnly(section, data) {
+  return Array.isArray(data?._readOnly) && typeof section?.key === 'string' && data._readOnly.includes(section.key);
+}
+
+/** Whether a field shows, given an evaluator for Sulu's condition expressions. */
+export function isVisible(field, data, evaluate) {
+  if (typeof field?.visibleCondition !== 'string' || field.visibleCondition === '') {
+    return true;
+  }
+  try {
+    return Boolean(evaluate(field.visibleCondition, data));
+  } catch {
+    return true;
+  }
+}
+
+/** Schema options in the shape Sulu's field components read: `{name: {name, value}}`, lists of `{name, value, title}`. */
+export function toSchemaOptions(options) {
+  const schemaOptions = {};
+  Object.entries(options ?? {}).forEach(([name, value]) => {
+    if (Array.isArray(value)) {
+      schemaOptions[name] = {
+        name,
+        value: value.map((entry) => (entry !== null && typeof entry === 'object'
+          ? { name: entry.name, value: entry.value ?? entry.name, title: entry.title ?? undefined }
+          : { name: entry, value: entry })),
+      };
+    } else {
+      schemaOptions[name] = { name, value };
+    }
+  });
+
+  return schemaOptions;
+}
+
+/** A Sulu checkbox field drawn as a switch. */
+export function isSwitch(field) {
+  return field?.type === 'checkbox' && field.options?.type === 'toggler';
+}
+
+/** What the toolbar says about unsaved work: a translation key and its parameters. */
+export function saveState(changedCount) {
+  return changedCount === 0
+    ? { key: 'yiggle_hive.settings.all_saved', parameters: {} }
+    : { key: 'yiggle_hive.settings.changed', parameters: { count: changedCount } };
+}
+
+/** A field's entry in Sulu's form schema, where sections hold their fields under `items`. */
+export function suluEntryOf(schema, name) {
+  if (schema === null || typeof schema !== 'object') {
+    return null;
+  }
+  if (schema[name] && schema[name].type !== 'section') {
+    return schema[name];
+  }
+  for (const entry of Object.values(schema)) {
+    if (entry?.type === 'section') {
+      const found = suluEntryOf(entry.items, name);
+      if (found) {
+        return found;
+      }
+    }
+  }
+
+  return null;
+}

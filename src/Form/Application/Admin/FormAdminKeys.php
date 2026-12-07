@@ -48,6 +48,11 @@ final class FormAdminKeys
     public const string OVERVIEW_VIEW_TYPE = 'yiggle_hive.form_overview';
 
     /**
+     * Sulu view type of a settings screen drawn as one document with an index (ADR 024).
+     */
+    public const string SETTINGS_DOCUMENT_VIEW_TYPE = 'yiggle_hive.settings_document';
+
+    /**
      * Tab order of the form tabs (ADR 015): the lowest one opens first. Gaps leave room for host tabs.
      */
     public const int TAB_OVERVIEW = 512;

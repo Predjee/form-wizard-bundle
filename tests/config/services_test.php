@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
+use Sulu\Bundle\AdminBundle\ExpressionLanguage\ContainerExpressionLanguageProvider;
+use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Sulu\Bundle\SecurityBundle\EventListener\SuluSecurityListener;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManager;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
@@ -25,6 +27,12 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSchema;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Admin\EmailFieldProvider;
+use Yiggle\Hive\Tests\Support\Kernel\Admin\StaticValuesProvider;
+use Yiggle\Hive\Form\UserInterface\Controller\Admin\SettingsSchemaAdminController;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\Hive\Form\Application\Admin\WizardFormListColumns;
@@ -150,6 +158,18 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
     $services->set(FormSettingsSections::class)
         ->autowire();
+    // Sulu's, as the settings schema reads choices from a service with it (ADR 024).
+    $services->set('sulu_admin.expression_language', ExpressionLanguage::class)
+        ->args([null, [inline_service(ContainerExpressionLanguageProvider::class)->args([service('service_container')])]]);
+    $services->set(SettingsSchema::class)
+        ->autowire();
+    $services->set(SettingsSchemaAdminController::class)
+        ->autowire()
+        ->tag('controller.service_arguments');
+    // The choices providers settings fields read through `service()`; the locales need Sulu's webspaces.
+    $services->set(FormLocaleValuesProvider::class, StaticValuesProvider::class)->public();
+    $services->set(RenderVariantProviderValuesProvider::class)->public();
+    $services->set(EmailFieldProvider::class)->autowire()->public();
     // The overview contributions, tagged by hand: the test kernel runs without Sulu's admin registration.
     $services->set(FormOverview::class);
     $services->set(FormWarnings::class)

@@ -1,10 +1,14 @@
-// Design tokens for every Form Wizard admin screen (ADR 015), aligned with Sulu's admin palette.
+// Design tokens for every Yiggle Hive admin screen (ADR 015, ADR 024), aligned with Sulu's admin palette.
 export const color = {
   text: '#333',
   muted: '#666',
   border: '#e1e1e1',
   accent: '#52b6ca',
   accentStrong: '#1d7f93',
+  accentInk: '#1a7386',
+  accentWash: '#eaf6f9',
+  canvas: '#f3f5f6',
+  borderStrong: '#c5ccd1',
   error: '#cf3839',
   surface: '#fff',
   surfaceSubtle: '#fafafa',
@@ -20,8 +24,8 @@ export const color = {
   backdrop: 'rgba(0, 0, 0, 0.4)',
 };
 
-export const space = { xs: 4, s: 8, m: 12, l: 16 };
+export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 };
 
 export const fontSize = { small: 12, body: 14, title: 16 };
 
-export const radius = { control: 3, pill: 10 };
+export const radius = { control: 3, panel: 8, pill: 10 };

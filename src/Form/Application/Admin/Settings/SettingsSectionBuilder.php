@@ -20,6 +20,8 @@ final class SettingsSectionBuilder extends SettingsFields
 
     private bool $collapsed = false;
 
+    private bool $technical = false;
+
     public function __construct(
         private readonly string $name,
     ) {
@@ -71,6 +73,22 @@ final class SettingsSectionBuilder extends SettingsFields
     public function isCollapsed(): bool
     {
         return $this->collapsed;
+    }
+
+    /**
+     * Rarely changed and meant for administrators, such as connections to other systems (ADR 024): listed apart in
+     * the settings index and drawn quieter.
+     */
+    public function technical(): self
+    {
+        $this->technical = true;
+
+        return $this;
+    }
+
+    public function isTechnical(): bool
+    {
+        return $this->technical;
     }
 
     public function name(): string

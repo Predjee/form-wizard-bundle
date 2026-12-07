@@ -26,6 +26,7 @@ yiggle_hive:
       steps: 'Steps & fields'
       settings: 'Settings'
       email: Emails
+      settings_preview: 'Settings (new)'
     overview:
       status_title: 'Status'
       closes_on: 'Open until {date}'
@@ -484,6 +485,20 @@ yiggle_hive:
     closed_message_info: 'Leave empty for the standard text.'
     places: 'Places taken'
     places_taken: '{taken} of {max}'
+  settings:
+    index_label: 'Parts of these settings'
+    technical: 'For administrators'
+    mark_changed: Changed
+    mark_error: Error
+    mark_attention: 'Needs attention'
+    all_saved: 'Everything is saved'
+    changed: '{count, plural, one {# part changed} other {# parts changed}}'
+    undo: 'Undo changes'
+    undone: 'Changes undone'
+    saved: Saved
+    save_failed: '{count, plural, one {Not saved: one field is not right yet.} other {Not saved: # fields are not right yet.}}'
+    save_failed_one: 'Not saved: this field is not right yet.'
+    load_error: 'These settings could not be loaded. Reload the page to try again.'
   submission:
     export:
       button_label: Export

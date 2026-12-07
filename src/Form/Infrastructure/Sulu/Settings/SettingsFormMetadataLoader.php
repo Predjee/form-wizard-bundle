@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Form\Infrastructure\Sulu\Settings;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataLoaderInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
@@ -44,7 +43,7 @@ final readonly class SettingsFormMetadataLoader implements FormMetadataLoaderInt
         $form = new FormMetadata();
         $form->setKey($key);
         foreach ($sections as $section) {
-            $builder = new SettingsSectionBuilder(self::sectionName($section));
+            $builder = new SettingsSectionBuilder(FormSettingsSections::sectionName($section));
             $section->build($builder);
             if (\array_key_exists($builder->name(), $form->getItems())) {
                 throw new \LogicException(\sprintf('Two settings sections on the "%s" tab are named "%s"; the part of the key after the first dot must be unique per tab.', $tab, $builder->name()));
@@ -56,13 +55,5 @@ final readonly class SettingsFormMetadataLoader implements FormMetadataLoaderInt
         $this->schema->apply($form);
 
         return $form;
-    }
-
-    private static function sectionName(FormSettingsSectionInterface $section): string
-    {
-        $key = $section::key();
-        $dot = strpos($key, '.');
-
-        return $dot === false ? $key : substr($key, $dot + 1);
     }
 }

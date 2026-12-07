@@ -15,6 +15,7 @@ use Sulu\Bundle\ReferenceBundle\Infrastructure\Sulu\Admin\View\ReferenceViewBuil
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
@@ -56,6 +57,8 @@ final class FormAdmin extends Admin
         private readonly ?ActivityViewBuilderFactoryInterface $activityViewBuilderFactory = null,
         private readonly ?ReferenceViewBuilderFactoryInterface $referenceViewBuilderFactory = null,
         private readonly FormKindRegistry $kinds = new FormKindRegistry(),
+        #[Autowire(param: 'kernel.debug')]
+        private readonly bool $debug = false,
     ) {
     }
 
@@ -167,6 +170,19 @@ final class FormAdmin extends Admin
                 ]), new ToolbarAction('yiggle_hive.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
+
+        // A preview of the settings tab on the settings document (ADR 024), for development until the tab moves.
+        if ($this->debug) {
+            $viewCollection->add(
+                $this->viewBuilderFactory
+                    ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.settings_document', '/settings-preview', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+                    ->setOption('tabTitle', 'yiggle_hive.form.tabs.settings_preview')
+                    ->setOption('tabOrder', FormAdminKeys::TAB_SETTINGS + 1)
+                    ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
+                    ->setOption('formKey', FormSettingsTab::formKey(FormSettingsTab::SETTINGS))
+                    ->setParent(FormAdminKeys::EDIT_VIEW)
+            );
+        }
 
         // Read only: no toolbar actions, the tabs it links to save their own data (ADR 017).
         $viewCollection->add(

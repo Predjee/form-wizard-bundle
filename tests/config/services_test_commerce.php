@@ -8,6 +8,10 @@ use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityLogInterface;
 use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistryInterface;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\ShopSettingsForm;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarnings;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
@@ -85,4 +89,13 @@ return static function (ContainerConfigurator $container): void {
         ->tag('controller.service_arguments');
     $services->set(RefundAdminController::class)
         ->tag('controller.service_arguments');
+
+    $services->set(ShopSettingsForm::class)
+        ->tag(AdminFormInterface::TAG);
+    $services->set(SellerCountryValuesProvider::class)
+        ->autowire()
+        ->public();
+    $services->set(PaymentProviderValuesProvider::class)
+        ->autowire()
+        ->public();
 };

@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  changedSections,
+  currentSection,
+  errorSections,
+  indexEntries,
+  isReadOnly,
+  isSwitch,
+  isVisible,
+  saveState,
+  sectionId,
+  serverErrorTarget,
+  suluEntryOf,
+  toSchemaOptions,
+  valueNames,
+} from '../../assets/admin/shared/settings/documentModel.js';
+
+const sections = [
+  {
+    key: 'form.general',
+    name: 'general',
+    title: 'Publication',
+    technical: false,
+    fields: [
+      { name: 'status', type: 'single_select' },
+      { name: 'closesAt', type: 'date' },
+    ],
+  },
+  {
+    key: 'commerce.invoices',
+    name: 'invoices',
+    title: 'Invoices',
+    technical: false,
+    fields: [
+      { name: 'invoiceMode', type: 'single_select' },
+      { name: 'invoicesBlockedLink', type: 'fw_view_link' },
+    ],
+  },
+  { key: 'webhook.webhooks', name: 'webhooks', title: 'Connections', technical: true, fields: [{ name: 'webhooks', type: 'fw_webhooks' }] },
+  { key: null, name: null, title: null, fields: [{ name: 'code', type: 'text_line' }] },
+];
+
+test('section ids are anchors, an untitled section gets one by position', () => {
+  assert.equal(sectionId(sections[0], 0), 'section-form-general');
+  assert.equal(sectionId(sections[3], 3), 'section-part-3');
+});
+
+test('display fields hold no value', () => {
+  assert.deepEqual(valueNames(sections[1]), ['invoiceMode']);
+});
+
+test('a section is changed when one of its values differs, arrays compared by content', () => {
+  const saved = { status: 'online', closesAt: null, invoiceMode: 'off', webhooks: [{ url: 'a' }] };
+
+  assert.deepEqual([...changedSections(sections, saved, { ...saved })], []);
+  assert.deepEqual([...changedSections(sections, saved, { ...saved, webhooks: [{ url: 'a' }] })], []);
+  assert.deepEqual(
+    [...changedSections(sections, saved, { ...saved, closesAt: '2027-06-01', webhooks: [{ url: 'b' }] })],
+    ['section-form-general', 'section-webhook-webhooks'],
+  );
+});
+
+test('client errors mark their sections', () => {
+  assert.deepEqual([...errorSections(sections, { invoiceMode: { keyword: 'required' }, other: null })], ['section-commerce-invoices']);
+  assert.deepEqual([...errorSections(sections, null)], []);
+});
+
+test('a rejected save points to its field, also with a path behind the property', () => {
+  assert.deepEqual(serverErrorTarget(sections, { property: 'webhooks.0.url' }), { sectionId: 'section-webhook-webhooks', field: 'webhooks' });
+  assert.deepEqual(serverErrorTarget(sections, { property: 'closesAt' }), { sectionId: 'section-form-general', field: 'closesAt' });
+  assert.equal(serverErrorTarget(sections, { property: 'unknown' }), null);
+  assert.equal(serverErrorTarget(sections, { detail: 'no property' }), null);
+});
+
+test('the index lists titled sections with their summary and the strongest mark', () => {
+  const entries = indexEntries(sections, {
+    changed: new Set(['section-form-general', 'section-commerce-invoices']),
+    errors: new Set(['section-form-general']),
+    attention: new Set(['section-commerce-invoices', 'section-webhook-webhooks']),
+    summaries: {
+      'form.general': { key: 'summary.online', parameters: { date: '1 June' } },
+      invoices: { key: 'summary.invoices', parameters: [] },
+    },
+  });
+
+  assert.deepEqual(entries, [
+    { id: 'section-form-general', title: 'Publication', summary: { key: 'summary.online', parameters: { date: '1 June' } }, mark: 'error', technical: false },
+    { id: 'section-commerce-invoices', title: 'Invoices', summary: { key: 'summary.invoices', parameters: {} }, mark: 'changed', technical: false },
+    { id: 'section-webhook-webhooks', title: 'Connections', summary: null, mark: 'attention', technical: true },
+  ]);
+});
+
+test('the current section follows the scroll position and takes the last one at the bottom', () => {
+  const tops = [{ id: 'a', top: -400 }, { id: 'b', top: 60 }, { id: 'c', top: 700 }];
+
+  assert.equal(currentSection(tops, 120, false), 'b');
+  assert.equal(currentSection(tops, 0, false), 'a');
+  assert.equal(currentSection(tops, 120, true), 'c');
+  assert.equal(currentSection([], 120, false), null);
+});
+
+test('a section is read-only when the resource lists its key', () => {
+  assert.equal(isReadOnly(sections[0], { _readOnly: ['form.general'] }), true);
+  assert.equal(isReadOnly(sections[1], { _readOnly: ['form.general'] }), false);
+  assert.equal(isReadOnly(sections[3], { _readOnly: [null] }), false);
+});
+
+test('visibility uses the evaluator and shows the field when the condition cannot be read', () => {
+  const evaluate = (expression, data) => {
+    if (expression === 'broken') {
+      throw new Error('parse error');
+    }
+
+    return data.paymentMode !== 'none';
+  };
+
+  assert.equal(isVisible({ name: 'a' }, {}, evaluate), true);
+  assert.equal(isVisible({ visibleCondition: 'paymentMode != "none"' }, { paymentMode: 'none' }, evaluate), false);
+  assert.equal(isVisible({ visibleCondition: 'paymentMode != "none"' }, { paymentMode: 'required' }, evaluate), true);
+  assert.equal(isVisible({ visibleCondition: 'broken' }, {}, evaluate), true);
+});
+
+test('options become the schema options Sulu field components read', () => {
+  assert.deepEqual(toSchemaOptions({
+    min: 0,
+    values: [{ name: 'nl', value: null, title: 'Dutch' }],
+    schemes: [{ name: 'https', value: 'https', title: null }],
+  }), {
+    min: { name: 'min', value: 0 },
+    values: { name: 'values', value: [{ name: 'nl', value: 'nl', title: 'Dutch' }] },
+    schemes: { name: 'schemes', value: [{ name: 'https', value: 'https', title: undefined }] },
+  });
+});
+
+test('a toggler checkbox is drawn as a switch', () => {
+  assert.equal(isSwitch({ type: 'checkbox', options: { type: 'toggler' } }), true);
+  assert.equal(isSwitch({ type: 'checkbox', options: {} }), false);
+});
+
+test('the save state counts changed sections', () => {
+  assert.deepEqual(saveState(0), { key: 'yiggle_hive.settings.all_saved', parameters: {} });
+  assert.deepEqual(saveState(2), { key: 'yiggle_hive.settings.changed', parameters: { count: 2 } });
+});
+
+test('a field is found in the Sulu schema inside its section', () => {
+  const schema = {
+    general: { type: 'section', items: { status: { type: 'single_select' } } },
+    title: { type: 'text_line' },
+  };
+
+  assert.deepEqual(suluEntryOf(schema, 'status'), { type: 'single_select' });
+  assert.deepEqual(suluEntryOf(schema, 'title'), { type: 'text_line' });
+  assert.equal(suluEntryOf(schema, 'general'), null);
+  assert.equal(suluEntryOf(null, 'title'), null);
+});

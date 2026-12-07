@@ -160,6 +160,17 @@ final readonly class FormSettingsSections
     }
 
     /**
+     * The section's name inside its tab: the part of its key after the first dot, unique per tab.
+     */
+    public static function sectionName(FormSettingsSectionInterface $section): string
+    {
+        $key = $section::key();
+        $dot = strpos($key, '.');
+
+        return $dot === false ? $key : substr($key, $dot + 1);
+    }
+
+    /**
      * Payload key of the toggle that opens a collapsed section.
      */
     public static function toggleName(string $sectionKey): string

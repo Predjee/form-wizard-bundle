@@ -24,6 +24,7 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
 use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateUpdater;
 use Yiggle\Hive\Form\Application\Admin\WizardFormListColumnInterface;
@@ -170,6 +171,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
         // The admin use case lives with its input DTOs, which the context service set excludes.
         $services->set(FormSettingsSections::class);
+        $services->set(SettingsSchema::class);
         $services->set(FormOverview::class);
         $services->set(FormWarnings::class);
         $services->set(WizardFormListColumns::class);

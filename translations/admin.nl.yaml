@@ -26,6 +26,7 @@ yiggle_hive:
       steps: 'Stappen & velden'
       settings: 'Instellingen'
       email: E-mails
+      settings_preview: 'Instellingen (nieuw)'
     overview:
       status_title: 'Status'
       closes_on: 'Open tot {date}'
@@ -484,6 +485,20 @@ yiggle_hive:
     closed_message_info: 'Leeg laten voor de standaardtekst.'
     places: 'Plekken bezet'
     places_taken: '{taken} van {max}'
+  settings:
+    index_label: 'Onderdelen van deze instellingen'
+    technical: 'Voor beheerders'
+    mark_changed: Gewijzigd
+    mark_error: Fout
+    mark_attention: Aandacht
+    all_saved: 'Alles is opgeslagen'
+    changed: '{count, plural, one {# onderdeel gewijzigd} other {# onderdelen gewijzigd}}'
+    undo: 'Wijzigingen ongedaan maken'
+    undone: 'Wijzigingen ongedaan gemaakt'
+    saved: Opgeslagen
+    save_failed: '{count, plural, one {Niet opgeslagen: één veld klopt nog niet.} other {Niet opgeslagen: # velden kloppen nog niet.}}'
+    save_failed_one: 'Niet opgeslagen: dit veld klopt nog niet.'
+    load_error: 'Deze instellingen konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
   submission:
     export:
       button_label: Exporteren
