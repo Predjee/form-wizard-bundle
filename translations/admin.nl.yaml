@@ -767,6 +767,7 @@ yiggle_hive:
       send_off: 'Uit'
       send_on_payment: 'Als de betaling binnen is'
       blocked: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vul die eerst in.'
+      blocked_ask: 'Voor een factuur zijn je bedrijfsgegevens nodig. Vraag iemand die de winkelinstellingen mag wijzigen om ze in te vullen.'
       complete_details: 'Bedrijfsgegevens invullen'
       summary: '{mode, select, on_payment {Factuur als de betaling binnen is} other {Geen factuur}}'
     refund:

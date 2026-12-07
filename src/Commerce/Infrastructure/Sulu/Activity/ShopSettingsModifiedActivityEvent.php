@@ -38,4 +38,11 @@ final class ShopSettingsModifiedActivityEvent extends CommerceActivityEvent
     {
         return CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS;
     }
+
+    // The payload holds the old and new bank account, so only those who may see the settings see the entry.
+    #[\Override]
+    public function getResourceSecurityContext(): string
+    {
+        return CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT;
+    }
 }

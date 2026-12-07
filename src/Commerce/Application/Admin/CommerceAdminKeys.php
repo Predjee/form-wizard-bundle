@@ -18,6 +18,12 @@ final class CommerceAdminKeys
      */
     public const string SECURITY_CONTEXT = 'yiggle.hive.payment';
 
+    /**
+     * The shop settings: bank account, VAT status, tax rates and invoice numbering for every form, so apart from the
+     * payment context that object permissions narrow per form.
+     */
+    public const string SHOP_SETTINGS_SECURITY_CONTEXT = 'yiggle.hive.shop_settings';
+
     public const string RESOURCE_KEY_DISCOUNT_CODES = 'hive_discount_codes';
 
     public const string LIST_KEY_DISCOUNT_CODES = 'hive_discount_codes_list';

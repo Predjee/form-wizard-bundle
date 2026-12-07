@@ -43,3 +43,5 @@ them.
 - **Discount codes valid for every form** stay visible to every role with the *Payment* permission. A code or series
   limited to several forms needs access to every one of them, both to see it and to change it, and an editor can only
   limit a code to forms they may edit.
+- **Shop settings are not per form.** They apply to every form, so `yiggle.hive.shop_settings` is a role permission
+  only. Give it to the roles that may change the bank account and VAT details.

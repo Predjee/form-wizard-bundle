@@ -767,6 +767,7 @@ yiggle_hive:
       send_off: 'Off'
       send_on_payment: 'When the payment comes in'
       blocked: 'An invoice needs your business details. Fill them in first.'
+      blocked_ask: 'An invoice needs your business details. Ask someone who may change the shop settings to fill them in.'
       complete_details: 'Fill in business details'
       summary: '{mode, select, on_payment {Invoice when the payment comes in} other {No invoice}}'
     refund:

@@ -179,6 +179,18 @@ final class AdminPermissionFunctionalTest extends FunctionalTestCase
             CommerceAdminKeys::SECURITY_CONTEXT,
             PermissionTypes::EDIT,
         ];
+        yield 'shop settings require their own view' => [
+            'GET',
+            '/admin/api/hive/shop-settings/shop',
+            CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT,
+            PermissionTypes::VIEW,
+        ];
+        yield 'saving shop settings requires their own edit' => [
+            'PUT',
+            '/admin/api/hive/shop-settings/shop',
+            CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT,
+            PermissionTypes::EDIT,
+        ];
         yield 'submission export requires export permission' => [
             'GET',
             '/admin/api/hive/forms/form-id/submissions.csv',

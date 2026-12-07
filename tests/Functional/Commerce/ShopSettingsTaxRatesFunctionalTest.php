@@ -188,9 +188,9 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
     }
 
     #[DataProvider('deniedRequests')]
-    public function testThePaymentPermissionIsRequired(string $method, string $path, string $permission): void
+    public function testTheShopSettingsPermissionIsRequired(string $method, string $path, string $permission): void
     {
-        $this->securityChecker()->deny(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
+        $this->securityChecker()->deny(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $permission);
 
         $this->send($method, self::URI . $path, $method === 'POST' ? [
             'category' => 'standard',
@@ -230,7 +230,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
 
         self::assertSame([], $this->shopWarnings($free));
 
-        $this->securityChecker()->deny(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        $this->securityChecker()->deny(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW);
         self::assertSame([], $this->shopWarnings($paying));
     }
 

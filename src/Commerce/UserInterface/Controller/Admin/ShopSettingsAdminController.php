@@ -129,8 +129,8 @@ final class ShopSettingsAdminController extends AbstractController
 
     private function require(string $id, string $permission): void
     {
-        $this->securityChecker->checkPermission(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
-        $this->securityChecker->checkPermission(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
+        $this->securityChecker->checkPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW);
+        $this->securityChecker->checkPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $permission);
         if ($id !== CommerceActivity::SHOP_SETTINGS_ID) {
             throw new NotFoundHttpException();
         }
@@ -157,7 +157,7 @@ final class ShopSettingsAdminController extends AbstractController
         return [
             'country' => $settings->getCountry(),
             'chargesVat' => $settings->chargesVat(),
-            'canEdit' => $this->securityChecker->hasPermission(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT),
+            'canEdit' => $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT),
             'categories' => $this->taxRates->of($settings->getCountry()),
         ];
     }
@@ -169,7 +169,7 @@ final class ShopSettingsAdminController extends AbstractController
      */
     private function serialize(ShopSettings $settings, string $locale): array
     {
-        $canEdit = $this->securityChecker->hasPermission(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
+        $canEdit = $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT);
 
         return [
             'id' => CommerceActivity::SHOP_SETTINGS_ID,

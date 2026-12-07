@@ -384,16 +384,18 @@ columns, filters and fields do not change, and host XML with one of these keys i
 ## 0.5 to 1.0: permissions per task
 
 **New permissions, granted by a migration.** The *Form Wizard* group in *Settings > User roles* gets
-`yiggle.hive.integrations` (view, edit), `yiggle.hive.payment` (view, edit) and `yiggle.hive.submissions_export`
-(view). Run `bin/console doctrine:migrations:migrate`: the bundle migration `Version20261215120000` gives every role integrations and payment with the view and edit it had on forms,
-and export when it could view submissions, so no role loses access. It only adds missing rows to Sulu's
+`yiggle.hive.integrations` (view, edit), `yiggle.hive.payment` (view, edit), `yiggle.hive.shop_settings` (view, edit)
+and `yiggle.hive.submissions_export` (view). Run `bin/console doctrine:migrations:migrate`: the bundle migration
+`Version20261215120000` gives every role integrations, payment and shop settings with the view and edit it had on
+forms, and export when it could view submissions, so no role loses access. Shop settings apply to every form: give
+them only to roles that may change the bank account and VAT details. It only adds missing rows to Sulu's
 `se_permissions` and does nothing without Sulu security. Narrow the roles afterwards where needed.
 
 **What changes for roles without them.** Without integrations view the form payload no longer contains `webhooks`,
 so the secret is not sent; without integrations or payment edit, a form `PUT` that changes those values answers `403`
 (unchanged values pass). The webhook delivery, test message and secret rotation endpoints check the integrations
-permission instead of the form permission, the discount code endpoints the payment permission, and the submission
-export the export permission.
+permission instead of the form permission, the discount code and refund endpoints the payment permission, the shop
+settings endpoints the shop settings permission, and the submission export the export permission.
 
 **Read-only payload key.** `GET /admin/api/fw/forms/{id}` returns `_readOnly`: the settings section keys, and `steps`
 for the builder, the current user may not change. The admin disables those fields; the server ignores the key on

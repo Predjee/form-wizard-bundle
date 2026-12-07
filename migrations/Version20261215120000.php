@@ -56,6 +56,8 @@ final class Version20261215120000 extends AbstractMigration
         'yiggle.dynamic_form_wizard_integrations' => ['yiggle.dynamic_form_wizard', self::VIEW | self::EDIT],
         'yiggle.dynamic_form_wizard_payment' => ['yiggle.dynamic_form_wizard', self::VIEW | self::EDIT],
         'yiggle.dynamic_form_wizard_submissions_export' => ['yiggle.dynamic_form_wizard_submissions', self::VIEW],
+        // FW-994a: split off from payment, granted after it so every role keeps what payment gave it.
+        'yiggle.dynamic_form_wizard_shop_settings' => ['yiggle.dynamic_form_wizard_payment', self::VIEW | self::EDIT],
     ];
 
     /**
@@ -701,6 +703,7 @@ final class Version20261215120000 extends AbstractMigration
         'yiggle.dynamic_form_wizard_submissions_export' => 'yiggle.hive.submissions_export',
         'yiggle.dynamic_form_wizard_integrations' => 'yiggle.hive.integrations',
         'yiggle.dynamic_form_wizard_payment' => 'yiggle.hive.payment',
+        'yiggle.dynamic_form_wizard_shop_settings' => 'yiggle.hive.shop_settings',
         'yiggle.dynamic_form_wizard_processing' => 'yiggle.hive.processing',
     ];
 

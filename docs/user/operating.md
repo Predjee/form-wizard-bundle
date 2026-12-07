@@ -143,7 +143,8 @@ your hosting setup. Go through this list before you go live.
    |------------|--------|
    | `yiggle.hive.forms` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
    | `yiggle.hive.integrations` | The *Connections* section on *Settings*: webhooks, their deliveries, test messages and secrets. |
-   | `yiggle.hive.payment` | The *Payment* tab, discount codes and series of codes (only with payments enabled). |
+   | `yiggle.hive.payment` | The *Payment* tab, discount codes and series of codes, refunds (only with payments enabled). |
+   | `yiggle.hive.shop_settings` | The shop settings: business details, bank account, VAT and invoice numbers, for every form. |
    | `yiggle.hive.submissions` | Submissions and their answers, file downloads, resent confirmations. |
    | `yiggle.hive.submissions_export` | Exporting submissions, which takes personal data out of the admin in bulk. |
    | `yiggle.hive.processing` | The processing dashboard. |

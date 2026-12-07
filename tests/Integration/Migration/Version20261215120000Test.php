@@ -104,11 +104,13 @@ final class Version20261215120000Test extends TestCase
             '1 yiggle.hive.forms 120',
             '1 yiggle.hive.integrations 80',
             '1 yiggle.hive.payment 80',
+            '1 yiggle.hive.shop_settings 80',
             '1 yiggle.hive.submissions 72',
             '1 yiggle.hive.submissions_export 64',
             '2 yiggle.hive.forms 64',
             '2 yiggle.hive.integrations 0',
             '2 yiggle.hive.payment 64',
+            '2 yiggle.hive.shop_settings 64',
             '3 yiggle.hive.forms 16',
             '4 sulu.contact.people 64',
         ], $this->rows('SELECT idRoles, context, permissions FROM se_permissions ORDER BY idRoles, context'));

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings;
 
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
@@ -20,7 +22,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * "Send an invoice?" on the Payment tab. It cannot be turned on while the business details an invoice needs are
- * incomplete; the editor gets the reason and a link to the shop settings instead.
+ * incomplete; the editor gets the reason and a link to the shop settings instead, or whom to ask without access to them.
  *
  * @internal
  */
@@ -31,6 +33,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
         private ShopSettingsRepositoryInterface $shopSettings,
+        private ?SecurityCheckerInterface $securityChecker = null,
     ) {
     }
 
@@ -85,10 +88,14 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
                 InvoiceMode::OnPayment->value => self::PREFIX . 'send_on_payment',
             ]);
         $section->field('invoicesBlockedLink', 'fw_view_link')->colspan(6)
-            ->visibleIf($paying . ' && invoicesBlocked == true')
+            ->visibleIf($paying . ' && invoicesBlocked == true && shopSettingsOpen == true')
             ->help(self::PREFIX . 'blocked')
             ->param('view', CommerceAdminKeys::SHOP_SETTINGS_VIEW)
             ->param('label', self::PREFIX . 'complete_details');
+        // Without a view the link renders nothing, so only its help says whom to ask.
+        $section->field('invoicesBlockedNote', 'fw_view_link')->colspan(6)
+            ->visibleIf($paying . ' && invoicesBlocked == true && shopSettingsOpen == false')
+            ->help(self::PREFIX . 'blocked_ask');
     }
 
     #[\Override]
@@ -97,6 +104,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
         return [
             'invoiceMode' => $this->settings->settingsFor($form)->getInvoiceMode()->value,
             'invoicesBlocked' => $this->blocked(),
+            'shopSettingsOpen' => $this->securityChecker?->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW) ?? true,
         ];
     }
 

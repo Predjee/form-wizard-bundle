@@ -6,11 +6,14 @@ namespace Yiggle\Hive\Tests\Functional\Commerce;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Bundle\AdminBundle\SuluAdminBundle;
+use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Admin\CommerceAdmin;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
@@ -87,6 +90,24 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
             $actual = $key === 'fixedAmount' ? (float) $stored[$key] : $stored[$key];
             self::assertSame($key === 'fixedAmount' ? 15.0 : $value, $actual, $key);
         }
+    }
+
+    public function testTheInvoiceLinkToTheShopSettingsFollowsTheirPermission(): void
+    {
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'Paid',
+        ]);
+        $id = $this->json()['id'];
+        self::assertIsString($id);
+
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
+        self::assertTrue($this->json()['shopSettingsOpen']);
+
+        $checker = self::getContainer()->get(TestSecurityChecker::class);
+        self::assertInstanceOf(TestSecurityChecker::class, $checker);
+        $checker->deny(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
+        self::assertFalse($this->json()['shopSettingsOpen']);
     }
 
     private function containerWithSulu(bool $commerce): ContainerBuilder

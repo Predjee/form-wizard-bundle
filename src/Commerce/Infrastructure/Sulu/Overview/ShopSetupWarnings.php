@@ -38,7 +38,7 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
     #[\Override]
     public function warnings(WizardFormInterface $form): array
     {
-        if (! $this->securityChecker->hasPermission(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
+        if (! $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return [];
         }
         $settings = $this->paymentSettings->settingsFor($form);

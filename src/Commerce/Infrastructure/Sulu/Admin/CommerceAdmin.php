@@ -72,7 +72,7 @@ final class CommerceAdmin extends Admin
             $manage?->addChildView($view);
         }
 
-        if ($this->canForm(PermissionTypes::VIEW) && $this->canPayment(PermissionTypes::VIEW)) {
+        if ($this->canForm(PermissionTypes::VIEW) && $this->canShopSettings(PermissionTypes::VIEW)) {
             $shop = new NavigationItem(CommerceAdminKeys::NAVIGATION_SHOP_SETTINGS);
             $shop->setPosition(15);
             $shop->setView(CommerceAdminKeys::SHOP_SETTINGS_VIEW);
@@ -83,6 +83,9 @@ final class CommerceAdmin extends Admin
     #[\Override]
     public function configureViews(ViewCollection $viewCollection): void
     {
+        if ($this->canForm(PermissionTypes::VIEW) && $this->canShopSettings(PermissionTypes::VIEW)) {
+            $this->configureShopSettings($viewCollection, $this->canShopSettings(PermissionTypes::EDIT));
+        }
         if (! $this->canForm(PermissionTypes::VIEW) || ! $this->canPayment(PermissionTypes::VIEW)) {
             return;
         }
@@ -145,7 +148,6 @@ final class CommerceAdmin extends Admin
 
         $this->configureSeries($viewCollection, $canEdit);
         $this->configurePaymentTab($viewCollection);
-        $this->configureShopSettings($viewCollection, $canEdit);
     }
 
     #[\Override]
@@ -155,6 +157,7 @@ final class CommerceAdmin extends Admin
             'Sulu' => [
                 'Form Wizard' => [
                     CommerceAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+                    CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
                 ],
             ],
         ];
@@ -310,5 +313,11 @@ final class CommerceAdmin extends Admin
     {
         return $this->securityChecker->hasPermission(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
             && $this->securityChecker->hasPermission(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
+    }
+
+    private function canShopSettings(string $permission): bool
+    {
+        return $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)
+            && $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $permission);
     }
 }

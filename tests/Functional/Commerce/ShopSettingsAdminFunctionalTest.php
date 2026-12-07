@@ -17,7 +17,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
- * The shop settings in the admin (FW-987a): the payment permission, server-side checks of every value, the invoice
+ * The shop settings in the admin (FW-987a): their own permission (FW-994a), server-side checks of every value, the invoice
  * number preview, the activity log and the alert to the invoice address.
  */
 final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
@@ -134,9 +134,9 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     }
 
     #[DataProvider('deniedRequests')]
-    public function testThePaymentPermissionIsRequired(string $method, string $permission): void
+    public function testTheShopSettingsPermissionIsRequired(string $method, string $permission): void
     {
-        $this->securityChecker()->deny(CommerceAdminKeys::SECURITY_CONTEXT, $permission);
+        $this->securityChecker()->deny(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $permission);
 
         $this->send($method, self::URI, $method === 'PUT' ? $this->complete() : null);
 
@@ -146,7 +146,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 
     public function testWhoMayOnlyViewGetsEverySectionReadOnly(): void
     {
-        $this->securityChecker()->deny(CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
+        $this->securityChecker()->deny(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT);
 
         $this->send('GET', self::URI);
 
@@ -168,6 +168,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         ));
         self::assertCount(2, $events);
         self::assertSame('shop', $events[1]->getResourceId());
+        self::assertSame(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $events[1]->getResourceSecurityContext());
         self::assertSame([
             'changes' => [
                 'city' => [

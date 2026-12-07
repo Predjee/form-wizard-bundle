@@ -157,6 +157,7 @@ final class MySqlMigrationTest extends TestCase
             if ($context === 'yiggle.dynamic_form_wizard' && ($permissions & 64) !== 0) {
                 $expected[$role . ' yiggle.hive.integrations'] = (string) ($permissions & 80);
                 $expected[$role . ' yiggle.hive.payment'] = (string) ($permissions & 80);
+                $expected[$role . ' yiggle.hive.shop_settings'] = (string) ($permissions & 80);
             }
             if ($context === 'yiggle.dynamic_form_wizard_submissions' && ($permissions & 64) !== 0) {
                 $expected[$role . ' yiggle.hive.submissions_export'] = '64';

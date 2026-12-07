@@ -74,12 +74,23 @@ final class ContextAdminsTest extends TestCase
         );
     }
 
-    public function testShopSettingsAreHiddenWithoutThePaymentPermission(): void
+    public function testShopSettingsAreHiddenWithoutTheirPermission(): void
+    {
+        $parent = $this->navigation($this->denying(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT));
+
+        self::assertNotNull($parent);
+        self::assertNotContains(
+            CommerceAdminKeys::SHOP_SETTINGS_VIEW,
+            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
+        );
+    }
+
+    public function testShopSettingsDoNotNeedThePaymentPermission(): void
     {
         $parent = $this->navigation($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));
 
         self::assertNotNull($parent);
-        self::assertNotContains(
+        self::assertContains(
             CommerceAdminKeys::SHOP_SETTINGS_VIEW,
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
@@ -227,6 +238,7 @@ final class ContextAdminsTest extends TestCase
             SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT => [PermissionTypes::VIEW],
             WebhookAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             CommerceAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
+            CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             ProcessingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
         ], $contexts['Sulu']['Form Wizard']);
     }
