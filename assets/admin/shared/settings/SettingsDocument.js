@@ -18,6 +18,7 @@ import SettingsField from './SettingsField';
 import SettingsIndex from './SettingsIndex';
 import settingsSectionRegistry from './settingsSectionRegistry';
 import {
+  attentionSections,
   changedSections,
   currentSection,
   errorSections,
@@ -41,6 +42,19 @@ const SAVE_ACTION = 'sulu_admin.save';
 const extensionOf = (sectionKey) => settingsSectionRegistry.get(sectionKey);
 
 const evaluate = (expression, data) => jexl.evalSync(expression, data);
+
+/** Route attributes named by a `routerAttributesTo…` option, as Sulu's form view reads them. */
+function routerAttributeOptions(mapping, attributes) {
+  const options = {};
+  Object.entries(toJS(mapping) ?? {}).forEach(([key, name]) => {
+    const attribute = Number.isNaN(Number(key)) ? key : name;
+    if (attributes?.[attribute] !== undefined) {
+      options[name] = attributes[attribute];
+    }
+  });
+
+  return options;
+}
 
 function scrollParent(element) {
   for (let node = element?.parentElement; node; node = node.parentElement) {
@@ -75,8 +89,14 @@ class SettingsDocument extends React.Component {
     });
 
     const { resourceStore, router } = props;
-    const { formKey } = router.route.options;
-    this.formStore = resourceFormStoreFactory.createFromResourceStore(resourceStore, formKey);
+    const { formKey, routerAttributesToFormRequest, routerAttributesToFormMetadata } = router.route.options;
+    this.metadataOptions = routerAttributeOptions(routerAttributesToFormMetadata, router.attributes);
+    this.formStore = resourceFormStoreFactory.createFromResourceStore(
+      resourceStore,
+      formKey,
+      routerAttributeOptions(routerAttributesToFormRequest, router.attributes),
+      this.metadataOptions,
+    );
     this.formInspector = new FormInspector(this.formStore);
     this.root = React.createRef();
 
@@ -99,8 +119,10 @@ class SettingsDocument extends React.Component {
     const { router } = this.props;
     const { formKey } = router.route.options;
     const locale = this.props.resourceStore.locale?.get();
+    // The same options as Sulu's metadata request, so choices that depend on the form (its email fields) match.
+    const query = new URLSearchParams({ ...this.metadataOptions, ...(locale ? { locale } : {}) }).toString();
 
-    Requester.get(`/admin/api/hive/settings-schema/${encodeURIComponent(formKey)}${locale ? `?locale=${encodeURIComponent(locale)}` : ''}`)
+    Requester.get(`/admin/api/hive/settings-schema/${encodeURIComponent(formKey)}${query ? `?${query}` : ''}`)
       .then(action((schema) => {
         this.schema = schema;
       }))
@@ -338,7 +360,8 @@ class SettingsDocument extends React.Component {
     const data = toJS(this.formStore.data);
     const summaries = liveSummaries(this.sections, data, data._summaries, extensionOf);
     const notes = fieldNotes(this.sections, data, extensionOf);
-    const entries = indexEntries(this.sections, { changed, errors, summaries });
+    const attention = attentionSections(this.sections, data, summaries, extensionOf);
+    const entries = indexEntries(this.sections, { changed, errors, attention, summaries });
     const state = saveState(changed.size);
 
     return h('div', { ref: this.root },

@@ -6,10 +6,12 @@ namespace Yiggle\Hive\Mail\Infrastructure\Sulu\Settings;
 
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
@@ -20,7 +22,7 @@ use Yiggle\Hive\Mail\Infrastructure\Sulu\Admin\EmailFieldProvider;
  *
  * @internal
  */
-final readonly class CustomerMailSection implements FormSettingsSectionInterface
+final readonly class CustomerMailSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     public function __construct(
         private ConditionFieldTypes $conditionFieldTypes,
@@ -138,6 +140,25 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     }
 
     /**
+     * Which answer the confirmation goes to, by the label of its field; a removed field counts as none chosen.
+     */
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        $mail = $form->getMailSettings();
+        $label = $this->fieldLabel($form, $mail->getCustomerEmailToField() ?? '');
+
+        return new SettingsSummary('yiggle_hive.form.email.section_customer_summary', [
+            'state' => match (true) {
+                $mail->isDisableCustomerMails() => 'off',
+                $label === null => 'missing',
+                default => 'on',
+            },
+            'field' => $label ?? '',
+        ]);
+    }
+
+    /**
      * Blocks without text are dropped, so an editor can leave an empty block behind.
      *
      * @param list<array<string, mixed>> $blocks
@@ -163,5 +184,24 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
         }
 
         return $result;
+    }
+
+    private function fieldLabel(WizardFormInterface $form, string $name): ?string
+    {
+        if ($name === '') {
+            return null;
+        }
+        foreach ($form->getOrderedSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if ($field->getName() === $name) {
+                    $label = trim($field->getLabel() ?? '');
+
+                    return $label === '' ? $name : $label;
+                }
+            }
+        }
+
+        return null;
     }
 }

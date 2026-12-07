@@ -195,7 +195,10 @@ answers behind.
 
 ## Emails
 
-The *Emails* tab has three sections, each with a short explanation at the top:
+The *Emails* tab is one page with the same list on the left as *Settings*. Each mail says who gets it, for example
+"Mail to treasurer@example.com and 1 more" or "Confirmation to the address in “Your email”". A mail that is on but
+reaches nobody (no receiver, or no address field chosen) is marked *Needs attention*. **Sender** and **Branding**
+are listed under *For administrators*.
 
 | Section | What you set |
 |---------|--------------|
@@ -233,7 +236,7 @@ out after the form is finished, so these rules may use any field of the form.
 
 ### Look and testing
 
-Under **Advanced** you override the site's color, logo and footer for this form, or pick a registered
+Under **Branding** you override the site's color, logo and footer for this form, or pick a registered
 template. **Send test mail to me** in the toolbar sends both mails with example answers to your own address, using the
 saved settings.
 

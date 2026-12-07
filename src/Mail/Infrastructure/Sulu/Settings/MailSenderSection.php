@@ -55,7 +55,7 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface, 
         $section->colspan(6)
             ->title('yiggle_hive.form.email.section_sender')
             ->help('yiggle_hive.form.email.section_sender_info')
-            ->collapsed();
+            ->technical();
         $section->email('fromEmail', 'yiggle_hive.form.email.from_email')->colspan(6);
         $section->text('fromName', 'yiggle_hive.form.email.from_name')->colspan(6);
     }

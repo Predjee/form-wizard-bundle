@@ -286,6 +286,8 @@ yiggle_hive:
       section_customer_info: 'Sent to the email address they filled in, so they know their form arrived.'
       section_admin: 'Mail to your organisation'
       section_admin_info: 'Lets you know a form was sent, with the answers if you want.'
+      section_admin_summary: '{state, select, off {No mail to your organisation} missing {Mail to your organisation, but nobody receives it} other {Mail to {to}{more, plural, =0 {} other { and # more}}}}'
+      section_customer_summary: '{state, select, off {No confirmation} missing {Confirmation, but no address field chosen} other {Confirmation to the address in “{field}”}}'
       section_sender: Sender
       section_sender_info: 'Who the mails come from. Leave empty to use the standard settings of the website.'
       section_sender_summary: '{sender, select, own {Sent from {address}} other {Sent from the website’s standard address}}'

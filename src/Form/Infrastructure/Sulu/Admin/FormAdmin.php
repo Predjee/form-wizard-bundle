@@ -193,22 +193,23 @@ final class FormAdmin extends Admin
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 
+        // The email fields to send the confirmation to are read from the form, hence the id on the requests.
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email')
-                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::EMAILS))
-                ->setTabTitle('yiggle_hive.form.tabs.email')
-                ->setTabOrder(FormAdminKeys::TAB_EMAILS)
-                ->addToolbarActions([
+                ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+                ->setOption('tabTitle', 'yiggle_hive.form.tabs.email')
+                ->setOption('tabOrder', FormAdminKeys::TAB_EMAILS)
+                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
+                ->setOption('formKey', FormSettingsTab::formKey(FormSettingsTab::EMAILS))
+                ->setOption('toolbarActions', [
                     ...$this->actions([
                         PermissionTypes::EDIT => 'sulu_admin.save',
                     ]), new ToolbarAction('yiggle_hive.mail_preview'), ...$this->actions([
                         PermissionTypes::ADD => 'yiggle_hive.test_mail',
                     ])])
-                ->setParent(FormAdminKeys::EDIT_VIEW)
                 ->setOption('routerAttributesToFormRequest', ['id'])
                 ->setOption('routerAttributesToFormMetadata', ['id'])
+                ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 
         $this->configureInsightsViews($viewCollection);

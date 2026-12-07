@@ -384,52 +384,12 @@
         "disabledCondition": null,
         "items": [
             {
-                "name": "_open_mail_sender",
-                "kind": "field",
-                "label": null,
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "fw_section_toggle",
-                "required": false,
-                "defaultType": null,
-                "options": [
-                    {
-                        "name": "section",
-                        "type": "string",
-                        "value": "mail.sender",
-                        "title": null
-                    },
-                    {
-                        "name": "fields",
-                        "type": "collection",
-                        "value": [
-                            {
-                                "name": "fromEmail",
-                                "type": null,
-                                "value": "fromEmail",
-                                "title": null
-                            },
-                            {
-                                "name": "fromName",
-                                "type": null,
-                                "value": "fromName",
-                                "title": null
-                            }
-                        ],
-                        "title": null
-                    }
-                ],
-                "types": []
-            },
-            {
                 "name": "fromEmail",
                 "kind": "field",
                 "label": "yiggle_hive.form.email.from_email",
                 "description": null,
                 "colspan": 6,
-                "visibleCondition": "_open_mail_sender == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "email",
                 "required": false,
@@ -443,7 +403,7 @@
                 "label": "yiggle_hive.form.email.from_name",
                 "description": null,
                 "colspan": 6,
-                "visibleCondition": "_open_mail_sender == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "text_line",
                 "required": false,
@@ -463,64 +423,12 @@
         "disabledCondition": null,
         "items": [
             {
-                "name": "_open_mail_branding",
-                "kind": "field",
-                "label": null,
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "fw_section_toggle",
-                "required": false,
-                "defaultType": null,
-                "options": [
-                    {
-                        "name": "section",
-                        "type": "string",
-                        "value": "mail.branding",
-                        "title": null
-                    },
-                    {
-                        "name": "fields",
-                        "type": "collection",
-                        "value": [
-                            {
-                                "name": "mailBrandColor",
-                                "type": null,
-                                "value": "mailBrandColor",
-                                "title": null
-                            },
-                            {
-                                "name": "mailLogo",
-                                "type": null,
-                                "value": "mailLogo",
-                                "title": null
-                            },
-                            {
-                                "name": "mailFooterText",
-                                "type": null,
-                                "value": "mailFooterText",
-                                "title": null
-                            },
-                            {
-                                "name": "mailTemplate",
-                                "type": null,
-                                "value": "mailTemplate",
-                                "title": null
-                            }
-                        ],
-                        "title": null
-                    }
-                ],
-                "types": []
-            },
-            {
                 "name": "mailBrandColor",
                 "kind": "field",
                 "label": "yiggle_hive.form.email.brand_color",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": "_open_mail_branding == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "color",
                 "required": false,
@@ -534,7 +442,7 @@
                 "label": "yiggle_hive.form.email.logo",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": "_open_mail_branding == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "single_media_selection",
                 "required": false,
@@ -555,7 +463,7 @@
                 "label": "yiggle_hive.form.email.footer_text",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": "_open_mail_branding == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "text_area",
                 "required": false,
@@ -569,7 +477,7 @@
                 "label": "yiggle_hive.form.email.template",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": "_open_mail_branding == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "single_select",
                 "required": false,

@@ -241,3 +241,23 @@ export function requestedSectionId(sections, requestedKey) {
 
   return index === -1 ? null : sectionId(sections[index], index);
 }
+
+/** Ids of the sections whose extension says they need attention, given the data and the summaries shown. */
+export function attentionSections(sections, data, summaries, extensionOf) {
+  const attention = new Set();
+  sections.forEach((section, index) => {
+    const needs = typeof section?.key === 'string' ? extensionOf(section.key)?.attention : undefined;
+    if (typeof needs !== 'function') {
+      return;
+    }
+    try {
+      if (needs(data ?? {}, summaryOf(summaries, section)) === true) {
+        attention.add(sectionId(section, index));
+      }
+    } catch {
+      // Without the mark the section still works.
+    }
+  });
+
+  return attention;
+}

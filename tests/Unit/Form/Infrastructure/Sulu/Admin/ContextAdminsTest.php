@@ -124,6 +124,8 @@ final class ContextAdminsTest extends TestCase
         self::assertSame('hive_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
         self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[FormAdminKeys::EDIT_VIEW . '.details']->getType());
         self::assertSame('/details', $views[FormAdminKeys::EDIT_VIEW . '.details']->getPath());
+        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[FormAdminKeys::EDIT_VIEW . '.email']->getType());
+        self::assertSame(['id'], $views[FormAdminKeys::EDIT_VIEW . '.email']->getOption('routerAttributesToFormMetadata'));
     }
 
     public function testThePermissionsTabNeedsTheSecurityPermissionOnForms(): void

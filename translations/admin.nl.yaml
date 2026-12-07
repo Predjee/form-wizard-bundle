@@ -286,6 +286,8 @@ yiggle_hive:
       section_customer_info: 'Gaat naar het ingevulde e-mailadres, zodat diegene weet dat het formulier is aangekomen.'
       section_admin: 'Mail naar je organisatie'
       section_admin_info: 'Laat je weten dat er een formulier is verstuurd, met de antwoorden als je dat wilt.'
+      section_admin_summary: '{state, select, off {Geen mail naar je organisatie} missing {Mail naar je organisatie, maar niemand ontvangt hem} other {Mail naar {to}{more, plural, =0 {} one { en # ander} other { en # anderen}}}}'
+      section_customer_summary: '{state, select, off {Geen bevestiging} missing {Bevestiging, maar geen adresveld gekozen} other {Bevestiging naar het adres in “{field}”}}'
       section_sender: Afzender
       section_sender_info: 'Van wie de mails komen. Laat leeg om de standaardinstellingen van de website te gebruiken.'
       section_sender_summary: '{sender, select, own {Verstuurd vanaf {address}} other {Verstuurd vanaf het standaardadres van de website}}'

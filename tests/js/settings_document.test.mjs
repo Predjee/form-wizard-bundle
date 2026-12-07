@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  attentionSections,
   changedSections,
   currentSection,
   errorSections,
@@ -197,4 +198,15 @@ test('a requested section is found by key when it has a title', () => {
   assert.equal(requestedSectionId(sections, 'webhook.webhooks'), 'section-webhook-webhooks');
   assert.equal(requestedSectionId(sections, 'form.unknown'), null);
   assert.equal(requestedSectionId([{ key: 'loose', title: null, fields: [] }], 'loose'), null);
+});
+
+test('an extension marks a section as needing attention from the summary shown', () => {
+  const summaries = { 'form.general': { key: 'general', parameters: { state: 'missing' } } };
+  const extensions = {
+    'form.general': { attention: (data, summary) => summary?.parameters.state === 'missing' },
+    'commerce.invoices': { attention: () => { throw new Error('broken'); } },
+  };
+  const marked = attentionSections(sections, {}, summaries, (key) => extensions[key] ?? null);
+
+  assert.deepEqual([...marked], ['section-form-general']);
 });

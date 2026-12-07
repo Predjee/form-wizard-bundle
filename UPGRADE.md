@@ -248,7 +248,8 @@ values and the admin API do not change. The sections are renamed and regrouped: 
 **The *Settings* tab is drawn by Yiggle Hive** ([ADR 024](docs/adr/024-own-settings-screens.md)): the view
 `.details` is now of type `yiggle_hive.settings_document` instead of a Sulu form view; route, form key, payload and
 toolbar actions stay. A host that overrides the `hive_form_settings` metadata or decorates Sulu's form view for this
-tab loses that change; add a settings section in PHP instead. Errors of the general, registering, advanced and
+tab loses that change; add a settings section in PHP instead. The same holds for the *Emails* tab (`.email`,
+`hive_form_emails`). Errors of the general, registering, advanced and
 connection settings now carry `property`.
 
 **Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form

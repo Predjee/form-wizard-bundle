@@ -62,7 +62,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
         $section->colspan(6)
             ->title('yiggle_hive.form.email.section_branding')
             ->help('yiggle_hive.form.email.section_branding_info')
-            ->collapsed();
+            ->technical();
         $section->color('mailBrandColor', 'yiggle_hive.form.email.brand_color');
         $section->image('mailLogo', 'yiggle_hive.form.email.logo');
         $section->textArea('mailFooterText', 'yiggle_hive.form.email.footer_text');

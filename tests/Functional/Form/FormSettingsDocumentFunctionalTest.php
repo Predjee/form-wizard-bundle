@@ -9,8 +9,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * The form *Settings* tab on the settings document (ADR 024): every setting the document lists is read, saved
- * unchanged and refused with the name of its field.
+ * The form *Settings* and *Emails* tabs on the settings document (ADR 024): every setting the document lists is
+ * read, saved unchanged and refused with the name of its field.
  */
 final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
 {
@@ -41,30 +41,90 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
         ]],
     ];
 
+    private const array MAILS = [
+        'title' => 'Every mail setting',
+        'steps' => [[
+            'id' => '0190a8c4-1111-7000-8000-000000000001',
+            'type' => 'step',
+            'title' => 'You',
+            'fields' => [[
+                'type' => 'email',
+                'name' => 'email',
+                'label' => 'Your email',
+                'required' => true,
+            ]],
+        ]],
+        'sendAdminMails' => true,
+        'receivers' => [[
+            'type' => 'receiver',
+            'receiverType' => 'to',
+            'email' => 'treasurer@example.com',
+            'name' => 'Treasurer',
+            'conditions' => null,
+        ], [
+            'type' => 'receiver',
+            'receiverType' => 'cc',
+            'email' => 'board@example.com',
+            'name' => null,
+            'conditions' => null,
+        ]],
+        'subject' => 'New registration',
+        'mailTextAdmin' => '<p>Someone registered.</p>',
+        'includeFormCopyInAdminMail' => true,
+        'sendCustomerMails' => true,
+        'customerEmailToField' => 'email',
+        'customerSubject' => 'Thank you',
+        'mailTextCustomer' => '<p>We received your form.</p>',
+        'customerTextBlocks' => [[
+            'type' => 'text_block',
+            'text' => '<p>See you soon.</p>',
+            'conditions' => null,
+        ]],
+        'includeFormCopyInCustomerMail' => true,
+        'fromEmail' => 'events@example.com',
+        'fromName' => 'Events',
+        'mailBrandColor' => '#0a7d8c',
+        'mailFooterText' => 'Our address',
+    ];
+
     public function testEverySettingIsReadAndSavedUnchanged(): void
     {
-        $this->send('POST', '/admin/api/hive/forms', self::SETTINGS);
+        $this->assertRoundTrip(FormSettingsTab::SETTINGS, self::SETTINGS, ['webhooks']);
+    }
+
+    public function testEveryMailSettingIsReadAndSavedUnchanged(): void
+    {
+        $after = $this->assertRoundTrip(FormSettingsTab::EMAILS, self::MAILS, ['steps', 'receivers', 'customerTextBlocks']);
+
+        self::assertSame([
+            'key' => 'yiggle_hive.form.email.section_admin_summary',
+            'parameters' => [
+                'state' => 'on',
+                'to' => 'treasurer@example.com',
+                'more' => 1,
+            ],
+        ], $after['_summaries']['mail.admin_mail']);
+        self::assertSame([
+            'key' => 'yiggle_hive.form.email.section_customer_summary',
+            'parameters' => [
+                'state' => 'on',
+                'field' => 'Your email',
+            ],
+        ], $after['_summaries']['mail.customer_mail']);
+    }
+
+    public function testAMailWithoutReceiversSaysSo(): void
+    {
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'Nobody',
+            'sendCustomerMails' => false,
+        ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $created = $this->json();
-        $id = $created['id'];
-        self::assertIsString($id);
+        $summaries = $this->json()['_summaries'];
+        self::assertIsArray($summaries);
 
-        $fields = $this->settingNames();
-        self::assertSame([], array_values(array_diff($fields, array_keys($created))), 'A setting on the document is not in the resource.');
-        foreach (self::SETTINGS as $name => $value) {
-            if ($name !== 'webhooks') {
-                self::assertEquals($value, $created[$name], \sprintf('"%s" is not stored as sent.', $name));
-            }
-        }
-
-        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
-        $before = $this->json();
-        $this->send('PUT', '/admin/api/hive/forms/' . $id, $before);
-        self::assertResponseIsSuccessful();
-        $after = $this->json();
-
-        self::assertSame(self::only($before, $fields), self::only($after, $fields));
-        self::assertSame($before['_summaries'], $after['_summaries']);
+        self::assertSame('missing', $summaries['mail.admin_mail']['parameters']['state']);
+        self::assertSame('off', $summaries['mail.customer_mail']['parameters']['state']);
     }
 
     public function testARefusedSettingNamesItsField(): void
@@ -89,11 +149,45 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
     }
 
     /**
+     * @param array<string, mixed> $settings
+     * @param list<string> $notComparedOnCreate rows the server completes with ids and defaults
+     *
+     * @return array<string, mixed> the resource after the unchanged save
+     */
+    private function assertRoundTrip(string $tab, array $settings, array $notComparedOnCreate): array
+    {
+        $this->send('POST', '/admin/api/hive/forms', $settings);
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED, (string) $this->client->getResponse()->getContent());
+        $created = $this->json();
+        $id = $created['id'];
+        self::assertIsString($id);
+
+        $fields = $this->settingNames($tab, $id);
+        self::assertSame([], array_values(array_diff($fields, array_keys($created))), 'A setting on the document is not in the resource.');
+        foreach ($settings as $name => $value) {
+            if (! \in_array($name, $notComparedOnCreate, true)) {
+                self::assertEquals($value, $created[$name], \sprintf('"%s" is not stored as sent.', $name));
+            }
+        }
+
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
+        $before = $this->json();
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, $before);
+        self::assertResponseIsSuccessful();
+        $after = $this->json();
+
+        self::assertSame(self::only($before, $fields), self::only($after, $fields));
+        self::assertSame($before['_summaries'], $after['_summaries']);
+
+        return $after;
+    }
+
+    /**
      * @return list<string>
      */
-    private function settingNames(): array
+    private function settingNames(string $tab, string $id): array
     {
-        $this->client->request('GET', '/admin/api/hive/settings-schema/' . FormSettingsTab::formKey(FormSettingsTab::SETTINGS));
+        $this->client->request('GET', '/admin/api/hive/settings-schema/' . FormSettingsTab::formKey($tab) . '?id=' . $id);
         self::assertResponseIsSuccessful();
         $sections = $this->json()['sections'];
         self::assertIsArray($sections);

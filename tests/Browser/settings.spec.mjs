@@ -66,3 +66,23 @@ test('an editor walks the settings by keyboard, gets a refused save marked and t
   expect(form.maxRegistrations).toBe(25);
   expect(form.webhooks).toEqual([]);
 });
+
+test('an editor sees the mail without receivers and inserts data into a subject by keyboard', async ({ page }) => {
+  await logInToAdmin(page);
+  const id = await createForm(page, 'Browser settings emails', [['About you', 'Full name']]);
+
+  await page.goto(`/admin/#/forms/${id}/email`);
+  const index = page.getByRole('navigation', { name: 'Parts of these settings' });
+  await expect(index.getByRole('link', { name: /Mail to your organisation.*Needs attention/ })).toBeVisible();
+  await expectAccessible(page, '.yh-doc', 'the emails document');
+
+  const subject = page.locator('[data-field="subject"]');
+  await subject.locator('input').focus();
+  await page.keyboard.press('Tab');
+  await expect(subject.getByRole('button', { name: 'Insert data' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(subject.locator('input')).toHaveValue(/\{\{.+\}\}/);
+  await expect(page.getByRole('status').filter({ hasText: '1 part changed' })).toBeVisible();
+});

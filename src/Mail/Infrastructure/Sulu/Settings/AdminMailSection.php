@@ -9,10 +9,12 @@ use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
@@ -23,7 +25,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  *
  * @internal
  */
-final readonly class AdminMailSection implements FormSettingsSectionInterface
+final readonly class AdminMailSection implements FormSettingsSectionInterface, FormSettingsSummaryInterface
 {
     public function __construct(
         private ConditionFieldTypes $conditionFieldTypes,
@@ -144,6 +146,27 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface
         }
 
         $form->setMailSettings($mail);
+    }
+
+    /**
+     * Who receives the mail: the first direct receiver, and how many more.
+     */
+    #[\Override]
+    public function summary(WizardFormInterface $form): SettingsSummary
+    {
+        $mail = $form->getMailSettings();
+        $receivers = $mail->getReceivers();
+        usort($receivers, static fn (array $a, array $b): int => (($a['receiverType'] ?? 'to') !== 'to') <=> (($b['receiverType'] ?? 'to') !== 'to'));
+
+        return new SettingsSummary('yiggle_hive.form.email.section_admin_summary', [
+            'state' => match (true) {
+                $mail->isDisableAdminMails() => 'off',
+                $receivers === [] => 'missing',
+                default => 'on',
+            },
+            'to' => $receivers === [] ? '' : $receivers[0]['email'],
+            'more' => max(0, \count($receivers) - 1),
+        ]);
     }
 
     /**

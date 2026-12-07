@@ -5,6 +5,8 @@ import MailPreviewToolbarAction from './MailPreviewToolbarAction';
 import MailSubjectField from './MailSubjectField';
 import MailTextField from './MailTextField';
 import MailVariablePlugin from './MailVariablePlugin';
+import settingsSectionRegistry from '../shared/settings/settingsSectionRegistry';
+import { MAIL_SETTINGS_EXTENSIONS } from './settings/mailSettingsExtensions';
 import TestMailToolbarAction from './TestMailToolbarAction';
 import { setCommerceEnabled } from './mailVariables';
 
@@ -14,6 +16,7 @@ export function registerMail() {
   fieldRegistry.add('fw_mail_subject', MailSubjectField);
   fieldRegistry.add('fw_mail_text', MailTextField);
   ckeditorPluginRegistry.add(MailVariablePlugin);
+  Object.entries(MAIL_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => settingsSectionRegistry.add(sectionKey, extension));
 
   initializer.addUpdateConfigHook('yiggle_hive', (config) => setCommerceEnabled(config?.commerceEnabled));
 }
