@@ -50,7 +50,7 @@ Doctrine transport and `messenger:consume` from cron, not on a persistent worker
    `WebhookAttemptRepositoryInterface`. The `Processing` context shows queue, failed messages and worker
    heartbeat in the admin, where an editor can retry a failed message.
 
-5. **The setup check enforces the routing.** `MessengerCheck` (run by `yiggle:form-wizard:check`) fails when the
+5. **The setup check enforces the routing.** `MessengerCheck` (run by `yiggle:hive:check`) fails when the
    transports do not exist, when one of the three messages is not routed to the queue transport, or when the
    consumer has been silent while messages wait.
 
@@ -110,5 +110,5 @@ content in messages.
 - `tests/Functional/Webhook/WebhookDeliveryFunctionalTest.php`: signed delivery, failure throws for retry.
 - `tests/Functional/Processing/ProcessingAdminFunctionalTest.php`: processing signals and
   throughput in the admin.
-- In a host, `bin/console yiggle:form-wizard:check` (`MessengerCheck`) fails on wrong routing; that is the only
+- In a host, `bin/console yiggle:hive:check` (`MessengerCheck`) fails on wrong routing; that is the only
   place the host's `framework.messenger.routing` can be checked.

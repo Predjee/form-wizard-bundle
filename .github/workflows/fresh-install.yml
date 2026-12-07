@@ -154,7 +154,7 @@ jobs:
 
       - name: 'Docs 7: check the setup'
         working-directory: project
-        run: bin/console yiggle:form-wizard:check
+        run: bin/console yiggle:hive:check
 
       - name: 'Docs 8: create, publish and submit a form'
         working-directory: project

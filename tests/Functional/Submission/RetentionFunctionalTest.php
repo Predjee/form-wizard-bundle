@@ -100,7 +100,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->writeUpload('paid');
         $this->writeUpload('open');
 
-        $tester = $this->tester('yiggle:form-wizard:purge');
+        $tester = $this->tester('yiggle:hive:purge');
         self::assertSame(Command::SUCCESS, $tester->execute([
             '--anonymize-paid' => true,
         ]));
@@ -129,7 +129,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     {
         $this->persistSubmission($this->persistForm('form', 3), 'paid', '-4 months', SubmissionStatus::Completed);
 
-        self::assertSame(Command::SUCCESS, $this->tester('yiggle:form-wizard:purge')->execute([]));
+        self::assertSame(Command::SUCCESS, $this->tester('yiggle:hive:purge')->execute([]));
 
         self::assertSame([], $this->remainingUuids());
     }
@@ -139,7 +139,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->persistSubmission($this->persistForm('a', 0), 'a-old', '-2 months');
         $this->persistSubmission($this->persistForm('b', 0), 'b-old', '-2 months');
 
-        $tester = $this->tester('yiggle:form-wizard:purge');
+        $tester = $this->tester('yiggle:hive:purge');
         self::assertSame(Command::SUCCESS, $tester->execute([
             '--older-than' => '1',
             '--form' => 'a',
@@ -157,7 +157,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed);
         $this->writeUpload('old');
 
-        $tester = $this->tester('yiggle:form-wizard:purge');
+        $tester = $this->tester('yiggle:hive:purge');
         self::assertSame(Command::SUCCESS, $tester->execute([
             '--anonymize-paid' => true,
             '--dry-run' => true,
@@ -176,7 +176,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     #[DataProvider('invalidOptions')]
     public function testInvalidOptionsAreRejected(array $options, string $message): void
     {
-        $tester = $this->tester('yiggle:form-wizard:purge');
+        $tester = $this->tester('yiggle:hive:purge');
 
         self::assertSame(Command::INVALID, $tester->execute($options));
         self::assertStringContainsString($message, $tester->getDisplay());
@@ -239,7 +239,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         ]);
         $export = sys_get_temp_dir() . '/fw_bundle/personal-data-' . bin2hex(random_bytes(4)) . '.json';
 
-        $tester = $this->tester('yiggle:form-wizard:personal-data');
+        $tester = $this->tester('yiggle:hive:personal-data');
         self::assertSame(Command::SUCCESS, $tester->execute([
             'email' => 'ANN@example.com',
             '--export' => $export,
@@ -267,7 +267,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->writeUpload('match');
         $this->writeUpload('other');
 
-        $tester = $this->tester('yiggle:form-wizard:personal-data');
+        $tester = $this->tester('yiggle:hive:personal-data');
         $tester->setInputs(['yes']);
         self::assertSame(Command::SUCCESS, $tester->execute([
             'email' => 'ann@example.com',
@@ -287,7 +287,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
             'email' => 'ann@example.com',
         ]);
 
-        $tester = $this->tester('yiggle:form-wizard:personal-data');
+        $tester = $this->tester('yiggle:hive:personal-data');
         $tester->setInputs(['no']);
         self::assertSame(Command::SUCCESS, $tester->execute([
             'email' => 'ann@example.com',
@@ -300,7 +300,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
     public function testPersonalDataRejectsAnInvalidAddress(): void
     {
-        $tester = $this->tester('yiggle:form-wizard:personal-data');
+        $tester = $this->tester('yiggle:hive:personal-data');
 
         self::assertSame(Command::INVALID, $tester->execute([
             'email' => 'not-an-address',

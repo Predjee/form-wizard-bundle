@@ -113,11 +113,11 @@ These commands fail when an extension is not registered or two claim the same ke
 
 ```bash
 bin/console lint:container
-bin/console debug:form-wizard
-bin/console yiggle:form-wizard:check
+bin/console debug:hive
+bin/console yiggle:hive:check
 ```
 
-`debug:form-wizard` lists every field type and payment provider by key; a missing one means the class is not
+`debug:hive` lists every field type and payment provider by key; a missing one means the class is not
 autoconfigured. A duplicate key already fails `lint:container`.
 
 ## How the bundle tests itself

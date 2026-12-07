@@ -21,7 +21,7 @@ use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 /**
  * @internal
  */
-#[AsCommand(name: 'debug:form-wizard', description: 'Show the registered field types, module sections (such as payment providers) and the current configuration.')]
+#[AsCommand(name: 'debug:hive', description: 'Show the registered field types, module sections (such as payment providers) and the current configuration.')]
 final class DebugFormWizardCommand extends Command
 {
     /**

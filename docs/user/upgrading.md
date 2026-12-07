@@ -16,7 +16,7 @@ composer update yiggle/hive-bundle
 bin/console doctrine:migrations:migrate
 cd assets/admin && npm install && cd ../..
 bin/adminconsole sulu:admin:update-build
-bin/console yiggle:form-wizard:check
+bin/console yiggle:hive:check
 ```
 
 Let the worker finish the queued messages before you deploy a version that renames message classes; UPGRADE.md says

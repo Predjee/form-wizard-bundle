@@ -7,7 +7,7 @@
 |-------------|------|
 | `Submission\Application\Privacy\PersonalDataSectionInterface` | One section of the overview and export (autoconfigured). |
 
-`yiggle:form-wizard:personal-data` shows and exports what other contexts store for a submission through `Submission\Application\Privacy\PersonalDataSectionInterface` (autoconfigured): `key()` for the JSON export, `label()` and `summarize()` for the overview table, `export()` for the data. The commerce module adds the payment attempts.
+`yiggle:hive:personal-data` shows and exports what other contexts store for a submission through `Submission\Application\Privacy\PersonalDataSectionInterface` (autoconfigured): `key()` for the JSON export, `label()` and `summarize()` for the overview table, `export()` for the data. The commerce module adds the payment attempts.
 
 ```php
 // src/FormWizard/CrmPersonalData.php

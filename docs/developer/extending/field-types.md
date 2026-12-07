@@ -122,7 +122,7 @@ app:
 Clear the admin cache (`bin/adminconsole cache:clear`) and check the registration:
 
 ```bash
-bin/console debug:form-wizard
+bin/console debug:hive
 ```
 
 ## Optional capabilities

@@ -29,7 +29,7 @@ changes only come in a major release and are listed in
 - **Payments (optional):** prices, VAT, discount codes, capacity and closing dates, Mollie built in, retry and
   reminder mails.
 - **Webhooks:** signed deliveries with retries and a log per attempt.
-- **Operating:** processing dashboard, failed message retry and a `yiggle:form-wizard:check` setup check.
+- **Operating:** processing dashboard, failed message retry and a `yiggle:hive:check` setup check.
 - **Spam protection:** honeypot, timing and rate limits out of the box, Cloudflare Turnstile optional.
 - **No frontend build:** Stimulus controllers via AssetMapper, an optional stylesheet, or your own CSS classes.
 - **Extensible:** own field types, payment providers, completion gates, mail templates and event listeners.
@@ -82,7 +82,7 @@ explains why.
 6. Check the setup; every problem comes with its fix:
 
    ```bash
-   bin/console yiggle:form-wizard:check
+   bin/console yiggle:hive:check
    ```
 
 7. Grant the *Form Wizard* permissions to a role, add a form under *Yiggle Form Wizard > Forms*, build its

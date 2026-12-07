@@ -66,7 +66,7 @@ The law asks you to keep invoices for years, so they outlive the answers:
   that links the invoice to its order. After that period the submission is deleted as usual.
 - The invoice itself is never deleted, also not when the submission is: it keeps the business details, the customer's
   country, company name and VAT number, and the lines.
-- A personal data request (`yiggle:form-wizard:personal-data`) lists a person's invoice and credit note numbers and
+- A personal data request (`yiggle:hive:personal-data`) lists a person's invoice and credit note numbers and
   exports each document under `invoices`. `--delete` removes the submission, not the invoices you must keep.
 
 ## For integrations

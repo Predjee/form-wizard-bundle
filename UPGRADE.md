@@ -34,7 +34,7 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
 6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
    `bin/adminconsole sulu:admin:update-build`.
 7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
-   `bin/console yiggle:form-wizard:check`; it reports an admin build without the builder.
+   `bin/console yiggle:hive:check`; it reports an admin build without the builder.
 8. **Roles.** In *Settings > User roles*, narrow the new *Integrations*, *Payment* and *Export submissions*
    permissions where a role should not have them.
 9. **Admin search.** Run `bin/adminconsole cmsig:seal:reindex --index=admin` once, so existing forms show up in
@@ -113,6 +113,8 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
 | Security contexts | `yiggle.dynamic_form_wizard`, `yiggle.dynamic_form_wizard_*` | `yiggle.hive.forms`, `yiggle.hive.*` |
 | Admin API paths | `/admin/api/fw/…` | `/admin/api/hive/…` |
 | Admin route names, resource keys, list keys and form keys | `fw_*` (`fw_forms`, `fw_forms_list`, `fw_form_<tab>`) | `hive_*` |
+| Console commands | `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` | `yiggle:hive:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` |
+| Debug command | `debug:form-wizard` | `debug:hive` |
 
 **Required.**
 
@@ -155,11 +157,15 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
   and write `@YiggleHive/` instead of `@YiggleFormWizard/` in your own templates.
 - Rename the message classes in `framework.messenger.routing`.
 - Rename the configuration key `yiggle_form_wizard:` to `yiggle_hive:` (also the file name
-  `config/packages/yiggle_form_wizard.yaml` if you like). Both keys are merged, the new one wins; `yiggle:form-wizard:check`
+  `config/packages/yiggle_form_wizard.yaml` if you like). Both keys are merged, the new one wins; `yiggle:hive:check`
   warns while the old one is in use.
 - Rename service ids, parameters (`%yiggle_form_wizard.…%`) and service tags from `yiggle_form_wizard.` to
   `yiggle_hive.`. A service tagged with an old tag name is still collected and reported once per tag name.
 - Link the stylesheet as `asset('yiggle/hive-bundle/form_wizard.css')`; the old path loads it through an `@import`.
+- Call the console commands by their new names in cron jobs, Supervisor configs, deploy and CI scripts
+  (`yiggle:form-wizard:purge` becomes `yiggle:hive:purge`, and so on, see the table). An old name still runs its
+  command with the same options and exit code, and prints one line naming the new one; `bin/console list` shows
+  only the new names.
 
 **Database, roles and admin API.** The migration `Version20261215120000` renames the tables and moves the Sulu rows
 that name the bundle; nothing to do unless your own code depends on the old names, which have no alias:
@@ -215,7 +221,7 @@ whatever the specificity:
 
 **The visual form builder is the default.** The *Steps* tab opens the builder instead of the block editor once
 you rebuild the Sulu admin (`bin/adminconsole sulu:admin:update-build`); no configuration is needed.
-`bin/console yiggle:form-wizard:check` reports an admin build without the builder. Both editors read and save the
+`bin/console yiggle:hive:check` reports an admin build without the builder. Both editors read and save the
 same forms, so stored forms, submissions and the admin API do not change and nothing needs migrating.
 
 **Switching back.** To keep the block editor for now, set the option and rebuild the admin:

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shared\Application\Check;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * Checks one part of the host setup for `yiggle:form-wizard:check`. Each context contributes its own checks, so a
+ * Checks one part of the host setup for `yiggle:hive:check`. Each context contributes its own checks, so a
  * disabled module (such as Commerce) is not checked.
  *
  * @internal

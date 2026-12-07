@@ -12,7 +12,7 @@ Every option has a working default; the sender and the Mollie settings are read 
 bin/console config:dump-reference yiggle_hive
 ```
 
-`bin/console debug:form-wizard` shows the configuration that is actually in use, with secrets masked.
+`bin/console debug:hive` shows the configuration that is actually in use, with secrets masked.
 
 ## A typical configuration
 
@@ -74,7 +74,7 @@ To change the default template for the whole site, override it the standard Symf
 | `theme.classes.<element>` | none | You use a CSS framework. Adds classes per element, for example `button_primary: 'btn btn-primary'` or `input: 'form-control'`; `width_1` … `width_12` style the field widths. |
 | `theme.heading_level` | `2` | The page around the form already uses `h2` for something else. Sets the step title level (1–5). |
 | `theme.page_template` | `null` (minimal page) | The stand-alone pages, such as *Pay again*, should use your site layout. The template must define a `body` block, for example `base.html.twig`. |
-| `preview.template` | `null` (default page template of the webspace) | The editor *Preview* should use another page layout than your default page template. Set a Twig template that defines a `content` block, for example `pages/preview.html.twig`; `yiggle:form-wizard:check` reports a template that does not exist. |
+| `preview.template` | `null` (default page template of the webspace) | The editor *Preview* should use another page layout than your default page template. Set a Twig template that defines a `content` block, for example `pages/preview.html.twig`; `yiggle:hive:check` reports a template that does not exist. |
 
 The editor *Preview* renders the form inside a page of the webspace that has the form's language (the first webspace
 when none has it), so your layout, stylesheet and scripts load as on a page with the form block. It does not look for
@@ -184,7 +184,7 @@ before anything is stored.
 |--------|---------|----------------|
 | `admin.form_editor` | `builder` | Your editors need the old block editor on the *Steps & fields* tab for a while: set it to `blocks`. That value is deprecated and removed in 2.0 at the earliest. |
 
-Rebuild the Sulu admin after changing it (`bin/adminconsole sulu:admin:update-build`); `yiggle:form-wizard:check`
+Rebuild the Sulu admin after changing it (`bin/adminconsole sulu:admin:update-build`); `yiggle:hive:check`
 reports an admin build that does not contain the builder yet. Both editors read and save the same form, so you can
 switch at any time.
 

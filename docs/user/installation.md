@@ -191,15 +191,15 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 
 ```cron
 * * * * *   cd /path/to/project && bin/console messenger:consume async --time-limit=55 --quiet
-17 * * * *  cd /path/to/project && bin/console yiggle:form-wizard:purge-uploads --older-than=24 --quiet
-17 3 * * *  cd /path/to/project && bin/console yiggle:form-wizard:purge --quiet
+17 * * * *  cd /path/to/project && bin/console yiggle:hive:purge-uploads --older-than=24 --quiet
+17 3 * * *  cd /path/to/project && bin/console yiggle:hive:purge --quiet
 ```
 
 | Command | How often | Why |
 |---------|-----------|-----|
 | `messenger:consume async` | Always running, or every minute | Sends mails, webhooks and payment reminders. |
-| `yiggle:form-wizard:purge-uploads` | Hourly | Deletes files of forms that were never finished. |
-| `yiggle:form-wizard:purge` | Daily | Deletes submissions past their retention period, see [Submissions](submissions.md#retention-and-purging). |
+| `yiggle:hive:purge-uploads` | Hourly | Deletes files of forms that were never finished. |
+| `yiggle:hive:purge` | Daily | Deletes submissions past their retention period, see [Submissions](submissions.md#retention-and-purging). |
 
 With `symfony/scheduler` installed, the bundle schedules the nightly purge itself (03:17). Consume its transport
 instead of the third cron line:
@@ -211,7 +211,7 @@ instead of the third cron line:
 ## 7. Check the setup
 
 ```bash
-bin/console yiggle:form-wizard:check
+bin/console yiggle:hive:check
 ```
 
 The command checks the migrations, the Messenger routing, the admin build, the upload directory, the mailer and the

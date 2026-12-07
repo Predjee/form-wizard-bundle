@@ -39,6 +39,20 @@ final class FormWizardNames
     public const string NEW_ID_PREFIX = 'yiggle_hive.';
 
     /**
+     * Console commands, old name => new name; cron jobs and deploy scripts call them by name.
+     *
+     * @var array<string, string>
+     */
+    public const array OLD_COMMANDS = [
+        'yiggle:form-wizard:check' => 'yiggle:hive:check',
+        'yiggle:form-wizard:validate' => 'yiggle:hive:validate',
+        'yiggle:form-wizard:purge' => 'yiggle:hive:purge',
+        'yiggle:form-wizard:purge-uploads' => 'yiggle:hive:purge-uploads',
+        'yiggle:form-wizard:personal-data' => 'yiggle:hive:personal-data',
+        'debug:form-wizard' => 'debug:hive',
+    ];
+
+    /**
      * Old names whose path changed too; every other old name keeps its path under the new prefix. Written as strings,
      * as Shared may not depend on other contexts; PublicApiTest checks that each one exists.
      *

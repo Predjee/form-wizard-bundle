@@ -78,8 +78,8 @@ The purge command deletes expired submissions, including their files. Run it dai
 [Installation](installation.md#6-run-the-worker-and-the-scheduled-commands)):
 
 ```bash
-bin/console yiggle:form-wizard:purge --dry-run          # see the numbers first
-bin/console yiggle:form-wizard:purge --anonymize-paid
+bin/console yiggle:hive:purge --dry-run          # see the numbers first
+bin/console yiggle:hive:purge --anonymize-paid
 ```
 
 | Option | Effect |
@@ -96,7 +96,7 @@ by default): the purge removes its answers, files and internal note and keeps it
 Files of forms that were never finished are removed separately:
 
 ```bash
-bin/console yiggle:form-wizard:purge-uploads --older-than=24
+bin/console yiggle:hive:purge-uploads --older-than=24
 ```
 
 ### Personal data requests
@@ -104,7 +104,7 @@ bin/console yiggle:form-wizard:purge-uploads --older-than=24
 When someone asks for their data, find, export or delete every submission that contains their e-mail address:
 
 ```bash
-bin/console yiggle:form-wizard:personal-data jan@example.com
-bin/console yiggle:form-wizard:personal-data jan@example.com --export=jan.json
-bin/console yiggle:form-wizard:personal-data jan@example.com --delete
+bin/console yiggle:hive:personal-data jan@example.com
+bin/console yiggle:hive:personal-data jan@example.com --export=jan.json
+bin/console yiggle:hive:personal-data jan@example.com --delete
 ```

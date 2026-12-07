@@ -14,7 +14,7 @@ use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
 /**
  * @internal
  */
-#[AsCommand(name: 'yiggle:form-wizard:purge-uploads', description: 'Delete uploads of forms that were never finished.')]
+#[AsCommand(name: 'yiggle:hive:purge-uploads', description: 'Delete uploads of forms that were never finished.')]
 final class PurgeUploadsCommand extends Command
 {
     public function __construct(

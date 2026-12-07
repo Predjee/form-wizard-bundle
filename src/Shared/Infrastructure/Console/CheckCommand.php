@@ -19,7 +19,7 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
  * @internal
  */
 #[AsCommand(
-    name: 'yiggle:form-wizard:check',
+    name: 'yiggle:hive:check',
     description: 'Check the host setup: migrations, Messenger, admin build, uploads, mailer and Commerce.',
     help: <<<'HELP'
         Runs every setup check and exits non-zero when one fails, so deploy and CI scripts can stop on it.
@@ -63,7 +63,7 @@ final class CheckCommand extends Command
             }
         }
 
-        $io->title('Yiggle Form Wizard setup check');
+        $io->title('Yiggle Hive setup check');
         $io->table(['', 'Check', 'Result'], $rows);
 
         if ($failed > 0) {

@@ -150,7 +150,7 @@ fields that come earlier in the form are offered. With two or more rules, choose
 Inside a repeatable group, *In this row* lets a participant's *Class* depend on the *School* of the same row.
 
 The builder warns when a rule points to a deleted field or option, or can never match. Fields and steps with a rule show an *Only
-visible under conditions* badge. Run `bin/console yiggle:form-wizard:validate` to check all forms at once.
+visible under conditions* badge. Run `bin/console yiggle:hive:validate` to check all forms at once.
 
 In the visual builder, a bar above the steps counts the *things to check* while you work: a step without fields, a
 field without a label, a name used twice, a rule pointing to a deleted field or option, a required field whose rules

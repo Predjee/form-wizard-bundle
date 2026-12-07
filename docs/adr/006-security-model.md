@@ -86,7 +86,7 @@ against, so the next feature does not reopen it.
 
 - **A preview link opens an unpublished form for whoever has it.** Within its five minutes the signed link works in
   any browser, and the grant then lasts an hour in that session. It only shows the form; nothing can be stored or sent
-  through it. Files uploaded in a preview stay in temporary upload storage until `yiggle:form-wizard:purge-uploads`
+  through it. Files uploaded in a preview stay in temporary upload storage until `yiggle:hive:purge-uploads`
   removes them.
 
 - **Prefilled and locked values are visitor input.** Anyone can change a page link. A locked field stops the visitor

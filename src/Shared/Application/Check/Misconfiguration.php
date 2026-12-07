@@ -12,7 +12,7 @@ namespace Yiggle\Hive\Shared\Application\Check;
  */
 final class Misconfiguration extends \LogicException
 {
-    private const string CHECK_HINT = 'Run "bin/console yiggle:form-wizard:check" to verify the setup.';
+    private const string CHECK_HINT = 'Run "bin/console yiggle:hive:check" to verify the setup.';
 
     /**
      * @param class-string $message

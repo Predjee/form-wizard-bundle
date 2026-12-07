@@ -25,8 +25,8 @@ it cannot read shows as unknown.
 Outside the admin, run these after a deploy or from your monitoring:
 
 ```bash
-bin/console yiggle:form-wizard:check      # host setup
-bin/console yiggle:form-wizard:validate   # broken rules, mails without receivers, prices that cannot be charged
+bin/console yiggle:hive:check      # host setup
+bin/console yiggle:hive:validate   # broken rules, mails without receivers, prices that cannot be charged
 bin/console messenger:stats               # messages waiting per transport
 ```
 
@@ -68,7 +68,7 @@ bin/console messenger:failed:retry
 | The admin misses the form wizard screens or shows old ones | The admin was not rebuilt after an update. | `npm install` in `assets/admin`, then `bin/adminconsole sulu:admin:update-build`. |
 | Uploads fail for larger files | PHP limits are below the field's limit. | Raise `upload_max_filesize` and `post_max_size`. |
 | A webhook keeps failing | The receiver answers non-`2xx`, is slow (> 10 s) or redirects. | See **Connections** on the form's *Settings* tab and use *Send test message*; ask the receiver to answer `2xx` quickly ([Integrations](integrations.md)). |
-| A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:form-wizard:validate` and fix the rule. |
+| A rule in a mail or field never matches | It points to a deleted field or option. | Run `bin/console yiggle:hive:validate` and fix the rule. |
 | `doctrine:migrations:diff` shows `fw_*` changes | Bundle migrations did not run, or the mapping was changed. | Run `doctrine:migrations:migrate`; never commit a generated `fw_*` migration. |
 | *Missing confirmation* stays above 0 | Failed mails, submissions from before the worker ran, or a worker that stopped while sending (its mail is sent again by the next retry). | Retry the failed messages, or **Send confirmation again**. |
 

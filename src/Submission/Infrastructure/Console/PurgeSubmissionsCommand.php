@@ -20,7 +20,7 @@ use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
  * @internal
  */
 #[AsCommand(
-    name: 'yiggle:form-wizard:purge',
+    name: 'yiggle:hive:purge',
     description: 'Delete or anonymise submissions older than their retention period.',
 )]
 final class PurgeSubmissionsCommand extends Command

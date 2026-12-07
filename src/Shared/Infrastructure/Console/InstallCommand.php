@@ -58,7 +58,7 @@ final class InstallCommand extends Command
             'Run bin/console doctrine:migrations:migrate',
             'Add the admin package to assets/admin and run bin/adminconsole sulu:admin:update-build',
             'Route the background messages to an async transport and run a consumer',
-            'Run bin/console yiggle:form-wizard:check',
+            'Run bin/console yiggle:hive:check',
         ]);
 
         return $failed ? Command::FAILURE : Command::SUCCESS;

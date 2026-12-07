@@ -24,7 +24,7 @@ use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
  *
  * @internal
  */
-#[AsCommand(name: 'yiggle:form-wizard:personal-data', description: 'Find, export or delete the submissions that contain an e-mail address.')]
+#[AsCommand(name: 'yiggle:hive:personal-data', description: 'Find, export or delete the submissions that contain an e-mail address.')]
 final class PersonalDataCommand extends Command
 {
     public function __construct(

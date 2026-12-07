@@ -133,7 +133,7 @@ final class PublicApiTest extends TestCase
         $offending = [];
         foreach ($files as $file) {
             if ($file->getRealPath() !== $aliasFile
-                && preg_match('/Yiggle\\\\+FormWizardBundle\\\\++(?!Migrations)|YiggleFormWizardBundle|yiggle_form_wizard|form-wizard-bundle/', $file->getContents()) === 1) {
+                && preg_match('/Yiggle\\\\+FormWizardBundle\\\\++(?!Migrations)|YiggleFormWizardBundle|yiggle_form_wizard|form-wizard-bundle|:form-wizard/', $file->getContents()) === 1) {
                 $offending[] = substr($file->getRealPath(), \strlen((string) realpath(self::ROOT)) + 1);
             }
         }

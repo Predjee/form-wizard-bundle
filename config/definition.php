@@ -301,7 +301,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->end()
         ->end()
         ->arrayNode('retention')
-        ->info('Defaults of yiggle:form-wizard:purge-submissions; forms can set their own retention.')
+        ->info('Defaults of yiggle:hive:purge; forms can set their own retention.')
         ->addDefaultsIfNotSet()
         ->children()
         ->integerNode('months')
