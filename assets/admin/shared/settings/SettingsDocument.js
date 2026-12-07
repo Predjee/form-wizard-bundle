@@ -21,6 +21,7 @@ import {
   attentionSections,
   changedSections,
   currentSection,
+  emptySections,
   errorSections,
   fieldNotes,
   indexEntries,
@@ -302,7 +303,7 @@ class SettingsDocument extends React.Component {
     const readOnly = !this.canSave || isReadOnly(section, this.formStore.data);
     const addons = (typeof section.key === 'string' ? extensionOf(section.key)?.addons : null) ?? {};
     const visible = section.fields.filter((field) => isVisible(field, data, evaluate));
-    if (visible.length === 0 && !section.title) {
+    if (visible.length === 0) {
       return null;
     }
 
@@ -361,7 +362,9 @@ class SettingsDocument extends React.Component {
     const summaries = liveSummaries(this.sections, data, data._summaries, extensionOf);
     const notes = fieldNotes(this.sections, data, extensionOf);
     const attention = attentionSections(this.sections, data, summaries, extensionOf);
-    const entries = indexEntries(this.sections, { changed, errors, attention, summaries });
+    const empty = emptySections(this.sections, this.conditionData, evaluate);
+    const entries = indexEntries(this.sections, { changed, errors, attention, summaries })
+      .filter((entry) => !empty.has(entry.id));
     const state = saveState(changed.size);
 
     return h('div', { ref: this.root },

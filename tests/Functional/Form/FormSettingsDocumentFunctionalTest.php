@@ -113,6 +113,24 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
         ], $after['_summaries']['mail.customer_mail']);
     }
 
+    public function testEveryPaymentSettingIsReadAndSavedUnchanged(): void
+    {
+        $this->assertRoundTrip(FormSettingsTab::PAYMENT, [
+            'title' => 'Every payment setting',
+            'paymentMode' => 'required',
+            'paymentProvider' => 'test',
+            'currency' => 'EUR',
+            'showReceipt' => true,
+            'buyers' => 'consumers_and_businesses',
+            'salesRegion' => 'eu',
+            'discountCodesEnabled' => true,
+            'paymentPendingTitle' => 'One moment',
+            'paymentFailedText' => 'Please try again.',
+            'reminderMailEnabled' => true,
+            'reminderMailAfterHours' => 48,
+        ], []);
+    }
+
     public function testAMailWithoutReceiversSaysSo(): void
     {
         $this->send('POST', '/admin/api/hive/forms', [
@@ -183,6 +201,8 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
     }
 
     /**
+     * Names of the fields that hold a value; a link to another screen holds none.
+     *
      * @return list<string>
      */
     private function settingNames(string $tab, string $id): array
@@ -199,7 +219,9 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
             foreach ($section['fields'] as $field) {
                 self::assertIsArray($field);
                 self::assertIsString($field['name']);
-                $names[] = $field['name'];
+                if ($field['type'] !== 'fw_view_link') {
+                    $names[] = $field['name'];
+                }
             }
         }
 

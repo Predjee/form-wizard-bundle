@@ -163,6 +163,7 @@ final class ContextAdminsTest extends TestCase
         self::assertSame(FormAdminKeys::RESOURCE_KEY, $payment->getOption('resourceKey'));
         self::assertSame('hive_form_payment', $payment->getOption('formKey'));
         self::assertSame('yiggle_hive.commerce.tabs.payment', $payment->getOption('tabTitle'));
+        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $payment->getType());
     }
 
     public function testPaymentIsHiddenWithoutItsViewPermission(): void

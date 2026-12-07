@@ -121,6 +121,22 @@ export function isReadOnly(section, data) {
   return Array.isArray(data?._readOnly) && typeof section?.key === 'string' && data._readOnly.includes(section.key);
 }
 
+/**
+ * Ids of the sections with fields of which none shows, such as the payment parts of a free form: the document and
+ * its index leave them out.
+ */
+export function emptySections(sections, data, evaluate) {
+  const empty = new Set();
+  sections.forEach((section, index) => {
+    const fields = section.fields ?? [];
+    if (fields.length > 0 && !fields.some((field) => isVisible(field, data, evaluate))) {
+      empty.add(sectionId(section, index));
+    }
+  });
+
+  return empty;
+}
+
 /** Whether a field shows, given an evaluator for Sulu's condition expressions. */
 export function isVisible(field, data, evaluate) {
   if (typeof field?.visibleCondition !== 'string' || field.visibleCondition === '') {
@@ -222,7 +238,7 @@ export function fieldNotes(sections, data, extensionOf, now = new Date()) {
       return;
     }
     try {
-      Object.entries(notesOf(data ?? {}, now) ?? {}).forEach(([name, note]) => {
+      Object.entries(notesOf(data ?? {}, now, section) ?? {}).forEach(([name, note]) => {
         if (isSummary(note)) {
           notes[name] = { tone: note.tone === 'attention' ? 'attention' : 'info', key: note.key, parameters: note.parameters ?? {} };
         }
@@ -251,7 +267,7 @@ export function attentionSections(sections, data, summaries, extensionOf) {
       return;
     }
     try {
-      if (needs(data ?? {}, summaryOf(summaries, section)) === true) {
+      if (needs(data ?? {}, summaryOf(summaries, section), section) === true) {
         attention.add(sectionId(section, index));
       }
     } catch {

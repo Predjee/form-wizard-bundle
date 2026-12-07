@@ -5,6 +5,8 @@ import { registerActionDialog } from '../submission/sections/actionDialogs';
 import InvoiceNumberPreviewField from './InvoiceNumberPreviewField';
 import PaymentStatusFieldTransformer from './PaymentStatusFieldTransformer';
 import RefundDialog from './refund/RefundDialog';
+import settingsSectionRegistry from '../shared/settings/settingsSectionRegistry';
+import { PAYMENT_SETTINGS_EXTENSIONS } from './settings/paymentSettingsExtensions';
 import TaxRatesField from './TaxRatesField';
 import ViewLinkField from './ViewLinkField';
 
@@ -15,4 +17,5 @@ export function registerCommerce() {
   listFieldTransformerRegistry.add('fw_payment_status', new PaymentStatusFieldTransformer());
   formToolbarActionRegistry.add('yiggle_hive.download_codes', DownloadCodesToolbarAction);
   registerActionDialog('refund', RefundDialog);
+  Object.entries(PAYMENT_SETTINGS_EXTENSIONS).forEach(([sectionKey, extension]) => settingsSectionRegistry.add(sectionKey, extension));
 }

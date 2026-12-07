@@ -761,12 +761,13 @@ yiggle_hive:
     payment:
       title: 'Betaling'
       info: 'Laat bezoekers betalen wanneer ze het formulier versturen.'
-      visitors: 'Bezoekers'
-      pay: 'betalen'
-      do_not_pay: 'betalen niet'
-      amount: 'een bedrag van'
+      visitors: 'Betalen bezoekers?'
+      pay: 'Ja, bezoekers betalen'
+      do_not_pay: 'Nee, het formulier is gratis'
+      amount: 'Vast bedrag'
       amount_info: 'Komt bovenop de prijzen van de velden. Leeg laten als alleen de velden een prijs hebben.'
-      provider: 'via'
+      provider: 'Betalen via'
+      no_provider: 'Kies een betaalmanier die klaar is, anders kunnen bezoekers niet betalen.'
     customers:
       title: 'Klanten'
       info: 'Wie er koopt en waar die woont, bepaalt welke btw elke klant betaalt.'

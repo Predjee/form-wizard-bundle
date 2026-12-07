@@ -761,12 +761,13 @@ yiggle_hive:
     payment:
       title: 'Payment'
       info: 'Ask visitors to pay when they send the form.'
-      visitors: 'Visitors'
-      pay: 'pay'
-      do_not_pay: 'do not pay'
-      amount: 'an amount of'
+      visitors: 'Do visitors pay?'
+      pay: 'Yes, visitors pay'
+      do_not_pay: 'No, the form is free'
+      amount: 'Fixed amount'
       amount_info: 'Added to the prices of the fields. Leave empty when only the fields have a price.'
-      provider: 'via'
+      provider: 'Pay through'
+      no_provider: 'Choose a way of paying that is ready, or visitors cannot pay.'
     customers:
       title: 'Customers'
       info: 'Who buys and where they live decide the VAT each customer pays.'

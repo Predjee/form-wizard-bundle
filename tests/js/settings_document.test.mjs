@@ -4,6 +4,7 @@ import {
   attentionSections,
   changedSections,
   currentSection,
+  emptySections,
   errorSections,
   fieldNotes,
   indexEntries,
@@ -209,4 +210,12 @@ test('an extension marks a section as needing attention from the summary shown',
   const marked = attentionSections(sections, {}, summaries, (key) => extensions[key] ?? null);
 
   assert.deepEqual([...marked], ['section-form-general']);
+});
+
+test('a section whose fields are all hidden is empty', () => {
+  const paying = [{ key: 'commerce.customers', title: 'Customers', fields: [{ name: 'buyers', visibleCondition: 'paying' }] }, ...sections];
+  const evaluate = (expression, data) => data[expression] === true;
+
+  assert.deepEqual([...emptySections(paying, { paying: false }, evaluate)], ['section-commerce-customers']);
+  assert.deepEqual([...emptySections(paying, { paying: true }, evaluate)], []);
 });

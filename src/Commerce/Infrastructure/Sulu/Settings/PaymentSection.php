@@ -73,7 +73,8 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
 
         $section->title('yiggle_hive.commerce.payment.title')
             ->help('yiggle_hive.commerce.payment.info');
-        $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.visitors')->required()->colspan(4)
+        $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.visitors')->required()
+            ->param('display', 'cards')
             ->defaultValue(PaymentMode::None->value)
             ->choices([
                 PaymentMode::None->value => 'yiggle_hive.commerce.payment.do_not_pay',

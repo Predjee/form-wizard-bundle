@@ -244,11 +244,14 @@ saved settings.
 
 A form takes a payment when its total is above zero. The total is the form's fixed price plus the prices of the visible
 fields. Payment settings have their own **Payment** tab on the form, next to *Emails*; it is only there when
-payments are installed and you may edit forms.
+payments are installed and you may edit forms. It is one page with a list on the left, like *Settings*. Parts that
+only matter when visitors pay (customers, invoices) appear once you choose that visitors pay. *Payment* is marked
+*Needs attention* while no way of paying is ready, *Customers* while the form lacks the VAT number or country field
+your answers need.
 
-- **Payment:** a sentence, "Visitors [pay ▾] [an amount of] [via ▾]": choose *pay*, the fixed amount on top of the
-  field prices (leave it empty when only the fields have a price) and the provider (Mollie, or *Test payment* in debug
-  mode). Below it the currency and *Show an overview of the costs*, the running receipt visitors see while filling in
+- **Payment:** *Do visitors pay?* as two cards, *No, the form is free* or *Yes, visitors pay*; then the fixed amount
+  on top of the field prices (leave it empty when only the fields have a price) and *Pay through* (Mollie, or *Test
+  payment* in debug mode). Below it the currency and *Show an overview of the costs*, the running receipt visitors see while filling in
   the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.

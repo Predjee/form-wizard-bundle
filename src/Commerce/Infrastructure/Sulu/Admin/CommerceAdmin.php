@@ -263,12 +263,12 @@ final class CommerceAdmin extends Admin
 
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createFormViewBuilder(CommerceAdminKeys::PAYMENT_VIEW, '/payment')
-                ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
-                ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::PAYMENT))
-                ->setTabTitle('yiggle_hive.commerce.tabs.payment')
-                ->setTabOrder(FormAdminKeys::TAB_PAYMENT)
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_hive.form_preview')])
+                ->createViewBuilder(CommerceAdminKeys::PAYMENT_VIEW, '/payment', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+                ->setOption('tabTitle', 'yiggle_hive.commerce.tabs.payment')
+                ->setOption('tabOrder', FormAdminKeys::TAB_PAYMENT)
+                ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
+                ->setOption('formKey', FormSettingsTab::formKey(FormSettingsTab::PAYMENT))
+                ->setOption('toolbarActions', [new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_hive.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
     }

@@ -13,13 +13,19 @@
                 "kind": "field",
                 "label": "yiggle_hive.commerce.payment.visitors",
                 "description": null,
-                "colspan": 4,
+                "colspan": 12,
                 "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "single_select",
                 "required": true,
                 "defaultType": null,
                 "options": [
+                    {
+                        "name": "display",
+                        "type": "string",
+                        "value": "cards",
+                        "title": null
+                    },
                     {
                         "name": "default_value",
                         "type": "string",

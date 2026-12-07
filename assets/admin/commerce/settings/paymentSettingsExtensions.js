@@ -1,0 +1,93 @@
+// The *Payment* tab in the browser (ADR 024): summary formulas that say the same sentences as the commerce sections'
+// summary() in PHP, and *Needs attention* where PaymentWarnings warns: payment on without a way of paying that is
+// ready, or customers whose VAT needs a field the form does not have. Free of React and Sulu so node tests cover it.
+
+const PAYING = (data) => typeof data.paymentMode === 'string' && data.paymentMode !== 'none';
+const BUSINESSES = ['businesses', 'consumers_and_businesses'];
+
+/** The values a single select offers, from the field's choices in the settings schema. */
+export function choiceValues(section, fieldName) {
+  const field = (section?.fields ?? []).find((candidate) => candidate.name === fieldName);
+  const values = field?.options?.values;
+
+  return Array.isArray(values) ? values.map((entry) => (entry !== null && typeof entry === 'object' ? entry.name : entry)) : [];
+}
+
+/** Payment is on, but the chosen provider is missing or not among the ones that are ready. */
+export function lacksProvider(data, section) {
+  if (!PAYING(data)) {
+    return false;
+  }
+  const provider = typeof data.paymentProvider === 'string' ? data.paymentProvider : '';
+
+  return provider === '' || !choiceValues(section, 'paymentProvider').includes(provider);
+}
+
+/** Roles the answers to *Who buys?* and *Where are your customers?* need and no top-level question has. */
+export function missingRoles(data) {
+  const needed = [];
+  if (BUSINESSES.includes(data.buyers)) {
+    needed.push('vat_number');
+  }
+  if (data.salesRegion === 'eu') {
+    needed.push('billing_country');
+  }
+  const roles = (Array.isArray(data.steps) ? data.steps : [])
+    .flatMap((step) => (Array.isArray(step?.fields) ? step.fields : []))
+    .map((field) => field?.role);
+
+  return needed.filter((role) => !roles.includes(role));
+}
+
+export const customersSummary = (data) => ({
+  key: 'yiggle_hive.commerce.customers.summary',
+  parameters: { buyers: String(data.buyers ?? 'consumers'), region: String(data.salesRegion ?? 'home_country') },
+});
+
+export const invoicesSummary = (data) => ({
+  key: 'yiggle_hive.commerce.invoices.summary',
+  parameters: { mode: String(data.invoiceMode ?? 'off') },
+});
+
+export const discountCodesSummary = (data) => ({
+  key: 'yiggle_hive.commerce.discount_codes.summary',
+  parameters: { enabled: data.discountCodesEnabled === true ? 'yes' : 'no' },
+});
+
+const TEXTS = ['paymentPendingTitle', 'paymentPendingText', 'paymentFailedTitle', 'paymentFailedText'];
+
+export const paymentTextsSummary = (data) => ({
+  key: 'yiggle_hive.commerce.payment_texts.summary',
+  parameters: { count: TEXTS.filter((name) => typeof data[name] === 'string' && data[name].trim() !== '').length },
+});
+
+export function paymentMailsSummary(data, server) {
+  const hours = Number(data.reminderMailAfterHours);
+
+  return {
+    key: 'yiggle_hive.form.email.section_payment_summary',
+    parameters: {
+      failed: data.failedMailEnabled === true ? 'yes' : 'no',
+      reminder: data.reminderMailEnabled === true ? 'yes' : 'no',
+      hours: Number.isInteger(hours) && hours > 0 ? hours : server?.parameters?.hours ?? 0,
+      refunded: data.refundedMailEnabled === true ? 'yes' : 'no',
+    },
+  };
+}
+
+export const PAYMENT_SETTINGS_EXTENSIONS = {
+  'commerce.payment': {
+    attention: (data, summary, section) => lacksProvider(data, section),
+    notes: (data, now, section) => (lacksProvider(data, section)
+      ? { paymentProvider: { tone: 'attention', key: 'yiggle_hive.commerce.payment.no_provider' } }
+      : {}),
+  },
+  'commerce.customers': {
+    summary: customersSummary,
+    attention: (data) => PAYING(data) && missingRoles(data).length > 0,
+  },
+  'commerce.invoices': { summary: invoicesSummary },
+  'commerce.payment_texts': { summary: paymentTextsSummary },
+  'commerce.payment_mails': { summary: paymentMailsSummary },
+  'commerce.discount_codes': { summary: discountCodesSummary },
+};
