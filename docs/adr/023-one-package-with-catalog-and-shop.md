@@ -160,13 +160,22 @@ The catalogue holds what a product *is*; the shop holds how it is *sold*:
   registration form can offer catalogue items as a dropdown without a cart.
 - The cart is emptied when `OrderPaidEvent` arrives, never while pricing.
 
-### 7. Catalog and Shop are experimental through 1.x
+### 7. Everything is stable at 1.0; Catalog and Shop mature in 0.x releases
 
-1.0 freezes the `@api` of the existing contexts. Types in `Catalog` and `Shop` carry `@api` together with
-`@experimental` until a later 1.x minor declares them stable; until then they may change in a minor release, listed in
-UPGRADE.md. This keeps the shop from delaying 1.0 and keeps an immature API from being frozen.
+1.0 freezes the `@api` of every context, `Catalog` and `Shop` included; there is no experimental marker. They mature
+in pre-releases that run in real projects, where a break is still allowed and listed in UPGRADE.md:
 
-### 8. The package is renamed to Yiggle Hive before 1.0
+| Release | Contents |
+|---------|----------|
+| 0.6 | Everything since 0.5.0 (visual form builder, the commerce of ADR 019 so far) under the new name, after the Phase 10 security review |
+| 0.7 | `Catalog` |
+| 0.8 | `Shop` |
+| 1.0 | All contexts stable; the BC check covers every `@api` type |
+
+This lets the form builder go live in projects now, without freezing a catalogue or shop API that no project has
+used yet.
+
+### 8. The package is renamed to Yiggle Hive in 0.6
 
 A hive is many cells forming one nest, as the switchable slices form one product. Renamed in one step, with a Rector
 set and UPGRADE.md steps for existing sites:
@@ -247,8 +256,8 @@ used by `Shop`), `Submission` (availability references for `shop:` items), `Shar
   violation.
 - A compiler pass fails the container build when `shop.enabled` is true without `catalog.enabled` and
   `commerce.enabled`.
-- `PublicApiTest` accepts `@experimental` only on `@api` types under `Catalog` and `Shop`; the BC check skips
-  experimental types.
+- `PublicApiTest` and the BC check cover `Catalog` and `Shop` like every other context; there is no experimental
+  marker to skip.
 - `composer smoke-no-dev` boots the bundle with every slice switched off and with all switched on.
 - `MySqlMigrationTest` covers the value table, the category tree and the table rename.
 - The literal-query PHPStan rule covers the catalogue query services like every other repository.
