@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .base { fill: #0F172A; }
+    @media (prefers-color-scheme: dark) { .base { fill: #F8FAFC; } }
+  </style>
+  <defs>
+    <mask id="hive-y">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M32 35 L-4 -1 M32 35 L68 -1 M32 35 V68" stroke="#000" stroke-width="6.5" fill="none"/>
+    </mask>
+    <clipPath id="hive-disc">
+      <circle cx="32" cy="32" r="31"/>
+    </clipPath>
+  </defs>
+  <g mask="url(#hive-y)" clip-path="url(#hive-disc)">
+    <rect class="base" width="64" height="64"/>
+    <path d="M32 35 L-4 -1 H68 Z" fill="#F5A524"/>
+  </g>
+</svg>
