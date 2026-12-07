@@ -20,7 +20,7 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/conso
 
 Before 0.6 the package was `@yiggle/form-wizard-bundle` and the identifiers started with `yiggle--form-wizard-bundle--`.
 They are deprecated and no longer registered: rename the key in `assets/controllers.json` and the identifiers in your
-own markup ([UPGRADE.md](../../../UPGRADE.md#05-to-10-yiggle-hive)).
+own markup ([UPGRADE.md](../../../UPGRADE.md#05-to-06-yiggle-hive)).
 
 ## Add your own controller
 

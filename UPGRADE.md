@@ -1,34 +1,34 @@
 # Upgrading
 
-## 0.5 to 1.0: steps
+## 0.5 to 0.6: steps
 
-1.0 adds tables but changes no Messenger message and no Composer dependency, and every configuration option keeps its
+0.6 adds tables but changes no Messenger message and no Composer dependency, and every configuration option keeps its
 default. Editors get the visual form builder and the reorganised form tabs once you rebuild the Sulu admin. Code that
 only uses `@api` types needs no change unless it hooks into the admin screens; see
-[breaking changes](#05-to-10-breaking-changes) below.
+[breaking changes](#05-to-06-breaking-changes) below.
 
-1. **Back up the database.** Restoring the backup is the way back (see [recovery](#05-to-10-recovery)).
+1. **Back up the database.** Restoring the backup is the way back (see [recovery](#05-to-06-recovery)).
 2. **Drain Messenger.** Stop the workers and let the async transports run empty (`bin/console messenger:stats`
    shows 0).
-3. **Composer.** The package is now `yiggle/hive-bundle`: follow [Yiggle Hive](#05-to-10-yiggle-hive) for the
+3. **Composer.** The package is now `yiggle/hive-bundle`: follow [Yiggle Hive](#05-to-06-yiggle-hive) for the
    package, the bundle class and the admin package path.
 4. **Configuration.** Nothing is required. To keep the block editor for now, set `admin.form_editor: blocks`
-   (see [form editor](#05-to-10-form-editor)).
+   (see [form editor](#05-to-06-form-editor)).
 5. **Database.** Run `bin/console doctrine:migrations:migrate`. The one bundle migration of this release,
    `Version20261215120000`, in order:
    - adds the new permissions to the roles that had the matching access (see
-     [permissions per task](#05-to-10-permissions-per-task));
+     [permissions per task](#05-to-06-permissions-per-task));
    - adds `claimed_at` to the sent-mail log, makes `sent_at` nullable and logs the organisation mail of every
-     confirmed submission as `admin_notification` (see [PHP API](#05-to-10-php-api));
+     confirmed submission as `admin_notification` (see [PHP API](#05-to-06-php-api));
    - adds the empty commerce tables (discount code series, orders and their lines, tax rates, shop settings,
      invoices, refunds, reservations) and new columns whose defaults keep today's behaviour; existing discount codes
      keep working unchanged. There is no backfill: submissions placed before the update keep recalculating their
-     receipt from the current form (see [PHP API](#05-to-10-php-api));
+     receipt from the current form (see [PHP API](#05-to-06-php-api));
    - rewrites the *VAT rate* of price fields from `21`/`9`/`0` to `standard`/`reduced`/`zero` (`exempt` stays).
      Totals do not change; imports and code that still use the old values keep working until 2.0 (see
-     [PHP API](#05-to-10-php-api));
+     [PHP API](#05-to-06-php-api));
    - renames every `fw_*` table to `hive_*` and moves role grants, per-form permissions, activities, trash and page
-     references to the new names (see [Yiggle Hive](#05-to-10-yiggle-hive)).
+     references to the new names (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
    It has no `down()` step: restoring the backup is the way back.
 6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
@@ -42,33 +42,33 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    (Symfony's HTTP cache: empty `var/cache/<env>/http_cache`; otherwise purge your proxy), as pages with a form
    were tagged with the old resource key.
 
-### 0.5 to 1.0: breaking changes
+### 0.5 to 0.6: breaking changes
 
 Only code that changes the admin screens, sites that load the bundle stylesheet and code that reads the bundle tables
 or names its security contexts are affected; stored values and the admin API payload do not change. The tables,
-security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-10-yiggle-hive)).
+security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
 - Host XML for the settings tabs and `WizardFormAdminSectionInterface` are replaced by settings sections in PHP
-  ([form settings](#05-to-10-form-settings)).
+  ([form settings](#05-to-06-form-settings)).
 - Host XML for the bundle's admin lists and forms is no longer read; decorate the PHP list or form instead
-  ([form settings](#05-to-10-form-settings)).
+  ([form settings](#05-to-06-form-settings)).
 - Steps, fields and step fields and the mail, availability and completion settings of a form are `@internal`, and
-  so are the `WizardFormInterface` methods that return or take them ([PHP API](#05-to-10-php-api)).
-- Removing a step field from its step no longer deletes it ([PHP API](#05-to-10-php-api)).
+  so are the `WizardFormInterface` methods that return or take them ([PHP API](#05-to-06-php-api)).
+- Removing a step field from its step no longer deletes it ([PHP API](#05-to-06-php-api)).
 - The *Submissions* tab is an inbox instead of a Sulu table. Values added with `SubmissionListColumnInterface` still
   arrive in the list response but are no longer shown as columns, and a decorator of the `fw_submissions_list` admin
   list no longer changes the screen. The admin toolbar actions `yiggle_form_wizard.export`,
   `yiggle_form_wizard.open_submission` and `yiggle_form_wizard.resend_confirmation` are gone; the inbox has them
   built in.
-- `WizardSubmissionRepositoryInterface::remove()` no longer flushes ([PHP API](#05-to-10-php-api)).
+- `WizardSubmissionRepositoryInterface::remove()` no longer flushes ([PHP API](#05-to-06-php-api)).
 - The form payload no longer returns `published` and `enabled`, and the forms list column `enabled` is now `status`
-  ([PHP API](#05-to-10-php-api)).
+  ([PHP API](#05-to-06-php-api)).
 - A form created through the admin API is a draft unless the request sends `status: online`, and a form without
-  questions cannot be set online ([PHP API](#05-to-10-php-api)).
+  questions cannot be set online ([PHP API](#05-to-06-php-api)).
 - The queue no longer sends a submission's mails through `SubmissionMailerInterface::sendSubmissionMails()`, so a
-  decorator of that method no longer changes them ([PHP API](#05-to-10-php-api)).
+  decorator of that method no longer changes them ([PHP API](#05-to-06-php-api)).
 - The bundle stylesheet moved into cascade layers, so host CSS outside a layer now always wins
-  ([stylesheet](#05-to-10-stylesheet)).
+  ([stylesheet](#05-to-06-stylesheet)).
 - The success page shows the cost overview with `commerce/order_summary/_order_summary.html.twig` instead of
   `submission/wizard/_summary_details.html.twig`, and `commerce/wizard/_receipt.html.twig` now only includes that
   summary. An override of either partial no longer changes the success page or the receipt; move it into a block of
@@ -80,22 +80,22 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-10-y
   after `capacity.reservation_minutes`. Starting the payment again checks for a free place first
   ([availability](docs/developer/extending/availability.md)).
 
-### 0.5 to 1.0: recovery
+### 0.5 to 0.6: recovery
 
 - **The builder does not suit your editors yet.** Set `admin.form_editor: blocks` and rebuild the admin; both editors
   read and save the same forms.
 - **Something else goes wrong.** Restore the database backup, run `composer remove yiggle/hive-bundle` and
   `composer require yiggle/form-wizard-bundle:^0.5`, put the old bundle class back in `config/bundles.php`,
-  refresh the admin package and rebuild the admin. The 1.0 migration has no `down()` step: the backup is the way
+  refresh the admin package and rebuild the admin. The 0.6 migration has no `down()` step: the backup is the way
   back.
 
-## 0.5 to 1.0: Yiggle Hive
+## 0.5 to 0.6: Yiggle Hive
 
 The package is renamed to Yiggle Hive, as it now holds more than forms
 ([ADR 023](docs/adr/023-one-package-with-catalog-and-shop.md)). Feature names stay: the form wizard, the
 `make:wizard-*` makers, the `/_wizard` routes and the `Wizard…` class names.
 
-| What | 0.5 | 1.0 |
+| What | 0.5 | 0.6 |
 |------|-----|-----|
 | Composer package | `yiggle/form-wizard-bundle` | `yiggle/hive-bundle` |
 | Root namespace | `Yiggle\FormWizardBundle\` | `Yiggle\Hive\` |
@@ -118,7 +118,7 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
 
 **Required.**
 
-1. In `composer.json`, replace `"yiggle/form-wizard-bundle"` by `"yiggle/hive-bundle": "^1.0"` and run
+1. In `composer.json`, replace `"yiggle/form-wizard-bundle"` by `"yiggle/hive-bundle": "^0.6"` and run
    `composer update yiggle/hive-bundle`. The new package replaces the old one, so nothing else may require both.
 2. In `config/bundles.php`, register `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]`. The old class name
    still works until 2.0.
@@ -151,7 +151,7 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
   ->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/hive-rename.php'])
   ```
 
-  It also renames the 0.5 names of the moved extension points (see [PHP API](#05-to-10-php-api)). Add
+  It also renames the 0.5 names of the moved extension points (see [PHP API](#05-to-06-php-api)). Add
   `->withImportNames()` if you prefer `use` statements over fully qualified names.
 - Move template overrides from `templates/bundles/YiggleFormWizardBundle/` to `templates/bundles/YiggleHiveBundle/`
   and write `@YiggleHive/` instead of `@YiggleFormWizard/` in your own templates.
@@ -196,7 +196,7 @@ type declaration may not, so let Rector find them all. Template overrides in the
 `Yiggle\FormWizardBundle\Migrations` for good, so `doctrine_migration_versions` needs no change; new migrations use
 `Yiggle\Hive\Migrations`.
 
-## 0.5 to 1.0: stylesheet
+## 0.5 to 0.6: stylesheet
 
 Only sites that load `assets/styles/form_wizard.css` are affected. Its rules now sit in the cascade layers
 `yiggle.tokens`, `yiggle.base` and `yiggle.components` (ADR 020). CSS outside a layer always wins over CSS inside one,
@@ -217,7 +217,7 @@ whatever the specificity:
 - A copy of `_sidebar.html.twig` should add the `#wizard-receipt-announcer` live region from the bundle's version, so
   screen readers hear the new total; without it the receipt still updates, silently.
 
-## 0.5 to 1.0: form editor
+## 0.5 to 0.6: form editor
 
 **The visual form builder is the default.** The *Steps* tab opens the builder instead of the block editor once
 you rebuild the Sulu admin (`bin/adminconsole sulu:admin:update-build`); no configuration is needed.
@@ -234,7 +234,7 @@ yiggle_form_wizard:
 
 This value is deprecated and triggers a deprecation notice; the block editor is removed in 2.0 at the earliest.
 
-## 0.5 to 1.0: form settings
+## 0.5 to 0.6: form settings
 
 **The *Details* tab is now *Settings*.** The route (`/details`) and every property name stay the same, so stored
 values and the admin API do not change. The sections are renamed and regrouped: `general`, `registering`,
@@ -381,7 +381,7 @@ columns, filters and fields do not change, and host XML with one of these keys i
   payment" filter itself without Commerce. A `ListMetadataVisitorInterface` or `FormMetadataVisitorInterface` of a
   host still runs on these lists and forms.
 
-## 0.5 to 1.0: permissions per task
+## 0.5 to 0.6: permissions per task
 
 **New permissions, granted by a migration.** The *Form Wizard* group in *Settings > User roles* gets
 `yiggle.hive.integrations` (view, edit), `yiggle.hive.payment` (view, edit), `yiggle.hive.shop_settings` (view, edit)
@@ -402,20 +402,20 @@ for the builder, the current user may not change. The admin disables those field
 save. It also returns `_hidden`: the settings section keys the current user may not see; the admin leaves those
 sections out. A host settings section guarded by its own permission implements `SecuredFormSettingsSectionInterface`.
 
-## 0.5 to 1.0: PHP API
+## 0.5 to 0.6: PHP API
 
 **Form admin API (backward compatible).** `GET /admin/api/fw/forms/{id}` returns `revision`, which goes up on every
 save. A `PUT` that sends an older `revision` answers `409` with the reason in `detail` and changes nothing. A `PUT`
 without `revision` is saved as before, so existing integrations keep working; send the `revision` you read to be
 protected against overwriting someone else's changes.
 
-**Public API.** 1.0 settles which types the backward compatibility promise covers
+**Public API.** 0.6 marks which types the backward compatibility promise covers once 1.0 is out
 ([ADR 005](docs/adr/005-public-api-boundary.md)):
 
 - *Moved extension points.* Each extension point now has its interface, registration attribute and base class in one
   namespace. The old names are deprecated aliases that keep working, also as attributes, until 2.0:
 
-  | 0.5 | 1.0 |
+  | 0.5 | 0.6 |
   |-----|-----|
   | `Form\Application\FieldType\AsWizardFieldType` | `Form\Domain\FieldType\AsWizardFieldType` |
   | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` | `Form\Domain\FieldType\AbstractWizardFieldTypeHandler` |
@@ -678,7 +678,7 @@ templates receive a `showReceipt` variable instead of `wizard.showReceipt`; over
 **Custom entities.** Extend `BaseWizardForm` and `BaseWizardSubmission` and register them under
 `objects.form` / `objects.submission` instead of implementing the interfaces from scratch; create instances through
 `WizardFormFactoryInterface` / `WizardSubmissionFactoryInterface`. Steps, fields and step fields are plain classes
-without interfaces or factories (`@internal` since 1.0).
+without interfaces or factories (`@internal` since 0.6).
 `WizardFormInterface` gained `getLocale()` / `setLocale()`; `BaseWizardForm` implements them.
 
 **Field types.** The key moves to the attribute and `getKey()` is gone. Direct implementations of
@@ -803,8 +803,8 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\Factory\WizardStepFactory` | removed: `new WizardStep($uuid)` |
 | `Infrastructure\Factory\WizardStepFieldFactory` | removed: `new WizardStepField($step, $field, $uuid)` |
 | `Infrastructure\Factory\WizardSubmissionFactory` | `Submission\Infrastructure\Doctrine\WizardSubmissionFactory` |
-| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler` | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` (1.0: `Form\Domain\FieldType\AbstractWizardFieldTypeHandler`) |
-| `Infrastructure\FieldType\AsWizardFieldType` | `Form\Application\FieldType\AsWizardFieldType` (1.0: `Form\Domain\FieldType\AsWizardFieldType`) |
+| `Infrastructure\FieldType\AbstractWizardFieldTypeHandler` | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` (0.6: `Form\Domain\FieldType\AbstractWizardFieldTypeHandler`) |
+| `Infrastructure\FieldType\AsWizardFieldType` | `Form\Application\FieldType\AsWizardFieldType` (0.6: `Form\Domain\FieldType\AsWizardFieldType`) |
 | `Infrastructure\FieldType\Handler\CheckboxFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler` |
 | `Infrastructure\FieldType\Handler\CheckboxWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler` |
 | `Infrastructure\FieldType\Handler\ChoiceWithPriceFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler` |
@@ -819,7 +819,7 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\FieldType\Handler\TextFieldTypeHandler` | `Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler` |
 | `Infrastructure\FieldType\WizardFieldTypeRegistry` | `Form\Application\FieldType\WizardFieldTypeRegistry` |
 | `Infrastructure\Notification\EmailNotifier` | `Mail\Infrastructure\Symfony\SubmissionMailer` (inject `SubmissionMailerInterface`) |
-| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` (1.0: `Commerce\Application\Payment\AsPaymentProvider`) |
+| `Infrastructure\Payment\Attribute\AsPaymentProvider` | `Commerce\Infrastructure\Symfony\AsPaymentProvider` (0.6: `Commerce\Application\Payment\AsPaymentProvider`) |
 | `Infrastructure\Payment\Mollie\MollieClientFactory` | `Commerce\Infrastructure\Mollie\MollieClientFactory` |
 | `Infrastructure\Payment\Provider\MollieProvider` | `Commerce\Infrastructure\Mollie\MollieProvider` |
 | `Infrastructure\Persistence\Doctrine\Repository\WizardFieldRepository` | removed: load fields through `Form\Domain\Repository\WizardFormRepositoryInterface` |
