@@ -33,7 +33,7 @@ return $config
     ->ignoreUnknownClasses(['NoDevSmokeKernel'])
 
     // Loaded by doctrine/migrations from the migrations path, not by the Composer autoloader.
-    ->ignoreUnknownClassesRegex('~^Yiggle\\\\FormWizardBundle\\\\Migrations\\\\~')
+    ->ignoreUnknownClassesRegex('~^Yiggle\\\\(FormWizardBundle|Hive)\\\\Migrations\\\\~')
 
     // Renders the bundle templates (Twig paths, form themes); no PHP symbol of its own is referenced.
     ->ignoreErrorsOnPackage('symfony/twig-bundle', [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])

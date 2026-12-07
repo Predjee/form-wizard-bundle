@@ -84,12 +84,12 @@ final class OptionSourceRegistryTest extends TestCase
     #[DataProvider('misbehavingSources')]
     public function testAMisbehavingSourceOffersNothing(array $options): void
     {
-        $source = new class($options) implements OptionSourceInterface {
+        $source = new readonly class($options) implements OptionSourceInterface {
             /**
              * @param list<mixed> $options
              */
             public function __construct(
-                private readonly array $options,
+                private array $options,
             ) {
             }
 
@@ -100,7 +100,6 @@ final class OptionSourceRegistryTest extends TestCase
 
             public function options(): array
             {
-                /** @var list<SourceOption> */
                 return $this->options;
             }
         };

@@ -19,7 +19,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
 
 /**
- * The export reads submissions in batches of 200 and looks up their payments and orders once per batch, so neither
+ * The export reads submissions in batches of 200 and looks up their payments, orders and invoices once per batch, so neither
  * the number of queries per batch nor memory grows with the number of submissions.
  */
 final class ExportScaleFunctionalTest extends FunctionalTestCase
@@ -35,9 +35,9 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
     private const int FIXED_QUERIES = 10;
 
     /**
-     * Submissions, their latest payment statuses and their orders.
+     * Submissions, their latest payment statuses, their orders and their invoices (FW-989c).
      */
-    private const int QUERIES_PER_BATCH = 3;
+    private const int QUERIES_PER_BATCH = 4;
 
     private const int MEMORY_BUDGET = 32 * 1024 * 1024;
 

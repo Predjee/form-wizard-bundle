@@ -26,7 +26,7 @@ final class OrderLineSourceRegistryTest extends TestCase
             'cart' => 'checkout',
             'other' => 'form',
         ]);
-        $form = (new WizardForm('shop'))->setKind('checkout');
+        $form = new WizardForm('shop')->setKind('checkout');
 
         self::assertSame(['cart'], array_keys($registry->linesFor($form, 'EUR')));
         self::assertSame(3000, $registry->linesFor($form, 'EUR')['cart'][0]->totalCents());
@@ -57,7 +57,7 @@ final class OrderLineSourceRegistryTest extends TestCase
             'cart' => 'checkout',
         ], $logger);
 
-        self::assertSame([], $registry->linesFor((new WizardForm('shop'))->setKind('checkout'), 'EUR'));
+        self::assertSame([], $registry->linesFor(new WizardForm('shop')->setKind('checkout'), 'EUR'));
         self::assertSame(1, $logger->errors);
     }
 
@@ -165,7 +165,6 @@ final class OrderLineSourceRegistryTest extends TestCase
                     throw new \RuntimeException('Cart unreachable.');
                 }
 
-                /** @var list<SourceLine> Deliberately unchecked, as a misbehaving source would return. */
                 return $this->lines;
             }
         };

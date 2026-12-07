@@ -67,7 +67,7 @@ final readonly class SubmissionReservations
             $item = new ItemReference((string) $reference);
             try {
                 $this->availabilityOf($item)?->reserve($item, $quantity, $submission->getUuid(), $until);
-            } catch (ItemUnavailable $exception) {
+            } catch (ItemUnavailable) {
                 throw new CapacityExceeded($item->equals(ItemReference::form($form->getUuid())) ? CapacityService::FULL : CapacityService::OPTION_FULL);
             }
         }

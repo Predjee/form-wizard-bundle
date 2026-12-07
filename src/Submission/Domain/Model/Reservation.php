@@ -30,19 +30,16 @@ class Reservation
     private string $itemReference;
 
     #[ORM\Column(name: 'quantity', type: 'integer')]
-    private int $quantity = 0;
+    private int $quantity;
 
     #[ORM\Column(name: 'state', length: 20, enumType: ReservationState::class)]
-    private ReservationState $state = ReservationState::Held;
+    private ReservationState $state;
 
     #[ORM\Column(name: 'expires_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $expiresAt = null;
-
-    #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
-    private \DateTimeImmutable $createdAt;
+    private ?\DateTimeImmutable $expiresAt;
 
     #[ORM\Column(name: 'released_at', type: 'datetime_immutable', nullable: true)]
-    private ?\DateTimeImmutable $releasedAt = null;
+    private ?\DateTimeImmutable $releasedAt;
 
     public function __construct(
         #[ORM\ManyToOne(targetEntity: WizardSubmissionInterface::class)]
@@ -51,12 +48,12 @@ class Reservation
         ItemReference $item,
         int $quantity,
         \DateTimeImmutable $until,
-        \DateTimeImmutable $now,
+        #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
+        private \DateTimeImmutable $createdAt,
     ) {
         $this->id = Uuid::v7()->toRfc4122();
         $this->itemReference = $item->value;
-        $this->createdAt = $now;
-        $this->hold($quantity, $until, $now);
+        $this->hold($quantity, $until, $this->createdAt);
     }
 
     public function getId(): string

@@ -44,11 +44,6 @@ class Refund
     #[ORM\Column(name: 'settled_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $settledAt = null;
 
-    #[ORM\Column(name: 'releases_places', type: 'boolean', options: [
-        'default' => false,
-    ])]
-    private bool $releasesPlaces = false;
-
     /**
      * @param list<RefundLine> $lines
      *
@@ -71,7 +66,10 @@ class Refund
         private array $lines,
         #[ORM\Column(name: 'requested_at', type: 'datetime_immutable')]
         private \DateTimeImmutable $requestedAt,
-        bool $releasesPlaces = false,
+        #[ORM\Column(name: 'releases_places', type: 'boolean', options: [
+            'default' => false,
+        ])]
+        private bool $releasesPlaces = false,
     ) {
         if ($amountCents <= 0) {
             throw new \InvalidArgumentException('A refund needs a positive amount.');
@@ -84,7 +82,6 @@ class Refund
         }
         $this->id = Uuid::v7()->toRfc4122();
         $this->currency = $order->getCurrency();
-        $this->releasesPlaces = $releasesPlaces;
     }
 
     public function getId(): string

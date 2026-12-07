@@ -54,7 +54,6 @@ final class WorkshopCartLineSource implements OrderLineSourceInterface
             throw new \RuntimeException('The cart is unreachable.');
         }
 
-        /** @var list<SourceLine> Deliberately unchecked: tests hand in what a misbehaving source would return. */
         return $this->lines;
     }
 }

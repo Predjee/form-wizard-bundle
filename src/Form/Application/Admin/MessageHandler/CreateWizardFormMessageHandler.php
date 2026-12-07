@@ -46,7 +46,7 @@ final readonly class CreateWizardFormMessageHandler
         $form = $this->factory->createNew();
         $form->setKind($message->kind);
         foreach ($kind->requiredSteps() as $position => $required) {
-            $form->addStep((new WizardStep())->setTitle($required->title)->setPosition($position)->setKindStep($required->key));
+            $form->addStep(new WizardStep()->setTitle($required->title)->setPosition($position)->setKindStep($required->key));
         }
         $this->forms->add($form);
         // A new form has no questions yet, so it cannot be online (FW-926).

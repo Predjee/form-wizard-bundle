@@ -67,13 +67,7 @@ final class InMemoryInvoices implements InvoiceRepositoryInterface
     #[\Override]
     public function existForForm(string $formUuid): bool
     {
-        foreach ($this->issued as $invoice) {
-            if ($invoice->getOrder()?->getSubmission()->getForm()->getUuid() === $formUuid) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->issued, fn (\Yiggle\Hive\Commerce\Domain\Model\Invoice $invoice): bool => $invoice->getOrder()?->getSubmission()->getForm()->getUuid() === $formUuid);
     }
 
     #[\Override]
