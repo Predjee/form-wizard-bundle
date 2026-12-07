@@ -83,6 +83,8 @@ class OrderLine
         private ?string $sourceKey = null,
         #[ORM\Column(name: 'source_option', type: 'string', length: 255, nullable: true)]
         private ?string $sourceOption = null,
+        #[ORM\Column(name: 'item_reference', type: 'string', length: 255, nullable: true)]
+        private ?string $itemReference = null,
     ) {
         if ($netCents + $taxCents !== $grossCents) {
             throw new \InvalidArgumentException('An order line\'s net and tax must add up to its gross amount.');
@@ -244,5 +246,13 @@ class OrderLine
     public function getSourceOption(): ?string
     {
         return $this->sourceOption;
+    }
+
+    /**
+     * The item the line reserves one unit of per quantity, through the host's availability.
+     */
+    public function getItemReference(): ?string
+    {
+        return $this->itemReference;
     }
 }

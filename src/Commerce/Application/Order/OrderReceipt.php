@@ -63,6 +63,7 @@ final class OrderReceipt
             sourceKey: $first->getSourceKey(),
             sourceOption: $discount ? null : $first->getSourceOption(),
             discountCode: $discount ? $first->getSourceOption() : null,
+            itemReference: $first->getItemReference(),
         );
     }
 }

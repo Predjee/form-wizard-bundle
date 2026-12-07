@@ -10,7 +10,7 @@ use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
 /**
  * One line of a receipt. Besides what the customer sees, it carries what an order line stores: the quantity, the unit
  * price as entered (with or without VAT), and where the price came from (field uuid, the sub-field path inside a
- * repeatable group, the chosen option or the discount code).
+ * repeatable group, the chosen option or the discount code) and the item it reserves.
  *
  * @internal
  */
@@ -38,6 +38,7 @@ final readonly class ReceiptLine
         public ?string $sourceKey = null,
         public ?string $sourceOption = null,
         public ?string $discountCode = null,
+        public ?string $itemReference = null,
     ) {
     }
 

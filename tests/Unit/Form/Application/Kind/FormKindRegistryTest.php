@@ -31,7 +31,7 @@ final class FormKindRegistryTest extends TestCase
 
         self::assertSame([DefaultFormKind::KEY, WorkshopFormKind::KEY], array_keys($registry->all()));
         self::assertTrue($registry->allowsFieldType($form, 'email'));
-        self::assertFalse($registry->allowsFieldType($form, 'choice_with_price'));
+        self::assertFalse($registry->allowsFieldType($form, 'file_upload'));
     }
 
     public function testAFormOfAKindThatIsNoLongerInstalledKeepsItsFields(): void

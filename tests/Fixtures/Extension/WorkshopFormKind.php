@@ -28,7 +28,7 @@ final class WorkshopFormKind implements FormKindInterface
     #[\Override]
     public function fieldTypes(): array
     {
-        return ['text', 'email'];
+        return ['text', 'email', 'choice_with_price'];
     }
 
     #[\Override]

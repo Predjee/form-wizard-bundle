@@ -8,6 +8,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\CustomerTaxProfileReader;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\DefaultSellerTaxProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
@@ -43,6 +44,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
 {
     use ConvertsMoney;
 
+    public const string LINE_SOURCE_PREFIX = 'line-source:';
+
     public function __construct(
         private WizardFieldTypeRegistryInterface $registry,
         private ConditionEvaluatorInterface $conditionEvaluator,
@@ -53,6 +56,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         private SellerTaxProfileInterface $seller = new DefaultSellerTaxProfile(),
         private ClockInterface $clock = new NativeClock(),
         private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
+        private OrderLineSourceRegistry $lineSources = new OrderLineSourceRegistry(),
     ) {
     }
 
@@ -136,6 +140,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $customer);
             }
         }
+
+        $this->addSourceLines($form, $settings->getCurrency(), $lines, $totalCents, $customer);
 
         $discount = $this->discounts->resolve($form, $submittedData);
         $discountCents = $discount?->amountFor($totalCents) ?? 0;
@@ -330,6 +336,34 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 unitIncludesVat: $includesVat,
                 sourceField: $stepField->getField()->getUuid(),
             );
+        }
+    }
+
+    /**
+     * Lines from the order line sources of the form's kind, priced like an option: the unit price as entered, VAT
+     * from the line's own tax category.
+     *
+     * @param list<ReceiptLine> $lines
+     */
+    private function addSourceLines(WizardFormInterface $form, string $currency, array &$lines, int &$totalCents, CustomerTaxProfile $customer): void
+    {
+        foreach ($this->lineSources->linesFor($form, $currency) as $key => $sourceLines) {
+            foreach ($sourceLines as $line) {
+                [$gross, $vatParts, $includesVat] = $this->withVat($line->totalCents(), [], $customer, $line->taxCategory);
+                $totalCents += $gross;
+
+                $lines[] = new ReceiptLine(
+                    label: $line->label,
+                    amountCents: $gross,
+                    description: $line->description,
+                    vatParts: $vatParts,
+                    quantity: $line->quantity,
+                    unitCents: $line->unitCents,
+                    unitIncludesVat: $includesVat,
+                    sourceKey: self::LINE_SOURCE_PREFIX . $key,
+                    itemReference: $line->itemReference,
+                );
+            }
         }
     }
 

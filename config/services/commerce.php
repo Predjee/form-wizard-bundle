@@ -16,6 +16,7 @@ use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceLinkGeneratorInt
 use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceRendererInterface;
 use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderBook;
 use Yiggle\FormWizardBundle\Commerce\Application\Order\OrdersOfSubmissionsInterface;
+use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\AsOrderLineSource;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
@@ -54,6 +55,7 @@ use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\TaxRateEntryReposit
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Dompdf\PdfInvoiceRenderer;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentController;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardOrderLineSource;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
@@ -129,6 +131,16 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
     }
 
+    $builder->registerAttributeForAutoconfiguration(
+        AsOrderLineSource::class,
+        static function (ChildDefinition $definition, AsOrderLineSource $attribute): void {
+            $definition->addTag(AsOrderLineSource::TAG, [
+                'key' => $attribute->key,
+                'kind' => $attribute->kind,
+            ]);
+        }
+    );
+
     $services = $container->services();
 
     $services->defaults()
@@ -146,6 +158,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Commerce/Infrastructure/Maker/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Symfony/AsPaymentProvider.php',
+            __DIR__ . '/../../src/Commerce/Infrastructure/Symfony/OrderLineSourceKindsPass.php',
             __DIR__ . '/../../src/Commerce/UserInterface/Controller/Admin/',
         ]);
 
@@ -259,5 +272,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
         $providers->set(MakeWizardPaymentProvider::class)->tag('maker.command');
+        $providers->set(MakeWizardOrderLineSource::class)->tag('maker.command');
     }
 };

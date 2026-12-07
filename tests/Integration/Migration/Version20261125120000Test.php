@@ -27,6 +27,7 @@ use Yiggle\FormWizardBundle\Migrations\Version20261210120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261211120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261212120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261213120000;
+use Yiggle\FormWizardBundle\Migrations\Version20261214120000;
 use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
 use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
 
@@ -43,6 +44,7 @@ require_once __DIR__ . '/../../../migrations/Version20261210120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261211120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261212120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261213120000.php';
+require_once __DIR__ . '/../../../migrations/Version20261214120000.php';
 
 /**
  * The upgrade migration from v0.4.2 to 0.5.0 (FW-800b), on SQLite: data moves, camelCase hosts, re-runs.
@@ -214,6 +216,7 @@ final class Version20261125120000Test extends TestCase
         $this->execute(new Version20261211120000($this->connection, new NullLogger()));
         $this->execute(new Version20261212120000($this->connection, new NullLogger()));
         $this->execute(new Version20261213120000($this->connection, new NullLogger()));
+        $this->execute(new Version20261214120000($this->connection, new NullLogger()));
 
         return $this->databaseColumns();
     }

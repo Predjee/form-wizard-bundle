@@ -11,7 +11,9 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\AsOrderLineSource;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
 use Yiggle\FormWizardBundle\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
@@ -77,6 +79,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
         $container->addCompilerPass(new ResolveTargetEntitiesPass());
         $container->addCompilerPass(new SetupCheckFactsPass());
+        $container->addCompilerPass(new OrderLineSourceKindsPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.
         $container->addCompilerPass(new SettingsSectionKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
         $container->addCompilerPass(new AdminMetadataKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
@@ -85,6 +88,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
             AsPaymentProvider::TAG => 'alias',
             AsFormKind::TAG => 'key',
             AsOptionSource::TAG => 'key',
+            AsOrderLineSource::TAG => 'key',
         ]));
     }
 

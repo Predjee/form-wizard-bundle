@@ -25,6 +25,7 @@ final readonly class SubmissionReservations
 {
     /**
      * @param iterable<AvailabilityInterface> $availabilities
+     * @param iterable<SubmissionItemsInterface> $submissionItems
      */
     public function __construct(
         private CapacityService $capacity,
@@ -32,6 +33,8 @@ final readonly class SubmissionReservations
         #[AutowireIterator(AvailabilityInterface::TAG)]
         private iterable $availabilities = [],
         private ClockInterface $clock = new NativeClock(),
+        #[AutowireIterator(SubmissionItemsInterface::TAG)]
+        private iterable $submissionItems = [],
     ) {
     }
 
@@ -60,9 +63,10 @@ final readonly class SubmissionReservations
     {
         $until = \DateTimeImmutable::createFromInterface($this->clock->now())
             ->modify(\sprintf('+%d minutes', $this->capacity->reservationMinutes()));
-        foreach ($this->capacity->items($form, $answers) as $item) {
+        foreach ($this->quantities($form, $submission, $answers) as $reference => $quantity) {
+            $item = new ItemReference((string) $reference);
             try {
-                $this->availabilityOf($item)?->reserve($item, 1, $submission->getUuid(), $until);
+                $this->availabilityOf($item)?->reserve($item, $quantity, $submission->getUuid(), $until);
             } catch (ItemUnavailable $exception) {
                 throw new CapacityExceeded($item->equals(ItemReference::form($form->getUuid())) ? CapacityService::FULL : CapacityService::OPTION_FULL);
             }
@@ -98,6 +102,27 @@ final readonly class SubmissionReservations
         }
 
         return $places;
+    }
+
+    /**
+     * Units per item the submission takes: one per place its answers take, plus its other items.
+     *
+     * @param array<string, mixed> $answers
+     * @return array<string, int>
+     */
+    private function quantities(WizardFormInterface $form, WizardSubmissionInterface $submission, array $answers): array
+    {
+        $quantities = [];
+        foreach ($this->capacity->items($form, $answers) as $item) {
+            $quantities[$item->value] = ($quantities[$item->value] ?? 0) + 1;
+        }
+        foreach ($this->submissionItems as $items) {
+            foreach ($items->items($submission) as $reference => $quantity) {
+                $quantities[$reference] = ($quantities[$reference] ?? 0) + $quantity;
+            }
+        }
+
+        return $quantities;
     }
 
     private function availabilityOf(ItemReference $item): ?AvailabilityInterface

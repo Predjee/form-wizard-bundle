@@ -70,6 +70,7 @@ final class OrderLineFactory
             sourceField: $line->sourceField,
             sourceKey: $line->sourceKey,
             sourceOption: $line->discountCode ?? $line->sourceOption,
+            itemReference: $line->itemReference,
         ), $pieces);
     }
 
