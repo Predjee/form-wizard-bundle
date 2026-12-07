@@ -159,10 +159,17 @@ app:
     summary: '{booked, select, yes {Booked on cost center {code}} other {No cost center}}'
 ```
 
-The same sentence is used by the collapsed section and by the form overview. The interface is optional, so a section
+The same sentence is used by the settings index and by the form overview. The settings document recomputes it
+while the editor types only when the section registers a client formula in the admin JavaScript
+(`settingsSectionRegistry.add('app.cost_center', { summary: (data, server) => … })`); otherwise it shows the
+server's sentence as last saved. The interface is optional, so a section
 without it keeps working.
 
-**A collapsed section.** Call `collapsed()` in `build()` for a section editors rarely change. It starts closed and
+**A section for administrators.** Call `technical()` in `build()` for a section only administrators change, such as
+a connection to another system. The *Settings* tab lists it apart, under *For administrators*, and draws it quieter.
+
+**A collapsed section.** Call `collapsed()` in `build()` for a section editors rarely change; the *Settings* tab
+shows every section open, the *Emails* and *Payment* tabs still collapse it. It starts closed and
 shows its summary sentence with *Change*; its fields appear once the editor opens it, and it opens itself when a save
 is refused for one of its `payloadKeys()`. Implement `FormSettingsSummaryInterface` as well, otherwise the closed
 section says nothing about how it stands:

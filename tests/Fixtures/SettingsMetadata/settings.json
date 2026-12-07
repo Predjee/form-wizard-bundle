@@ -427,52 +427,12 @@
         "disabledCondition": null,
         "items": [
             {
-                "name": "_open_form_advanced",
-                "kind": "field",
-                "label": null,
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "fw_section_toggle",
-                "required": false,
-                "defaultType": null,
-                "options": [
-                    {
-                        "name": "section",
-                        "type": "string",
-                        "value": "form.advanced",
-                        "title": null
-                    },
-                    {
-                        "name": "fields",
-                        "type": "collection",
-                        "value": [
-                            {
-                                "name": "renderVariant",
-                                "type": null,
-                                "value": "renderVariant",
-                                "title": null
-                            },
-                            {
-                                "name": "submitLabel",
-                                "type": null,
-                                "value": "submitLabel",
-                                "title": null
-                            }
-                        ],
-                        "title": null
-                    }
-                ],
-                "types": []
-            },
-            {
                 "name": "renderVariant",
                 "kind": "field",
                 "label": "yiggle_hive.form.render_variant",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": "_open_form_advanced == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "single_select",
                 "required": false,
@@ -493,7 +453,7 @@
                 "label": "yiggle_hive.form.submit_label",
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": "_open_form_advanced == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "text_line",
                 "required": false,
@@ -513,46 +473,12 @@
         "disabledCondition": null,
         "items": [
             {
-                "name": "_open_webhook_webhooks",
-                "kind": "field",
-                "label": null,
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "fw_section_toggle",
-                "required": false,
-                "defaultType": null,
-                "options": [
-                    {
-                        "name": "section",
-                        "type": "string",
-                        "value": "webhook.webhooks",
-                        "title": null
-                    },
-                    {
-                        "name": "fields",
-                        "type": "collection",
-                        "value": [
-                            {
-                                "name": "webhooks",
-                                "type": null,
-                                "value": "webhooks",
-                                "title": null
-                            }
-                        ],
-                        "title": null
-                    }
-                ],
-                "types": []
-            },
-            {
                 "name": "webhooks",
                 "kind": "field",
                 "label": null,
                 "description": null,
                 "colspan": 12,
-                "visibleCondition": "_open_webhook_webhooks == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "fw_webhooks",
                 "required": false,

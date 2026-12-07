@@ -12,15 +12,21 @@ import {
 import { Requester } from 'sulu-admin-bundle/services';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
+import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
+import { takeOpenRequestAmong } from '../sectionToggleState';
 import SettingsField from './SettingsField';
 import SettingsIndex from './SettingsIndex';
+import settingsSectionRegistry from './settingsSectionRegistry';
 import {
   changedSections,
   currentSection,
   errorSections,
+  fieldNotes,
   indexEntries,
   isReadOnly,
   isVisible,
+  liveSummaries,
+  requestedSectionId,
   saveState,
   sectionId,
   serverErrorTarget,
@@ -31,6 +37,8 @@ import { SETTINGS_CSS } from './settingsStyles';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.settings.${key}`, parameters);
 const SCROLL_OFFSET = 120;
+const SAVE_ACTION = 'sulu_admin.save';
+const extensionOf = (sectionKey) => settingsSectionRegistry.get(sectionKey);
 
 const evaluate = (expression, data) => jexl.evalSync(expression, data);
 
@@ -48,7 +56,9 @@ function scrollParent(element) {
 /**
  * A settings screen of Yiggle Hive as one document with an index (ADR 024). Sulu keeps the data: the resource store
  * of the surrounding tabs, its form store for changes, validation and saving. This view draws the sections from the
- * settings schema and owns the save flow. Route options: `formKey` (the screen), `resourceKey`.
+ * settings schema and owns the save flow. Route options: `formKey` (the screen), `resourceKey` and `toolbarActions`
+ * as on Sulu's form view: `sulu_admin.save` turns on saving, any other action comes from Sulu's form toolbar action
+ * registry. Without `sulu_admin.save` the document is read-only.
  */
 class SettingsDocument extends React.Component {
   constructor(props) {
@@ -61,6 +71,7 @@ class SettingsDocument extends React.Component {
       current: null,
       serverError: null,
       showDirtyWarning: false,
+      errors: [],
     });
 
     const { resourceStore, router } = props;
@@ -68,6 +79,20 @@ class SettingsDocument extends React.Component {
     this.formStore = resourceFormStoreFactory.createFromResourceStore(resourceStore, formKey);
     this.formInspector = new FormInspector(this.formStore);
     this.root = React.createRef();
+
+    const actions = toJS(router.route.options.toolbarActions) ?? [];
+    this.canSave = actions.some((toolbarAction) => toolbarAction?.type === SAVE_ACTION);
+    // Sulu's form toolbar actions take the form view as their form; this view offers what they use of it.
+    this.toolbarActions = actions
+      .filter((toolbarAction) => toolbarAction?.type && toolbarAction.type !== SAVE_ACTION)
+      .map((toolbarAction) => new (formToolbarActionRegistry.get(toolbarAction.type))(
+        this.formStore,
+        this,
+        router,
+        undefined,
+        toolbarAction.options ?? {},
+        resourceStore,
+      ));
   }
 
   componentDidMount() {
@@ -93,12 +118,14 @@ class SettingsDocument extends React.Component {
 
   componentDidUpdate() {
     this.attachScrollSpy();
+    this.jumpToRequestedSection();
   }
 
   componentWillUnmount() {
     this.snapshotDisposer?.();
     this.routeHookDisposer?.();
     this.scrollTarget?.removeEventListener('scroll', this.spy);
+    this.toolbarActions.forEach((toolbarAction) => toolbarAction.destroy());
     this.formStore.destroy();
   }
 
@@ -117,6 +144,19 @@ class SettingsDocument extends React.Component {
       (merged, provider) => ({ ...merged, ...provider(data, '', this.formInspector) }),
       { ...data },
     );
+  }
+
+  /** The overview's *Change* asked for a section: jump there once the document is drawn. */
+  jumpToRequestedSection() {
+    if (this.jumped || !this.schema || this.formStore.loading) {
+      return;
+    }
+    this.jumped = true;
+    const requested = takeOpenRequestAmong(this.sections.map((section) => section.key));
+    const id = requested === null ? null : requestedSectionId(this.sections, requested);
+    if (id) {
+      window.requestAnimationFrame(() => this.jumpTo(id));
+    }
   }
 
   snapshot = action(() => {
@@ -198,6 +238,9 @@ class SettingsDocument extends React.Component {
 
   setServerError = action((error) => {
     this.serverError = error;
+    if (error === null) {
+      this.errors.splice(0, this.errors.length);
+    }
   });
 
   checkDirtyBeforeNavigation = action((route, attributes, updateRouteMethod) => {
@@ -230,11 +273,12 @@ class SettingsDocument extends React.Component {
     this.showDirtyWarning = false;
   });
 
-  renderSection(section, index) {
+  renderSection(section, index, notes) {
     const id = sectionId(section, index);
     const headingId = `${id}-title`;
     const data = this.conditionData;
-    const readOnly = isReadOnly(section, this.formStore.data);
+    const readOnly = !this.canSave || isReadOnly(section, this.formStore.data);
+    const addons = (typeof section.key === 'string' ? extensionOf(section.key)?.addons : null) ?? {};
     const visible = section.fields.filter((field) => isVisible(field, data, evaluate));
     if (visible.length === 0 && !section.title) {
       return null;
@@ -269,6 +313,8 @@ class SettingsDocument extends React.Component {
         dependent: typeof field.visibleCondition === 'string' && field.visibleCondition !== '',
         error: this.formStore.errors?.[field.name],
         serverError: this.serverError?.field === field.name ? this.serverError.message : null,
+        note: readOnly ? null : notes[field.name] ?? null,
+        Addon: addons[field.name] ?? null,
       });
     })));
   }
@@ -289,7 +335,10 @@ class SettingsDocument extends React.Component {
       }
     }
     const changed = this.changed;
-    const entries = indexEntries(this.sections, { changed, errors, summaries: this.formStore.data._summaries });
+    const data = toJS(this.formStore.data);
+    const summaries = liveSummaries(this.sections, data, data._summaries, extensionOf);
+    const notes = fieldNotes(this.sections, data, extensionOf);
+    const entries = indexEntries(this.sections, { changed, errors, summaries });
     const state = saveState(changed.size);
 
     return h('div', { ref: this.root },
@@ -297,9 +346,12 @@ class SettingsDocument extends React.Component {
       h('div', { className: 'yh-doc' },
         h(SettingsIndex, { entries, current: this.current ?? entries[0]?.id, onJump: this.jumpTo }),
         h('div', null,
-          h('p', { className: 'yh-status', role: 'status', 'aria-live': 'polite', 'data-dirty': changed.size > 0 ? 'true' : 'false' },
-            translate(state.key, state.parameters)),
-          this.sections.map((section, index) => this.renderSection(section, index)))),
+          this.canSave
+            ? h('p', { className: 'yh-status', role: 'status', 'aria-live': 'polite', 'data-dirty': changed.size > 0 ? 'true' : 'false' },
+              translate(state.key, state.parameters))
+            : null,
+          this.sections.map((section, index) => this.renderSection(section, index, notes)))),
+      this.toolbarActions.map((toolbarAction, index) => toolbarAction.getNode(index)),
       h(Dialog, {
         cancelText: translate('sulu_admin.cancel'),
         confirmText: translate('sulu_admin.confirm'),
@@ -314,8 +366,16 @@ class SettingsDocument extends React.Component {
 export default withToolbar(observer(SettingsDocument), function () {
   const changed = this.schema ? this.changed.size : 0;
   const saving = this.formStore.saving;
+  const others = this.toolbarActions
+    .map((toolbarAction) => toolbarAction.getToolbarItemConfig())
+    .filter((item) => item != null);
+
+  if (!this.canSave) {
+    return { errors: this.errors, items: others };
+  }
 
   return {
+    errors: this.errors,
     items: [
       {
         type: 'button',
@@ -331,6 +391,7 @@ export default withToolbar(observer(SettingsDocument), function () {
         icon: 'su-process',
         onClick: this.undo,
       }] : []),
+      ...others,
     ],
   };
 });

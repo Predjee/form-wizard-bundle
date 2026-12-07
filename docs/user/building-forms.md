@@ -21,14 +21,19 @@ existing form as well. The tabs follow the work: steps and fields, settings, mai
 
 ## Form settings
 
-The *Settings* tab holds what applies to the whole form, grouped by task:
+The *Settings* tab holds what applies to the whole form, grouped by task, as one page. The list on the left names
+every part with a sentence on how it stands, marks parts you changed or that have an error, and jumps to a part when
+you click it. *Save* is only on while something changed, *Undo changes* goes back to what was saved, and a refused save
+marks the field and its part and puts the cursor in it. Some settings say what they will do beside the field, such
+as keeping answers forever or a closing date that has passed. Without edit permission the page only reads.
 
 - **General:** title, **status** (*Draft* or *Online*) and **language**. A new form starts as a draft and can only go
   online once it has a question. A draft form shows nothing on the website and accepts no submissions; submissions stay. A form has one language: everything you type is stored once, not per Sulu
   locale, and mails sent in the background use that language. For a site in two languages, create one form per
   language. Why: [ADR 001](../adr/001-one-language-per-form.md).
 - **Registering:** *Limit the number of registrations* and *Close the form on a date*, each a switch that shows its
-  value when you turn it on, and the *Message when full or closed* once either is on, see
+  value when you turn it on (the maximum says how many places are taken), and the *Message when full or closed*
+  once either is on, see
   [Capacity](#capacity-and-closing-date).
 - **After sending:** the success screen (title and message), *Send people to another page after sending* with the page
   to go to, and whether visitors see a summary. Empty texts use standard texts.
@@ -36,6 +41,7 @@ The *Settings* tab holds what applies to the whole form, grouped by task:
   fill in. Turning a switch off removes its value when you save.
 - **Privacy & security:** how long submissions are kept, see [Retention](submissions.md#retention-and-purging), and
   *Ask for a captcha*.
+- **Advanced** and **Connections** are listed apart, under *For administrators*.
 - **Advanced:** the render variant and the text of the submit button. Only needed when your website shows the form
   differently.
 - **Connections:** send every registration to another system, see [Integrations](integrations.md). Only shown when

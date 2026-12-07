@@ -73,7 +73,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     {
         $section->title('yiggle_hive.webhook.settings.title')
             ->help('yiggle_hive.webhook.settings.info')
-            ->collapsed();
+            ->technical();
         $section->field('webhooks', 'fw_webhooks');
     }
 
@@ -149,7 +149,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
                 continue;
             }
             if (! WebhookUrlPolicy::isAllowed($url)) {
-                throw new InvalidWizardDefinition(\sprintf('"%s" cannot be used for a webhook: use an https address on the internet.', $url));
+                throw new InvalidWizardDefinition(\sprintf('"%s" cannot be used for a webhook: use an https address on the internet.', $url), property: 'webhooks');
             }
 
             $events = [];
@@ -160,7 +160,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
                 }
             }
             if ($events === []) {
-                throw new InvalidWizardDefinition(\sprintf('Choose when the webhook "%s" is called.', $url));
+                throw new InvalidWizardDefinition(\sprintf('Choose when the webhook "%s" is called.', $url), property: 'webhooks');
             }
 
             $id = \is_string($row['id'] ?? null) && isset($secrets[$row['id']]) ? $row['id'] : Uuid::v7()->toRfc4122();

@@ -26,7 +26,6 @@ yiggle_hive:
       steps: 'Steps & fields'
       settings: 'Settings'
       email: Emails
-      settings_preview: 'Settings (new)'
     overview:
       status_title: 'Status'
       closes_on: 'Open until {date}'
@@ -76,6 +75,7 @@ yiggle_hive:
       registering:
         title: 'Registering'
         info: 'Limit how many people can register and until when.'
+        closing_passed: 'This date has passed: nobody can register any more.'
       after_sending:
         title: 'After sending'
         info: 'What visitors see once they have sent the form.'
@@ -83,6 +83,7 @@ yiggle_hive:
       privacy:
         title: 'Privacy & security'
         info: 'How long submissions are kept and how the form is protected against spam.'
+        never_delete: 'Answers are never deleted on their own. Remove personal data yourself once you no longer need it.'
         summary: '{retention, select, forever {Answers kept forever} other {Answers kept {months, plural, one {# month} other {# months}}}} · {captcha, select, on {captcha on} other {no captcha}}'
       advanced:
         title: 'Advanced'

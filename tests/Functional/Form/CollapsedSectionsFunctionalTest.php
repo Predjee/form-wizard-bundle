@@ -55,6 +55,7 @@ final class CollapsedSectionsFunctionalTest extends FunctionalTestCase
                 'retention' => 'months',
                 'months' => 6,
                 'captcha' => 'off',
+                'siteMonths' => 0,
             ],
         ], $summaries['form.privacy']);
     }

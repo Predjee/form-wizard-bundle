@@ -4,7 +4,7 @@
 > **What you will know:** what the *Overview* tab shows and what each warning asks you to do.
 
 An existing form opens on its **Overview** tab. It only reads: every *Fix* and *Change* takes you to the tab where you
-change that part, and opens the right section there. You only see the parts your role allows; for example, the latest
+change that part, and opens the right section there; on the *Settings* tab it scrolls to that section. You only see the parts your role allows; for example, the latest
 submissions need `VIEW` on `yiggle.hive.submissions`.
 
 ## What it shows

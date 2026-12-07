@@ -34,7 +34,7 @@ export function summaryOf(summaries, section) {
   return { key: summary.key, parameters };
 }
 
-// A section another view asked to open (the overview's *Change*); its toggle takes the request once it mounts.
+// A section another view asked to open (the overview's *Change*): a toggle opens, the settings document jumps to it.
 let requestedSection = null;
 
 export function requestOpen(section) {
@@ -49,4 +49,15 @@ export function takeOpenRequest(section) {
   requestedSection = null;
 
   return true;
+}
+
+/** The requested section when it is one of `sections` (the settings document jumps to it); the request is used up. */
+export function takeOpenRequestAmong(sections) {
+  if (requestedSection === null || !sections.includes(requestedSection)) {
+    return null;
+  }
+  const section = requestedSection;
+  requestedSection = null;
+
+  return section;
 }

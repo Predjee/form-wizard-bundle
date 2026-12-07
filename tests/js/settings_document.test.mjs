@@ -4,10 +4,13 @@ import {
   changedSections,
   currentSection,
   errorSections,
+  fieldNotes,
   indexEntries,
   isReadOnly,
   isSwitch,
   isVisible,
+  liveSummaries,
+  requestedSectionId,
   saveState,
   sectionId,
   serverErrorTarget,
@@ -153,4 +156,45 @@ test('a field is found in the Sulu schema inside its section', () => {
   assert.deepEqual(suluEntryOf(schema, 'title'), { type: 'text_line' });
   assert.equal(suluEntryOf(schema, 'general'), null);
   assert.equal(suluEntryOf(null, 'title'), null);
+});
+
+test('a client formula replaces the server summary while it gives a sentence', () => {
+  const server = { 'form.general': { key: 'server.general', parameters: { a: 1 } }, 'webhook.webhooks': { key: 'server.hooks', parameters: {} } };
+  const extensions = {
+    'form.general': { summary: (data, own) => ({ key: 'client.general', parameters: { status: data.status, was: own.key } }) },
+    'commerce.invoices': { summary: () => null },
+  };
+  const summaries = liveSummaries(sections, { status: 'online' }, server, (key) => extensions[key] ?? null);
+
+  assert.deepEqual(summaries['form.general'], { key: 'client.general', parameters: { status: 'online', was: 'server.general' } });
+  assert.equal(summaries['webhook.webhooks'].key, 'server.hooks');
+  assert.equal('commerce.invoices' in summaries, false);
+});
+
+test('a formula that throws keeps the server summary', () => {
+  const server = { 'form.general': { key: 'server.general', parameters: {} } };
+  const summaries = liveSummaries(sections, {}, server, () => ({ summary: () => { throw new Error('broken'); } }));
+
+  assert.equal(summaries['form.general'].key, 'server.general');
+  assert.deepEqual(liveSummaries(sections, {}, null, () => null), {});
+});
+
+test('notes are collected per field, with an unknown tone read as info', () => {
+  const now = new Date('2026-12-07T12:00:00');
+  const extensions = {
+    'form.general': { notes: (data, at) => ({ closesAt: { tone: 'attention', key: 'past', parameters: { at: at.getFullYear() } }, status: { tone: 'loud', key: 'draft' } }) },
+    'commerce.invoices': { notes: () => { throw new Error('broken'); } },
+  };
+  const notes = fieldNotes(sections, {}, (key) => extensions[key] ?? null, now);
+
+  assert.deepEqual(notes, {
+    closesAt: { tone: 'attention', key: 'past', parameters: { at: 2026 } },
+    status: { tone: 'info', key: 'draft', parameters: {} },
+  });
+});
+
+test('a requested section is found by key when it has a title', () => {
+  assert.equal(requestedSectionId(sections, 'webhook.webhooks'), 'section-webhook-webhooks');
+  assert.equal(requestedSectionId(sections, 'form.unknown'), null);
+  assert.equal(requestedSectionId([{ key: 'loose', title: null, fields: [] }], 'loose'), null);
 });

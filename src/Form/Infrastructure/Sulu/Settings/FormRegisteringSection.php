@@ -121,7 +121,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
         try {
             return new \DateTimeImmutable($value);
         } catch (\Exception) {
-            throw new InvalidWizardDefinition(\sprintf('"%s" is not a valid date and time.', $value));
+            throw new InvalidWizardDefinition(\sprintf('"%s" is not a valid date and time.', $value), property: 'openUntil');
         }
     }
 }

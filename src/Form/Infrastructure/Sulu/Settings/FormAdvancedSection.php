@@ -57,7 +57,7 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
     {
         $section->colspan(6)->title('yiggle_hive.form.settings.advanced.title')
             ->help('yiggle_hive.form.settings.advanced.info')
-            ->collapsed();
+            ->technical();
         $section->singleSelect('renderVariant', 'yiggle_hive.form.render_variant')
             ->choicesFrom(RenderVariantProviderValuesProvider::class);
         $section->text('submitLabel', 'yiggle_hive.form.submit_label');
@@ -91,7 +91,7 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
         $variant = $values->string('renderVariant');
         if ($variant !== null) {
             $form->setRenderVariant(WizardRenderVariant::tryFrom($variant)
-                ?? throw new InvalidWizardDefinition(\sprintf('"%s" is not a form layout.', $variant)));
+                ?? throw new InvalidWizardDefinition(\sprintf('"%s" is not a form layout.', $variant), property: 'renderVariant'));
         }
         if ($values->has('submitLabel')) {
             $form->setCompletionMessages($form->getCompletionMessages()->withSubmitLabel($values->string('submitLabel')));

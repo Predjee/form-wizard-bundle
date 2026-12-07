@@ -2,6 +2,7 @@ import React from 'react';
 import { fieldRegistry } from 'sulu-admin-bundle/containers';
 import { translate } from 'sulu-admin-bundle/utils';
 import ChoiceCards from '../ui/ChoiceCards';
+import Note from '../ui/Note';
 import Switch from '../ui/Switch';
 import { isSwitch, toSchemaOptions } from './documentModel';
 
@@ -26,14 +27,16 @@ function choicesOf(field, suluEntry) {
 
 /**
  * One setting: our own switch, checkbox and choice cards, any other type through its Sulu field component with the
- * label, help and error around it. Read-only fields stay visible and say nothing they cannot do.
+ * label, help and error around it, and below it a consequence note and a context's add-on. Read-only fields stay
+ * visible and say nothing they cannot do.
  */
-export default function SettingsField({ field, suluEntry, formStore, formInspector, router, disabled, dependent, error, serverError }) {
+export default function SettingsField({ field, suluEntry, formStore, formInspector, router, disabled, dependent, error, serverError, note, Addon }) {
   const id = fieldId(field.name);
   const helpId = field.help ? `${id}-help` : undefined;
   const errorText = serverError ?? clientErrorText(error);
   const errorId = errorText ? `${id}-error` : undefined;
-  const describedBy = [helpId, errorId].filter(Boolean).join(' ') || undefined;
+  const noteId = note ? `${id}-note` : undefined;
+  const describedBy = [helpId, errorId, noteId].filter(Boolean).join(' ') || undefined;
   const value = formStore.data[field.name];
   const change = (next) => {
     formStore.change(field.name, next);
@@ -42,6 +45,11 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   const className = `yh-field${dependent ? ' yh-field--dependent' : ''}`;
   const style = { gridColumn: `span ${Math.min(12, Math.max(1, field.width || 12))}` };
   const errorLine = errorText ? h('p', { id: errorId, className: 'yh-error' }, errorText) : null;
+  const after = [
+    errorLine,
+    note ? h(Note, { key: 'note', id: noteId, tone: note.tone }, translate(note.key, note.parameters)) : null,
+    Addon ? h(Addon, { key: 'addon', formStore, router, value }) : null,
+  ];
 
   if (isSwitch(field) || field.type === 'checkbox') {
     const labelId = `${id}-label`;
@@ -55,14 +63,14 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
         h('span', { className: 'yh-switch-row__text', onClick: () => !disabled && change(!value) },
           h('strong', { id: labelId }, field.label),
           field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null)),
-      errorLine);
+      ...after);
   }
 
   if (field.options?.display === 'cards') {
     return h('div', { className, style, 'data-field': field.name },
       h(ChoiceCards, { name: field.name, legend: field.label, value, choices: choicesOf(field, suluEntry), disabled, describedBy, onChange: change }),
       field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null,
-      errorLine);
+      ...after);
   }
 
   let FieldType;
@@ -96,7 +104,7 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
         value,
       })),
     field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null,
-    errorLine);
+    ...after);
 }
 
 export { fieldId };

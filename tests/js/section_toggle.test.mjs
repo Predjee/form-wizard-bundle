@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hasFieldErrors, isOpen, opensForSaveError, sectionKeysOf, summaryOf } from '../../assets/admin/shared/sectionToggleState.js';
+import { hasFieldErrors, isOpen, opensForSaveError, requestOpen, sectionKeysOf, summaryOf, takeOpenRequestAmong } from '../../assets/admin/shared/sectionToggleState.js';
 
 const fields = { value: [{ name: 'retentionMonths', value: 'retentionMonths' }, { name: 'honeypot', value: 'honeypot' }] };
 
@@ -42,4 +42,11 @@ test('the summary of the section is read from the resource', () => {
   assert.deepEqual(summaryOf(summaries, 'form.advanced').parameters, {});
   assert.equal(summaryOf(summaries, 'mail.sender'), null);
   assert.equal(summaryOf(undefined, 'form.privacy'), null);
+});
+
+test('the settings document takes a request only for one of its sections', () => {
+  requestOpen('form.privacy');
+  assert.equal(takeOpenRequestAmong(['form.general']), null);
+  assert.equal(takeOpenRequestAmong(['form.general', 'form.privacy']), 'form.privacy');
+  assert.equal(takeOpenRequestAmong(['form.privacy']), null);
 });

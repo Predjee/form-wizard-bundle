@@ -26,7 +26,6 @@ yiggle_hive:
       steps: 'Stappen & velden'
       settings: 'Instellingen'
       email: E-mails
-      settings_preview: 'Instellingen (nieuw)'
     overview:
       status_title: 'Status'
       closes_on: 'Open tot {date}'
@@ -76,6 +75,7 @@ yiggle_hive:
       registering:
         title: 'Inschrijven'
         info: 'Beperk hoeveel mensen zich kunnen inschrijven en tot wanneer.'
+        closing_passed: 'Deze datum is voorbij: niemand kan zich nog inschrijven.'
       after_sending:
         title: 'Na het versturen'
         info: 'Wat bezoekers zien nadat ze het formulier hebben verstuurd.'
@@ -83,6 +83,7 @@ yiggle_hive:
       privacy:
         title: 'Privacy & beveiliging'
         info: 'Hoe lang inzendingen bewaard blijven en hoe het formulier tegen spam is beschermd.'
+        never_delete: 'Antwoorden worden nooit vanzelf verwijderd. Verwijder persoonsgegevens zelf zodra je ze niet meer nodig hebt.'
         summary: '{retention, select, forever {Antwoorden blijven altijd bewaard} other {Antwoorden blijven {months, plural, one {# maand} other {# maanden}} bewaard}} · {captcha, select, on {captcha aan} other {geen captcha}}'
       advanced:
         title: 'Geavanceerd'

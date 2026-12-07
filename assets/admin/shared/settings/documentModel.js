@@ -183,3 +183,61 @@ export function suluEntryOf(schema, name) {
 
   return null;
 }
+
+const isSummary = (summary) => typeof summary?.key === 'string' && summary.key !== '';
+
+/**
+ * The summaries the index shows, keyed by section key: a section's client formula while it gives a sentence,
+ * otherwise the server's. A formula that throws falls back to the server's sentence.
+ *
+ * @param {(sectionKey: string) => ({summary?: Function}|null)} extensionOf
+ */
+export function liveSummaries(sections, data, serverSummaries, extensionOf) {
+  const server = serverSummaries !== null && typeof serverSummaries === 'object' ? serverSummaries : {};
+  const summaries = { ...server };
+  sections.forEach((section) => {
+    const formula = typeof section?.key === 'string' ? extensionOf(section.key)?.summary : undefined;
+    if (typeof formula !== 'function') {
+      return;
+    }
+    try {
+      const summary = formula(data ?? {}, summaryOf(server, section));
+      if (isSummary(summary)) {
+        summaries[section.key] = summary;
+      }
+    } catch {
+      // The server's sentence stays.
+    }
+  });
+
+  return summaries;
+}
+
+/** Consequence notes of every section, keyed by field name; a section whose notes throw adds none. */
+export function fieldNotes(sections, data, extensionOf, now = new Date()) {
+  const notes = {};
+  sections.forEach((section) => {
+    const notesOf = typeof section?.key === 'string' ? extensionOf(section.key)?.notes : undefined;
+    if (typeof notesOf !== 'function') {
+      return;
+    }
+    try {
+      Object.entries(notesOf(data ?? {}, now) ?? {}).forEach(([name, note]) => {
+        if (isSummary(note)) {
+          notes[name] = { tone: note.tone === 'attention' ? 'attention' : 'info', key: note.key, parameters: note.parameters ?? {} };
+        }
+      });
+    } catch {
+      // A note is a hint; without it the setting still works.
+    }
+  });
+
+  return notes;
+}
+
+/** The key of the requested section when it is on this document, so the document can jump to it. */
+export function requestedSectionId(sections, requestedKey) {
+  const index = sections.findIndex((section) => section.key === requestedKey && typeof section.title === 'string' && section.title !== '');
+
+  return index === -1 ? null : sectionId(sections[index], index);
+}

@@ -106,6 +106,8 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
             'retention' => $months === 0 ? 'forever' : 'months',
             'months' => $months,
             'captcha' => $form->isCaptchaEnabled() ? 'on' : 'off',
+            // Lets the admin recompute the sentence while the editor picks the site default.
+            'siteMonths' => $this->siteRetentionMonths ?? 0,
         ]);
     }
 

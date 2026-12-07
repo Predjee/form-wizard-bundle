@@ -129,7 +129,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
             $choice === null => $current,
             $choice === FormLocaleValuesProvider::DEFAULT, trim($choice) === '' => null,
             preg_match('/^[a-z]{2,3}(?:_[a-z0-9]{2,8})*$/i', $choice) === 1 => $choice,
-            default => throw new InvalidWizardDefinition(\sprintf('"%s" is not a language.', $choice)),
+            default => throw new InvalidWizardDefinition(\sprintf('"%s" is not a language.', $choice), property: 'locale'),
         };
     }
 }
