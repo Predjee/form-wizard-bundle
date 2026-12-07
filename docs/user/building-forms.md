@@ -296,8 +296,9 @@ country. To also check it in the EU VAT register, turn on the check in the shop 
 
 ### Discount codes
 
-Manage codes under *Yiggle Form Wizard > Forms > Discount codes*: an amount or percentage, from/until, a maximum number
-of uses and optionally only certain forms. Switch on **Show a discount code field** on the form's *Payment* tab to add
+Manage codes under *Yiggle Form Wizard > Forms > Discount codes*: an amount or percentage (two cards to choose from),
+from/until, a maximum number of uses and optionally only certain forms; the form picker only offers forms you may
+edit. Switch on **Show a discount code field** on the form's *Payment* tab to add
 the field to its last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
 codes all get the same message. A use counts when the submission is paid or completed without payment.
 

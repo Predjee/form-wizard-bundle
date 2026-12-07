@@ -94,6 +94,25 @@ final class ContextAdminsTest extends TestCase
         self::assertSame([], $this->toolbarActions($this->views($this->denying(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT))[$details]));
     }
 
+    public function testDiscountDetailsAreSettingsDocumentsAndAddViewsOpenTheEditView(): void
+    {
+        $views = $this->views();
+
+        foreach ([
+            CommerceAdminKeys::DISCOUNT_ADD_VIEW => CommerceAdminKeys::DISCOUNT_EDIT_VIEW,
+            CommerceAdminKeys::SERIES_ADD_VIEW => CommerceAdminKeys::SERIES_EDIT_VIEW,
+        ] as $add => $edit) {
+            self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$add . '.details']->getType());
+            self::assertSame($edit, $views[$add . '.details']->getOption('editView'));
+            self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[$edit . '.details']->getType());
+        }
+        self::assertSame(
+            ['sulu_admin.save', 'sulu_admin.delete', CommerceAdminKeys::DOWNLOAD_CODES_ACTION],
+            $this->toolbarActions($views[CommerceAdminKeys::SERIES_EDIT_VIEW . '.details']),
+        );
+        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $views[CommerceAdminKeys::SERIES_CODE_EDIT_VIEW . '.details']->getType());
+    }
+
     public function testShopSettingsDoNotNeedThePaymentPermission(): void
     {
         $parent = $this->navigation($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));

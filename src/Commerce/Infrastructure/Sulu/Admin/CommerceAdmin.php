@@ -10,6 +10,7 @@ use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItem;
 use Sulu\Bundle\AdminBundle\Admin\Navigation\NavigationItemCollection;
 use Sulu\Bundle\AdminBundle\Admin\View\ToolbarAction;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
+use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
@@ -132,18 +133,14 @@ final class CommerceAdmin extends Admin
                 $actions[] = new ToolbarAction('sulu_admin.delete');
             }
 
-            $details = $this->viewBuilderFactory->createFormViewBuilder($view . '.details', '/details');
-            if ($view === CommerceAdminKeys::DISCOUNT_ADD_VIEW) {
-                $details->setEditView(CommerceAdminKeys::DISCOUNT_EDIT_VIEW);
-            }
-            $viewCollection->add(
-                $details
-                    ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
-                    ->setFormKey(CommerceAdminKeys::FORM_DISCOUNT_CODE)
-                    ->setTabTitle('sulu_admin.details')
-                    ->addToolbarActions($actions)
-                    ->setParent($view)
-            );
+            $viewCollection->add($this->document(
+                $view . '.details',
+                CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES,
+                CommerceAdminKeys::FORM_DISCOUNT_CODE,
+                $actions,
+                $view,
+                $view === CommerceAdminKeys::DISCOUNT_ADD_VIEW ? CommerceAdminKeys::DISCOUNT_EDIT_VIEW : null,
+            ));
         }
 
         $this->configureSeries($viewCollection, $canEdit);
@@ -204,18 +201,14 @@ final class CommerceAdmin extends Admin
                 $actions[] = new ToolbarAction(CommerceAdminKeys::DOWNLOAD_CODES_ACTION);
             }
 
-            $details = $this->viewBuilderFactory->createFormViewBuilder($view . '.details', '/details');
-            if ($view === CommerceAdminKeys::SERIES_ADD_VIEW) {
-                $details->setEditView(CommerceAdminKeys::SERIES_EDIT_VIEW);
-            }
-            $viewCollection->add(
-                $details
-                    ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES)
-                    ->setFormKey($formKey)
-                    ->setTabTitle('sulu_admin.details')
-                    ->addToolbarActions($actions)
-                    ->setParent($view)
-            );
+            $viewCollection->add($this->document(
+                $view . '.details',
+                CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES,
+                $formKey,
+                $actions,
+                $view,
+                $view === CommerceAdminKeys::SERIES_ADD_VIEW ? CommerceAdminKeys::SERIES_EDIT_VIEW : null,
+            ));
         }
 
         $viewCollection->add(
@@ -241,15 +234,13 @@ final class CommerceAdmin extends Admin
                 ->setOption('backView', CommerceAdminKeys::SERIES_LIST_VIEW)
                 ->setOption('titleProperty', 'code')
         );
-        $viewCollection->add(
-            $this->viewBuilderFactory
-                ->createFormViewBuilder(CommerceAdminKeys::SERIES_CODE_EDIT_VIEW . '.details', '/details')
-                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
-                ->setFormKey(CommerceAdminKeys::FORM_SERIES_CODE)
-                ->setTabTitle('sulu_admin.details')
-                ->addToolbarActions($canEdit ? [new ToolbarAction('sulu_admin.save')] : [])
-                ->setParent(CommerceAdminKeys::SERIES_CODE_EDIT_VIEW)
-        );
+        $viewCollection->add($this->document(
+            CommerceAdminKeys::SERIES_CODE_EDIT_VIEW . '.details',
+            CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES,
+            CommerceAdminKeys::FORM_SERIES_CODE,
+            $canEdit ? [new ToolbarAction('sulu_admin.save')] : [],
+            CommerceAdminKeys::SERIES_CODE_EDIT_VIEW,
+        ));
     }
 
     /**
@@ -302,6 +293,24 @@ final class CommerceAdmin extends Admin
                     ->setParent(CommerceAdminKeys::SHOP_SETTINGS_VIEW)
             );
         }
+    }
+
+    /**
+     * The details tab of a code or series as a settings document (ADR 024); an add view opens `$editView` once saved.
+     *
+     * @param list<ToolbarAction> $toolbarActions
+     */
+    private function document(string $name, string $resourceKey, string $formKey, array $toolbarActions, string $parent, ?string $editView = null): ViewBuilderInterface
+    {
+        $builder = $this->viewBuilderFactory
+            ->createViewBuilder($name, '/details', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+            ->setOption('tabTitle', 'sulu_admin.details')
+            ->setOption('resourceKey', $resourceKey)
+            ->setOption('formKey', $formKey)
+            ->setOption('toolbarActions', $toolbarActions)
+            ->setParent($parent);
+
+        return $editView === null ? $builder : $builder->setOption('editView', $editView);
     }
 
     private function canForm(string $permission): bool

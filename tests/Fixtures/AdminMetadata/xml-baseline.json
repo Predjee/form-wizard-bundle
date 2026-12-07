@@ -723,13 +723,19 @@
                     "kind": "field",
                     "label": "yiggle_hive.commerce.discount_codes.type",
                     "description": null,
-                    "colspan": 6,
+                    "colspan": 12,
                     "visibleCondition": null,
                     "disabledCondition": null,
                     "type": "single_select",
                     "required": true,
                     "defaultType": null,
                     "options": [
+                        {
+                            "name": "display",
+                            "type": "string",
+                            "value": "cards",
+                            "title": null
+                        },
                         {
                             "name": "default_value",
                             "type": "string",
@@ -845,7 +851,21 @@
                     "type": "wizard_selection",
                     "required": false,
                     "defaultType": null,
-                    "options": [],
+                    "options": [
+                        {
+                            "name": "request_parameters",
+                            "type": "collection",
+                            "value": [
+                                {
+                                    "name": "editable",
+                                    "type": null,
+                                    "value": "true",
+                                    "title": null
+                                }
+                            ],
+                            "title": null
+                        }
+                    ],
                     "types": []
                 }
             ],

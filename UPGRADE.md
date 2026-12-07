@@ -253,7 +253,7 @@ tab loses that change; add a settings section in PHP instead. The same holds for
 `yiggle_hive.commerce.payment.visitors`, `.pay`, `.do_not_pay`, `.amount` and `.provider` are now standalone labels
 instead of parts of a sentence; a host that overrides them should reword its override. The shop settings
 (`CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details'`) follow too; their VAT status uses the new label
-`yiggle_hive.commerce.shop_settings.vat.charges`. Errors of the general, registering, advanced and
+`yiggle_hive.commerce.shop_settings.vat.charges`. So do the details of discount codes, series and series codes. Errors of the general, registering, advanced and
 connection settings now carry `property`.
 
 **Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form

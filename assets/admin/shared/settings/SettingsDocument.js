@@ -73,7 +73,8 @@ function scrollParent(element) {
  * of the surrounding tabs, its form store for changes, validation and saving. This view draws the sections from the
  * settings schema and owns the save flow. Route options: `formKey` (the screen), `resourceKey` and `toolbarActions`
  * as on Sulu's form view: `sulu_admin.save` turns on saving, any other action comes from Sulu's form toolbar action
- * registry. Without `sulu_admin.save` the document is read-only.
+ * registry. Without `sulu_admin.save` the document is read-only. An add view names its `editView`, opened with the
+ * new id after the first save.
  */
 class SettingsDocument extends React.Component {
   constructor(props) {
@@ -229,10 +230,16 @@ class SettingsDocument extends React.Component {
   save = () => {
     this.setServerError(null);
 
+    const { resourceStore, router } = this.props;
+    const { editView } = router.route.options;
+
     return this.formStore.save()
       .then(() => {
         this.snapshot();
         snackbarStore.add({ type: 'success', text: t('saved') }, 4000);
+        if (editView && resourceStore.id) {
+          router.navigate(editView, { id: resourceStore.id, locale: resourceStore.locale?.get() });
+        }
       })
       .catch((error) => {
         const target = error && typeof error === 'object' ? serverErrorTarget(this.sections, error) : null;

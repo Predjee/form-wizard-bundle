@@ -25,7 +25,8 @@ final class DiscountCodeSeriesTerms
     {
         $form->text('name', self::SERIES . 'name')->colspan(6)->required()->help(self::SERIES . 'name_info');
         $form->checkbox('active', self::CODE . 'active')->colspan(6)->param('default_value', true);
-        $form->singleSelect('type', self::CODE . 'type')->colspan(6)->required()
+        $form->singleSelect('type', self::CODE . 'type')->required()
+            ->param('display', 'cards')
             ->defaultValue('percentage')
             ->choices([
                 'percentage' => self::CODE . 'type_percentage',
@@ -36,6 +37,9 @@ final class DiscountCodeSeriesTerms
             ->param('step', '0.01');
         $form->dateTime('validFrom', self::CODE . 'valid_from')->colspan(6);
         $form->dateTime('validUntil', self::CODE . 'valid_until')->colspan(6);
-        $form->field('forms', 'wizard_selection', self::CODE . 'forms')->help(self::CODE . 'forms_info');
+        $form->field('forms', 'wizard_selection', self::CODE . 'forms')->help(self::CODE . 'forms_info')
+            ->paramList('request_parameters', [
+                'editable' => 'true',
+            ]);
     }
 }

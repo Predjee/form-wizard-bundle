@@ -78,7 +78,8 @@ final class WizardFormAdminController extends AbstractController implements Secu
     }
 
     /**
-     * Lists the forms of one kind (`?kind=`), the bundle's own forms by default.
+     * Lists the forms of one kind (`?kind=`), the bundle's own forms by default; `?editable=1` leaves out forms the
+     * editor may only view, for pickers that link something to a form.
      */
     #[Route('', name: 'hive_forms_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
@@ -99,6 +100,9 @@ final class WizardFormAdminController extends AbstractController implements Secu
         $listBuilder->where($fieldDescriptors['trashedAt'], null);
         $listBuilder->where($fieldDescriptors['kind'], $kind);
         $denied = $this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
+        if ($request->query->getBoolean('editable')) {
+            $denied = array_values(array_unique([...$denied, ...$this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)]));
+        }
         if ($denied !== []) {
             $listBuilder->notIn($fieldDescriptors['id'], $denied);
         }
