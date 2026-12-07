@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-02)
+Accepted (2026-12-02). Rendering through Sulu's form view superseded by [ADR 024](024-own-settings-screens.md) (2026-12-07).
 
 ## Context
 

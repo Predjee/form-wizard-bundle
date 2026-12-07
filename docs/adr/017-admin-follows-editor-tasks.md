@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-02)
+Accepted (2026-12-02). Point 3 (collapsed sections with a toggle field) superseded by [ADR 024](024-own-settings-screens.md) (2026-12-07).
 
 Replaces point 1 of [ADR 015](015-settings-screens-for-editors.md) (the tab list); its other points stay.
 
