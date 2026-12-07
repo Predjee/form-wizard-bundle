@@ -10,6 +10,7 @@ use Symfony\Component\Form\Flow\ButtonFlowInterface;
 use Symfony\Component\Form\Flow\FormFlowInterface;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -132,7 +133,7 @@ final readonly class WizardRuntime
             if (! $this->passesCaptcha($request, $wizard)) {
                 $this->logger->warning('Form wizard: captcha failed, submission not processed.', [
                     'wizard' => $id,
-                    'ip' => $request->getClientIp(),
+                    'network' => self::network($request),
                 ]);
                 $flow->addError(new FormError($this->translator?->trans('yiggle_hive.submission.validation.captcha', [], 'yiggle_hive') ?? 'Please confirm that you are not a robot.'));
 
@@ -154,7 +155,7 @@ final readonly class WizardRuntime
                 $this->logger->warning('Form wizard: submission blocked as spam.', [
                     'wizard' => $id,
                     'reason' => $suspicion,
-                    'ip' => $request->getClientIp(),
+                    'network' => self::network($request),
                 ]);
                 $flow->getConfig()->getDataStorage()->clear();
                 $this->prefill->forget($request, $wizard);
@@ -253,7 +254,7 @@ final readonly class WizardRuntime
     {
         $this->logger->warning('Form wizard: rate limit reached, request not processed.', [
             'wizard' => $id,
-            'ip' => $request->getClientIp(),
+            'network' => self::network($request),
         ]);
         $flow->addError(new FormError($this->translator?->trans('yiggle_hive.submission.validation.rate_limited', [], 'yiggle_hive') ?? 'Too many submissions, please try again later.'));
 
@@ -424,5 +425,15 @@ final readonly class WizardRuntime
         $later = \array_slice($steps, (int) array_search($submittedStep, $steps, true) + 1);
 
         return $later !== [] && array_all($later, static fn (string $step): bool => ! $visibility->isStepVisible($step));
+    }
+
+    /**
+     * The visitor's network without the host part: enough to spot abuse from one place, not personal data in logs.
+     */
+    private static function network(Request $request): ?string
+    {
+        $ip = $request->getClientIp();
+
+        return $ip === null ? null : IpUtils::anonymize($ip);
     }
 }

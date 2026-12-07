@@ -117,6 +117,8 @@ updating; [UPGRADE.md](UPGRADE.md) has every step. From this release on the bund
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-10-yiggle-hive).
 
 ### Fixed
+- The CSV download of a discount code series (used without PhpSpreadsheet) now guards every cell against spreadsheet formulas, like the submissions export.
+- Logs no longer hold visitors' IP addresses: the payment webhook leaves it out, and spam and rate-limit warnings log the network only (last part zeroed).
 - The receipt beside the form stays in view again while scrolling a long step on wide screens; the card no longer clips it with `overflow: hidden`.
 - The container builds again when `SuluAdminBundle` is registered before this bundle in `config/bundles.php`: the `yiggle_form_wizard.model.*.class` parameters that the prepended `sulu_admin` configuration reads are now set while prepending, from the default or the configured `objects.<name>.model`.
 - A confirmation no longer shows as sent when the worker died before sending it, and a retry after a failed customer mail no longer mails your organisation twice. Each mail is claimed before sending and marked sent after; a claim left unsent for 15 minutes counts as *Unconfirmed* on the Processing dashboard and is sent by the next retry. The organisation mail now appears on its own in the submission timeline. New migration `Version20261204120000`; see [UPGRADE.md](UPGRADE.md).

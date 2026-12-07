@@ -37,7 +37,6 @@ final class PaymentWebhookController extends AbstractController
             $this->logger->warning('Payment webhook: Missing transaction ID', [
                 'provider' => $provider,
                 'method' => $request->getMethod(),
-                'ip' => $request->getClientIp(),
             ]);
 
             return new Response('Missing transaction ID', Response::HTTP_BAD_REQUEST);

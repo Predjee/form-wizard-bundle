@@ -33,6 +33,7 @@ use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\Hive\Commerce\UserInterface\Discount\DiscountCodeUsage;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Submission\Application\Export\CsvCellSanitizer;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 
 /**
@@ -58,6 +59,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
         private readonly DiscountFormAccess $formAccess,
+        private readonly CsvCellSanitizer $cellSanitizer = new CsvCellSanitizer(),
     ) {
         $this->messageBus = $messageBus;
     }
@@ -166,14 +168,16 @@ final class DiscountCodeSeriesAdminController extends AbstractController
      */
     private function csv(DiscountCodeSeries $series, array $headers, iterable $rows): StreamedResponse
     {
-        $response = new StreamedResponse(static function () use ($headers, $rows): void {
+        // The "used on" cell starts with the form title, which an editor may begin with a formula sign.
+        $cells = fn (array $row): array => array_map(fn (?string $cell): string => $this->cellSanitizer->sanitize($cell ?? ''), $row);
+        $response = new StreamedResponse(static function () use ($headers, $rows, $cells): void {
             $handle = fopen('php://output', 'wb');
             if (! \is_resource($handle)) {
                 return;
             }
-            fputcsv($handle, $headers, escape: '');
+            fputcsv($handle, $cells($headers), escape: '');
             foreach ($rows as $row) {
-                fputcsv($handle, $row, escape: '');
+                fputcsv($handle, $cells($row), escape: '');
             }
             fclose($handle);
         });
