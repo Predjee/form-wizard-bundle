@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Metadata;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -10,15 +10,15 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\WizardFieldMetadataVisitor;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\RatingFieldTypeHandler;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataFactory;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\WizardFieldMetadataVisitor;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
+use Yiggle\Hive\Tests\Fixtures\Extension\RatingFieldTypeHandler;
 
 final class WizardFieldMetadataVisitorTest extends TestCase
 {

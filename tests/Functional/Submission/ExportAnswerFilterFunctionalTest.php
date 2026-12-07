@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * Answer filters reach the admin export: non-matching submissions and repeatable group rows are left out.

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\OrderSummary;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\OrderSummary;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderSummary\QuotedPrices;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Commerce\Application\OrderSummary\QuotedPrices;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 
 final class QuotedPricesTest extends TestCase
 {

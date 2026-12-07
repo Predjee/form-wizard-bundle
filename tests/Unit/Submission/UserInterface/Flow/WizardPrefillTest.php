@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\Flow;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\Flow;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -10,14 +10,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill;
+use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\Flow\WizardPrefill;
 
 final class WizardPrefillTest extends TestCase
 {

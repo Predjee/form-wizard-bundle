@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Upload;
+namespace Yiggle\Hive\Tests\Functional\Upload;
 
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Field\FileFormField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 final class FileUploadFunctionalTest extends FunctionalTestCase
 {

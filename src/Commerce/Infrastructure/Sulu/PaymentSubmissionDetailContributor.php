@@ -2,36 +2,36 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\Intl\Countries;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderReceipt;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\OrderRefunds;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundableLines;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
-use Yiggle\FormWizardBundle\Shared\Application\Money\MoneyFormatter;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\NoticeTone;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SectionAction;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Order\OrderReceipt;
+use Yiggle\Hive\Commerce\Application\Refund\OrderRefunds;
+use Yiggle\Hive\Commerce\Application\Refund\RefundableLines;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
+use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
+use Yiggle\Hive\Submission\Application\Admin\SectionAction;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The payment in the inbox pane: a money section built from the stored order lines, so a later price change never

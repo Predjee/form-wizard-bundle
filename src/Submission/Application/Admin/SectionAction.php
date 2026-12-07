@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
+namespace Yiggle\Hive\Submission\Application\Admin;
 
 /**
  * A button inside a pane section that posts to an admin route. The route must be one its contributor lists in

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 
 /**
  * A save of the shop settings; the payload keeps the old and new value of every changed setting (ADR 021).

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Commerce\UserInterface\Controller\Admin;
 
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 
 /**
  * Per-form permissions on discount codes and series (ADR 006): one limited to forms needs the permission on every one

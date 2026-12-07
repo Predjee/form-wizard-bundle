@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 
 /**
  * The fields a series shares with all its codes, on both the add and the edit form.

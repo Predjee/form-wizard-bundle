@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Form\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 final class FieldConfigTest extends TestCase
 {

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Flow;
+namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\HttpFoundation\Request;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FixedValueFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
-use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\VisitorSession;
+use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Shared\Domain\Types;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
  * Answers filled in from the page link (`?package=gold`). Values are validated by their field type when the

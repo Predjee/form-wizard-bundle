@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\OrderLineSourceInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\SourceLine;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
+use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 #[AsOrderLineSource(self::KEY, kind: '<?= $kind ?>')]
 final class <?= $class_name ?> implements OrderLineSourceInterface

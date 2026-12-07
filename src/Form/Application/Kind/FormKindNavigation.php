@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Kind;
+namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
  * The admin menu item of a form kind. `label` is a translation key (domain `admin`), `icon` a Sulu icon such as

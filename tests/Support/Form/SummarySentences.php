@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Form;
+namespace Yiggle\Hive\Tests\Support\Form;
 
 use Symfony\Component\Translation\Loader\YamlFileLoader;
 use Symfony\Component\Translation\Translator;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 
 /**
  * Renders a settings summary the way the admin does: the bundle's admin translations as ICU messages.

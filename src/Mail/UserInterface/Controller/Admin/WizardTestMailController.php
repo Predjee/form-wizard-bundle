@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Mail\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
@@ -14,14 +14,14 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\SubmissionMailerInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Sample\SampleSubmissionFactory;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Mail\Application\Port\AdminMailRecipientInterface;
+use Yiggle\Hive\Mail\Application\Port\SubmissionMailerInterface;
+use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Sends both mails of a form, filled with example answers, to the admin who asks for it.

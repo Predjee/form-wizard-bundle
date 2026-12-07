@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Check;
+namespace Yiggle\Hive\Commerce\Infrastructure\Check;
 
 use Mollie\Api\MollieApiClient;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieProvider;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
  * Payment providers match the environment. Only registered while Commerce is enabled.

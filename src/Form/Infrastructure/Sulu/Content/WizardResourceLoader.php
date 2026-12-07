@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Content;
 
 use Sulu\Content\Application\ResourceLoader\Loader\ResourceLoaderInterface;
-use Yiggle\FormWizardBundle\Form\Application\Content\FormContentKeys;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Content\FormContentKeys;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
  * @internal

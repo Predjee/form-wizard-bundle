@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Submission\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\FormPlacesAvailability;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\ItemUnavailable;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\ReservationRepository;
-use Yiggle\FormWizardBundle\Tests\Integration\IntegrationTestCase;
+use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Availability\FormPlacesAvailability;
+use Yiggle\Hive\Submission\Application\Availability\ItemUnavailable;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
+use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 
 /**
  * The bundle's availability on the database (FW-991): places are counted over the submissions as before, and a

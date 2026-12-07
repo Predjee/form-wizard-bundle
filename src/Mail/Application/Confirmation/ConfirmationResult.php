@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Confirmation;
+namespace Yiggle\Hive\Mail\Application\Confirmation;
 
 /**
  * @internal

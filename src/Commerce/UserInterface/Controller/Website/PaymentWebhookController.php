@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website;
+namespace Yiggle\Hive\Commerce\UserInterface\Controller\Website;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderMismatch;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderMismatch;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentStatusProcessor;
 
 /**
  * @internal Controller handling payment provider webhooks.

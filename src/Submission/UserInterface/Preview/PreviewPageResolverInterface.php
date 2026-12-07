@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Preview;
+namespace Yiggle\Hive\Submission\UserInterface\Preview;
 
 /**
  * @internal

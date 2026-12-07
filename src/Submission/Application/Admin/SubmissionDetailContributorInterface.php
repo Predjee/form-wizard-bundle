@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
+namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Adds sections and timeline events to the submission detail in the admin inbox.

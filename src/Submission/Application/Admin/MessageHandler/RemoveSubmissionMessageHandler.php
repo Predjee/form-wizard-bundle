@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Submission\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\RemoveSubmissionMessage;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivity;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionNotFound;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Only removes the row; the uploaded files are deleted once the removal is flushed, so a failing delete keeps them.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Upload\Application\Download;
+namespace Yiggle\Hive\Upload\Application\Download;
 
 /**
  * @internal

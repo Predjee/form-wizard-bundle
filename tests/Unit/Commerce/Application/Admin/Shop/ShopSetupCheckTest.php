@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Admin\Shop;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Admin\Shop;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\SellerTaxRateSchedule;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSetupCheck;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSetupIssue;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\Iban;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryTaxRateEntries;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\SellerTaxRateSchedule;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupCheck;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupIssue;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
+use Yiggle\Hive\Commerce\Domain\Model\Buyers;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Shop\Iban;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
 
 /**
  * The shop setup check and the rates screen read the same schedule (ADR 021): bundled rates plus the administrator's.

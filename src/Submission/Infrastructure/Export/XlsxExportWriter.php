@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Export;
+namespace Yiggle\Hive\Submission\Infrastructure\Export;
 
-use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
+use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 
 /**
  * @internal

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\FieldValue;
+namespace Yiggle\Hive\Submission\Application\FieldValue;
 
 use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatableInterface;

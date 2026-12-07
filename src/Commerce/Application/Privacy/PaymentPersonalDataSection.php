@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Privacy;
+namespace Yiggle\Hive\Commerce\Application\Privacy;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Privacy\PersonalDataSectionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The payment attempts of a submission in personal-data requests.

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Admin;
+namespace Yiggle\Hive\Webhook\Application\Admin;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 
 /**
  * @internal

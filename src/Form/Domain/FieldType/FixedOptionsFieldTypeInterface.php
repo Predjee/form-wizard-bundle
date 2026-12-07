@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\FieldType;
+namespace Yiggle\Hive\Form\Domain\FieldType;
 
 /**
  * A field type whose options come with the type instead of from the editor, such as the country list. Conditions,

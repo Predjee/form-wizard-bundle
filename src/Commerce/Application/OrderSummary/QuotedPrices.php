@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\OrderSummary;
+namespace Yiggle\Hive\Commerce\Application\OrderSummary;
 
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**
  * The unit prices a visitor was shown, per price source, so a later render can tell them a price changed.

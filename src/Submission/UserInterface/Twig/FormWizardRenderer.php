@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Twig;
+namespace Yiggle\Hive\Submission\UserInterface\Twig;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
 
 /**
  * Renders a wizard anywhere in Twig, outside Sulu content. The form posts to `/_wizard/{id}` inside its
@@ -38,7 +38,7 @@ final readonly class FormWizardRenderer implements RuntimeExtensionInterface
             return '';
         }
 
-        return $this->twig->render('@YiggleFormWizard/submission/wizard/_widget.html.twig', [
+        return $this->twig->render('@YiggleHive/submission/wizard/_widget.html.twig', [
             ...$result->viewData,
             'formAction' => $this->urls->generate('fw_wizard', [
                 'id' => $id,

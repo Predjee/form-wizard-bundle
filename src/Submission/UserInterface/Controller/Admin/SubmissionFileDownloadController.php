@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
@@ -13,11 +13,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * Serves an uploaded file to admins with access to submissions; the file must belong to the submission.

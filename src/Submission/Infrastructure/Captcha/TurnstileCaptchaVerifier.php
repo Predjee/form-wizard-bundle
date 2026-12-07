@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha;
+namespace Yiggle\Hive\Submission\Infrastructure\Captcha;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
 
 /**
  * @internal Cloudflare Turnstile, registered when `spam_protection.captcha.provider` is "turnstile".
@@ -34,7 +34,7 @@ final readonly class TurnstileCaptchaVerifier implements CaptchaVerifierInterfac
     #[\Override]
     public function widgetTemplate(): string
     {
-        return '@YiggleFormWizard/submission/wizard/captcha/_turnstile.html.twig';
+        return '@YiggleHive/submission/wizard/captcha/_turnstile.html.twig';
     }
 
     #[\Override]

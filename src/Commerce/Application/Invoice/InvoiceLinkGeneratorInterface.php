@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Invoice;
+namespace Yiggle\Hive\Commerce\Application\Invoice;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
 
 /**
  * @internal

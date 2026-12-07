@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 
 /**
- * @phpstan-require-extends \Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase
+ * @phpstan-require-extends \Yiggle\Hive\Tests\Functional\FunctionalTestCase
  */
 trait OpensFormPreview
 {

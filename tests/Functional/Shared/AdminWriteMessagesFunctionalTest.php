@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
+namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Events;
@@ -10,11 +10,11 @@ use League\Flysystem\FilesystemOperator;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
  * Admin writes go over sulu_message_bus and are only written by Sulu's flush middleware (ADR 003): these requests

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Submission\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\Reservation;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ReservationState;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\ReservationState;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 
 final class ReservationTest extends TestCase
 {

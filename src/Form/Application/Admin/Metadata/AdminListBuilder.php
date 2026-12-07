@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Metadata;
+namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
  * Collects the columns of one admin list, in the order they are added (ADR 016). Only the bundle turns it into

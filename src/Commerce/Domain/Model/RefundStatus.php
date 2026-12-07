@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+namespace Yiggle\Hive\Commerce\Domain\Model;
 
 /**
  * Where a refund stands at the payment provider. A pending refund still counts against what is left to refund, so

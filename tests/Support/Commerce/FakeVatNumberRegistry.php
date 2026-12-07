@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Commerce;
+namespace Yiggle\Hive\Tests\Support\Commerce;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistration;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistration;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistryInterface;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
  * The EU VAT register in tests: knows the numbers it is told about, and answers Unknown while it is "down".

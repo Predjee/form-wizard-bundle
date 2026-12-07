@@ -6,11 +6,11 @@ declare(strict_types=1);
 // DoctrineCapacityCounter::exclusively when it is still free. Prints "taken" or "full".
 
 use Doctrine\ORM\EntityManagerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
-use Yiggle\FormWizardBundle\Tests\Kernel\MySqlTestKernel;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
+use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 

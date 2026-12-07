@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Mail;
+namespace Yiggle\Hive\Form\Domain\Mail;
 
 /**
  * Per-form overrides of the mail look; null means "use the bundle configuration".

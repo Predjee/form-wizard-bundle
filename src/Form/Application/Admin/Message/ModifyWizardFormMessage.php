@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Message;
+namespace Yiggle\Hive\Form\Application\Admin\Message;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
+use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateInput;
 
 /**
  * Saves the admin editor over an existing form. Handled on `sulu_message_bus`; the handler returns the form.

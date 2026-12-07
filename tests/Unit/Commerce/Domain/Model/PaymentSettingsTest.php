@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Domain\Model;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 
 final class PaymentSettingsTest extends TestCase
 {

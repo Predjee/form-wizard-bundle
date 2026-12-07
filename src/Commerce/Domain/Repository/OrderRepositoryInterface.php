@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
+namespace Yiggle\Hive\Commerce\Domain\Repository;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Orders of placed submissions, one per submission at most.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller;
+namespace Yiggle\Hive\Tests\Support\Kernel\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
 
 final class TestWizardController extends AbstractController
 {
@@ -30,7 +30,7 @@ final class TestWizardController extends AbstractController
         }
 
         return $this->render(
-            '@YiggleFormWizard/submission/wizard/_widget_inner.html.twig',
+            '@YiggleHive/submission/wizard/_widget_inner.html.twig',
             $result->viewData,
             new Response(null, $result->status)
         );

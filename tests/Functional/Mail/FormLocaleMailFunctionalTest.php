@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Mail;
+namespace Yiggle\Hive\Tests\Functional\Mail;
 
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Translation\LocaleSwitcher;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Sample\SampleSubmissionFactory;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Mail\Application\Port\CustomerMailerInterface;
+use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * ADR 001 enforcement: a mail sent outside the frontend request uses the form's locale, not the default one.

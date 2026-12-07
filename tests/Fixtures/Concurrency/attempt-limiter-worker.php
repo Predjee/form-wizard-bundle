@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 
 require dirname(__DIR__, 3) . '/vendor/autoload.php';
 

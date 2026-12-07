@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Tax;
+namespace Yiggle\Hive\Commerce\Application\Tax;
 
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * Everything a tax decision depends on. Countries are ISO 3166 alpha-2 codes; a null customer country means the

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Discount;
+namespace Yiggle\Hive\Commerce\Application\Discount;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\SubmittedDataRejected;
+use Yiggle\Hive\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
 
 /**
  * A single-use code is held for the visitor while their payment is open, the way places on a form with a maximum are

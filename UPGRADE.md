@@ -10,7 +10,8 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
 1. **Back up the database.** Restoring the backup is the way back (see [recovery](#05-to-10-recovery)).
 2. **Drain Messenger.** Stop the workers and let the async transports run empty (`bin/console messenger:stats`
    shows 0).
-3. **Composer.** Run `composer require yiggle/form-wizard-bundle:^1.0`.
+3. **Composer.** The package is now `yiggle/hive-bundle`: follow [Yiggle Hive](#05-to-10-yiggle-hive) for the
+   package, the bundle class and the admin package path.
 4. **Configuration.** Nothing is required. To keep the block editor for now, set `admin.form_editor: blocks`
    (see [form editor](#05-to-10-form-editor)).
 5. **Database.** Run `bin/console doctrine:migrations:migrate`. The bundle migration `Version20261202120000` only
@@ -74,9 +75,57 @@ admin API payload and the database do not change.
 
 - **The builder does not suit your editors yet.** Set `admin.form_editor: blocks` and rebuild the admin; both editors
   read and save the same forms.
-- **Something else goes wrong.** Restore the database backup, run `composer require yiggle/form-wizard-bundle:^0.5`,
+- **Something else goes wrong.** Restore the database backup, run `composer remove yiggle/hive-bundle` and
+  `composer require yiggle/form-wizard-bundle:^0.5`, put the old bundle class back in `config/bundles.php`,
   refresh the admin package and rebuild the admin. The 1.0 migration has no `down()` step: the backup is the way
   back.
+
+## 0.5 to 1.0: Yiggle Hive
+
+The package is renamed to Yiggle Hive, as it now holds more than forms
+([ADR 023](docs/adr/023-one-package-with-catalog-and-shop.md)). Feature names stay: the form wizard, the
+`make:wizard-*` makers, the `/_wizard` routes and the `Wizard…` class names.
+
+| What | 0.5 | 1.0 |
+|------|-----|-----|
+| Composer package | `yiggle/form-wizard-bundle` | `yiggle/hive-bundle` |
+| Root namespace | `Yiggle\FormWizardBundle\` | `Yiggle\Hive\` |
+| Bundle class | `Yiggle\FormWizardBundle\YiggleFormWizardBundle` | `Yiggle\Hive\YiggleHiveBundle` |
+| Twig namespace | `@YiggleFormWizard` | `@YiggleHive` |
+| Template overrides | `templates/bundles/YiggleFormWizardBundle/` | `templates/bundles/YiggleHiveBundle/` |
+
+**Required.**
+
+1. In `composer.json`, replace `"yiggle/form-wizard-bundle"` by `"yiggle/hive-bundle": "^1.0"` and run
+   `composer update yiggle/hive-bundle`. The new package replaces the old one, so nothing else may require both.
+2. In `config/bundles.php`, register `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]`. The old class name
+   still works until 2.0.
+3. The package now installs into `vendor/yiggle/hive-bundle`. In `assets/admin/package.json`, point the admin
+   package to `file:../../vendor/yiggle/hive-bundle/assets/admin/`, then run `npm install` and rebuild the admin.
+
+**Recommended.** Every old name keeps working until 2.0, so the rest can follow in your own time:
+
+- Rename the classes in your code with the Rector set the bundle ships. Add it to your `rector.php`, run Rector and
+  review the diff:
+
+  ```php
+  ->withSets([__DIR__ . '/vendor/yiggle/hive-bundle/rector/hive-rename.php'])
+  ```
+
+  It also renames the 0.5 names of the moved extension points (see [PHP API](#05-to-10-php-api)). Add
+  `->withImportNames()` if you prefer `use` statements over fully qualified names.
+- Move template overrides from `templates/bundles/YiggleFormWizardBundle/` to `templates/bundles/YiggleHiveBundle/`
+  and write `@YiggleHive/` instead of `@YiggleFormWizard/` in your own templates.
+- Rename the message classes in `framework.messenger.routing`.
+
+**What keeps working until 2.0.** Old class and interface names are aliases of the new ones: as a parent, interface,
+attribute (`#[AsWizardFieldType]`, `#[AsPaymentProvider]`, `#[AsFormKind]`, `#[AsOptionSource]`,
+`#[AsOrderLineSource]`), type declaration, event listener argument, autowired argument, service id, Messenger routing
+key and in messages that are still queued. Using an old name triggers a deprecation; a name that appears only in a
+type declaration may not, so let Rector find them all. Template overrides in the old directory and the
+`@YiggleFormWizard` namespace keep working too. The bundle's migrations keep their namespace
+`Yiggle\FormWizardBundle\Migrations` for good, so `doctrine_migration_versions` needs no change; new migrations use
+`Yiggle\Hive\Migrations`.
 
 ## 0.5 to 1.0: stylesheet
 
@@ -725,7 +774,7 @@ These tables compare v0.4.2 with 0.5.0. Look up a name you use in your own code,
 | `Infrastructure\Sulu\Content\ResourceLoader\WizardResourceLoader` | `Form\Infrastructure\Sulu\Content\WizardResourceLoader` |
 | `Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` | `Form\Infrastructure\Symfony\Serializer\WizardFieldDenormalizer` |
 | `Infrastructure\Symfony\SymfonyEventBus` | removed: inject `Symfony\Contracts\EventDispatcher\EventDispatcherInterface` |
-| `Message\ProcessSubmission` | `Submission\Application\Message\ProcessSubmission` (old name kept as `class_alias`, removed in 0.6) |
+| `Message\ProcessSubmission` | `Submission\Application\Message\ProcessSubmission` (old name kept as `class_alias`, removed in 2.0) |
 | `Presentation\Web\Controller\PaymentWebhookController` | `Commerce\UserInterface\Controller\Website\PaymentWebhookController` |
 | `Presentation\Web\Controller\ReceiptPreviewController` | `Commerce\UserInterface\Controller\Website\ReceiptPreviewController` |
 | `Presentation\Web\Controller\WizardContentController` | `Submission\UserInterface\Controller\Website\WizardContentController` |
@@ -846,7 +895,7 @@ The event names are the same; only the namespaces moved (see Classes). `WizardCo
 
 | Message (0.5.0) | v0.4.2 | Routing |
 | --- | --- | --- |
-| `Submission\Application\Message\ProcessSubmission` | `Message\ProcessSubmission` (alias until 0.6, so queued messages still arrive) | async; rename the class in your `routing` |
+| `Submission\Application\Message\ProcessSubmission` | `Message\ProcessSubmission` (alias until 2.0, so queued messages still arrive) | async; rename the class in your `routing` |
 | `Mail\Application\Message\SendStatusMail` | new | async (the payment reminder is a delayed message) |
 | `Webhook\Application\Message\SendWebhook` | new | async |
 | `Submission\Application\Message\CompleteWizard` | new; replaces `WizardManager` | must stay synchronous: do not route it, also not through `'*'` |

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Delivery;
+namespace Yiggle\Hive\Webhook\Application\Delivery;
 
 use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
+use Yiggle\Hive\Form\Domain\Webhook\Webhook;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookUrlPolicy;
 
 /**
  * Posts a signed payload to a webhook. Real deliveries and test messages both go through here, so they share the

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\OrderLine;
+namespace Yiggle\Hive\Commerce\Application\OrderLine;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Lines a form kind's order gets from outside the form, such as a shop's cart. Register it with

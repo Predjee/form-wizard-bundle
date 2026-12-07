@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Discount;
+namespace Yiggle\Hive\Commerce\Application\Discount;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\SubmittedDataProcessorInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\SubmittedDataRejected;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Flow\SubmittedDataProcessorInterface;
+use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
 
 /**
  * Stores the discount a typed code gave instead of the code, see DiscountResolver::snapshot(), and holds a single-use

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Commerce\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\DiscountCodeDataMapper;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\CreateDiscountCodeMessage;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Admin\DiscountCodeDataMapper;
+use Yiggle\Hive\Commerce\Application\Admin\Message\CreateDiscountCodeMessage;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 
 /**
  * Does not flush: the dispatcher adds `EnableFlushStamp` and Sulu's flush middleware writes the unit of work.

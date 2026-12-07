@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\DependencyInjection\Compiler;
+namespace Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 
 /**
  * Fails the build when two settings sections share a key or a payload key (ADR 016). Runs after decoration, so a

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Submission;
+namespace Yiggle\Hive\Tests\Support\Submission;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityCounterInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityCounterInterface;
 
 final class InMemoryCapacityCounter implements CapacityCounterInterface
 {

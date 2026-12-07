@@ -93,9 +93,9 @@ jobs:
         # recipes-contrib still serves the older 0.2 recipe (FW-813), so contrib recipes stay off and the recipe under
         # test is applied from docs/recipe/ the way Flex applies it.
         run: |
-          composer config repositories.form-wizard '{"type": "path", "url": "../dist/form-wizard-bundle", "options": {"symlink": false, "versions": {"yiggle/form-wizard-bundle": "1.0.0"}}}'
+          composer config repositories.form-wizard '{"type": "path", "url": "../dist/form-wizard-bundle", "options": {"symlink": false, "versions": {"yiggle/hive-bundle": "1.0.0"}}}'
           composer config extra.symfony.allow-contrib false
-          composer require yiggle/form-wizard-bundle --no-progress
+          composer require yiggle/hive-bundle --no-progress
           php ../bundle/tests/FreshInstall/apply-recipe.php ../bundle/docs/recipe/0.5 .
           bin/console cache:clear
           grep -q 'stimulus_bootstrap' assets/app.js || { echo '::error::assets/app.js does not import stimulus_bootstrap.js'; exit 1; }
@@ -113,7 +113,7 @@ jobs:
         working-directory: project/assets/admin
         # sulu:admin:update-build asks questions a CI run cannot answer reliably; after them it runs exactly these.
         run: |
-          jq '.dependencies["@yiggle/form-wizard-bundle"] = "file:../../vendor/yiggle/form-wizard-bundle/assets/admin/"' package.json > package.json.new
+          jq '.dependencies["@yiggle/form-wizard-bundle"] = "file:../../vendor/yiggle/hive-bundle/assets/admin/"' package.json > package.json.new
           mv package.json.new package.json
           echo "import '@yiggle/form-wizard-bundle';" >> app.js
           npm install --no-audit --no-fund
@@ -141,7 +141,7 @@ jobs:
             $config["framework"]["messenger"]["failure_transport"] = "failed";
             $config["framework"]["messenger"]["transports"]["failed"] = "doctrine://default?queue_name=failed";
             foreach (["Submission\\Application\\Message\\ProcessSubmission", "Mail\\Application\\Message\\SendStatusMail", "Webhook\\Application\\Message\\SendWebhook"] as $message) {
-                $config["framework"]["messenger"]["routing"]["Yiggle\\FormWizardBundle\\" . $message] = "async";
+                $config["framework"]["messenger"]["routing"]["Yiggle\\Hive\\" . $message] = "async";
             }
             file_put_contents($file, Symfony\Component\Yaml\Yaml::dump($config, 8, 4));
           '
@@ -155,7 +155,7 @@ jobs:
       - name: 'Docs 8: create, publish and submit a form'
         working-directory: project
         run: |
-          jq '."autoload-dev"."psr-4"["Yiggle\\FormWizardBundle\\Tests\\"] = "../bundle/tests/"' composer.json > composer.json.new
+          jq '."autoload-dev"."psr-4"["Yiggle\\Hive\\Tests\\"] = "../bundle/tests/"' composer.json > composer.json.new
           mv composer.json.new composer.json
           composer dump-autoload
           vendor/bin/phpunit ../bundle/tests/FreshInstall/FreshInstallSmokeTest.php

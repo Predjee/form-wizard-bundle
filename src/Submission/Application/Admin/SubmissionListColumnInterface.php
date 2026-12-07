@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
+namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Adds columns to the submissions list in the admin, so other contexts can show their state there.

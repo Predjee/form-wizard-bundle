@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Availability;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Availability;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\Reservation;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryCapacityCounter;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryReservations;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\RecordingAvailability;
+use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
+use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
 final class SubmissionReservationsTest extends TestCase
 {

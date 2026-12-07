@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\InvoiceMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * "Send an invoice?" on the Payment tab. It cannot be turned on while the business details an invoice needs are

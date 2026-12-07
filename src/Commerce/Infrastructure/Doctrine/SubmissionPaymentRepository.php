@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Commerce\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Inbox\RefundedSubmissionsInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Application\Admin\Inbox\RefundedSubmissionsInterface;
+use Yiggle\Hive\Commerce\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal

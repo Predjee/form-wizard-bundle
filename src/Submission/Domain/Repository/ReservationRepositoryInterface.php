@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Domain\Repository;
+namespace Yiggle\Hive\Submission\Domain\Repository;
 
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\Reservation;
 
 /**
  * @internal

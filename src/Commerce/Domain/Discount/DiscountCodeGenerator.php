@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Discount;
+namespace Yiggle\Hive\Commerce\Domain\Discount;
 
 /**
  * Random codes for a series: no look-alike characters (0/O, 1/I/L) and a cryptographically secure source.

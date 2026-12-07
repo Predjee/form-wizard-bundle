@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Event;
+namespace Yiggle\Hive\Commerce\Domain\Event;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
 
 /**
  * Money of the order went back to the customer: all of it or part of it. Dispatched synchronously once per refund,

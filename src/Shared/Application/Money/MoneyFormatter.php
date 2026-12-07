@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Application\Money;
+namespace Yiggle\Hive\Shared\Application\Money;
 
 /**
  * Amounts as text for the admin, in the editor's locale; the admin never formats numbers itself (ADR 020).

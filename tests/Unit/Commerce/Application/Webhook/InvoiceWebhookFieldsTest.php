@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Webhook;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Webhook;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\Webhook\InvoiceWebhookFields;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryInvoices;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
+use Yiggle\Hive\Commerce\Application\Webhook\InvoiceWebhookFields;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryInvoices;
+use Yiggle\Hive\Tests\Support\Commerce\InvoiceFixtures;
 
 final class InvoiceWebhookFieldsTest extends TestCase
 {

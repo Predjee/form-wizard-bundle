@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Tax;
+namespace Yiggle\Hive\Commerce\Application\Tax;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\TaxRatePercentagesInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
+use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
 
 /**
  * @internal

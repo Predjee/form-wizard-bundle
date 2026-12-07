@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ConditionPersistenceFunctionalTest extends FunctionalTestCase
 {

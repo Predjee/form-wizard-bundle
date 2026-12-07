@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website;
+namespace Yiggle\Hive\Submission\UserInterface\Controller\Website;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
 
 /**
  * @internal Controller responsible for rendering and processing wizard flows.
@@ -34,8 +34,8 @@ final class WizardController extends AbstractController
         }
 
         $template = $request->headers->has('Turbo-Frame')
-            ? '@YiggleFormWizard/submission/wizard/_widget.html.twig'
-            : '@YiggleFormWizard/submission/wizard/_widget_inner.html.twig';
+            ? '@YiggleHive/submission/wizard/_widget.html.twig'
+            : '@YiggleHive/submission/wizard/_widget_inner.html.twig';
 
         return $this->render($template, [
             ...$result->viewData,

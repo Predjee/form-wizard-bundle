@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Pricing;
+namespace Yiggle\Hive\Form\Application\Pricing;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**
  * @internal Core default while commerce is disabled: every submission is free, so the receipt is empty.

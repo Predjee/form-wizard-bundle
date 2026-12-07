@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Validation;
+namespace Yiggle\Hive\Commerce\Application\Validation;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Validation\PriceValueProblems;
-use Yiggle\FormWizardBundle\Form\Application\Validation\WizardDefinitionCheckInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Form\Application\Validation\PriceValueProblems;
+use Yiggle\Hive\Form\Application\Validation\WizardDefinitionCheckInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * A form that collects payment needs an installed, enabled provider and something to charge.

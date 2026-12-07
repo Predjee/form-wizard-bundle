@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Shop;
+namespace Yiggle\Hive\Commerce\Domain\Shop;
 
 /**
  * An international bank account number with a valid ISO 13616 check (mod 97), stored without spaces.

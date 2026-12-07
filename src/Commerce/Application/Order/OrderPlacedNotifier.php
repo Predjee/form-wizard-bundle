@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Order;
+namespace Yiggle\Hive\Commerce\Application\Order;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderPlacedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCreatedEvent;
+use Yiggle\Hive\Commerce\Domain\Event\OrderPlacedEvent;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCreatedEvent;
 
 /**
  * The order is stored with its submission; it counts as placed once the submission is.

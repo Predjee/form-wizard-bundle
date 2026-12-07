@@ -2,36 +2,36 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Tax;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Tax;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\CustomerTaxProfileReader;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxQuestion;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberVerifier;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldRole;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\FakeVatNumberRegistry;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryShopSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryTaxRateEntries;
+use Yiggle\Hive\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\Hive\Commerce\Application\Tax\CustomerTaxProfileReader;
+use Yiggle\Hive\Commerce\Application\Tax\TaxQuestion;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRateResolver;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberVerifier;
+use Yiggle\Hive\Commerce\Domain\Model\Buyers;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
+use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Tests\Support\Commerce\FakeVatNumberRegistry;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryShopSettings;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
 
 /**
  * Runs `tests/Fixtures/tax-decisions.json` (FW-984): country × business × VAT number × category → scheme and rate,

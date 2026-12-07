@@ -2,39 +2,39 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Order;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Order;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderLineFactory;
-use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderReceipt;
-use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\Hive\Commerce\Application\Order\OrderLineFactory;
+use Yiggle\Hive\Commerce\Application\Order\OrderReceipt;
+use Yiggle\Hive\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\Hive\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountType;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
+use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 
 /**
  * Order lines are the receipt, stored: rebuilding the receipt from them gives the same lines, VAT and total.

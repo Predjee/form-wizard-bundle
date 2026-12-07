@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Pricing;
+namespace Yiggle\Hive\Form\Application\Pricing;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * @phpstan-import-type SubmittedData from Types

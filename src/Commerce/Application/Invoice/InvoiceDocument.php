@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Invoice;
+namespace Yiggle\Hive\Commerce\Application\Invoice;
 
 use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\InvoiceType;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
-use Yiggle\FormWizardBundle\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceType;
+use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 
 /**
  * What an invoice template shows, with every amount and label already formatted for the locale, so templates and

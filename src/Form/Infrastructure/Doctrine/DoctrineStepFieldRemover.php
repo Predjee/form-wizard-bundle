@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Form\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 
 /**
  * @internal

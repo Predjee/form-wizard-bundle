@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin\Inbox;
+namespace Yiggle\Hive\Submission\Application\Admin\Inbox;
 
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
 /**
  * @internal

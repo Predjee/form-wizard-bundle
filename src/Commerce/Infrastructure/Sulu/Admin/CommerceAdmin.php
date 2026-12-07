@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Admin;
 
 use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
@@ -14,11 +14,11 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivity;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivity;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 
 /**
  * Discount codes tab next to the form list, the payment tab of a form and the shop settings, guarded by the payment

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Receipt;
+namespace Yiggle\Hive\Form\Domain\Receipt;
 
 use Symfony\Component\Validator\Constraints as Assert;
 

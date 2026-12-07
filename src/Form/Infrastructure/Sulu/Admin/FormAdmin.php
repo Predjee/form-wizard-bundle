@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin;
 
 use Sulu\Bundle\ActivityBundle\Infrastructure\Sulu\Admin\View\ActivityViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
@@ -15,12 +15,12 @@ use Sulu\Bundle\ReferenceBundle\Infrastructure\Sulu\Admin\View\ReferenceViewBuil
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindInterface;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 
 /**
  * Owns the shared "Forms" menu item and the form views. Other contexts run after it (lower priority) and hang their

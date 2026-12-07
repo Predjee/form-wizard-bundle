@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Receipt;
+namespace Yiggle\Hive\Submission\Application\Receipt;
 
 use Symfony\Component\Form\Flow\FormFlowInterface;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Shared\Domain\Types;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
 
 /**
  * @internal Resolves receipt models for completed submissions.

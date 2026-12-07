@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
  * The EU member states a seller can be based in, by name in the admin's language and in alphabetical order.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website;
+namespace Yiggle\Hive\Commerce\UserInterface\Controller\Website;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -11,9 +11,9 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceRendererInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Http\InvoiceResponse;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Commerce\UserInterface\Http\InvoiceResponse;
 
 /**
  * The customer's invoice behind the signed link from their mail. A link that is changed, expired, or names another

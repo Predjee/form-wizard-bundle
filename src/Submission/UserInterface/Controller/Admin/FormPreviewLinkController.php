@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
@@ -14,11 +14,11 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\FormPreviewController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\FormPreviewAccess;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormPreviewController;
+use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 
 /**
  * Hands an editor a short-lived signed link to the website preview of a form.

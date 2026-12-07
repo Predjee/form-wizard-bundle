@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Recipient;
+namespace Yiggle\Hive\Mail\Application\Recipient;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Composition\MailConditions;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Mail\Application\Composition\MailConditions;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The customer address is typed in by the visitor: read it from the configured field and

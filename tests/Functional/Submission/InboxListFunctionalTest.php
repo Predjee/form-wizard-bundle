@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class InboxListFunctionalTest extends FunctionalTestCase
 {

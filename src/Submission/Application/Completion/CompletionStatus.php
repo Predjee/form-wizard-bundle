@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
+namespace Yiggle\Hive\Submission\Application\Completion;
 
 /**
  * State of a held submission as the visitor sees it, independent of what holds it (a payment, an approval).

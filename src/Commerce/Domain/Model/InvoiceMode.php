@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+namespace Yiggle\Hive\Commerce\Domain\Model;
 
 /**
  * Whether a paying form sends an invoice: the answer to "Send an invoice?" on the Payment tab.

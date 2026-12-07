@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Commerce;
+namespace Yiggle\Hive\Tests\Support\Commerce;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 
 /**
  * The paid order of InvoiceFixtures (two tickets, a book, a discount on the tickets: € 28,00), with the line ids the

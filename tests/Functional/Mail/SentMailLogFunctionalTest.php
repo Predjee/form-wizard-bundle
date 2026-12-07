@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Mail;
+namespace Yiggle\Hive\Tests\Functional\Mail;
 
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Doctrine\DoctrineSentMailLog;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Doctrine\DoctrineSentMailQuery;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Mail\Infrastructure\Doctrine\DoctrineSentMailLog;
+use Yiggle\Hive\Mail\Infrastructure\Doctrine\DoctrineSentMailQuery;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * The two-phase sent-mail log (FW-961): a claim is not a sent mail, and a claim a crashed worker left behind can be

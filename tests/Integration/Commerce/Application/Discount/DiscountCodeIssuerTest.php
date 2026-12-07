@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Commerce\Application\Discount;
+namespace Yiggle\Hive\Tests\Integration\Commerce\Application\Discount;
 
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeIssuer;
-use Yiggle\FormWizardBundle\Commerce\Domain\Discount\DiscountCodeGenerator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
-use Yiggle\FormWizardBundle\Tests\Integration\IntegrationTestCase;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountCodeIssuer;
+use Yiggle\Hive\Commerce\Domain\Discount\DiscountCodeGenerator;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
+use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 
 final class DiscountCodeIssuerTest extends IntegrationTestCase
 {

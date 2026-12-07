@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin;
 
 use Sulu\Component\Webspace\Manager\WebspaceManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

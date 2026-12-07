@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Kernel;
+namespace Yiggle\Hive\Tests\Kernel;
 
 final class CommerceDisabledTestKernel extends MinimalTestKernel
 {

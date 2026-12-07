@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Application\Type;
+namespace Yiggle\Hive\Tests\Unit\Mail\Application\Type;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
-use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;
-use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Commerce\Application\Mail\PaymentMailTypes;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Domain\Model\MailSettings;
+use Yiggle\Hive\Mail\Application\Type\LifecycleMailTypeRegistry;
+use Yiggle\Hive\Tests\Support\Commerce\InMemorySubmissionPayments;
 
 #[CoversClass(LifecycleMailTypeRegistry::class)]
 #[CoversClass(PaymentMailTypes::class)]

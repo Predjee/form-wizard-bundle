@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Webhook;
+namespace Yiggle\Hive\Tests\Functional\Webhook;
 
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Translation\LocaleSwitcher;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
-use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
-use Yiggle\FormWizardBundle\Webhook\Application\MessageHandler\SendWebhookHandler;
-use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookPayloadBuilder;
-use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
-use Yiggle\FormWizardBundle\Webhook\Infrastructure\Doctrine\WebhookAttemptRepository;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Webhook\Webhook;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Webhook\Application\Delivery\WebhookSender;
+use Yiggle\Hive\Webhook\Application\Message\SendWebhook;
+use Yiggle\Hive\Webhook\Application\MessageHandler\SendWebhookHandler;
+use Yiggle\Hive\Webhook\Application\Payload\WebhookPayloadBuilder;
+use Yiggle\Hive\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Webhook\Infrastructure\Doctrine\WebhookAttemptRepository;
 
 final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
 {

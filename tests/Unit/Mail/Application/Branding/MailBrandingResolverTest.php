@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Application\Branding;
+namespace Yiggle\Hive\Tests\Unit\Mail\Application\Branding;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Mail\Application\Branding\MailBrandingResolver;
-use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Mail\Application\Branding\MailBrandingResolver;
+use Yiggle\Hive\Mail\Application\Port\MailLogoUrlResolverInterface;
 
 final class MailBrandingResolverTest extends TestCase
 {

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared;
+namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
+use Yiggle\Hive\YiggleHiveBundle;
 
 /**
  * A host registers SuluAdminBundle before this bundle, so sulu_admin resolves the configuration prepended here
@@ -55,7 +55,7 @@ final class PrependedModelParametersTest extends TestCase
                 return 'sulu_admin';
             }
         });
-        $extension = new YiggleFormWizardBundle()->getContainerExtension();
+        $extension = new YiggleHiveBundle()->getContainerExtension();
         self::assertInstanceOf(PrependExtensionInterface::class, $extension);
         $builder->registerExtension($extension);
         foreach ($hostConfigs as $hostConfig) {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Admin\Message;
+namespace Yiggle\Hive\Webhook\Application\Admin\Message;
 
 /**
  * Posts a signed sample payload to one saved webhook and returns the result. Handled on `sulu_message_bus`.

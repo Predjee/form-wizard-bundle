@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Admin;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 final class SubmissionListFilterTest extends TestCase
 {

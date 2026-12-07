@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin;
+namespace Yiggle\Hive\Submission\Application\Admin;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
 /**
  * What depends on a form's saved definition outside of it: stored answers, webhooks and orders. The builder warns

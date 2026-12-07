@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Cache;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Cache;
 
 use Sulu\Bundle\HttpCacheBundle\Cache\CacheManagerInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 
 /**
  * Sulu tags every page that embeds a form with the form's uuid through its reference store (ADR 018). Sulu only

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Commerce;
+namespace Yiggle\Hive\Tests\Support\Commerce;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
+use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 
 final class InMemoryTaxRateEntries implements TaxRateEntryRepositoryInterface
 {

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class WizardHardeningFunctionalTest extends FunctionalTestCase
 {
@@ -88,7 +88,7 @@ final class WizardHardeningFunctionalTest extends FunctionalTestCase
         $wizard->setMailSettings($wizard->getMailSettings()->withMailTextCustomer(self::EDITOR_HTML));
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        $html = $twig->render('@YiggleFormWizard/mail/emails/wizard_mail.html.twig', [
+        $html = $twig->render('@YiggleHive/mail/emails/wizard_mail.html.twig', [
             'wizard' => $wizard,
             'introText' => $admin ? $wizard->getMailSettings()->getMailTextAdmin() : $wizard->getMailSettings()->getMailTextCustomer(),
             'fields' => [[
@@ -126,7 +126,7 @@ final class WizardHardeningFunctionalTest extends FunctionalTestCase
         self::assertSelectorNotExists('.yw-success');
         self::assertSelectorExists('button[name$="[finish]"]');
         $this->em->refresh($submission);
-        self::assertSame(\Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus::Submitted, $submission->getStatus());
+        self::assertSame(\Yiggle\Hive\Submission\Domain\Model\SubmissionStatus::Submitted, $submission->getStatus());
     }
 
     private function assertSafeHtml(Crawler $crawler): void

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Reads and writes the values of every available settings section through the form resource, within the current

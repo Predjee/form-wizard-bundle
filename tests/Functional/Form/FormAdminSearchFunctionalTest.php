@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
 use CmsIg\Seal\EngineInterface;
 use CmsIg\Seal\Reindex\ReindexConfig;
 use CmsIg\Seal\Reindex\ReindexProviderInterface;
 use CmsIg\Seal\Search\Condition\Condition;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Kernel\SearchTestKernel;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Kernel\SearchTestKernel;
 
 /**
  * Forms are found by title in Sulu's admin search and leave it when they are trashed.

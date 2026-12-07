@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 /**
  * The overview tab (ADR 017) shows only the blocks, warnings and summaries the user may see.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
+namespace Yiggle\Hive\Processing\Application\Monitoring;
 
 /**
  * Turns a snapshot into signals. The thresholds assume a consumer that runs at least every few minutes (e.g. cron).

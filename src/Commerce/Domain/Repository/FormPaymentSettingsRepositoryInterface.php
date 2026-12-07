@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
+namespace Yiggle\Hive\Commerce\Domain\Repository;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Payment settings per form; the form itself does not know them.

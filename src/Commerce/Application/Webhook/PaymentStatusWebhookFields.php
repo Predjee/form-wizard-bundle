@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Webhook;
+namespace Yiggle\Hive\Commerce\Application\Webhook;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookSubmissionFieldsInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Webhook\Application\Payload\WebhookSubmissionFieldsInterface;
 
 /**
  * `submission.paymentStatus`: status of the latest payment, null when none was started.

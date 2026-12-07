@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\AsOptionSource;
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\OptionSourceInterface;
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\SourceOption;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
+use Yiggle\Hive\Form\Application\OptionSource\OptionSourceInterface;
+use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 #[AsOptionSource(self::KEY)]
 final class <?= $class_name ?> implements OptionSourceInterface

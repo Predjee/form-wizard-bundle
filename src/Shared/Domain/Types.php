@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Domain;
+namespace Yiggle\Hive\Shared\Domain;
 
 /**
  * @internal Shared array shapes, imported with `@phpstan-import-type`. This class must stay autoloadable: Symfony

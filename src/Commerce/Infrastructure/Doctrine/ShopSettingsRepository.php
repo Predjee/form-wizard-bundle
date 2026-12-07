@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Commerce\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 
 /**
  * @internal

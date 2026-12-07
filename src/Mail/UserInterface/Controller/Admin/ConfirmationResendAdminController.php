@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Mail\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
@@ -14,10 +14,10 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationResender;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Mail\Application\Confirmation\ConfirmationResender;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal Sends a submission's confirmation again from the submissions list (EDIT on submissions).

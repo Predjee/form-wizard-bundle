@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Template;
+namespace Yiggle\Hive\Mail\Application\Template;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\MailContextProviderInterface;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Mail\Application\Port\MailContextProviderInterface;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Turns submitted values into the {{variables}}, {{#lists}} and display values mail templates use.

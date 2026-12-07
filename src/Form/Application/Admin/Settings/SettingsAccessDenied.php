@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
  * A form save changes values of a settings section the user may not edit.

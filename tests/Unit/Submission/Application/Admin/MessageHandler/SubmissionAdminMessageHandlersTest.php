@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin\MessageHandler;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\ModifySubmissionMessage;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\RemoveSubmissionMessage;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\MessageHandler\ModifySubmissionMessageHandler;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\MessageHandler\RemoveSubmissionMessageHandler;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivity;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityType;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionNotFound;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Application\Admin\Message\ModifySubmissionMessage;
+use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
+use Yiggle\Hive\Submission\Application\Admin\MessageHandler\ModifySubmissionMessageHandler;
+use Yiggle\Hive\Submission\Application\Admin\MessageHandler\RemoveSubmissionMessageHandler;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityType;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 #[CoversClass(ModifySubmissionMessageHandler::class)]
 #[CoversClass(RemoveSubmissionMessageHandler::class)]

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Refund;
+namespace Yiggle\Hive\Commerce\Application\Refund;
 
 /**
  * A refund the bundle refuses or the provider could not make. The reason is a translation key under

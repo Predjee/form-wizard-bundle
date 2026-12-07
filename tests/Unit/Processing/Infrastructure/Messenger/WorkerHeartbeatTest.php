@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Processing\Infrastructure\Messenger;
+namespace Yiggle\Hive\Tests\Unit\Processing\Infrastructure\Messenger;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\Event\WorkerStartedEvent;
 use Symfony\Component\Messenger\Worker;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger\WorkerHeartbeat;
-use Yiggle\FormWizardBundle\Tests\Support\Processing\FakeReceiver;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingBus;
+use Yiggle\Hive\Processing\Infrastructure\Messenger\WorkerHeartbeat;
+use Yiggle\Hive\Tests\Support\Processing\FakeReceiver;
+use Yiggle\Hive\Tests\Support\Shared\RecordingBus;
 
 final class WorkerHeartbeatTest extends TestCase
 {

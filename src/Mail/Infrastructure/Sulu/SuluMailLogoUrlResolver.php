@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu;
+namespace Yiggle\Hive\Mail\Infrastructure\Sulu;
 
 use Sulu\Bundle\MediaBundle\Media\Manager\MediaManagerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Mail\Application\Port\MailLogoUrlResolverInterface;
 
 /**
  * @internal

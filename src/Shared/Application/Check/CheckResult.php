@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Application\Check;
+namespace Yiggle\Hive\Shared\Application\Check;
 
 /**
  * Outcome of one setup check; the message says what was found and, when it is not ok, how to fix it.

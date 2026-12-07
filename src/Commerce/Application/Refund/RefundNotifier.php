@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Refund;
+namespace Yiggle\Hive\Commerce\Application\Refund;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderRefundedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Webhook\Application\EventListener\WebhookTrigger;
+use Yiggle\Hive\Commerce\Domain\Event\OrderRefundedEvent;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Mail\Application\Message\SendStatusMail;
+use Yiggle\Hive\Webhook\Application\EventListener\WebhookTrigger;
 
 /**
  * Tells the customer and the form's webhooks about each refund. Runs after the credit note is issued, so the mail

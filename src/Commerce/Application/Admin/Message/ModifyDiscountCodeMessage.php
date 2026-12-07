@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Message;
+namespace Yiggle\Hive\Commerce\Application\Admin\Message;
 
 /**
  * Saves the admin's data over an existing discount code. Handled on `sulu_message_bus`; the handler returns the code.

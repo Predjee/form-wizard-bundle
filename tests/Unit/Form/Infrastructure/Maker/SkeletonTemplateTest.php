@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Maker;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Maker;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 
 /**
  * The makers only pass variables to these templates; what can break is the generated code drifting away
@@ -19,7 +19,7 @@ final class SkeletonTemplateTest extends TestCase
 {
     private const string SKELETON = __DIR__ . '/../../../../../config/skeleton/';
 
-    private const string NAMESPACE = 'Yiggle\\FormWizardBundle\\Tests\\Generated';
+    private const string NAMESPACE = 'Yiggle\\Hive\\Tests\\Generated';
 
     public function testFieldTypeHandlerSkeletonImplementsTheContract(): void
     {

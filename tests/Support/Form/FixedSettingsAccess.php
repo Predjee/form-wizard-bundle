@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Form;
+namespace Yiggle\Hive\Tests\Support\Form;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 
 final readonly class FixedSettingsAccess implements FormSettingsAccessInterface
 {

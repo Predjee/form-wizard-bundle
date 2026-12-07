@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Capacity;
+namespace Yiggle\Hive\Submission\Application\Capacity;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Counts the places a form has given out: completed submissions plus open payments started after a moment.

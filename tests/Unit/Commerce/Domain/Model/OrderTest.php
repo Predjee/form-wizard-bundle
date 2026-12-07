@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Commerce\Domain\Model\OrderState;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 
 final class OrderTest extends TestCase
 {

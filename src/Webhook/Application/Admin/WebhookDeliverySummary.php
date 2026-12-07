@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Admin;
+namespace Yiggle\Hive\Webhook\Application\Admin;
 
-use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Webhook\Domain\Model\WebhookAttempt;
 
 /**
  * Groups a form's delivery attempts per webhook for its card on the settings tab: the last delivery and the earlier ones,

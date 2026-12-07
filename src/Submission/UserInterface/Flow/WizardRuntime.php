@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Flow;
+namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -14,22 +14,22 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionOutcome;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionOutcomeType;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\HeldResultType;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionService;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionStateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow\WizardFlowType;
-use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\VisitorSession;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Completion\CompletionOutcome;
+use Yiggle\Hive\Submission\Application\Completion\CompletionOutcomeType;
+use Yiggle\Hive\Submission\Application\Completion\HeldResultType;
+use Yiggle\Hive\Submission\Application\Completion\WizardCompletionService;
+use Yiggle\Hive\Submission\Application\Completion\WizardCompletionStateInterface;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
+use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Submission\UserInterface\Form\Flow\WizardFlowType;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
+use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
  * Drives the Symfony Form Flow of a website wizard. Decisions are taken by {@see WizardCompletionService};

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Commerce;
+namespace Yiggle\Hive\Tests\Support\Commerce;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
 
 final class InMemoryInvoices implements InvoiceRepositoryInterface
 {

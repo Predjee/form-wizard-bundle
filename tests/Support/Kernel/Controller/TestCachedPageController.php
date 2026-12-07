@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller;
+namespace Yiggle\Hive\Tests\Support\Kernel\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
 
 /**
  * A page that mounts a wizard with the public headers Sulu's cache lifetime enhancer sets, so tests can see what
@@ -28,7 +28,7 @@ final class TestCachedPageController extends AbstractController
             return $result->response;
         }
 
-        $response = $this->render('@YiggleFormWizard/submission/wizard/_widget.html.twig', $result->viewData, new Response(null, $result->status));
+        $response = $this->render('@YiggleHive/submission/wizard/_widget.html.twig', $result->viewData, new Response(null, $result->status));
         $response->setPublic();
         $response->setSharedMaxAge(3600);
 

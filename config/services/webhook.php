@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
-use Yiggle\FormWizardBundle\Webhook\Infrastructure\Doctrine\WebhookAttemptRepository;
+use Yiggle\Hive\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
+use Yiggle\Hive\Webhook\Infrastructure\Doctrine\WebhookAttemptRepository;
 
 /*
  * Webhook context: delivering submissions to external endpoints.
@@ -21,7 +21,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autowire()
         ->autoconfigure();
 
-    $services->load('Yiggle\\FormWizardBundle\\Webhook\\', '../../src/Webhook/')
+    $services->load('Yiggle\\Hive\\Webhook\\', '../../src/Webhook/')
         ->exclude([
             __DIR__ . '/../../src/Webhook/Application/Admin/Message/',
             __DIR__ . '/../../src/Webhook/Application/Admin/MessageHandler/',
@@ -33,13 +33,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     if ($config['enable_sulu']) {
         $services->load(
-            'Yiggle\\FormWizardBundle\\Webhook\\UserInterface\\Controller\\Admin\\',
+            'Yiggle\\Hive\\Webhook\\UserInterface\\Controller\\Admin\\',
             '../../src/Webhook/UserInterface/Controller/Admin/'
         );
-        $services->load('Yiggle\\FormWizardBundle\\Webhook\\Infrastructure\\Sulu\\', '../../src/Webhook/Infrastructure/Sulu/');
+        $services->load('Yiggle\\Hive\\Webhook\\Infrastructure\\Sulu\\', '../../src/Webhook/Infrastructure/Sulu/');
         // Admin writes are handled on sulu_message_bus, which only exists in a Sulu host.
         $services->load(
-            'Yiggle\\FormWizardBundle\\Webhook\\Application\\Admin\\MessageHandler\\',
+            'Yiggle\\Hive\\Webhook\\Application\\Admin\\MessageHandler\\',
             '../../src/Webhook/Application/Admin/MessageHandler/'
         );
     }

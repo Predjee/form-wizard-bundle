@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache;
+namespace Yiggle\Hive\Submission\UserInterface\HttpCache;
 
 use Psr\Clock\ClockInterface;
 use Sulu\Bundle\HttpCacheBundle\CacheLifetime\CacheLifetimeRequestStore;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
  * Keeps a shared cache from serving a form page past a time-based availability boundary, which no event announces

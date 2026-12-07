@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Content;
+namespace Yiggle\Hive\Form\Application\Content;
 
 /**
  * Keys under which forms are referenced from CMS content.

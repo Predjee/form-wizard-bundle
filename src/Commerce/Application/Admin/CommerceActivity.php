@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
+namespace Yiggle\Hive\Commerce\Application\Admin;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\TaxRatePercentage;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
+use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
 
 /**
  * An admin change to a discount code, series, the shop settings or a refund for the activity log (ADR 004). Carries the id and

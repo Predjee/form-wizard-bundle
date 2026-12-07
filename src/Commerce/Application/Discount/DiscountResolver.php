@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Discount;
+namespace Yiggle\Hive\Commerce\Application\Discount;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Finds the discount in submitted data: the snapshot a stored submission carries, or the code the visitor

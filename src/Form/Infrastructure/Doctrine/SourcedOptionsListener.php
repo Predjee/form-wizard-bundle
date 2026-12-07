@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Form\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\PostLoadEventArgs;
 use Doctrine\ORM\Events;
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
 
 /**
  * Gives a loaded field with an option source that source's options, so every reader of the field's configuration

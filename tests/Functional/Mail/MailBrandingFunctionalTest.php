@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Mail;
+namespace Yiggle\Hive\Tests\Functional\Mail;
 
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Mail\Application\Branding\ResolvedMailBranding;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
+use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Mail\Application\Branding\ResolvedMailBranding;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
 
 final class MailBrandingFunctionalTest extends FunctionalTestCase
 {
@@ -103,7 +103,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         $wizard = new WizardForm('branded');
         $wizard->setTitle('Registration');
 
-        return $twig->render('@YiggleFormWizard/mail/emails/wizard_mail.' . $format . '.twig', [
+        return $twig->render('@YiggleHive/mail/emails/wizard_mail.' . $format . '.twig', [
             'wizard' => $wizard,
             'branding' => $branding,
             'senderName' => 'Walking club',

@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Mail\Infrastructure\Sulu\Settings;
 
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsBlockType;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The mail to the organisation for every submission, and who receives it.

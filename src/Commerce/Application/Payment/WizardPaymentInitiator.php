@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
+namespace Yiggle\Hive\Commerce\Application\Payment;
 
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeHolds;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeTaken;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentFailedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\WizardPaymentInitiatedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountCodeHolds;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountCodeTaken;
+use Yiggle\Hive\Commerce\Domain\Event\WizardPaymentFailedEvent;
+use Yiggle\Hive\Commerce\Domain\Event\WizardPaymentInitiatedEvent;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Mail\Application\Message\SendStatusMail;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal Responsible for initiating payment flows. This class is an internal

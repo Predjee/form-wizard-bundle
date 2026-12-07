@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\Serializer;
+namespace Yiggle\Hive\Form\Infrastructure\Symfony\Serializer;
 
 use Symfony\Component\Serializer\Normalizer\DenormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardStepFieldInput;
+use Yiggle\Hive\Form\Application\Admin\WizardStepFieldInput;
 
 /**
  * @internal Serializer helper used by the Sulu admin integration.

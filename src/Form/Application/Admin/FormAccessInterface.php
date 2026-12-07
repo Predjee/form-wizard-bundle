@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin;
+namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
  * Permissions an editor has on one form (ADR 006). A form without permissions of its own follows the security context;

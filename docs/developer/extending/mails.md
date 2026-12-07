@@ -21,10 +21,10 @@ declare(strict_types=1);
 
 namespace App\FormWizard;
 
-use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeProviderInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
+use Yiggle\Hive\Mail\Application\Type\LifecycleMailTypeProviderInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 final readonly class ApprovalMails implements LifecycleMailTypeProviderInterface
 {

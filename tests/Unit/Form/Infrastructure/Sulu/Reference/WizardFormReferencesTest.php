@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Sulu\Reference;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Reference;
 
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\ReferenceBundle\Domain\Repository\ReferenceRepositoryInterface;
 use Sulu\Content\Application\ContentResolver\Value\Reference;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
 
 final class WizardFormReferencesTest extends TestCase
 {

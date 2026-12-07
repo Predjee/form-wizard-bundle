@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Application\MessageHandler;
+namespace Yiggle\Hive\Tests\Unit\Mail\Application\MessageHandler;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationDelivery;
-use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
-use Yiggle\FormWizardBundle\Mail\Application\Port\ConfirmationMailerInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Mail\InMemorySentMailLog;
+use Yiggle\Hive\Mail\Application\Confirmation\ConfirmationDelivery;
+use Yiggle\Hive\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
+use Yiggle\Hive\Mail\Application\Port\ConfirmationMailerInterface;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Tests\Support\Mail\InMemorySentMailLog;
 
 #[CoversClass(SendConfirmationMailsHandler::class)]
 final class SendConfirmationMailsHandlerTest extends TestCase

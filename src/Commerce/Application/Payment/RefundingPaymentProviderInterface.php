@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Payment;
+namespace Yiggle\Hive\Commerce\Application\Payment;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\Money;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
  * A payment provider that can send money back. Implement it next to {@see PaymentProviderInterface}; the admin only

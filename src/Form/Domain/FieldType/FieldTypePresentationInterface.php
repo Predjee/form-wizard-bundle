@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\FieldType;
+namespace Yiggle\Hive\Form\Domain\FieldType;
 
 /**
  * Optional presentation of a field type in the visual form builder palette. A handler without it is listed under

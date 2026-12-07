@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 
 /**
  * @internal Admin metadata for the condition builder (`fw_condition`) and client-generated ids (`fw_uuid`).

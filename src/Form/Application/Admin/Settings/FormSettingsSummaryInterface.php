@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Optional next to FormSettingsSectionInterface: the sentence a collapsed section and the form overview show about

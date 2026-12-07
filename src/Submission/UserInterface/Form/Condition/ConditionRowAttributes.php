@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition;
+namespace Yiggle\Hive\Submission\UserInterface\Form\Condition;
 
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 
 /**
  * @internal Builds the row attributes the condition Stimulus controller reads.

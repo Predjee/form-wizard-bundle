@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Confirmation;
+namespace Yiggle\Hive\Mail\Application\Confirmation;
 
-use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Mail\Application\Port\CustomerMailerInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Sends the confirmation of a finished submission again on request of an admin, right away.

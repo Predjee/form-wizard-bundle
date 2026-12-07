@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Template;
+namespace Yiggle\Hive\Mail\Application\Template;
 
 /**
  * Replaces `{{name}}` and `{{name|fallback}}` variables in admin-written mail subjects and texts.

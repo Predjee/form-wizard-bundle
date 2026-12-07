@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Admin;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Admin;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\PaymentStatusSubmissionListColumn;
-use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Application\Admin\PaymentStatusSubmissionListColumn;
+use Yiggle\Hive\Commerce\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 final class PaymentStatusSubmissionListColumnTest extends TestCase
 {

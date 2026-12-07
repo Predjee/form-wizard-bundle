@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Application\Template;
+namespace Yiggle\Hive\Tests\Unit\Mail\Application\Template;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Mail\Application\Template\MailTemplateRenderer;
+use Yiggle\Hive\Mail\Application\Template\MailTemplateRenderer;
 
 final class MailTemplateRendererTest extends TestCase
 {

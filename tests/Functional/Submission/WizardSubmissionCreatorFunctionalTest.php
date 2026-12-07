@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\PaymentLookup;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreator;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Commerce\PaymentLookup;
 
 final class WizardSubmissionCreatorFunctionalTest extends FunctionalTestCase
 {

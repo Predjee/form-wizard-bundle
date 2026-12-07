@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Discount;
+namespace Yiggle\Hive\Commerce\UserInterface\Discount;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountHolderInterface;
 
 /**
  * A random id kept in the visitor's session; without a session (a console command) one id per process.

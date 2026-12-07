@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Export;
+namespace Yiggle\Hive\Submission\Infrastructure\Export;
 
-use Yiggle\FormWizardBundle\Submission\Application\Export\ExportAmount;
+use Yiggle\Hive\Submission\Application\Export\ExportAmount;
 
 /**
  * Minimal streaming XLSX writer on top of ext-zip, so the bundle needs no spreadsheet library.

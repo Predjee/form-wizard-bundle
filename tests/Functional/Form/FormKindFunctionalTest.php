@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopFormKind;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * A form of another kind starts with the kind's required steps, keeps them and only takes the kind's field types

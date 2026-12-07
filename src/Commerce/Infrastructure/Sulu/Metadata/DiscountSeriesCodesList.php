@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 
 /**
  * The codes of one series: used or not, and where.

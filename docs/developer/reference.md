@@ -3,7 +3,7 @@
 > **Who is this for:** developers integrating with the bundle at runtime.
 > **What you will know:** every event, message, injectable service, tag, Twig function, console command and translation domain.
 
-Class names are relative to `Yiggle\FormWizardBundle\`. Everything here is `@api`, except the Twig blocks and
+Class names are relative to `Yiggle\Hive\`. Everything here is `@api`, except the Twig blocks and
 templates, whose contract is described in [Templates and styling](extending/templates.md).
 
 ## Events
@@ -36,9 +36,9 @@ internal ([ADR 010](../adr/010-asynchronous-submission-processing.md)).
 framework:
     messenger:
         routing:
-            Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission: async
-            Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail: async
-            Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook: async
+            Yiggle\Hive\Submission\Application\Message\ProcessSubmission: async
+            Yiggle\Hive\Mail\Application\Message\SendStatusMail: async
+            Yiggle\Hive\Webhook\Application\Message\SendWebhook: async
 ```
 
 The admin writes through its own messages on `sulu_message_bus`; they are internal, see

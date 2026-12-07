@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\OptionSource;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\OptionSource;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\OptionSourceInterface;
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\SourceOption;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopOptionSource;
+use Yiggle\Hive\Form\Application\OptionSource\OptionSourceInterface;
+use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopOptionSource;
 
 final class OptionSourceRegistryTest extends TestCase
 {

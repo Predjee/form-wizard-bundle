@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Form\Domain\Model;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
+use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
 
 final class AvailabilitySettingsTest extends TestCase
 {

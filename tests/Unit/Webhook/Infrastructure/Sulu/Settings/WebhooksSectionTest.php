@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Tests\Unit\Webhook\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Tests\Support\Form\SummarySentences;
-use Yiggle\FormWizardBundle\Tests\Support\Webhook\InMemoryWebhookAttempts;
-use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
-use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Tests\Support\Form\SummarySentences;
+use Yiggle\Hive\Tests\Support\Webhook\InMemoryWebhookAttempts;
+use Yiggle\Hive\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 final class WebhooksSectionTest extends TestCase
 {

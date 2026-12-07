@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\OptionSource;
+namespace Yiggle\Hive\Form\Application\OptionSource;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Service\ServiceProviderInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
 
 /**
  * Option sources by key, and the checked options a field with a source gets. A source that fails or returns

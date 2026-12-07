@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook\Application\EventListener;
+namespace Yiggle\Hive\Tests\Unit\Webhook\Application\EventListener;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCreatedEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Webhook\Application\EventListener\WebhookTrigger;
-use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Webhook\Webhook;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCreatedEvent;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Webhook\Application\EventListener\WebhookTrigger;
+use Yiggle\Hive\Webhook\Application\Message\SendWebhook;
 
 final class WebhookTriggerTest extends TestCase
 {

@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
+namespace Yiggle\Hive\Tests\Functional\Commerce;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Mail\Application\Composition\SubmissionMailComposer;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookPayloadBuilder;
+use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
+use Yiggle\Hive\Commerce\Domain\Model\OrderState;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Mail\Application\Composition\SubmissionMailComposer;
+use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Webhook\Application\Payload\WebhookPayloadBuilder;
 
 /**
  * What a customer paid stays what mails, exports and webhooks show, whatever the editor changes afterwards (FW-983).

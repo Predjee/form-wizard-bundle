@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Submission\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Concurrency\ParallelProcesses;
+use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
+use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
  * Two visitors reserve the last place of a form at the same moment (FW-991): the form lock lets only one of them

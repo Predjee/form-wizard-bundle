@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Domain\Model;
+namespace Yiggle\Hive\Mail\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Claims a notification of a type for a submission and records when it went out; the unique key keeps it to once.

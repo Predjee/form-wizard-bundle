@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Application\Check;
+namespace Yiggle\Hive\Shared\Application\Check;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 

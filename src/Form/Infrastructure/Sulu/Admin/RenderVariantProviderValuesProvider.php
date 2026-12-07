@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardRenderVariant;
+use Yiggle\Hive\Form\Domain\Model\WizardRenderVariant;
 
 /**
  * @internal

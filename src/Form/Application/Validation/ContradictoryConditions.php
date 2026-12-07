@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Validation;
+namespace Yiggle\Hive\Form\Application\Validation;
 
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 
 /**
  * Whether "all" visibility rules ask the impossible of one field, such as "is A" and "is B", so what they show

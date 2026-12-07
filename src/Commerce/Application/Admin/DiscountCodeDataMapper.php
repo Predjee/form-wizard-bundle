@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
+namespace Yiggle\Hive\Commerce\Application\Admin;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 
 /**
  * Validates the admin's discount code data and writes it onto the code.

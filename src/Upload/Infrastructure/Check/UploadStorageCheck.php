@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Upload\Infrastructure\Check;
+namespace Yiggle\Hive\Upload\Infrastructure\Check;
 
 use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
  * The upload storage accepts writes, and a local upload directory is not served by the web server.

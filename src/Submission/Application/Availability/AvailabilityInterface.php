@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Availability;
+namespace Yiggle\Hive\Submission\Application\Availability;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
  * How many places or units of an item are left, and who holds them. The bundle's own implementation covers forms

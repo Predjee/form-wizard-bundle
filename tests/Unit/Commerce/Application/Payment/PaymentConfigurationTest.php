@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Payment;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Payment;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGate;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentCompletionGate;
+use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
+use Yiggle\Hive\YiggleHiveBundle;
 
 final class PaymentConfigurationTest extends TestCase
 {
@@ -113,7 +113,7 @@ final class PaymentConfigurationTest extends TestCase
         $builder->setParameter('kernel.bundles', []);
         $builder->setParameter('kernel.bundles_metadata', []);
 
-        $extension = new YiggleFormWizardBundle()->getContainerExtension();
+        $extension = new YiggleHiveBundle()->getContainerExtension();
         self::assertNotNull($extension);
         $extension->load([[
             'enable_sulu' => false,

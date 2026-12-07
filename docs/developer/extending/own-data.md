@@ -21,7 +21,7 @@ mapping, invariants and relations the bundle relies on.
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
+use Yiggle\Hive\Form\Domain\Model\BaseWizardForm;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'fw_forms')] // keep the bundle table, add your columns to it
@@ -63,9 +63,9 @@ holds the fields, when the section exists and how its values are stored. Impleme
 tagged through autoconfiguration, and no Sulu XML is needed.
 
 ```php
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 
 final readonly class CostCenterSection implements FormSettingsSectionInterface
 {
@@ -199,7 +199,7 @@ by decorating the bundle's list service (key `fw_forms_list`; `bin/console debug
 --tag=yiggle_form_wizard.admin.list` lists the service ids) and adding it after the bundle's columns:
 
 ```php
-#[AsDecorator('Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList')]
+#[AsDecorator('Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList')]
 final readonly class CostCenterFormsList implements AdminListInterface
 {
     public function __construct(

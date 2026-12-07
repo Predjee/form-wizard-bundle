@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\OrderSummary;
+namespace Yiggle\Hive\Commerce\UserInterface\OrderSummary;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderSummary\OrderSummaryNotice;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderSummary\OrderSummaryNoticeKind;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderSummary\QuotedPrices;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Commerce\Application\OrderSummary\OrderSummaryNotice;
+use Yiggle\Hive\Commerce\Application\OrderSummary\OrderSummaryNoticeKind;
+use Yiggle\Hive\Commerce\Application\OrderSummary\QuotedPrices;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**
  * Remembers the prices a visitor was shown and tells them once when one changed since.

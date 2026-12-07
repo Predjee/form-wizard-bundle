@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Admin\Overview;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Admin\Overview;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormWarnings;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\OverviewWarning;
-use Yiggle\FormWizardBundle\Form\Application\Validation\WizardDefinitionValidator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
+use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
+use Yiggle\Hive\Form\Application\Validation\WizardDefinitionValidator;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
 
 final class FormWarningsTest extends TestCase
 {

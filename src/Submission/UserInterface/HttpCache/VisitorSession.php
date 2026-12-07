@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache;
+namespace Yiggle\Hive\Submission\UserInterface\HttpCache;
 
 use Symfony\Component\HttpFoundation\Request;
 

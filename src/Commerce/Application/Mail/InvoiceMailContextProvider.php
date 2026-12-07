@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Mail;
+namespace Yiggle\Hive\Commerce\Application\Mail;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceLinkGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\InvoiceType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\MailContextProviderInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceType;
+use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Mail\Application\Port\MailContextProviderInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The signed link to the order's invoice in the confirmation mail (`invoiceUrl`), and to the latest credit note in

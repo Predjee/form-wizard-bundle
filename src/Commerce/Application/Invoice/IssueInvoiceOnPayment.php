@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Invoice;
+namespace Yiggle\Hive\Commerce\Application\Invoice;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderPaidEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderRefundedEvent;
+use Yiggle\Hive\Commerce\Domain\Event\OrderPaidEvent;
+use Yiggle\Hive\Commerce\Domain\Event\OrderRefundedEvent;
 
 /**
  * Issues the invoice when an order is paid and the credit note when it is refunded. The payment is already stored,

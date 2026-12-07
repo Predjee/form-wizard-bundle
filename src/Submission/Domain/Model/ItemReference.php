@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
+namespace Yiggle\Hive\Submission\Domain\Model;
 
 /**
  * What a reservation holds places of: a form with a maximum, one of its options with places, or an item an

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview;
+namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Overview;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\OverviewWarning;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
  * Warns when the maximum number of registrations is reached; the closing date is the form's own warning.

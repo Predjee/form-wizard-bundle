@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Kind;
+namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
  * Registers a form kind under a key, e.g. `#[AsFormKind('checkout')]`. Forms store the key, so it must not change once

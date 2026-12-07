@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Webhook\Application\Admin;
+namespace Yiggle\Hive\Tests\Unit\Webhook\Application\Admin;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookDeliverySummary;
-use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Webhook\Application\Admin\WebhookDeliverySummary;
+use Yiggle\Hive\Webhook\Domain\Model\WebhookAttempt;
 
 final class WebhookDeliverySummaryTest extends TestCase
 {

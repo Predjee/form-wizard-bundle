@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Console;
+namespace Yiggle\Hive\Form\Infrastructure\Console;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -12,11 +12,11 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Yaml\Yaml;
-use Yiggle\FormWizardBundle\Form\Application\Debug\DebugSectionInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Application\Debug\DebugSectionInterface;
+use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
+use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
  * @internal

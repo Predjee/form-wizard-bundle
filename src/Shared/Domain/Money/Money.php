@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Domain\Money;
+namespace Yiggle\Hive\Shared\Domain\Money;
 
 /**
  * An amount in whole cents of one ISO 4217 currency. Amounts in different currencies never add up.

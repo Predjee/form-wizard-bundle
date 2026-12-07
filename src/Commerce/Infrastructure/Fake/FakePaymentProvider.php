@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake;
+namespace Yiggle\Hive\Commerce\Infrastructure\Fake;
 
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\ProviderRefund;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\RefundingPaymentProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\Money;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\Hive\Commerce\Application\Payment\ProviderRefund;
+use Yiggle\Hive\Commerce\Application\Payment\RefundingPaymentProviderInterface;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
  * Payment provider for local development and CI: a page with "Paid", "Cancelled" and "Failed" buttons

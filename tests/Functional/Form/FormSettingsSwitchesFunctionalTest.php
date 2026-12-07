@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * The settings switches (ADR 015) are derived from the stored values and resolved on save.

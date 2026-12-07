@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Refund;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Refund;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\OrderRefunds;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundNotPossible;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderRefundedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryRefunds;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\RecordingRefundProvider;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\RefundFixtures;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Commerce\Application\Refund\OrderRefunds;
+use Yiggle\Hive\Commerce\Application\Refund\RefundNotPossible;
+use Yiggle\Hive\Commerce\Domain\Event\OrderRefundedEvent;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\OrderState;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryRefunds;
+use Yiggle\Hive\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Commerce\RecordingRefundProvider;
+use Yiggle\Hive\Tests\Support\Commerce\RefundFixtures;
+use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 
 final class OrderRefundsTest extends TestCase
 {

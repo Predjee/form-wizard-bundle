@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Mail;
+namespace Yiggle\Hive\Tests\Support\Mail;
 
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Composition\MailConditions;
-use Yiggle\FormWizardBundle\Mail\Application\Composition\SubmissionMailComposer;
-use Yiggle\FormWizardBundle\Mail\Application\Port\MailContextProviderInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Recipient\CustomerRecipientResolver;
-use Yiggle\FormWizardBundle\Mail\Application\Template\MailVariableBuilder;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony\SubmissionMailer;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Mail\Application\Composition\MailConditions;
+use Yiggle\Hive\Mail\Application\Composition\SubmissionMailComposer;
+use Yiggle\Hive\Mail\Application\Port\MailContextProviderInterface;
+use Yiggle\Hive\Mail\Application\Recipient\CustomerRecipientResolver;
+use Yiggle\Hive\Mail\Application\Template\MailVariableBuilder;
+use Yiggle\Hive\Mail\Infrastructure\Symfony\SubmissionMailer;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
+use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
  * Wires the mailer with its composer and resolvers the way the container does.
@@ -50,7 +50,7 @@ trait BuildsSubmissionMailer
             new SubmissionMailComposer(
                 $conditions,
                 new MailVariableBuilder($fieldValueMapper, $translator, $commerce, $contextProviders),
-                new \Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts($priceCalculator),
+                new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator),
                 $locale,
                 $defaultFromEmail,
                 $defaultFromName,

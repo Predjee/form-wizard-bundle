@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Port;
+namespace Yiggle\Hive\Mail\Application\Port;
 
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Sends the two mails of a finished submission one by one, so each can be logged on its own. Both follow the form's

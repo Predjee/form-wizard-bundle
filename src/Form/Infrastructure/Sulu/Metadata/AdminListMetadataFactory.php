@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\ListMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\ListMetadata\ListMetadata;
@@ -12,8 +12,8 @@ use Sulu\Component\Rest\ListBuilder\FieldDescriptorInterface;
 use Sulu\Component\Rest\ListBuilder\Metadata\FieldMetadata as EntityFieldMetadata;
 use Sulu\Component\Rest\ListBuilder\Metadata\SinglePropertyMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListColumn;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListColumn;
 
 /**
  * The only place that turns admin lists into Sulu list metadata and field descriptors (ADR 016).

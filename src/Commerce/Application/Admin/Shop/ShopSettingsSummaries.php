@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop;
+namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 
 use Psr\Clock\ClockInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 
 /**
  * The sentence each collapsed section of the shop settings shows (ADR 017), and which business details an invoice

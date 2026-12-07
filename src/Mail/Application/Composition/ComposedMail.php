@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Composition;
+namespace Yiggle\Hive\Mail\Application\Composition;
 
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * Transport-neutral mail content: the mailer adds receivers, reads the attachments and sends it.

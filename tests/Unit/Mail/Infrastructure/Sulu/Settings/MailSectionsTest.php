@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Tests\Unit\Mail\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
-use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionFieldTypes;
-use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
+use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
+use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
 
 final class MailSectionsTest extends TestCase
 {

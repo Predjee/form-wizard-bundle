@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Processing\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendStatusMailHandler;
-use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
-use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Mail\Application\MessageHandler\SendStatusMailHandler;
+use Yiggle\Hive\Mail\Domain\Model\SentMail;
+use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal

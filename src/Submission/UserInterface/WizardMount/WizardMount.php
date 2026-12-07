@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount;
+namespace Yiggle\Hive\Submission\UserInterface\WizardMount;
 
 /**
  * @internal Internal value object representing wizard mount configuration.

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Admin\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
 
 final class SettingsPayloadTest extends TestCase
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Shop;
+namespace Yiggle\Hive\Commerce\Domain\Shop;
 
 /**
  * How invoice numbers look: an optional prefix, optionally the year, and a running number padded to a fixed width

@@ -6,59 +6,60 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormStatusListColumn;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverview;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewBlockInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormWarnings;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsAccessInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumnInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\AsOptionSource;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\NoTaxRatePercentages;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\TaxRatePercentagesInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFormKind;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardOptionSource;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormCreatedActivityEvent;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormModifiedActivityEvent;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Security\FormAccessControlProvider;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Security\SuluFormAccess;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
+use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
+use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
+use Yiggle\Hive\Form\Application\Admin\FormStructureSynchronizer;
+use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
+use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\Hive\Form\Application\Admin\WizardFormListColumnInterface;
+use Yiggle\Hive\Form\Application\Admin\WizardFormListColumns;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Application\Kind\AsFormKind;
+use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
+use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
+use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
+use Yiggle\Hive\Form\Infrastructure\Maker\MakeWizardFieldType;
+use Yiggle\Hive\Form\Infrastructure\Maker\MakeWizardFormKind;
+use Yiggle\Hive\Form\Infrastructure\Maker\MakeWizardOptionSource;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormCreatedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormModifiedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Security\FormAccessControlProvider;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Security\SuluFormAccess;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
+use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 
 /*
  * Form context: form definitions, steps, fields and field types.
@@ -69,8 +70,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_form_wizard.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
     $builder->setParameter('yiggle_form_wizard.admin.form_editor', $config['admin']['form_editor']);
 
-    // The 0.5 name is a class_alias kept until 2.0; Symfony matches attributes by the name written in the class.
-    foreach ([AsWizardFieldType::class, 'Yiggle\\FormWizardBundle\\Form\\Application\\FieldType\\AsWizardFieldType'] as $attributeName) {
+    // Symfony matches attributes by the name written in the host class, so the old names are registered as well.
+    foreach (FormWizardNames::withOldNames(AsWizardFieldType::class) as $attributeName) {
         $builder->registerAttributeForAutoconfiguration(
             $attributeName,
             static function (ChildDefinition $definition, AsWizardFieldType $attribute): void {
@@ -81,23 +82,27 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
     }
 
-    $builder->registerAttributeForAutoconfiguration(
-        AsFormKind::class,
-        static function (ChildDefinition $definition, AsFormKind $attribute): void {
-            $definition->addTag(AsFormKind::TAG, [
-                'key' => $attribute->key,
-            ]);
-        }
-    );
+    foreach (FormWizardNames::withOldNames(AsFormKind::class) as $attributeName) {
+        $builder->registerAttributeForAutoconfiguration(
+            $attributeName,
+            static function (ChildDefinition $definition, AsFormKind $attribute): void {
+                $definition->addTag(AsFormKind::TAG, [
+                    'key' => $attribute->key,
+                ]);
+            }
+        );
+    }
 
-    $builder->registerAttributeForAutoconfiguration(
-        AsOptionSource::class,
-        static function (ChildDefinition $definition, AsOptionSource $attribute): void {
-            $definition->addTag(AsOptionSource::TAG, [
-                'key' => $attribute->key,
-            ]);
-        }
-    );
+    foreach (FormWizardNames::withOldNames(AsOptionSource::class) as $attributeName) {
+        $builder->registerAttributeForAutoconfiguration(
+            $attributeName,
+            static function (ChildDefinition $definition, AsOptionSource $attribute): void {
+                $definition->addTag(AsOptionSource::TAG, [
+                    'key' => $attribute->key,
+                ]);
+            }
+        );
+    }
 
     // Explicit, as the interface lives in an excluded directory where its attributes are never read; this also tags
     // a host's own sections (ADR 016).
@@ -121,7 +126,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autoconfigure();
 
     // The admin use case, the Sulu parts and the maker have their own registration.
-    $services->load('Yiggle\\FormWizardBundle\\Form\\', '../../src/Form/')
+    $services->load('Yiggle\\Hive\\Form\\', '../../src/Form/')
         ->exclude([
             __DIR__ . '/../../src/Form/Application/Admin/',
             __DIR__ . '/../../src/Form/Application/FieldType/AsWizardFieldType.php',
@@ -138,7 +143,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ConditionEvaluatorInterface::class, ConditionEvaluator::class);
 
     if ($config['enable_sulu']) {
-        $services->load('Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/')
+        $services->load('Yiggle\\Hive\\Form\\Infrastructure\\Sulu\\', '../../src/Form/Infrastructure/Sulu/')
             ->exclude(__DIR__ . '/../../src/Form/Infrastructure/Sulu/Search/');
 
         if ($builder->hasExtension('sulu_search')) {
@@ -160,7 +165,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             }
         }
         $services->load(
-            'Yiggle\\FormWizardBundle\\Form\\UserInterface\\Controller\\Admin\\',
+            'Yiggle\\Hive\\Form\\UserInterface\\Controller\\Admin\\',
             '../../src/Form/UserInterface/Controller/Admin/'
         );
         // The admin use case lives with its input DTOs, which the context service set excludes.
@@ -187,7 +192,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->alias(StepFieldRemoverInterface::class, DoctrineStepFieldRemover::class);
         // Admin writes are messages on Sulu's bus, which only exists with Sulu.
         $services->load(
-            'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',
+            'Yiggle\\Hive\\Form\\Application\\Admin\\MessageHandler\\',
             '../../src/Form/Application/Admin/MessageHandler/'
         );
 

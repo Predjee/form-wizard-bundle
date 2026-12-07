@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow;
+namespace Yiggle\Hive\Submission\UserInterface\Form\Flow;
 
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -15,16 +15,16 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardNavigatorType;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicWizardStepType;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\WizardNavigatorType;
+use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
  * @internal

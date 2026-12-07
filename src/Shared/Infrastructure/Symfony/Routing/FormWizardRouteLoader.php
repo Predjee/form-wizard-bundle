@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\Routing;
+namespace Yiggle\Hive\Shared\Infrastructure\Symfony\Routing;
 
 use Symfony\Component\Config\Loader\Loader;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -19,13 +19,13 @@ final class FormWizardRouteLoader extends Loader
     public const string TYPE = 'yiggle_form_wizard';
 
     private const array DIRECTORIES = [
-        'website' => ['@YiggleFormWizardBundle/src/Submission/UserInterface/Controller/Website/'],
+        'website' => ['@YiggleHiveBundle/src/Submission/UserInterface/Controller/Website/'],
         'admin' => [
-            '@YiggleFormWizardBundle/src/Form/UserInterface/Controller/Admin/',
-            '@YiggleFormWizardBundle/src/Submission/UserInterface/Controller/Admin/',
-            '@YiggleFormWizardBundle/src/Mail/UserInterface/Controller/Admin/',
-            '@YiggleFormWizardBundle/src/Webhook/UserInterface/Controller/Admin/',
-            '@YiggleFormWizardBundle/src/Processing/UserInterface/Controller/Admin/',
+            '@YiggleHiveBundle/src/Form/UserInterface/Controller/Admin/',
+            '@YiggleHiveBundle/src/Submission/UserInterface/Controller/Admin/',
+            '@YiggleHiveBundle/src/Mail/UserInterface/Controller/Admin/',
+            '@YiggleHiveBundle/src/Webhook/UserInterface/Controller/Admin/',
+            '@YiggleHiveBundle/src/Processing/UserInterface/Controller/Admin/',
         ],
     ];
 

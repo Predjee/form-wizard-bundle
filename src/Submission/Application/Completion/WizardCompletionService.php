@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
+namespace Yiggle\Hive\Submission\Application\Completion;
 
 use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\SubmittedDataRejected;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\NoStoredReceipts;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Submission\Application\Message\CompleteWizard;
+use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
+use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
+use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Decides availability, captcha, completion and held results of a website wizard. The flow driver in

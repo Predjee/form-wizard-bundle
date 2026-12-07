@@ -1,5 +1,5 @@
 {#- Rendered inside yiggle_form_wizard.theme.page_template (your site layout, with a "body" block) when set. -#}
-{% extends yw_page_template() ?? '@YiggleFormWizard/shared/pages/_standalone.html.twig' %}
+{% extends yw_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
 {% trans_default_domain 'yiggle_form_wizard' %}
 
 {% block title %}{{ wizard.title }}{% endblock %}
@@ -18,7 +18,7 @@
         {% elseif payable %}
             <p class="{{ yw_class('status_text') }}">{{ 'yiggle_form_wizard.commerce.payment_retry.intro'|trans }}</p>
             {% if receipt is not null and not receipt.isEmpty() %}
-                {% include '@YiggleFormWizard/commerce/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: form_wizard_locale(wizard) } only %}
+                {% include '@YiggleHive/commerce/order_summary/_order_summary.html.twig' with { receipt: receipt, locale: form_wizard_locale(wizard) } only %}
             {% elseif submission.totalAmountCents %}
                 <p class="{{ yw_class('page_amount') }}">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency, {}, form_wizard_locale(wizard)) }}</p>
             {% endif %}

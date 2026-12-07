@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
     // Mapped even while the module is off, so switching it does not make schema tools drop the commerce tables
@@ -12,11 +12,11 @@ return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
             'mappings' => [
-                'YiggleFormWizardBundleCommerce' => [
+                'YiggleHiveBundleCommerce' => [
                     'is_bundle' => false,
                     'type' => 'attribute',
                     'dir' => \dirname(__DIR__, 2) . '/src/Commerce/Domain/Model',
-                    'prefix' => 'Yiggle\FormWizardBundle\Commerce\Domain\Model',
+                    'prefix' => 'Yiggle\Hive\Commerce\Domain\Model',
                 ],
             ],
         ],

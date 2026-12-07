@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Webhook\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Webhook\Application\Admin\Message\RotateWebhookSecretMessage;
-use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookNotFound;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Webhook\Webhook;
+use Yiggle\Hive\Webhook\Application\Admin\Message\RotateWebhookSecretMessage;
+use Yiggle\Hive\Webhook\Application\Admin\WebhookNotFound;
 
 /**
  * @internal

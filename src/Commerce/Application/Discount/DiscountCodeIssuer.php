@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Discount;
+namespace Yiggle\Hive\Commerce\Application\Discount;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Discount\DiscountCodeGenerator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Discount\DiscountCodeGenerator;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 
 /**
  * Adds generated codes to a series, each unique across all codes; a clash with an existing code is drawn again.

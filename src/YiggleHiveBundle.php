@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle;
+namespace Yiggle\Hive;
 
 use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -11,29 +11,30 @@ use Symfony\Component\DependencyInjection\Compiler\PassConfig;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\OrderLineSourceKindsPass;
-use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
-use Yiggle\FormWizardBundle\Form\Application\OptionSource\AsOptionSource;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\WizardFormRepository;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\ResolveTargetEntitiesPass;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
-use Yiggle\FormWizardBundle\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\BaseWizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Symfony\OrderLineSourceKindsPass;
+use Yiggle\Hive\Form\Application\Kind\AsFormKind;
+use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
+use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\Model\BaseWizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
+use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
+use Yiggle\Hive\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\FormWizardNamesPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\ResolveTargetEntitiesPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
+use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
 /**
  * Composition root: only wires. The configuration tree lives in config/definition.php, services and prepended
@@ -41,7 +42,7 @@ use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionR
  *
  * @api registered by the host in config/bundles.php
  */
-final class YiggleFormWizardBundle extends AbstractBundle
+final class YiggleHiveBundle extends AbstractBundle
 {
     /**
      * Aggregate roots hosts may extend with their own data (ADR 008).
@@ -70,6 +71,9 @@ final class YiggleFormWizardBundle extends AbstractBundle
      */
     private const array CONTEXTS = ['shared', 'form', 'submission', 'mail', 'webhook', 'upload', 'processing', 'commerce'];
 
+    // The configuration root keeps its name until FW-997b moves it to yiggle_hive.
+    protected string $extensionAlias = 'yiggle_form_wizard';
+
     #[\Override]
     public function build(ContainerBuilder $container): void
     {
@@ -78,6 +82,8 @@ final class YiggleFormWizardBundle extends AbstractBundle
         // Run after autoconfiguration and before Twig collects its extension services.
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
         $container->addCompilerPass(new ResolveTargetEntitiesPass());
+        // Before SetupCheckFactsPass, so the setup checks see the Messenger routing under the current names.
+        $container->addCompilerPass(new FormWizardNamesPass());
         $container->addCompilerPass(new SetupCheckFactsPass());
         $container->addCompilerPass(new OrderLineSourceKindsPass());
         // After decoration, so a decorator that replaces a bundle section is the one checked.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Vat;
+namespace Yiggle\Hive\Form\Domain\Vat;
 
 /**
  * The VAT applied to one price: its category, the rate in basis points (2100 is 21%), the country whose rate applies

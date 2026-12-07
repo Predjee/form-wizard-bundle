@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Model;
+namespace Yiggle\Hive\Form\Domain\Model;
 
 /**
  * Typed read access to a field's configuration as the Sulu admin stores it. Every getter tolerates missing

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Domain\Money;
+namespace Yiggle\Hive\Shared\Domain\Money;
 
 /**
  * @internal

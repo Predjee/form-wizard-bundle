@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Commerce\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
@@ -18,24 +18,24 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RefundOrderMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\OrderRefunds;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundableLines;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundNotPossible;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
-use Yiggle\FormWizardBundle\Shared\Application\Money\MoneyFormatter;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\Message\RefundOrderMessage;
+use Yiggle\Hive\Commerce\Application\Refund\OrderRefunds;
+use Yiggle\Hive\Commerce\Application\Refund\RefundableLines;
+use Yiggle\Hive\Commerce\Application\Refund\RefundNotPossible;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal The refund dialog of the inbox (FW-990): what can be refunded, a side-effect-free preview of the amount

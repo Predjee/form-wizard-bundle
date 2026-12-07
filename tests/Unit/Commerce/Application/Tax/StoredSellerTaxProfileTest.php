@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Tax;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Tax;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\StoredSellerTaxProfile;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Tax\StoredSellerTaxProfile;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 
 final class StoredSellerTaxProfileTest extends TestCase
 {

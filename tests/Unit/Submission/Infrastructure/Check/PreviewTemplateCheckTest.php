@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Infrastructure\Check;
+namespace Yiggle\Hive\Tests\Unit\Submission\Infrastructure\Check;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckStatus;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Check\PreviewTemplateCheck;
+use Yiggle\Hive\Shared\Application\Check\CheckStatus;
+use Yiggle\Hive\Submission\Infrastructure\Check\PreviewTemplateCheck;
 
 final class PreviewTemplateCheckTest extends TestCase
 {

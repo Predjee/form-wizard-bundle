@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\FieldType;
+namespace Yiggle\Hive\Form\Application\FieldType;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Contracts\Service\ServiceProviderInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
  * @internal Field type handlers by key, instantiated on first use.

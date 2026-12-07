@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\MessageHandler;
+namespace Yiggle\Hive\Mail\Application\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationDelivery;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Mail\Application\Confirmation\ConfirmationDelivery;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Sends the organisation mail and the customer confirmation of a finished submission once each, logged under

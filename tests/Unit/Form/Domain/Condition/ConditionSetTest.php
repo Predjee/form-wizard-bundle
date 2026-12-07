@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Domain\Condition;
+namespace Yiggle\Hive\Tests\Unit\Form\Domain\Condition;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 
 final class ConditionSetTest extends TestCase
 {

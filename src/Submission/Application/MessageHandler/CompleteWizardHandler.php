@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\MessageHandler;
+namespace Yiggle\Hive\Submission\Application\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizardResult;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreatorInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Application\Completion\CompleteWizardResult;
+use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreatorInterface;
+use Yiggle\Hive\Submission\Application\Message\CompleteWizard;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
 
 /**
  * Stores the submission and either completes it right away or hands it to the completion gate.

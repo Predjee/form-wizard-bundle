@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Session;
+namespace Yiggle\Hive\Submission\Infrastructure\Session;
 
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionStateInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
+use Yiggle\Hive\Submission\Application\Completion\WizardCompletionStateInterface;
 
 /**
  * @internal Keeps the completion state in the visitor's session.

@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Infrastructure\Symfony;
+namespace Yiggle\Hive\Tests\Unit\Mail\Infrastructure\Symfony;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailContextProvider;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
-use Yiggle\FormWizardBundle\Tests\Support\Mail\BuildsSubmissionMailer;
+use Yiggle\Hive\Commerce\Application\Mail\PaymentMailContextProvider;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Mail\BuildsSubmissionMailer;
 
 final class SubmissionMailerStatusMailTest extends TestCase
 {

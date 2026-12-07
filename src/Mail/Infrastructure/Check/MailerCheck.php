@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Check;
+namespace Yiggle\Hive\Mail\Infrastructure\Check;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckParameters;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 
 /**
  * A mailer transport that delivers mail, and a sender address other than the placeholder default.

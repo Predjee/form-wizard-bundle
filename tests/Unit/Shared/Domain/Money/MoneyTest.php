@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared\Domain\Money;
+namespace Yiggle\Hive\Tests\Unit\Shared\Domain\Money;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\Money;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 
 final class MoneyTest extends TestCase
 {

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundCalculator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\CustomerTaxProfile;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\InvoiceType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\VatNumberCheck;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\RefundFixtures;
+use Yiggle\Hive\Commerce\Application\Refund\RefundCalculator;
+use Yiggle\Hive\Commerce\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceType;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Commerce\Domain\Model\VatNumberCheck;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Support\Commerce\InvoiceFixtures;
+use Yiggle\Hive\Tests\Support\Commerce\RefundFixtures;
 
 final class InvoiceTest extends TestCase
 {

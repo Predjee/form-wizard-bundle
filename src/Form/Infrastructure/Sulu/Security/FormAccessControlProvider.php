@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Security;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Security;
 
 use Sulu\Component\Security\Authorization\AccessControl\AccessControlProviderInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

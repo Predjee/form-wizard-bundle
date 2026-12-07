@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Mail\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailQueryInterface;
-use Yiggle\FormWizardBundle\Mail\Domain\Model\SentMail;
+use Yiggle\Hive\Mail\Application\Port\SentMailQueryInterface;
+use Yiggle\Hive\Mail\Domain\Model\SentMail;
 
 /**
  * @internal

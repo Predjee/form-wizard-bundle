@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * FW-911: a save from an older revision is rejected so two editors cannot overwrite each other; a save without a

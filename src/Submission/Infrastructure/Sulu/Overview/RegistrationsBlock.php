@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview;
+namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Overview;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewBlockInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
  * Places taken against the maximum: counts only, so the form view permission is enough.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
  * Collects the title, help line and fields of one settings section (ADR 016). Only the bundle turns this into

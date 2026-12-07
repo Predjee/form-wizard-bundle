@@ -5,33 +5,33 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAnswerSourceInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGate;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SpreadsheetExportWriterInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionExportSourceInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Provider\WizardFormProviderInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\NoStoredReceipts;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\ReservationRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\ReservationRepository;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxExportWriter;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website\WizardContentController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPageResolverInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\SuluPreviewPageResolver;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Twig\Component\FormWizard;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
+use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
+use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
+use Yiggle\Hive\Submission\Application\Provider\WizardFormProviderInterface;
+use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
+use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
+use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
+use Yiggle\Hive\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\Hive\Submission\Infrastructure\Export\XlsxExportWriter;
+use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
+use Yiggle\Hive\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
+use Yiggle\Hive\Submission\Infrastructure\Security\ReturnUrlService;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
+use Yiggle\Hive\Submission\UserInterface\Controller\Website\WizardContentController;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
+use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
+use Yiggle\Hive\Submission\UserInterface\Preview\SuluPreviewPageResolver;
+use Yiggle\Hive\Submission\UserInterface\Twig\Component\FormWizard;
 
 /*
  * Submission context: running a wizard, completion, capacity, retention, spam protection and the website theme.
@@ -76,7 +76,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autoconfigure();
 
     // Optional integrations and the Sulu parts have their own registration.
-    $services->load('Yiggle\\FormWizardBundle\\Submission\\', '../../src/Submission/')
+    $services->load('Yiggle\\Hive\\Submission\\', '../../src/Submission/')
         ->exclude([
             __DIR__ . '/../../src/Submission/Application/Admin/Message/',
             __DIR__ . '/../../src/Submission/Application/Admin/MessageHandler/',
@@ -108,13 +108,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     if ($config['enable_sulu']) {
         $services->load(
-            'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\Controller\\Admin\\',
+            'Yiggle\\Hive\\Submission\\UserInterface\\Controller\\Admin\\',
             '../../src/Submission/UserInterface/Controller/Admin/'
         );
-        $services->load('Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Sulu\\', '../../src/Submission/Infrastructure/Sulu/');
+        $services->load('Yiggle\\Hive\\Submission\\Infrastructure\\Sulu\\', '../../src/Submission/Infrastructure/Sulu/');
         // Admin writes are messages on Sulu's bus, which only exists with Sulu.
         $services->load(
-            'Yiggle\\FormWizardBundle\\Submission\\Application\\Admin\\MessageHandler\\',
+            'Yiggle\\Hive\\Submission\\Application\\Admin\\MessageHandler\\',
             '../../src/Submission/Application/Admin/MessageHandler/'
         );
         $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);

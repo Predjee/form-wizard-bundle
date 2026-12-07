@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Commerce;
+namespace Yiggle\Hive\Tests\Support\Commerce;
 
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Mail\PaymentMailTypes;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentCompletionGate;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Builds a PaymentCompletionGate whose status processor only reads in-memory payments.

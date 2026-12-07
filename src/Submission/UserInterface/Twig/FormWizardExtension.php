@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Twig;
+namespace Yiggle\Hive\Submission\UserInterface\Twig;
 
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
 
 /**
  * `{{ form_wizard('<uuid>') }}`, plus `form_wizard_commerce_enabled()` , `form_wizard_shows_receipt(wizard)` and `form_wizard_locale(wizard)` for templates that show prices or receipts.

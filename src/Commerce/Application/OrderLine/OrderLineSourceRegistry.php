@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\OrderLine;
+namespace Yiggle\Hive\Commerce\Application\OrderLine;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Service\ServiceProviderInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The checked lines the order line sources of a form's kind add to its order. A source that fails, returns something

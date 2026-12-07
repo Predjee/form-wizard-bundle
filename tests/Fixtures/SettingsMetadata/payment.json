@@ -77,7 +77,7 @@
                     {
                         "name": "values",
                         "type": "expression",
-                        "value": "service('Yiggle\\\\FormWizardBundle\\\\Commerce\\\\Infrastructure\\\\Sulu\\\\PaymentProviderValuesProvider').getValues()",
+                        "value": "service('Yiggle\\\\Hive\\\\Commerce\\\\Infrastructure\\\\Sulu\\\\PaymentProviderValuesProvider').getValues()",
                         "title": null
                     }
                 ],

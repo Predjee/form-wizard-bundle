@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Export;
+namespace Yiggle\Hive\Submission\Application\Export;
 
 /**
  * @internal Prevents spreadsheet applications from interpreting exported text as formulas.

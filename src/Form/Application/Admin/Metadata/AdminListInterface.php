@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Metadata;
+namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
  * The columns of one admin list (ADR 016). The bundle serves every list it owns from these; replace or remove a

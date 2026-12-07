@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Flow;
+namespace Yiggle\Hive\Submission\UserInterface\Flow;
 
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
 
 /**
  * @internal Data container returned by the wizard runtime.

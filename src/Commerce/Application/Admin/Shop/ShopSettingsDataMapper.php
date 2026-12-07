@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop;
+namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\Iban;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\InvoiceNumberFormat;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Shop\Iban;
+use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
  * Turns the admin payload into shop settings and back. Every value is checked here, whatever the admin form allowed;

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Metadata;
+namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsField;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsFields;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsField;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFields;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
  * Collects the fields and sections of one admin form, in the order they are added (ADR 016). Uses the field kinds

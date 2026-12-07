@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Retention;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Retention;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Commerce\Application\Retention\InvoiceRecordHold;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryInvoices;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
+use Yiggle\Hive\Commerce\Application\Retention\InvoiceRecordHold;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryInvoices;
+use Yiggle\Hive\Tests\Support\Commerce\InvoiceFixtures;
 
 final class InvoiceRecordHoldTest extends TestCase
 {

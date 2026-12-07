@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Refund;
+namespace Yiggle\Hive\Commerce\Application\Refund;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\RefundRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Repository\RefundRepositoryInterface;
 
 /**
  * The items of an order as the editor sees them in the refund dialog and the inbox pane: one row per receipt line

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Webhook\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Submission\Application\Sample\SampleSubmissionFactory;
-use Yiggle\FormWizardBundle\Webhook\Application\Admin\Message\SendWebhookTestMessage;
-use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookNotFound;
-use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookDeliveryResult;
-use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
-use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookPayloadBuilder;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
+use Yiggle\Hive\Webhook\Application\Admin\Message\SendWebhookTestMessage;
+use Yiggle\Hive\Webhook\Application\Admin\WebhookNotFound;
+use Yiggle\Hive\Webhook\Application\Delivery\WebhookDeliveryResult;
+use Yiggle\Hive\Webhook\Application\Delivery\WebhookSender;
+use Yiggle\Hive\Webhook\Application\Payload\WebhookPayloadBuilder;
 
 /**
  * The test message has the payload of a real delivery, built from example answers. It is not logged as an attempt,

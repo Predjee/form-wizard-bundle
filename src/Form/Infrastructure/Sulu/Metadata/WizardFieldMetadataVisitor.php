@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
@@ -10,14 +10,14 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadataVisitorInterface;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\TagMetadata;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
+use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
 /**
  * @internal

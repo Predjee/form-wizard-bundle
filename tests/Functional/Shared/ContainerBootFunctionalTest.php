@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
+namespace Yiggle\Hive\Tests\Functional\Shared;
 
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ContainerBootFunctionalTest extends FunctionalTestCase
 {

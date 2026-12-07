@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Admin;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Admin;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormStatusListColumn;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
 
 final class FormStatusListColumnTest extends TestCase
 {

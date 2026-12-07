@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Discount;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Domain\Discount;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Discount\DiscountCodeGenerator;
+use Yiggle\Hive\Commerce\Domain\Discount\DiscountCodeGenerator;
 
 final class DiscountCodeGeneratorTest extends TestCase
 {

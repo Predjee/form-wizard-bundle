@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
+use Yiggle\Hive\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountType;
 
 final class DiscountCodeSeriesTest extends TestCase
 {

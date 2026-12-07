@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Submission;
+namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\FormWizardBundle\Tests\Kernel\StatelessCsrfTestKernel;
+use Yiggle\Hive\Tests\Kernel\StatelessCsrfTestKernel;
 
 /**
  * ADR 018 with the stateless `submit` CSRF token: a visitor's first view starts no session and stays public; once

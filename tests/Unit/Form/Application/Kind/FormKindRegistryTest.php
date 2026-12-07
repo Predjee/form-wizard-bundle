@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Kind;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Kind;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\FormWizardBundle\Form\Application\Kind\DefaultFormKind;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
-use Yiggle\FormWizardBundle\Form\Application\Kind\RequiredStep;
-use Yiggle\FormWizardBundle\Form\Application\Kind\UnknownFormKind;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopFormKind;
+use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Kind\RequiredStep;
+use Yiggle\Hive\Form\Application\Kind\UnknownFormKind;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
 
 final class FormKindRegistryTest extends TestCase
 {

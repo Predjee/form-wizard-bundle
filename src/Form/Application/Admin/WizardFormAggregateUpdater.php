@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin;
+namespace Yiggle\Hive\Form\Application\Admin;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The admin form editor's save use case: title, structure, then every settings section.

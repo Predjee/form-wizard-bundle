@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Message;
+namespace Yiggle\Hive\Form\Application\Admin\Message;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
-use Yiggle\FormWizardBundle\Form\Application\Kind\DefaultFormKind;
+use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateInput;
+use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
 
 /**
  * Creates a form from the admin editor. Handled on `sulu_message_bus`; the handler returns the new form.

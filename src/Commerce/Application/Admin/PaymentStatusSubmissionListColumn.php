@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
+namespace Yiggle\Hive\Commerce\Application\Admin;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListColumnInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumnInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The state of the latest payment per submission; the admin renders it as a status badge.

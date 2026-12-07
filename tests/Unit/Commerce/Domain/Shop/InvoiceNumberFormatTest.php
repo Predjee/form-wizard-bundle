@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Shop;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Domain\Shop;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
 
 /**
  * Same cases as `tests/js/invoice_number.test.mjs`, so the admin preview shows what the server stores.

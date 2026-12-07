@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Webhook\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
-use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
+use Yiggle\Hive\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
  * @internal

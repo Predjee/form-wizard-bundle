@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Mail;
+namespace Yiggle\Hive\Commerce\Domain\Mail;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 
 /**
  * Commerce lifecycle mails: a failed or open payment, and money sent back. The paid confirmation is the regular

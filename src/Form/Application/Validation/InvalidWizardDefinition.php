@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Validation;
+namespace Yiggle\Hive\Form\Application\Validation;
 
 /**
  * Thrown when an admin submits a wizard definition that cannot be stored.

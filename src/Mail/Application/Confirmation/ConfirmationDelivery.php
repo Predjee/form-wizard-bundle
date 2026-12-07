@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Confirmation;
+namespace Yiggle\Hive\Mail\Application\Confirmation;
 
-use Yiggle\FormWizardBundle\Mail\Application\Port\ConfirmationMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailLogInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Mail\Application\Port\ConfirmationMailerInterface;
+use Yiggle\Hive\Mail\Application\Port\SentMailLogInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Sends whatever is still missing of a finished submission's admin mail and customer confirmation. Each mail has its

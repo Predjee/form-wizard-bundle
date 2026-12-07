@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
+namespace Yiggle\Hive\Tests\Functional\Commerce;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mime\Email;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
  * The VAT rates of the shop settings and the shop setup check (FW-987b, ADR 021): new rates from a date, entries in

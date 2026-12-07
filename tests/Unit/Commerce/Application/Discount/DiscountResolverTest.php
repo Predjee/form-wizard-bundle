@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Discount;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Discount;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\AppliedDiscount;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryDiscountCodes;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\Hive\Commerce\Domain\Model\AppliedDiscount;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountType;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryDiscountCodes;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountResolverTest extends TestCase
 {

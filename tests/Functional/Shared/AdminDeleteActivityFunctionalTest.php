@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
+namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\DiscountCodeRemovedActivityEvent;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\DiscountCodeSeriesRemovedActivityEvent;
-use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Activity\FailedMessageRemovedActivityEvent;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountType;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\DiscountCodeRemovedActivityEvent;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\DiscountCodeSeriesRemovedActivityEvent;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\FailedMessageRemovedActivityEvent;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
  * Every admin delete writes an activity entry (FW-969). Forms and submissions are covered by their own trash and

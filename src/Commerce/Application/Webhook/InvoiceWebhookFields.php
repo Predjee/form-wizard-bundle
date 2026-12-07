@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Webhook;
+namespace Yiggle\Hive\Commerce\Application\Webhook;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\InvoiceType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookSubmissionFieldsInterface;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceType;
+use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Webhook\Application\Payload\WebhookSubmissionFieldsInterface;
 
 /**
  * `submission.invoiceNumber` and `submission.creditNoteNumber`: the latest of each, null when none was issued.

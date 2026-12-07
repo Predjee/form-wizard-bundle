@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Pricing;
+namespace Yiggle\Hive\Form\Application\Pricing;
 
 /**
  * The seller's current rate per VAT category, so the admin can show "Standard VAT (21%)". Commerce answers it; the

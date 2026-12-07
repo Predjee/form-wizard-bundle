@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type;
+namespace Yiggle\Hive\Submission\UserInterface\Form\Type;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
@@ -16,10 +16,10 @@ use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\FileKind;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\UploadOwnershipInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Domain\Model\FileKind;
+use Yiggle\Hive\Upload\Application\Storage\UploadOwnershipInterface;
+use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * Uploads files right away and keeps only references in the wizard data, so files survive going back and forth

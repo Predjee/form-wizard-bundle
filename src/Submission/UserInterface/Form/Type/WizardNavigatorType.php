@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type;
+namespace Yiggle\Hive\Submission\UserInterface\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Flow\FormFlowCursor;

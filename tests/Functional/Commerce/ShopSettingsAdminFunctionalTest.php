@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
+namespace Yiggle\Hive\Tests\Functional\Commerce;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Email;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
  * The shop settings in the admin (FW-987a): the payment permission, server-side checks of every value, the invoice

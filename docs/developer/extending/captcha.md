@@ -24,7 +24,7 @@ namespace App\FormWizard;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
 
 final readonly class FriendlyCaptchaVerifier implements CaptchaVerifierInterface
 {
@@ -93,7 +93,7 @@ see [Stimulus controllers](stimulus.md).
 
 ```yaml
 # config/services.yaml
-Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface: '@App\FormWizard\FriendlyCaptchaVerifier'
+Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface: '@App\FormWizard\FriendlyCaptchaVerifier'
 ```
 
 Allow the service's script and frame in your Content Security Policy.

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Settings;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsAccessInterface;
 
 /**
  * @internal

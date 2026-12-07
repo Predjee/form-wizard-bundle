@@ -1,5 +1,5 @@
 {
-  "name": "yiggle/form-wizard-bundle",
+  "name": "yiggle/hive-bundle",
   "type": "symfony-bundle",
   "description": "Multi-step forms for Sulu 3: visual builder, conditional fields, Mollie payments, email notifications and CSV export.",
   "license": "MIT",
@@ -20,13 +20,19 @@
   },
   "autoload": {
     "psr-4": {
-      "Yiggle\\FormWizardBundle\\": "src/"
-    }
+      "Yiggle\\Hive\\": "src/"
+    },
+    "files": [
+      "src/Shared/Infrastructure/Compat/register-old-names.php"
+    ]
   },
   "autoload-dev": {
     "psr-4": {
-      "Yiggle\\FormWizardBundle\\Tests\\": "tests/"
+      "Yiggle\\Hive\\Tests\\": "tests/"
     }
+  },
+  "replace": {
+    "yiggle/form-wizard-bundle": "self.version"
   },
   "require": {
     "php": "^8.4",
@@ -131,7 +137,7 @@
   },
   "extra": {
     "symfony": {
-      "bundle-class": "Yiggle\\FormWizardBundle\\YiggleFormWizardBundle"
+      "bundle-class": "Yiggle\\Hive\\YiggleHiveBundle"
     },
     "sulu": {
       "js-path": "assets/admin/index.js"

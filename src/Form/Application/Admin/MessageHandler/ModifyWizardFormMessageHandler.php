@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Form\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivity;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Message\ModifyWizardFormMessage;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormRevisionConflict;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormActivity;
+use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Application\Admin\Message\ModifyWizardFormMessage;
+use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\Hive\Form\Application\Admin\WizardFormNotFound;
+use Yiggle\Hive\Form\Application\Admin\WizardFormRevisionConflict;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
  * @internal

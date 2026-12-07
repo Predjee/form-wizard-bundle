@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Dompdf;
+namespace Yiggle\Hive\Commerce\Infrastructure\Dompdf;
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceDocument;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceRendererInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\RenderedInvoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Twig\HtmlInvoiceRenderer;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceDocument;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Commerce\Application\Invoice\RenderedInvoice;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Infrastructure\Twig\HtmlInvoiceRenderer;
 
 /**
  * The HTML invoice printed to PDF with dompdf; active only when `dompdf/dompdf` is installed.

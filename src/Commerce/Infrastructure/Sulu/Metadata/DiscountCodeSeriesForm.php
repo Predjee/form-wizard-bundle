@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
  * An existing series: changes apply to all its codes; *Add codes* makes more in the same format on save.

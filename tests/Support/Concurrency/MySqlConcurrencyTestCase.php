@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Concurrency;
+namespace Yiggle\Hive\Tests\Support\Concurrency;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Yiggle\FormWizardBundle\Tests\Kernel\MySqlTestKernel;
-use Yiggle\FormWizardBundle\Tests\Support\Migration\MigrationDatabase;
+use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
+use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
  * Two visitors at the same moment, in two processes on MySQL or MariaDB: the guards SQLite cannot prove (FW-957,

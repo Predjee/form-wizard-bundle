@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony;
+namespace Yiggle\Hive\Commerce\Infrastructure\Symfony;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
 
 /**
  * A plain-text mail in the language of the administrator who saved; it names what changed, never the new values,

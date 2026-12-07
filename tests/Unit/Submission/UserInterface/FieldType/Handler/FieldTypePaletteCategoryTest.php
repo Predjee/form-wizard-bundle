@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\FieldType\Handler;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ConsentFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ContentBlockFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\DateFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\FileUploadFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\IntegerFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\NumberFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\RadioWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\TelFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\TextareaFieldTypeHandler;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ConsentFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ContentBlockFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\DateFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\FileUploadFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\HiddenFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\IntegerFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\NumberFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RadioWithPriceFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TelFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextareaFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
 
 final class FieldTypePaletteCategoryTest extends TestCase
 {

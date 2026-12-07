@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Http;
+namespace Yiggle\Hive\Commerce\UserInterface\Http;
 
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\RenderedInvoice;
+use Yiggle\Hive\Commerce\Application\Invoice\RenderedInvoice;
 
 /**
  * An invoice file that is never cached or indexed. An HTML invoice runs no script and loads nothing: its only

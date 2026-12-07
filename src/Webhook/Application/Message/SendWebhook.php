@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Message;
+namespace Yiggle\Hive\Webhook\Application\Message;
 
 /**
  * Delivers one webhook attempt. Route it to an async transport.

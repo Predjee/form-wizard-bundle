@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
-use Yiggle\FormWizardBundle\Mail\Application\Branding\MailBrandingResolver;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\Mail\Application\Branding\MailBrandingResolver;
+use Yiggle\Hive\YiggleHiveBundle;
 
 /*
  * Configuration tree of `yiggle_form_wizard`, imported by the bundle class. Every node has an info() so
@@ -20,7 +20,7 @@ return static function (DefinitionConfigurator $definition): void {
             ->info('Entity and repository classes of the aggregate roots. Extend the base class to add data; do not implement the interface yourself.')
             ->addDefaultsIfNotSet();
         $children = $objects->children();
-        foreach (YiggleFormWizardBundle::OBJECTS as $name => $object) {
+        foreach (YiggleHiveBundle::OBJECTS as $name => $object) {
             $children
                 ->arrayNode($name)
                     ->info(\sprintf('The %s aggregate root.', $name))

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistry;
 
 /**
  * @internal

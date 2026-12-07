@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+namespace Yiggle\Hive\Commerce\Domain\Model;
 
 /**
  * Where the customers of a paying form live: the answer to "Where are your customers?" on the Payment tab.

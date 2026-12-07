@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\FieldType\Handler;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Constraints\IsTrue;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\ConsentFieldTypeHandler;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ConsentFieldTypeHandler;
 
 final class ConsentFieldTypeHandlerTest extends TestCase
 {

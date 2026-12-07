@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Message;
+namespace Yiggle\Hive\Mail\Application\Message;
 
 /**
  * Sends one lifecycle status mail. Route it to an async transport.

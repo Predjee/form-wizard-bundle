@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\Preview;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\Preview;
 
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
@@ -19,7 +19,7 @@ use Sulu\Component\Webspace\Webspace;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\SuluPreviewPageResolver;
+use Yiggle\Hive\Submission\UserInterface\Preview\SuluPreviewPageResolver;
 
 final class SuluPreviewPageResolverTest extends TestCase
 {

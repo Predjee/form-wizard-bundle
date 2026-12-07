@@ -18,8 +18,8 @@ declare(strict_types=1);
 namespace App\FormWizard;
 
 use App\Crm\CrmContactRepository;
-use Yiggle\FormWizardBundle\Submission\Application\Privacy\PersonalDataSectionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 final readonly class CrmPersonalData implements PersonalDataSectionInterface
 {

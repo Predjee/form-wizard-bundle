@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Pricing;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Pricing;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\VatFormFixture;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Commerce\VatFormFixture;
 
 final class VatReceiptTest extends TestCase
 {

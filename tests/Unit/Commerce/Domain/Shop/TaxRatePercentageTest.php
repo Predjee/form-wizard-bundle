@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Shop;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Domain\Shop;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\TaxRatePercentage;
+use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
 
 /**
  * Same cases as `tests/js/tax_rates.test.mjs`, so the admin refuses what the server refuses.

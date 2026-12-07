@@ -36,9 +36,9 @@ declare(strict_types=1);
 namespace App\FormWizard;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
 
 #[AsWizardFieldType(self::KEY)]
 final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler
@@ -150,7 +150,7 @@ name in groups. Without `FieldTypePresentationInterface` a field type appears un
 nothing is required. To place it elsewhere:
 
 ```php
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldTypePresentationInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 
 final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
 {

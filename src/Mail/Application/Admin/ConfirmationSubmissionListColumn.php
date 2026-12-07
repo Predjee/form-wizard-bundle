@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Admin;
+namespace Yiggle\Hive\Mail\Application\Admin;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
-use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailQueryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListColumnInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
+use Yiggle\Hive\Mail\Application\Port\CustomerMailerInterface;
+use Yiggle\Hive\Mail\Application\Port\SentMailQueryInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumnInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal The customer's address and whether the confirmation went out, in the submissions list.

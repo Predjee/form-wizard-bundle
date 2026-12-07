@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\FieldType;
+namespace Yiggle\Hive\Form\Domain\FieldType;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
+use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 /**
  * How a file upload field hands its files to the admin mail: as a download link (default) or as attachments.

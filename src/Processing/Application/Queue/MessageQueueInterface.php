@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Application\Queue;
+namespace Yiggle\Hive\Processing\Application\Queue;
 
 /**
  * The queue and failure transports of the background processing. A figure that cannot be read is null rather than an

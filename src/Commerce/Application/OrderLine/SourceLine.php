@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\OrderLine;
+namespace Yiggle\Hive\Commerce\Application\OrderLine;
 
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * One line of a source. The unit price is in cents of the given currency, or of the form's when null; a line in

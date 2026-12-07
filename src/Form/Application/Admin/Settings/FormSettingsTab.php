@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
  * The form settings tabs that sections can be placed on. Each tab is served under the Sulu form key

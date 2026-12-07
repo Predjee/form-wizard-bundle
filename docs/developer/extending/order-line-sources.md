@@ -19,11 +19,11 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 `bin/console make:wizard-order-line-source` writes a skeleton.
 
 ```php
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\OrderLineSourceInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\SourceLine;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
+use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 #[AsOrderLineSource('cart', kind: 'checkout')]
 final class CartLineSource implements OrderLineSourceInterface

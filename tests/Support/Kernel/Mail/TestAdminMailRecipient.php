@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail;
+namespace Yiggle\Hive\Tests\Support\Kernel\Mail;
 
-use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
+use Yiggle\Hive\Mail\Application\Port\AdminMailRecipientInterface;
 
 final class TestAdminMailRecipient implements AdminMailRecipientInterface
 {

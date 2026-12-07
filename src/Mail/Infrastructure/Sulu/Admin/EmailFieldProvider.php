@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Mail\Infrastructure\Sulu\Admin;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
  * @internal

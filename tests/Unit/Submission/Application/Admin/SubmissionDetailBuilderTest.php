@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Admin;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\NoticeTone;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SectionAction;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SectionActionTone;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailBuilder;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
+use Yiggle\Hive\Submission\Application\Admin\SectionAction;
+use Yiggle\Hive\Submission\Application\Admin\SectionActionTone;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 final class SubmissionDetailBuilderTest extends TestCase
 {

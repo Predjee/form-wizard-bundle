@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin;
+namespace Yiggle\Hive\Form\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * @internal

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Security;
+namespace Yiggle\Hive\Submission\Application\Security;
 
 /**
  * Validates and signs the URLs a visitor returns to. Takes plain values, so the caller reads them from the request.

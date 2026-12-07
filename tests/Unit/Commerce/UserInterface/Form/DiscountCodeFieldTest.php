@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\UserInterface\Form;
+namespace Yiggle\Hive\Tests\Unit\Commerce\UserInterface\Form;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -14,15 +14,15 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeCheck;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Form\DiscountCodeField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryDiscountCodes;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\UserInterface\Discount\DiscountCodeCheck;
+use Yiggle\Hive\Commerce\UserInterface\Form\DiscountCodeField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryDiscountCodes;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 
 final class DiscountCodeFieldTest extends TestCase
 {

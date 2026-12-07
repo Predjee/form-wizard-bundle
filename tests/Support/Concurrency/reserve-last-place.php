@@ -7,18 +7,18 @@ declare(strict_types=1);
 // "taken" or "full".
 
 use Doctrine\ORM\EntityManagerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\FormPlacesAvailability;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityExceeded;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\ReservationRepository;
-use Yiggle\FormWizardBundle\Tests\Kernel\MySqlTestKernel;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Availability\FormPlacesAvailability;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
+use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 

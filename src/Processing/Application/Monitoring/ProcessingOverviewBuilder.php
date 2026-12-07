@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Application\Monitoring;
+namespace Yiggle\Hive\Processing\Application\Monitoring;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Mail\Application\Confirmation\ConfirmationDelivery;
-use Yiggle\FormWizardBundle\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
-use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
-use Yiggle\FormWizardBundle\Processing\Application\Query\ProcessingQueryInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Mail\Application\Confirmation\ConfirmationDelivery;
+use Yiggle\Hive\Mail\Application\MessageHandler\SendConfirmationMailsHandler;
+use Yiggle\Hive\Mail\Application\Type\LifecycleMailTypeRegistry;
+use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * Collects the figures of the processing dashboard. Labels are translated by the admin, so this returns keys and numbers only.

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\UserInterface\Controller\Website;
+namespace Yiggle\Hive\Tests\Unit\Commerce\UserInterface\Controller\Website;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website\PaymentWebhookController;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Commerce\Application\Mail\PaymentMailTypes;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Website\PaymentWebhookController;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Tests\Support\Commerce\InMemorySubmissionPayments;
 
 final class PaymentWebhookControllerTest extends TestCase
 {

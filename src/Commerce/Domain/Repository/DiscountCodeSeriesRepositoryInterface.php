@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
+namespace Yiggle\Hive\Commerce\Domain\Repository;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
 
 /**
  * @internal

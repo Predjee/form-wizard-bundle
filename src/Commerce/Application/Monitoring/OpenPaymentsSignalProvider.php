@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Monitoring;
+namespace Yiggle\Hive\Commerce\Application\Monitoring;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingHealth;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingSignalProviderInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\Signal;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\SignalStatus;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingHealth;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingSignalProviderInterface;
+use Yiggle\Hive\Processing\Application\Monitoring\Signal;
+use Yiggle\Hive\Processing\Application\Monitoring\SignalStatus;
 
 /**
  * Warns about recent payments that stay open, which usually means the provider's webhook did not arrive.

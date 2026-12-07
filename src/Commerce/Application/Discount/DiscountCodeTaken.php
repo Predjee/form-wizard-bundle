@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Discount;
+namespace Yiggle\Hive\Commerce\Application\Discount;
 
 /**
  * A payment restarted after the hold on its single-use code ran out, and another visitor holds or used the code since.

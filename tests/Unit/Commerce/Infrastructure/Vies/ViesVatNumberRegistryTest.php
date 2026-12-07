@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Infrastructure\Vies;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Infrastructure\Vies;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -13,10 +13,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistration;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Vies\ViesVatNumberRegistry;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistration;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Commerce\Infrastructure\Vies\ViesVatNumberRegistry;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 
 final class ViesVatNumberRegistryTest extends TestCase
 {

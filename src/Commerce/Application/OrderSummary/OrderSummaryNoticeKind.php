@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\OrderSummary;
+namespace Yiggle\Hive\Commerce\Application\OrderSummary;
 
 /**
  * A state the order summary tells the visitor about in plain text (ADR 020).

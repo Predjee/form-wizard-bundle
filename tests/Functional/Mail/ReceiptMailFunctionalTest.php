@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Mail;
+namespace Yiggle\Hive\Tests\Functional\Mail;
 
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ReceiptMailFunctionalTest extends FunctionalTestCase
 {
@@ -20,7 +20,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $wizard = new WizardForm('receipt-mail');
         $wizard->setTitle('Registration');
 
-        $html = $twig->render('@YiggleFormWizard/mail/emails/wizard_mail.html.twig', [
+        $html = $twig->render('@YiggleHive/mail/emails/wizard_mail.html.twig', [
             'wizard' => $wizard,
             'fields' => [],
             'introText' => null,
@@ -50,7 +50,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         $wizard = new WizardForm('plain-mail');
         $wizard->setTitle('Contact');
 
-        $html = $twig->render('@YiggleFormWizard/mail/emails/wizard_mail.html.twig', [
+        $html = $twig->render('@YiggleHive/mail/emails/wizard_mail.html.twig', [
             'wizard' => $wizard,
             'fields' => [],
             'introText' => null,

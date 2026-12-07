@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared;
+namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\PHPStan\SqlLiteralStringRule;
+use Yiggle\Hive\Tests\Support\PHPStan\SqlLiteralStringRule;
 
 /**
  * @extends RuleTestCase<SqlLiteralStringRule>

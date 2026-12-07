@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Infrastructure\Captcha;
+namespace Yiggle\Hive\Tests\Unit\Submission\Infrastructure\Captcha;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
+use Yiggle\Hive\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
 
 final class TurnstileCaptchaVerifierTest extends TestCase
 {
@@ -94,6 +94,6 @@ final class TurnstileCaptchaVerifierTest extends TestCase
 
         self::assertSame('cf-turnstile-response', $verifier->responseField());
         self::assertSame('site-key', $verifier->siteKey());
-        self::assertSame('@YiggleFormWizard/submission/wizard/captcha/_turnstile.html.twig', $verifier->widgetTemplate());
+        self::assertSame('@YiggleHive/submission/wizard/captcha/_turnstile.html.twig', $verifier->widgetTemplate());
     }
 }

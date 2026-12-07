@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Commerce;
+namespace Yiggle\Hive\Tests\Support\Commerce;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\RefundRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Repository\RefundRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 final class InMemoryRefunds implements RefundRepositoryInterface
 {
@@ -26,7 +26,7 @@ final class InMemoryRefunds implements RefundRepositoryInterface
     #[\Override]
     public function hasRefunded(WizardSubmissionInterface $submission): bool
     {
-        return array_any($this->refunds, fn (\Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund $refund): bool => $refund->getOrder()->getSubmission() === $submission && $refund->getStatus() === RefundStatus::Refunded);
+        return array_any($this->refunds, fn (\Yiggle\Hive\Commerce\Domain\Model\Refund $refund): bool => $refund->getOrder()->getSubmission() === $submission && $refund->getStatus() === RefundStatus::Refunded);
     }
 
     #[\Override]

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Refund;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Refund;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundPlacesReleaser;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderRefundedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\RefundFixtures;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryCapacityCounter;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryReservations;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\RecordingAvailability;
+use Yiggle\Hive\Commerce\Application\Refund\RefundPlacesReleaser;
+use Yiggle\Hive\Commerce\Domain\Event\OrderRefundedEvent;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Tests\Support\Commerce\RefundFixtures;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
+use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
 final class RefundPlacesReleaserTest extends TestCase
 {
@@ -44,7 +44,7 @@ final class RefundPlacesReleaserTest extends TestCase
     }
 
     /**
-     * @return array{0: \Yiggle\FormWizardBundle\Commerce\Domain\Model\Order, 1: string, 2: Refund}
+     * @return array{0: \Yiggle\Hive\Commerce\Domain\Model\Order, 1: string, 2: Refund}
      */
     private function refunded(bool $releasePlaces): array
     {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Kernel;
+namespace Yiggle\Hive\Tests\Kernel;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Sulu\Messenger\Infrastructure\Symfony\HttpKernel\SuluMessengerBundle;
@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\YiggleHiveBundle;
 
 class MinimalTestKernel extends Kernel
 {
@@ -27,7 +27,7 @@ class MinimalTestKernel extends Kernel
         yield new DoctrineBundle();
         // The admin writes go over sulu_message_bus, as in a Sulu host.
         yield new SuluMessengerBundle();
-        yield new YiggleFormWizardBundle();
+        yield new YiggleHiveBundle();
     }
 
     #[\Override]
@@ -112,29 +112,29 @@ class MinimalTestKernel extends Kernel
                     ] : []),
                 ]),
                 'mappings' => [
-                    'YiggleFormWizardBundleForm' => [
+                    'YiggleHiveBundleForm' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => dirname(__DIR__, 2) . '/src/Form/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Form\Domain\Model',
+                        'prefix' => 'Yiggle\Hive\Form\Domain\Model',
                     ],
-                    'YiggleFormWizardBundleSubmission' => [
+                    'YiggleHiveBundleSubmission' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => dirname(__DIR__, 2) . '/src/Submission/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Submission\Domain\Model',
+                        'prefix' => 'Yiggle\Hive\Submission\Domain\Model',
                     ],
-                    'YiggleFormWizardBundleMail' => [
+                    'YiggleHiveBundleMail' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => dirname(__DIR__, 2) . '/src/Mail/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Mail\Domain\Model',
+                        'prefix' => 'Yiggle\Hive\Mail\Domain\Model',
                     ],
-                    'YiggleFormWizardBundleWebhook' => [
+                    'YiggleHiveBundleWebhook' => [
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => dirname(__DIR__, 2) . '/src/Webhook/Domain/Model',
-                        'prefix' => 'Yiggle\FormWizardBundle\Webhook\Domain\Model',
+                        'prefix' => 'Yiggle\Hive\Webhook\Domain\Model',
                     ],
                 ],
             ],

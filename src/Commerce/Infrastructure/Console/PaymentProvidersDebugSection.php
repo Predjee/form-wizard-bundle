@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Console;
+namespace Yiggle\Hive\Commerce\Infrastructure\Console;
 
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Debug\DebugSectionInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Form\Application\Debug\DebugSectionInterface;
 
 /**
  * @internal

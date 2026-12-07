@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Receipt;
+namespace Yiggle\Hive\Form\Domain\Receipt;
 
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
+use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
 
 /**
  * @internal

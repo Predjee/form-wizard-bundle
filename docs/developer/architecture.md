@@ -64,8 +64,14 @@ that Commerce implements and that has a neutral default without it ([ADR 009](..
 | `Processing` | Monitoring the asynchronous work after completion. |
 | `Commerce` | Prices, discount codes, VAT and payments. |
 
-`YiggleFormWizardBundle` is the only composition root: it loads `config/definition.php`, then
+`YiggleHiveBundle` is the only composition root: it loads `config/definition.php`, then
 `config/services/<context>.php` per context with Commerce last, so Commerce can replace core aliases.
+
+The names from before the rename to Yiggle Hive live in one place, `Shared\Infrastructure\Compat\FormWizardNames`
+([ADR 023](../adr/023-one-package-with-catalog-and-shop.md)). Composer loads it first; it adds the old names of a class
+as soon as the class loads, because PHP does not autoload for a type declaration. `FormWizardNamesPass` covers what
+Symfony matches by the written name: service ids, event listeners and Messenger routing. `PublicApiTest` fails when
+an old name shows up anywhere else.
 
 ## Website request
 
@@ -193,7 +199,7 @@ and scheme. A unique key on (order, issue key) keeps a repeated webhook from iss
 `fw_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
 stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
 `InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template
-`@YiggleFormWizard/commerce/invoice/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
+`@YiggleHive/commerce/invoice/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
 and JavaScript off) when `dompdf/dompdf` is installed. Customers open it through a signed link bound to invoice and
 order (`fw_wizard_invoice`, 30 days); editors through `fw_invoice_download` with per-form access.
 

@@ -26,7 +26,7 @@ namespace App\EventListener;
 use App\Message\SyncSubmissionToCrm;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
 
 #[AsEventListener]
 final readonly class PushToCrm

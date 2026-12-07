@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\EventSubscriber;
+namespace Yiggle\Hive\Commerce\UserInterface\EventSubscriber;
 
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionStatus;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\WizardCompletionStateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentCompletionGate;
+use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
+use Yiggle\Hive\Submission\Application\Completion\WizardCompletionStateInterface;
+use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal Symfony event listener handling payment return redirects.

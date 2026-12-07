@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * @internal

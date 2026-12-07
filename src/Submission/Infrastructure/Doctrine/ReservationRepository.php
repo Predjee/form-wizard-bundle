@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\Reservation;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ReservationState;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\ReservationRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\ReservationState;
+use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 
 /**
  * @internal

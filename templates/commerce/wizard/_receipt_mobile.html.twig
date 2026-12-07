@@ -9,6 +9,6 @@
         <span class="{{ yw_class('receipt_total_value') }}" id="wizard-receipt-container-mobile">{{ (receipt.totalCents / 100)|format_currency(receipt.currency, {}, locale) }}</span>
     </summary>
     <div class="{{ yw_class('receipt_mobile_body') }}" id="wizard-receipt-mobile-body">
-        {% include '@YiggleFormWizard/commerce/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard, compact: true } only %}
+        {% include '@YiggleHive/commerce/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard, compact: true } only %}
     </div>
 </details>

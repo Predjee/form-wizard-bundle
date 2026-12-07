@@ -14,7 +14,9 @@ return static function (ContainerBuilder $builder): void {
 
     $builder->prependExtensionConfig('doctrine_migrations', [
         'migrations_paths' => [
+            // Released migrations keep their namespace, so doctrine_migration_versions keeps matching (ADR 012).
             'Yiggle\\FormWizardBundle\\Migrations' => \dirname(__DIR__, 2) . '/migrations',
+            'Yiggle\\Hive\\Migrations' => \dirname(__DIR__, 2) . '/migrations',
         ],
     ]);
 };

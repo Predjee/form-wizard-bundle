@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\MessageHandler;
+namespace Yiggle\Hive\Webhook\Application\MessageHandler;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
-use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
-use Yiggle\FormWizardBundle\Webhook\Application\Payload\WebhookPayloadBuilder;
-use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
-use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Webhook\Application\Delivery\WebhookSender;
+use Yiggle\Hive\Webhook\Application\Message\SendWebhook;
+use Yiggle\Hive\Webhook\Application\Payload\WebhookPayloadBuilder;
+use Yiggle\Hive\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
  * Posts the payload through {@see WebhookSender}. A failed delivery throws, so Messenger retries it with the

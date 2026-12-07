@@ -248,7 +248,7 @@
                     {
                         "name": "values",
                         "type": "expression",
-                        "value": "service('Yiggle\\\\FormWizardBundle\\\\Mail\\\\Infrastructure\\\\Sulu\\\\Admin\\\\EmailFieldProvider').getValues()",
+                        "value": "service('Yiggle\\\\Hive\\\\Mail\\\\Infrastructure\\\\Sulu\\\\Admin\\\\EmailFieldProvider').getValues()",
                         "title": null
                     }
                 ],

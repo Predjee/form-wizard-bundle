@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Mail\Infrastructure\Sulu\Settings;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Colour, logo and footer of the form's mails; the template choice only when a developer registered templates.

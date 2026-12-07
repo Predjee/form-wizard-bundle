@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Tax;
+namespace Yiggle\Hive\Commerce\Application\Tax;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\CustomerTaxProfile;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\VatNumberCheck;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldRole;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Shared\Domain\Country\EuMemberStates;
+use Yiggle\Hive\Commerce\Domain\Model\Buyers;
+use Yiggle\Hive\Commerce\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
+use Yiggle\Hive\Commerce\Domain\Model\VatNumberCheck;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 
 /**
  * Reads the customer's tax profile from the answers of the fields with a role (FW-988a), within what the form's

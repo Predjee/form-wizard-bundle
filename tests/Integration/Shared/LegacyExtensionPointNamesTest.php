@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Shared;
+namespace Yiggle\Hive\Tests\Integration\Shared;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Legacy\LegacyNamedFieldTypeHandler;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Legacy\LegacyNamedPaymentProvider;
-use Yiggle\FormWizardBundle\Tests\Kernel\LegacyNamesTestKernel;
+use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Tests\Fixtures\Extension\Legacy\LegacyNamedFieldTypeHandler;
+use Yiggle\Hive\Tests\Fixtures\Extension\Legacy\LegacyNamedPaymentProvider;
+use Yiggle\Hive\Tests\Kernel\LegacyNamesTestKernel;
 
 /**
  * The 0.5 names of the extension points stay usable until 2.0 (FW-960).

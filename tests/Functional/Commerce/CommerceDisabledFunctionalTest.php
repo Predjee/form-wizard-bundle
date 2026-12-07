@@ -2,30 +2,30 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
+namespace Yiggle\Hive\Tests\Functional\Commerce;
 
 use Symfony\Component\Routing\RouterInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\FormPaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\DirectCompletionGate;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Kernel\CommerceDisabledTestKernel;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistry;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Kernel\CommerceDisabledTestKernel;
 
 final class CommerceDisabledFunctionalTest extends FunctionalTestCase
 {

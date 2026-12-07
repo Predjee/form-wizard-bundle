@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Form\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivity;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Message\CreateWizardFormMessage;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
-use Yiggle\FormWizardBundle\Form\Application\Kind\UnknownFormKind;
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormFactoryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormActivity;
+use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\Message\CreateWizardFormMessage;
+use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Kind\UnknownFormKind;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Domain\Model\WizardFormFactoryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
  * Does not flush: the dispatcher adds `EnableFlushStamp` and Sulu's flush middleware writes the unit of work.

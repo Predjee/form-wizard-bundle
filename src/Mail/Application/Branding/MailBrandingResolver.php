@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Branding;
+namespace Yiggle\Hive\Mail\Application\Branding;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Mail\Application\Port\MailLogoUrlResolverInterface;
 
 /**
  * @internal Combines the bundle configuration with the overrides of a form.

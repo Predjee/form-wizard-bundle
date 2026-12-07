@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource;
+namespace Yiggle\Hive\Form\UserInterface\Admin\Resource;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
 
 /**
  * @internal

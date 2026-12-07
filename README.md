@@ -1,8 +1,8 @@
-# Yiggle Form Wizard Bundle
+# Yiggle Hive
 
 [![CI](https://github.com/Predjee/form-wizard-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/Predjee/form-wizard-bundle/actions)
-[![Latest Version](https://img.shields.io/packagist/v/yiggle/form-wizard-bundle.svg)](https://packagist.org/packages/yiggle/form-wizard-bundle)
-[![Downloads](https://img.shields.io/packagist/dt/yiggle/form-wizard-bundle.svg)](https://packagist.org/packages/yiggle/form-wizard-bundle)
+[![Latest Version](https://img.shields.io/packagist/v/yiggle/hive-bundle.svg)](https://packagist.org/packages/yiggle/hive-bundle)
+[![Downloads](https://img.shields.io/packagist/dt/yiggle/hive-bundle.svg)](https://packagist.org/packages/yiggle/hive-bundle)
 [![License](https://img.shields.io/github/license/Predjee/form-wizard-bundle.svg)](https://github.com/Predjee/form-wizard-bundle/blob/main/LICENSE)
 
 Multi-step forms for **Sulu 3**. Editors build them in a visual form builder in the Sulu admin: add steps and
@@ -57,7 +57,7 @@ explains why.
 1. Install the bundle; the Flex recipe adds the configuration and routes:
 
    ```bash
-   composer require yiggle/form-wizard-bundle
+   composer require yiggle/hive-bundle
    ```
 
 2. Create the tables:
@@ -66,7 +66,7 @@ explains why.
    bin/console doctrine:migrations:migrate
    ```
 
-3. Add `"@yiggle/form-wizard-bundle": "file:../../vendor/yiggle/form-wizard-bundle/assets/admin/"` to the
+3. Add `"@yiggle/form-wizard-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"` to the
    dependencies in `assets/admin/package.json`, `import '@yiggle/form-wizard-bundle';` to `assets/admin/app.js`, and
    rebuild the admin:
 

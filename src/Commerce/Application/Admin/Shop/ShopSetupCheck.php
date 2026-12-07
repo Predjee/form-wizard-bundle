@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop;
+namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 
 use Psr\Clock\ClockInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\ScheduledTaxRate;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Buyers;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SalesRegion;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\TaxRatePercentage;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Commerce\Application\Tax\ScheduledTaxRate;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
+use Yiggle\Hive\Commerce\Domain\Model\Buyers;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * What the shop settings still need or an administrator should know (ADR 021): business details an invoice lacks, a

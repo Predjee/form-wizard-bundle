@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Refund;
+namespace Yiggle\Hive\Commerce\Application\Refund;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\Money;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Shared\Domain\Money\Money;
 
 /**
  * What a refund of a selection sends back: the amount and the lines, worked out on the server.

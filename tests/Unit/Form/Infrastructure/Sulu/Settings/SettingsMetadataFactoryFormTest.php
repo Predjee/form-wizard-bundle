@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
 /**
  * A collapsed section in an admin form that is no settings tab, such as the shop settings (FW-987a).

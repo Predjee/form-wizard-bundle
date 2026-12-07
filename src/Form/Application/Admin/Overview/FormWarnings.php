@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Overview;
+namespace Yiggle\Hive\Form\Application\Admin\Overview;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Application\Validation\WizardDefinitionValidator;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Validation\WizardDefinitionValidator;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The form's own warnings: draft, nothing to fill in, problems in the steps, mail to the organisation without

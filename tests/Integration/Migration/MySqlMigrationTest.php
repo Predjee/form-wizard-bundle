@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Migration;
+namespace Yiggle\Hive\Tests\Integration\Migration;
 
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
@@ -12,9 +12,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
-use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
-use Yiggle\FormWizardBundle\Tests\Support\Migration\MigrationDatabase;
+use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
+use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
  * Bundle migrations on a real MySQL or MariaDB server (FW-802, FW-920): an empty database and the databases of the

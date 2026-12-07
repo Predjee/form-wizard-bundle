@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie;
+namespace Yiggle\Hive\Commerce\Infrastructure\Mollie;
 
 use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\Exceptions\LogicException;
@@ -18,16 +18,16 @@ use Mollie\Api\Resources\Refund;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\ProviderRefund;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\RefundingPaymentProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\Money as Amount;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\Hive\Commerce\Application\Payment\ProviderRefund;
+use Yiggle\Hive\Commerce\Application\Payment\RefundingPaymentProviderInterface;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
+use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
+use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal Built-in Mollie payment provider implementation.

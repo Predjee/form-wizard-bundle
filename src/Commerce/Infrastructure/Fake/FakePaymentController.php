@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake;
+namespace Yiggle\Hive\Commerce\Infrastructure\Fake;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -11,9 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 
 /**
  * @internal Checkout page of the fake payment provider (development and CI only). Part of that adapter: it is
@@ -56,7 +56,7 @@ final class FakePaymentController extends AbstractController
             }
         }
 
-        return $this->render('@YiggleFormWizard/commerce/payment/fake.html.twig', [
+        return $this->render('@YiggleHive/commerce/payment/fake.html.twig', [
             'wizard' => $submission->getForm(),
             'submission' => $submission,
             'outcomes' => array_keys(FakePaymentProvider::OUTCOMES),

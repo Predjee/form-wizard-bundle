@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Form;
+namespace Yiggle\Hive\Tests\Functional\Form;
 
 use League\Flysystem\FilesystemOperator;
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Model\TrashItemInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\RestoredWizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\RestoredWizardForm;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Support\Shared\InMemoryTrashItemRepository;
+use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
  * ADR 004 §3: removing a form in the admin trashes it with its data in place; restoring brings it back, removing the
@@ -152,12 +152,12 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * @param list<\Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface> $forms
+     * @param list<\Yiggle\Hive\Form\Domain\Model\WizardFormInterface> $forms
      * @return list<string>
      */
     private function uuids(array $forms): array
     {
-        $uuids = array_map(static fn (\Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface $form): string => $form->getUuid(), $forms);
+        $uuids = array_map(static fn (\Yiggle\Hive\Form\Domain\Model\WizardFormInterface $form): string => $form->getUuid(), $forms);
         sort($uuids);
 
         return $uuids;

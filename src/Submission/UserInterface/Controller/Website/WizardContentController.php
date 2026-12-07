@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website;
+namespace Yiggle\Hive\Submission\UserInterface\Controller\Website;
 
 use Sulu\Content\Domain\Model\DimensionContentInterface;
 use Sulu\Content\UserInterface\Controller\Website\ContentController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
-use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
-use Yiggle\FormWizardBundle\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
+use Yiggle\Hive\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
 
 /**
  * Sulu page controller for pages that mount a wizard.
@@ -53,7 +53,7 @@ final class WizardContentController extends ContentController
 
                 if ($request->headers->has('Turbo-Frame')) {
                     return $this->render(
-                        '@YiggleFormWizard/submission/wizard/_widget.html.twig',
+                        '@YiggleHive/submission/wizard/_widget.html.twig',
                         $result->viewData,
                         new Response(null, $result->status),
                     );

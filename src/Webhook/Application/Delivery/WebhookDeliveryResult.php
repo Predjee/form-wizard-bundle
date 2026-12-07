@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Delivery;
+namespace Yiggle\Hive\Webhook\Application\Delivery;
 
 /**
  * What happened to one post to a webhook: the receiver's status code, or why it failed.

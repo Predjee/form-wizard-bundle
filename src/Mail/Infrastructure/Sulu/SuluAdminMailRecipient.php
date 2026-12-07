@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu;
+namespace Yiggle\Hive\Mail\Infrastructure\Sulu;
 
 use Sulu\Bundle\SecurityBundle\Entity\User;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
+use Yiggle\Hive\Mail\Application\Port\AdminMailRecipientInterface;
 
 /**
  * @internal

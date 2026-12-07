@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+namespace Yiggle\Hive\Commerce\Domain\Model;
 
 /**
  * Who buys through a paying form: the answer to "Who buys?" on the Payment tab.

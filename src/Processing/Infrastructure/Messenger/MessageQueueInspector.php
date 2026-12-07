@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger;
+namespace Yiggle\Hive\Processing\Infrastructure\Messenger;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -16,10 +16,10 @@ use Symfony\Component\Messenger\Stamp\TransportMessageIdStamp;
 use Symfony\Component\Messenger\Transport\Receiver\ListableReceiverInterface;
 use Symfony\Component\Messenger\Transport\Receiver\MessageCountAwareInterface;
 use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\FailedMessage;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\MessageQueueInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Mail\Application\Message\SendStatusMail;
+use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
+use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 
 /**
  * Reads the queue and failure transports through the Messenger interfaces, so it works with any transport that supports them.

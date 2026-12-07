@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Completion;
+namespace Yiggle\Hive\Submission\Application\Completion;
 
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 
 /**
  * What a visitor's completed or held wizard needs to remember between requests.

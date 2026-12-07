@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Tax;
+namespace Yiggle\Hive\Commerce\Application\Tax;
 
 /**
  * A Dutch seller charging VAT: what every form calculated with before the shop settings existed.

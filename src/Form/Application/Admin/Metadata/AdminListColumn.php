@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Metadata;
+namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
  * One column of an admin list, configured fluently. Labels are translation keys (domain `admin`).

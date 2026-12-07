@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Kind;
+namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
  * A step every form of a kind keeps. The key marks the step in the database, so it must not change once forms of the

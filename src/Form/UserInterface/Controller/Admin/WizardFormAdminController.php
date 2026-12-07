@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Form\UserInterface\Controller\Admin;
 
 use Sulu\Component\Rest\Exception\ReferencingResourcesFoundExceptionInterface;
 use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilderFactoryInterface;
@@ -22,27 +22,27 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Message\CreateWizardFormMessage;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Message\ModifyWizardFormMessage;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Message\RemoveWizardFormMessage;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsAccessDenied;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateInput;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormRevisionConflict;
-use Yiggle\FormWizardBundle\Form\Application\Kind\DefaultFormKind;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\UserInterface\Admin\Resource\WizardFormResource;
-use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
-use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
+use Yiggle\Hive\Form\Application\Admin\Message\CreateWizardFormMessage;
+use Yiggle\Hive\Form\Application\Admin\Message\ModifyWizardFormMessage;
+use Yiggle\Hive\Form\Application\Admin\Message\RemoveWizardFormMessage;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
+use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateInput;
+use Yiggle\Hive\Form\Application\Admin\WizardFormListColumns;
+use Yiggle\Hive\Form\Application\Admin\WizardFormNotFound;
+use Yiggle\Hive\Form\Application\Admin\WizardFormRevisionConflict;
+use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
+use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\UserInterface\Admin\Resource\WizardFormResource;
+use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 
 /**
  * Writes go as messages over `sulu_message_bus`, like Sulu's own admin controllers (ADR 003).

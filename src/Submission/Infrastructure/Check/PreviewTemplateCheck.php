@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Check;
+namespace Yiggle\Hive\Submission\Infrastructure\Check;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Shared\Application\Check\CheckResult;
-use Yiggle\FormWizardBundle\Shared\Application\Check\SetupCheckInterface;
+use Yiggle\Hive\Shared\Application\Check\CheckResult;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
  * The page template set in yiggle_form_wizard.preview.template exists.

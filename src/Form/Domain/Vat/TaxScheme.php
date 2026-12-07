@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Vat;
+namespace Yiggle\Hive\Form\Domain\Vat;
 
 /**
  * Why a line carries the VAT it carries.

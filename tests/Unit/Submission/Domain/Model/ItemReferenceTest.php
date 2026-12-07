@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Domain\Model;
+namespace Yiggle\Hive\Tests\Unit\Submission\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 final class ItemReferenceTest extends TestCase
 {

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * Leaves out the total and the "awaiting payment" status without Commerce (ADR 009).

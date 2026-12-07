@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarnings;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\InvoiceSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\InvoiceAdminController;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\RefundAdminController;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\ShopSettingsAdminController;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailContributorInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\FakeVatNumberRegistry;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistryInterface;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarnings;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\InvoiceSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\InvoiceAdminController;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\RefundAdminController;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\ShopSettingsAdminController;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
+use Yiggle\Hive\Tests\Support\Commerce\FakeVatNumberRegistry;
+use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -67,7 +67,7 @@ return static function (ContainerConfigurator $container): void {
         ->tag(SubmissionDetailContributorInterface::TAG);
 
     $services->load(
-        'Yiggle\\FormWizardBundle\\Commerce\\Application\\Admin\\MessageHandler\\',
+        'Yiggle\\Hive\\Commerce\\Application\\Admin\\MessageHandler\\',
         '../../src/Commerce/Application/Admin/MessageHandler/'
     );
 

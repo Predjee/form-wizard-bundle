@@ -83,7 +83,7 @@
                     {
                         "name": "values",
                         "type": "expression",
-                        "value": "service('Yiggle\\\\FormWizardBundle\\\\Form\\\\Infrastructure\\\\Sulu\\\\Admin\\\\FormLocaleValuesProvider').getValues()",
+                        "value": "service('Yiggle\\\\Hive\\\\Form\\\\Infrastructure\\\\Sulu\\\\Admin\\\\FormLocaleValuesProvider').getValues()",
                         "title": null
                     }
                 ],
@@ -481,7 +481,7 @@
                     {
                         "name": "values",
                         "type": "expression",
-                        "value": "service('Yiggle\\\\FormWizardBundle\\\\Form\\\\Infrastructure\\\\Sulu\\\\Admin\\\\RenderVariantProviderValuesProvider').getValues()",
+                        "value": "service('Yiggle\\\\Hive\\\\Form\\\\Infrastructure\\\\Sulu\\\\Admin\\\\RenderVariantProviderValuesProvider').getValues()",
                         "title": null
                     }
                 ],

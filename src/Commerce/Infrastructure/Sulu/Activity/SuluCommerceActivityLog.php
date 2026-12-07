@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivity;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityType;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivity;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityType;
 
 /**
  * Collects the activity as a Sulu domain event; Sulu dispatches it to the activity log after the flush.

@@ -6,8 +6,8 @@ declare(strict_types=1);
 // then tries to hold it. Prints "held" or "refused".
 
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
-use Yiggle\FormWizardBundle\Tests\Kernel\MySqlTestKernel;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
+use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 
 require __DIR__ . '/../../../vendor/autoload.php';
 

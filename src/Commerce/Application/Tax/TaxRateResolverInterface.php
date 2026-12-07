@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Tax;
+namespace Yiggle\Hive\Commerce\Application\Tax;
 
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
+use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
 
 /**
  * Decides the VAT on one price. The default reads the bundled rates and the rates an administrator added (ADR 021);

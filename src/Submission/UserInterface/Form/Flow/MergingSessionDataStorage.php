@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Form\Flow;
+namespace Yiggle\Hive\Submission\UserInterface\Form\Flow;
 
 use Symfony\Component\Form\Flow\DataStorage\DataStorageInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Submission\UserInterface\HttpCache\VisitorSession;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\VisitorSession;
 
 /**
  * @internal Session storage implementation used internally by the wizard runtime.

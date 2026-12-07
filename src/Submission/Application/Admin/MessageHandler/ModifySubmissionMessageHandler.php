@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Submission\Application\Admin\MessageHandler;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\ModifySubmissionMessage;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivity;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionNotFound;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Admin\Message\ModifySubmissionMessage;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal

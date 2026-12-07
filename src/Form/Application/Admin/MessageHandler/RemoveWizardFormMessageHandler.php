@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Form\Application\Admin\MessageHandler;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivity;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Message\RemoveWizardFormMessage;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormActivity;
+use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
+use Yiggle\Hive\Form\Application\Admin\Message\RemoveWizardFormMessage;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
  * Moves the form to Sulu's trash; it is deleted for good when the trash item is removed (ADR 004 §3).

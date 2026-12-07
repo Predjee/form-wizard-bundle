@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Webhook;
+namespace Yiggle\Hive\Form\Domain\Webhook;
 
 /**
  * @api

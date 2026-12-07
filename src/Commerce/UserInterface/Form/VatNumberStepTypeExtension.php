@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
+namespace Yiggle\Hive\Commerce\UserInterface\Form;
 
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -10,11 +10,11 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberVerifier;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldRole;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberVerifier;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicWizardStepType;
 
 /**
  * Checks the answer of the field with the VAT number role: its format always, its registration in the EU VAT register

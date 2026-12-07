@@ -3,21 +3,21 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
         'orm' => [
             'mappings' => [
-                'YiggleFormWizardBundleForm' => [
+                'YiggleHiveBundleForm' => [
                     'is_bundle' => false,
                     'type' => 'attribute',
                     'dir' => \dirname(__DIR__, 2) . '/src/Form/Domain/Model',
-                    'prefix' => 'Yiggle\FormWizardBundle\Form\Domain\Model',
+                    'prefix' => 'Yiggle\Hive\Form\Domain\Model',
                 ],
             ],
             'resolve_target_entities' => [

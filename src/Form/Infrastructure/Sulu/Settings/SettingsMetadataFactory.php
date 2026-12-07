@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Settings;
 
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsField;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsFieldOption;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsField;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFieldOption;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
  * The only place that turns settings sections and admin forms into Sulu form metadata (ADR 016).

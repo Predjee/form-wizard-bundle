@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Condition;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Condition;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -10,35 +10,35 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\FormWizardBundle\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionRule;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCreatedEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Doctrine\WizardSubmissionFactory;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\BuildsPaymentCompletionGate;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Mail\BuildsSubmissionMailer;
+use Yiggle\Hive\Commerce\Application\Payment\FormPaymentProfile;
+use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
+use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
+use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreator;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCreatedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionFactory;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
+use Yiggle\Hive\Tests\Support\Commerce\BuildsPaymentCompletionGate;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Mail\BuildsSubmissionMailer;
 
 final class ConditionConsumersTest extends TestCase
 {
@@ -68,7 +68,7 @@ final class ConditionConsumersTest extends TestCase
         $wizard = $this->wizard();
         $saved = $this->answers();
         $saved['first']['gate'] = true;
-        $resolver = new \Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver($this->calculator());
+        $resolver = new \Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver($this->calculator());
         self::assertSame(1000, $resolver->fromSessionWithPost($wizard, $saved, [
             'first' => [],
         ])->getTotalCents());
@@ -81,7 +81,7 @@ final class ConditionConsumersTest extends TestCase
         $submission->setForm($wizard);
         $submission->setData($this->answers());
         $submission->setStatus(SubmissionStatus::Completed);
-        $exporter = new SubmissionCsvExporter(new \Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
+        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
         $headers = $exporter->buildHeaders($wizard);
         $rows = $exporter->rowsForSubmission($wizard, $submission);
         self::assertContains('Extra', $headers);
@@ -115,7 +115,7 @@ final class ConditionConsumersTest extends TestCase
 
             return true;
         }));
-        $notifier = self::submissionMailer($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
+        $notifier = self::submissionMailer($mailer, new FieldValueMapper(), $this->translator(), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
         $notifier->sendSubmissionMails($wizard, $submission);
     }
 

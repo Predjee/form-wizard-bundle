@@ -50,7 +50,7 @@ decorate it to change one case and ask the inner resolver for the rest:
 ```yaml
 # config/services.yaml
 App\Tax\MyTaxRateResolver:
-    decorates: Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolverInterface
+    decorates: Yiggle\Hive\Commerce\Application\Tax\TaxRateResolverInterface
     arguments: ['@.inner']
 ```
 
@@ -80,5 +80,5 @@ reverse charged.
 interface to your own service only when the seller follows from something else, such as the webspace:
 
 ```yaml
-Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface: '@App\Tax\BelgianSeller'
+Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface: '@App\Tax\BelgianSeller'
 ```

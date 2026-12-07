@@ -12,7 +12,7 @@ From 1.0 on, a minor or patch release never needs code changes; only a major rel
 After every update:
 
 ```bash
-composer update yiggle/form-wizard-bundle
+composer update yiggle/hive-bundle
 bin/console doctrine:migrations:migrate
 cd assets/admin && npm install && cd ../..
 bin/adminconsole sulu:admin:update-build

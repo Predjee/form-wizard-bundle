@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Invoice;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Invoice;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceIssuer;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\CreditNoteIssuedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\InvoiceIssuedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\InvoiceMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\InvoiceNumberFormat;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryInvoices;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryShopSettings;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceIssuer;
+use Yiggle\Hive\Commerce\Domain\Event\CreditNoteIssuedEvent;
+use Yiggle\Hive\Commerce\Domain\Event\InvoiceIssuedEvent;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryInvoices;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryShopSettings;
+use Yiggle\Hive\Tests\Support\Commerce\InvoiceFixtures;
 
 final class InvoiceIssuerTest extends TestCase
 {

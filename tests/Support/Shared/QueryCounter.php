@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Shared;
+namespace Yiggle\Hive\Tests\Support\Shared;
 
 use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\Connection;

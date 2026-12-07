@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Concurrency;
+namespace Yiggle\Hive\Tests\Support\Concurrency;
 
 use PHPUnit\Framework\Assert;
 

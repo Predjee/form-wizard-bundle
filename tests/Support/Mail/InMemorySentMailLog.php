@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Mail;
+namespace Yiggle\Hive\Tests\Support\Mail;
 
-use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailLogInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Mail\Application\Port\SentMailLogInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The sent-mail log in memory, with claims that can be made stale to simulate a crashed worker.

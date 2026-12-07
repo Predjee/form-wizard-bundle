@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Twig;
+namespace Yiggle\Hive\Submission\UserInterface\Twig;
 
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Security\CaptchaVerifierInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
 
 /**
  * @internal

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Submission;
+namespace Yiggle\Hive\Tests\Support\Submission;
 
-use Yiggle\FormWizardBundle\Submission\Application\Availability\AvailabilityInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\ItemUnavailable;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Application\Availability\AvailabilityInterface;
+use Yiggle\Hive\Submission\Application\Availability\ItemUnavailable;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 final class RecordingAvailability implements AvailabilityInterface
 {

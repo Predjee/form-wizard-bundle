@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Domain\Model;
+namespace Yiggle\Hive\Submission\Domain\Model;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Hosts extend BaseWizardSubmission and never implement this interface, so a minor release may add methods (ADR 005).

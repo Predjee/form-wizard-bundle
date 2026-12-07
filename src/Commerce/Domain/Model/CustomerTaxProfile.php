@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+namespace Yiggle\Hive\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
  * Who bought, as far as VAT is concerned (ADR 019): the customer's country (ISO 3166 alpha-2, null for the seller's

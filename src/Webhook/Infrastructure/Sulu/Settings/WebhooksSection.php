@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings;
 
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsPayload;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookUrlPolicy;
-use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
-use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Webhook\Webhook;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookUrlPolicy;
+use Yiggle\Hive\Webhook\Application\Admin\WebhookAdminKeys;
+use Yiggle\Hive\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
  * The addresses a form calls when a submission is created or completed: the last section of the settings tab.

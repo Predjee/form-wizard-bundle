@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Vat;
+namespace Yiggle\Hive\Form\Domain\Vat;
 
 /**
  * The part of a receipt line under one tax decision: the amount paid (gross) and the VAT in it, in cents.

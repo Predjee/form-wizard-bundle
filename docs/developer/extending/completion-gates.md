@@ -19,11 +19,11 @@ Core aliases it to a gate that never holds. The commerce module aliases it to th
 
 ```yaml
 # config/services.yaml
-Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface: '@App\FormWizard\ApprovalGate'
+Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface: '@App\FormWizard\ApprovalGate'
 ```
 
 Replacing the alias replaces the payment gate too. To keep both, decorate the interface's service (`decorates:
-Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface`) and ask the inner gate first.
+Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface`) and ask the inner gate first.
 
 `status($submission)` refreshes and returns the state of a held submission; the retry page uses it.
 

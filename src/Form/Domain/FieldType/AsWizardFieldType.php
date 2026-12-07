@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\FieldType;
+namespace Yiggle\Hive\Form\Domain\FieldType;
 
 /**
  * Registers a field type handler under its key, e.g. `#[AsWizardFieldType('rating')]`. The key is stored with the

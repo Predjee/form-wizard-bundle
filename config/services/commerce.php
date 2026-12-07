@@ -7,75 +7,76 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 use Mollie\Api\MollieApiClient;
 use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Inbox\RefundedSubmissionsInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Export\LatestPaymentStatusesInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceLinkGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceRendererInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderBook;
-use Yiggle\FormWizardBundle\Commerce\Application\Order\OrdersOfSubmissionsInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\FormPaymentProfile;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentCompletionGate;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistry;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiator;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Pricing\PriceCalculator;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxRatePercentages;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\StoredSellerTaxProfile;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolverInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\CreditNoteIssuedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\InvoiceIssuedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\RefundRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\InvoiceRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\OrderRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\RefundRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\ShopSettingsRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Doctrine\TaxRateEntryRepository;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Dompdf\PdfInvoiceRenderer;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentController;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardOrderLineSource;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieClientFactory;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\InvoiceLinkGenerator;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony\ShopSettingsAlertMailer;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Twig\HtmlInvoiceRenderer;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Vies\ViesVatNumberRegistry;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\SessionDiscountHolder;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\FormPaymentProfileInterface;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\TaxRatePercentagesInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\StoredReceiptsInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\Hive\Commerce\Application\Admin\Inbox\RefundedSubmissionsInterface;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountHolderInterface;
+use Yiggle\Hive\Commerce\Application\Export\LatestPaymentStatusesInterface;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Commerce\Application\Order\OrderBook;
+use Yiggle\Hive\Commerce\Application\Order\OrdersOfSubmissionsInterface;
+use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
+use Yiggle\Hive\Commerce\Application\Payment\FormPaymentProfile;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentCompletionGate;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistry;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
+use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiator;
+use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
+use Yiggle\Hive\Commerce\Application\Tax\SellerTaxRatePercentages;
+use Yiggle\Hive\Commerce\Application\Tax\StoredSellerTaxProfile;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRateResolver;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRateResolverInterface;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistryInterface;
+use Yiggle\Hive\Commerce\Domain\Event\CreditNoteIssuedEvent;
+use Yiggle\Hive\Commerce\Domain\Event\InvoiceIssuedEvent;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\RefundRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\FormPaymentSettingsRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\InvoiceRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\OrderRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\RefundRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\ShopSettingsRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\TaxRateEntryRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Dompdf\PdfInvoiceRenderer;
+use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentController;
+use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Maker\MakeWizardOrderLineSource;
+use Yiggle\Hive\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieClientFactory;
+use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Symfony\InvoiceLinkGenerator;
+use Yiggle\Hive\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
+use Yiggle\Hive\Commerce\Infrastructure\Symfony\ShopSettingsAlertMailer;
+use Yiggle\Hive\Commerce\Infrastructure\Twig\HtmlInvoiceRenderer;
+use Yiggle\Hive\Commerce\Infrastructure\Vies\ViesVatNumberRegistry;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
+use Yiggle\Hive\Commerce\UserInterface\Discount\SessionDiscountHolder;
+use Yiggle\Hive\Form\Application\Commerce\FormPaymentProfileInterface;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
+use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
+use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
 /*
  * Commerce module: prices, receipts, discounts and payments. Registers nothing while
@@ -104,10 +105,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // Controller directories per route set of FormWizardRouteLoader.
     $builder->setParameter('yiggle_form_wizard.routing.module_directories', $commerce['enabled'] ? [
         'website' => [
-            '@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Website/',
-            ...($fakeEnabled ? ['@YiggleFormWizardBundle/src/Commerce/Infrastructure/Fake/'] : []),
+            '@YiggleHiveBundle/src/Commerce/UserInterface/Controller/Website/',
+            ...($fakeEnabled ? ['@YiggleHiveBundle/src/Commerce/Infrastructure/Fake/'] : []),
         ],
-        'admin' => ['@YiggleFormWizardBundle/src/Commerce/UserInterface/Controller/Admin/'],
+        'admin' => ['@YiggleHiveBundle/src/Commerce/UserInterface/Controller/Admin/'],
     ] : []);
 
     if (! $commerce['enabled']) {
@@ -119,8 +120,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $payment['mollie']['api_key']);
     $builder->setParameter('yiggle_form_wizard.payment.mollie.webhook_url_base', $payment['mollie']['webhook_url_base']);
 
-    // The 0.5 name is a class_alias kept until 2.0; Symfony matches attributes by the name written in the class.
-    foreach ([AsPaymentProvider::class, 'Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Symfony\\AsPaymentProvider'] as $attributeName) {
+    // Symfony matches attributes by the name written in the host class, so the old names are registered as well.
+    foreach (FormWizardNames::withOldNames(AsPaymentProvider::class) as $attributeName) {
         $builder->registerAttributeForAutoconfiguration(
             $attributeName,
             static function (ChildDefinition $definition, AsPaymentProvider $attribute): void {
@@ -131,15 +132,17 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
     }
 
-    $builder->registerAttributeForAutoconfiguration(
-        AsOrderLineSource::class,
-        static function (ChildDefinition $definition, AsOrderLineSource $attribute): void {
-            $definition->addTag(AsOrderLineSource::TAG, [
-                'key' => $attribute->key,
-                'kind' => $attribute->kind,
-            ]);
-        }
-    );
+    foreach (FormWizardNames::withOldNames(AsOrderLineSource::class) as $attributeName) {
+        $builder->registerAttributeForAutoconfiguration(
+            $attributeName,
+            static function (ChildDefinition $definition, AsOrderLineSource $attribute): void {
+                $definition->addTag(AsOrderLineSource::TAG, [
+                    'key' => $attribute->key,
+                    'kind' => $attribute->kind,
+                ]);
+            }
+        );
+    }
 
     $services = $container->services();
 
@@ -148,7 +151,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autoconfigure();
 
     // Providers (Fake, Mollie), the maker and the Sulu admin parts have their own conditional registration.
-    $services->load('Yiggle\\FormWizardBundle\\Commerce\\', '../../src/Commerce/')
+    $services->load('Yiggle\\Hive\\Commerce\\', '../../src/Commerce/')
         ->exclude([
             __DIR__ . '/../../src/Commerce/Application/Admin/Message/',
             __DIR__ . '/../../src/Commerce/Application/Admin/MessageHandler/',
@@ -195,7 +198,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     if ($config['enable_sulu']) {
         $services->load(
-            'Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Sulu\\',
+            'Yiggle\\Hive\\Commerce\\Infrastructure\\Sulu\\',
             '../../src/Commerce/Infrastructure/Sulu/'
         )->exclude(__DIR__ . '/../../src/Commerce/Infrastructure/Sulu/Search/');
 
@@ -220,12 +223,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                 ]);
         }
         $services->load(
-            'Yiggle\\FormWizardBundle\\Commerce\\UserInterface\\Controller\\Admin\\',
+            'Yiggle\\Hive\\Commerce\\UserInterface\\Controller\\Admin\\',
             '../../src/Commerce/UserInterface/Controller/Admin/'
         );
         // Admin writes are messages on Sulu's bus, which only exists with Sulu.
         $services->load(
-            'Yiggle\\FormWizardBundle\\Commerce\\Application\\Admin\\MessageHandler\\',
+            'Yiggle\\Hive\\Commerce\\Application\\Admin\\MessageHandler\\',
             '../../src/Commerce/Application/Admin/MessageHandler/'
         );
 

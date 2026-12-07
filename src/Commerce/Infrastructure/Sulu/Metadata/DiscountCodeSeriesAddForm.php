@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Domain\Discount\DiscountCodeGenerator;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Domain\Discount\DiscountCodeGenerator;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
  * A new series: its shared settings plus how many codes to make and how they look.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Payment;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Payment;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
@@ -11,35 +11,35 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Mail\PaymentMailTypes;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderMismatch;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentStatusProcessor;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderPaidEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderState;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
-use Yiggle\FormWizardBundle\Submission\Application\Capacity\CapacityService;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryOrders;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryCapacityCounter;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\InMemoryReservations;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\RecordingAvailability;
-use Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Model\PaymentStatusTest;
+use Yiggle\Hive\Commerce\Application\Mail\PaymentMailTypes;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderMismatch;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentStatusProcessor;
+use Yiggle\Hive\Commerce\Domain\Event\OrderPaidEvent;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Commerce\Domain\Model\OrderState;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Mail\Application\Message\SendStatusMail;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryOrders;
+use Yiggle\Hive\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
+use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
+use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
+use Yiggle\Hive\Tests\Unit\Commerce\Domain\Model\PaymentStatusTest;
 
 final class PaymentStatusProcessorTest extends TestCase
 {

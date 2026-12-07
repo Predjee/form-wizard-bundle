@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
+namespace Yiggle\Hive\Commerce\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Commerce\Domain\Discount\DiscountCodeGenerator;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Domain\Discount\DiscountCodeGenerator;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
 
 /**
  * Validates the admin's series data and writes it onto the series; the number of codes to make is validated here too.

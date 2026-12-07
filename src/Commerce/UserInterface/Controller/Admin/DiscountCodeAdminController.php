@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Commerce\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
@@ -18,18 +18,18 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\DiscountCodeNotFound;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\InvalidDiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\CreateDiscountCodeMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\ModifyDiscountCodeMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RemoveDiscountCodeMessage;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeUsage;
-use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\DiscountCodeNotFound;
+use Yiggle\Hive\Commerce\Application\Admin\InvalidDiscountCode;
+use Yiggle\Hive\Commerce\Application\Admin\Message\CreateDiscountCodeMessage;
+use Yiggle\Hive\Commerce\Application\Admin\Message\ModifyDiscountCodeMessage;
+use Yiggle\Hive\Commerce\Application\Admin\Message\RemoveDiscountCodeMessage;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountType;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
+use Yiggle\Hive\Commerce\UserInterface\Discount\DiscountCodeUsage;
+use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
  * @internal Discount codes in the Sulu admin, guarded by the payment permission: reads need view, writes edit; a

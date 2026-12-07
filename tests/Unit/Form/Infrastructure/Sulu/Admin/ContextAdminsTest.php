@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Sulu\Admin;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Admin;
 
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\Admin\Admin;
@@ -15,18 +15,18 @@ use Sulu\Bundle\AdminBundle\Admin\View\ViewBuilderFactoryInterface;
 use Sulu\Bundle\AdminBundle\Admin\View\ViewCollection;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Admin\CommerceAdmin;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Admin\FormAdmin;
-use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
-use Yiggle\FormWizardBundle\Webhook\Application\Admin\WebhookAdminKeys;
-use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Admin\WebhookAdmin;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Admin\CommerceAdmin;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormAdmin;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Admin\ProcessingAdmin;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Admin\SubmissionAdmin;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\Hive\Webhook\Application\Admin\WebhookAdminKeys;
+use Yiggle\Hive\Webhook\Infrastructure\Sulu\Admin\WebhookAdmin;
 
 /**
  * The Sulu admins of all contexts together, run in Sulu's order (descending priority).

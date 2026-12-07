@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\OptionSource;
+namespace Yiggle\Hive\Form\Application\OptionSource;
 
 /**
  * Registers an option source under a key, e.g. `#[AsOptionSource('workshops')]`. Fields store the key, so it must

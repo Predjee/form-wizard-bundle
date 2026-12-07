@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\FieldType;
+namespace Yiggle\Hive\Form\Domain\FieldType;
 
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
+use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * @phpstan-import-type Config from Types

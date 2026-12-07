@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+namespace Yiggle\Hive\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
 
 /**
  * An issued invoice or credit note. It stores a snapshot of the seller, the customer, the lines and the VAT per rate

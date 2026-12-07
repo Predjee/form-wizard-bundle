@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Discount;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Discount;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeHolds;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeTaken;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\SubmittedDataRejected;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\FixedDiscountHolder;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryDiscountCodes;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountCodeHolds;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountCodeTaken;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountType;
+use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
+use Yiggle\Hive\Tests\Support\Commerce\FixedDiscountHolder;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryDiscountCodes;
 
 final class DiscountCodeHoldsTest extends TestCase
 {

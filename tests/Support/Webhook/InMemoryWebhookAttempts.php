@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Webhook;
+namespace Yiggle\Hive\Tests\Support\Webhook;
 
-use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
-use Yiggle\FormWizardBundle\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
+use Yiggle\Hive\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 final class InMemoryWebhookAttempts implements WebhookAttemptRepositoryInterface
 {

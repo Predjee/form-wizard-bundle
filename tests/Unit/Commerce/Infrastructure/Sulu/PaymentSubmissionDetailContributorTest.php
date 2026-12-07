@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Infrastructure\Sulu;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Infrastructure\Sulu;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -10,36 +10,36 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\PaymentProviderRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\OrderRefunds;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundableLines;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\CustomerTaxProfile;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLine;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\OrderLineKind;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\VatNumberCheck;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Shared\Application\Money\MoneyFormatter;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryInvoices;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryRefunds;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemorySubmissionPayments;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\RecordingRefundProvider;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\RefundFixtures;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Payment\TestPaymentProvider;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderInterface;
+use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
+use Yiggle\Hive\Commerce\Application\Refund\OrderRefunds;
+use Yiggle\Hive\Commerce\Application\Refund\RefundableLines;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Commerce\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
+use Yiggle\Hive\Commerce\Domain\Model\OrderLineKind;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Commerce\Domain\Model\VatNumberCheck;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryInvoices;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryRefunds;
+use Yiggle\Hive\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Commerce\InvoiceFixtures;
+use Yiggle\Hive\Tests\Support\Commerce\RecordingRefundProvider;
+use Yiggle\Hive\Tests\Support\Commerce\RefundFixtures;
+use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 
 final class PaymentSubmissionDetailContributorTest extends TestCase
 {
@@ -81,7 +81,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $payment->transitionTo($status);
 
         $notices = array_values(array_filter(
-            array_map(static fn (\Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection $section): array => $section->toArray(), $this->contributor($payment, null)->sections($submission, 'en')),
+            array_map(static fn (\Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection $section): array => $section->toArray(), $this->contributor($payment, null)->sections($submission, 'en')),
             static fn (array $section): bool => $section['type'] === 'notice',
         ));
 
@@ -96,7 +96,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $submission = $this->submission(false);
         $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable(), customer: new CustomerTaxProfile('BE', true, vatNumber: 'BE0123456789', vatNumberCheck: VatNumberCheck::Pending));
 
-        $types = array_map(static fn (\Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailSection $section): string => $section->type->value, $this->contributor(null, $order)->sections($submission, 'en'));
+        $types = array_map(static fn (\Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection $section): string => $section->type->value, $this->contributor(null, $order)->sections($submission, 'en'));
 
         self::assertSame(['notice', 'money'], $types);
     }

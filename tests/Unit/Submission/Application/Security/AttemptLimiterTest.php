@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Security;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Security;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 
 final class AttemptLimiterTest extends TestCase
 {

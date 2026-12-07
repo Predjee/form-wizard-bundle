@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
+namespace Yiggle\Hive\Commerce\UserInterface\Form;
 
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeCheck;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\Hive\Commerce\UserInterface\Discount\DiscountCodeCheck;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The optional discount code field on the last step of forms with discount codes switched on.

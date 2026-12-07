@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Metadata;
 
 use Sulu\Bundle\AdminBundle\Metadata\ListMetadata\ListMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\ListMetadata\ListMetadataLoaderInterface;
@@ -11,8 +11,8 @@ use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 
 /**
  * Serves every admin list from its AdminListInterface service (ADR 016): the columns to the admin, and the field

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Messenger;
+namespace Yiggle\Hive\Processing\Infrastructure\Messenger;
 
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -10,7 +10,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\Event\WorkerRunningEvent;
 use Symfony\Component\Messenger\Event\WorkerStartedEvent;
 use Symfony\Component\Messenger\Worker;
-use Yiggle\FormWizardBundle\Processing\Application\Queue\WorkerHeartbeatInterface;
+use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
 
 /**
  * Records the heartbeat in the app cache on worker events, throttled to one write per interval.

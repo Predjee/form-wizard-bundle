@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Repository;
+namespace Yiggle\Hive\Commerce\Domain\Repository;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
+use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
 
 /**
  * Entries are never updated; only an entry that has not taken effect may be removed (ADR 021).

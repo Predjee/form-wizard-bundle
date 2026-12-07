@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Application\Admin;
+namespace Yiggle\Hive\Webhook\Application\Admin;
 
 /**
  * Thrown when an admin action addresses a form or a saved webhook that does not exist.

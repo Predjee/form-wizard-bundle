@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Model;
+namespace Yiggle\Hive\Form\Domain\Model;
 
 /**
  * @api
@@ -14,7 +14,7 @@ enum WizardRenderVariant: string
 
     public function template(): string
     {
-        return sprintf('@YiggleFormWizard/submission/wizard/variants/%s.html.twig', $this->value);
+        return sprintf('@YiggleHive/submission/wizard/variants/%s.html.twig', $this->value);
     }
 
     public function label(): string

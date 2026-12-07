@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Activity;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
  * An admin change to a submission, written to Sulu's activity log (ADR 004). Not a bundle domain event (ADR 002):

@@ -2,38 +2,38 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Pricing;
+namespace Yiggle\Hive\Commerce\Application\Pricing;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\OrderLineSourceRegistry;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\CustomerTaxProfileReader;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\DefaultSellerTaxProfile;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxQuestion;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolver;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRateResolverInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\CustomerTaxProfile;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceItem;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\DiscountVat;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceRegistry;
+use Yiggle\Hive\Commerce\Application\Tax\CustomerTaxProfileReader;
+use Yiggle\Hive\Commerce\Application\Tax\DefaultSellerTaxProfile;
+use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
+use Yiggle\Hive\Commerce\Application\Tax\TaxQuestion;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRateResolver;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRateResolverInterface;
+use Yiggle\Hive\Commerce\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\PriceItem;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * @internal Calculates wizard pricing during submission processing.

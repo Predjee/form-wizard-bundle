@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsDataMapper;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\InvoiceNumberFormat;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsDataMapper;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
+use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
  * The shop settings (ADR 021): business details, VAT status with the rates and invoice numbers, each a collapsed

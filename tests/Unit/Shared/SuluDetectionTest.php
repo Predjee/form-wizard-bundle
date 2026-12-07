@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared;
+namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\YiggleHiveBundle;
 
 /**
  * The admin layer loads when the host runs Sulu, unless the host says otherwise (FW-814).
@@ -28,7 +28,7 @@ final class SuluDetectionTest extends TestCase
         ] : []);
         $builder->setParameter('kernel.bundles_metadata', []);
 
-        $extension = new YiggleFormWizardBundle()->getContainerExtension();
+        $extension = new YiggleHiveBundle()->getContainerExtension();
         self::assertNotNull($extension);
         $extension->load([$configured === null ? [] : [
             'enable_sulu' => $configured,

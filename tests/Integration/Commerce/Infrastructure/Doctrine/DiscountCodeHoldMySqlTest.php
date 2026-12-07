@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Commerce\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Tests\Integration\Commerce\Infrastructure\Doctrine;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCode;
-use Yiggle\FormWizardBundle\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Concurrency\ParallelProcesses;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCode;
+use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
+use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
  * Two visitors pay with the same single-use code at the same moment (FW-957): both see the code as free, only one

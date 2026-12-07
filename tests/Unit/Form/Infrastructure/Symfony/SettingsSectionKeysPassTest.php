@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Symfony;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Symfony;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Compiler\DecoratorServicePass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterSection;
-use Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Sulu\Settings\StubSection;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
+use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
+use Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings\StubSection;
 
 final class SettingsSectionKeysPassTest extends TestCase
 {

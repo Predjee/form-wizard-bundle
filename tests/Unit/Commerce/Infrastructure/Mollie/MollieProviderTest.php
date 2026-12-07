@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Infrastructure\Mollie;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Infrastructure\Mollie;
 
 use Mollie\Api\Exceptions\ApiException;
 use Mollie\Api\Http\Data\Money;
@@ -14,14 +14,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\RefundStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Mollie\MollieProvider;
-use Yiggle\FormWizardBundle\Shared\Application\Check\Misconfiguration;
-use Yiggle\FormWizardBundle\Shared\Domain\Money\Money as Amount;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\RefundStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieProvider;
+use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
+use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
+use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 
 final class MollieProviderTest extends TestCase
 {

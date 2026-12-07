@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Commerce\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivity;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RefundOrderMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\OrderRefunds;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundNotPossible;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\RefundRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivity;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\Hive\Commerce\Application\Admin\Message\RefundOrderMessage;
+use Yiggle\Hive\Commerce\Application\Refund\OrderRefunds;
+use Yiggle\Hive\Commerce\Application\Refund\RefundNotPossible;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\RefundRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Refunds from the admin. The caller has checked the payment permission and the access to the form; a repeated

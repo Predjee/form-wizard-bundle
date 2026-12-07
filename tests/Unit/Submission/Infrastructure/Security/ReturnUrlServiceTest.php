@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Infrastructure\Security;
+namespace Yiggle\Hive\Tests\Unit\Submission\Infrastructure\Security;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Security\ReturnUrlService;
+use Yiggle\Hive\Submission\Infrastructure\Security\ReturnUrlService;
 
 final class ReturnUrlServiceTest extends TestCase
 {

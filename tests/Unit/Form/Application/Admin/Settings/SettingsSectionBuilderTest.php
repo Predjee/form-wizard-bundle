@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Admin\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsBlockType;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsField;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsFieldOption;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSectionBuilder;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsBlockType;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsField;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFieldOption;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 
 final class SettingsSectionBuilderTest extends TestCase
 {

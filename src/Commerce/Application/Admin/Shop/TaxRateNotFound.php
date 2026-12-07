@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop;
+namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 
 /**
  * @internal

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Metadata;
+namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
  * An admin form that is not a settings tab, such as a detail or add form (ADR 016). The bundle serves every form

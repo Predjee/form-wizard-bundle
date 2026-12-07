@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Commerce\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\DiscountCodeSeriesDataMapper;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\CreateDiscountCodeSeriesMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeIssuer;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Admin\DiscountCodeSeriesDataMapper;
+use Yiggle\Hive\Commerce\Application\Admin\Message\CreateDiscountCodeSeriesMessage;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountCodeIssuer;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 
 /**
  * Does not flush: the series and all its codes are written in one go by Sulu's flush middleware.

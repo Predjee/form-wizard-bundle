@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Flow;
+namespace Yiggle\Hive\Submission\Application\Flow;
 
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
+use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * @phpstan-import-type SubmittedData from Types

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop;
+namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 
 use Psr\Clock\ClockInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\ScheduledTaxRate;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\TaxRatePercentage;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Commerce\Application\Tax\ScheduledTaxRate;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
+use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * The VAT rates of a country as the shop settings show them (ADR 021): per category the rate in force today and the

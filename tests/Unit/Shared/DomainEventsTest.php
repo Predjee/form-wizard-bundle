@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Shared;
+namespace Yiggle\Hive\Tests\Unit\Shared;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +51,7 @@ final class DomainEventsTest extends TestCase
         $files = new Finder()->files()->in(self::SRC)->path('#^[A-Za-z]+/Domain/Event/#')->name('*.php');
         foreach ($files as $file) {
             /** @var class-string $class */
-            $class = 'Yiggle\\FormWizardBundle\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
+            $class = 'Yiggle\\Hive\\' . str_replace(['/', '.php'], ['\\', ''], $file->getRelativePathname());
             yield $file->getFilename() => [$class];
         }
     }

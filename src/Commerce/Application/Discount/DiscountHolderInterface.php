@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Discount;
+namespace Yiggle\Hive\Commerce\Application\Discount;
 
 /**
  * Who is filling in the form, so a visitor who submits again (after a full option, say) keeps the code they hold.

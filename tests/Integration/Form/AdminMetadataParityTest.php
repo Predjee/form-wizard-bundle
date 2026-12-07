@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Form;
+namespace Yiggle\Hive\Tests\Integration\Form;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -11,23 +11,23 @@ use Sulu\Bundle\AdminBundle\Metadata\SchemaMetadata\PropertyMetadataMapperRegist
 use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescriptor;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminListMetadataFactory;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormAddForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormSchema;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
-use Yiggle\FormWizardBundle\Tests\Support\Form\FormMetadataSnapshot;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminListMetadataFactory;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormAddForm;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormSchema;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
+use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 
 /**
  * ADR 016: the admin lists and forms built in PHP match the metadata Sulu built from the former XML files

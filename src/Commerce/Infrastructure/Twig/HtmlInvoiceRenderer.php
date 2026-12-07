@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Twig;
+namespace Yiggle\Hive\Commerce\Infrastructure\Twig;
 
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceDocument;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceRendererInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\RenderedInvoice;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceDocument;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceRendererInterface;
+use Yiggle\Hive\Commerce\Application\Invoice\RenderedInvoice;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
 
 /**
- * The invoice as a standalone HTML page from `@YiggleFormWizard/commerce/invoice/invoice.html.twig`, which a host
+ * The invoice as a standalone HTML page from `@YiggleHive/commerce/invoice/invoice.html.twig`, which a host
  * overrides like any bundle template.
  *
  * @internal
  */
 final readonly class HtmlInvoiceRenderer implements InvoiceRendererInterface
 {
-    public const string TEMPLATE = '@YiggleFormWizard/commerce/invoice/invoice.html.twig';
+    public const string TEMPLATE = '@YiggleHive/commerce/invoice/invoice.html.twig';
 
     public function __construct(
         private Environment $twig,

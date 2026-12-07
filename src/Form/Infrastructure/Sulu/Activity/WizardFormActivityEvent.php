@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Activity;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 
 /**
  * An admin change to a form, written to Sulu's activity log (ADR 004). Not a bundle domain event (ADR 002): it is

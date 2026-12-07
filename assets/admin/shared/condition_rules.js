@@ -1,6 +1,6 @@
 // Copy of assets/controllers/submission/condition_rules.js: the Sulu admin package is installed as a copy of assets/admin only, and
 // hosts exclude */assets/admin/* from AssetMapper. tests/js/condition_rules_copy.test.mjs keeps both identical.
-// Mirrors Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator; tests/Fixtures/condition-cases.json keeps both in sync.
+// Mirrors Yiggle\Hive\Form\Application\Condition\ConditionEvaluator; tests/Fixtures/condition-cases.json keeps both in sync.
 
 const CHECKED = [true, 1, '1', 'true', 'on'];
 const NOT_CHECKED = [null, false, 0, '0', '', 'false', 'off'];

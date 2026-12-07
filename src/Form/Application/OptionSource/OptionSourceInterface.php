@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\OptionSource;
+namespace Yiggle\Hive\Form\Application\OptionSource;
 
 /**
  * Options a choice-with-price field takes from outside the form, such as a catalogue: value, label, price, tax

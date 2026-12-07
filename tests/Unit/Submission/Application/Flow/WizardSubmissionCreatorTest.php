@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Flow;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Flow;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentSettings;
-use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCreatedEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionFactoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\BuildsPaymentCompletionGate;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreator;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCreatedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionFactoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Tests\Support\Commerce\BuildsPaymentCompletionGate;
+use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 
 final class WizardSubmissionCreatorTest extends TestCase
 {
@@ -71,8 +71,8 @@ final class WizardSubmissionCreatorTest extends TestCase
             submissions: $repo,
             factory: $factory,
             eventDispatcher: $bus,
-            conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
-                'visibleFields' => new \Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap([
+            conditionEvaluator: $this->createConfiguredStub(\Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
+                'visibleFields' => new \Yiggle\Hive\Form\Domain\Condition\VisibilityMap([
                     'step-1' => [
                         'email' => true,
                     ],
@@ -124,8 +124,8 @@ final class WizardSubmissionCreatorTest extends TestCase
             submissions: $repo,
             factory: $factory,
             eventDispatcher: $bus,
-            conditionEvaluator: $this->createConfiguredStub(\Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
-                'visibleFields' => new \Yiggle\FormWizardBundle\Form\Domain\Condition\VisibilityMap([
+            conditionEvaluator: $this->createConfiguredStub(\Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface::class, [
+                'visibleFields' => new \Yiggle\Hive\Form\Domain\Condition\VisibilityMap([
                     'step-1' => [
                         'email' => true,
                     ],

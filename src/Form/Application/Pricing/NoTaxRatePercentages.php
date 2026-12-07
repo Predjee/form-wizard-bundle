@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Pricing;
+namespace Yiggle\Hive\Form\Application\Pricing;
 
 /**
  * @internal Core default while commerce is disabled.

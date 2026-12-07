@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Shared\Infrastructure\Doctrine;
 
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 

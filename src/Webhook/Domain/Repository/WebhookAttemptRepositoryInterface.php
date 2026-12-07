@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Webhook\Domain\Repository;
+namespace Yiggle\Hive\Webhook\Domain\Repository;
 
-use Yiggle\FormWizardBundle\Webhook\Domain\Model\WebhookAttempt;
+use Yiggle\Hive\Webhook\Domain\Model\WebhookAttempt;
 
 /**
  * @internal

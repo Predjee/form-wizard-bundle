@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony;
+namespace Yiggle\Hive\Commerce\Infrastructure\Symfony;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\OrderLineSourceRegistry;
+use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceRegistry;
 
 /**
  * Records the form kind of every order line source, so the registry only calls the sources of a form's kind.

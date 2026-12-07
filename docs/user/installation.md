@@ -40,7 +40,7 @@ The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local
 ## 1. Install the bundle
 
 ```bash
-composer require yiggle/form-wizard-bundle
+composer require yiggle/hive-bundle
 ```
 
 The Flex recipe enables the bundle and adds:
@@ -54,7 +54,7 @@ Without Flex, or when Composer reports *From auto-generated recipe* for the bund
 copy the `config/` files from
 [`docs/recipe/0.5/`](https://github.com/Predjee/form-wizard-bundle/tree/main/docs/recipe/0.5) in the bundle's repository
 (the Composer package does not contain `docs/`), add the variables to `.env.local` and, without Flex, register
-`Yiggle\FormWizardBundle\YiggleFormWizardBundle::class => ['all' => true]` in `config/bundles.php`.
+`Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` in `config/bundles.php`.
 
 Composer also installs `symfony/stimulus-bundle` and `symfony/ux-turbo`. Check that `assets/app.js` imports
 `./stimulus_bootstrap.js`; the Stimulus recipe adds it only when `assets/app.js` already exists.
@@ -83,7 +83,7 @@ Add the bundle's admin code as a package of the Sulu admin build:
 // assets/admin/package.json
 {
     "dependencies": {
-        "@yiggle/form-wizard-bundle": "file:../../vendor/yiggle/form-wizard-bundle/assets/admin/"
+        "@yiggle/form-wizard-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"
     }
 }
 ```
@@ -152,9 +152,9 @@ framework:
             async: '%env(MESSENGER_TRANSPORT_DSN)%'
             failed: 'doctrine://default?queue_name=failed'
         routing:
-            'Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission': async
-            'Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail': async
-            'Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook': async
+            'Yiggle\Hive\Submission\Application\Message\ProcessSubmission': async
+            'Yiggle\Hive\Mail\Application\Message\SendStatusMail': async
+            'Yiggle\Hive\Webhook\Application\Message\SendWebhook': async
 ```
 
 Without this routing everything is handled during the request: a slow mail server or webhook receiver then slows down

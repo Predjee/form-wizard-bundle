@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Application\Check;
+namespace Yiggle\Hive\Shared\Application\Check;
 
 /**
  * Container parameters holding framework configuration the setup checks need but the compiled container does not

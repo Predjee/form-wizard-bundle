@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Shared\Application\Check;
+namespace Yiggle\Hive\Shared\Application\Check;
 
 /**
  * A known host misconfiguration: the message names the option or service and how to fix it, instead of the raw
@@ -21,7 +21,7 @@ final class Misconfiguration extends \LogicException
     {
         return new self(\sprintf(
             '"%s" must be handled synchronously by exactly one handler, but Messenger returned no result. It is probably'
-            . ' routed to a transport: remove it, or a wildcard that matches it such as "Yiggle\FormWizardBundle\*" or'
+            . ' routed to a transport: remove it, or a wildcard that matches it such as "Yiggle\Hive\*" or'
             . ' "*", from framework.messenger.routing. %s',
             $message,
             self::CHECK_HINT,
@@ -31,7 +31,7 @@ final class Misconfiguration extends \LogicException
     public static function missingListMetadata(string $list): self
     {
         return new self(\sprintf(
-            'The Sulu list metadata "%s" was not found. Register YiggleFormWizardBundle for all environments in'
+            'The Sulu list metadata "%s" was not found. Register YiggleHiveBundle for all environments in'
             . ' config/bundles.php and clear the admin cache with "bin/adminconsole cache:clear".',
             $list,
         ));

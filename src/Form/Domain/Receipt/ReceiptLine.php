@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Receipt;
+namespace Yiggle\Hive\Form\Domain\Receipt;
 
 use Symfony\Component\Validator\Constraints as Assert;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Form\Domain\Vat\VatPart;
 
 /**
  * One line of a receipt. Besides what the customer sees, it carries what an order line stores: the quantity, the unit

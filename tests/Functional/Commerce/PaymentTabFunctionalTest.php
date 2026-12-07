@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
+namespace Yiggle\Hive\Tests\Functional\Commerce;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Bundle\AdminBundle\SuluAdminBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Admin\CommerceAdmin;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Admin\CommerceAdmin;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\YiggleHiveBundle;
 
 /**
  * FW-944: payment settings have their own tab, owned by Commerce, and keep the payload of the form resource. FW-953:
@@ -101,7 +101,7 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
         ]);
         $builder->setParameter('kernel.bundles_metadata', []);
 
-        $extension = new YiggleFormWizardBundle()->getContainerExtension();
+        $extension = new YiggleHiveBundle()->getContainerExtension();
         self::assertNotNull($extension);
         $extension->load([[
             'enable_sulu' => true,

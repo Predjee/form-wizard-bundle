@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Kernel\Security;
+namespace Yiggle\Hive\Tests\Support\Kernel\Security;
 
 use Sulu\Component\Security\Authorization\SecurityCondition;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
 
 /**
  * `SuluFormAccess` without Sulu's access control table, which the test kernel does not map.

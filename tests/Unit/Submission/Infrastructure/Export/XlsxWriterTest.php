@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Infrastructure\Export;
+namespace Yiggle\Hive\Tests\Unit\Submission\Infrastructure\Export;
 
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Submission\Application\Export\ExportAmount;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Export\XlsxWriter;
+use Yiggle\Hive\Submission\Application\Export\ExportAmount;
+use Yiggle\Hive\Submission\Infrastructure\Export\XlsxWriter;
 
 #[RequiresPhpExtension('zip')]
 final class XlsxWriterTest extends TestCase

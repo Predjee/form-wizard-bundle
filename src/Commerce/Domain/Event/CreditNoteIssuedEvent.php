@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Event;
+namespace Yiggle\Hive\Commerce\Domain\Event;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
 
 /**
  * A credit note was issued for a refunded invoice. Dispatched synchronously once per credit note, after it is stored.

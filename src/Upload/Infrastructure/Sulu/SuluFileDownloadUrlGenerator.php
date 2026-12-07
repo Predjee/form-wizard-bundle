@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Upload\Infrastructure\Sulu;
+namespace Yiggle\Hive\Upload\Infrastructure\Sulu;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
+use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 
 /**
  * @internal

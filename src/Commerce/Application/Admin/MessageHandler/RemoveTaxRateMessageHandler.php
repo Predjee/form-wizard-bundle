@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Commerce\Application\Admin\MessageHandler;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivity;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RemoveTaxRateMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\InvalidShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\TaxRateNotFound;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivity;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\Hive\Commerce\Application\Admin\Message\RemoveTaxRateMessage;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\InvalidShopSettings;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\TaxRateNotFound;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 
 /**
  * Removes an administrator's rate before it takes effect; once in force it stays, so what applied stays known

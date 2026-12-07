@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Kernel;
+namespace Yiggle\Hive\Tests\Kernel;
 
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPageResolverInterface;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Preview\FixedPreviewPageResolver;
+use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
+use Yiggle\Hive\Tests\Fixtures\Preview\FixedPreviewPageResolver;
 
 /**
  * Renders the form preview inside the website page template of a webspace.

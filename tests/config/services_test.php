@@ -11,82 +11,82 @@ use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
-use Yiggle\FormWizardBundle\Form\Application\Admin\AdminConditionParser;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormReferencesInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormStructureSynchronizer;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormTrashInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverview;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewBlockInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormWarnings;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsAccessInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormAggregateUpdater;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler;
-use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
-use Yiggle\FormWizardBundle\Form\UserInterface\Controller\Admin\WizardFormAdminController;
-use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
-use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\ConfirmationResendAdminController;
-use Yiggle\FormWizardBundle\Mail\UserInterface\Controller\Admin\WizardTestMailController;
-use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingActivityLogInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Monitoring\ProcessingOverviewBuilder;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
-use Yiggle\FormWizardBundle\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreator;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\RatingFieldTypeHandler;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopCartLineSource;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopFormKind;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopOptionSource;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestCachedPageController;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestExportController;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestWizardController;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\UnavailableListServices;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestAccessDeniedListener;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestFormAccess;
-use Yiggle\FormWizardBundle\Tests\Support\Kernel\Security\TestSecurityChecker;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\QueryCounter;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingCacheManager;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\RecordingAvailability;
-use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
-use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
-use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookIntegrationsAdminController;
+use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
+use Yiggle\Hive\Form\Application\Admin\FormStructureSynchronizer;
+use Yiggle\Hive\Form\Application\Admin\FormTrashInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
+use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateUpdater;
+use Yiggle\Hive\Form\Application\Admin\WizardFormListColumns;
+use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler;
+use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
+use Yiggle\Hive\Form\UserInterface\Controller\Admin\WizardFormAdminController;
+use Yiggle\Hive\Mail\Application\Port\AdminMailRecipientInterface;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Mail\UserInterface\Controller\Admin\ConfirmationResendAdminController;
+use Yiggle\Hive\Mail\UserInterface\Controller\Admin\WizardTestMailController;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
+use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLog;
+use Yiggle\Hive\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
+use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreator;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
+use Yiggle\Hive\Tests\Fixtures\Extension\RatingFieldTypeHandler;
+use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopCartLineSource;
+use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
+use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopOptionSource;
+use Yiggle\Hive\Tests\Support\Kernel\Controller\TestCachedPageController;
+use Yiggle\Hive\Tests\Support\Kernel\Controller\TestExportController;
+use Yiggle\Hive\Tests\Support\Kernel\Controller\TestWizardController;
+use Yiggle\Hive\Tests\Support\Kernel\Controller\UnavailableListServices;
+use Yiggle\Hive\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestAccessDeniedListener;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestFormAccess;
+use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
+use Yiggle\Hive\Tests\Support\Shared\InMemoryTrashItemRepository;
+use Yiggle\Hive\Tests\Support\Shared\QueryCounter;
+use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
+use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
+use Yiggle\Hive\Webhook\Application\Delivery\WebhookSender;
+use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Webhook\UserInterface\Controller\Admin\WebhookIntegrationsAdminController;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
@@ -201,7 +201,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(StepFieldRemoverInterface::class, DoctrineStepFieldRemover::class);
 
     $services->load(
-        'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\MessageHandler\\',
+        'Yiggle\\Hive\\Form\\Application\\Admin\\MessageHandler\\',
         '../../src/Form/Application/Admin/MessageHandler/'
     );
 
@@ -238,7 +238,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(WizardSubmissionAdminController::class)
         ->tag('controller.service_arguments');
     $services->load(
-        'Yiggle\\FormWizardBundle\\Submission\\Application\\Admin\\MessageHandler\\',
+        'Yiggle\\Hive\\Submission\\Application\\Admin\\MessageHandler\\',
         '../../src/Submission/Application/Admin/MessageHandler/'
     );
     $services->set(SuluSubmissionActivityLog::class);
@@ -254,7 +254,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(WebhookIntegrationsAdminController::class)
         ->tag('controller.service_arguments');
     $services->load(
-        'Yiggle\\FormWizardBundle\\Webhook\\Application\\Admin\\MessageHandler\\',
+        'Yiggle\\Hive\\Webhook\\Application\\Admin\\MessageHandler\\',
         '../../src/Webhook/Application/Admin/MessageHandler/'
     );
 

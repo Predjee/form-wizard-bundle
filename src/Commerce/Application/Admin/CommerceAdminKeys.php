@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
+namespace Yiggle\Hive\Commerce\Application\Admin;
 
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 
 /**
  * Sulu view and metadata keys of the discount code admin, the shop settings and the payment tab of a form.

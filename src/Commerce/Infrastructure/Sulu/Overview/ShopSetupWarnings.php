@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Overview;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSetupCheck;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSetupIssue;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentMode;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Overview\OverviewWarning;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupCheck;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupIssue;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
+use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * The shop setup check on the overview of a form that takes payment (ADR 021), for who may see the shop settings:

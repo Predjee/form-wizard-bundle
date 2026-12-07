@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Composition;
+namespace Yiggle\Hive\Mail\Application\Composition;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
-use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FileUploadAdminMail;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Branding\MailBrandingResolver;
-use Yiggle\FormWizardBundle\Mail\Application\Port\MailContextProviderInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Template\MailTemplateRenderer;
-use Yiggle\FormWizardBundle\Mail\Application\Template\MailVariableBuilder;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\SubmissionReceipts;
-use Yiggle\FormWizardBundle\Submission\Application\Security\UrlOrigin;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Mail\Application\Branding\MailBrandingResolver;
+use Yiggle\Hive\Mail\Application\Port\MailContextProviderInterface;
+use Yiggle\Hive\Mail\Application\Template\MailTemplateRenderer;
+use Yiggle\Hive\Mail\Application\Template\MailVariableBuilder;
+use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
+use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * Composes the admin, customer and status mail of a submission: sender, subject, branding,

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\FreshInstall;
+namespace Yiggle\Hive\Tests\FreshInstall;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\WebsiteWizardWalker;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
 
 /**
  * Runs inside a freshly installed Sulu skeleton, not in the bundle's own suite (FW-921, see

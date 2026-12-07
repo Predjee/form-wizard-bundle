@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Application\Admin;
+namespace Yiggle\Hive\Processing\Application\Admin;
 
 /**
  * @internal

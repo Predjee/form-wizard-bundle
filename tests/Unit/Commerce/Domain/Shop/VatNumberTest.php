@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Domain\Shop;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Domain\Shop;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 final class VatNumberTest extends TestCase
 {

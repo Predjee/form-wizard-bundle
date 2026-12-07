@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Commerce;
+namespace Yiggle\Hive\Tests\Functional\Commerce;
 
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Environment;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderSummary\OrderSummaryNotice;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderSummary\OrderSummaryNoticeKind;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxDecision;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxScheme;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\VatPart;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Commerce\Application\OrderSummary\OrderSummaryNotice;
+use Yiggle\Hive\Commerce\Application\OrderSummary\OrderSummaryNoticeKind;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
+use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * The order summary is rendered on the server, so what these tests see is what a visitor without JavaScript sees (FW-985).
@@ -105,7 +105,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(LocaleAwareInterface::class, $translator);
         $translator->setLocale($locale);
 
-        $html = $twig->render('@YiggleFormWizard/commerce/order_summary/_order_summary.html.twig', [
+        $html = $twig->render('@YiggleHive/commerce/order_summary/_order_summary.html.twig', [
             'receipt' => $receipt,
             'locale' => $locale,
             'notices' => $notices,

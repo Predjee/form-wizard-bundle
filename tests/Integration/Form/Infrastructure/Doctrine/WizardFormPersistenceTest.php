@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Form\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Tests\Integration\Form\Infrastructure\Doctrine;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Tests\Integration\IntegrationTestCase;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 
 final class WizardFormPersistenceTest extends IntegrationTestCase
 {

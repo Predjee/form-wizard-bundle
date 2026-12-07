@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Website;
+namespace Yiggle\Hive\Commerce\UserInterface\Controller\Website;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\Discount\DiscountCodeCheck;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Receipt\ReceiptResolver;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardPrefill;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\FormPreviewAccess;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
+use Yiggle\Hive\Commerce\UserInterface\Discount\DiscountCodeCheck;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
+use Yiggle\Hive\Submission\UserInterface\Flow\WizardPrefill;
+use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
+use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
  * @internal Controller that returns a Turbo Stream updating the receipt preview.
@@ -58,7 +58,7 @@ final class ReceiptPreviewController extends AbstractController
             postData: $this->discountCodes->withoutRejectedCodes($wizard, $postData),
         );
 
-        return $this->render('@YiggleFormWizard/commerce/streams/receipt/update.stream.html.twig', [
+        return $this->render('@YiggleHive/commerce/streams/receipt/update.stream.html.twig', [
             'receipt' => $receipt,
             'wizard' => $wizard,
         ], new TurboStreamResponse());

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Legacy;
+namespace Yiggle\Hive\Tests\Fixtures\Extension\Legacy;
 
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;

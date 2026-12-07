@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
  * A settings section guarded by its own Sulu security context on top of the form permissions (ADR 006, "permissions

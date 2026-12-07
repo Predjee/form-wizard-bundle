@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\MessageHandler;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\MessageHandler;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Completion\CompletionGateInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardSubmissionCreatorInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Message\CompleteWizard;
-use Yiggle\FormWizardBundle\Submission\Application\Message\ProcessSubmission;
-use Yiggle\FormWizardBundle\Submission\Application\MessageHandler\CompleteWizardHandler;
-use Yiggle\FormWizardBundle\Submission\Domain\Event\WizardSubmissionCompletedEvent;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreatorInterface;
+use Yiggle\Hive\Submission\Application\Message\CompleteWizard;
+use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
+use Yiggle\Hive\Submission\Application\MessageHandler\CompleteWizardHandler;
+use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 #[CoversClass(CompleteWizardHandler::class)]
 final class CompleteWizardHandlerTest extends TestCase
@@ -28,8 +28,8 @@ final class CompleteWizardHandlerTest extends TestCase
         $gate = $this->createMock(CompletionGateInterface::class);
         $events = $this->createMock(EventDispatcherInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
-        $wizard = new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm('wizard');
-        $submission = new \Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission('submission');
+        $wizard = new \Yiggle\Hive\Form\Domain\Model\WizardForm('wizard');
+        $submission = new \Yiggle\Hive\Submission\Domain\Model\WizardSubmission('submission');
         $submission->setForm($wizard);
         $creator->method('create')->willReturn([
             'submission' => $submission,

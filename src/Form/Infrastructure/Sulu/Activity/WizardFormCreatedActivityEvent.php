@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Activity;
 
 /**
  * @internal

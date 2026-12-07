@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Symfony;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Symfony;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -11,48 +11,48 @@ use Symfony\Component\DependencyInjection\Compiler\RegisterAutoconfigureAttribut
 use Symfony\Component\DependencyInjection\Compiler\ResolveClassPass;
 use Symfony\Component\DependencyInjection\Compiler\ResolveInstanceofConditionalsPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesAddForm;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesForm;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesList;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodeForm;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodesList;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Metadata\ShopSettingsForm;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\InvoiceSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
-use Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormStatusListColumn;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumnInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\AdminLists;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormAddForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\PlacesFormListColumn;
-use Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterSection;
-use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesAddForm;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesForm;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesList;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodeForm;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodesList;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\ShopSettingsForm;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\InvoiceSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
+use Yiggle\Hive\Form\Application\Admin\WizardFormListColumnInterface;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormAddForm;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormStepsForm;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsFormMetadataLoader;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\AdminMailSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\UnconfirmedSubmissionsList;
+use Yiggle\Hive\Submission\Application\Admin\PlacesFormListColumn;
+use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
+use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
+use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\YiggleHiveBundle;
 
 /**
  * ADR 016: in a Sulu host every bundle section, list and form and a host's own section are tagged without
@@ -183,7 +183,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         ]);
         $builder->setParameter('kernel.bundles_metadata', []);
 
-        $extension = new YiggleFormWizardBundle()->getContainerExtension();
+        $extension = new YiggleHiveBundle()->getContainerExtension();
         self::assertNotNull($extension);
         $extension->load([[
             'enable_sulu' => true,

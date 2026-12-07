@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin;
+namespace Yiggle\Hive\Commerce\Application\Admin;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountType;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountType;
 
 /**
  * The discount, validity, forms and active state an editor enters for a code or a series, validated.

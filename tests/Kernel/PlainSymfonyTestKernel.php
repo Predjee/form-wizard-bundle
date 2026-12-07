@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Kernel;
+namespace Yiggle\Hive\Tests\Kernel;
 
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
@@ -13,7 +13,7 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Kernel;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\YiggleHiveBundle;
 
 /**
  * A host like a fresh symfony/skeleton: no Sulu bundles, no bundle-specific doctrine_migrations configuration.
@@ -43,7 +43,7 @@ final class PlainSymfonyTestKernel extends Kernel implements CompilerPassInterfa
         yield new TwigBundle();
         yield new DoctrineBundle();
         yield new DoctrineMigrationsBundle();
-        yield new YiggleFormWizardBundle();
+        yield new YiggleHiveBundle();
     }
 
     #[\Override]

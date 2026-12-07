@@ -5,8 +5,7 @@ declare(strict_types=1);
 /*
  * Dependency rules of ADR 007, checked by `composer deptrac`.
  *
- * Every class is in one context layer named `<Context><Layer>`; `src/Message` only holds the v0.4.2 class_alias of
- * `ProcessSubmission` and declares no class. `deptrac.baseline.yaml` must stay empty.
+ * Every class is in one context layer named `<Context><Layer>`. `deptrac.baseline.yaml` must stay empty.
  */
 
 use Deptrac\Deptrac\Contract\Config\Collector\BoolConfig;
@@ -21,7 +20,7 @@ return static function (DeptracConfig $config): void {
     $regex = static fn (string $pattern): ClassNameRegexConfig => ClassNameRegexConfig::create(
         '#^' . str_replace('\\', '[^A-Za-z0-9_]', $pattern) . '#',
     );
-    $ns = 'Yiggle\FormWizardBundle\\';
+    $ns = 'Yiggle\Hive\\';
 
     /** Same-context layer rules: layer => layers it may use. */
     $layerRules = [
@@ -67,7 +66,7 @@ return static function (DeptracConfig $config): void {
     }
 
     // The bundle class is the composition root: it only wires and may use everything, including Commerce.
-    $bundle = Layer::withName('Bundle')->collectors($regex($ns . 'YiggleFormWizardBundle$'));
+    $bundle = Layer::withName('Bundle')->collectors($regex($ns . 'YiggleHiveBundle$'));
 
     // Vendor code the Domain may use; framework code the Application may not use; everything else.
     $domainVendorPattern = '(?:Doctrine\ORM\Mapping\|Doctrine\DBAL\Types\|Doctrine\Common\Collections\\'

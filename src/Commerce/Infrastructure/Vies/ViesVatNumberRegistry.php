@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Vies;
+namespace Yiggle\Hive\Commerce\Infrastructure\Vies;
 
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
@@ -11,10 +11,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistration;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\VatNumberRegistryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistration;
+use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistryInterface;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 
 /**
  * Asks the European Commission's VIES service whether a VAT number is registered. Answers are cached, so the live

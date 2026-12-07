@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Search;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Search;
 
 use CmsIg\Seal\Reindex\ReindexConfig;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\CreditNoteIssuedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\InvoiceIssuedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Domain\Event\CreditNoteIssuedEvent;
+use Yiggle\Hive\Commerce\Domain\Event\InvoiceIssuedEvent;
+use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Indexes a new invoice or credit note, and reindexes the invoices of a deleted submission so the provider drops

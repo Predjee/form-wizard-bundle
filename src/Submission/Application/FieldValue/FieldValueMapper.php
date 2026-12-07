@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\FieldValue;
+namespace Yiggle\Hive\Submission\Application\FieldValue;
 
 use Symfony\Component\Translation\TranslatableMessage;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
  * @internal

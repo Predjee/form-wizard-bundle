@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Port;
+namespace Yiggle\Hive\Mail\Application\Port;
 
 /**
  * Reads which notifications were sent, for the admin. A claim still being sent does not count as sent.

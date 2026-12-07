@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Infrastructure\Symfony;
+namespace Yiggle\Hive\Tests\Unit\Mail\Infrastructure\Symfony;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
-use Yiggle\FormWizardBundle\Form\Domain\Model\MailSettings;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Tests\Support\Mail\BuildsSubmissionMailer;
+use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\MailSettings;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Tests\Support\Mail\BuildsSubmissionMailer;
 
 final class SubmissionMailerCustomerMailTest extends TestCase
 {
@@ -28,7 +28,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ->method('send')
             ->with(self::isInstanceOf(TemplatedEmail::class));
 
-        $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
+        $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
         $wizard = $this->createStub(WizardFormInterface::class);
 
@@ -42,11 +42,11 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ->withSubject(null)
             ->withMailTextCustomer(null)
             ->withIncludeFormCopyInCustomerMail(false));
-        $field = new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardField('email-field');
+        $field = new \Yiggle\Hive\Form\Domain\Model\WizardField('email-field');
         $field->setName('email');
         $field->setType('email');
-        $step = new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep('contact');
-        $step->addStepField(new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField($step, $field));
+        $step = new \Yiggle\Hive\Form\Domain\Model\WizardStep('contact');
+        $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\WizardStepField($step, $field));
         $wizard->method('getSteps')->willReturn([$step]);
         $wizard->method('getTitle')->willReturn('Test Wizard');
 
@@ -69,7 +69,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ->method('send')
             ->with(self::isInstanceOf(TemplatedEmail::class));
 
-        $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface::class));
+        $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
         $wizard = $this->createStub(WizardFormInterface::class);
 
@@ -83,11 +83,11 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ->withSubject(null)
             ->withMailTextCustomer(null)
             ->withIncludeFormCopyInCustomerMail(false));
-        $field = new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardField('email-field');
+        $field = new \Yiggle\Hive\Form\Domain\Model\WizardField('email-field');
         $field->setName('email');
         $field->setType('email');
-        $step = new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep('contact');
-        $step->addStepField(new \Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField($step, $field));
+        $step = new \Yiggle\Hive\Form\Domain\Model\WizardStep('contact');
+        $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\WizardStepField($step, $field));
         $wizard->method('getSteps')->willReturn([$step]);
         $wizard->method('getTitle')->willReturn('Test Wizard');
 

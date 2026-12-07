@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Shop;
+namespace Yiggle\Hive\Commerce\Domain\Shop;
 
 /**
  * A VAT identification number of an EU member state in the format that state issues, with its country prefix

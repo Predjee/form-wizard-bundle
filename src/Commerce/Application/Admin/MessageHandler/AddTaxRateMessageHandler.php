@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Commerce\Application\Admin\MessageHandler;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivity;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivityLogInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\AddTaxRateMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\InvalidShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\SellerTaxRateSchedule;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\SellerTaxProfileInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Tax\TaxRates;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\TaxRateEntry;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\TaxRatePercentage;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivity;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivityLogInterface;
+use Yiggle\Hive\Commerce\Application\Admin\Message\AddTaxRateMessage;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\InvalidShopSettings;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\SellerTaxRateSchedule;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
+use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
+use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
+use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * Adds a rate for the seller's country (ADR 021). A start date in the past would rewrite what applied then, so the

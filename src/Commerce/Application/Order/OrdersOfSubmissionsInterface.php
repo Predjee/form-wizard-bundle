@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Order;
+namespace Yiggle\Hive\Commerce\Application\Order;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Order;
+use Yiggle\Hive\Commerce\Domain\Model\Order;
 
 /**
  * @internal

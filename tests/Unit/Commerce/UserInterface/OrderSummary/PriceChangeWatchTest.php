@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\UserInterface\OrderSummary;
+namespace Yiggle\Hive\Tests\Unit\Commerce\UserInterface\OrderSummary;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderSummary\OrderSummaryNoticeKind;
-use Yiggle\FormWizardBundle\Commerce\UserInterface\OrderSummary\PriceChangeWatch;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Commerce\Application\OrderSummary\OrderSummaryNoticeKind;
+use Yiggle\Hive\Commerce\UserInterface\OrderSummary\PriceChangeWatch;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 
 final class PriceChangeWatchTest extends TestCase
 {

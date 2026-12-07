@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\MessageHandler;
+namespace Yiggle\Hive\Commerce\Application\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\DiscountCodeSeriesDataMapper;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\DiscountCodeSeriesNotFound;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\ModifyDiscountCodeSeriesMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountCodeIssuer;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\DiscountCodeSeries;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
+use Yiggle\Hive\Commerce\Application\Admin\DiscountCodeSeriesDataMapper;
+use Yiggle\Hive\Commerce\Application\Admin\DiscountCodeSeriesNotFound;
+use Yiggle\Hive\Commerce\Application\Admin\Message\ModifyDiscountCodeSeriesMessage;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountCodeIssuer;
+use Yiggle\Hive\Commerce\Domain\Model\DiscountCodeSeries;
+use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 
 /**
  * @internal

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
+namespace Yiggle\Hive\Commerce\UserInterface\Form;
 
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormBuilderInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountResolver;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountResolver;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicWizardStepType;
 
 /**
  * Adds the optional discount code field to the last step of a form that accepts codes.

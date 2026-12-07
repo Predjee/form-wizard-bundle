@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 
 return static function (ContainerBuilder $builder): void {
     if (! $builder->hasExtension('sulu_admin')) {

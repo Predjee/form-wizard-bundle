@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Functional\Shared;
+namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\FormWizardBundle\Tests\Functional\FunctionalTestCase;
-use Yiggle\FormWizardBundle\Tests\Kernel\MySqlTestKernel;
-use Yiggle\FormWizardBundle\Tests\Support\Migration\MigrationDatabase;
-use Yiggle\FormWizardBundle\Tests\Support\Submission\WebsiteWizardWalker;
+use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
+use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
+use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
+use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
 
 /**
  * A v0.5.0 host after the upgrade (FW-920): every form opens and saves unchanged in the admin, takes a new

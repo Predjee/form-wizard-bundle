@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Shop;
+namespace Yiggle\Hive\Commerce\Domain\Shop;
 
 /**
  * A VAT rate as an administrator types it ("21", "5.5" or "5,5") and as basis points, without floats.

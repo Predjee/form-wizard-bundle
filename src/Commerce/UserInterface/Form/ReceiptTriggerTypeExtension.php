@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Form;
+namespace Yiggle\Hive\Commerce\UserInterface\Form;
 
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\DynamicWizardStepType;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Form\Type\WizardRepeatableRowType;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicWizardStepType;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\WizardRepeatableRowType;
 
 /**
  * Lets price-aware fields of a step or repeatable row refresh the live receipt when they change.

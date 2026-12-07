@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindInterface;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindNavigation;
+use Yiggle\Hive\Form\Application\Kind\AsFormKind;
+use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
+use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 
 #[AsFormKind(self::KEY)]
 final class <?= $class_name ?> implements FormKindInterface

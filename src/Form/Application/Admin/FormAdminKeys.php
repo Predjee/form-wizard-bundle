@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Admin;
+namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
  * Sulu navigation, view and metadata keys of the form admin. Other contexts hang their tabs and navigation entries

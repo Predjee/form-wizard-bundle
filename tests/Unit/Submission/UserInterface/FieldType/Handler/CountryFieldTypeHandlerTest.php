@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\FieldType\Handler;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\FieldType\Handler;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\FieldRole;
-use Yiggle\FormWizardBundle\Shared\Domain\Country\EuMemberStates;
-use Yiggle\FormWizardBundle\Submission\Application\FieldValue\CountryName;
-use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
+use Yiggle\Hive\Submission\Application\FieldValue\CountryName;
+use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
 
 final class CountryFieldTypeHandlerTest extends TestCase
 {

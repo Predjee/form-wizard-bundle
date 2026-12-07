@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Website;
+namespace Yiggle\Hive\Submission\UserInterface\Controller\Website;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -10,12 +10,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Flow\WizardRuntime;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\FormPreviewAccess;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPage;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Preview\PreviewPageResolverInterface;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
+use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPage;
+use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 
 /**
  * Shows a form to an editor as visitors see it, also when it is not published. A signed link from the admin opens
@@ -86,20 +86,20 @@ final class FormPreviewController extends AbstractController
 
         if ($request->headers->has('Turbo-Frame')) {
             return $this->withPreviewHeaders(
-                $this->render('@YiggleFormWizard/submission/wizard/_widget.html.twig', $parameters, $response),
+                $this->render('@YiggleHive/submission/wizard/_widget.html.twig', $parameters, $response),
             );
         }
 
         $page = $this->pages?->resolve($request->getLocale());
         if (! $page instanceof PreviewPage) {
             return $this->withPreviewHeaders(
-                $this->render('@YiggleFormWizard/submission/pages/form_preview.html.twig', $parameters, $response),
+                $this->render('@YiggleHive/submission/pages/form_preview.html.twig', $parameters, $response),
             );
         }
 
         $request->attributes->add($page->requestAttributes);
 
-        return $this->withPreviewHeaders($this->render('@YiggleFormWizard/submission/pages/form_preview_page.html.twig', [
+        return $this->withPreviewHeaders($this->render('@YiggleHive/submission/pages/form_preview_page.html.twig', [
             ...$parameters,
             'previewTemplate' => $page->template,
         ], $response));

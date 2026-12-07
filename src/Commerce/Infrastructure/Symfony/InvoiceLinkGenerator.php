@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Symfony;
+namespace Yiggle\Hive\Commerce\Infrastructure\Symfony;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Invoice\InvoiceLinkGeneratorInterface;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Invoice;
-use Yiggle\FormWizardBundle\Submission\Application\Security\UrlOrigin;
+use Yiggle\Hive\Commerce\Application\Invoice\InvoiceLinkGeneratorInterface;
+use Yiggle\Hive\Commerce\Domain\Model\Invoice;
+use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
 
 /**
  * The signature covers the invoice and its order, so a link opens that one document only, and it expires. Mails are

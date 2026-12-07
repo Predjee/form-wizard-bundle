@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Fixtures\Extension;
+namespace Yiggle\Hive\Tests\Fixtures\Extension;
 
-use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindInterface;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindNavigation;
-use Yiggle\FormWizardBundle\Form\Application\Kind\RequiredStep;
+use Yiggle\Hive\Form\Application\Kind\AsFormKind;
+use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
+use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
+use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 
 /**
  * A second form kind built on `@api` types only, as a host or the shop bridge would (FW-992).

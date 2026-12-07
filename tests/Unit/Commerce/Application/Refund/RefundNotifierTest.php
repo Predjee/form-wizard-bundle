@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\Refund;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\Refund;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundCalculator;
-use Yiggle\FormWizardBundle\Commerce\Application\Refund\RefundNotifier;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderRefundedEvent;
-use Yiggle\FormWizardBundle\Commerce\Domain\Mail\StatusMailType;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\Refund;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\StatusMail;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\WebhookEvent;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\RefundFixtures;
-use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingBus;
-use Yiggle\FormWizardBundle\Webhook\Application\EventListener\WebhookTrigger;
-use Yiggle\FormWizardBundle\Webhook\Application\Message\SendWebhook;
+use Yiggle\Hive\Commerce\Application\Refund\RefundCalculator;
+use Yiggle\Hive\Commerce\Application\Refund\RefundNotifier;
+use Yiggle\Hive\Commerce\Domain\Event\OrderRefundedEvent;
+use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
+use Yiggle\Hive\Commerce\Domain\Model\Refund;
+use Yiggle\Hive\Form\Domain\Mail\StatusMail;
+use Yiggle\Hive\Form\Domain\Webhook\Webhook;
+use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
+use Yiggle\Hive\Mail\Application\Message\SendStatusMail;
+use Yiggle\Hive\Tests\Support\Commerce\RefundFixtures;
+use Yiggle\Hive\Tests\Support\Shared\RecordingBus;
+use Yiggle\Hive\Webhook\Application\EventListener\WebhookTrigger;
+use Yiggle\Hive\Webhook\Application\Message\SendWebhook;
 
 final class RefundNotifierTest extends TestCase
 {

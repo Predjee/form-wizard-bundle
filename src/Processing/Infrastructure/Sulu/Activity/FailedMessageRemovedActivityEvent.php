@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Processing\Infrastructure\Sulu\Activity;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
-use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingAdminKeys;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
 
 /**
  * A failed background message removed from the Processing dashboard, written to Sulu's activity log (ADR 004).

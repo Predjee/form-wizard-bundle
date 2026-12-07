@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Trash;
 
 /**
  * What Sulu's trash controller serializes after a restore: only the id its restore configuration maps to the edit

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Refund;
+namespace Yiggle\Hive\Commerce\Application\Refund;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Yiggle\FormWizardBundle\Commerce\Domain\Event\OrderRefundedEvent;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionReservations;
+use Yiggle\Hive\Commerce\Domain\Event\OrderRefundedEvent;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 
 /**
  * Gives the places of a refunded submission to someone else, when the editor asked for it in the refund dialog.

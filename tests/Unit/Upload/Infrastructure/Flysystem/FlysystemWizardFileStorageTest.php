@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Upload\Infrastructure\Flysystem;
+namespace Yiggle\Hive\Tests\Unit\Upload\Infrastructure\Flysystem;
 
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStep;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardStepField;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\UploadFinalizer;
-use Yiggle\FormWizardBundle\Upload\Domain\Model\FileReference;
-use Yiggle\FormWizardBundle\Upload\Infrastructure\Flysystem\FlysystemWizardFileStorage;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Upload\Application\Storage\UploadFinalizer;
+use Yiggle\Hive\Upload\Domain\Model\FileReference;
+use Yiggle\Hive\Upload\Infrastructure\Flysystem\FlysystemWizardFileStorage;
 
 final class FlysystemWizardFileStorageTest extends TestCase
 {

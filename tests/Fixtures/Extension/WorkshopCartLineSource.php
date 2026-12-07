@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Fixtures\Extension;
+namespace Yiggle\Hive\Tests\Fixtures\Extension;
 
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\AsOrderLineSource;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\OrderLineSourceInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\SourceLine;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
+use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
+use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * A cart that adds workshop materials to the order of a workshop form, built on `@api` types only, as a host or shop

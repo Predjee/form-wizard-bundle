@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Domain\Model;
+namespace Yiggle\Hive\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\Iban;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\InvoiceNumberFormat;
-use Yiggle\FormWizardBundle\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Commerce\Domain\Shop\Iban;
+use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
  * Who sells: business details, VAT status and the invoice number format, one record per installation (ADR 021).

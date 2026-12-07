@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\MessageHandler;
+namespace Yiggle\Hive\Mail\Application\MessageHandler;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Message\SendStatusMail;
-use Yiggle\FormWizardBundle\Mail\Application\Port\SentMailLogInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\StatusMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Type\LifecycleMailTypeRegistry;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
+use Yiggle\Hive\Mail\Application\Message\SendStatusMail;
+use Yiggle\Hive\Mail\Application\Port\SentMailLogInterface;
+use Yiggle\Hive\Mail\Application\Port\StatusMailerInterface;
+use Yiggle\Hive\Mail\Application\Type\LifecycleMailTypeRegistry;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * @internal

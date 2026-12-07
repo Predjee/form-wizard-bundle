@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Entity;
+namespace Yiggle\Hive\Tests\Fixtures\Extension\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
+use Yiggle\Hive\Form\Domain\Model\BaseWizardForm;
 
 /**
  * A host form entity with one extra column, as documented in docs/developer/extending/own-data.md.

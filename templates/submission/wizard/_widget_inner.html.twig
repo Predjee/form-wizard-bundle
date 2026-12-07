@@ -2,13 +2,13 @@
 
 <div class="{{ yw_class('shell') }}">
     {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
-        {% include '@YiggleFormWizard/commerce/wizard/_payment_result.html.twig' with { wizard: wizard, completionStatus: completionStatus, retryToken: retryToken } only %}
+        {% include '@YiggleHive/commerce/wizard/_payment_result.html.twig' with { wizard: wizard, completionStatus: completionStatus, retryToken: retryToken } only %}
     {% elseif unavailable|default(null) %}
-        {% include '@YiggleFormWizard/submission/wizard/_unavailable.html.twig' with { wizard: wizard, reason: unavailable } only %}
+        {% include '@YiggleHive/submission/wizard/_unavailable.html.twig' with { wizard: wizard, reason: unavailable } only %}
     {% elseif isCompleted %}
-        {% include '@YiggleFormWizard/submission/wizard/_success.html.twig' with { wizard: wizard, wizardId: wizardId, receipt: receipt } only %}
+        {% include '@YiggleHive/submission/wizard/_success.html.twig' with { wizard: wizard, wizardId: wizardId, receipt: receipt } only %}
     {% else %}
-        {% form_theme form '@YiggleFormWizard/submission/form/wizard_theme.html.twig' %}
+        {% form_theme form '@YiggleHive/submission/form/wizard_theme.html.twig' %}
 
         {% set cursor = form.vars.cursor|default(null) %}
         {% set stepsView = form.vars.visible_steps|default({}) %}
@@ -19,7 +19,7 @@
         {% set stepperSteps = form.vars.steps|default(stepsView)|filter(s => not s.is_skipped or stepConditions[s.name] is defined) %}
         {% set currentStepEntity = wizard.steps|filter(step => step.uuid == currentStepName)|first|default(null) %}
 
-        {% include variantTemplate|default('@YiggleFormWizard/submission/wizard/variants/card.html.twig') with {
+        {% include variantTemplate|default('@YiggleHive/submission/wizard/variants/card.html.twig') with {
             wizard: wizard,
             wizardId: wizardId,
             form: form,

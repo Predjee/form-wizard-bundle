@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Application\Admin\Settings;
+namespace Yiggle\Hive\Tests\Unit\Form\Application\Admin\Settings;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsAccessDenied;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
-use Yiggle\FormWizardBundle\Tests\Support\Form\FixedSettingsAccess;
-use Yiggle\FormWizardBundle\Tests\Support\Form\RecordingSettingsSection;
-use Yiggle\FormWizardBundle\Tests\Support\Webhook\InMemoryWebhookAttempts;
-use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
+use Yiggle\Hive\Tests\Support\Form\RecordingSettingsSection;
+use Yiggle\Hive\Tests\Support\Webhook\InMemoryWebhookAttempts;
+use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 final class FormSettingsSectionsTest extends TestCase
 {

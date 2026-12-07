@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Submission\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
@@ -18,20 +18,20 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAccessInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Inbox\InboxFilters;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\ModifySubmissionMessage;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Message\RemoveSubmissionMessage;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionDetailBuilder;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListColumns;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionNotFound;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
+use Yiggle\Hive\Submission\Application\Admin\Message\ModifySubmissionMessage;
+use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumns;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
  * Lists, shows, updates and deletes the submissions of a form; other contexts add list columns and detail

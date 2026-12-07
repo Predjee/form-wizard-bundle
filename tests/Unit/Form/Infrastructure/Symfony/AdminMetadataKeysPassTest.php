@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Form\Infrastructure\Symfony;
+namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Symfony;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Compiler\DecoratorServicePass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormAddForm;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Metadata\FormsList;
-use Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
-use Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormAddForm;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList;
+use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
+use Yiggle\Hive\Processing\Infrastructure\Sulu\Metadata\FailedMessagesList;
 
 final class AdminMetadataKeysPassTest extends TestCase
 {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Model;
+namespace Yiggle\Hive\Form\Domain\Model;
 
-use Yiggle\FormWizardBundle\Form\Domain\Webhook\Webhook;
+use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 
 /**
  * Hosts extend BaseWizardForm and never implement this interface, so a minor release may add methods (ADR 005).

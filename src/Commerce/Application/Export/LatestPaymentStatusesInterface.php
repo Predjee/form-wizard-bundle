@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Export;
+namespace Yiggle\Hive\Commerce\Application\Export;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
 
 /**
  * Status of the latest payment of many submissions in one lookup, so an export batch costs one query.

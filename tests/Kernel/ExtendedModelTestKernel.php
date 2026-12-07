@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Kernel;
+namespace Yiggle\Hive\Tests\Kernel;
 
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSectionInterface;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\CostCenterSection;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
-use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Entity\ExtendedWizardSubmission;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
+use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
+use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
+use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedWizardSubmission;
 
 /**
  * Configures host entities that extend both aggregate roots, the way a host application does.
@@ -45,7 +45,7 @@ final class ExtendedModelTestKernel extends MinimalTestKernel
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => dirname(__DIR__) . '/Fixtures/Extension/Entity',
-                        'prefix' => 'Yiggle\FormWizardBundle\Tests\Fixtures\Extension\Entity',
+                        'prefix' => 'Yiggle\Hive\Tests\Fixtures\Extension\Entity',
                     ],
                 ],
             ],

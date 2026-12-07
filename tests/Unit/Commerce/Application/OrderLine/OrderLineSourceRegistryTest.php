@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Commerce\Application\OrderLine;
+namespace Yiggle\Hive\Tests\Unit\Commerce\Application\OrderLine;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\OrderLineSourceInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\OrderLineSourceRegistry;
-use Yiggle\FormWizardBundle\Commerce\Application\OrderLine\SourceLine;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
+use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceRegistry;
+use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 final class OrderLineSourceRegistryTest extends TestCase
 {

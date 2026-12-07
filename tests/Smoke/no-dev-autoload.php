@@ -36,12 +36,12 @@ use Symfony\Component\TypeInfo\Type\GenericType;
 use Symfony\Component\TypeInfo\Type\ObjectType;
 use Symfony\Component\TypeInfo\Type\WrappingTypeInterface;
 use Symfony\Component\TypeInfo\TypeResolver\TypeResolverInterface;
-use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
+use Yiggle\Hive\YiggleHiveBundle;
 
 $root = dirname(__DIR__, 2);
 require $root . '/vendor/autoload.php';
 
-const BUNDLE_NAMESPACE = 'Yiggle\\FormWizardBundle\\';
+const BUNDLE_NAMESPACE = 'Yiggle\\Hive\\';
 
 if (class_exists(PHPUnit\Framework\TestCase::class)) {
     fwrite(STDERR, "The dev autoloader is active. Run `composer smoke-no-dev` instead.\n");
@@ -59,7 +59,7 @@ final class NoDevSmokeKernel extends Kernel implements CompilerPassInterface
         yield new FrameworkBundle();
         yield new TwigBundle();
         yield new DoctrineBundle();
-        yield new YiggleFormWizardBundle();
+        yield new YiggleHiveBundle();
     }
 
     #[\Override]

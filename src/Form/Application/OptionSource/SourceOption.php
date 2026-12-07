@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\OptionSource;
+namespace Yiggle\Hive\Form\Application\OptionSource;
 
-use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * One option of a source. The unit price is in cents of the currency of the form that uses it; a null tax category

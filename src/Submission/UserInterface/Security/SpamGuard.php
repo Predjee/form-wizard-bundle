@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\UserInterface\Security;
+namespace Yiggle\Hive\Submission\UserInterface\Security;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 
 /**
  * Keeps bots out of public wizards without a captcha or an extra package: a hidden honeypot field,

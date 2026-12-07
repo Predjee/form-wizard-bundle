@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Application\Branding;
+namespace Yiggle\Hive\Mail\Application\Branding;
 
 /**
  * @internal

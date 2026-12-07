@@ -19,9 +19,9 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
            page_template: 'base.html.twig'   # stand-alone pages (payment retry) render in its "body" block
    ```
 
-   With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_form_wizard.yaml";` and `@source "../../vendor/yiggle/form-wizard-bundle/templates";`.
+   With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_form_wizard.yaml";` and `@source "../../vendor/yiggle/hive-bundle/templates";`.
 2. **Bundle stylesheet.** `assets/styles/form_wizard.css` styles the hook classes with CSS custom properties (`--yw-primary`, `--yw-radius-md`, …) inside the cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so unlayered host CSS wins without extra specificity. Import it only if you want the default look; the tokens are listed in [Styling](../../user/styling.md).
-3. **Override small parts.** Override one partial or one form-theme block in `templates/bundles/YiggleFormWizardBundle/…` instead of copying everything (list below).
+3. **Override small parts.** Override one partial or one form-theme block in `templates/bundles/YiggleHiveBundle/…` instead of copying everything (list below).
 
 ## Templates and blocks
 
@@ -70,8 +70,8 @@ server, so it works without JavaScript; Turbo Streams replace it when an answer 
 To change one part, override the template and extend the original:
 
 ```twig
-{# templates/bundles/YiggleFormWizardBundle/commerce/order_summary/_order_summary.html.twig #}
-{% extends '@!YiggleFormWizard/commerce/order_summary/_order_summary.html.twig' %}
+{# templates/bundles/YiggleHiveBundle/commerce/order_summary/_order_summary.html.twig #}
+{% extends '@!YiggleHive/commerce/order_summary/_order_summary.html.twig' %}
 
 {% block order_summary_reverse_charge %}
     <p class="{{ yw_class('order_summary_note') }}">Reverse charge, article 196 VAT Directive.</p>

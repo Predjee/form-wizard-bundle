@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Mail\Infrastructure\Symfony;
+namespace Yiggle\Hive\Mail\Infrastructure\Symfony;
 
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Locale\FormLocale;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Composition\ComposedMail;
-use Yiggle\FormWizardBundle\Mail\Application\Composition\MailConditions;
-use Yiggle\FormWizardBundle\Mail\Application\Composition\SubmissionMailComposer;
-use Yiggle\FormWizardBundle\Mail\Application\Port\ConfirmationMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\CustomerMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\StatusMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\SubmissionMailerInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Recipient\CustomerRecipientResolver;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\FormWizardBundle\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Form\Application\Locale\FormLocale;
+use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Mail\Application\Composition\ComposedMail;
+use Yiggle\Hive\Mail\Application\Composition\MailConditions;
+use Yiggle\Hive\Mail\Application\Composition\SubmissionMailComposer;
+use Yiggle\Hive\Mail\Application\Port\ConfirmationMailerInterface;
+use Yiggle\Hive\Mail\Application\Port\CustomerMailerInterface;
+use Yiggle\Hive\Mail\Application\Port\StatusMailerInterface;
+use Yiggle\Hive\Mail\Application\Port\SubmissionMailerInterface;
+use Yiggle\Hive\Mail\Application\Recipient\CustomerRecipientResolver;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
  * Sends composed submission mails through Symfony Mailer: adds receivers, attaches files.

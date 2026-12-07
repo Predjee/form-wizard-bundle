@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\UserInterface\Controller\Admin;
+namespace Yiggle\Hive\Commerce\UserInterface\Controller\Admin;
 
 use Sulu\Component\Security\Authentication\UserInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
@@ -19,21 +19,21 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceActivity;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\AddTaxRateMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\ModifyShopSettingsMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Message\RemoveTaxRateMessage;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\InvalidShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\SellerTaxRateSchedule;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsDataMapper;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\Shop\TaxRateNotFound;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\ShopSettings;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\FormWizardBundle\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceActivity;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\Message\AddTaxRateMessage;
+use Yiggle\Hive\Commerce\Application\Admin\Message\ModifyShopSettingsMessage;
+use Yiggle\Hive\Commerce\Application\Admin\Message\RemoveTaxRateMessage;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\InvalidShopSettings;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\SellerTaxRateSchedule;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsDataMapper;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\TaxRateNotFound;
+use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
  * @internal The shop settings in the Sulu admin, one record with the fixed id `shop`, and the VAT rates of the

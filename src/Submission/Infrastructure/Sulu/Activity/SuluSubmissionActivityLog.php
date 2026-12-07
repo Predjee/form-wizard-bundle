@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Activity;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivity;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityLogInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionActivityType;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityType;
 
 /**
  * Collects the activity as a Sulu domain event; Sulu dispatches it to the activity log after the flush.

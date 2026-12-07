@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Support\Commerce;
+namespace Yiggle\Hive\Tests\Support\Commerce;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Discount\DiscountHolderInterface;
+use Yiggle\Hive\Commerce\Application\Discount\DiscountHolderInterface;
 
 final class FixedDiscountHolder implements DiscountHolderInterface
 {

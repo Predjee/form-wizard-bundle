@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Processing\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Processing\Infrastructure\Sulu\Activity;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
-use Yiggle\FormWizardBundle\Processing\Application\Admin\ProcessingActivityLogInterface;
+use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
 
 /**
  * @internal

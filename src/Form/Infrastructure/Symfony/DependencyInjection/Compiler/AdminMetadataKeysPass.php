@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Symfony\DependencyInjection\Compiler;
+namespace Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminFormInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Metadata\AdminListInterface;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
+use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 
 /**
  * Fails the build when two admin lists or two admin forms share a key (ADR 016); the service locator would keep

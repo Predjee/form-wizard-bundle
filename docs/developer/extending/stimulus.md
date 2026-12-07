@@ -23,7 +23,7 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). Flex adds 
 Pass your controller to `yw_form_attributes()` in an overridden layout; it is appended to the bundle's:
 
 ```twig
-{# templates/bundles/YiggleFormWizardBundle/submission/wizard/variants/card.html.twig #}
+{# templates/bundles/YiggleHiveBundle/submission/wizard/variants/card.html.twig #}
 {{ form_start(form, { attr: yw_form_attributes(wizardId, { 'data-controller': 'wizard-analytics' }) }) }}
 ```
 

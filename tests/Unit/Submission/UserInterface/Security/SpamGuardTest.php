@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\UserInterface\Security;
+namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\Security;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
-use Yiggle\FormWizardBundle\Submission\Application\Security\AttemptLimiter;
-use Yiggle\FormWizardBundle\Submission\UserInterface\Security\SpamGuard;
+use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
+use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 final class SpamGuardTest extends TestCase
 {

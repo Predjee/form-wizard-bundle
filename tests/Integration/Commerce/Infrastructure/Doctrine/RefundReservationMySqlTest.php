@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Commerce\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Tests\Integration\Commerce\Infrastructure\Doctrine;
 
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\PaymentStatus;
-use Yiggle\FormWizardBundle\Commerce\Domain\Model\SubmissionPayment;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmission;
-use Yiggle\FormWizardBundle\Tests\Support\Commerce\InvoiceFixtures;
-use Yiggle\FormWizardBundle\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Concurrency\ParallelProcesses;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Tests\Support\Commerce\InvoiceFixtures;
+use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
+use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
  * Two refunds of the same order at the same moment (FW-990a): the order row lock in RefundRepository::reserve lets

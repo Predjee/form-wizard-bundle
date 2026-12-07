@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\OrderLine;
+namespace Yiggle\Hive\Commerce\Application\OrderLine;
 
 /**
  * Registers an order line source under a key for the forms of one kind, e.g.

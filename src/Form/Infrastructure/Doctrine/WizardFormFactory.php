@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Form\Infrastructure\Doctrine;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormFactoryInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\BaseWizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardFormFactoryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * @internal

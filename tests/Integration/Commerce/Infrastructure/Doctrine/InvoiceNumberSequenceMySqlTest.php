@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Commerce\Infrastructure\Doctrine;
+namespace Yiggle\Hive\Tests\Integration\Commerce\Infrastructure\Doctrine;
 
-use Yiggle\FormWizardBundle\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
-use Yiggle\FormWizardBundle\Tests\Support\Concurrency\ParallelProcesses;
+use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
+use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
  * Parallel payments take invoice numbers at the same moment (FW-989): no number is shared or skipped, also when some

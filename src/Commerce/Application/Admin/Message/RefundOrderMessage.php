@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Admin\Message;
+namespace Yiggle\Hive\Commerce\Application\Admin\Message;
 
 /**
  * Refunds a selection of a submission's order. Only the selection and the dialog's idempotency key travel; the amount

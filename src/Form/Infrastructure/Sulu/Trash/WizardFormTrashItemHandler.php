@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash;
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Trash;
 
 use Sulu\Bundle\TrashBundle\Application\RestoreConfigurationProvider\RestoreConfiguration;
 use Sulu\Bundle\TrashBundle\Application\RestoreConfigurationProvider\RestoreConfigurationProviderInterface;
@@ -11,14 +11,14 @@ use Sulu\Bundle\TrashBundle\Application\TrashItemHandler\RestoreTrashItemHandler
 use Sulu\Bundle\TrashBundle\Application\TrashItemHandler\StoreTrashItemHandlerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Model\TrashItemInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivity;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormActivityLogInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminKeys;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\FormWizardBundle\Form\Application\Admin\FormPageCacheInvalidatorInterface;
-use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormNotFound;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormActivity;
+use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
+use Yiggle\Hive\Form\Application\Admin\WizardFormNotFound;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
  * Sulu trash for forms (ADR 004 §3). The form is only marked trashed, so the trash item holds nothing but its uuid:
@@ -66,7 +66,7 @@ final readonly class WizardFormTrashItemHandler implements StoreTrashItemHandler
      * @param array<string, mixed> $restoreFormData
      */
     #[\Override]
-    public function restore(TrashItemInterface $trashItem, array $restoreFormData = []): \Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Trash\RestoredWizardForm
+    public function restore(TrashItemInterface $trashItem, array $restoreFormData = []): \Yiggle\Hive\Form\Infrastructure\Sulu\Trash\RestoredWizardForm
     {
         $form = $this->forms->findTrashedByUuid($trashItem->getResourceId())
             ?? throw WizardFormNotFound::withUuid($trashItem->getResourceId());

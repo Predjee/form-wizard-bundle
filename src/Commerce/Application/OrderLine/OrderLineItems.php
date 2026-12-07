@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\OrderLine;
+namespace Yiggle\Hive\Commerce\Application\OrderLine;
 
-use Yiggle\FormWizardBundle\Commerce\Application\Order\OrderReceipt;
-use Yiggle\FormWizardBundle\Commerce\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\SubmissionItemsInterface;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Commerce\Application\Order\OrderReceipt;
+use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
+use Yiggle\Hive\Submission\Application\Availability\SubmissionItemsInterface;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * The items the stored order lines of a submission reserve, so a new payment attempt holds what was ordered even when

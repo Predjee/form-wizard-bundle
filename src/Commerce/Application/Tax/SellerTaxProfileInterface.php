@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Application\Tax;
+namespace Yiggle\Hive\Commerce\Application\Tax;
 
 /**
  * Who sells: the country whose rates apply at home, and whether the seller charges VAT at all (a small-business

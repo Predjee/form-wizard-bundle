@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Application\Kind;
+namespace Yiggle\Hive\Form\Application\Kind;
 
 /**
  * @internal

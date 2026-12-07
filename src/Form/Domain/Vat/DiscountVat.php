@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\Vat;
+namespace Yiggle\Hive\Form\Domain\Vat;
 
-use Yiggle\FormWizardBundle\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 
 /**
  * A discount lowers every tax decision in proportion to its share of the total; the last rate takes the rounding rest.

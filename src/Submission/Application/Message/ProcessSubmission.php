@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Message;
+namespace Yiggle\Hive\Submission\Application\Message;
 
 /**
  * Processes a submitted wizard after the visitor finished it. Route it to an async transport.

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Infrastructure\Security;
+namespace Yiggle\Hive\Submission\Infrastructure\Security;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\FormWizardBundle\Submission\Application\Security\ReturnUrlServiceInterface;
+use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 
 /**
  * @internal Utility service for generating signed return URLs for payment providers.

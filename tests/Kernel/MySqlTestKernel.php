@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Kernel;
+namespace Yiggle\Hive\Tests\Kernel;
 
 use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Tests\Support\Migration\MigrationDatabase;
+use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
  * The minimal kernel on the MySQL or MariaDB database of FW_TEST_MYSQL_URL, for the upgrade tests (FW-920).

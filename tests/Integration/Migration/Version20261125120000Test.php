@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Integration\Migration;
+namespace Yiggle\Hive\Tests\Integration\Migration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -28,8 +28,8 @@ use Yiggle\FormWizardBundle\Migrations\Version20261211120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261212120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261213120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261214120000;
-use Yiggle\FormWizardBundle\Tests\Kernel\IsolatedKernel;
-use Yiggle\FormWizardBundle\Tests\Kernel\MinimalTestKernel;
+use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
+use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 require_once __DIR__ . '/../../../migrations/Version20261125120000.php';

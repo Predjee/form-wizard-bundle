@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Message;
+namespace Yiggle\Hive\Submission\Application\Message;
 
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
 
 /**
  * Completes a finished wizard. Handled synchronously; the handler returns a
- * {@see \Yiggle\FormWizardBundle\Submission\Application\Completion\CompleteWizardResult}.
+ * {@see \Yiggle\Hive\Submission\Application\Completion\CompleteWizardResult}.
  *
  * @api class name is stable so routing can exclude it: it must stay synchronous (`framework.messenger.routing`); constructing or dispatching it is internal
  */

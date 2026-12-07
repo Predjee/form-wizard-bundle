@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Form\Domain\FieldType;
+namespace Yiggle\Hive\Form\Domain\FieldType;
 
-use Yiggle\FormWizardBundle\Shared\Domain\Types;
+use Yiggle\Hive\Shared\Domain\Types;
 
 /**
  * A price field that tells what an answer consists of, so each item becomes its own receipt and order line with a

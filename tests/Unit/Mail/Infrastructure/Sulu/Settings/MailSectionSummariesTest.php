@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Mail\Infrastructure\Sulu\Settings;
+namespace Yiggle\Hive\Tests\Unit\Mail\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\FormWizardBundle\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\FormWizardBundle\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\FormWizardBundle\Form\Domain\Mail\MailBranding;
-use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
-use Yiggle\FormWizardBundle\Tests\Support\Form\SummarySentences;
+use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
+use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
+use Yiggle\Hive\Tests\Support\Form\SummarySentences;
 
 final class MailSectionSummariesTest extends TestCase
 {

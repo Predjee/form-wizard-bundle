@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Commerce\Infrastructure\Sulu\Activity;
+namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity;
 
 use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
-use Yiggle\FormWizardBundle\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 
 /**
  * An admin change to a discount code or series, written to Sulu's activity log (ADR 004). Not a bundle domain event

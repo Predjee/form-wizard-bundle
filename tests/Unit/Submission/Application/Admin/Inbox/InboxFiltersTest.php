@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Tests\Unit\Submission\Application\Admin\Inbox;
+namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin\Inbox;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Translation\IdentityTranslator;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Inbox\EverythingInboxFilter;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Inbox\InboxFilters;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\Inbox\ToDoInboxFilter;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionAdminQueryInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Admin\SubmissionListFilter;
+use Yiggle\Hive\Submission\Application\Admin\Inbox\EverythingInboxFilter;
+use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
+use Yiggle\Hive\Submission\Application\Admin\Inbox\ToDoInboxFilter;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 
 final class InboxFiltersTest extends TestCase
 {

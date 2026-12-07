@@ -34,9 +34,9 @@ Implement the interface; it is autoconfigured, so every service that implements 
 the item references it knows, and confirm and release are called on every availability for each submission.
 
 ```php
-use Yiggle\FormWizardBundle\Submission\Application\Availability\AvailabilityInterface;
-use Yiggle\FormWizardBundle\Submission\Application\Availability\ItemUnavailable;
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Application\Availability\AvailabilityInterface;
+use Yiggle\Hive\Submission\Application\Availability\ItemUnavailable;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 final class WarehouseAvailability implements AvailabilityInterface
 {

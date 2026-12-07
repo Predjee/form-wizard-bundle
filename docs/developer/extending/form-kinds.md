@@ -26,10 +26,10 @@ their own menu item.
 `bin/console make:wizard-form-kind Checkout` writes a skeleton. A complete kind:
 
 ```php
-use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindInterface;
-use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindNavigation;
-use Yiggle\FormWizardBundle\Form\Application\Kind\RequiredStep;
+use Yiggle\Hive\Form\Application\Kind\AsFormKind;
+use Yiggle\Hive\Form\Application\Kind\FormKindInterface;
+use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
+use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 
 #[AsFormKind('checkout')]
 final class CheckoutFormKind implements FormKindInterface

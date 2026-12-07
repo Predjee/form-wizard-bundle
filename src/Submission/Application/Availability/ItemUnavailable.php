@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\FormWizardBundle\Submission\Application\Availability;
+namespace Yiggle\Hive\Submission\Application\Availability;
 
-use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
  * Fewer units of the item are left than a submission asks for.

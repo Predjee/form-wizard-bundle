@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Yiggle\FormWizardBundle\Form\Application\Media\MediaUrlResolverInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\AdminMailRecipientInterface;
-use Yiggle\FormWizardBundle\Mail\Application\Port\MailLogoUrlResolverInterface;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\Admin\EmailFieldProvider;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluAdminMailRecipient;
-use Yiggle\FormWizardBundle\Mail\Infrastructure\Sulu\SuluMailLogoUrlResolver;
+use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
+use Yiggle\Hive\Mail\Application\Port\AdminMailRecipientInterface;
+use Yiggle\Hive\Mail\Application\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\Admin\EmailFieldProvider;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\SuluAdminMailRecipient;
+use Yiggle\Hive\Mail\Infrastructure\Sulu\SuluMailLogoUrlResolver;
 
 /*
  * Mail context: sender, branding and the mail templates editors choose from.
@@ -46,7 +46,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autowire()
         ->autoconfigure();
 
-    $services->load('Yiggle\\FormWizardBundle\\Mail\\', '../../src/Mail/')
+    $services->load('Yiggle\\Hive\\Mail\\', '../../src/Mail/')
         ->exclude([
             __DIR__ . '/../../src/Mail/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Mail/UserInterface/Controller/Admin/',
@@ -56,9 +56,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         return;
     }
 
-    $services->load('Yiggle\\FormWizardBundle\\Mail\\Infrastructure\\Sulu\\', '../../src/Mail/Infrastructure/Sulu/');
+    $services->load('Yiggle\\Hive\\Mail\\Infrastructure\\Sulu\\', '../../src/Mail/Infrastructure/Sulu/');
     $services->load(
-        'Yiggle\\FormWizardBundle\\Mail\\UserInterface\\Controller\\Admin\\',
+        'Yiggle\\Hive\\Mail\\UserInterface\\Controller\\Admin\\',
         '../../src/Mail/UserInterface/Controller/Admin/'
     );
 
