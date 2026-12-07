@@ -1,0 +1,74 @@
+// The shop settings in the browser (ADR 024): the sentences of ShopSettingsSummaries recomputed while typing,
+// *Needs attention* while an invoice still lacks business details, and a note on every setting whose change is
+// reported to the invoice address (ModifyShopSettingsMessageHandler). Free of React and Sulu so node tests cover it.
+import { invoiceNumber } from '../invoiceNumber.js';
+
+const KEY = 'yiggle_hive.commerce.shop_settings.';
+const CHARGED = 'charged';
+const filled = (value) => typeof value === 'string' ? value.trim() !== '' : value !== null && value !== undefined;
+
+/** Business details an invoice needs that are empty; a VAT number only while VAT is charged. */
+export function missingDetails(data) {
+  const required = ['companyName', 'address', 'postalCode', 'city', 'iban', 'invoiceEmail'];
+  if (data.vatStatus === CHARGED) {
+    required.push('vatNumber');
+  }
+
+  return required.filter((name) => !filled(data[name]));
+}
+
+export function businessSummary(data) {
+  return {
+    key: `${KEY}business.summary`,
+    parameters: { missing: missingDetails(data).length, company: data.companyName ?? '', city: data.city ?? '' },
+  };
+}
+
+/** The country's name only comes from the server, so it is kept while the country is unchanged. */
+export function vatSummary(data, server) {
+  return {
+    key: `${KEY}vat.summary`,
+    parameters: { ...(server?.parameters ?? {}), charges: data.vatStatus === CHARGED ? 'yes' : 'no' },
+  };
+}
+
+export function invoicesSummary(data, server, year = new Date().getFullYear()) {
+  const number = invoiceNumber({
+    prefix: data.invoicePrefix ?? '',
+    withYear: data.invoiceNumberWithYear === true,
+    digits: data.invoiceNumberDigits,
+  }, 1, year);
+
+  return number === null ? null : { key: `${KEY}invoices.summary`, parameters: { number } };
+}
+
+// Settings whose change is mailed to the old and the new invoice address; the field that holds each one.
+const SENSITIVE = ['iban', 'vatNumber', 'vatStatus', 'checkVatNumbers', 'invoiceEmail'];
+
+/** A note on each changed sensitive setting saying who will be told about the change. */
+export function changeNotes(data, saved) {
+  const changed = SENSITIVE.filter((name) => (data[name] ?? null) !== (saved?.[name] ?? null));
+  if (changed.length === 0) {
+    return {};
+  }
+  const recipients = [...new Set([saved?.invoiceEmail, data.invoiceEmail].filter((email) => typeof email === 'string' && email.trim() !== ''))];
+  const note = {
+    tone: recipients.length === 0 ? 'attention' : 'info',
+    key: `${KEY}business.change_alert`,
+    parameters: { count: recipients.length, recipients: recipients.join(', ') },
+  };
+
+  return Object.fromEntries(changed.map((name) => [name, note]));
+}
+
+const notes = (data, now, section, saved) => {
+  const names = (section?.fields ?? []).map((field) => field.name);
+
+  return Object.fromEntries(Object.entries(changeNotes(data, saved)).filter(([name]) => names.includes(name)));
+};
+
+export const SHOP_SETTINGS_EXTENSIONS = {
+  business: { summary: businessSummary, attention: (data) => missingDetails(data).length > 0, notes },
+  vat: { summary: vatSummary, notes },
+  invoices: { summary: invoicesSummary },
+};

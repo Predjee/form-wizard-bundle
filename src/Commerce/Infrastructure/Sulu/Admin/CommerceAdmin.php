@@ -287,11 +287,11 @@ final class CommerceAdmin extends Admin
         );
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createFormViewBuilder(CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details', '/details')
-                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS)
-                ->setFormKey(CommerceAdminKeys::FORM_SHOP_SETTINGS)
-                ->setTabTitle('yiggle_hive.commerce.shop_settings.title')
-                ->addToolbarActions($canEdit ? [new ToolbarAction('sulu_admin.save')] : [])
+                ->createViewBuilder(CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details', '/details', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
+                ->setOption('tabTitle', 'yiggle_hive.commerce.shop_settings.title')
+                ->setOption('resourceKey', CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS)
+                ->setOption('formKey', CommerceAdminKeys::FORM_SHOP_SETTINGS)
+                ->setOption('toolbarActions', $canEdit ? [new ToolbarAction('sulu_admin.save')] : [])
                 ->setParent(CommerceAdminKeys::SHOP_SETTINGS_VIEW)
         );
 

@@ -17,6 +17,7 @@ import {
   sectionId,
   serverErrorTarget,
   suluEntryOf,
+  switchValue,
   toSchemaOptions,
   valueNames,
 } from '../../assets/admin/shared/settings/documentModel.js';
@@ -218,4 +219,14 @@ test('a section whose fields are all hidden is empty', () => {
 
   assert.deepEqual([...emptySections(paying, { paying: false }, evaluate)], ['section-commerce-customers']);
   assert.deepEqual([...emptySections(paying, { paying: true }, evaluate)], []);
+});
+
+test('a two-way select can be drawn as a switch that stores its own values', () => {
+  const field = { type: 'single_select', options: { display: 'switch', on_value: 'charged', off_value: 'not_charged' } };
+  const toggle = switchValue(field, 'charged');
+
+  assert.equal(isSwitch(field), true);
+  assert.equal(toggle.checked, true);
+  assert.equal(toggle.valueOf(false), 'not_charged');
+  assert.equal(switchValue({ type: 'checkbox' }, 1).valueOf(true), true);
 });

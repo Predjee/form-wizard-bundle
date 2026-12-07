@@ -4,7 +4,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import ChoiceCards from '../ui/ChoiceCards';
 import Note from '../ui/Note';
 import Switch from '../ui/Switch';
-import { isSwitch, toSchemaOptions } from './documentModel';
+import { isSwitch, switchValue, toSchemaOptions } from './documentModel';
 
 const h = React.createElement;
 
@@ -53,14 +53,15 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
 
   if (isSwitch(field) || field.type === 'checkbox') {
     const labelId = `${id}-label`;
+    const toggle = switchValue(field, value);
     const control = isSwitch(field)
-      ? h(Switch, { id, checked: !!value, disabled, labelId, describedBy, onChange: change })
+      ? h(Switch, { id, checked: toggle.checked, disabled, labelId, describedBy, onChange: (checked) => change(toggle.valueOf(checked)) })
       : h('input', { id, type: 'checkbox', checked: !!value, disabled, 'aria-labelledby': labelId, 'aria-describedby': describedBy, onChange: (event) => change(event.target.checked) });
 
     return h('div', { className, style, 'data-field': field.name },
       h('div', { className: 'yh-switch-row' },
         control,
-        h('span', { className: 'yh-switch-row__text', onClick: () => !disabled && change(!value) },
+        h('span', { className: 'yh-switch-row__text', onClick: () => !disabled && change(toggle.valueOf(!toggle.checked)) },
           h('strong', { id: labelId }, field.label),
           field.help ? h('span', { id: helpId, className: 'yh-hint' }, field.help) : null)),
       ...after);

@@ -85,6 +85,15 @@ final class ContextAdminsTest extends TestCase
         );
     }
 
+    public function testShopSettingsAreASettingsDocumentThatOnlySavesWithEdit(): void
+    {
+        $details = CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details';
+
+        self::assertSame(FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE, $this->views()[$details]->getType());
+        self::assertSame(['sulu_admin.save'], $this->toolbarActions($this->views()[$details]));
+        self::assertSame([], $this->toolbarActions($this->views($this->denying(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT))[$details]));
+    }
+
     public function testShopSettingsDoNotNeedThePaymentPermission(): void
     {
         $parent = $this->navigation($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));

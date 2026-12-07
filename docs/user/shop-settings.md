@@ -11,7 +11,9 @@ payments are switched on (`yiggle_hive.commerce.enabled`) and your role has the 
 from the *Payment* permission on purpose: someone who handles the payments of one form should not be able to change
 the bank account on every invoice. The shop setup check on a form's overview also shows only with *View*.
 
-Each part opens with a click and shows a one-line summary while closed. Save with the button in the toolbar.
+The settings are one page with a list of its parts on the left; each part says how it stands, *Business details* is
+marked *Needs attention* while an invoice still lacks details, and a click jumps to a part. Save with the button in
+the toolbar; *Undo changes* goes back to what was saved. With *View* only, the page reads and offers no button.
 
 ## Business details
 
@@ -29,7 +31,7 @@ The summary tells you how many details an invoice still lacks. A VAT number only
 
 ## VAT
 
-Choose **I charge VAT** (the default) or **I do not charge VAT** when you use a small-business scheme (such as the
+The switch **You charge VAT** is on by default; turn it off when you use a small-business scheme (such as the
 Dutch *kleineondernemersregeling*) or are an exempt organisation. Without VAT, every price is sold without VAT,
 whatever its price field says; you do not need to change your forms.
 
@@ -99,7 +101,8 @@ Adding or removing a VAT rate is listed there too, with the kind of VAT, the rat
 
 When the **bank account**, the **VAT number**, the **VAT status**, the **VAT number check**, a **VAT rate** or the
 **e-mail address for invoices** changes, the e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself
-changes, both the old and the new address get the message. If nobody in your organisation made the change, check the
+changes, both the old and the new address get the message. Before you save, a note beside the changed setting names
+who will get it, or warns that nobody will while no address for invoices is filled in. If nobody in your organisation made the change, check the
 shop settings and your user accounts straight away.
 
 The mail goes out from the sender in `yiggle_hive.notifiers.email` (see [Configuration](configuration.md)).

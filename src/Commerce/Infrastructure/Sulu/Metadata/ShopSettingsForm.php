@@ -13,8 +13,8 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * The shop settings (ADR 021): business details, VAT status with the rates and invoice numbers, each a collapsed
- * section with its summary (ADR 017).
+ * The shop settings (ADR 021): business details, VAT status with the rates and invoice numbers, each a section with
+ * its summary on the settings document (ADR 024).
  *
  * @internal
  */
@@ -33,8 +33,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
     {
         $business = $form->section(ShopSettingsSummaries::BUSINESS)
             ->title(self::LABEL . 'business.title')
-            ->help(self::LABEL . 'business.info')
-            ->collapsed();
+            ->help(self::LABEL . 'business.info');
         $business->text('companyName', self::LABEL . 'business.company_name')->colspan(12);
         $business->text('address', self::LABEL . 'business.address')->colspan(12);
         $business->text('postalCode', self::LABEL . 'business.postal_code')->colspan(4);
@@ -55,24 +54,27 @@ final readonly class ShopSettingsForm implements AdminFormInterface
 
         $vat = $form->section(ShopSettingsSummaries::VAT)
             ->title(self::LABEL . 'vat.title')
-            ->help(self::LABEL . 'vat.info')
-            ->collapsed();
-        $vat->singleSelect('vatStatus', self::LABEL . 'vat.status')->required()
+            ->help(self::LABEL . 'vat.info');
+        // Drawn as a switch; the rates sit right below it while it is on.
+        $vat->singleSelect('vatStatus', self::LABEL . 'vat.charges')->required()
+            ->help(self::LABEL . 'vat.charges_info')
             ->defaultValue(ShopSettingsDataMapper::VAT_CHARGED)
+            ->param('display', 'switch')
+            ->param('on_value', ShopSettingsDataMapper::VAT_CHARGED)
+            ->param('off_value', ShopSettingsDataMapper::VAT_NOT_CHARGED)
             ->choices([
                 ShopSettingsDataMapper::VAT_CHARGED => self::LABEL . 'vat.charged',
                 ShopSettingsDataMapper::VAT_NOT_CHARGED => self::LABEL . 'vat.not_charged',
             ]);
+        $vat->field('taxRates', 'hive_tax_rates')
+            ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
         $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
             ->help(self::LABEL . 'vat.check_vat_numbers_info')
-            ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
-        $vat->field('taxRates', 'hive_tax_rates')
             ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
 
         $invoices = $form->section(ShopSettingsSummaries::INVOICES)
             ->title(self::LABEL . 'invoices.title')
-            ->help(self::LABEL . 'invoices.info')
-            ->collapsed();
+            ->help(self::LABEL . 'invoices.info');
         $invoices->text('invoicePrefix', self::LABEL . 'invoices.prefix')->colspan(4)
             ->help(self::LABEL . 'invoices.prefix_info');
         $invoices->checkbox('invoiceNumberWithYear', self::LABEL . 'invoices.with_year')->colspan(4)

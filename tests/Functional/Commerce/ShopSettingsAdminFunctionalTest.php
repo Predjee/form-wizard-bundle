@@ -194,6 +194,38 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         ));
     }
 
+    /**
+     * The settings document sends back what it read: every setting it lists survives that unchanged, without an alert.
+     */
+    public function testEverySettingOnTheDocumentRoundTripsUnchanged(): void
+    {
+        $this->send('PUT', self::URI, [
+            ...$this->complete(),
+            'checkVatNumbers' => true,
+            'invoicePrefix' => 'YG-',
+            'invoiceNumberDigits' => 6,
+        ]);
+        $this->client->request('GET', '/admin/api/hive/settings-schema/' . CommerceAdminKeys::FORM_SHOP_SETTINGS);
+        $names = [];
+        foreach ($this->json()['sections'] as $section) {
+            foreach ($section['fields'] as $field) {
+                if (! \in_array($field['type'], ['hive_tax_rates', 'fw_invoice_number_preview'], true)) {
+                    $names[] = $field['name'];
+                }
+            }
+        }
+        $this->send('GET', self::URI);
+        $before = $this->json();
+        self::assertSame([], array_values(array_diff($names, array_keys($before))));
+        $events = \count($this->collector()->collected);
+
+        $this->send('PUT', self::URI, $before);
+        self::assertResponseIsSuccessful();
+
+        self::assertSame(array_intersect_key($before, array_flip($names)), array_intersect_key($this->json(), array_flip($names)));
+        self::assertCount($events, $this->collector()->collected);
+    }
+
     public function testChangingTheBankAccountAlertsTheInvoiceAddressWithoutTheNewValue(): void
     {
         $this->send('PUT', self::URI, $this->complete());

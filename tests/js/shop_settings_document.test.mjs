@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  SHOP_SETTINGS_EXTENSIONS,
+  businessSummary,
+  changeNotes,
+  invoicesSummary,
+  missingDetails,
+  vatSummary,
+} from '../../assets/admin/commerce/settings/shopSettingsExtensions.js';
+
+const complete = {
+  companyName: 'Yiggle', address: 'Damrak 1', postalCode: '1012 LG', city: 'Amsterdam',
+  iban: 'NL91ABNA0417164300', invoiceEmail: 'invoices@example.org', vatNumber: 'NL123456789B01', vatStatus: 'charged',
+};
+
+test('missing details follow ShopSettingsSummaries, the VAT number only while VAT is charged', () => {
+  assert.deepEqual(missingDetails(complete), []);
+  assert.deepEqual(missingDetails({ ...complete, vatNumber: '', city: ' ' }), ['city', 'vatNumber']);
+  assert.deepEqual(missingDetails({ ...complete, vatNumber: null, vatStatus: 'not_charged' }), []);
+  assert.deepEqual(businessSummary(complete).parameters, { missing: 0, company: 'Yiggle', city: 'Amsterdam' });
+  assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '' }), true);
+});
+
+test('the VAT sentence keeps the country name from the server', () => {
+  assert.deepEqual(vatSummary({ vatStatus: 'not_charged' }, { parameters: { charges: 'yes', country: 'Netherlands' } }).parameters, {
+    charges: 'no', country: 'Netherlands',
+  });
+});
+
+test('the invoice sentence shows the next number, or the server one while the format is not valid', () => {
+  assert.equal(invoicesSummary({ invoicePrefix: 'YG-', invoiceNumberWithYear: true, invoiceNumberDigits: '4' }, null, 2027).parameters.number, 'YG-2027-0001');
+  assert.equal(invoicesSummary({ invoiceNumberDigits: 2 }, null, 2027), null);
+});
+
+test('a changed sensitive setting says who is told', () => {
+  const saved = { ...complete };
+
+  assert.deepEqual(changeNotes(complete, saved), {});
+  const iban = changeNotes({ ...complete, iban: 'NL02RABO0123456789' }, saved).iban;
+  assert.deepEqual(iban.parameters, { count: 1, recipients: 'invoices@example.org' });
+  assert.equal(iban.tone, 'info');
+
+  const moved = changeNotes({ ...complete, invoiceEmail: 'new@example.org' }, saved).invoiceEmail;
+  assert.equal(moved.parameters.recipients, 'invoices@example.org, new@example.org');
+
+  const nobody = changeNotes({ ...complete, invoiceEmail: '', vatStatus: 'not_charged' }, { ...saved, invoiceEmail: '' });
+  assert.equal(nobody.vatStatus.tone, 'attention');
+});
+
+test('notes stay in the section that holds the setting', () => {
+  const business = { fields: [{ name: 'iban' }] };
+  const notes = SHOP_SETTINGS_EXTENSIONS.business.notes({ ...complete, iban: 'X', vatStatus: 'not_charged' }, new Date(), business, complete);
+
+  assert.deepEqual(Object.keys(notes), ['iban']);
+});

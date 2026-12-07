@@ -168,9 +168,22 @@ export function toSchemaOptions(options) {
   return schemaOptions;
 }
 
-/** A Sulu checkbox field drawn as a switch. */
+/** A Sulu checkbox field drawn as a switch, or a two-way select asked to be one (`display: switch`). */
 export function isSwitch(field) {
-  return field?.type === 'checkbox' && field.options?.type === 'toggler';
+  return (field?.type === 'checkbox' && field.options?.type === 'toggler') || field?.options?.display === 'switch';
+}
+
+/**
+ * The switch's state and the value it stores: a select drawn as a switch names its values in `on_value` and
+ * `off_value`, a checkbox stores the boolean.
+ */
+export function switchValue(field, value) {
+  const on = field?.options?.on_value;
+  if (on === undefined) {
+    return { checked: Boolean(value), valueOf: (checked) => checked };
+  }
+
+  return { checked: value === on, valueOf: (checked) => (checked ? on : field.options.off_value) };
 }
 
 /** What the toolbar says about unsaved work: a translation key and its parameters. */
@@ -230,7 +243,7 @@ export function liveSummaries(sections, data, serverSummaries, extensionOf) {
 }
 
 /** Consequence notes of every section, keyed by field name; a section whose notes throw adds none. */
-export function fieldNotes(sections, data, extensionOf, now = new Date()) {
+export function fieldNotes(sections, data, extensionOf, now = new Date(), saved = {}) {
   const notes = {};
   sections.forEach((section) => {
     const notesOf = typeof section?.key === 'string' ? extensionOf(section.key)?.notes : undefined;
@@ -238,7 +251,7 @@ export function fieldNotes(sections, data, extensionOf, now = new Date()) {
       return;
     }
     try {
-      Object.entries(notesOf(data ?? {}, now, section) ?? {}).forEach(([name, note]) => {
+      Object.entries(notesOf(data ?? {}, now, section, saved ?? {}) ?? {}).forEach(([name, note]) => {
         if (isSummary(note)) {
           notes[name] = { tone: note.tone === 'attention' ? 'attention' : 'info', key: note.key, parameters: note.parameters ?? {} };
         }

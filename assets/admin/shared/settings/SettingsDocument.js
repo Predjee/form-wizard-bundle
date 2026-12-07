@@ -360,7 +360,7 @@ class SettingsDocument extends React.Component {
     const changed = this.changed;
     const data = toJS(this.formStore.data);
     const summaries = liveSummaries(this.sections, data, data._summaries, extensionOf);
-    const notes = fieldNotes(this.sections, data, extensionOf);
+    const notes = fieldNotes(this.sections, data, extensionOf, new Date(), this.saved);
     const attention = attentionSections(this.sections, data, summaries, extensionOf);
     const empty = emptySections(this.sections, this.conditionData, evaluate);
     const entries = indexEntries(this.sections, { changed, errors, attention, summaries })

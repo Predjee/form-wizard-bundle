@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { logInToAdmin } from './support.mjs';
 
-// The shop settings by keyboard only: open the VAT section, add a rate from a date, remove it again through
+// The shop settings by keyboard only: jump to the VAT section, add a rate from a date, remove it again through
 // the confirmation dialog. Needs Commerce enabled in the host project.
 const RATES = '/admin/api/hive/shop-settings/shop/tax-rates';
 
@@ -31,12 +31,11 @@ test('an administrator adds and removes a VAT rate with the keyboard only', asyn
   await page.goto('/admin/#/shop-settings/details');
   await expect(page.getByText(/You charge VAT|You do not charge VAT/)).toBeVisible();
 
-  await tabTo(page, () => {
-    const element = document.activeElement;
-    return element?.getAttribute('aria-expanded') === 'false'
-      && /You charge VAT/.test(element.parentElement?.textContent ?? '');
-  }, 'The VAT section');
+  // The index jumps to the VAT section; the rates sit right below its switch.
+  await tabTo(page, () => document.activeElement?.closest('nav') !== null
+    && /^VAT/.test(document.activeElement?.textContent ?? ''), 'The VAT entry in the index');
   await page.keyboard.press('Enter');
+  await expect(page.getByRole('switch', { name: 'You charge VAT' })).toBeVisible();
   const rates = page.getByRole('group', { name: /VAT rates in/ });
   await expect(rates).toBeVisible();
 

@@ -251,7 +251,9 @@ toolbar actions stay. A host that overrides the `hive_form_settings` metadata or
 tab loses that change; add a settings section in PHP instead. The same holds for the *Emails* tab (`.email`,
 `hive_form_emails`) and the *Payment* tab (`CommerceAdminKeys::PAYMENT_VIEW`, `hive_form_payment`). The translations
 `yiggle_hive.commerce.payment.visitors`, `.pay`, `.do_not_pay`, `.amount` and `.provider` are now standalone labels
-instead of parts of a sentence; a host that overrides them should reword its override. Errors of the general, registering, advanced and
+instead of parts of a sentence; a host that overrides them should reword its override. The shop settings
+(`CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details'`) follow too; their VAT status uses the new label
+`yiggle_hive.commerce.shop_settings.vat.charges`. Errors of the general, registering, advanced and
 connection settings now carry `property`.
 
 **Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form
