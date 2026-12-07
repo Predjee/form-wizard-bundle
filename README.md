@@ -1,4 +1,9 @@
-# Yiggle Hive
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/png/hive-lockup-reversed-256.png">
+    <img src="docs/brand/png/hive-lockup-256.png" alt="Yiggle Hive" width="238">
+  </picture>
+</h1>
 
 [![CI](https://github.com/Predjee/form-wizard-bundle/actions/workflows/ci.yml/badge.svg)](https://github.com/Predjee/form-wizard-bundle/actions)
 [![Latest Version](https://img.shields.io/packagist/v/yiggle/hive-bundle.svg)](https://packagist.org/packages/yiggle/hive-bundle)
