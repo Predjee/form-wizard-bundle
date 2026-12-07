@@ -4,6 +4,7 @@
 
 Accepted (2026-11-27). Amended (2026-12-02): permissions per task, see [Amendment](#amendment-permissions-per-task).
 Amended (2026-12-04): permissions per form, see [Amendment](#amendment-permissions-per-form).
+Amended (2026-12-07): money, documents and customer data (FW-994), see [Amendment](#amendment-money-documents-and-customer-data).
 
 ## Context
 
@@ -96,9 +97,9 @@ against, so the next feature does not reopen it.
   unless `framework.trusted_proxies` and `trusted_headers` are set. The limits then hit all visitors at once, or none
   when the proxy rotates addresses.
 - **The fake payment provider can be forced on.** It is enabled in debug mode only, unless a host sets
-  `yiggle_form_wizard.commerce.payment.fake.enabled: true`. Its `fw_fake_payment` route lets anyone mark a payment as
-  paid, so that setting must never reach production. The bundle does not refuse it, because staging environments
-  without a provider account need it.
+  `yiggle_hive.commerce.payment.fake.enabled: true`. Its `fw_fake_payment` route lets anyone mark a payment as
+  paid, so that setting must never reach production. The bundle still boots with it, because staging environments
+  without a provider account need it, but `yiggle:hive:check` reports an error for it outside debug mode.
 - **Webhook secrets are stored in plain text.** HMAC needs the secret itself, so it lives in the form's webhook
   settings in `hive_forms`. Anyone with database access can read it; in the admin only users with view permission on
   integrations (see the amendment below). Rotate a secret by
@@ -154,6 +155,42 @@ security context, view for reads and edit for writes, both for the stored forms 
 payload. Codes for every form stay governed by the payment context alone. Their lists leave out denied forms in SQL
 with a `LIKE` on the encoded JSON `forms` column (`FormsColumnFilter`), so it runs on every supported database.
 
+### Amendment: money, documents and customer data
+
+Phase 10 (orders, VAT, invoices, refunds, availability) added the most sensitive surfaces. The FW-994 review checked
+them against the threat table of the commerce plan and OWASP ASVS level 2. The rules:
+
+- **Amounts only from the server.** Order lines are built from field configuration and order line sources;
+  quantities are capped at the field's bounds, the currency comes from the form's payment settings, and an order
+  whose lines do not add up to the receipt is refused. A refund is posted as quantities per line and an idempotency
+  key, never as an amount; the order row is locked while it is reserved and the key is passed to the provider.
+- **Signed customer links.** Invoice links (30 days) and payment retry links (14 days) are signed with
+  `yiggle_hive.uri_signer`; an invoice link also names its order. Every failure is a 404. Opening a retry link only
+  shows a button, and the payment starts on a same-host POST.
+- **Documents served locked down.** Invoices go out with `default-src 'none'`, `frame-ancestors 'none'`,
+  `nosniff`, `no-referrer`, `noindex` and `no-store`. Dompdf runs without remote resources, PHP or JavaScript.
+- **Outbound calls to fixed hosts.** VIES is called on a fixed URL with the number in the body, a 5 second timeout,
+  no redirects and a per-IP limit; no answer leaves the number *pending* and VAT is charged. Webhooks keep
+  `NoPrivateNetworkHttpClient`.
+- **Shop settings are their own permission.** `yiggle.hive.shop_settings` (view, edit) covers the business details,
+  bank account, VAT and invoice numbering, which apply to every form; it is separate from `yiggle.hive.payment`, which
+  object permissions narrow per form. Every change is logged and the old and new invoice address are mailed.
+- **Refunds need payment view and edit plus submissions view, per form.** The *Payment* and *Documents* sections
+  and the invoice download in the inbox need submissions view on the form.
+- **No personal data in logs.** Identifiers only; spam and limit warnings log the network with the host part zeroed.
+
+Accepted risks:
+
+- **Admin API writes rely on Sulu's session cookie.** Like Sulu's own API, the refund, shop settings and discount
+  endpoints carry no CSRF token; the `SameSite=Lax` session cookie (Symfony default) protects them. A host that sets
+  `cookie_samesite: none` opens every Sulu admin write, not only these.
+- **Signed customer links are bearer links.** Whoever has the mail has the invoice and the pay page until the link
+  expires. The link's host comes from the submission's return URL, so `trusted_hosts` is required.
+- **Submission viewers see the money.** Payment lines and documents are part of the person's record.
+- **No VIES answer means VAT is charged.** Correcting it later takes a credit note.
+- **The fresh-install scan runs without Commerce.** The OWASP ZAP baseline therefore does not reach the payment and
+  invoice routes; their headers and access rules are locked by tests instead (see *Enforcement*).
+
 ## Consequences
 
 *Positive.* A feature that adds a website surface has a checklist: validate per field on the server, limit per IP or
@@ -178,7 +215,7 @@ sharing. Webhook receivers must implement timestamp and delivery-id checks thems
 ## Affected contexts
 
 `Submission` (UserInterface: flow, field types, spam guard, file download), `Upload`, `Commerce` (payment
-processing, discount codes), `Mail` (templates), `Webhook` (delivery), `Form` (webhook settings, admin permissions).
+processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settings), `Mail` (templates), `Webhook` (delivery), `Form` (webhook settings, admin permissions).
 
 ## Enforcement
 
@@ -195,6 +232,16 @@ processing, discount codes), `Mail` (templates), `Webhook` (delivery), `Form` (w
   refused.
 - `tests/Functional/Shared/FormObjectPermissionFunctionalTest.php`: a role without access to a form reaches none of
   its admin endpoints, and other forms stay reachable.
+- `tests/Functional/Commerce/StoredOrderLinesFunctionalTest.php`: order lines from the server only.
+- `tests/Functional/Commerce/RefundAdminFunctionalTest.php` and
+  `tests/Integration/Commerce/Infrastructure/Doctrine/RefundReservationMySqlTest.php`: refund permissions, server
+  amounts, replayed and parallel refunds.
+- `tests/Functional/Commerce/InvoiceDownloadFunctionalTest.php` and
+  `tests/Unit/Commerce/UserInterface/Http/InvoiceResponseTest.php`: signed, expiring, order-bound invoice links,
+  escaped invoice HTML and the invoice response headers.
+- `tests/Functional/Commerce/PaymentRetryFunctionalTest.php`: signed retry links and same-host POST.
+- `tests/Functional/Commerce/ShopSettingsAdminFunctionalTest.php` and
+  `tests/Functional/Shared/AdminPermissionFunctionalTest.php`: the shop settings permission.
 - Guardrails a build fails on (FW-982):
   - SQL: `tests/Support/PHPStan/SqlLiteralStringRule.php` (registered in `phpstan.neon`) requires literal query text
     for `QueryBuilder::where/andWhere/orWhere/having/andHaving/orHaving` (ORM and DBAL),
