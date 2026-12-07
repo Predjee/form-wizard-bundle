@@ -563,6 +563,7 @@ yiggle_hive:
       resend:
         button: 'Bevestiging opnieuw versturen'
         sent_all: 'De bevestiging is verstuurd.'
+        done: '{count, plural, one {# bevestiging verstuurd.} other {# bevestigingen verstuurd.}}'
         sent_to_customer: 'De bevestiging is opnieuw naar de deelnemer verstuurd.'
         no_customer_address: 'Deze inzending heeft geen e-mailadres om de bevestiging naar te sturen.'
         not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'

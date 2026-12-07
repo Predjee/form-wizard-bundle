@@ -33,7 +33,7 @@ function loadPlaces(formId) {
  * has registrations. The input itself is Sulu's number field.
  */
 function OptionCapacityField(props) {
-  const { dataPath, formInspector, value } = props;
+  const { dataPath, formInspector, value, field, option } = props;
   const [usage, setUsage] = useState(null);
   const formId = formInspector?.id;
   const paths = optionPaths(dataPath);
@@ -50,14 +50,25 @@ function OptionCapacityField(props) {
   }, [formId, paths?.option]);
 
   const places = paths && usage
-    ? placesOf(usage, formInspector.getValueByPath(paths.field), formInspector.getValueByPath(paths.option), value)
+    ? placesOf(usage, field, option, value)
     : null;
   const NumberField = fieldRegistry.get('number');
 
   return h(React.Fragment, null,
-    h(NumberField, props),
+    h(NumberField, numberFieldProps(props)),
     places ? h('p', { style: styles.places, 'aria-live': 'polite' }, translate('yiggle_hive.form.field.choice.places', places)) : null,
   );
 }
 
-export default observer(OptionCapacityField);
+const numberFieldProps = ({ field, option, ...props }) => props;
+
+// Sulu's mobx-react 5 turns an observer function into a class, where hooks fail; this shell reads the form values.
+export default observer((props) => {
+  const paths = optionPaths(props.dataPath);
+
+  return h(OptionCapacityField, {
+    ...props,
+    field: paths ? props.formInspector?.getValueByPath(paths.field) : undefined,
+    option: paths ? props.formInspector?.getValueByPath(paths.option) : undefined,
+  });
+});

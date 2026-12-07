@@ -563,6 +563,7 @@ yiggle_hive:
       resend:
         button: 'Send confirmation again'
         sent_all: 'The confirmation has been sent.'
+        done: '{count, plural, one {# confirmation sent.} other {# confirmations sent.}}'
         sent_to_customer: 'The confirmation has been sent to the participant again.'
         no_customer_address: 'This submission has no email address to send the confirmation to.'
         not_finished: 'Only paid or free submissions get a confirmation.'

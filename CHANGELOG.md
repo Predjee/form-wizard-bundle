@@ -119,6 +119,8 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- The shop settings and the places shown under a choice option in the builder no longer render a blank admin page: components with React hooks are no longer wrapped in Sulu's mobx-react 5 `observer()`.
+- *Send confirmation again* on the processing dashboard's *Unconfirmed* list works again; the admin no longer throws that the toolbar item is not registered.
 - `yiggle:hive:check` no longer warns about the old configuration key `yiggle_form_wizard` when no file uses it.
 - The CSV download of a discount code series (used without PhpSpreadsheet) now guards every cell against spreadsheet formulas, like the submissions export.
 - Logs no longer hold visitors' IP addresses: the payment webhook leaves it out, and spam and rate-limit warnings log the network only (last part zeroed).

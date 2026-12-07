@@ -74,7 +74,7 @@ function request(method, url, body) {
  * changes to come, *New rate from a date*, and removing an own change before it takes effect. Stores no form value:
  * every change is its own request, logged and alerted by the server.
  */
-function TaxRatesField({ disabled, formInspector }) {
+function TaxRatesField({ disabled, saving, typedCountry }) {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
   const [draft, setDraft] = useState({ category: 'standard', rate: '', validFrom: '' });
@@ -108,7 +108,6 @@ function TaxRatesField({ disabled, formInspector }) {
   }, [load]);
 
   // The rates follow the stored country, so they are read again once a save has finished.
-  const saving = formInspector?.formStore?.saving === true;
   const wasSaving = useRef(saving);
   useEffect(() => {
     if (wasSaving.current && !saving) {
@@ -123,7 +122,6 @@ function TaxRatesField({ disabled, formInspector }) {
 
   const today = new Date();
   const editable = data.canEdit && !disabled;
-  const typedCountry = formInspector?.getValueByPath('/country');
   const countryName = (code) => {
     try {
       return new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }).of(code) ?? code;
@@ -273,4 +271,9 @@ function TaxRatesField({ disabled, formInspector }) {
     }));
 }
 
-export default observer(TaxRatesField);
+// Sulu's mobx-react 5 turns an observer function into a class, where hooks fail; this shell reads the form store.
+export default observer(({ disabled, formInspector }) => h(TaxRatesField, {
+  disabled,
+  saving: formInspector?.formStore?.saving === true,
+  typedCountry: formInspector?.getValueByPath('/country'),
+}));
