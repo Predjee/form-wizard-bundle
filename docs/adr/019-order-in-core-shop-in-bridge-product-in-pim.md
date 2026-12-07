@@ -4,6 +4,8 @@
 
 Accepted (2026-12-04). Amended by [ADR 021](021-shop-settings-and-tax-rates.md): administrators keep tax rates
 current in *Shop settings*, the seller has a VAT status, and a second reduced category exists.
+Amended by [ADR 023](023-one-package-with-catalog-and-shop.md), which replaces the PIM and bridge points with an own
+`Catalog` and `Shop` slice in this package.
 
 ## Context
 

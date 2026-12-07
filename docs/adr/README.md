@@ -29,10 +29,11 @@ reopen settled questions without new arguments.
 | [016](016-settings-sections-in-php.md) | Define every form settings section, admin list and admin form in PHP | Accepted | `Form`, `Mail`, `Commerce`, `Webhook`, `Submission`, `Processing` |
 | [017](017-admin-follows-editor-tasks.md) | Show the state first and open details on demand, in tabs that follow the editor's tasks | Accepted, extended by 022 | `Form`, `Mail`, `Commerce`, `Webhook`, `Submission`, `Shared` |
 | [018](018-form-pages-and-http-cache.md) | Share only a visitor's first view of a form page, and clear it when the form changes | Accepted | `Form`, `Submission` |
-| [019](019-order-in-core-shop-in-bridge-product-in-pim.md) | The bundle owns the order, a shop bridge owns the shop, the PIM owns the product | Accepted, amended by 021 | `Commerce`, `Form`, `Submission`, `Mail`, `Webhook`, `Shared` |
+| [019](019-order-in-core-shop-in-bridge-product-in-pim.md) | The bundle owns the order, a shop bridge owns the shop, the PIM owns the product | Accepted, amended by 021 and 023 | `Commerce`, `Form`, `Submission`, `Mail`, `Webhook`, `Shared` |
 | [020](020-frontend-contract.md) | The server decides, the browser shows, and the frontend holds to a written contract | Accepted | `Submission`, `Commerce`, `Form`, `Mail`, `Shared` |
 | [021](021-shop-settings-and-tax-rates.md) | Settle each commerce setting on one level, and let administrators keep tax rates current | Accepted | `Commerce`, `Form` |
 | [022](022-admin-workspaces-over-records.md) | Build the admin around editor workspaces, not around records | Accepted | `Submission`, `Commerce`, `Mail`, `Form`, `Shared` |
+| [023](023-one-package-with-catalog-and-shop.md) | Ship forms, commerce, an own PIM and a shop as switchable slices of one package, Yiggle Hive | Accepted | `Catalog`, `Shop`, `Commerce`, `Form`, `Submission`, `Shared` |
 
 ## Status legend
 
