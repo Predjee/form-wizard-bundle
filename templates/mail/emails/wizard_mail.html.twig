@@ -1,4 +1,4 @@
-{#- All colors, the font and radii come from branding.theme (yiggle_form_wizard.mail.theme); inline styles because mail clients ignore stylesheets. -#}
+{#- All colors, the font and radii come from branding.theme (yiggle_hive.mail.theme); inline styles because mail clients ignore stylesheets. -#}
 {%- set t = branding.theme|default({}) -%}
 {%- set c = {
     text: t.text|default('#0f172a'), body: t.body|default('#475569'), muted: t.muted|default('#64748b'), subtle: t.subtle|default('#94a3b8'),
@@ -29,30 +29,30 @@
                         <h1 style="margin:0 0 20px; font-size:22px; color:{{ c.text }};">{{ wizard.title }}</h1>
 
                         {% if introText %}
-                            <p style="font-size:15px; color:{{ c.body }}; line-height:1.7; white-space:pre-wrap;">{{ introText|sanitize_html('yiggle_form_wizard.admin_html') }}</p>
+                            <p style="font-size:15px; color:{{ c.body }}; line-height:1.7; white-space:pre-wrap;">{{ introText|sanitize_html('yiggle_hive.admin_html') }}</p>
                         {% endif %}
 
                         {% if paymentUrl|default(null) %}
                             <p style="margin:24px 0;">
-                                <a href="{{ paymentUrl }}" style="display:inline-block; background:{{ brandColor }}; color:{{ c.onBrand }}; text-decoration:none; border-radius:{{ c.sm }}px; padding:12px 20px; font-weight:700;">{{ 'yiggle_form_wizard.commerce.mail.pay_now'|trans({}, 'yiggle_form_wizard') }}</a>
+                                <a href="{{ paymentUrl }}" style="display:inline-block; background:{{ brandColor }}; color:{{ c.onBrand }}; text-decoration:none; border-radius:{{ c.sm }}px; padding:12px 20px; font-weight:700;">{{ 'yiggle_hive.commerce.mail.pay_now'|trans({}, 'yiggle_hive') }}</a>
                             </p>
                         {% endif %}
 
                         {% if invoiceUrl|default(null) %}
                             <p style="margin:24px 0;">
-                                <a href="{{ invoiceUrl }}" style="display:inline-block; background:{{ brandColor }}; color:{{ c.onBrand }}; text-decoration:none; border-radius:{{ c.sm }}px; padding:12px 20px; font-weight:700;">{{ 'yiggle_form_wizard.commerce.mail.invoice'|trans({}, 'yiggle_form_wizard') }}</a>
+                                <a href="{{ invoiceUrl }}" style="display:inline-block; background:{{ brandColor }}; color:{{ c.onBrand }}; text-decoration:none; border-radius:{{ c.sm }}px; padding:12px 20px; font-weight:700;">{{ 'yiggle_hive.commerce.mail.invoice'|trans({}, 'yiggle_hive') }}</a>
                             </p>
                         {% endif %}
 
                         {% if creditNoteUrl|default(null) %}
                             <p style="margin:24px 0;">
-                                <a href="{{ creditNoteUrl }}" style="display:inline-block; background:{{ brandColor }}; color:{{ c.onBrand }}; text-decoration:none; border-radius:{{ c.sm }}px; padding:12px 20px; font-weight:700;">{{ 'yiggle_form_wizard.commerce.mail.credit_note'|trans({}, 'yiggle_form_wizard') }}</a>
+                                <a href="{{ creditNoteUrl }}" style="display:inline-block; background:{{ brandColor }}; color:{{ c.onBrand }}; text-decoration:none; border-radius:{{ c.sm }}px; padding:12px 20px; font-weight:700;">{{ 'yiggle_hive.commerce.mail.credit_note'|trans({}, 'yiggle_hive') }}</a>
                             </p>
                         {% endif %}
 
                         {% if showData and fields|length > 0 %}
                             <p style="margin:32px 0 16px; font-size:11px; font-weight:700; text-transform:uppercase; color:{{ c.muted }}; letter-spacing:0.08em;">
-                                {{ 'yiggle_form_wizard.mail.summary_title'|trans({}, 'yiggle_form_wizard') }}
+                                {{ 'yiggle_hive.mail.summary_title'|trans({}, 'yiggle_hive') }}
                             </p>
 
                             {% for field in fields %}
@@ -101,7 +101,7 @@
 
                         {% if receipt or paymentStatus|default(null) %}
                             <p style="margin:32px 0 16px; font-size:11px; font-weight:700; text-transform:uppercase; color:{{ c.muted }}; letter-spacing:0.08em;">
-                                {{ 'yiggle_form_wizard.mail.receipt_title'|trans({}, 'yiggle_form_wizard') }}
+                                {{ 'yiggle_hive.mail.receipt_title'|trans({}, 'yiggle_hive') }}
                             </p>
                             <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid {{ c.border }}; border-radius:{{ c.md }}px; border-collapse:separate; font-size:14px; color:{{ c.text }};">
                                 {% if receipt %}
@@ -133,26 +133,26 @@
                                     {% endfor %}
                                     {% if receipt.hasVat %}
                                         <tr>
-                                            <td style="padding:8px 16px 2px; color:{{ c.muted }};">{{ 'yiggle_form_wizard.form.receipt.subtotal'|trans({}, 'yiggle_form_wizard') }}</td>
+                                            <td style="padding:8px 16px 2px; color:{{ c.muted }};">{{ 'yiggle_hive.form.receipt.subtotal'|trans({}, 'yiggle_hive') }}</td>
                                             <td align="right" style="padding:8px 16px 2px; color:{{ c.muted }}; white-space:nowrap;">{{ (receipt.subtotalCents / 100)|format_currency(receipt.currency) }}</td>
                                         </tr>
                                         {% for vat in receipt.vatBreakdown %}
                                             <tr>
-                                                <td style="padding:2px 16px; color:{{ c.muted }};">{{ ('yiggle_form_wizard.form.receipt.vat_' ~ (vat.rate.exempt ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.percentage}, 'yiggle_form_wizard') }}</td>
+                                                <td style="padding:2px 16px; color:{{ c.muted }};">{{ ('yiggle_hive.form.receipt.vat_' ~ (vat.rate.exempt ? 'exempt' : 'rate'))|trans({'%rate%': vat.rate.percentage}, 'yiggle_hive') }}</td>
                                                 <td align="right" style="padding:2px 16px; color:{{ c.muted }}; white-space:nowrap;">{{ (vat.vat / 100)|format_currency(receipt.currency) }}</td>
                                             </tr>
                                         {% endfor %}
                                     {% endif %}
                                     <tr>
-                                        <td style="padding:12px 16px; font-weight:700;">{{ 'yiggle_form_wizard.mail.total'|trans({}, 'yiggle_form_wizard') }}</td>
+                                        <td style="padding:12px 16px; font-weight:700;">{{ 'yiggle_hive.mail.total'|trans({}, 'yiggle_hive') }}</td>
                                         <td align="right" style="padding:12px 16px; font-weight:700; white-space:nowrap;">{{ (receipt.totalCents / 100)|format_currency(receipt.currency|default(currency|default('EUR'))) }}</td>
                                     </tr>
                                 {% endif %}
                                 <tr>
                                     <td colspan="2" style="padding:12px 16px; background:{{ c.bg }}; font-size:12px; color:{{ c.body }}; border-top:1px solid {{ c.border }};">
-                                        {{ 'yiggle_form_wizard.mail.reference'|trans({}, 'yiggle_form_wizard') }}: {{ reference }}
+                                        {{ 'yiggle_hive.mail.reference'|trans({}, 'yiggle_hive') }}: {{ reference }}
                                         {% if paymentStatus|default(null) %}
-                                            <br>{{ 'yiggle_form_wizard.commerce.mail.payment_status'|trans({}, 'yiggle_form_wizard') }}: {{ ('yiggle_form_wizard.commerce.payment_status.' ~ paymentStatus)|trans({}, 'yiggle_form_wizard') }}
+                                            <br>{{ 'yiggle_hive.commerce.mail.payment_status'|trans({}, 'yiggle_hive') }}: {{ ('yiggle_hive.commerce.payment_status.' ~ paymentStatus)|trans({}, 'yiggle_hive') }}
                                         {% endif %}
                                     </td>
                                 </tr>

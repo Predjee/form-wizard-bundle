@@ -59,7 +59,7 @@ final class PrependedModelParametersTest extends TestCase
         self::assertInstanceOf(PrependExtensionInterface::class, $extension);
         $builder->registerExtension($extension);
         foreach ($hostConfigs as $hostConfig) {
-            $builder->loadFromExtension('yiggle_form_wizard', $hostConfig);
+            $builder->loadFromExtension('yiggle_hive', $hostConfig);
         }
 
         $extension->prepend($builder);

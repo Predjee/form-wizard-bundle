@@ -259,8 +259,8 @@ return static function (ContainerConfigurator $container): void {
     );
 
     // Webhook posts never leave the test process; tests queue the receiver's answers on this client.
-    $services->set('yiggle_form_wizard.test.webhook_http_client', MockHttpClient::class)
+    $services->set('yiggle_hive.test.webhook_http_client', MockHttpClient::class)
         ->public();
     $services->set(WebhookSender::class)
-        ->arg('$httpClient', service('yiggle_form_wizard.test.webhook_http_client'));
+        ->arg('$httpClient', service('yiggle_hive.test.webhook_http_client'));
 };

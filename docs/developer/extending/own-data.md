@@ -38,8 +38,8 @@ class WizardForm extends BaseWizardForm
 Submissions work the same way with `Submission\Domain\Model\BaseWizardSubmission` and table `fw_submission`.
 
 ```yaml
-# config/packages/yiggle_form_wizard.yaml
-yiggle_form_wizard:
+# config/packages/yiggle_hive.yaml
+yiggle_hive:
     objects:
         form:
             model: App\Entity\WizardForm
@@ -181,7 +181,7 @@ The open state travels as a payload key starting with `_open_`, which is reserve
 section's `write()` sees the payload. Do not give a field of your own a name with that prefix.
 
 **Replacing or removing a bundle section.** Decorate its service with your own section that keeps the same `key()`;
-return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_form_wizard.admin.settings_section`
+return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_hive.admin.settings_section`
 lists the service ids.
 
 Host XML with the keys `fw_form_settings`, `fw_form_emails`, or `fw_form_payment` is not read: the bundle's loader
@@ -196,7 +196,7 @@ autoconfigured). The submissions hook gets a whole page at once, so it can load 
 fields per submission uuid. The *Submissions* tab is an inbox, not a table, so those fields arrive in the response of
 `GET /admin/api/fw/forms/{id}/submissions` but are not shown as columns. On the forms list, show a value as a column
 by decorating the bundle's list service (key `fw_forms_list`; `bin/console debug:container
---tag=yiggle_form_wizard.admin.list` lists the service ids) and adding it after the bundle's columns:
+--tag=yiggle_hive.admin.list` lists the service ids) and adding it after the bundle's columns:
 
 ```php
 #[AsDecorator('Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormsList')]

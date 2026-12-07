@@ -1,12 +1,12 @@
 {#
     Form theme of the wizard. Framework-agnostic: every element gets a stable yw-* hook class plus the classes
-    configured under yiggle_form_wizard.theme.classes (see yw_class()). Override single blocks instead of the file.
+    configured under yiggle_hive.theme.classes (see yw_class()). Override single blocks instead of the file.
     Contract used by the JavaScript: .yw-field rows, an always present .yw-errors#{id}_errors container,
     fieldset.yw-field[data-required-group], data-yw-condition* / data-yw-repeatable-* attributes and
     choice inputs inside their <label>.
 #}
 {% use "form_div_layout.html.twig" %}
-{% trans_default_domain 'yiggle_form_wizard' %}
+{% trans_default_domain 'yiggle_hive' %}
 
 {%- block yw_width -%}
     {{- yw_width_class(form.vars.row_attr['data-yw-width'] ?? form.vars.attr['data-yw-width'] ?? 12) -}}
@@ -136,13 +136,13 @@
 
 {%- block wizard_repeatable_group_row -%}
     {%- set config = form.vars.fields_config ?? {} -%}
-    {%- set rowLabel = 'yiggle_form_wizard.submission.wizard.row_label'|trans -%}
-    {%- set addLabel = config.addLabel|default('yiggle_form_wizard.submission.wizard.row_add'|trans) -%}
-    {%- set removeLabel = config.removeLabel|default('yiggle_form_wizard.submission.wizard.remove_row'|trans) -%}
+    {%- set rowLabel = 'yiggle_hive.submission.wizard.row_label'|trans -%}
+    {%- set addLabel = config.addLabel|default('yiggle_hive.submission.wizard.row_add'|trans) -%}
+    {%- set removeLabel = config.removeLabel|default('yiggle_hive.submission.wizard.remove_row'|trans) -%}
 
     <div class="{{ yw_class('field', yw_class('repeatable') ~ ' ' ~ block('yw_width')) }}"{{ block('yw_condition_row_attributes') }}>
         {%- if form.vars.label -%}
-            <div class="{{ yw_class('label') }}">{{ form.vars.label|trans({}, form.vars.translation_domain ?? 'yiggle_form_wizard') }}</div>
+            <div class="{{ yw_class('label') }}">{{ form.vars.label|trans({}, form.vars.translation_domain ?? 'yiggle_hive') }}</div>
         {%- endif -%}
         {{- form_help(form) -}}
 
@@ -195,7 +195,7 @@
             <img class="{{ yw_class('content_block_image') }}" src="{{ image_url }}" alt="{{ image_alt }}" loading="lazy">
         {%- endif -%}
         {%- if content -%}
-            <div class="{{ yw_class('content_block_text') }}">{{ content|sanitize_html('yiggle_form_wizard.admin_html') }}</div>
+            <div class="{{ yw_class('content_block_text') }}">{{ content|sanitize_html('yiggle_hive.admin_html') }}</div>
         {%- endif -%}
     </div>
 {%- endblock -%}
@@ -213,7 +213,7 @@
                             <span class="{{ yw_class('file_size') }}">({{ (file.size / 1024)|round(0, 'ceil') }} kB)</span>
                             <label class="{{ yw_class('file_remove') }}">
                                 <input type="checkbox" name="{{ remove_name }}" value="{{ file.id }}"{% if disabled %} disabled{% endif %}>
-                                {{ 'yiggle_form_wizard.upload.remove'|trans }}
+                                {{ 'yiggle_hive.upload.remove'|trans }}
                             </label>
                         </li>
                     {%- endfor -%}
@@ -223,7 +223,7 @@
                 {{- form_widget(form.upload) -}}
             {%- else -%}
                 {%- do form.upload.setRendered() -%}
-                <p class="{{ yw_class('file_limit') }}">{{ 'yiggle_form_wizard.upload.limit_reached'|trans }}</p>
+                <p class="{{ yw_class('file_limit') }}">{{ 'yiggle_hive.upload.limit_reached'|trans }}</p>
             {%- endif -%}
         </div>
         {{- form_errors(form) -}}

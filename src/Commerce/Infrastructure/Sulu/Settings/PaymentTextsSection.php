@@ -59,13 +59,13 @@ final readonly class PaymentTextsSection implements SecuredFormSettingsSectionIn
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.commerce.payment_texts.title')
-            ->help('yiggle_form_wizard.commerce.payment_texts.info')
+        $section->title('yiggle_hive.commerce.payment_texts.title')
+            ->help('yiggle_hive.commerce.payment_texts.info')
             ->collapsed();
-        $section->text('paymentPendingTitle', 'yiggle_form_wizard.commerce.payment_pending_title');
-        $section->textArea('paymentPendingText', 'yiggle_form_wizard.commerce.payment_pending_text');
-        $section->text('paymentFailedTitle', 'yiggle_form_wizard.commerce.payment_failed_title');
-        $section->textArea('paymentFailedText', 'yiggle_form_wizard.commerce.payment_failed_text');
+        $section->text('paymentPendingTitle', 'yiggle_hive.commerce.payment_pending_title');
+        $section->textArea('paymentPendingText', 'yiggle_hive.commerce.payment_pending_text');
+        $section->text('paymentFailedTitle', 'yiggle_hive.commerce.payment_failed_title');
+        $section->textArea('paymentFailedText', 'yiggle_hive.commerce.payment_failed_text');
     }
 
     #[\Override]
@@ -92,7 +92,7 @@ final readonly class PaymentTextsSection implements SecuredFormSettingsSectionIn
             $messages->getPaymentFailedText(),
         ];
 
-        return new SettingsSummary('yiggle_form_wizard.commerce.payment_texts.summary', [
+        return new SettingsSummary('yiggle_hive.commerce.payment_texts.summary', [
             'count' => \count(array_filter($texts, static fn (?string $text): bool => trim($text ?? '') !== '')),
         ]);
     }

@@ -96,7 +96,7 @@ final class PlainSymfonyTestKernel extends Kernel implements CompilerPassInterfa
 
         $container->loadFromExtension('doctrine_migrations', $this->migrationsConfig);
 
-        $container->loadFromExtension('yiggle_form_wizard', [
+        $container->loadFromExtension('yiggle_hive', [
             'uploads' => [
                 'directory' => sys_get_temp_dir() . '/fw_bundle/uploads',
             ],

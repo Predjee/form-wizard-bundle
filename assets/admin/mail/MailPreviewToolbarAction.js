@@ -16,7 +16,7 @@ export default class MailPreviewToolbarAction extends AbstractFormToolbarAction 
 
   getNode() {
     return React.createElement(MailPreviewDialog, {
-      key: 'yiggle_form_wizard.mail_preview',
+      key: 'yiggle_hive.mail_preview',
       data: this.resourceFormStore.data,
       open: this.open,
       onClose: () => this.setOpen(false),
@@ -26,7 +26,7 @@ export default class MailPreviewToolbarAction extends AbstractFormToolbarAction 
   getToolbarItemConfig() {
     return {
       type: 'button',
-      label: translate('yiggle_form_wizard.mail.preview.button'),
+      label: translate('yiggle_hive.mail.preview.button'),
       icon: 'su-eye',
       onClick: () => this.setOpen(true),
     };

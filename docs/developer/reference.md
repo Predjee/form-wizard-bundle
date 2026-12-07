@@ -69,16 +69,16 @@ Attributes and interfaces add these tags through autoconfiguration; you rarely w
 
 | Tag | Added by |
 |-----|----------|
-| `yiggle_form_wizard.field_type_handler` | `#[AsWizardFieldType]` |
-| `yiggle_form_wizard.payment_provider` | `#[AsPaymentProvider]` |
-| `yiggle_form_wizard.admin.settings_section` | `FormSettingsSectionInterface` |
-| `yiggle_form_wizard.admin.list` | `AdminListInterface` |
-| `yiggle_form_wizard.admin.form` | `AdminFormInterface` |
-| `yiggle_form_wizard.form_list_column` | `WizardFormListColumnInterface` |
-| `yiggle_form_wizard.submission_list_column` | `SubmissionListColumnInterface` |
-| `yiggle_form_wizard.lifecycle_mail_type_provider` | `LifecycleMailTypeProviderInterface` |
-| `yiggle_form_wizard.personal_data_section` | `PersonalDataSectionInterface` |
-| `yiggle_form_wizard.submission_record_hold` | `SubmissionRecordHoldInterface`: retention anonymises a held submission instead of deleting it |
+| `yiggle_hive.field_type_handler` | `#[AsWizardFieldType]` |
+| `yiggle_hive.payment_provider` | `#[AsPaymentProvider]` |
+| `yiggle_hive.admin.settings_section` | `FormSettingsSectionInterface` |
+| `yiggle_hive.admin.list` | `AdminListInterface` |
+| `yiggle_hive.admin.form` | `AdminFormInterface` |
+| `yiggle_hive.form_list_column` | `WizardFormListColumnInterface` |
+| `yiggle_hive.submission_list_column` | `SubmissionListColumnInterface` |
+| `yiggle_hive.lifecycle_mail_type_provider` | `LifecycleMailTypeProviderInterface` |
+| `yiggle_hive.personal_data_section` | `PersonalDataSectionInterface` |
+| `yiggle_hive.submission_record_hold` | `SubmissionRecordHoldInterface`: retention anonymises a held submission instead of deleting it |
 
 ## Twig functions
 
@@ -114,8 +114,8 @@ How and when to run them is in [Operating](../user/operating.md).
 
 | Domain | Holds |
 |--------|-------|
-| `admin` | Sulu admin labels, including field type names (`yiggle_form_wizard.form.field.type.<key>`). |
-| `yiggle_form_wizard` | Website and mail texts, validation messages. |
+| `admin` | Sulu admin labels, including field type names (`yiggle_hive.form.field.type.<key>`). |
+| `yiggle_hive` | Website and mail texts, validation messages. |
 
 The bundle ships English and Dutch. Override a key in your own `translations/<domain>.<locale>.yaml`.
 

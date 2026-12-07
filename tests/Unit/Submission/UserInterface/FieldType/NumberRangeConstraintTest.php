@@ -24,9 +24,9 @@ final class NumberRangeConstraintTest extends TestCase
      */
     public static function ranges(): iterable
     {
-        yield 'both bounds' => [1, 5, 9, ['yiggle_form_wizard.form.validation.range.between']];
-        yield 'only a minimum' => [1, null, 0, ['yiggle_form_wizard.form.validation.range.min 1']];
-        yield 'only a maximum' => [null, 5, 9, ['yiggle_form_wizard.form.validation.range.max 5']];
+        yield 'both bounds' => [1, 5, 9, ['yiggle_hive.form.validation.range.between']];
+        yield 'only a minimum' => [1, null, 0, ['yiggle_hive.form.validation.range.min 1']];
+        yield 'only a maximum' => [null, 5, 9, ['yiggle_hive.form.validation.range.max 5']];
         yield 'within the bounds' => [1, 5, 3, []];
     }
 

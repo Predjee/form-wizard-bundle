@@ -15,6 +15,6 @@ final class ContainerBootFunctionalTest extends FunctionalTestCase
 
         self::assertTrue($c->has('doctrine.orm.entity_manager'));
         self::assertTrue($c->has(SubmissionCsvExporter::class));
-        self::assertSame(50, $c->getParameter('yiggle_form_wizard.limits.max_repeatable_rows'));
+        self::assertSame(50, $c->getParameter('yiggle_hive.limits.max_repeatable_rows'));
     }
 }

@@ -28,7 +28,7 @@ final readonly class RefundedInboxFilter implements InboxFilterInterface
     #[\Override]
     public function label(): string
     {
-        return 'yiggle_form_wizard.submission.inbox.chip.refunded';
+        return 'yiggle_hive.submission.inbox.chip.refunded';
     }
 
     #[\Override]

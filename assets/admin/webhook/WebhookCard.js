@@ -5,7 +5,7 @@ import { Badge, Card, SentenceRow, color, fontSize, space } from '../shared/ui';
 import { WHEN_CHOICES, areRefundsAvailable, eventsWithWhen, maskSecret, outcomeOf, refundedOf, whenOf, withRefunded } from './webhookRows';
 
 const h = React.createElement;
-export const t = (key, parameters) => translate(`yiggle_form_wizard.webhook.card.${key}`, parameters);
+export const t = (key, parameters) => translate(`yiggle_hive.webhook.card.${key}`, parameters);
 
 const formatTime = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 

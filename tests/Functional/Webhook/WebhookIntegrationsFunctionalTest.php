@@ -267,7 +267,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
 
     private function receiverAnswers(MockResponse $response): void
     {
-        $client = static::getContainer()->get('yiggle_form_wizard.test.webhook_http_client');
+        $client = static::getContainer()->get('yiggle_hive.test.webhook_http_client');
         self::assertInstanceOf(MockHttpClient::class, $client);
         $client->setResponseFactory(function (string $method, string $url, array $options) use ($response): MockResponse {
             $this->requests[] = [

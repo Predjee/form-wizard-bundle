@@ -47,7 +47,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
         $form = $this->load('fw_form_settings', new FormPrivacySection(), new StubSection(available: false));
 
         self::assertInstanceOf(FormMetadata::class, $form);
-        self::assertSame('yiggle_form_wizard.form.settings.privacy.title', $form->getItems()['privacy']->getLabel('en'));
+        self::assertSame('yiggle_hive.form.settings.privacy.title', $form->getItems()['privacy']->getLabel('en'));
     }
 
     public function testATabWithoutAvailableSectionsFallsThroughToOtherLoaders(): void

@@ -21,7 +21,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
- * Default repository of the configured submission model (`yiggle_form_wizard.objects.submission`).
+ * Default repository of the configured submission model (`yiggle_hive.objects.submission`).
  *
  * @extends ServiceEntityRepository<BaseWizardSubmission>
  *
@@ -38,7 +38,7 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
      */
     public function __construct(
         ManagerRegistry $registry,
-        #[Autowire(param: 'yiggle_form_wizard.model.submission.class')]
+        #[Autowire(param: 'yiggle_hive.model.submission.class')]
         string $entityClass,
     ) {
         parent::__construct($registry, $entityClass);

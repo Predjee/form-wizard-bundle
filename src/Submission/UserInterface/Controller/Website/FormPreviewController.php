@@ -31,7 +31,7 @@ final class FormPreviewController extends AbstractController
     public function __construct(
         private readonly WizardRuntime $wizardRuntime,
         private readonly FormPreviewAccess $access,
-        #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
+        #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
         private readonly WizardFormRepositoryInterface $forms,
         private readonly FormLocale $locale,

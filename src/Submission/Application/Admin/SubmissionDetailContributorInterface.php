@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionDetailContributorInterface
 {
-    public const string TAG = 'yiggle_form_wizard.submission_detail_contributor';
+    public const string TAG = 'yiggle_hive.submission_detail_contributor';
 
     /**
      * @return list<SubmissionDetailSection> placed in the pane by their type, after the core sections of that type
@@ -32,7 +32,7 @@ interface SubmissionDetailContributorInterface
 
     /**
      * @return list<array{string, \DateTimeImmutable}> events as [label key, moment]; the admin translates
-     *         `yiggle_form_wizard.submission.timeline.<key>`
+     *         `yiggle_hive.submission.timeline.<key>`
      */
     public function timeline(WizardSubmissionInterface $submission): array;
 }

@@ -22,9 +22,9 @@ final readonly class UploadStorageCheck implements SetupCheckInterface
      * @param array{uploads: array{filesystem: ?string, directory: string}} $config
      */
     public function __construct(
-        #[Autowire(service: 'yiggle_form_wizard.uploads.filesystem')]
+        #[Autowire(service: 'yiggle_hive.uploads.filesystem')]
         private FilesystemOperator $filesystem,
-        #[Autowire(param: 'yiggle_form_wizard.config')]
+        #[Autowire(param: 'yiggle_hive.config')]
         private array $config,
         #[Autowire(param: 'kernel.project_dir')]
         private string $projectDir,
@@ -48,7 +48,7 @@ final readonly class UploadStorageCheck implements SetupCheckInterface
         }
 
         if ($storage === \sprintf('directory "%s"', $uploads['directory']) && $this->isPublic($uploads['directory'])) {
-            return [CheckResult::warning(self::LABEL, \sprintf('The %s is inside public/, so uploads can be downloaded without a check; move yiggle_form_wizard.uploads.directory outside the webroot.', $storage))];
+            return [CheckResult::warning(self::LABEL, \sprintf('The %s is inside public/, so uploads can be downloaded without a check; move yiggle_hive.uploads.directory outside the webroot.', $storage))];
         }
 
         return [CheckResult::ok(self::LABEL, \sprintf('The %s is writable.', $storage))];

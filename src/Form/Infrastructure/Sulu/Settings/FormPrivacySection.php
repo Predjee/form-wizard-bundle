@@ -23,7 +23,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     private const string DEFAULT_RETENTION = 'default';
 
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.retention.months')]
+        #[Autowire(param: 'yiggle_hive.retention.months')]
         private ?int $siteRetentionMonths = null,
     ) {
     }
@@ -61,22 +61,22 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->colspan(6)->title('yiggle_form_wizard.form.settings.privacy.title')
-            ->help('yiggle_form_wizard.form.settings.privacy.info')
+        $section->colspan(6)->title('yiggle_hive.form.settings.privacy.title')
+            ->help('yiggle_hive.form.settings.privacy.info')
             ->collapsed();
-        $section->singleSelect('retentionMonths', 'yiggle_form_wizard.submission.retention.title')
-            ->help('yiggle_form_wizard.submission.retention.info')
+        $section->singleSelect('retentionMonths', 'yiggle_hive.submission.retention.title')
+            ->help('yiggle_hive.submission.retention.info')
             ->defaultValue(12)
             ->choices([
-                self::DEFAULT_RETENTION => 'yiggle_form_wizard.submission.retention.default',
-                3 => 'yiggle_form_wizard.submission.retention.m3',
-                6 => 'yiggle_form_wizard.submission.retention.m6',
-                12 => 'yiggle_form_wizard.submission.retention.m12',
-                24 => 'yiggle_form_wizard.submission.retention.m24',
-                0 => 'yiggle_form_wizard.submission.retention.forever',
+                self::DEFAULT_RETENTION => 'yiggle_hive.submission.retention.default',
+                3 => 'yiggle_hive.submission.retention.m3',
+                6 => 'yiggle_hive.submission.retention.m6',
+                12 => 'yiggle_hive.submission.retention.m12',
+                24 => 'yiggle_hive.submission.retention.m24',
+                0 => 'yiggle_hive.submission.retention.forever',
             ]);
-        $section->checkbox('captchaEnabled', 'yiggle_form_wizard.form.captcha')
-            ->help('yiggle_form_wizard.form.captcha_info');
+        $section->checkbox('captchaEnabled', 'yiggle_hive.form.captcha')
+            ->help('yiggle_hive.form.captcha_info');
     }
 
     #[\Override]
@@ -102,7 +102,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
         // Without a site-wide period, "default" never deletes anything on its own.
         $months = $form->getRetentionMonths() ?? $this->siteRetentionMonths ?? 0;
 
-        return new SettingsSummary('yiggle_form_wizard.form.settings.privacy.summary', [
+        return new SettingsSummary('yiggle_hive.form.settings.privacy.summary', [
             'retention' => $months === 0 ? 'forever' : 'months',
             'months' => $months,
             'captcha' => $form->isCaptchaEnabled() ? 'on' : 'off',
@@ -110,7 +110,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     }
 
     /**
-     * "default" follows `yiggle_form_wizard.retention.months`, "0" keeps submissions forever.
+     * "default" follows `yiggle_hive.retention.months`, "0" keeps submissions forever.
      */
     private function retentionMonths(int|string|null $choice, ?int $current): ?int
     {

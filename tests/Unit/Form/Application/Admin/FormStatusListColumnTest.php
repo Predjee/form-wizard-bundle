@@ -17,10 +17,10 @@ final class FormStatusListColumnTest extends TestCase
         $form = new WizardForm('wizard');
 
         self::assertSame([
-            'status' => 'yiggle_form_wizard.form.status_online',
+            'status' => 'yiggle_hive.form.status_online',
         ], $column->columns($form));
         self::assertSame([
-            'status' => 'yiggle_form_wizard.form.status_draft',
+            'status' => 'yiggle_hive.form.status_draft',
         ], $column->columns($form->setPublished(false)));
     }
 }

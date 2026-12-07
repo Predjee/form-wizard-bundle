@@ -21,7 +21,7 @@ final readonly class SuluFormAccess implements FormAccessInterface
     public function __construct(
         private SecurityCheckerInterface $securityChecker,
         private EntityManagerInterface $entityManager,
-        #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
+        #[Autowire(param: 'yiggle_hive.model.form.class')]
         private string $formClass,
     ) {
     }

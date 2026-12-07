@@ -37,7 +37,7 @@ final readonly class DiscountTerms
         $amount = is_numeric($data['value'] ?? null) ? (float) $data['value'] : 0.0;
         $value = $type === DiscountType::Percentage ? (int) round($amount) : (int) round($amount * 100);
         if ($value <= 0 || ($type === DiscountType::Percentage && $value > 100)) {
-            throw InvalidDiscountCode::because('yiggle_form_wizard.commerce.discount_codes.invalid_value');
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_codes.invalid_value');
         }
 
         $forms = [];
@@ -66,7 +66,7 @@ final readonly class DiscountTerms
         try {
             return new \DateTimeImmutable($value);
         } catch (\Exception) {
-            throw InvalidDiscountCode::because('yiggle_form_wizard.commerce.discount_codes.invalid_date');
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_codes.invalid_date');
         }
     }
 }

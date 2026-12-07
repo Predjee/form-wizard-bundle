@@ -13,7 +13,7 @@ namespace Yiggle\Hive\Commerce\Application\Payment;
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AsPaymentProvider
 {
-    public const string TAG = 'yiggle_form_wizard.payment_provider';
+    public const string TAG = 'yiggle_hive.payment_provider';
 
     public function __construct(
         public string $alias,

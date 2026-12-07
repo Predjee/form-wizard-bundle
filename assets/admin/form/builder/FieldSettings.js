@@ -8,7 +8,7 @@ import { SectionHeader } from '../../shared/ui';
 import { readOnlyGroup } from './readOnlyGroup';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
 const styles = {
   panel: { padding: '8px 16px 16px' },

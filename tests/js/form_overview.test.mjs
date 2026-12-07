@@ -15,13 +15,13 @@ import { requestOpen, takeOpenRequest } from '../../assets/admin/shared/sectionT
 const summary = (key) => ({ key, parameters: {} });
 
 test('tab keys lead to the form tab views, unknown tabs to none', () => {
-  assert.equal(viewOf('steps'), 'yiggle_form_wizard.form_edit.steps');
-  assert.equal(viewOf('settings'), 'yiggle_form_wizard.form_edit.details');
-  assert.equal(viewOf('emails'), 'yiggle_form_wizard.form_edit.email');
-  assert.equal(viewOf('payment'), 'yiggle_form_wizard.form_edit.payment');
+  assert.equal(viewOf('steps'), 'yiggle_hive.form_edit.steps');
+  assert.equal(viewOf('settings'), 'yiggle_hive.form_edit.details');
+  assert.equal(viewOf('emails'), 'yiggle_hive.form_edit.email');
+  assert.equal(viewOf('payment'), 'yiggle_hive.form_edit.payment');
   assert.equal(viewOf('app_costs'), null);
   assert.equal(viewOf('toString'), null);
-  assert.equal(SUBMISSIONS_VIEW, 'yiggle_form_wizard.form_edit.submissions');
+  assert.equal(SUBMISSIONS_VIEW, 'yiggle_hive.form_edit.submissions');
 });
 
 test('summaries are grouped in tab order, host tabs last, empty groups left out', () => {
@@ -52,7 +52,7 @@ test('warnings carry the view and section where they are fixed', () => {
     { key: 'draft', parameters: {}, view: TAB_VIEWS.settings, attributes: null, section: 'form.general' },
     { key: 'step_problems', parameters: { count: 2 }, view: TAB_VIEWS.steps, attributes: null, section: null },
     { key: 'host', parameters: {}, view: null, attributes: null, section: 'app.cost_center' },
-    { key: 'shop', parameters: { rate: '9' }, view: 'yiggle_form_wizard.shop_settings.details', attributes: { id: 'shop' }, section: 'vat' },
+    { key: 'shop', parameters: { rate: '9' }, view: 'yiggle_hive.shop_settings.details', attributes: { id: 'shop' }, section: 'vat' },
   ]);
   assert.deepEqual(warningsOf({}), []);
 });

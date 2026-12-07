@@ -35,7 +35,7 @@ final class WizardFileUploadType extends AbstractType
         private readonly WizardFileStorageInterface $storage,
         private readonly UploadOwnershipInterface $ownership,
         private readonly TranslatorInterface $translator,
-        #[Autowire(param: 'yiggle_form_wizard.uploads.max_file_size_mb')]
+        #[Autowire(param: 'yiggle_hive.uploads.max_file_size_mb')]
         private readonly int $maxFileSizeMb = 10,
     ) {
     }
@@ -111,7 +111,7 @@ final class WizardFileUploadType extends AbstractType
             }
 
             if ($files === [] && $errors === [] && $form->isRequired()) {
-                $errors[] = $this->translator->trans('yiggle_form_wizard.submission.validation.required', [], 'yiggle_form_wizard');
+                $errors[] = $this->translator->trans('yiggle_hive.submission.validation.required', [], 'yiggle_hive');
             }
 
             foreach ($errors as $error) {
@@ -224,6 +224,6 @@ final class WizardFileUploadType extends AbstractType
      */
     private function message(string $key, array $parameters = []): string
     {
-        return $this->translator->trans('yiggle_form_wizard.upload.validation.' . $key, $parameters, 'yiggle_form_wizard');
+        return $this->translator->trans('yiggle_hive.upload.validation.' . $key, $parameters, 'yiggle_hive');
     }
 }

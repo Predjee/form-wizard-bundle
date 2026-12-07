@@ -25,7 +25,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  */
 final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
 {
-    private const string PREFIX = 'yiggle_form_wizard.form.overview.warnings.shop.';
+    private const string PREFIX = 'yiggle_hive.form.overview.warnings.shop.';
 
     public function __construct(
         private ShopSetupCheck $check,

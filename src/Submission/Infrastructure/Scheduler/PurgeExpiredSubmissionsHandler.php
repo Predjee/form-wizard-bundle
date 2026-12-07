@@ -19,7 +19,7 @@ final readonly class PurgeExpiredSubmissionsHandler
     public function __construct(
         private SubmissionPurger $purger,
         private LoggerInterface $logger,
-        #[Autowire(param: 'yiggle_form_wizard.retention.anonymize_paid')]
+        #[Autowire(param: 'yiggle_hive.retention.anonymize_paid')]
         private bool $anonymizePaid = false,
     ) {
     }

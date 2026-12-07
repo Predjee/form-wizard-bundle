@@ -60,18 +60,18 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     public function build(SettingsSectionBuilder $section): void
     {
         $section->colspan(6)
-            ->title('yiggle_form_wizard.form.email.section_branding')
-            ->help('yiggle_form_wizard.form.email.section_branding_info')
+            ->title('yiggle_hive.form.email.section_branding')
+            ->help('yiggle_hive.form.email.section_branding_info')
             ->collapsed();
-        $section->color('mailBrandColor', 'yiggle_form_wizard.form.email.brand_color');
-        $section->image('mailLogo', 'yiggle_form_wizard.form.email.logo');
-        $section->textArea('mailFooterText', 'yiggle_form_wizard.form.email.footer_text');
+        $section->color('mailBrandColor', 'yiggle_hive.form.email.brand_color');
+        $section->image('mailLogo', 'yiggle_hive.form.email.logo');
+        $section->textArea('mailFooterText', 'yiggle_hive.form.email.footer_text');
 
         $choices = $this->templates->choices();
         if ($choices !== []) {
-            $section->singleSelect('mailTemplate', 'yiggle_form_wizard.form.email.template')
+            $section->singleSelect('mailTemplate', 'yiggle_hive.form.email.template')
                 ->choices([
-                    '' => 'yiggle_form_wizard.form.email.template_default',
+                    '' => 'yiggle_hive.form.email.template_default',
                 ] + $choices);
         }
     }
@@ -102,7 +102,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
             'design' => $branding->template !== null,
         ];
 
-        return new SettingsSummary('yiggle_form_wizard.form.email.section_branding_summary', [
+        return new SettingsSummary('yiggle_hive.form.email.section_branding_summary', [
             'changed' => \count(array_filter($parts)),
             ...array_map(static fn (bool $own): string => $own ? 'yes' : 'no', $parts),
         ]);

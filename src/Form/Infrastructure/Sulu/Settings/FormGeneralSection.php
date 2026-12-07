@@ -58,18 +58,18 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.settings.general.title')
-            ->help('yiggle_form_wizard.form.settings.general.info');
-        $section->text('title', 'yiggle_form_wizard.form.title')->required()->colspan(8);
-        $section->singleSelect('status', 'yiggle_form_wizard.form.status')->colspan(4)
-            ->help('yiggle_form_wizard.form.status_info')
+        $section->title('yiggle_hive.form.settings.general.title')
+            ->help('yiggle_hive.form.settings.general.info');
+        $section->text('title', 'yiggle_hive.form.title')->required()->colspan(8);
+        $section->singleSelect('status', 'yiggle_hive.form.status')->colspan(4)
+            ->help('yiggle_hive.form.status_info')
             ->defaultValue(self::STATUS_DRAFT)
             ->choices([
-                self::STATUS_DRAFT => 'yiggle_form_wizard.form.status_draft',
-                self::STATUS_ONLINE => 'yiggle_form_wizard.form.status_online',
+                self::STATUS_DRAFT => 'yiggle_hive.form.status_draft',
+                self::STATUS_ONLINE => 'yiggle_hive.form.status_online',
             ]);
-        $section->singleSelect('locale', 'yiggle_form_wizard.form.locale')->colspan(8)
-            ->help('yiggle_form_wizard.form.locale_info')
+        $section->singleSelect('locale', 'yiggle_hive.form.locale')->colspan(8)
+            ->help('yiggle_hive.form.locale_info')
             ->defaultValue(FormLocaleValuesProvider::DEFAULT)
             ->choicesFrom(FormLocaleValuesProvider::class);
     }
@@ -94,7 +94,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
         $published = $values->bool('published');
         $online = $this->published($status, $published, $form->isPublished());
         if ($online && ($status !== null || $published !== null) && ! $this->hasQuestions($form)) {
-            throw InvalidWizardDefinition::forSetting('status', 'yiggle_form_wizard.form.status_needs_questions');
+            throw InvalidWizardDefinition::forSetting('status', 'yiggle_hive.form.status_needs_questions');
         }
 
         $form->setPublished($online);

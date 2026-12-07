@@ -24,11 +24,11 @@ final class CommerceAdminKeys
 
     public const string FORM_DISCOUNT_CODE = 'fw_discount_code_details';
 
-    public const string DISCOUNT_LIST_VIEW = 'yiggle_form_wizard.discount_codes_list';
+    public const string DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list';
 
-    public const string DISCOUNT_ADD_VIEW = 'yiggle_form_wizard.discount_code_add';
+    public const string DISCOUNT_ADD_VIEW = 'yiggle_hive.discount_code_add';
 
-    public const string DISCOUNT_EDIT_VIEW = 'yiggle_form_wizard.discount_code_edit';
+    public const string DISCOUNT_EDIT_VIEW = 'yiggle_hive.discount_code_edit';
 
     public const string RESOURCE_KEY_DISCOUNT_SERIES = 'fw_discount_code_series';
 
@@ -42,15 +42,15 @@ final class CommerceAdminKeys
 
     public const string FORM_SERIES_CODE = 'fw_discount_series_code_details';
 
-    public const string SERIES_LIST_VIEW = 'yiggle_form_wizard.discount_code_series_list';
+    public const string SERIES_LIST_VIEW = 'yiggle_hive.discount_code_series_list';
 
-    public const string SERIES_ADD_VIEW = 'yiggle_form_wizard.discount_code_series_add';
+    public const string SERIES_ADD_VIEW = 'yiggle_hive.discount_code_series_add';
 
-    public const string SERIES_EDIT_VIEW = 'yiggle_form_wizard.discount_code_series_edit';
+    public const string SERIES_EDIT_VIEW = 'yiggle_hive.discount_code_series_edit';
 
-    public const string SERIES_CODE_EDIT_VIEW = 'yiggle_form_wizard.discount_series_code_edit';
+    public const string SERIES_CODE_EDIT_VIEW = 'yiggle_hive.discount_series_code_edit';
 
-    public const string DOWNLOAD_CODES_ACTION = 'yiggle_form_wizard.download_codes';
+    public const string DOWNLOAD_CODES_ACTION = 'yiggle_hive.download_codes';
 
     public const string PAYMENT_VIEW = FormAdminKeys::EDIT_VIEW . '.payment';
 
@@ -60,9 +60,9 @@ final class CommerceAdminKeys
 
     public const string FORM_SHOP_SETTINGS = 'fw_shop_settings_details';
 
-    public const string SHOP_SETTINGS_VIEW = 'yiggle_form_wizard.shop_settings';
+    public const string SHOP_SETTINGS_VIEW = 'yiggle_hive.shop_settings';
 
-    public const string NAVIGATION_SHOP_SETTINGS = 'yiggle_form_wizard.commerce.navigation.shop_settings';
+    public const string NAVIGATION_SHOP_SETTINGS = 'yiggle_hive.commerce.navigation.shop_settings';
 
     /**
      * Tab key of an overview warning fixed in the shop settings, which is no tab of the form.

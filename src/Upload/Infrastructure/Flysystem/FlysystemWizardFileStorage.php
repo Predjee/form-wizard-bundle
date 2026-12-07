@@ -21,7 +21,7 @@ final readonly class FlysystemWizardFileStorage implements WizardFileStorageInte
     private const string SUBMISSIONS = 'submissions';
 
     public function __construct(
-        #[Autowire(service: 'yiggle_form_wizard.uploads.filesystem')]
+        #[Autowire(service: 'yiggle_hive.uploads.filesystem')]
         private FilesystemOperator $filesystem,
     ) {
     }

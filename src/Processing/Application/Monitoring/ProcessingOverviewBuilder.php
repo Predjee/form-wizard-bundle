@@ -34,9 +34,9 @@ final readonly class ProcessingOverviewBuilder
         private ProcessingHealth $health,
         private LifecycleMailTypeRegistry $mailTypes,
         private CommerceFeature $commerce,
-        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private string $queueTransport,
-        #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
         private string $failureTransport,
         #[AutowireIterator(ProcessingSignalProviderInterface::TAG)]
         private iterable $signalProviders = [],

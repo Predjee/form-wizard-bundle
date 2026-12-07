@@ -50,7 +50,9 @@ announce, and the bridge drifts from the bundle.
 9. **Cache-friendly.** Personal fragments (order summary, cart badge) load in lazy `turbo-frame`s, so pages keep the
    shared-cache behaviour of [ADR 018](018-form-pages-and-http-cache.md).
 10. **Template blocks are an extension point** ([ADR 008](008-extension-model.md)): the documented blocks are covered by
-    the backward compatibility promise.
+    the backward compatibility promise. So are the Stimulus identifiers `yiggle--hive-bundle--*` (UX package
+    `@yiggle/hive-bundle`). The identifiers from before the rename to Yiggle Hive (`yiggle--form-wizard-bundle--*`,
+    package `@yiggle/form-wizard-bundle`) are deprecated since 0.6 and no longer registered; see UPGRADE.md.
 
 **Admin**
 

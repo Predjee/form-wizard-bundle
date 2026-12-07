@@ -14,7 +14,7 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
  */
 final readonly class FieldValueMapper
 {
-    private const string DOMAIN = 'yiggle_form_wizard';
+    private const string DOMAIN = 'yiggle_hive';
 
     public function map(WizardField $field, mixed $value): mixed
     {
@@ -109,7 +109,7 @@ final readonly class FieldValueMapper
                 return (string) $noLabel;
             }
 
-            return new TranslatableMessage($isTruthy ? 'yiggle_form_wizard.form.value.yes' : 'yiggle_form_wizard.form.value.no', [], self::DOMAIN);
+            return new TranslatableMessage($isTruthy ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], self::DOMAIN);
         }
 
         return $value;

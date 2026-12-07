@@ -23,9 +23,9 @@ final readonly class CustomerRecipientResolver
     public function __construct(
         private MailConditions $conditions,
         private ?AttemptLimiter $limiter = null,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.max_customer_mails')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.max_customer_mails')]
         private int $maxCustomerMails = 0,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.interval')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.interval')]
         private int $interval = 3600,
         private LoggerInterface $logger = new NullLogger(),
     ) {

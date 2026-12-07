@@ -27,7 +27,7 @@ final readonly class InvoiceDownloadController
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
         private InvoiceRendererInterface $renderer,
-        #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
+        #[Autowire(service: 'yiggle_hive.uri_signer')]
         private UriSigner $uriSigner,
     ) {
     }

@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
  */
 final readonly class DiscountCodeSeriesForm implements AdminFormInterface
 {
-    private const string LABEL = 'yiggle_form_wizard.commerce.discount_series.';
+    private const string LABEL = 'yiggle_hive.commerce.discount_series.';
 
     #[\Override]
     public static function key(): string

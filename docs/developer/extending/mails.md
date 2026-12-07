@@ -55,7 +55,7 @@ the number of hours set on the form.
 
 ## Mail templates
 
-Register extra designs editors can pick per form with `yiggle_form_wizard.mail.templates`, or override the default
+Register extra designs editors can pick per form with `yiggle_hive.mail.templates`, or override the default
 template; both are described in [Configuration](../../user/configuration.md#mails). Overridden templates receive
 the variables listed there.
 
@@ -64,7 +64,7 @@ the variables listed there.
 Mails need inline styles, so the template takes every color, the font and the radii from tokens instead of a stylesheet. Set them to your design system:
 
 ```yaml
-yiggle_form_wizard:
+yiggle_hive:
     mail:
         brand_color: '#a3c644'      # top bar, button, links (per form overridable in the admin)
         theme:

@@ -27,7 +27,7 @@ final class ExtendedModelTestKernel extends MinimalTestKernel
     {
         parent::configureContainer($container, $loader);
 
-        $container->loadFromExtension('yiggle_form_wizard', [
+        $container->loadFromExtension('yiggle_hive', [
             'objects' => [
                 'form' => [
                     'model' => ExtendedWizardForm::class,

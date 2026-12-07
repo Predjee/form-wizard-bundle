@@ -1,4 +1,4 @@
-<div data-controller="yiggle--form-wizard-bundle--step-focus" data-action="turbo:frame-render->yiggle--form-wizard-bundle--step-focus#render">
+<div data-controller="yiggle--hive-bundle--step-focus" data-action="turbo:frame-render->yiggle--hive-bundle--step-focus#render">
     <turbo-frame id="wizard-frame-{{ wizardId }}">
         {% include '@YiggleHive/submission/wizard/_widget_inner.html.twig' with {
             wizard: wizard,
@@ -14,5 +14,5 @@
             formAction: formAction|default(null)
         } only %}
     </turbo-frame>
-    <div class="yw-sr-only" aria-live="polite" data-yiggle--form-wizard-bundle--step-focus-target="announcer"></div>
+    <div class="yw-sr-only" aria-live="polite" data-yiggle--hive-bundle--step-focus-target="announcer"></div>
 </div>

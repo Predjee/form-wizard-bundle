@@ -24,7 +24,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
     public const string KEY = CoreFieldType::FILE_UPLOAD;
 
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.uploads.max_file_size_mb')]
+        #[Autowire(param: 'yiggle_hive.uploads.max_file_size_mb')]
         private readonly int $maxFileSizeMb = 10,
     ) {
     }
@@ -55,8 +55,8 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
                 'name' => 'kinds',
                 'type' => 'select',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.file_upload.kinds',
-                    'info_text' => 'yiggle_form_wizard.form.field.file_upload.kinds_info',
+                    'title' => 'yiggle_hive.form.field.file_upload.kinds',
+                    'info_text' => 'yiggle_hive.form.field.file_upload.kinds_info',
                 ],
                 'colspan' => 12,
                 'params' => [[
@@ -64,7 +64,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
                     'type' => 'collection',
                     'value' => array_map(static fn (FileKind $kind): array => [
                         'name' => $kind->value,
-                        'title' => 'yiggle_form_wizard.form.field.file_upload.kind.' . $kind->value,
+                        'title' => 'yiggle_hive.form.field.file_upload.kind.' . $kind->value,
                     ], FileKind::cases()),
                 ]],
             ],
@@ -72,7 +72,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
                 'name' => 'maxSizeMb',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.file_upload.max_size',
+                    'title' => 'yiggle_hive.form.field.file_upload.max_size',
                 ],
                 'colspan' => 4,
                 'params' => [[
@@ -87,7 +87,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
                 'name' => 'maxFiles',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.file_upload.max_files',
+                    'title' => 'yiggle_hive.form.field.file_upload.max_files',
                 ],
                 'colspan' => 4,
                 'params' => [[
@@ -102,7 +102,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
                 'name' => FileUploadAdminMail::CONFIG_KEY,
                 'type' => 'single_select',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.file_upload.admin_mail',
+                    'title' => 'yiggle_hive.form.field.file_upload.admin_mail',
                 ],
                 'colspan' => 4,
                 'params' => [[
@@ -110,10 +110,10 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
                     'type' => 'collection',
                     'value' => [[
                         'name' => FileUploadAdminMail::Link->value,
-                        'title' => 'yiggle_form_wizard.form.field.file_upload.admin_mail_link',
+                        'title' => 'yiggle_hive.form.field.file_upload.admin_mail_link',
                     ], [
                         'name' => FileUploadAdminMail::Attachment->value,
-                        'title' => 'yiggle_form_wizard.form.field.file_upload.admin_mail_attachment',
+                        'title' => 'yiggle_hive.form.field.file_upload.admin_mail_attachment',
                     ]],
                 ]],
             ],
@@ -121,7 +121,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
                 'name' => 'help',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.text.help',
+                    'title' => 'yiggle_hive.form.field.text.help',
                 ],
                 'colspan' => 12,
             ],

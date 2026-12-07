@@ -42,19 +42,19 @@ final class InvoiceNumberExportColumnsTest extends TestCase
 
         $columns = $this->columns();
 
-        self::assertSame(['yiggle_form_wizard.commerce.csv.invoice_number', 'yiggle_form_wizard.commerce.csv.credit_note_number'], $columns->headers($this->form));
+        self::assertSame(['yiggle_hive.commerce.csv.invoice_number', 'yiggle_hive.commerce.csv.credit_note_number'], $columns->headers($this->form));
         self::assertSame([
             'paid' => [
-                'yiggle_form_wizard.commerce.csv.invoice_number' => '2027-00001',
-                'yiggle_form_wizard.commerce.csv.credit_note_number' => '',
+                'yiggle_hive.commerce.csv.invoice_number' => '2027-00001',
+                'yiggle_hive.commerce.csv.credit_note_number' => '',
             ],
             'refunded' => [
-                'yiggle_form_wizard.commerce.csv.invoice_number' => '2027-00002',
-                'yiggle_form_wizard.commerce.csv.credit_note_number' => '2027-00003',
+                'yiggle_hive.commerce.csv.invoice_number' => '2027-00002',
+                'yiggle_hive.commerce.csv.credit_note_number' => '2027-00003',
             ],
             'open' => [
-                'yiggle_form_wizard.commerce.csv.invoice_number' => '',
-                'yiggle_form_wizard.commerce.csv.credit_note_number' => '',
+                'yiggle_hive.commerce.csv.invoice_number' => '',
+                'yiggle_hive.commerce.csv.credit_note_number' => '',
             ],
         ], $columns->cells($this->form, [$paid, $refunded, $open]));
     }

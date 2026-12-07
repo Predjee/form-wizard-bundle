@@ -23,7 +23,7 @@ final readonly class InvoiceLinkGenerator implements InvoiceLinkGeneratorInterfa
 
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
-        #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
+        #[Autowire(service: 'yiggle_hive.uri_signer')]
         private UriSigner $uriSigner,
     ) {
     }

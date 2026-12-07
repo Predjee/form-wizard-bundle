@@ -66,8 +66,8 @@ explains why.
    bin/console doctrine:migrations:migrate
    ```
 
-3. Add `"@yiggle/form-wizard-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"` to the
-   dependencies in `assets/admin/package.json`, `import '@yiggle/form-wizard-bundle';` to `assets/admin/app.js`, and
+3. Add `"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"` to the
+   dependencies in `assets/admin/package.json`, `import '@yiggle/hive-bundle';` to `assets/admin/app.js`, and
    rebuild the admin:
 
    ```bash

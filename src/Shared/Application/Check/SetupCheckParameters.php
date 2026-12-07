@@ -12,9 +12,14 @@ namespace Yiggle\Hive\Shared\Application\Check;
  */
 final class SetupCheckParameters
 {
-    public const string MESSENGER_ROUTING = 'yiggle_form_wizard.check.messenger_routing';
+    public const string MESSENGER_ROUTING = 'yiggle_hive.check.messenger_routing';
 
-    public const string MAILER_DSNS = 'yiggle_form_wizard.check.mailer_dsns';
+    public const string MAILER_DSNS = 'yiggle_hive.check.mailer_dsns';
+
+    /**
+     * The names from before the rename to Yiggle Hive the host configuration still uses (configuration key, tags).
+     */
+    public const string DEPRECATED_NAMES = 'yiggle_hive.check.deprecated_names';
 
     private function __construct()
     {

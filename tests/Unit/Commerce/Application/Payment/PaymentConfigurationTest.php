@@ -20,7 +20,7 @@ final class PaymentConfigurationTest extends TestCase
     public function testMollieEnabledWithoutApiKeyIsRejected(): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('"yiggle_form_wizard.commerce.payment.mollie.api_key" is empty');
+        $this->expectExceptionMessage('"yiggle_hive.commerce.payment.mollie.api_key" is empty');
 
         $this->load(true, [
             'mollie' => [
@@ -53,15 +53,15 @@ final class PaymentConfigurationTest extends TestCase
             ],
         ]);
 
-        self::assertNull($builder->getParameter('yiggle_form_wizard.payment.mollie.enabled'));
-        self::assertSame('test_key', $builder->getParameter('yiggle_form_wizard.payment.mollie.api_key'));
+        self::assertNull($builder->getParameter('yiggle_hive.payment.mollie.enabled'));
+        self::assertSame('test_key', $builder->getParameter('yiggle_hive.payment.mollie.api_key'));
     }
 
     public function testCommerceIsEnabledByDefaultAndHoldsForPayment(): void
     {
         $builder = $this->load(false, []);
 
-        self::assertTrue($builder->getParameter('yiggle_form_wizard.commerce.enabled'));
+        self::assertTrue($builder->getParameter('yiggle_hive.commerce.enabled'));
         self::assertSame(PaymentCompletionGate::class, (string) $builder->getAlias(CompletionGateInterface::class));
     }
 
@@ -73,7 +73,7 @@ final class PaymentConfigurationTest extends TestCase
             ],
         ]);
 
-        self::assertFalse($builder->getParameter('yiggle_form_wizard.commerce.enabled'));
+        self::assertFalse($builder->getParameter('yiggle_hive.commerce.enabled'));
         self::assertSame(DirectCompletionGate::class, (string) $builder->getAlias(CompletionGateInterface::class));
     }
 

@@ -45,7 +45,7 @@ final class ProcessingAdmin extends Admin
             return;
         }
 
-        $item = new NavigationItem('yiggle_form_wizard.processing.navigation');
+        $item = new NavigationItem('yiggle_hive.processing.navigation');
         $item->setPosition(20);
         $item->setView(ProcessingAdminKeys::VIEW);
         $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($item);
@@ -67,13 +67,13 @@ final class ProcessingAdmin extends Admin
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createViewBuilder(ProcessingAdminKeys::VIEW . '.overview', '/overview', ProcessingAdminKeys::OVERVIEW_VIEW_TYPE)
-                ->setOption('tabTitle', 'yiggle_form_wizard.processing.tabs.overview')
+                ->setOption('tabTitle', 'yiggle_hive.processing.tabs.overview')
                 ->setParent(ProcessingAdminKeys::VIEW)
         );
 
         $failedActions = [];
         if ($this->securityChecker->hasPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)) {
-            $failedActions[] = new ToolbarAction('yiggle_form_wizard.retry_failed_message');
+            $failedActions[] = new ToolbarAction('yiggle_hive.retry_failed_message');
         }
         if ($this->securityChecker->hasPermission(ProcessingAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE)) {
             $failedActions[] = new ToolbarAction('sulu_admin.delete');
@@ -84,7 +84,7 @@ final class ProcessingAdmin extends Admin
                 ->createListViewBuilder(ProcessingAdminKeys::VIEW . '.failed', '/failed')
                 ->setResourceKey(ProcessingAdminKeys::RESOURCE_KEY_FAILED_MESSAGES)
                 ->setListKey(ProcessingAdminKeys::LIST_KEY_FAILED_MESSAGES)
-                ->setTabTitle('yiggle_form_wizard.processing.tabs.failed')
+                ->setTabTitle('yiggle_hive.processing.tabs.failed')
                 ->addListAdapters(['table'])
                 ->addToolbarActions($failedActions)
                 ->disableSearching()
@@ -94,7 +94,7 @@ final class ProcessingAdmin extends Admin
         );
 
         $unconfirmedActions = $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT)
-            ? [new ToolbarAction('yiggle_form_wizard.resend_confirmation')]
+            ? [new ToolbarAction('yiggle_hive.resend_confirmation')]
             : [];
 
         $viewCollection->add(
@@ -102,7 +102,7 @@ final class ProcessingAdmin extends Admin
                 ->createListViewBuilder(ProcessingAdminKeys::VIEW . '.unconfirmed', '/unconfirmed')
                 ->setResourceKey(ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED)
                 ->setListKey(ProcessingAdminKeys::LIST_KEY_UNCONFIRMED)
-                ->setTabTitle('yiggle_form_wizard.processing.tabs.unconfirmed')
+                ->setTabTitle('yiggle_hive.processing.tabs.unconfirmed')
                 ->addListAdapters(['table'])
                 ->addToolbarActions($unconfirmedActions)
                 ->disableSearching()

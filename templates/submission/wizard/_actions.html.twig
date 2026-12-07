@@ -16,8 +16,8 @@
             {% if finishHint %}
                 {% set nextAttr = nextAttr|merge({
                     'data-yw-finish-hint': finishHint,
-                    'data-yw-finish-label': nav.vars.label_finish|trans({}, 'yiggle_form_wizard'),
-                    'data-yw-next-label': nav.next.vars.label|trans({}, 'yiggle_form_wizard'),
+                    'data-yw-finish-label': nav.vars.label_finish|trans({}, 'yiggle_hive'),
+                    'data-yw-next-label': nav.next.vars.label|trans({}, 'yiggle_hive'),
                 }) %}
             {% endif %}
             {{ form_widget(nav.next, { attr: nextAttr }) }}

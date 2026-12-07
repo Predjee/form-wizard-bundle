@@ -45,7 +45,7 @@ composer require yiggle/hive-bundle
 
 The Flex recipe enables the bundle and adds:
 
-- `config/packages/yiggle_form_wizard.yaml` with the sender and the Mollie keys read from environment variables;
+- `config/packages/yiggle_hive.yaml` with the sender and the Mollie keys read from environment variables;
 - the website routes (`/_wizard/…`) and the admin routes;
 - `YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL`, `YIGGLE_FORM_WIZARD_DEFAULT_FROM_NAME`,
   `YIGGLE_FORM_WIZARD_MOLLIE_API_KEY` and `YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE` in `.env`.
@@ -83,14 +83,14 @@ Add the bundle's admin code as a package of the Sulu admin build:
 // assets/admin/package.json
 {
     "dependencies": {
-        "@yiggle/form-wizard-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"
+        "@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"
     }
 }
 ```
 
 ```javascript
 // assets/admin/app.js
-import '@yiggle/form-wizard-bundle';
+import '@yiggle/hive-bundle';
 ```
 
 Then rebuild the admin:
@@ -112,7 +112,7 @@ on install; without Flex, add them yourself:
 ```json
 {
     "controllers": {
-        "@yiggle/form-wizard-bundle": {
+        "@yiggle/hive-bundle": {
             "condition": { "enabled": true, "fetch": "lazy" },
             "field-validation": { "enabled": true, "fetch": "lazy" },
             "receipt-trigger": { "enabled": true, "fetch": "lazy" },
@@ -133,7 +133,7 @@ your base template:
 
 ```twig
 {# templates/base.html.twig #}
-<link rel="stylesheet" href="{{ asset('yiggle/form-wizard-bundle/form_wizard.css') }}">
+<link rel="stylesheet" href="{{ asset('yiggle/hive-bundle/form_wizard.css') }}">
 ```
 
 To use the classes of your own CSS framework instead, see [Look of the wizard](configuration.md#look-of-the-wizard).
@@ -193,7 +193,7 @@ With `symfony/scheduler` installed, the bundle schedules the nightly purge itsel
 instead of the third cron line:
 
 ```cron
-* * * * *   cd /path/to/project && bin/console messenger:consume scheduler_yiggle_form_wizard --time-limit=55 --quiet
+* * * * *   cd /path/to/project && bin/console messenger:consume scheduler_yiggle_hive --time-limit=55 --quiet
 ```
 
 ## 7. Check the setup

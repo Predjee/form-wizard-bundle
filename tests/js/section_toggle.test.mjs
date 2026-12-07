@@ -34,11 +34,11 @@ test('validation errors on one of its fields open the section', () => {
 
 test('the summary of the section is read from the resource', () => {
   const summaries = {
-    'form.privacy': { key: 'yiggle_form_wizard.form.settings.privacy.summary', parameters: { months: 12 } },
-    'form.advanced': { key: 'yiggle_form_wizard.form.settings.advanced.summary', parameters: [] },
+    'form.privacy': { key: 'yiggle_hive.form.settings.privacy.summary', parameters: { months: 12 } },
+    'form.advanced': { key: 'yiggle_hive.form.settings.advanced.summary', parameters: [] },
   };
 
-  assert.deepEqual(summaryOf(summaries, 'form.privacy'), { key: 'yiggle_form_wizard.form.settings.privacy.summary', parameters: { months: 12 } });
+  assert.deepEqual(summaryOf(summaries, 'form.privacy'), { key: 'yiggle_hive.form.settings.privacy.summary', parameters: { months: 12 } });
   assert.deepEqual(summaryOf(summaries, 'form.advanced').parameters, {});
   assert.equal(summaryOf(summaries, 'mail.sender'), null);
   assert.equal(summaryOf(undefined, 'form.privacy'), null);

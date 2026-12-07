@@ -15,9 +15,11 @@ use Yiggle\FormWizardBundle\YiggleFormWizardBundle;
 use Yiggle\Hive\Tests\Fixtures\Extension\Upgraded\UpgradedNamedFieldTypeHandler;
 use Yiggle\Hive\Tests\Fixtures\Extension\Upgraded\UpgradedNamedPaymentProvider;
 use Yiggle\Hive\Tests\Fixtures\Extension\Upgraded\UpgradedNamedSubmissionListener;
+use Yiggle\Hive\Tests\Fixtures\Extension\Upgraded\UpgradedTaggedFieldTypeHandler;
 
 /**
- * A host that still registers the bundle and its extensions under the names from before the rename to Yiggle Hive.
+ * A host that still registers the bundle, its configuration and its extensions under the names from before the rename
+ * to Yiggle Hive.
  */
 final class UpgradedNamesTestKernel extends MinimalTestKernel
 {
@@ -48,5 +50,16 @@ final class UpgradedNamesTestKernel extends MinimalTestKernel
                 ->setAutowired(true)
                 ->setPublic(true);
         }
+
+        $container->setDefinition(UpgradedTaggedFieldTypeHandler::class, new Definition(UpgradedTaggedFieldTypeHandler::class))
+            ->addTag(UpgradedTaggedFieldTypeHandler::OLD_TAG, [
+                'key' => UpgradedTaggedFieldTypeHandler::KEY,
+            ]);
+    }
+
+    #[\Override]
+    protected function configurationKey(): string
+    {
+        return 'yiggle_form_wizard';
     }
 }

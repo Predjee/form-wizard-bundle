@@ -9,11 +9,11 @@ import TestMailToolbarAction from './TestMailToolbarAction';
 import { setCommerceEnabled } from './mailVariables';
 
 export function registerMail() {
-  formToolbarActionRegistry.add('yiggle_form_wizard.test_mail', TestMailToolbarAction);
-  formToolbarActionRegistry.add('yiggle_form_wizard.mail_preview', MailPreviewToolbarAction);
+  formToolbarActionRegistry.add('yiggle_hive.test_mail', TestMailToolbarAction);
+  formToolbarActionRegistry.add('yiggle_hive.mail_preview', MailPreviewToolbarAction);
   fieldRegistry.add('fw_mail_subject', MailSubjectField);
   fieldRegistry.add('fw_mail_text', MailTextField);
   ckeditorPluginRegistry.add(MailVariablePlugin);
 
-  initializer.addUpdateConfigHook('yiggle_form_wizard', (config) => setCommerceEnabled(config?.commerceEnabled));
+  initializer.addUpdateConfigHook('yiggle_hive', (config) => setCommerceEnabled(config?.commerceEnabled));
 }

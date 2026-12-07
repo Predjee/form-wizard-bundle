@@ -27,7 +27,7 @@ final readonly class SubmissionPurger
         private WizardFormRepositoryInterface $forms,
         private WizardFileStorageInterface $storage,
         private EntityManagerInterface $em,
-        #[Autowire(param: 'yiggle_form_wizard.retention.months')]
+        #[Autowire(param: 'yiggle_hive.retention.months')]
         private ?int $defaultMonths = null,
         /**
          * @var iterable<SubmissionRecordHoldInterface>

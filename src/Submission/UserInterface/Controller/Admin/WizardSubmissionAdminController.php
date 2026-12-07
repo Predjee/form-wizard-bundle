@@ -172,7 +172,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
             'id' => $submission->getUuid(),
             'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
             'total' => $cents !== null && $cents > 0 ? \sprintf('%s %s', $submission->getCurrency() === 'EUR' ? '€' : $submission->getCurrency(), number_format($cents / 100, 2, ',', '.')) : null,
-            'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+            'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
             'handled' => $submission->getHandledAt() !== null,
             'amount' => $cents,
             'currency' => $submission->getCurrency(),

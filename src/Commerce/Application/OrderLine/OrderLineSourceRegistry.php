@@ -22,7 +22,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  */
 final class OrderLineSourceRegistry implements ResetInterface
 {
-    public const string KINDS_PARAMETER = 'yiggle_form_wizard.order_line_source_kinds';
+    public const string KINDS_PARAMETER = 'yiggle_hive.order_line_source_kinds';
 
     /**
      * @var array<string, array<string, list<SourceLine>>>

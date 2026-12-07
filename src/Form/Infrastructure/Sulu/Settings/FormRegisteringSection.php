@@ -52,19 +52,19 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.settings.registering.title')
-            ->help('yiggle_form_wizard.form.settings.registering.info');
-        $section->switch('limitRegistrations', 'yiggle_form_wizard.form.switches.limit_registrations')->colspan(6);
-        $section->number('maxRegistrations', 'yiggle_form_wizard.form.max_registrations')->colspan(6)
+        $section->title('yiggle_hive.form.settings.registering.title')
+            ->help('yiggle_hive.form.settings.registering.info');
+        $section->switch('limitRegistrations', 'yiggle_hive.form.switches.limit_registrations')->colspan(6);
+        $section->number('maxRegistrations', 'yiggle_hive.form.max_registrations')->colspan(6)
             ->visibleWhen('limitRegistrations')
-            ->help('yiggle_form_wizard.form.max_registrations_info')
+            ->help('yiggle_hive.form.max_registrations_info')
             ->param('min', 1);
-        $section->switch('closeOnDate', 'yiggle_form_wizard.form.switches.close_on_date')->colspan(6);
-        $section->dateTime('openUntil', 'yiggle_form_wizard.form.open_until')->colspan(6)
+        $section->switch('closeOnDate', 'yiggle_hive.form.switches.close_on_date')->colspan(6);
+        $section->dateTime('openUntil', 'yiggle_hive.form.open_until')->colspan(6)
             ->visibleWhen('closeOnDate');
-        $section->richText('closedMessage', 'yiggle_form_wizard.form.closed_message')
+        $section->richText('closedMessage', 'yiggle_hive.form.closed_message')
             ->visibleWhen('limitRegistrations', 'closeOnDate')
-            ->help('yiggle_form_wizard.form.closed_message_info');
+            ->help('yiggle_hive.form.closed_message_info');
     }
 
     /**

@@ -71,7 +71,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
                 'id' => $message->id,
                 'failedAt' => $message->failedAt?->format(\DATE_ATOM),
                 'message' => $this->messageLabel($message, $locale),
-                'form' => $message->submissionUuid !== null ? ($forms[$message->submissionUuid] ?? $this->trans('yiggle_form_wizard.processing.submission_gone', $locale)) : null,
+                'form' => $message->submissionUuid !== null ? ($forms[$message->submissionUuid] ?? $this->trans('yiggle_hive.processing.submission_gone', $locale)) : null,
                 'reference' => $message->submissionUuid,
                 'error' => $message->error,
                 'errorClass' => $message->errorClass,
@@ -101,7 +101,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
         }
 
         return new JsonResponse([
-            'message' => $this->trans('yiggle_form_wizard.processing.retry.queued', $request->getLocale()),
+            'message' => $this->trans('yiggle_hive.processing.retry.queued', $request->getLocale()),
         ]);
     }
 
@@ -118,7 +118,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
                 'id' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'form' => $submission->getForm()->getTitle(),
-                'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+                'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
             ], $items),
             $this->processing->countUnconfirmed(ConfirmationDelivery::TYPES, $before),
         );
@@ -139,8 +139,8 @@ final class ProcessingAdminController extends AbstractController implements Secu
     private function messageLabel(FailedMessage $message, string $locale): string
     {
         return match ($message->messageClass) {
-            ProcessSubmission::class => $this->trans('yiggle_form_wizard.processing.message.confirmation', $locale),
-            SendStatusMail::class => $this->trans('yiggle_form_wizard.processing.message.' . ($message->mailType ?? 'status_mail'), $locale),
+            ProcessSubmission::class => $this->trans('yiggle_hive.processing.message.confirmation', $locale),
+            SendStatusMail::class => $this->trans('yiggle_hive.processing.message.' . ($message->mailType ?? 'status_mail'), $locale),
             default => $message->messageClass,
         };
     }

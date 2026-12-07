@@ -8,13 +8,13 @@ use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Resolves the aggregate root interfaces to the configured models (`yiggle_form_wizard.objects`).
+ * Resolves the aggregate root interfaces to the configured models (`yiggle_hive.objects`).
  *
  * @internal
  */
 final readonly class ResolveTargetEntitiesPass implements CompilerPassInterface
 {
-    public const string PARAMETER = 'yiggle_form_wizard.objects.resolve_target_entities';
+    public const string PARAMETER = 'yiggle_hive.objects.resolve_target_entities';
 
     private const string LISTENER = 'doctrine.orm.listeners.resolve_target_entity';
 

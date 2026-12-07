@@ -47,7 +47,7 @@ final class CountryFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
                 'name' => 'help',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.country.help',
+                    'title' => 'yiggle_hive.form.field.country.help',
                 ],
                 'colspan' => 12,
             ],
@@ -60,7 +60,7 @@ final class CountryFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
         return [
             'required' => FieldConfig::of($config)->bool('required'),
             'preferred_choices' => EuMemberStates::CODES,
-            'placeholder' => $this->translator->trans('yiggle_form_wizard.form.country.select', [], 'yiggle_form_wizard'),
+            'placeholder' => $this->translator->trans('yiggle_hive.form.country.select', [], 'yiggle_hive'),
             'empty_data' => null,
             'attr' => [
                 'autocomplete' => 'country',

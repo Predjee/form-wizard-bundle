@@ -23,9 +23,9 @@ final readonly class CommerceCheck implements SetupCheckInterface
 
     public function __construct(
         private PaymentProviderRegistryInterface $paymentProviders,
-        #[Autowire(param: 'yiggle_form_wizard.payment.mollie.enabled')]
+        #[Autowire(param: 'yiggle_hive.payment.mollie.enabled')]
         private ?bool $mollieEnabled,
-        #[Autowire(param: 'yiggle_form_wizard.payment.mollie.api_key')]
+        #[Autowire(param: 'yiggle_hive.payment.mollie.api_key')]
         private ?string $mollieApiKey,
         #[Autowire(param: 'kernel.debug')]
         private bool $debug,
@@ -41,11 +41,11 @@ final readonly class CommerceCheck implements SetupCheckInterface
 
         $enabled = array_keys($this->paymentProviders->enabled());
         if ($enabled === []) {
-            return [CheckResult::warning(self::LABEL, 'Commerce is enabled but no payment provider is; forms with a price cannot be paid. Configure yiggle_form_wizard.commerce.payment, or set commerce.enabled: false.')];
+            return [CheckResult::warning(self::LABEL, 'Commerce is enabled but no payment provider is; forms with a price cannot be paid. Configure yiggle_hive.commerce.payment, or set commerce.enabled: false.')];
         }
 
         if (! $this->debug && \in_array(FakePaymentProvider::ALIAS, $enabled, true)) {
-            return [CheckResult::error(self::LABEL, 'The fake payment provider is enabled outside debug mode, so visitors can mark payments as paid; set yiggle_form_wizard.commerce.payment.fake.enabled: false.')];
+            return [CheckResult::error(self::LABEL, 'The fake payment provider is enabled outside debug mode, so visitors can mark payments as paid; set yiggle_hive.commerce.payment.fake.enabled: false.')];
         }
 
         if (\in_array(MollieProvider::ALIAS, $enabled, true) && $this->mollieApiKey !== null) {

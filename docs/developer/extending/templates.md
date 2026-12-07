@@ -8,7 +8,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 1. **Class map (recommended).** Add your framework's classes per element; they are appended to the hook classes:
 
    ```yaml
-   yiggle_form_wizard:
+   yiggle_hive:
        theme:
            classes:
                field: 'flex flex-col gap-1.5'
@@ -19,7 +19,7 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
            page_template: 'base.html.twig'   # stand-alone pages (payment retry) render in its "body" block
    ```
 
-   With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_form_wizard.yaml";` and `@source "../../vendor/yiggle/hive-bundle/templates";`.
+   With Tailwind, let it scan the config file and the bundle templates, e.g. `@source "../../config/packages/yiggle_hive.yaml";` and `@source "../../vendor/yiggle/hive-bundle/templates";`.
 2. **Bundle stylesheet.** `assets/styles/form_wizard.css` styles the hook classes with CSS custom properties (`--yw-primary`, `--yw-radius-md`, …) inside the cascade layers `yiggle.tokens`, `yiggle.base` and `yiggle.components`, so unlayered host CSS wins without extra specificity. Import it only if you want the default look; the tokens are listed in [Styling](../../user/styling.md).
 3. **Override small parts.** Override one partial or one form-theme block in `templates/bundles/YiggleHiveBundle/…` instead of copying everything (list below).
 
@@ -94,7 +94,7 @@ sold-out message carries `data-yw-error-summary` and `tabindex="-1"`, so focus m
 both in an override. Other messages use `role="status"` or `role="alert"`.
 
 Editor HTML (success message, step instruction, mail introduction) is stored as entered. In an overridden template,
-render it with `{{ value|sanitize_html('yiggle_form_wizard.admin_html') }}` and never with `raw`; submitted answers
+render it with `{{ value|sanitize_html('yiggle_hive.admin_html') }}` and never with `raw`; submitted answers
 stay auto-escaped.
 
 ## JavaScript contract (keep these when you override)

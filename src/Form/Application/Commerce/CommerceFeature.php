@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Single answer to "does commerce play a part here", so admin, export, mails, webhooks and the
- * frontend hide payment data the same way when `yiggle_form_wizard.commerce.enabled` is false.
+ * frontend hide payment data the same way when `yiggle_hive.commerce.enabled` is false.
  *
  * @internal
  */
@@ -18,7 +18,7 @@ final readonly class CommerceFeature
     public const string DEFAULT_CURRENCY = 'EUR';
 
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.commerce.enabled')]
+        #[Autowire(param: 'yiggle_hive.commerce.enabled')]
         private bool $enabled,
         private ?FormPaymentProfileInterface $profile = null,
     ) {

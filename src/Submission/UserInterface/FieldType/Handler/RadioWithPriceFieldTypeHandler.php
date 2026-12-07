@@ -52,7 +52,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'yesLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.yes_label',
+                    'title' => 'yiggle_hive.form.field.radio_with_price.yes_label',
                 ],
                 'colspan' => 6,
             ],
@@ -60,7 +60,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'noLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.no_label',
+                    'title' => 'yiggle_hive.form.field.radio_with_price.no_label',
                 ],
                 'colspan' => 6,
             ],
@@ -68,7 +68,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'receiptLabelYes',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.receipt.radio.yes_label',
+                    'title' => 'yiggle_hive.form.field.receipt.radio.yes_label',
                 ],
                 'colspan' => 6,
             ],
@@ -76,7 +76,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'receiptLabelNo',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.receipt.radio.no_label',
+                    'title' => 'yiggle_hive.form.field.receipt.radio.no_label',
                 ],
                 'colspan' => 6,
             ],
@@ -84,7 +84,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
                 'name' => 'price',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.radio_with_price.price_cents',
+                    'title' => 'yiggle_hive.form.field.radio_with_price.price_cents',
                 ],
                 'colspan' => 6,
                 'params' => [
@@ -104,8 +104,8 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        $yesLabel = (FieldConfig::of($config)->nullableString('yesLabel') ?? $this->translator->trans('yiggle_form_wizard.form.value.yes', [], 'yiggle_form_wizard'));
-        $noLabel = (FieldConfig::of($config)->nullableString('noLabel') ?? $this->translator->trans('yiggle_form_wizard.form.value.no', [], 'yiggle_form_wizard'));
+        $yesLabel = (FieldConfig::of($config)->nullableString('yesLabel') ?? $this->translator->trans('yiggle_hive.form.value.yes', [], 'yiggle_hive'));
+        $noLabel = (FieldConfig::of($config)->nullableString('noLabel') ?? $this->translator->trans('yiggle_hive.form.value.no', [], 'yiggle_hive'));
 
         return [
             'required' => FieldConfig::of($config)->bool('required'),
@@ -134,10 +134,10 @@ final class RadioWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandle
     public function getReceiptDescription(array $config, mixed $value): ?string
     {
         if ((string) $value === '1') {
-            return FieldConfig::of($config)->nullableString('receiptLabelYes') ?? $this->translator->trans('yiggle_form_wizard.form.receipt.radio_yes', [], 'yiggle_form_wizard');
+            return FieldConfig::of($config)->nullableString('receiptLabelYes') ?? $this->translator->trans('yiggle_hive.form.receipt.radio_yes', [], 'yiggle_hive');
         }
         if ((string) $value === '0') {
-            return FieldConfig::of($config)->nullableString('receiptLabelNo') ?? $this->translator->trans('yiggle_form_wizard.form.receipt.radio_no', [], 'yiggle_form_wizard');
+            return FieldConfig::of($config)->nullableString('receiptLabelNo') ?? $this->translator->trans('yiggle_hive.form.receipt.radio_no', [], 'yiggle_hive');
         }
         return null;
     }

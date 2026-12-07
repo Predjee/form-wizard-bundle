@@ -34,7 +34,7 @@ final readonly class ReceiptTriggerDecider
      */
     public function withReceiptTriggerAttr(array $attr): array
     {
-        $action = 'change->yiggle--form-wizard-bundle--receipt-trigger#update input->yiggle--form-wizard-bundle--receipt-trigger#update';
+        $action = 'change->yiggle--hive-bundle--receipt-trigger#update input->yiggle--hive-bundle--receipt-trigger#update';
 
         $existing = (string) ($attr['data-action'] ?? '');
 

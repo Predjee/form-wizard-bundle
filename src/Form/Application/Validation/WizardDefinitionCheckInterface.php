@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 #[AutoconfigureTag(self::TAG)]
 interface WizardDefinitionCheckInterface
 {
-    public const string TAG = 'yiggle_form_wizard.definition_check';
+    public const string TAG = 'yiggle_hive.definition_check';
 
     /**
      * @param bool $hasPrices whether any field of the form can add to the price

@@ -44,9 +44,9 @@ final readonly class MessengerCheck implements SetupCheckInterface
         private WorkerHeartbeatInterface $heartbeat,
         #[Autowire(param: SetupCheckParameters::MESSENGER_ROUTING)]
         private array $routing,
-        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private string $queueTransport,
-        #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
         private string $failureTransport,
         private ClockInterface $clock = new NativeClock(),
     ) {
@@ -66,7 +66,7 @@ final readonly class MessengerCheck implements SetupCheckInterface
             fn (string $name): bool => ! $this->receivers->has($name),
         ));
         if ($missing !== []) {
-            return CheckResult::error($label, \sprintf('Transport(s) "%s" not found; define them in framework.messenger.transports or set yiggle_form_wizard.processing.queue_transport / failure_transport.', implode('", "', $missing)));
+            return CheckResult::error($label, \sprintf('Transport(s) "%s" not found; define them in framework.messenger.transports or set yiggle_hive.processing.queue_transport / failure_transport.', implode('", "', $missing)));
         }
 
         foreach ([$this->queueTransport, $this->failureTransport] as $name) {

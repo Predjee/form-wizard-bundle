@@ -28,9 +28,9 @@ final readonly class DiscountCodeCheck
         private DiscountResolver $discounts,
         private AttemptLimiter $limiter,
         private RequestStack $requestStack,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.max_discount_attempts')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.max_discount_attempts')]
         private int $maxAttempts = 10,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.interval')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.interval')]
         private int $interval = 3600,
     ) {
     }

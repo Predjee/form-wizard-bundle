@@ -1,5 +1,5 @@
 {
-  "name": "@yiggle/form-wizard-bundle",
+  "name": "@yiggle/hive-bundle",
   "description": "Yiggle Form Wizard Bundle with Sulu Admin integration",
   "license": "MIT",
   "peerDependencies": {

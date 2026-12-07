@@ -124,7 +124,7 @@ final class FormSettingsSwitchesTest extends TestCase
             self::fail('A switch that is on without a value must be rejected.');
         } catch (InvalidWizardDefinition $exception) {
             self::assertSame($property, $exception->property);
-            self::assertSame('yiggle_form_wizard.form.switch_errors.' . $property, $exception->getMessage());
+            self::assertSame('yiggle_hive.form.switch_errors.' . $property, $exception->getMessage());
         }
     }
 

@@ -2,8 +2,8 @@
     {
         "name": "payment",
         "kind": "section",
-        "label": "yiggle_form_wizard.commerce.payment.title",
-        "description": "yiggle_form_wizard.commerce.payment.info",
+        "label": "yiggle_hive.commerce.payment.title",
+        "description": "yiggle_hive.commerce.payment.info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -11,7 +11,7 @@
             {
                 "name": "paymentMode",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.payment.visitors",
+                "label": "yiggle_hive.commerce.payment.visitors",
                 "description": null,
                 "colspan": 4,
                 "visibleCondition": null,
@@ -34,13 +34,13 @@
                                 "name": "none",
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.commerce.payment.do_not_pay"
+                                "title": "yiggle_hive.commerce.payment.do_not_pay"
                             },
                             {
                                 "name": "required",
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.commerce.payment.pay"
+                                "title": "yiggle_hive.commerce.payment.pay"
                             }
                         ],
                         "title": null
@@ -51,8 +51,8 @@
             {
                 "name": "fixedAmount",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.payment.amount",
-                "description": "yiggle_form_wizard.commerce.payment.amount_info",
+                "label": "yiggle_hive.commerce.payment.amount",
+                "description": "yiggle_hive.commerce.payment.amount_info",
                 "colspan": 4,
                 "visibleCondition": "paymentMode != \"none\"",
                 "disabledCondition": null,
@@ -65,7 +65,7 @@
             {
                 "name": "paymentProvider",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.payment.provider",
+                "label": "yiggle_hive.commerce.payment.provider",
                 "description": null,
                 "colspan": 4,
                 "visibleCondition": "paymentMode != \"none\"",
@@ -86,7 +86,7 @@
             {
                 "name": "currency",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.currency",
+                "label": "yiggle_hive.commerce.currency",
                 "description": null,
                 "colspan": 4,
                 "visibleCondition": "paymentMode != \"none\"",
@@ -162,7 +162,7 @@
             {
                 "name": "showReceipt",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.show_receipt",
+                "label": "yiggle_hive.commerce.show_receipt",
                 "description": null,
                 "colspan": 8,
                 "visibleCondition": null,
@@ -178,8 +178,8 @@
     {
         "name": "payment_texts",
         "kind": "section",
-        "label": "yiggle_form_wizard.commerce.payment_texts.title",
-        "description": "yiggle_form_wizard.commerce.payment_texts.info",
+        "label": "yiggle_hive.commerce.payment_texts.title",
+        "description": "yiggle_hive.commerce.payment_texts.info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -239,7 +239,7 @@
             {
                 "name": "paymentPendingTitle",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.payment_pending_title",
+                "label": "yiggle_hive.commerce.payment_pending_title",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_texts == true",
@@ -253,7 +253,7 @@
             {
                 "name": "paymentPendingText",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.payment_pending_text",
+                "label": "yiggle_hive.commerce.payment_pending_text",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_texts == true",
@@ -267,7 +267,7 @@
             {
                 "name": "paymentFailedTitle",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.payment_failed_title",
+                "label": "yiggle_hive.commerce.payment_failed_title",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_texts == true",
@@ -281,7 +281,7 @@
             {
                 "name": "paymentFailedText",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.payment_failed_text",
+                "label": "yiggle_hive.commerce.payment_failed_text",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_texts == true",
@@ -297,8 +297,8 @@
     {
         "name": "payment_mails",
         "kind": "section",
-        "label": "yiggle_form_wizard.form.email.section_payment",
-        "description": "yiggle_form_wizard.form.email.section_payment_info",
+        "label": "yiggle_hive.form.email.section_payment",
+        "description": "yiggle_hive.form.email.section_payment_info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -394,7 +394,7 @@
             {
                 "name": "failedMailEnabled",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.payment_failed_mail",
+                "label": "yiggle_hive.form.email.payment_failed_mail",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true",
@@ -408,8 +408,8 @@
             {
                 "name": "failedMailSubject",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.status_subject",
-                "description": "yiggle_form_wizard.form.email.status_subject_info",
+                "label": "yiggle_hive.form.email.status_subject",
+                "description": "yiggle_hive.form.email.status_subject_info",
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true && (failedMailEnabled == true)",
                 "disabledCondition": null,
@@ -422,8 +422,8 @@
             {
                 "name": "failedMailText",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.status_text",
-                "description": "yiggle_form_wizard.form.email.status_text_info",
+                "label": "yiggle_hive.form.email.status_text",
+                "description": "yiggle_hive.form.email.status_text_info",
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true && (failedMailEnabled == true)",
                 "disabledCondition": null,
@@ -436,7 +436,7 @@
             {
                 "name": "reminderMailEnabled",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.payment_reminder_mail",
+                "label": "yiggle_hive.form.email.payment_reminder_mail",
                 "description": null,
                 "colspan": 6,
                 "visibleCondition": "_open_commerce_payment_mails == true",
@@ -450,7 +450,7 @@
             {
                 "name": "reminderMailAfterHours",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.payment_reminder_after",
+                "label": "yiggle_hive.form.email.payment_reminder_after",
                 "description": null,
                 "colspan": 6,
                 "visibleCondition": "_open_commerce_payment_mails == true && (reminderMailEnabled == true)",
@@ -464,8 +464,8 @@
             {
                 "name": "reminderMailSubject",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.status_subject",
-                "description": "yiggle_form_wizard.form.email.status_subject_info",
+                "label": "yiggle_hive.form.email.status_subject",
+                "description": "yiggle_hive.form.email.status_subject_info",
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true && (reminderMailEnabled == true)",
                 "disabledCondition": null,
@@ -478,8 +478,8 @@
             {
                 "name": "reminderMailText",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.status_text",
-                "description": "yiggle_form_wizard.form.email.status_text_info",
+                "label": "yiggle_hive.form.email.status_text",
+                "description": "yiggle_hive.form.email.status_text_info",
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true && (reminderMailEnabled == true)",
                 "disabledCondition": null,
@@ -492,7 +492,7 @@
             {
                 "name": "refundedMailEnabled",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.payment_refunded_mail",
+                "label": "yiggle_hive.form.email.payment_refunded_mail",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true",
@@ -506,8 +506,8 @@
             {
                 "name": "refundedMailSubject",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.status_subject",
-                "description": "yiggle_form_wizard.form.email.status_subject_info",
+                "label": "yiggle_hive.form.email.status_subject",
+                "description": "yiggle_hive.form.email.status_subject_info",
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true && (refundedMailEnabled == true)",
                 "disabledCondition": null,
@@ -520,8 +520,8 @@
             {
                 "name": "refundedMailText",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.email.status_text",
-                "description": "yiggle_form_wizard.form.email.refund_text_info",
+                "label": "yiggle_hive.form.email.status_text",
+                "description": "yiggle_hive.form.email.refund_text_info",
                 "colspan": 12,
                 "visibleCondition": "_open_commerce_payment_mails == true && (refundedMailEnabled == true)",
                 "disabledCondition": null,
@@ -536,8 +536,8 @@
     {
         "name": "discount_codes",
         "kind": "section",
-        "label": "yiggle_form_wizard.commerce.discount_codes.title",
-        "description": "yiggle_form_wizard.commerce.discount_codes.section_info",
+        "label": "yiggle_hive.commerce.discount_codes.title",
+        "description": "yiggle_hive.commerce.discount_codes.section_info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -579,7 +579,7 @@
             {
                 "name": "discountCodesEnabled",
                 "kind": "field",
-                "label": "yiggle_form_wizard.commerce.discount_codes_enabled",
+                "label": "yiggle_hive.commerce.discount_codes_enabled",
                 "description": null,
                 "colspan": 8,
                 "visibleCondition": "_open_commerce_discount_codes == true",
@@ -605,13 +605,13 @@
                     {
                         "name": "view",
                         "type": "string",
-                        "value": "yiggle_form_wizard.discount_codes_list",
+                        "value": "yiggle_hive.discount_codes_list",
                         "title": null
                     },
                     {
                         "name": "label",
                         "type": "string",
-                        "value": "yiggle_form_wizard.commerce.discount_codes.manage",
+                        "value": "yiggle_hive.commerce.discount_codes.manage",
                         "title": null
                     }
                 ],

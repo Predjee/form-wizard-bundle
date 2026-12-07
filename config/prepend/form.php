@@ -33,7 +33,7 @@ return static function (ContainerBuilder $builder): void {
             'admin' => [
                 'resources' => [
                     FormAdminKeys::RESOURCE_KEY => [
-                        'name' => 'yiggle_form_wizard.form.forms',
+                        'name' => 'yiggle_hive.form.forms',
                         'icon' => 'su-forms',
                         'route' => [
                             'name' => FormAdminKeys::EDIT_VIEW,
@@ -64,8 +64,8 @@ return static function (ContainerBuilder $builder): void {
                             'list_key' => FormAdminKeys::LIST_KEY,
                             'display_properties' => ['title'],
                             'icon' => 'su-forms',
-                            'label' => 'yiggle_form_wizard.commerce.discount_codes.forms_label',
-                            'overlay_title' => 'yiggle_form_wizard.select_form',
+                            'label' => 'yiggle_hive.commerce.discount_codes.forms_label',
+                            'overlay_title' => 'yiggle_hive.select_form',
                         ],
                     ],
                 ],
@@ -87,8 +87,8 @@ return static function (ContainerBuilder $builder): void {
                             'list_key' => 'fw_forms_list',
                             'display_properties' => ['title'],
                             'icon' => 'su-forms',
-                            'overlay_title' => 'yiggle_form_wizard.select_form',
-                            'empty_text' => 'yiggle_form_wizard.no_form_selected',
+                            'overlay_title' => 'yiggle_hive.select_form',
+                            'empty_text' => 'yiggle_hive.no_form_selected',
                         ],
                     ],
                 ],
@@ -102,7 +102,7 @@ return static function (ContainerBuilder $builder): void {
                 ],
                 // Read by Sulu's permissions tab (ADR 006).
                 'security_context' => FormAdminPermissions::SECURITY_CONTEXT,
-                'security_class' => '%yiggle_form_wizard.model.form.class%',
+                'security_class' => '%yiggle_hive.model.form.class%',
             ],
         ],
     ]);

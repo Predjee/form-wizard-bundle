@@ -55,12 +55,12 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->colspan(6)->title('yiggle_form_wizard.form.settings.advanced.title')
-            ->help('yiggle_form_wizard.form.settings.advanced.info')
+        $section->colspan(6)->title('yiggle_hive.form.settings.advanced.title')
+            ->help('yiggle_hive.form.settings.advanced.info')
             ->collapsed();
-        $section->singleSelect('renderVariant', 'yiggle_form_wizard.form.render_variant')
+        $section->singleSelect('renderVariant', 'yiggle_hive.form.render_variant')
             ->choicesFrom(RenderVariantProviderValuesProvider::class);
-        $section->text('submitLabel', 'yiggle_form_wizard.form.submit_label');
+        $section->text('submitLabel', 'yiggle_hive.form.submit_label');
     }
 
     #[\Override]
@@ -77,7 +77,7 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
     {
         $button = trim($form->getCompletionMessages()->getSubmitLabel() ?? '');
 
-        return new SettingsSummary('yiggle_form_wizard.form.settings.advanced.summary', [
+        return new SettingsSummary('yiggle_hive.form.settings.advanced.summary', [
             'variant' => $form->getRenderVariant()->value,
             'button' => $button === '' ? 'standard' : 'own',
             'label' => $button,

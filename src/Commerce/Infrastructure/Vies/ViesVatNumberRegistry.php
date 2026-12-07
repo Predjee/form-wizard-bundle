@@ -44,9 +44,9 @@ final readonly class ViesVatNumberRegistry implements VatNumberRegistryInterface
         private CacheItemPoolInterface $cache,
         private AttemptLimiter $limiter,
         private RequestStack $requestStack,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.max_vat_checks')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.max_vat_checks')]
         private int $maxChecks = 10,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.interval')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.interval')]
         private int $interval = 3600,
         private LoggerInterface $logger = new NullLogger(),
     ) {

@@ -24,7 +24,7 @@ final readonly class ShopSettingsSummaries
 
     public const array SECTIONS = [self::BUSINESS, self::VAT, self::INVOICES];
 
-    private const string KEY = 'yiggle_form_wizard.commerce.shop_settings.';
+    private const string KEY = 'yiggle_hive.commerce.shop_settings.';
 
     public function __construct(
         private ClockInterface $clock,

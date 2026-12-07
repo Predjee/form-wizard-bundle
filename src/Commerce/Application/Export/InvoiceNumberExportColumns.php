@@ -19,7 +19,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
  */
 final readonly class InvoiceNumberExportColumns implements SubmissionExportColumnsInterface
 {
-    private const string DOMAIN = 'yiggle_form_wizard';
+    private const string DOMAIN = 'yiggle_hive';
 
     public function __construct(
         private InvoiceRepositoryInterface $invoices,

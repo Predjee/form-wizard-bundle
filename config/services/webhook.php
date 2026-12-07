@@ -13,7 +13,7 @@ use Yiggle\Hive\Webhook\Infrastructure\Doctrine\WebhookAttemptRepository;
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{enable_sulu: bool} $config */
-    $config = $builder->getParameter('yiggle_form_wizard.config');
+    $config = $builder->getParameter('yiggle_hive.config');
 
     $services = $container->services();
 

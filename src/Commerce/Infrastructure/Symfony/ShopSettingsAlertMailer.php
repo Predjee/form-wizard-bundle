@@ -19,14 +19,14 @@ use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
  */
 final readonly class ShopSettingsAlertMailer implements ShopSettingsAlertInterface
 {
-    private const string KEY = 'yiggle_form_wizard.commerce.shop_settings.alert.';
+    private const string KEY = 'yiggle_hive.commerce.shop_settings.alert.';
 
     public function __construct(
         private MailerInterface $mailer,
         private TranslatorInterface $translator,
-        #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_email')]
+        #[Autowire(param: 'yiggle_hive.notifiers.email.default_from_email')]
         private string $fromEmail,
-        #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_name')]
+        #[Autowire(param: 'yiggle_hive.notifiers.email.default_from_name')]
         private string $fromName,
     ) {
     }

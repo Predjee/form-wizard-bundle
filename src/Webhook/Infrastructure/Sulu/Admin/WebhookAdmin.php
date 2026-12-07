@@ -69,7 +69,7 @@ final class WebhookAdmin extends Admin
         foreach (self::LEGACY_VIEWS as $view => $path) {
             $viewCollection->add(
                 $this->viewBuilderFactory
-                    ->createViewBuilder($view, $path, 'yiggle_form_wizard.redirect')
+                    ->createViewBuilder($view, $path, 'yiggle_hive.redirect')
                     ->setOption('view', FormAdminKeys::SETTINGS_VIEW)
             );
         }

@@ -32,7 +32,7 @@ final class PaymentRetryController extends AbstractController
     public function __construct(
         private readonly WizardSubmissionRepositoryInterface $submissions,
         private readonly WizardPaymentInitiatorInterface $paymentInitiator,
-        #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
+        #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
         private readonly LoggerInterface $logger,
         private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,

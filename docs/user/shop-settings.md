@@ -6,7 +6,7 @@
 
 The shop settings say who sells: they appear on invoices and receipts and decide which VAT you charge. They apply to
 every form and every webspace. Open them under *Yiggle Form Wizard > Shop settings*. The menu item is there when
-payments are switched on (`yiggle_form_wizard.commerce.enabled`) and your role has the *Payment* permission in
+payments are switched on (`yiggle_hive.commerce.enabled`) and your role has the *Payment* permission in
 *Settings > User roles*: *View* to read them, *Edit* to change them.
 
 Each part opens with a click and shows a one-line summary while closed. Save with the button in the toolbar.
@@ -100,4 +100,4 @@ When the **bank account**, the **VAT number**, the **VAT status**, the **VAT num
 changes, both the old and the new address get the message. If nobody in your organisation made the change, check the
 shop settings and your user accounts straight away.
 
-The mail goes out from the sender in `yiggle_form_wizard.notifiers.email` (see [Configuration](configuration.md)).
+The mail goes out from the sender in `yiggle_hive.notifiers.email` (see [Configuration](configuration.md)).

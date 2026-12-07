@@ -20,7 +20,7 @@ final readonly class InvoiceRecordHold implements SubmissionRecordHoldInterface
     public function __construct(
         private InvoiceRepositoryInterface $invoices,
         private ClockInterface $clock,
-        #[Autowire(param: 'yiggle_form_wizard.commerce.invoices.keep_years')]
+        #[Autowire(param: 'yiggle_hive.commerce.invoices.keep_years')]
         private int $keepYears = 7,
     ) {
     }

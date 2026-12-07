@@ -13,7 +13,7 @@ namespace Yiggle\Hive\Submission\Application\Flow;
 final class SubmittedDataRejected extends \RuntimeException
 {
     /**
-     * @param string $translationKey message for the visitor, in the `yiggle_form_wizard` domain
+     * @param string $translationKey message for the visitor, in the `yiggle_hive` domain
      */
     public function __construct(
         public readonly string $translationKey,

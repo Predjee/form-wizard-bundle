@@ -22,7 +22,7 @@ return static function (ContainerConfigurator $container): void {
     $services->load('Yiggle\\Hive\\Shared\\', '../../src/Shared/')
         ->exclude([__DIR__ . '/../../src/Shared/Infrastructure/Symfony/DependencyInjection/']);
 
-    $services->set('yiggle_form_wizard.uri_signer', UriSigner::class)
+    $services->set('yiggle_hive.uri_signer', UriSigner::class)
         ->args([param('kernel.secret'), 'fw_sig']);
 
     $services->get(FormWizardRouteLoader::class)->tag('routing.loader');

@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
- * Default repository of the configured form model (`yiggle_form_wizard.objects.form`).
+ * Default repository of the configured form model (`yiggle_hive.objects.form`).
  *
  * @extends ServiceEntityRepository<BaseWizardForm>
  *
@@ -28,7 +28,7 @@ class WizardFormRepository extends ServiceEntityRepository implements WizardForm
      */
     public function __construct(
         ManagerRegistry $registry,
-        #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
+        #[Autowire(param: 'yiggle_hive.model.form.class')]
         string $entityClass,
     ) {
         parent::__construct($registry, $entityClass);

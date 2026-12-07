@@ -23,7 +23,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  */
 final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface
 {
-    private const string PREFIX = 'yiggle_form_wizard.commerce.customers.';
+    private const string PREFIX = 'yiggle_hive.commerce.customers.';
 
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,

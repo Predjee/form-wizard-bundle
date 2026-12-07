@@ -154,6 +154,6 @@ final class RefundCalculatorTest extends TestCase
     private function expectRefusal(string $reason): void
     {
         $this->expectException(RefundNotPossible::class);
-        $this->expectExceptionMessage('yiggle_form_wizard.commerce.refund.errors.' . $reason);
+        $this->expectExceptionMessage('yiggle_hive.commerce.refund.errors.' . $reason);
     }
 }

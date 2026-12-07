@@ -25,15 +25,15 @@ final readonly class SpamGuard
         private AttemptLimiter $limiter,
         #[Autowire(param: 'kernel.secret')]
         private string $secret,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.honeypot')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.honeypot')]
         private bool $honeypot = true,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.min_seconds')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.min_seconds')]
         private int $minSeconds = 3,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.max_completions')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.max_completions')]
         private int $maxCompletions = 20,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.interval')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.interval')]
         private int $interval = 3600,
-        #[Autowire(param: 'yiggle_form_wizard.spam_protection.max_previews')]
+        #[Autowire(param: 'yiggle_hive.spam_protection.max_previews')]
         private int $maxPreviews = 600,
     ) {
     }

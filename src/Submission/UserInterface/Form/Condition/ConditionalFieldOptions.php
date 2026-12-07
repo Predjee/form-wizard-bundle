@@ -62,8 +62,8 @@ final readonly class ConditionalFieldOptions
 
                 foreach ($chosen as $item) {
                     if (\is_scalar($item) && \in_array((string) $item, $hidden, true)) {
-                        $context->buildViolation('yiggle_form_wizard.submission.validation.option_unavailable')
-                            ->setTranslationDomain('yiggle_form_wizard')
+                        $context->buildViolation('yiggle_hive.submission.validation.option_unavailable')
+                            ->setTranslationDomain('yiggle_hive')
                             ->addViolation();
 
                         return;

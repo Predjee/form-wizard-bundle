@@ -15,21 +15,21 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final class NumberRangeConstraint
 {
-    private const string DOMAIN = 'yiggle_form_wizard';
+    private const string DOMAIN = 'yiggle_hive';
 
     public static function create(TranslatorInterface $translator, int|float|null $min, int|float|null $max): Assert\Range
     {
         if ($min !== null && $max !== null) {
             return new Assert\Range(
-                notInRangeMessage: $translator->trans('yiggle_form_wizard.form.validation.range.between', [], self::DOMAIN),
+                notInRangeMessage: $translator->trans('yiggle_hive.form.validation.range.between', [], self::DOMAIN),
                 min: $min,
                 max: $max,
             );
         }
 
         return new Assert\Range(
-            minMessage: $translator->trans('yiggle_form_wizard.form.validation.range.min', [], self::DOMAIN) . ' {{ limit }}',
-            maxMessage: $translator->trans('yiggle_form_wizard.form.validation.range.max', [], self::DOMAIN) . ' {{ limit }}',
+            minMessage: $translator->trans('yiggle_hive.form.validation.range.min', [], self::DOMAIN) . ' {{ limit }}',
+            maxMessage: $translator->trans('yiggle_hive.form.validation.range.max', [], self::DOMAIN) . ' {{ limit }}',
             min: $min,
             max: $max,
         );

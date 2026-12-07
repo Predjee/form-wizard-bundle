@@ -18,7 +18,7 @@ final readonly class WizardFormFactory implements WizardFormFactoryInterface
      * @param class-string<BaseWizardForm> $modelClass
      */
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
+        #[Autowire(param: 'yiggle_hive.model.form.class')]
         private string $modelClass,
     ) {
     }

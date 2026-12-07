@@ -54,7 +54,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'presentation',
                 'type' => 'single_select',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.choice.presentation',
+                    'title' => 'yiggle_hive.form.field.choice.presentation',
                 ],
                 'colspan' => 4,
                 'params' => [
@@ -78,7 +78,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'multiple',
                 'type' => 'checkbox',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.choice.multiple',
+                    'title' => 'yiggle_hive.form.field.choice.multiple',
                     'type' => 'toggler',
                 ],
                 'colspan' => 4,
@@ -87,7 +87,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'receiptLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.receipt.label',
+                    'title' => 'yiggle_hive.form.field.receipt.label',
                 ],
                 'colspan' => 4,
             ],
@@ -95,12 +95,12 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                 'name' => 'options',
                 'type' => 'block',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.choice.options_with_price',
+                    'title' => 'yiggle_hive.form.field.choice.options_with_price',
                 ],
                 'types' => [
                     'option' => [
                         'meta' => [
-                            'title' => 'yiggle_form_wizard.form.field.choice.option',
+                            'title' => 'yiggle_hive.form.field.choice.option',
                         ],
                         'properties' => [
                             [
@@ -121,7 +121,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                                 'mandatory' => false,
                                 'colspan' => 4,
                                 'meta' => [
-                                    'title' => 'yiggle_form_wizard.form.field.choice.price',
+                                    'title' => 'yiggle_hive.form.field.choice.price',
                                 ],
                                 'params' => [
                                     [
@@ -141,7 +141,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
                                 'mandatory' => false,
                                 'colspan' => 4,
                                 'meta' => [
-                                    'title' => 'yiggle_form_wizard.form.field.choice.capacity',
+                                    'title' => 'yiggle_hive.form.field.choice.capacity',
                                 ],
                                 'params' => [
                                     [
@@ -176,9 +176,9 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
             'multiple' => $settings->bool('multiple'),
             'expanded' => $settings->string('presentation', 'select') === 'radio',
             'placeholder' => $this->translator->trans(
-                'yiggle_form_wizard.form.choice.select_option',
+                'yiggle_hive.form.choice.select_option',
                 [],
-                'yiggle_form_wizard'
+                'yiggle_hive'
             ),
             'empty_data' => null,
         ];

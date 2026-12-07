@@ -27,7 +27,7 @@ return static function (ContainerBuilder $builder): void {
             'admin' => [
                 'resources' => [
                     CommerceAdminKeys::RESOURCE_KEY_INVOICES => [
-                        'name' => 'yiggle_form_wizard.commerce.invoice.search_resource',
+                        'name' => 'yiggle_hive.commerce.invoice.search_resource',
                         'icon' => 'su-euro',
                         'route' => [
                             'name' => SubmissionAdminKeys::INBOX_VIEW,

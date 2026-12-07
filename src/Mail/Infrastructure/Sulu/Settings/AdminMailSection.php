@@ -69,32 +69,32 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.email.section_admin')
-            ->help('yiggle_form_wizard.form.email.section_admin_info');
-        $section->switch('sendAdminMails', 'yiggle_form_wizard.form.switches.send_admin_mails');
+        $section->title('yiggle_hive.form.email.section_admin')
+            ->help('yiggle_hive.form.email.section_admin_info');
+        $section->switch('sendAdminMails', 'yiggle_hive.form.switches.send_admin_mails');
 
         $fieldTypes = json_encode($this->conditionFieldTypes->all(), \JSON_THROW_ON_ERROR);
-        $section->blocks('receivers', 'yiggle_form_wizard.form.email.receivers')
-            ->help('yiggle_form_wizard.form.email.receivers_info')
+        $section->blocks('receivers', 'yiggle_hive.form.email.receivers')
+            ->help('yiggle_hive.form.email.receivers_info')
             ->blockType('receiver', null, static function (SettingsBlockType $receiver) use ($fieldTypes): void {
-                $receiver->singleSelect('receiverType', 'yiggle_form_wizard.form.email.receiver_type')->required()->colspan(4)
+                $receiver->singleSelect('receiverType', 'yiggle_hive.form.email.receiver_type')->required()->colspan(4)
                     ->choices([
-                        'to' => 'yiggle_form_wizard.form.email.choices.to',
-                        'cc' => 'yiggle_form_wizard.form.email.choices.cc',
-                        'bcc' => 'yiggle_form_wizard.form.email.choices.bcc',
+                        'to' => 'yiggle_hive.form.email.choices.to',
+                        'cc' => 'yiggle_hive.form.email.choices.cc',
+                        'bcc' => 'yiggle_hive.form.email.choices.bcc',
                     ]);
-                $receiver->email('email', 'yiggle_form_wizard.form.email.receiver_email')->required()->colspan(4);
-                $receiver->text('name', 'yiggle_form_wizard.form.email.receiver_name')->colspan(4);
-                $receiver->field('conditions', 'fw_condition', 'yiggle_form_wizard.form.condition.receiver_title')
+                $receiver->email('email', 'yiggle_hive.form.email.receiver_email')->required()->colspan(4);
+                $receiver->text('name', 'yiggle_hive.form.email.receiver_name')->colspan(4);
+                $receiver->field('conditions', 'fw_condition', 'yiggle_hive.form.condition.receiver_title')
                     ->param('field_types', $fieldTypes)
                     ->param('scope', 'receiver');
             });
 
-        $section->field('subject', 'fw_mail_subject', 'yiggle_form_wizard.form.email.subject_admin');
-        $section->field('mailTextAdmin', 'fw_mail_text', 'yiggle_form_wizard.form.email.admin_email_text');
-        $section->checkbox('includeFormCopyInAdminMail', 'yiggle_form_wizard.form.email.include_copy_admin')->colspan(6);
+        $section->field('subject', 'fw_mail_subject', 'yiggle_hive.form.email.subject_admin');
+        $section->field('mailTextAdmin', 'fw_mail_text', 'yiggle_hive.form.email.admin_email_text');
+        $section->checkbox('includeFormCopyInAdminMail', 'yiggle_hive.form.email.include_copy_admin')->colspan(6);
         if ($this->commerce->isEnabled()) {
-            $section->checkbox('includeReceiptInAdminMail', 'yiggle_form_wizard.form.email.include_receipt')->colspan(6);
+            $section->checkbox('includeReceiptInAdminMail', 'yiggle_hive.form.email.include_receipt')->colspan(6);
         }
     }
 
@@ -155,7 +155,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface
         $values = new SettingsPayload($row);
         $email = $values->string('email') ?? '';
         if ($this->validator->validate($email, [new NotBlank(), new Email()])->count() > 0) {
-            throw InvalidWizardDefinition::forSetting('receivers', 'yiggle_form_wizard.form.email.receiver_email_invalid');
+            throw InvalidWizardDefinition::forSetting('receivers', 'yiggle_hive.form.email.receiver_email_invalid');
         }
 
         $receiver = [

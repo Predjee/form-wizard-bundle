@@ -52,7 +52,7 @@ final readonly class CompletionOutcome
     /**
      * A data processor refused the answers; the visitor can change them.
      *
-     * @param string $translationKey in the `yiggle_form_wizard` domain
+     * @param string $translationKey in the `yiggle_hive` domain
      */
     public static function rejected(string $translationKey): self
     {

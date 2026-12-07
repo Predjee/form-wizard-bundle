@@ -1,3 +1,3 @@
 fw_website_api:
   resource: website
-  type: yiggle_form_wizard
+  type: yiggle_hive

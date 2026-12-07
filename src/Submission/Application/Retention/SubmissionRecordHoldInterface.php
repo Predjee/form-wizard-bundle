@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionRecordHoldInterface
 {
-    public const string TAG = 'yiggle_form_wizard.submission_record_hold';
+    public const string TAG = 'yiggle_hive.submission_record_hold';
 
     public function holds(WizardSubmissionInterface $submission): bool;
 }

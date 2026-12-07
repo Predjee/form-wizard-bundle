@@ -18,7 +18,7 @@ final readonly class MailBrandingResolver
     public const string DEFAULT_COLOR = '#0f172a';
 
     /**
-     * Default design tokens of the mail template. Hosts set their own under yiggle_form_wizard.mail.theme,
+     * Default design tokens of the mail template. Hosts set their own under yiggle_hive.mail.theme,
      * so the mail follows their design system without overriding the template.
      */
     public const array THEME = [
@@ -39,17 +39,17 @@ final readonly class MailBrandingResolver
 
     public function __construct(
         private MailTemplateRegistry $templates,
-        #[Autowire(param: 'yiggle_form_wizard.mail.brand_color')]
+        #[Autowire(param: 'yiggle_hive.mail.brand_color')]
         private string $brandColor = self::DEFAULT_COLOR,
-        #[Autowire(param: 'yiggle_form_wizard.mail.logo_url')]
+        #[Autowire(param: 'yiggle_hive.mail.logo_url')]
         private ?string $logoUrl = null,
-        #[Autowire(param: 'yiggle_form_wizard.mail.footer_text')]
+        #[Autowire(param: 'yiggle_hive.mail.footer_text')]
         private ?string $footerText = null,
         private ?MailLogoUrlResolverInterface $logoUrls = null,
         /**
          * @var array<string, mixed>
          */
-        #[Autowire(param: 'yiggle_form_wizard.mail.theme')]
+        #[Autowire(param: 'yiggle_hive.mail.theme')]
         private array $theme = [],
     ) {
     }

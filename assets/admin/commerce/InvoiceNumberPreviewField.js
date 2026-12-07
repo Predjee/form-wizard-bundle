@@ -26,9 +26,9 @@ function InvoiceNumberPreviewField({ formInspector }) {
     'p',
     { style: styles.preview, 'aria-live': 'polite' },
     number === null
-      ? translate('yiggle_form_wizard.commerce.shop_settings.invoices.preview_invalid')
+      ? translate('yiggle_hive.commerce.shop_settings.invoices.preview_invalid')
       : [
-        translate('yiggle_form_wizard.commerce.shop_settings.invoices.preview'),
+        translate('yiggle_hive.commerce.shop_settings.invoices.preview'),
         ' ',
         React.createElement('span', { key: 'number', style: styles.number }, number),
       ],

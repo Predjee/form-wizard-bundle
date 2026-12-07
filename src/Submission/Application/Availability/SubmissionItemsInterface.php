@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionItemsInterface
 {
-    public const string TAG = 'yiggle_form_wizard.submission_items';
+    public const string TAG = 'yiggle_hive.submission_items';
 
     /**
      * Units by item reference.

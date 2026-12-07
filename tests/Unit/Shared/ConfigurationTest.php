@@ -38,7 +38,7 @@ final class ConfigurationTest extends TestCase
     #[IgnoreDeprecations]
     public function testTheDeprecatedBlockEditorCanStillBeChosen(): void
     {
-        $this->expectUserDeprecationMessageMatches('/"blocks" value of "yiggle_form_wizard\.admin\.form_editor" is deprecated/');
+        $this->expectUserDeprecationMessageMatches('/"blocks" value of "yiggle_hive\.admin\.form_editor" is deprecated/');
 
         self::assertSame('blocks', $this->process([
             'admin' => [
@@ -50,7 +50,7 @@ final class ConfigurationTest extends TestCase
     #[IgnoreDeprecations]
     public function testRecipe02PaymentUnderNotifiersMovesToCommerce(): void
     {
-        $this->expectUserDeprecationMessage('Since yiggle/form-wizard-bundle 0.5: The "yiggle_form_wizard.notifiers.payment" option is deprecated, move it to "yiggle_form_wizard.commerce.payment"; it will be removed in 0.6.');
+        $this->expectUserDeprecationMessage('Since yiggle/hive-bundle 0.5: The "yiggle_hive.notifiers.payment" option is deprecated, move it to "yiggle_hive.commerce.payment"; it will be removed in 0.6.');
 
         $config = $this->process([
             'notifiers' => [
@@ -126,7 +126,7 @@ final class ConfigurationTest extends TestCase
     public function testInvalidThemeTokenNamesTheProblem(array $theme, string $message): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage('yiggle_form_wizard.mail.theme');
+        $this->expectExceptionMessage('yiggle_hive.mail.theme');
         $this->expectExceptionMessage($message);
 
         $this->process([

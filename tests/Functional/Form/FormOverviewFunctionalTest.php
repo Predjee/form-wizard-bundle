@@ -16,7 +16,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
  */
 final class FormOverviewFunctionalTest extends FunctionalTestCase
 {
-    private const string WARNING = 'yiggle_form_wizard.form.overview.warnings.';
+    private const string WARNING = 'yiggle_hive.form.overview.warnings.';
 
     public function testANewFormShowsItsStateWarningsAndSummaries(): void
     {

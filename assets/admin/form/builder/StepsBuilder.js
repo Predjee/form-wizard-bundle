@@ -33,7 +33,7 @@ import { uuidV7 } from './uuid';
 import { Badge, SectionHeader } from '../../shared/ui';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
 // Sulu's admin palette: borders #e1e1e1, muted text #666, selection #52b6ca, errors #cf3839, radius 3px.
 const styles = {
@@ -1059,7 +1059,7 @@ class StepsBuilder extends React.Component {
       return null;
     }
 
-    const label = status.broken ? t('condition_broken') : translate('yiggle_form_wizard.form.condition.badge');
+    const label = status.broken ? t('condition_broken') : translate('yiggle_hive.form.condition.badge');
 
     return h('span', { role: 'img', 'aria-label': label, title: label, style: status.broken ? styles.stepError : styles.stepBadge },
       h(Icon, { name: status.broken ? 'su-exclamation-triangle' : 'su-eye' }));
@@ -1073,7 +1073,7 @@ class StepsBuilder extends React.Component {
     return h('span', { style: styles.badges },
       h(Badge, { tone: status.broken ? 'warning' : 'neutral' },
         icon(status.broken ? 'su-exclamation-triangle' : 'su-eye'),
-        status.broken ? t('condition_broken') : translate('yiggle_form_wizard.form.condition.badge')));
+        status.broken ? t('condition_broken') : translate('yiggle_hive.form.condition.badge')));
   }
 
   // Orders keep the lines they were placed with, so a price change only reaches new orders (FW-983).

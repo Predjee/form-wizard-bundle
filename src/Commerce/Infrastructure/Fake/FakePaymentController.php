@@ -25,7 +25,7 @@ final class FakePaymentController extends AbstractController
         private readonly SubmissionPaymentRepositoryInterface $payments,
         private readonly PaymentStatusProcessor $processor,
         private readonly ReturnUrlServiceInterface $returnUrlService,
-        #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
+        #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
         private readonly FakePaymentProvider $provider,
     ) {

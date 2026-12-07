@@ -28,7 +28,7 @@ final readonly class PlacesFormListColumn implements WizardFormListColumnInterfa
         return [
             'places' => $places['max'] === null
                 ? (string) $places['taken']
-                : $this->translator->trans('yiggle_form_wizard.form.places_taken', [
+                : $this->translator->trans('yiggle_hive.form.places_taken', [
                     '{taken}' => $places['taken'],
                     '{max}' => $places['max'],
                 ], 'admin'),

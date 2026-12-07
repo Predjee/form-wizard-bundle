@@ -22,7 +22,7 @@ final readonly class ToDoInboxFilter implements InboxFilterInterface
     #[\Override]
     public function label(): string
     {
-        return 'yiggle_form_wizard.submission.inbox.chip.to_do';
+        return 'yiggle_hive.submission.inbox.chip.to_do';
     }
 
     #[\Override]

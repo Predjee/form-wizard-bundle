@@ -41,7 +41,7 @@ final readonly class RemoveTaxRateMessageHandler
     {
         $entry = $this->entries->findById($message->id) ?? throw TaxRateNotFound::withId($message->id);
         if ($entry->hasTakenEffect($this->clock->now())) {
-            throw InvalidShopSettings::for('id', 'yiggle_form_wizard.commerce.shop_settings.errors.tax_rate_in_force');
+            throw InvalidShopSettings::for('id', 'yiggle_hive.commerce.shop_settings.errors.tax_rate_in_force');
         }
 
         $this->entries->remove($entry);

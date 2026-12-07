@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 #[AutoconfigureTag(self::TAG)]
 interface FormOverviewWarningsInterface
 {
-    public const string TAG = 'yiggle_form_wizard.admin.overview_warnings';
+    public const string TAG = 'yiggle_hive.admin.overview_warnings';
 
     /**
      * @return list<OverviewWarning>

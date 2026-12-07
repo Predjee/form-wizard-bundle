@@ -2,8 +2,8 @@
     {
         "name": "general",
         "kind": "section",
-        "label": "yiggle_form_wizard.form.settings.general.title",
-        "description": "yiggle_form_wizard.form.settings.general.info",
+        "label": "yiggle_hive.form.settings.general.title",
+        "description": "yiggle_hive.form.settings.general.info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -11,7 +11,7 @@
             {
                 "name": "title",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.title",
+                "label": "yiggle_hive.form.title",
                 "description": null,
                 "colspan": 8,
                 "visibleCondition": null,
@@ -25,8 +25,8 @@
             {
                 "name": "status",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.status",
-                "description": "yiggle_form_wizard.form.status_info",
+                "label": "yiggle_hive.form.status",
+                "description": "yiggle_hive.form.status_info",
                 "colspan": 4,
                 "visibleCondition": null,
                 "disabledCondition": null,
@@ -48,13 +48,13 @@
                                 "name": "draft",
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.form.status_draft"
+                                "title": "yiggle_hive.form.status_draft"
                             },
                             {
                                 "name": "online",
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.form.status_online"
+                                "title": "yiggle_hive.form.status_online"
                             }
                         ],
                         "title": null
@@ -65,8 +65,8 @@
             {
                 "name": "locale",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.locale",
-                "description": "yiggle_form_wizard.form.locale_info",
+                "label": "yiggle_hive.form.locale",
+                "description": "yiggle_hive.form.locale_info",
                 "colspan": 8,
                 "visibleCondition": null,
                 "disabledCondition": null,
@@ -94,8 +94,8 @@
     {
         "name": "registering",
         "kind": "section",
-        "label": "yiggle_form_wizard.form.settings.registering.title",
-        "description": "yiggle_form_wizard.form.settings.registering.info",
+        "label": "yiggle_hive.form.settings.registering.title",
+        "description": "yiggle_hive.form.settings.registering.info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -103,7 +103,7 @@
             {
                 "name": "limitRegistrations",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.switches.limit_registrations",
+                "label": "yiggle_hive.form.switches.limit_registrations",
                 "description": null,
                 "colspan": 6,
                 "visibleCondition": null,
@@ -124,8 +124,8 @@
             {
                 "name": "maxRegistrations",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.max_registrations",
-                "description": "yiggle_form_wizard.form.max_registrations_info",
+                "label": "yiggle_hive.form.max_registrations",
+                "description": "yiggle_hive.form.max_registrations_info",
                 "colspan": 6,
                 "visibleCondition": "limitRegistrations == true",
                 "disabledCondition": null,
@@ -145,7 +145,7 @@
             {
                 "name": "closeOnDate",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.switches.close_on_date",
+                "label": "yiggle_hive.form.switches.close_on_date",
                 "description": null,
                 "colspan": 6,
                 "visibleCondition": null,
@@ -166,7 +166,7 @@
             {
                 "name": "openUntil",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.open_until",
+                "label": "yiggle_hive.form.open_until",
                 "description": null,
                 "colspan": 6,
                 "visibleCondition": "closeOnDate == true",
@@ -180,8 +180,8 @@
             {
                 "name": "closedMessage",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.closed_message",
-                "description": "yiggle_form_wizard.form.closed_message_info",
+                "label": "yiggle_hive.form.closed_message",
+                "description": "yiggle_hive.form.closed_message_info",
                 "colspan": 12,
                 "visibleCondition": "limitRegistrations == true || closeOnDate == true",
                 "disabledCondition": null,
@@ -196,8 +196,8 @@
     {
         "name": "after_sending",
         "kind": "section",
-        "label": "yiggle_form_wizard.form.settings.after_sending.title",
-        "description": "yiggle_form_wizard.form.settings.after_sending.info",
+        "label": "yiggle_hive.form.settings.after_sending.title",
+        "description": "yiggle_hive.form.settings.after_sending.info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -205,7 +205,7 @@
             {
                 "name": "successTitle",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.success_title",
+                "label": "yiggle_hive.form.success_title",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": null,
@@ -219,7 +219,7 @@
             {
                 "name": "successText",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.success_text",
+                "label": "yiggle_hive.form.success_text",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": null,
@@ -240,7 +240,7 @@
             {
                 "name": "redirectAfterSending",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.switches.redirect_after_sending",
+                "label": "yiggle_hive.form.switches.redirect_after_sending",
                 "description": null,
                 "colspan": 6,
                 "visibleCondition": null,
@@ -261,7 +261,7 @@
             {
                 "name": "successLink",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.success_link",
+                "label": "yiggle_hive.form.success_link",
                 "description": null,
                 "colspan": 6,
                 "visibleCondition": "redirectAfterSending == true",
@@ -275,7 +275,7 @@
             {
                 "name": "showSummary",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.show_summary_final_step",
+                "label": "yiggle_hive.form.show_summary_final_step",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": null,
@@ -291,8 +291,8 @@
     {
         "name": "privacy",
         "kind": "section",
-        "label": "yiggle_form_wizard.form.settings.privacy.title",
-        "description": "yiggle_form_wizard.form.settings.privacy.info",
+        "label": "yiggle_hive.form.settings.privacy.title",
+        "description": "yiggle_hive.form.settings.privacy.info",
         "colspan": 6,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -340,8 +340,8 @@
             {
                 "name": "retentionMonths",
                 "kind": "field",
-                "label": "yiggle_form_wizard.submission.retention.title",
-                "description": "yiggle_form_wizard.submission.retention.info",
+                "label": "yiggle_hive.submission.retention.title",
+                "description": "yiggle_hive.submission.retention.info",
                 "colspan": 12,
                 "visibleCondition": "_open_form_privacy == true",
                 "disabledCondition": null,
@@ -363,37 +363,37 @@
                                 "name": "default",
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.submission.retention.default"
+                                "title": "yiggle_hive.submission.retention.default"
                             },
                             {
                                 "name": 3,
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.submission.retention.m3"
+                                "title": "yiggle_hive.submission.retention.m3"
                             },
                             {
                                 "name": 6,
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.submission.retention.m6"
+                                "title": "yiggle_hive.submission.retention.m6"
                             },
                             {
                                 "name": 12,
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.submission.retention.m12"
+                                "title": "yiggle_hive.submission.retention.m12"
                             },
                             {
                                 "name": 24,
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.submission.retention.m24"
+                                "title": "yiggle_hive.submission.retention.m24"
                             },
                             {
                                 "name": 0,
                                 "type": null,
                                 "value": null,
-                                "title": "yiggle_form_wizard.submission.retention.forever"
+                                "title": "yiggle_hive.submission.retention.forever"
                             }
                         ],
                         "title": null
@@ -404,8 +404,8 @@
             {
                 "name": "captchaEnabled",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.captcha",
-                "description": "yiggle_form_wizard.form.captcha_info",
+                "label": "yiggle_hive.form.captcha",
+                "description": "yiggle_hive.form.captcha_info",
                 "colspan": 12,
                 "visibleCondition": "_open_form_privacy == true",
                 "disabledCondition": null,
@@ -420,8 +420,8 @@
     {
         "name": "advanced",
         "kind": "section",
-        "label": "yiggle_form_wizard.form.settings.advanced.title",
-        "description": "yiggle_form_wizard.form.settings.advanced.info",
+        "label": "yiggle_hive.form.settings.advanced.title",
+        "description": "yiggle_hive.form.settings.advanced.info",
         "colspan": 6,
         "visibleCondition": null,
         "disabledCondition": null,
@@ -469,7 +469,7 @@
             {
                 "name": "renderVariant",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.render_variant",
+                "label": "yiggle_hive.form.render_variant",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": "_open_form_advanced == true",
@@ -490,7 +490,7 @@
             {
                 "name": "submitLabel",
                 "kind": "field",
-                "label": "yiggle_form_wizard.form.submit_label",
+                "label": "yiggle_hive.form.submit_label",
                 "description": null,
                 "colspan": 12,
                 "visibleCondition": "_open_form_advanced == true",
@@ -506,8 +506,8 @@
     {
         "name": "webhooks",
         "kind": "section",
-        "label": "yiggle_form_wizard.webhook.settings.title",
-        "description": "yiggle_form_wizard.webhook.settings.info",
+        "label": "yiggle_hive.webhook.settings.title",
+        "description": "yiggle_hive.webhook.settings.info",
         "colspan": 12,
         "visibleCondition": null,
         "disabledCondition": null,

@@ -33,7 +33,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertSame('NL', $data['country']);
         self::assertSame('charged', $data['vatStatus']);
         self::assertSame([], $data['_readOnly']);
-        self::assertSame('yiggle_form_wizard.commerce.shop_settings.invoices.summary', $data['_summaries']['invoices']['key']);
+        self::assertSame('yiggle_hive.commerce.shop_settings.invoices.summary', $data['_summaries']['invoices']['key']);
         self::assertSame(date('Y') . '-00001', $data['_summaries']['invoices']['parameters']['number']);
         self::assertSame(7, $data['_summaries']['business']['parameters']['missing']);
     }

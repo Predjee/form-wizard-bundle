@@ -50,7 +50,7 @@ final class CollapsedSectionsFunctionalTest extends FunctionalTestCase
         $summaries = $this->json()[FormSettingsSections::SUMMARIES_KEY];
         self::assertIsArray($summaries);
         self::assertSame([
-            'key' => 'yiggle_form_wizard.form.settings.privacy.summary',
+            'key' => 'yiggle_hive.form.settings.privacy.summary',
             'parameters' => [
                 'retention' => 'months',
                 'months' => 6,

@@ -6,6 +6,6 @@ import { setRefundsAvailable } from './webhookRows';
 
 export function registerWebhook() {
   fieldRegistry.add('fw_webhooks', WebhooksField);
-  viewRegistry.add('yiggle_form_wizard.redirect', RedirectView);
-  initializer.addUpdateConfigHook('yiggle_form_wizard', (config) => setRefundsAvailable(config?.commerceEnabled));
+  viewRegistry.add('yiggle_hive.redirect', RedirectView);
+  initializer.addUpdateConfigHook('yiggle_hive', (config) => setRefundsAvailable(config?.commerceEnabled));
 }

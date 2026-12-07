@@ -18,7 +18,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 /**
  * Payment provider for local development and CI: a page with "Paid", "Cancelled" and "Failed" buttons
  * replaces the checkout, and the choice runs through the normal webhook processing. Refunds go through at once.
- * Only registered when `yiggle_form_wizard.commerce.payment.fake.enabled` is on (by default in debug mode).
+ * Only registered when `yiggle_hive.commerce.payment.fake.enabled` is on (by default in debug mode).
  *
  * @internal
  */
@@ -101,6 +101,6 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
 
     private function key(string $transactionId): string
     {
-        return 'yiggle_form_wizard.fake_payment.' . hash('xxh128', $transactionId);
+        return 'yiggle_hive.fake_payment.' . hash('xxh128', $transactionId);
     }
 }

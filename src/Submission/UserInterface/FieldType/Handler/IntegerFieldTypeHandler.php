@@ -48,7 +48,7 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
                 'name' => 'min',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.integer.min',
+                    'title' => 'yiggle_hive.form.field.integer.min',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -60,7 +60,7 @@ final class IntegerFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
                 'name' => 'max',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.integer.max',
+                    'title' => 'yiggle_hive.form.field.integer.max',
                 ],
                 'colspan' => 6,
                 'params' => [[

@@ -7,7 +7,7 @@ import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.processing.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.processing.${key}`, parameters);
 
 const ENDPOINT = '/admin/api/fw/processing';
 const REFRESH_INTERVAL = 30000;

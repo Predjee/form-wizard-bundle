@@ -10,7 +10,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionFactoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * @internal Creates instances of the configured submission model (`yiggle_form_wizard.objects.submission.model`).
+ * @internal Creates instances of the configured submission model (`yiggle_hive.objects.submission.model`).
  */
 final readonly class WizardSubmissionFactory implements WizardSubmissionFactoryInterface
 {
@@ -18,7 +18,7 @@ final readonly class WizardSubmissionFactory implements WizardSubmissionFactoryI
      * @param class-string<BaseWizardSubmission> $modelClass
      */
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.model.submission.class')]
+        #[Autowire(param: 'yiggle_hive.model.submission.class')]
         private string $modelClass,
     ) {
     }

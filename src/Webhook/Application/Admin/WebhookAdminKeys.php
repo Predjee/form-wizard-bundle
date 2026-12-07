@@ -25,7 +25,7 @@ final class WebhookAdminKeys
     /**
      * The former *Webhook log* tab; its address now forwards to the settings tab.
      */
-    public const string LEGACY_LOG_VIEW = 'yiggle_form_wizard.webhook_log_redirect';
+    public const string LEGACY_LOG_VIEW = 'yiggle_hive.webhook_log_redirect';
 
     private function __construct()
     {

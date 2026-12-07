@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Commerce\Application\Refund;
 
 /**
  * A refund the bundle refuses or the provider could not make. The reason is a translation key under
- * `yiggle_form_wizard.commerce.refund.errors` in the `admin` domain.
+ * `yiggle_hive.commerce.refund.errors` in the `admin` domain.
  *
  * @internal
  */
@@ -28,7 +28,7 @@ final class RefundNotPossible extends \DomainException
         public readonly string $reason,
         ?\Throwable $previous = null,
     ) {
-        parent::__construct('yiggle_form_wizard.commerce.refund.errors.' . $reason, 0, $previous);
+        parent::__construct('yiggle_hive.commerce.refund.errors.' . $reason, 0, $previous);
     }
 
     public static function because(string $reason, ?\Throwable $previous = null): self

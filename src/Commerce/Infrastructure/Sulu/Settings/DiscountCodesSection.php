@@ -65,13 +65,13 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.commerce.discount_codes.title')
-            ->help('yiggle_form_wizard.commerce.discount_codes.section_info')
+        $section->title('yiggle_hive.commerce.discount_codes.title')
+            ->help('yiggle_hive.commerce.discount_codes.section_info')
             ->collapsed();
-        $section->checkbox('discountCodesEnabled', 'yiggle_form_wizard.commerce.discount_codes_enabled')->colspan(8);
+        $section->checkbox('discountCodesEnabled', 'yiggle_hive.commerce.discount_codes_enabled')->colspan(8);
         $section->field('discountCodesLink', 'fw_view_link')->colspan(4)
             ->param('view', CommerceAdminKeys::DISCOUNT_LIST_VIEW)
-            ->param('label', 'yiggle_form_wizard.commerce.discount_codes.manage');
+            ->param('label', 'yiggle_hive.commerce.discount_codes.manage');
     }
 
     #[\Override]
@@ -85,7 +85,7 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
     #[\Override]
     public function summary(WizardFormInterface $form): SettingsSummary
     {
-        return new SettingsSummary('yiggle_form_wizard.commerce.discount_codes.summary', [
+        return new SettingsSummary('yiggle_hive.commerce.discount_codes.summary', [
             'enabled' => $this->settings->settingsFor($form)->isDiscountCodesEnabled() ? 'yes' : 'no',
         ]);
     }

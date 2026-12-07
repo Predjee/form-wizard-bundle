@@ -20,7 +20,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
  */
 final readonly class ShopSettingsForm implements AdminFormInterface
 {
-    private const string LABEL = 'yiggle_form_wizard.commerce.shop_settings.';
+    private const string LABEL = 'yiggle_hive.commerce.shop_settings.';
 
     #[\Override]
     public static function key(): string

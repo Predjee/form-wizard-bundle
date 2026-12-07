@@ -19,7 +19,7 @@ use Yiggle\Hive\Processing\Application\Queue\WorkerHeartbeatInterface;
  */
 final class WorkerHeartbeat implements WorkerHeartbeatInterface
 {
-    private const string CACHE_KEY = 'yiggle_form_wizard.worker_heartbeat';
+    private const string CACHE_KEY = 'yiggle_hive.worker_heartbeat';
 
     private const int WRITE_INTERVAL_SECONDS = 30;
 
@@ -28,7 +28,7 @@ final class WorkerHeartbeat implements WorkerHeartbeatInterface
     public function __construct(
         #[Autowire(service: 'cache.app')]
         private readonly CacheItemPoolInterface $cache,
-        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private readonly string $queueTransport,
     ) {
     }

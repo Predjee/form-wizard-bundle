@@ -80,7 +80,7 @@ class SectionToggle extends React.Component {
     // Read here so the observer re-renders, and componentDidUpdate opens the section, once Sulu reports errors.
     this.fieldErrors;
     const summary = summaryOf(toJS(formInspector?.getValueByPath(SUMMARIES)), schemaOptions?.section?.value);
-    const label = translate(open ? 'yiggle_form_wizard.form.settings.section_close' : 'yiggle_form_wizard.form.settings.section_change');
+    const label = translate(open ? 'yiggle_hive.form.settings.section_close' : 'yiggle_hive.form.settings.section_change');
 
     return h(Card, null,
       h('div', { style: styles.row },

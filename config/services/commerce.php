@@ -80,7 +80,7 @@ use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
 /*
  * Commerce module: prices, receipts, discounts and payments. Registers nothing while
- * yiggle_form_wizard.commerce.enabled is false, so the core never has to know the module exists.
+ * yiggle_hive.commerce.enabled is false, so the core never has to know the module exists.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /**
@@ -94,16 +94,16 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *     },
      * } $config
      */
-    $config = $builder->getParameter('yiggle_form_wizard.config');
+    $config = $builder->getParameter('yiggle_hive.config');
     $commerce = $config['commerce'];
-    $builder->setParameter('yiggle_form_wizard.commerce.enabled', $commerce['enabled']);
-    $builder->setParameter('yiggle_form_wizard.commerce.discount_codes.max_codes_per_run', $commerce['discount_codes']['max_codes_per_run']);
-    $builder->setParameter('yiggle_form_wizard.commerce.invoices.keep_years', $commerce['invoices']['keep_years']);
+    $builder->setParameter('yiggle_hive.commerce.enabled', $commerce['enabled']);
+    $builder->setParameter('yiggle_hive.commerce.discount_codes.max_codes_per_run', $commerce['discount_codes']['max_codes_per_run']);
+    $builder->setParameter('yiggle_hive.commerce.invoices.keep_years', $commerce['invoices']['keep_years']);
     $payment = $commerce['payment'];
     $fakeEnabled = $commerce['enabled'] && ($payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug'));
 
     // Controller directories per route set of FormWizardRouteLoader.
-    $builder->setParameter('yiggle_form_wizard.routing.module_directories', $commerce['enabled'] ? [
+    $builder->setParameter('yiggle_hive.routing.module_directories', $commerce['enabled'] ? [
         'website' => [
             '@YiggleHiveBundle/src/Commerce/UserInterface/Controller/Website/',
             ...($fakeEnabled ? ['@YiggleHiveBundle/src/Commerce/Infrastructure/Fake/'] : []),
@@ -116,9 +116,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     // Null decides at runtime: the API key is usually an env placeholder, which is never empty at compile time.
-    $builder->setParameter('yiggle_form_wizard.payment.mollie.enabled', $payment['mollie']['enabled']);
-    $builder->setParameter('yiggle_form_wizard.payment.mollie.api_key', $payment['mollie']['api_key']);
-    $builder->setParameter('yiggle_form_wizard.payment.mollie.webhook_url_base', $payment['mollie']['webhook_url_base']);
+    $builder->setParameter('yiggle_hive.payment.mollie.enabled', $payment['mollie']['enabled']);
+    $builder->setParameter('yiggle_hive.payment.mollie.api_key', $payment['mollie']['api_key']);
+    $builder->setParameter('yiggle_hive.payment.mollie.webhook_url_base', $payment['mollie']['webhook_url_base']);
 
     // Symfony matches attributes by the name written in the host class, so the old names are registered as well.
     foreach (FormWizardNames::withOldNames(AsPaymentProvider::class) as $attributeName) {
@@ -245,7 +245,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $providers
             ->set(FakePaymentProvider::class)
             ->autowire()
-            ->arg('$uriSigner', service('yiggle_form_wizard.uri_signer'))
+            ->arg('$uriSigner', service('yiggle_hive.uri_signer'))
             ->tag(AsPaymentProvider::TAG, [
                 'alias' => FakePaymentProvider::ALIAS,
             ]);
@@ -257,16 +257,16 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     if (class_exists(MollieApiClient::class)) {
-        $providers->set('yiggle_form_wizard.mollie_client', MollieApiClient::class)
+        $providers->set('yiggle_hive.mollie_client', MollieApiClient::class)
             ->factory([MollieClientFactory::class, 'create'])
-            ->arg('$apiKey', param('yiggle_form_wizard.payment.mollie.api_key'));
+            ->arg('$apiKey', param('yiggle_hive.payment.mollie.api_key'));
 
         $providers->set(MollieProvider::class)
             ->autowire()
-            ->arg('$mollie', service('yiggle_form_wizard.mollie_client'))
-            ->arg('$enabled', param('yiggle_form_wizard.payment.mollie.enabled'))
-            ->arg('$webhookUrlBase', param('yiggle_form_wizard.payment.mollie.webhook_url_base'))
-            ->arg('$apiKey', param('yiggle_form_wizard.payment.mollie.api_key'))
+            ->arg('$mollie', service('yiggle_hive.mollie_client'))
+            ->arg('$enabled', param('yiggle_hive.payment.mollie.enabled'))
+            ->arg('$webhookUrlBase', param('yiggle_hive.payment.mollie.webhook_url_base'))
+            ->arg('$apiKey', param('yiggle_hive.payment.mollie.api_key'))
             ->tag(AsPaymentProvider::TAG, [
                 'alias' => MollieProvider::ALIAS,
                 'label' => 'Mollie',

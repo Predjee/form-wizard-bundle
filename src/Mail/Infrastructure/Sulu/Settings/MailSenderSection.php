@@ -53,11 +53,11 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface, 
     public function build(SettingsSectionBuilder $section): void
     {
         $section->colspan(6)
-            ->title('yiggle_form_wizard.form.email.section_sender')
-            ->help('yiggle_form_wizard.form.email.section_sender_info')
+            ->title('yiggle_hive.form.email.section_sender')
+            ->help('yiggle_hive.form.email.section_sender_info')
             ->collapsed();
-        $section->email('fromEmail', 'yiggle_form_wizard.form.email.from_email')->colspan(6);
-        $section->text('fromName', 'yiggle_form_wizard.form.email.from_name')->colspan(6);
+        $section->email('fromEmail', 'yiggle_hive.form.email.from_email')->colspan(6);
+        $section->text('fromName', 'yiggle_hive.form.email.from_name')->colspan(6);
     }
 
     #[\Override]
@@ -76,7 +76,7 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface, 
         $email = trim($mail->getFromEmail() ?? '');
         $name = trim($mail->getFromName() ?? '');
 
-        return new SettingsSummary('yiggle_form_wizard.form.email.section_sender_summary', [
+        return new SettingsSummary('yiggle_hive.form.email.section_sender_summary', [
             'sender' => $email === '' ? 'standard' : 'own',
             'address' => $name === '' ? $email : \sprintf('%s (%s)', $name, $email),
         ]);

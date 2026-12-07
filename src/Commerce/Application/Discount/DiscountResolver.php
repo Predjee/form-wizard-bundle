@@ -26,7 +26,7 @@ final readonly class DiscountResolver
     /**
      * One message for an unknown, used, held, expired or switched-off code, so it never reveals that a code exists.
      */
-    public const string INVALID_MESSAGE = 'yiggle_form_wizard.commerce.validation.discount_invalid';
+    public const string INVALID_MESSAGE = 'yiggle_hive.commerce.validation.discount_invalid';
 
     public function __construct(
         private ?DiscountCodeRepositoryInterface $codes = null,

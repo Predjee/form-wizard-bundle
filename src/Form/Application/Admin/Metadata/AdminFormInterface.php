@@ -13,7 +13,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Metadata;
  */
 interface AdminFormInterface
 {
-    public const string TAG = 'yiggle_form_wizard.admin.form';
+    public const string TAG = 'yiggle_hive.admin.form';
 
     /**
      * The Sulu form key the admin asks for. Static, so duplicates are found when the container is compiled.

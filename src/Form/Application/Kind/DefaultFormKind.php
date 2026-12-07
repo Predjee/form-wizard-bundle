@@ -17,7 +17,7 @@ final readonly class DefaultFormKind implements FormKindInterface
     #[\Override]
     public function label(): string
     {
-        return 'yiggle_form_wizard.form.kind.form';
+        return 'yiggle_hive.form.kind.form';
     }
 
     #[\Override]

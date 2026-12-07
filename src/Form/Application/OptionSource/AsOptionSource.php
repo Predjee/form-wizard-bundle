@@ -13,7 +13,7 @@ namespace Yiggle\Hive\Form\Application\OptionSource;
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AsOptionSource
 {
-    public const string TAG = 'yiggle_form_wizard.option_source';
+    public const string TAG = 'yiggle_hive.option_source';
 
     public function __construct(
         public string $key,

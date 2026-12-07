@@ -123,7 +123,7 @@ final readonly class SettingsPayload
             return null;
         }
         if ($switch === true && $value === null) {
-            throw InvalidWizardDefinition::forSetting($property, \sprintf('yiggle_form_wizard.form.switch_errors.%s', $property));
+            throw InvalidWizardDefinition::forSetting($property, \sprintf('yiggle_hive.form.switch_errors.%s', $property));
         }
 
         return $value;

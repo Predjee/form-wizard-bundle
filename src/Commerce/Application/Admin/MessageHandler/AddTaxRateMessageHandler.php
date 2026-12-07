@@ -29,7 +29,7 @@ use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 #[AsMessageHandler(bus: 'sulu_message_bus')]
 final readonly class AddTaxRateMessageHandler
 {
-    private const string ERROR = 'yiggle_form_wizard.commerce.shop_settings.errors.';
+    private const string ERROR = 'yiggle_hive.commerce.shop_settings.errors.';
 
     public function __construct(
         private TaxRateEntryRepositoryInterface $entries,

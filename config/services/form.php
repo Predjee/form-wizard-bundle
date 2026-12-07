@@ -66,9 +66,9 @@ use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{enable_sulu: bool, admin: array{form_editor: string}, limits: array{max_repeatable_rows: int}} $config */
-    $config = $builder->getParameter('yiggle_form_wizard.config');
-    $builder->setParameter('yiggle_form_wizard.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
-    $builder->setParameter('yiggle_form_wizard.admin.form_editor', $config['admin']['form_editor']);
+    $config = $builder->getParameter('yiggle_hive.config');
+    $builder->setParameter('yiggle_hive.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
+    $builder->setParameter('yiggle_hive.admin.form_editor', $config['admin']['form_editor']);
 
     // Symfony matches attributes by the name written in the host class, so the old names are registered as well.
     foreach (FormWizardNames::withOldNames(AsWizardFieldType::class) as $attributeName) {
@@ -148,7 +148,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
         if ($builder->hasExtension('sulu_search')) {
             $services->set(AdminFormReindexProvider::class)
-                ->arg('$formClass', param('yiggle_form_wizard.model.form.class'))
+                ->arg('$formClass', param('yiggle_hive.model.form.class'))
                 ->tag('cmsig_seal.reindex_provider');
 
             $listener = $services->set(AdminFormIndexListener::class)
@@ -197,7 +197,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
 
         // The forms list controller reads its field descriptors here instead of from Sulu's XML lists.
-        $services->alias('yiggle_form_wizard.admin.lists', AdminLists::class);
+        $services->alias('yiggle_hive.admin.lists', AdminLists::class);
 
         $services->get(RenderVariantProviderValuesProvider::class)->public();
         $services->get(FormLocaleValuesProvider::class)->public();

@@ -18,7 +18,7 @@ final readonly class FormAccessControlProvider implements AccessControlProviderI
     public function __construct(
         #[Autowire(service: 'sulu_security.doctrine_access_control_provider')]
         private AccessControlProviderInterface $doctrineProvider,
-        #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
+        #[Autowire(param: 'yiggle_hive.model.form.class')]
         private string $formClass,
     ) {
     }

@@ -5,7 +5,7 @@ import { Badge, ConsequenceDialog, color, fontSize, radius, space } from '../sha
 import { isoDate, isValidStartDate, ratesOf, toBasisPoints } from './taxRates';
 
 const h = React.createElement;
-const KEY = 'yiggle_form_wizard.commerce.shop_settings.tax_rates.';
+const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
 const t = (key, parameters) => translate(KEY + key, parameters);
 const URL = '/admin/api/fw/shop-settings/shop/tax-rates';
 // The bundled data dates a rate in force before the bundle tracked it at this day.
@@ -44,7 +44,7 @@ const styles = {
   notice: { margin: 0, padding: space.m, border: `1px solid ${color.warningBorder}`, borderRadius: radius.control, background: color.warningSurface, color: color.warningText },
 };
 
-const categoryLabel = (category) => translate(`yiggle_form_wizard.form.field.vat.${category}`);
+const categoryLabel = (category) => translate(`yiggle_hive.form.field.vat.${category}`);
 
 function formatDate(iso) {
   const [year, month, day] = iso.split('-').map(Number);

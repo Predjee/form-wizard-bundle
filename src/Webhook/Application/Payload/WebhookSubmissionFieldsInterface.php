@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 #[AutoconfigureTag(self::TAG)]
 interface WebhookSubmissionFieldsInterface
 {
-    public const string TAG = 'yiggle_form_wizard.webhook_submission_fields';
+    public const string TAG = 'yiggle_hive.webhook_submission_fields';
 
     /**
      * @return array<string, scalar|null>

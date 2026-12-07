@@ -109,7 +109,7 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.submissions',
             FormAdminKeys::EDIT_VIEW . '.permissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
-        self::assertSame('yiggle_form_wizard.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
+        self::assertSame('yiggle_hive.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
         self::assertSame('fw_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
     }
 
@@ -130,7 +130,7 @@ final class ContextAdminsTest extends TestCase
         ] as $view => $path) {
             $redirect = $views[$view];
             self::assertSame($path, $redirect->getPath());
-            self::assertSame('yiggle_form_wizard.redirect', $redirect->getType());
+            self::assertSame('yiggle_hive.redirect', $redirect->getType());
             self::assertSame(FormAdminKeys::SETTINGS_VIEW, $redirect->getOption('view'));
             self::assertNull($redirect->getParent());
         }
@@ -147,7 +147,7 @@ final class ContextAdminsTest extends TestCase
 
         self::assertSame(FormAdminKeys::RESOURCE_KEY, $payment->getOption('resourceKey'));
         self::assertSame('fw_form_payment', $payment->getOption('formKey'));
-        self::assertSame('yiggle_form_wizard.commerce.tabs.payment', $payment->getOption('tabTitle'));
+        self::assertSame('yiggle_hive.commerce.tabs.payment', $payment->getOption('tabTitle'));
     }
 
     public function testPaymentIsHiddenWithoutItsViewPermission(): void
@@ -170,27 +170,27 @@ final class ContextAdminsTest extends TestCase
         $inbox = FormAdminKeys::EDIT_VIEW . '.submissions';
 
         $view = $this->views()[$inbox];
-        self::assertSame('yiggle_form_wizard.inbox', $view->getType());
+        self::assertSame('yiggle_hive.inbox', $view->getType());
         self::assertTrue($view->getOption('exportable'));
         self::assertTrue($view->getOption('editable'));
         self::assertTrue($view->getOption('deletable'));
 
         self::assertFalse($this->views($this->denying(SubmissionAdminKeys::EXPORT_SECURITY_CONTEXT))[$inbox]->getOption('exportable'));
         self::assertFalse($this->views($this->denying(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::DELETE))[$inbox]->getOption('deletable'));
-        self::assertNotContains('yiggle_form_wizard.export', $this->toolbarActions($this->views()[FormAdminKeys::EDIT_VIEW . '.details']));
+        self::assertNotContains('yiggle_hive.export', $this->toolbarActions($this->views()[FormAdminKeys::EDIT_VIEW . '.details']));
     }
 
     public function testAViewOnlyEditorIsOfferedNoActionThatWouldFail(): void
     {
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT));
 
-        self::assertSame(['sulu_admin.delete', 'yiggle_form_wizard.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
-        self::assertSame(['yiggle_form_wizard.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.steps']));
+        self::assertSame(['sulu_admin.delete', 'yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.details']));
+        self::assertSame(['yiggle_hive.form_preview'], $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.steps']));
         self::assertNotContains('sulu_admin.save', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
 
         $views = $this->views($this->denying(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::ADD));
         self::assertSame(['sulu_admin.delete'], $this->toolbarActions($views[FormAdminKeys::LIST_VIEW]));
-        self::assertNotContains('yiggle_form_wizard.test_mail', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
+        self::assertNotContains('yiggle_hive.test_mail', $this->toolbarActions($views[FormAdminKeys::EDIT_VIEW . '.email']));
     }
 
     public function testThePaymentTabNeedsTheEditPermission(): void

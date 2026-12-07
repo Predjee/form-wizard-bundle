@@ -33,7 +33,7 @@ final readonly class SuluPreviewPageResolver implements PreviewPageResolverInter
         #[Autowire(service: 'sulu_admin.metadata_provider_registry')]
         private MetadataProviderRegistry $metadata,
         private Environment $twig,
-        #[Autowire(param: 'yiggle_form_wizard.preview.template')]
+        #[Autowire(param: 'yiggle_hive.preview.template')]
         private ?string $template,
         #[Autowire(param: 'kernel.environment')]
         private string $environment,

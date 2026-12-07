@@ -23,13 +23,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *     mail: array{brand_color: string, logo_url: ?string, footer_text: ?string, theme: array<string, mixed>, templates: array<array-key, array{label: ?string, html: string, text: ?string}>},
      * } $config
      */
-    $config = $builder->getParameter('yiggle_form_wizard.config');
-    $builder->setParameter('yiggle_form_wizard.notifiers.email.default_from_email', $config['notifiers']['email']['default_from_email']);
-    $builder->setParameter('yiggle_form_wizard.notifiers.email.default_from_name', $config['notifiers']['email']['default_from_name']);
-    $builder->setParameter('yiggle_form_wizard.mail.brand_color', $config['mail']['brand_color']);
-    $builder->setParameter('yiggle_form_wizard.mail.logo_url', $config['mail']['logo_url']);
-    $builder->setParameter('yiggle_form_wizard.mail.footer_text', $config['mail']['footer_text']);
-    $builder->setParameter('yiggle_form_wizard.mail.theme', $config['mail']['theme']);
+    $config = $builder->getParameter('yiggle_hive.config');
+    $builder->setParameter('yiggle_hive.notifiers.email.default_from_email', $config['notifiers']['email']['default_from_email']);
+    $builder->setParameter('yiggle_hive.notifiers.email.default_from_name', $config['notifiers']['email']['default_from_name']);
+    $builder->setParameter('yiggle_hive.mail.brand_color', $config['mail']['brand_color']);
+    $builder->setParameter('yiggle_hive.mail.logo_url', $config['mail']['logo_url']);
+    $builder->setParameter('yiggle_hive.mail.footer_text', $config['mail']['footer_text']);
+    $builder->setParameter('yiggle_hive.mail.theme', $config['mail']['theme']);
     $templates = [];
     foreach ($config['mail']['templates'] as $name => $template) {
         $templates[(string) $name] = [
@@ -38,7 +38,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             'text' => $template['text'],
         ];
     }
-    $builder->setParameter('yiggle_form_wizard.mail.templates', $templates);
+    $builder->setParameter('yiggle_hive.mail.templates', $templates);
 
     $services = $container->services();
 

@@ -99,7 +99,7 @@ jobs:
           php ../bundle/tests/FreshInstall/apply-recipe.php ../bundle/docs/recipe/0.5 .
           bin/console cache:clear
           grep -q 'stimulus_bootstrap' assets/app.js || { echo '::error::assets/app.js does not import stimulus_bootstrap.js'; exit 1; }
-          grep -q '@yiggle/form-wizard-bundle' assets/controllers.json || { echo '::error::Flex did not register the Stimulus controllers'; exit 1; }
+          grep -q '@yiggle/hive-bundle' assets/controllers.json || { echo '::error::Flex did not register the Stimulus controllers'; exit 1; }
 
       - name: 'Docs 2: create the tables'
         working-directory: project
@@ -113,9 +113,9 @@ jobs:
         working-directory: project/assets/admin
         # sulu:admin:update-build asks questions a CI run cannot answer reliably; after them it runs exactly these.
         run: |
-          jq '.dependencies["@yiggle/form-wizard-bundle"] = "file:../../vendor/yiggle/hive-bundle/assets/admin/"' package.json > package.json.new
+          jq '.dependencies["@yiggle/hive-bundle"] = "file:../../vendor/yiggle/hive-bundle/assets/admin/"' package.json > package.json.new
           mv package.json.new package.json
-          echo "import '@yiggle/form-wizard-bundle';" >> app.js
+          echo "import '@yiggle/hive-bundle';" >> app.js
           npm install --no-audit --no-fund
           npm run build
 
@@ -128,7 +128,7 @@ jobs:
       - name: 'Docs 4: enable the website controllers'
         working-directory: project
         run: |
-          sed -i "s|^    {% block style %}{% endblock %}|    <link rel=\"stylesheet\" href=\"{{ asset('yiggle/form-wizard-bundle/form_wizard.css') }}\">\n&|" templates/base.html.twig
+          sed -i "s|^    {% block style %}{% endblock %}|    <link rel=\"stylesheet\" href=\"{{ asset('yiggle/hive-bundle/form_wizard.css') }}\">\n&|" templates/base.html.twig
           grep -q 'form_wizard.css' templates/base.html.twig
 
       - name: 'Docs 5: route the background messages'

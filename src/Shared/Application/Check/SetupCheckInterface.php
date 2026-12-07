@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag(self::TAG)]
 interface SetupCheckInterface
 {
-    public const string TAG = 'yiggle_form_wizard.setup_check';
+    public const string TAG = 'yiggle_hive.setup_check';
 
     /**
      * @return list<CheckResult>

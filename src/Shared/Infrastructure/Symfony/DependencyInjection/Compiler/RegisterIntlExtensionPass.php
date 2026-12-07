@@ -20,6 +20,6 @@ final readonly class RegisterIntlExtensionPass implements CompilerPassInterface
             }
         }
 
-        $container->register('yiggle_form_wizard.twig.intl', IntlExtension::class)->addTag('twig.extension');
+        $container->register('yiggle_hive.twig.intl', IntlExtension::class)->addTag('twig.extension');
     }
 }

@@ -23,11 +23,11 @@ final class VatExportTest extends TestCase
 {
     use VatFormFixture;
 
-    private const string TOTAL = 'yiggle_form_wizard.submission.csv.total_paid';
+    private const string TOTAL = 'yiggle_hive.submission.csv.total_paid';
 
-    private const string EXCL_VAT = 'yiggle_form_wizard.submission.csv.total_excl_vat';
+    private const string EXCL_VAT = 'yiggle_hive.submission.csv.total_excl_vat';
 
-    private const string VAT = 'yiggle_form_wizard.submission.csv.vat';
+    private const string VAT = 'yiggle_hive.submission.csv.vat';
 
     private InMemoryFormPaymentSettings $paymentSettings;
 

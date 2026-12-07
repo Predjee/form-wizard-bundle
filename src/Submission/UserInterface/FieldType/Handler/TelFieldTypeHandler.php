@@ -38,7 +38,7 @@ final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler implement
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.tel'),
+            ...$this->commonSuluTextProps('yiggle_hive.form.field.tel'),
         ];
     }
 
@@ -49,7 +49,7 @@ final class TelFieldTypeHandler extends AbstractWizardFieldTypeHandler implement
 
         $constraints[] = new Assert\Regex(
             pattern: '/^\+?[0-9\s().-]{7,}$/',
-            message: $this->translator->trans('yiggle_form_wizard.form.validation.tel_format', [], 'yiggle_form_wizard'),
+            message: $this->translator->trans('yiggle_hive.form.validation.tel_format', [], 'yiggle_hive'),
         );
 
         return $constraints;

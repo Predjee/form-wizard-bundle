@@ -22,6 +22,23 @@ final class FormWizardNames
     public const string OLD_BUNDLE_NAME = 'YiggleFormWizardBundle';
 
     /**
+     * Also the old route loader type and translation domain.
+     */
+    public const string OLD_CONFIG_ROOT = 'yiggle_form_wizard';
+
+    /**
+     * The asset_mapper namespace of the bundle's styles and controllers before the rename.
+     */
+    public const string OLD_ASSET_NAMESPACE = 'yiggle/form-wizard-bundle';
+
+    /**
+     * Service ids, parameters and tags.
+     */
+    public const string OLD_ID_PREFIX = self::OLD_CONFIG_ROOT . '.';
+
+    public const string NEW_ID_PREFIX = 'yiggle_hive.';
+
+    /**
      * Old names whose path changed too; every other old name keeps its path under the new prefix. Written as strings,
      * as Shared may not depend on other contexts; PublicApiTest checks that each one exists.
      *
@@ -129,6 +146,22 @@ final class FormWizardNames
         }
 
         return $oldNames;
+    }
+
+    /**
+     * The old name of a service id, parameter or tag.
+     */
+    public static function oldId(string $id): ?string
+    {
+        return str_starts_with($id, self::NEW_ID_PREFIX) ? self::OLD_ID_PREFIX . substr($id, \strlen(self::NEW_ID_PREFIX)) : null;
+    }
+
+    /**
+     * The current name of an old service id, parameter or tag.
+     */
+    public static function newId(string $oldId): ?string
+    {
+        return str_starts_with($oldId, self::OLD_ID_PREFIX) ? self::NEW_ID_PREFIX . substr($oldId, \strlen(self::OLD_ID_PREFIX)) : null;
     }
 
     /**

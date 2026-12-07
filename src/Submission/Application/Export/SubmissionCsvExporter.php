@@ -25,7 +25,7 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
  */
 final readonly class SubmissionCsvExporter
 {
-    private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
+    private const string TRANSLATION_DOMAIN = 'yiggle_hive';
 
     private const string CONTENT_BLOCK = 'content_block';
 

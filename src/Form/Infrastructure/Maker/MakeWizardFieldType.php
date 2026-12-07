@@ -73,7 +73,7 @@ final class MakeWizardFieldType extends AbstractMaker
             'en' => $label,
             'nl' => $label,
         ] as $locale => $title) {
-            $snippet = \sprintf("yiggle_form_wizard:\n  admin:\n    field:\n      type:\n        %s: \"%s\"\n", $key, $title);
+            $snippet = \sprintf("yiggle_hive:\n  admin:\n    field:\n      type:\n        %s: \"%s\"\n", $key, $title);
             $path = \sprintf('translations/admin.%s.yaml', $locale);
             if (is_file($generator->getRootDirectory() . '/' . $path)) {
                 $snippets[$path] = $snippet;

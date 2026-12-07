@@ -14,7 +14,7 @@ namespace Yiggle\Hive\Commerce\Application\OrderLine;
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AsOrderLineSource
 {
-    public const string TAG = 'yiggle_form_wizard.order_line_source';
+    public const string TAG = 'yiggle_hive.order_line_source';
 
     public function __construct(
         public string $key,

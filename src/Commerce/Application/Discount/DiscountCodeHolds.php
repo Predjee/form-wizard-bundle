@@ -22,7 +22,7 @@ final readonly class DiscountCodeHolds
     public function __construct(
         private DiscountCodeRepositoryInterface $codes,
         private DiscountHolderInterface $holder,
-        #[Autowire(param: 'yiggle_form_wizard.capacity.reservation_minutes')]
+        #[Autowire(param: 'yiggle_hive.capacity.reservation_minutes')]
         private int $reservationMinutes = 30,
         private ClockInterface $clock = new NativeClock(),
     ) {

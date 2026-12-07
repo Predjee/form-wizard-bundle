@@ -6,8 +6,8 @@ import { earlierSources, sourceKey } from '../form/conditionSources';
 import { isSatisfied } from '../shared/condition_rules.js';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_form_wizard.mail.preview.${key}`);
-const tc = (key) => translate(`yiggle_form_wizard.form.condition.${key}`);
+const t = (key) => translate(`yiggle_hive.mail.preview.${key}`);
+const tc = (key) => translate(`yiggle_hive.form.condition.${key}`);
 
 const YES_NO_TYPES = ['checkbox', 'checkbox_with_price', 'consent'];
 

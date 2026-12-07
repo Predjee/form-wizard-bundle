@@ -53,21 +53,21 @@ ReactDOM.render(h(Fixture), document.getElementById('root'));
 `;
 
 const TEXTS = {
-  'yiggle_form_wizard.commerce.refund.dialog.title': 'Refund money',
-  'yiggle_form_wizard.commerce.refund.dialog.what': 'What goes back to the customer?',
-  'yiggle_form_wizard.commerce.refund.dialog.everything': 'Everything that is left',
-  'yiggle_form_wizard.commerce.refund.dialog.part': 'Part of it',
-  'yiggle_form_wizard.commerce.refund.dialog.quantity': '{label}: how many?',
-  'yiggle_form_wizard.commerce.refund.dialog.left': '{left} of {quantity} left',
-  'yiggle_form_wizard.commerce.refund.dialog.credit_note': 'A credit note is created.',
-  'yiggle_form_wizard.commerce.refund.dialog.mail': 'The customer gets a mail that the money is on its way.',
-  'yiggle_form_wizard.commerce.refund.dialog.irreversible': 'This cannot be undone.',
-  'yiggle_form_wizard.commerce.refund.dialog.confirm': 'Refund',
-  'yiggle_form_wizard.commerce.refund.dialog.cancel': 'Cancel',
-  'yiggle_form_wizard.commerce.refund.dialog.calculating': 'Working out the amount…',
-  'yiggle_form_wizard.commerce.refund.dialog.load_error': 'The refund could not be prepared.',
-  'yiggle_form_wizard.commerce.refund.dialog.error': 'The refund did not go through. Please try again.',
-  'yiggle_form_wizard.commerce.refund.errors.nothing_selected': 'Choose what to refund.',
+  'yiggle_hive.commerce.refund.dialog.title': 'Refund money',
+  'yiggle_hive.commerce.refund.dialog.what': 'What goes back to the customer?',
+  'yiggle_hive.commerce.refund.dialog.everything': 'Everything that is left',
+  'yiggle_hive.commerce.refund.dialog.part': 'Part of it',
+  'yiggle_hive.commerce.refund.dialog.quantity': '{label}: how many?',
+  'yiggle_hive.commerce.refund.dialog.left': '{left} of {quantity} left',
+  'yiggle_hive.commerce.refund.dialog.credit_note': 'A credit note is created.',
+  'yiggle_hive.commerce.refund.dialog.mail': 'The customer gets a mail that the money is on its way.',
+  'yiggle_hive.commerce.refund.dialog.irreversible': 'This cannot be undone.',
+  'yiggle_hive.commerce.refund.dialog.confirm': 'Refund',
+  'yiggle_hive.commerce.refund.dialog.cancel': 'Cancel',
+  'yiggle_hive.commerce.refund.dialog.calculating': 'Working out the amount…',
+  'yiggle_hive.commerce.refund.dialog.load_error': 'The refund could not be prepared.',
+  'yiggle_hive.commerce.refund.dialog.error': 'The refund did not go through. Please try again.',
+  'yiggle_hive.commerce.refund.errors.nothing_selected': 'Choose what to refund.',
 };
 
 const SHIMS = {

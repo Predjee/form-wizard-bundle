@@ -115,7 +115,7 @@ final class FormSettingsSectionsTest extends TestCase
         $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new WizardForm('form'), FormSettingsTab::SETTINGS);
 
         self::assertSame(['form.after_sending', 'form.privacy', 'webhook.webhooks'], array_keys($summaries));
-        self::assertSame('yiggle_form_wizard.form.settings.privacy.summary', $summaries['form.privacy']->key);
+        self::assertSame('yiggle_hive.form.settings.privacy.summary', $summaries['form.privacy']->key);
     }
 
     public function testSummariesLeaveOutSectionsTheUserMayNotSee(): void

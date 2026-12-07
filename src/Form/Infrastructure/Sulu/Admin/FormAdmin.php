@@ -116,8 +116,8 @@ final class FormAdmin extends Admin
                 ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/forms')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setListKey(FormAdminKeys::LIST_KEY)
-                ->setTitle('yiggle_form_wizard.form.forms')
-                ->setTabTitle('yiggle_form_wizard.form.forms')
+                ->setTitle('yiggle_hive.form.forms')
+                ->setTabTitle('yiggle_hive.form.forms')
                 ->addListAdapters(['table'])
                 ->addToolbarActions($this->actions([
                     PermissionTypes::ADD => 'sulu_admin.add',
@@ -140,7 +140,7 @@ final class FormAdmin extends Admin
                 ->createFormViewBuilder(FormAdminKeys::ADD_VIEW . '.details', '/details')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_ADD)
-                ->setTabTitle('yiggle_form_wizard.form.tabs.settings')
+                ->setTabTitle('yiggle_hive.form.tabs.settings')
                 ->addToolbarActions([new ToolbarAction('sulu_admin.save')])
                 ->setEditView(FormAdminKeys::EDIT_VIEW)
                 ->setParent(FormAdminKeys::ADD_VIEW)
@@ -159,12 +159,12 @@ final class FormAdmin extends Admin
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.details', '/details')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::SETTINGS))
-                ->setTabTitle('yiggle_form_wizard.form.tabs.settings')
+                ->setTabTitle('yiggle_hive.form.tabs.settings')
                 ->setTabOrder(FormAdminKeys::TAB_SETTINGS)
                 ->addToolbarActions([...$this->actions([
                     PermissionTypes::EDIT => 'sulu_admin.save',
                     PermissionTypes::DELETE => 'sulu_admin.delete',
-                ]), new ToolbarAction('yiggle_form_wizard.form_preview')])
+                ]), new ToolbarAction('yiggle_hive.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 
@@ -172,7 +172,7 @@ final class FormAdmin extends Admin
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createViewBuilder(FormAdminKeys::OVERVIEW_VIEW, '/overview', FormAdminKeys::OVERVIEW_VIEW_TYPE)
-                ->setOption('tabTitle', 'yiggle_form_wizard.form.tabs.overview')
+                ->setOption('tabTitle', 'yiggle_hive.form.tabs.overview')
                 ->setOption('tabOrder', FormAdminKeys::TAB_OVERVIEW)
                 ->setOption('resourceKey', FormAdminKeys::RESOURCE_KEY)
                 ->setParent(FormAdminKeys::EDIT_VIEW)
@@ -185,11 +185,11 @@ final class FormAdmin extends Admin
                 ->setFormKey(FormAdminKeys::FORM_STEPS)
                 // The palette offers the field types of the form's kind (FW-992).
                 ->addRouterAttributesToFormMetadata(['id'])
-                ->setTabTitle('yiggle_form_wizard.form.tabs.steps')
+                ->setTabTitle('yiggle_hive.form.tabs.steps')
                 ->setTabOrder(FormAdminKeys::TAB_STEPS)
                 ->addToolbarActions([...$this->actions([
                     PermissionTypes::EDIT => 'sulu_admin.save',
-                ]), new ToolbarAction('yiggle_form_wizard.form_preview')])
+                ]), new ToolbarAction('yiggle_hive.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 
@@ -198,13 +198,13 @@ final class FormAdmin extends Admin
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.email', '/email')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::EMAILS))
-                ->setTabTitle('yiggle_form_wizard.form.tabs.email')
+                ->setTabTitle('yiggle_hive.form.tabs.email')
                 ->setTabOrder(FormAdminKeys::TAB_EMAILS)
                 ->addToolbarActions([
                     ...$this->actions([
                         PermissionTypes::EDIT => 'sulu_admin.save',
-                    ]), new ToolbarAction('yiggle_form_wizard.mail_preview'), ...$this->actions([
-                        PermissionTypes::ADD => 'yiggle_form_wizard.test_mail',
+                    ]), new ToolbarAction('yiggle_hive.mail_preview'), ...$this->actions([
+                        PermissionTypes::ADD => 'yiggle_hive.test_mail',
                     ])])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
                 ->setOption('routerAttributesToFormRequest', ['id'])
@@ -250,7 +250,7 @@ final class FormAdmin extends Admin
     #[\Override]
     public function getConfigKey(): string
     {
-        return 'yiggle_form_wizard';
+        return 'yiggle_hive';
     }
 
     /**
@@ -289,7 +289,7 @@ final class FormAdmin extends Admin
                     ->createFormViewBuilder(self::kindAddView($key) . '.details', '/details')
                     ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                     ->setFormKey(FormAdminKeys::FORM_ADD)
-                    ->setTabTitle('yiggle_form_wizard.form.tabs.settings')
+                    ->setTabTitle('yiggle_hive.form.tabs.settings')
                     ->addRequestParameters([
                         'kind' => $key,
                     ])

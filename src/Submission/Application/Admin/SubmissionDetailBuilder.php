@@ -74,7 +74,7 @@ final readonly class SubmissionDetailBuilder
         return [
             'id' => $submission->getUuid(),
             'reference' => $submission->getUuid(),
-            'status' => $this->translator->trans('yiggle_form_wizard.submission.status.' . $submission->getStatus()->value, [], 'yiggle_form_wizard', $locale),
+            'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
             'handled' => $submission->getHandledAt() !== null,
             'internalNote' => $submission->getInternalNote(),
             'sections' => array_map(
@@ -151,7 +151,7 @@ final readonly class SubmissionDetailBuilder
         usort($events, static fn (array $a, array $b): int => [$a[1], $a[2]] <=> [$b[1], $b[2]]);
 
         return array_map(fn (array $event): array => [
-            'label' => $this->label('yiggle_form_wizard.submission.timeline.' . $event[0], $locale),
+            'label' => $this->label('yiggle_hive.submission.timeline.' . $event[0], $locale),
             'at' => $event[1]->format(\DATE_ATOM),
         ], $events);
     }
@@ -160,7 +160,7 @@ final readonly class SubmissionDetailBuilder
     {
         $label = $this->translator->trans($key, [], self::DOMAIN, $locale);
 
-        return $label === $key ? $this->translator->trans('yiggle_form_wizard.submission.timeline.mail.other', [], self::DOMAIN, $locale) : $label;
+        return $label === $key ? $this->translator->trans('yiggle_hive.submission.timeline.mail.other', [], self::DOMAIN, $locale) : $label;
     }
 
     private function display(mixed $value, string $locale): string
@@ -175,7 +175,7 @@ final readonly class SubmissionDetailBuilder
             return $value->trans($this->translator, $locale);
         }
         if (\is_bool($value)) {
-            return $this->translator->trans($value ? 'yiggle_form_wizard.form.value.yes' : 'yiggle_form_wizard.form.value.no', [], 'yiggle_form_wizard', $locale);
+            return $this->translator->trans($value ? 'yiggle_hive.form.value.yes' : 'yiggle_hive.form.value.no', [], 'yiggle_hive', $locale);
         }
         if (\is_array($value)) {
             $parts = [];

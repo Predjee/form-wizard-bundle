@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 #[AutoconfigureTag(self::TAG)]
 interface WizardFormListColumnInterface
 {
-    public const string TAG = 'yiggle_form_wizard.form_list_column';
+    public const string TAG = 'yiggle_hive.form_list_column';
 
     /**
      * @return array<string, scalar|null> list fields by name, as declared in the `fw_forms` list metadata

@@ -25,7 +25,7 @@ trait OpensFormPreview
 
     private function signer(): UriSigner
     {
-        $signer = static::getContainer()->get('yiggle_form_wizard.uri_signer');
+        $signer = static::getContainer()->get('yiggle_hive.uri_signer');
         self::assertInstanceOf(UriSigner::class, $signer);
 
         return $signer;

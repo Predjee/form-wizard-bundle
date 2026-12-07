@@ -13,7 +13,7 @@ namespace Yiggle\Hive\Form\Domain\FieldType;
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AsWizardFieldType
 {
-    public const string TAG = 'yiggle_form_wizard.field_type_handler';
+    public const string TAG = 'yiggle_hive.field_type_handler';
 
     public function __construct(
         public string $key,

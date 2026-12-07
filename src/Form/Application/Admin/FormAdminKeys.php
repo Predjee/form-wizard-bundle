@@ -15,9 +15,9 @@ final class FormAdminKeys
     /**
      * Shared parent menu item; every context adds its own sub item.
      */
-    public const string NAVIGATION_ITEM = 'yiggle_form_wizard.form.navigation.forms';
+    public const string NAVIGATION_ITEM = 'yiggle_hive.form.navigation.forms';
 
-    public const string NAVIGATION_MANAGE = 'yiggle_form_wizard.form.navigation.manage';
+    public const string NAVIGATION_MANAGE = 'yiggle_hive.form.navigation.manage';
 
     public const string RESOURCE_KEY = 'fw_forms';
 
@@ -30,13 +30,13 @@ final class FormAdminKeys
 
     public const string FORM_STEPS = 'fw_form_steps';
 
-    public const string ROOT_VIEW = 'yiggle_form_wizard.root';
+    public const string ROOT_VIEW = 'yiggle_hive.root';
 
-    public const string LIST_VIEW = 'yiggle_form_wizard.forms_list';
+    public const string LIST_VIEW = 'yiggle_hive.forms_list';
 
-    public const string ADD_VIEW = 'yiggle_form_wizard.form_add';
+    public const string ADD_VIEW = 'yiggle_hive.form_add';
 
-    public const string EDIT_VIEW = 'yiggle_form_wizard.form_edit';
+    public const string EDIT_VIEW = 'yiggle_hive.form_edit';
 
     public const string SETTINGS_VIEW = self::EDIT_VIEW . '.details';
 
@@ -45,7 +45,7 @@ final class FormAdminKeys
     /**
      * Admin JavaScript view type of the overview tab.
      */
-    public const string OVERVIEW_VIEW_TYPE = 'yiggle_form_wizard.form_overview';
+    public const string OVERVIEW_VIEW_TYPE = 'yiggle_hive.form_overview';
 
     /**
      * Tab order of the form tabs (ADR 015): the lowest one opens first. Gaps leave room for host tabs.

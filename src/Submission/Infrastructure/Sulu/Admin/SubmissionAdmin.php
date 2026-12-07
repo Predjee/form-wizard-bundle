@@ -27,7 +27,7 @@ final class SubmissionAdmin extends Admin
 {
     private const string VIEW = SubmissionAdminKeys::INBOX_VIEW;
 
-    private const string INBOX_VIEW_TYPE = 'yiggle_form_wizard.inbox';
+    private const string INBOX_VIEW_TYPE = 'yiggle_hive.inbox';
 
     public function __construct(
         private readonly ViewBuilderFactoryInterface $viewBuilderFactory,
@@ -67,7 +67,7 @@ final class SubmissionAdmin extends Admin
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createViewBuilder(self::VIEW, '/submissions', self::INBOX_VIEW_TYPE)
-                ->setOption('tabTitle', 'yiggle_form_wizard.submission.tab')
+                ->setOption('tabTitle', 'yiggle_hive.submission.tab')
                 ->setOption('tabOrder', FormAdminKeys::TAB_SUBMISSIONS)
                 ->setOption('resourceKey', SubmissionAdminKeys::RESOURCE_KEY)
                 ->setOption('editable', $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT))

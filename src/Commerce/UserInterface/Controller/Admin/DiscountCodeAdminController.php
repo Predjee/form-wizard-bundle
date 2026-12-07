@@ -229,11 +229,11 @@ final class DiscountCodeAdminController extends AbstractController
             'validUntil' => $code->getValidUntil()?->format(\DATE_ATOM),
             'uses' => $code->getMaxUses() === null
                 ? (string) $code->getUses()
-                : $this->translator->trans('yiggle_form_wizard.commerce.discount_codes.uses_of', [
+                : $this->translator->trans('yiggle_hive.commerce.discount_codes.uses_of', [
                     '{used}' => $code->getUses(),
                     '{max}' => $code->getMaxUses(),
                 ], 'admin', $locale),
-            'forms' => $code->getForms() === [] ? $this->translator->trans('yiggle_form_wizard.commerce.discount_codes.all_forms', [], 'admin', $locale) : (string) \count($code->getForms()),
+            'forms' => $code->getForms() === [] ? $this->translator->trans('yiggle_hive.commerce.discount_codes.all_forms', [], 'admin', $locale) : (string) \count($code->getForms()),
             'active' => $code->isActive(),
         ];
     }

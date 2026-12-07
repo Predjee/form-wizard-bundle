@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 #[AutoconfigureTag(self::TAG)]
 interface MailContextProviderInterface
 {
-    public const string TAG = 'yiggle_form_wizard.mail_context_provider';
+    public const string TAG = 'yiggle_hive.mail_context_provider';
 
     /**
      * @return array<string, mixed> Twig context of the mail template

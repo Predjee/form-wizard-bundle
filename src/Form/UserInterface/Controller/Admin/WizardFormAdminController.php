@@ -61,13 +61,13 @@ final class WizardFormAdminController extends AbstractController implements Secu
         private readonly WizardFormRepositoryInterface $forms,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
-        #[Autowire(service: 'yiggle_form_wizard.admin.lists')]
+        #[Autowire(service: 'yiggle_hive.admin.lists')]
         private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
         private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
         private readonly RestHelperInterface $restHelper,
         private readonly FormSettingsSections $sections,
         private readonly WizardFormListColumns $columns,
-        #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
+        #[Autowire(param: 'yiggle_hive.model.form.class')]
         private readonly string $formClass,
         private readonly FormReferencesInterface $references,
         private readonly TranslatorInterface $translator,
@@ -249,7 +249,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
      */
     private function conflict(Request $request): JsonResponse
     {
-        $message = $this->translator->trans('yiggle_form_wizard.form.revision_conflict', [], 'admin', $request->getLocale());
+        $message = $this->translator->trans('yiggle_hive.form.revision_conflict', [], 'admin', $request->getLocale());
 
         return $this->json([
             'message' => $message,

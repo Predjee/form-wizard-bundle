@@ -19,7 +19,7 @@ use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
  */
 final readonly class InvoiceDocument
 {
-    private const string DOMAIN = 'yiggle_form_wizard';
+    private const string DOMAIN = 'yiggle_hive';
 
     public function __construct(
         private MoneyFormatter $money,
@@ -81,13 +81,13 @@ final readonly class InvoiceDocument
     private function vatLabel(array $row, string $locale): string
     {
         return match (TaxScheme::tryFrom($row['scheme'])) {
-            TaxScheme::ReverseCharge => $this->translator->trans('yiggle_form_wizard.form.order_summary.vat_reverse_charge', [], self::DOMAIN, $locale),
-            TaxScheme::Exempt => $this->translator->trans('yiggle_form_wizard.form.receipt.vat_exempt', [], self::DOMAIN, $locale),
-            TaxScheme::OtherEuCountry => $this->translator->trans('yiggle_form_wizard.form.order_summary.vat_rate_country', [
+            TaxScheme::ReverseCharge => $this->translator->trans('yiggle_hive.form.order_summary.vat_reverse_charge', [], self::DOMAIN, $locale),
+            TaxScheme::Exempt => $this->translator->trans('yiggle_hive.form.receipt.vat_exempt', [], self::DOMAIN, $locale),
+            TaxScheme::OtherEuCountry => $this->translator->trans('yiggle_hive.form.order_summary.vat_rate_country', [
                 '%rate%' => $this->percentage($row['rateBasisPoints']),
                 '%country%' => $this->country($row['country'], $locale),
             ], self::DOMAIN, $locale),
-            default => $this->translator->trans('yiggle_form_wizard.form.receipt.vat_rate', [
+            default => $this->translator->trans('yiggle_hive.form.receipt.vat_rate', [
                 '%rate%' => $this->percentage($row['rateBasisPoints']),
             ], self::DOMAIN, $locale),
         };
@@ -108,6 +108,6 @@ final readonly class InvoiceDocument
      */
     private function trans(string $key, array $parameters, string $locale): string
     {
-        return $this->translator->trans('yiggle_form_wizard.commerce.invoice.' . $key, $parameters, self::DOMAIN, $locale);
+        return $this->translator->trans('yiggle_hive.commerce.invoice.' . $key, $parameters, self::DOMAIN, $locale);
     }
 }

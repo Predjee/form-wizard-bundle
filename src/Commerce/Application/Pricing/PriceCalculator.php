@@ -146,9 +146,9 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $discount = $this->discounts->resolve($form, $submittedData);
         $discountCents = $discount?->amountFor($totalCents) ?? 0;
         if ($discount !== null && $discountCents > 0) {
-            $label = $this->translator?->trans('yiggle_form_wizard.commerce.receipt.discount', [
+            $label = $this->translator?->trans('yiggle_hive.commerce.receipt.discount', [
                 '%code%' => $discount->code,
-            ], 'yiggle_form_wizard') ?? 'Discount ' . $discount->code;
+            ], 'yiggle_hive') ?? 'Discount ' . $discount->code;
             $lines[] = new ReceiptLine($label, -$discountCents, vatParts: DiscountVat::parts($lines, $discountCents, $totalCents), discountCode: $discount->code);
             $totalCents -= $discountCents;
         }

@@ -19,7 +19,7 @@ final readonly class FormsList implements AdminListInterface
      * @param class-string<WizardFormInterface> $formClass
      */
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.model.form.class')]
+        #[Autowire(param: 'yiggle_hive.model.form.class')]
         private string $formClass,
     ) {
     }
@@ -34,11 +34,11 @@ final readonly class FormsList implements AdminListInterface
     public function build(AdminListBuilder $list): void
     {
         $list->entity($this->formClass);
-        $list->column('id', 'yiggle_form_wizard.admin.id')->entityField('uuid');
-        $list->column('title', 'yiggle_form_wizard.form.title')->visible()->searchable();
-        $list->column('places', 'yiggle_form_wizard.form.places')->visible()->notSortable()
+        $list->column('id', 'yiggle_hive.admin.id')->entityField('uuid');
+        $list->column('title', 'yiggle_hive.form.title')->visible()->searchable();
+        $list->column('places', 'yiggle_hive.form.places')->visible()->notSortable()
             ->entityField('availabilitySettings.maxRegistrations');
-        $list->column('status', 'yiggle_form_wizard.form.status')->visible()->shrink()->entityField('published');
+        $list->column('status', 'yiggle_hive.form.status')->visible()->shrink()->entityField('published');
         // Only for the filter on trashed forms (ADR 004).
         $list->column('trashedAt')->neverVisible();
         // Only for the filter on the form kind (FW-992).

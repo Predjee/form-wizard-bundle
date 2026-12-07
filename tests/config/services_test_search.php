@@ -32,7 +32,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(DomainEventCollectorInterface::class, FlushDispatchingDomainEventCollector::class);
 
     $services->set(AdminFormReindexProvider::class)
-        ->arg('$formClass', param('yiggle_form_wizard.model.form.class'))
+        ->arg('$formClass', param('yiggle_hive.model.form.class'))
         ->tag('cmsig_seal.reindex_provider');
 
     $listener = $services->set(AdminFormIndexListener::class)

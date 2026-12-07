@@ -10,7 +10,7 @@ use Yiggle\Hive\Shared\Application\Check\CheckResult;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckInterface;
 
 /**
- * The page template set in yiggle_form_wizard.preview.template exists.
+ * The page template set in yiggle_hive.preview.template exists.
  *
  * @internal
  */
@@ -20,7 +20,7 @@ final readonly class PreviewTemplateCheck implements SetupCheckInterface
 
     public function __construct(
         private Environment $twig,
-        #[Autowire(param: 'yiggle_form_wizard.preview.template')]
+        #[Autowire(param: 'yiggle_hive.preview.template')]
         private ?string $template,
     ) {
     }
@@ -34,7 +34,7 @@ final readonly class PreviewTemplateCheck implements SetupCheckInterface
 
         if (! $this->twig->getLoader()->exists($this->template)) {
             return [CheckResult::error(self::LABEL, \sprintf(
-                'Template "%s" does not exist. Fix yiggle_form_wizard.preview.template or create the template.',
+                'Template "%s" does not exist. Fix yiggle_hive.preview.template or create the template.',
                 $this->template,
             ))];
         }

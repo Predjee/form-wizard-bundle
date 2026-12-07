@@ -15,7 +15,7 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
  */
 final readonly class SessionUploadOwnership implements UploadOwnershipInterface
 {
-    private const string KEY = 'yiggle_form_wizard.uploads';
+    private const string KEY = 'yiggle_hive.uploads';
 
     private const int LIMIT = 200;
 

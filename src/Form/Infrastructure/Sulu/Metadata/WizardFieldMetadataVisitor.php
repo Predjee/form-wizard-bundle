@@ -48,7 +48,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
         private FieldMetadataFactory $fieldFactory,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
-        #[Autowire(param: 'yiggle_form_wizard.admin.form_editor')]
+        #[Autowire(param: 'yiggle_hive.admin.form_editor')]
         private string $formEditor = self::EDITOR_BUILDER,
         private ?WizardFormRepositoryInterface $forms = null,
         private FormKindRegistry $kinds = new FormKindRegistry(),
@@ -64,20 +64,20 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
 
         $stepsBlock = new FieldMetadata('steps');
         $stepsBlock->setType($this->formEditor === self::EDITOR_BUILDER ? self::BUILDER_FIELD_TYPE : 'block');
-        $stepsBlock->setLabel($this->translator->trans('yiggle_form_wizard.form.steps', [], 'admin', $locale), $locale);
+        $stepsBlock->setLabel($this->translator->trans('yiggle_hive.form.steps', [], 'admin', $locale), $locale);
         $stepsBlock->setDefaultType('step');
         $stepsBlock->setMinOccurs(1);
         $stepsBlock->setDisabledCondition(SettingsMetadataFactory::disabledFor(FormSettingsSections::STEPS));
 
         $stepType = new FormMetadata();
         $stepType->setKey('step');
-        $stepType->setTitle($this->translator->trans('yiggle_form_wizard.form.step', [], 'admin', $locale), $locale);
+        $stepType->setTitle($this->translator->trans('yiggle_hive.form.step', [], 'admin', $locale), $locale);
 
         $this->addStepFields($stepType, $locale);
 
         $fieldsBlock = new FieldMetadata('fields');
         $fieldsBlock->setType('block');
-        $fieldsBlock->setLabel($this->translator->trans('yiggle_form_wizard.form.fields', [], 'admin', $locale), $locale);
+        $fieldsBlock->setLabel($this->translator->trans('yiggle_hive.form.fields', [], 'admin', $locale), $locale);
 
         $handlers = $this->handlersFor($metadataOptions['id'] ?? null);
         if (! empty($handlers)) {
@@ -116,13 +116,13 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
     {
         $titleField = new FieldMetadata('title');
         $titleField->setType('text_line');
-        $titleField->setLabel($this->translator->trans('yiggle_form_wizard.form.step_title', [], 'admin', $locale), $locale);
+        $titleField->setLabel($this->translator->trans('yiggle_hive.form.step_title', [], 'admin', $locale), $locale);
         $titleField->setRequired(true);
         $stepType->addItem($titleField);
 
         $instructionField = new FieldMetadata('stepInstruction');
         $instructionField->setType('text_area');
-        $instructionField->setLabel($this->translator->trans('yiggle_form_wizard.form.step_instruction', [], 'admin', $locale), $locale);
+        $instructionField->setLabel($this->translator->trans('yiggle_hive.form.step_instruction', [], 'admin', $locale), $locale);
         $stepType->addItem($instructionField);
 
         $stepType->addItem($this->conditionFields->createConditionField('step', $locale));

@@ -58,7 +58,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(404);
 
         // Even correctly signed, a link that pairs an invoice with another order opens nothing.
-        $signer = self::getContainer()->get('yiggle_form_wizard.uri_signer');
+        $signer = self::getContainer()->get('yiggle_hive.uri_signer');
         self::assertInstanceOf(UriSigner::class, $signer);
         $this->client->request('GET', $signer->sign(str_replace($order, $theirs->getOrder()?->getId() ?? '', strtok($link, '?') . '?order=' . $order)));
         self::assertResponseStatusCodeSame(404);
@@ -68,7 +68,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
     {
         $this->expectOutputRegex('/NotFoundHttpException/');
         $invoice = $this->issue('first');
-        $signer = self::getContainer()->get('yiggle_form_wizard.uri_signer');
+        $signer = self::getContainer()->get('yiggle_hive.uri_signer');
         self::assertInstanceOf(UriSigner::class, $signer);
         $expired = $signer->sign('http://localhost/_wizard/invoice/' . $invoice->getId() . '?order=' . $invoice->getOrder()?->getId(), new \DateTimeImmutable('-1 minute'));
 

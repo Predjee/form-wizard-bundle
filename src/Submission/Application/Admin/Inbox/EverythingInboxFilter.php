@@ -24,7 +24,7 @@ final readonly class EverythingInboxFilter implements InboxFilterInterface
     #[\Override]
     public function label(): string
     {
-        return 'yiggle_form_wizard.submission.inbox.chip.all';
+        return 'yiggle_hive.submission.inbox.chip.all';
     }
 
     #[\Override]

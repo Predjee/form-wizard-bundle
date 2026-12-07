@@ -35,7 +35,7 @@ final class SuluDetectionTest extends TestCase
         ]], $builder);
 
         /** @var array{enable_sulu: bool} $config */
-        $config = $builder->getParameter('yiggle_form_wizard.config');
+        $config = $builder->getParameter('yiggle_hive.config');
         self::assertSame($expected, $config['enable_sulu']);
     }
 

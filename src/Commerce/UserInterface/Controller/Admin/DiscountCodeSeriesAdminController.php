@@ -138,9 +138,9 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         $this->require(PermissionTypes::VIEW);
         $series = $this->find($id, PermissionTypes::VIEW);
         $locale = $request->getLocale();
-        $headers = array_map(fn (string $key): string => $this->trans('yiggle_form_wizard.commerce.discount_series.' . $key, $locale), ['export_code', 'export_used', 'export_used_on']);
-        $yes = $this->trans('yiggle_form_wizard.commerce.discount_series.export_yes', $locale);
-        $no = $this->trans('yiggle_form_wizard.commerce.discount_series.export_no', $locale);
+        $headers = array_map(fn (string $key): string => $this->trans('yiggle_hive.commerce.discount_series.' . $key, $locale), ['export_code', 'export_used', 'export_used_on']);
+        $yes = $this->trans('yiggle_hive.commerce.discount_series.export_yes', $locale);
+        $no = $this->trans('yiggle_hive.commerce.discount_series.export_no', $locale);
         $rows = (function () use ($series, $yes, $no): \Generator {
             foreach ($this->codes->iterateSeries($series->getUuid()) as $code) {
                 yield [$code->getCode(), $code->getUses() > 0 ? $yes : $no, $this->usage->usedOn($code)['label'] ?? null];
@@ -275,7 +275,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         $total = $usage['total'] ?? 0;
         $used = $usage['used'] ?? 0;
 
-        return $this->translator->trans('yiggle_form_wizard.commerce.discount_series.usage_summary', [
+        return $this->translator->trans('yiggle_hive.commerce.discount_series.usage_summary', [
             '{total}' => $total,
             '{used}' => $used,
             '{left}' => $total - $used,

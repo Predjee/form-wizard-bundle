@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\Uniqu
 
 final class UniqueTaggedKeysPassTest extends TestCase
 {
-    private const string TAG = 'yiggle_form_wizard.field_type_handler';
+    private const string TAG = 'yiggle_hive.field_type_handler';
 
     public function testUniqueKeysPass(): void
     {

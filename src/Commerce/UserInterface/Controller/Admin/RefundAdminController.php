@@ -221,6 +221,6 @@ final class RefundAdminController extends AbstractController
      */
     private function trans(string $key, array $parameters, string $locale): string
     {
-        return $this->translator->trans('yiggle_form_wizard.commerce.refund.' . $key, $parameters, self::DOMAIN, $locale);
+        return $this->translator->trans('yiggle_hive.commerce.refund.' . $key, $parameters, self::DOMAIN, $locale);
     }
 }

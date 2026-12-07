@@ -57,16 +57,16 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *     },
      * } $config
      */
-    $config = $builder->getParameter('yiggle_form_wizard.config');
-    $builder->setParameter('yiggle_form_wizard.capacity.reservation_minutes', $config['capacity']['reservation_minutes']);
-    $builder->setParameter('yiggle_form_wizard.retention.months', $config['retention']['months']);
-    $builder->setParameter('yiggle_form_wizard.retention.anonymize_paid', $config['retention']['anonymize_paid']);
-    $builder->setParameter('yiggle_form_wizard.theme.classes', array_map(strval(...), $config['theme']['classes']));
-    $builder->setParameter('yiggle_form_wizard.theme.heading_level', $config['theme']['heading_level']);
-    $builder->setParameter('yiggle_form_wizard.theme.page_template', $config['theme']['page_template']);
-    $builder->setParameter('yiggle_form_wizard.preview.template', $config['preview']['template']);
+    $config = $builder->getParameter('yiggle_hive.config');
+    $builder->setParameter('yiggle_hive.capacity.reservation_minutes', $config['capacity']['reservation_minutes']);
+    $builder->setParameter('yiggle_hive.retention.months', $config['retention']['months']);
+    $builder->setParameter('yiggle_hive.retention.anonymize_paid', $config['retention']['anonymize_paid']);
+    $builder->setParameter('yiggle_hive.theme.classes', array_map(strval(...), $config['theme']['classes']));
+    $builder->setParameter('yiggle_hive.theme.heading_level', $config['theme']['heading_level']);
+    $builder->setParameter('yiggle_hive.theme.page_template', $config['theme']['page_template']);
+    $builder->setParameter('yiggle_hive.preview.template', $config['preview']['template']);
     foreach (['honeypot', 'min_seconds', 'max_completions', 'interval', 'max_previews', 'max_customer_mails', 'max_discount_attempts', 'max_vat_checks'] as $option) {
-        $builder->setParameter('yiggle_form_wizard.spam_protection.' . $option, $config['spam_protection'][$option]);
+        $builder->setParameter('yiggle_hive.spam_protection.' . $option, $config['spam_protection'][$option]);
     }
 
     $services = $container->services();
@@ -99,7 +99,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(ReservationRepositoryInterface::class, ReservationRepository::class);
 
     $services->get(ReturnUrlService::class)
-        ->arg('$uriSigner', service('yiggle_form_wizard.uri_signer'));
+        ->arg('$uriSigner', service('yiggle_hive.uri_signer'));
 
     // Commerce replaces this alias with its payment gate.
     $services->alias(CompletionGateInterface::class, DirectCompletionGate::class);
@@ -122,7 +122,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(WizardPageCacheLifetime::class)
             ->arg('$lifetimes', service('sulu_http_cache.cache_lifetime.request_store')->nullOnInvalid())
             ->arg('$capacity', service(CapacityService::class)->nullOnInvalid())
-            ->arg('$reservationMinutes', param('yiggle_form_wizard.capacity.reservation_minutes'));
+            ->arg('$reservationMinutes', param('yiggle_hive.capacity.reservation_minutes'));
 
         $services->set(WizardContentController::class)
             ->public()

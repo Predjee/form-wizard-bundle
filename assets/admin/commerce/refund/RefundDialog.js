@@ -16,7 +16,7 @@ import {
 } from './refundSelection';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.commerce.refund.dialog.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.commerce.refund.dialog.${key}`, parameters);
 
 const PREVIEW_DELAY = 200;
 
@@ -165,7 +165,7 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
           )
           : null,
       ),
-      !selected ? h('p', { role: 'status', style: styles.status }, translate('yiggle_form_wizard.commerce.refund.errors.nothing_selected')) : null,
+      !selected ? h('p', { role: 'status', style: styles.status }, translate('yiggle_hive.commerce.refund.errors.nothing_selected')) : null,
       preview.state === 'failed' ? h('p', { role: 'alert', style: styles.problem }, preview.message) : null,
     );
   }

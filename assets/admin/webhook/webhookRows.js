@@ -5,7 +5,7 @@ export const EVENT_REFUNDED = 'submission.refunded';
 
 let refundsAvailable = false;
 
-// Set from the admin config (yiggle_form_wizard.commerceEnabled): refunds only exist with Commerce.
+// Set from the admin config (yiggle_hive.commerceEnabled): refunds only exist with Commerce.
 export function setRefundsAvailable(enabled) {
   refundsAvailable = enabled === true;
 }

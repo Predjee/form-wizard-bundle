@@ -36,9 +36,9 @@ final readonly class DiscountCodeField
         }
 
         return [TextType::class, [
-            'label' => 'yiggle_form_wizard.commerce.discount_code.label',
-            'help' => 'yiggle_form_wizard.commerce.discount_code.help',
-            'translation_domain' => 'yiggle_form_wizard',
+            'label' => 'yiggle_hive.commerce.discount_code.label',
+            'help' => 'yiggle_hive.commerce.discount_code.help',
+            'translation_domain' => 'yiggle_hive',
             'required' => false,
             'row_attr' => [
                 'class' => 'yw-field',
@@ -48,7 +48,7 @@ final readonly class DiscountCodeField
                 'autocomplete' => 'off',
                 'maxlength' => 64,
                 // Only a finished code refreshes the receipt: every unknown code counts as an attempt.
-                'data-action' => 'change->yiggle--form-wizard-bundle--receipt-trigger#update',
+                'data-action' => 'change->yiggle--hive-bundle--receipt-trigger#update',
             ],
             'constraints' => [
                 new Assert\Length(max: 64),
@@ -65,13 +65,13 @@ final readonly class DiscountCodeField
         }
 
         if ($this->codes->isLimited()) {
-            $context->addViolation($this->translator->trans('yiggle_form_wizard.commerce.validation.discount_rate_limited', [], 'yiggle_form_wizard'));
+            $context->addViolation($this->translator->trans('yiggle_hive.commerce.validation.discount_rate_limited', [], 'yiggle_hive'));
 
             return;
         }
 
         if ($this->codes->usable($wizard, $code) === null) {
-            $context->addViolation($this->translator->trans(DiscountResolver::INVALID_MESSAGE, [], 'yiggle_form_wizard'));
+            $context->addViolation($this->translator->trans(DiscountResolver::INVALID_MESSAGE, [], 'yiggle_hive'));
         }
     }
 }

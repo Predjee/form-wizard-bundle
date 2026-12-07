@@ -38,9 +38,9 @@ final readonly class SubmissionMailComposer
         private MailVariableBuilder $variables,
         private SubmissionReceipts $receipts,
         private FormLocale $locale,
-        #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_email')]
+        #[Autowire(param: 'yiggle_hive.notifiers.email.default_from_email')]
         private string $defaultFromEmail,
-        #[Autowire(param: 'yiggle_form_wizard.notifiers.email.default_from_name')]
+        #[Autowire(param: 'yiggle_hive.notifiers.email.default_from_name')]
         private string $defaultFromName,
         private MailTemplateRenderer $templateRenderer = new MailTemplateRenderer(),
         private MailBrandingResolver $branding = new MailBrandingResolver(new MailTemplateRegistry()),

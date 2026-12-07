@@ -32,9 +32,9 @@ final readonly class MessageQueueInspector implements MessageQueueInterface
         #[Autowire(service: 'messenger.receiver_locator')]
         private ContainerInterface $receivers,
         private MessageBusInterface $bus,
-        #[Autowire(param: 'yiggle_form_wizard.processing.queue_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.queue_transport')]
         private string $queueTransport,
-        #[Autowire(param: 'yiggle_form_wizard.processing.failure_transport')]
+        #[Autowire(param: 'yiggle_hive.processing.failure_transport')]
         private string $failureTransport,
         private LoggerInterface $logger = new NullLogger(),
     ) {

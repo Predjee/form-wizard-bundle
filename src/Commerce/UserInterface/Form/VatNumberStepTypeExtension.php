@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicWizardStepType;
  */
 final class VatNumberStepTypeExtension extends AbstractTypeExtension
 {
-    private const string MESSAGE = 'yiggle_form_wizard.commerce.validation.';
+    private const string MESSAGE = 'yiggle_hive.commerce.validation.';
 
     public function __construct(
         private readonly VatNumberVerifier $verifier,
@@ -65,7 +65,7 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
                 default => null,
             };
             if ($error !== null) {
-                $field->addError(new FormError($this->translator->trans(self::MESSAGE . $error, [], 'yiggle_form_wizard')));
+                $field->addError(new FormError($this->translator->trans(self::MESSAGE . $error, [], 'yiggle_hive')));
             }
         });
     }

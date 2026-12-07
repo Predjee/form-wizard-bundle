@@ -22,10 +22,10 @@ final readonly class UnconfirmedSubmissionsList implements AdminListInterface
     #[\Override]
     public function build(AdminListBuilder $list): void
     {
-        $list->column('id', 'yiggle_form_wizard.processing.columns.reference')->alwaysVisible()->notSortable();
-        $list->column('createdAt', 'yiggle_form_wizard.submission.date')->alwaysVisible()->notSortable()
+        $list->column('id', 'yiggle_hive.processing.columns.reference')->alwaysVisible()->notSortable();
+        $list->column('createdAt', 'yiggle_hive.submission.date')->alwaysVisible()->notSortable()
             ->type('datetime')->shrink();
-        $list->column('form', 'yiggle_form_wizard.processing.columns.form')->alwaysVisible()->notSortable();
-        $list->column('status', 'yiggle_form_wizard.submission.status')->alwaysVisible()->notSortable()->shrink();
+        $list->column('form', 'yiggle_hive.processing.columns.form')->alwaysVisible()->notSortable();
+        $list->column('status', 'yiggle_hive.submission.status')->alwaysVisible()->notSortable()->shrink();
     }
 }

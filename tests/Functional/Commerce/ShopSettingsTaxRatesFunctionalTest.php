@@ -26,7 +26,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
 
     private const string URI = self::SETTINGS . '/tax-rates';
 
-    private const string WARNING = 'yiggle_form_wizard.form.overview.warnings.shop.';
+    private const string WARNING = 'yiggle_hive.form.overview.warnings.shop.';
 
     public function testTheRatesOfTheSellerCountryAreShownWithTheirSource(): void
     {

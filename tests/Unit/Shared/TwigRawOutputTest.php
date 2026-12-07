@@ -54,7 +54,7 @@ final class TwigRawOutputTest extends TestCase
         yield 'raw filter with spaces' => ['<p>{{ text | raw }}</p>', true];
         yield 'autoescape off' => ['{% autoescape false %}{{ text }}{% endautoescape %}', true];
         yield 'escaped' => ['<p>{{ text }}</p>', false];
-        yield 'sanitized' => ["<p>{{ text|sanitize_html('yiggle_form_wizard.admin_html') }}</p>", false];
+        yield 'sanitized' => ["<p>{{ text|sanitize_html('yiggle_hive.admin_html') }}</p>", false];
         yield 'other filter starting with raw' => ['{{ text|rawurlencode }}', false];
     }
 

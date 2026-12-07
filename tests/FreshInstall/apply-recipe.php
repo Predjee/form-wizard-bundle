@@ -63,7 +63,7 @@ foreach ($manifest['env'] ?? [] as $name => $value) {
     $env[] = str_starts_with($name, '#') ? '# ' . $value : $name . '=' . $value;
 }
 if ($env !== []) {
-    $package = 'yiggle/form-wizard-bundle';
+    $package = 'yiggle/hive-bundle';
     file_put_contents($projectDir . '/.env', \sprintf("\n###> %s ###\n%s\n###< %s ###\n", $package, implode("\n", $env), $package), \FILE_APPEND);
 }
 

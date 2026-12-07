@@ -99,12 +99,12 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         }
 
         $settings = $wizard->getMailSettings()->getStatusMail($type);
-        $defaults = 'yiggle_form_wizard.commerce.status_mail.' . $type->key();
+        $defaults = 'yiggle_hive.commerce.status_mail.' . $type->key();
         $mail = $this->composer->compose($wizard, $submission, false, [
-            'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_form_wizard'),
+            'subject' => $settings->subject ?? $this->translator->trans($defaults . '.subject', [], 'yiggle_hive'),
             'text' => $settings->text ?? '<p>' . htmlspecialchars($this->translator->trans($defaults . '.text', [
                 '%form%' => $wizard->getTitle(),
-            ], 'yiggle_form_wizard')) . '</p>',
+            ], 'yiggle_hive')) . '</p>',
         ]);
         if ($mail === null) {
             return false;

@@ -47,6 +47,11 @@ class MinimalTestKernel extends Kernel
         return true;
     }
 
+    protected function configurationKey(): string
+    {
+        return 'yiggle_hive';
+    }
+
     protected function configureContainer(ContainerBuilder $container, LoaderInterface $loader): void
     {
         $container->loadFromExtension('framework', [
@@ -77,7 +82,7 @@ class MinimalTestKernel extends Kernel
             'default_path' => dirname(__DIR__) . '/Fixtures/templates',
         ]);
 
-        $container->loadFromExtension('yiggle_form_wizard', [
+        $container->loadFromExtension($this->configurationKey(), [
             'enable_sulu' => false,
             'uploads' => [
                 'directory' => sys_get_temp_dir() . '/fw_bundle/uploads',

@@ -25,7 +25,7 @@ final readonly class MailerCheck implements SetupCheckInterface
     public function __construct(
         #[Autowire(param: SetupCheckParameters::MAILER_DSNS)]
         private array $dsns,
-        #[Autowire(param: 'yiggle_form_wizard.config')]
+        #[Autowire(param: 'yiggle_hive.config')]
         private array $config,
     ) {
     }
@@ -66,10 +66,10 @@ final readonly class MailerCheck implements SetupCheckInterface
         $label = 'Mail sender';
         $from = $this->config['notifiers']['email']['default_from_email'];
         if (trim((string) $from) === '') {
-            return CheckResult::warning($label, 'No default sender is set, so mails of forms without their own sender fail; set YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL or yiggle_form_wizard.notifiers.email.default_from_email.');
+            return CheckResult::warning($label, 'No default sender is set, so mails of forms without their own sender fail; set YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL or yiggle_hive.notifiers.email.default_from_email.');
         }
         if ($from === self::PLACEHOLDER_SENDER) {
-            return CheckResult::warning($label, \sprintf('The default sender is the placeholder "%s"; set yiggle_form_wizard.notifiers.email.default_from_email to an address your mailer may send from.', $from));
+            return CheckResult::warning($label, \sprintf('The default sender is the placeholder "%s"; set yiggle_hive.notifiers.email.default_from_email to an address your mailer may send from.', $from));
         }
 
         return CheckResult::ok($label, \sprintf('Mails are sent from "%s" unless a form sets its own sender.', $from));

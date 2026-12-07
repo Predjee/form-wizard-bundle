@@ -60,7 +60,7 @@ final readonly class FieldMetadataFactory
         $fieldType->setKey($key);
 
         $fieldType->setTitle(
-            $this->translator->trans('yiggle_form_wizard.form.field.type.' . $key, [], 'admin', $locale),
+            $this->translator->trans('yiggle_hive.form.field.type.' . $key, [], 'admin', $locale),
             $locale
         );
 
@@ -105,7 +105,7 @@ final readonly class FieldMetadataFactory
         $field->setType($config['type'] ?? 'text_line');
         $field->setColSpan((int) ($config['colspan'] ?? 12));
 
-        $labelKey = $config['meta']['title'] ?? ('yiggle_form_wizard.form.field.' . $name);
+        $labelKey = $config['meta']['title'] ?? ('yiggle_hive.form.field.' . $name);
         $label = $this->translator->trans($labelKey, [], 'admin', $locale);
         if ($field->getType() === 'checkbox') {
             $field->addOption($this->inlineLabel($label, $locale));
@@ -151,21 +151,21 @@ final readonly class FieldMetadataFactory
     {
         $width = new FieldMetadata('width');
         $width->setType('single_select');
-        $width->setLabel($this->translator->trans('yiggle_form_wizard.form.field.width', [], 'admin', $locale), $locale);
+        $width->setLabel($this->translator->trans('yiggle_hive.form.field.width', [], 'admin', $locale), $locale);
         $width->setColSpan(12);
         $width->addOption($this->createWidthOptions($locale));
         $typeForm->addItem($width);
 
         $nameField = new FieldMetadata('name');
         $nameField->setType('text_line');
-        $nameField->setLabel($this->translator->trans('yiggle_form_wizard.form.field.name', [], 'admin', $locale), $locale);
+        $nameField->setLabel($this->translator->trans('yiggle_hive.form.field.name', [], 'admin', $locale), $locale);
         $nameField->setRequired(true);
         $nameField->setColSpan(6);
         $typeForm->addItem($nameField);
 
         $labelField = new FieldMetadata('label');
         $labelField->setType('text_line');
-        $labelField->setLabel($this->translator->trans('yiggle_form_wizard.form.field.label', [], 'admin', $locale), $locale);
+        $labelField->setLabel($this->translator->trans('yiggle_hive.form.field.label', [], 'admin', $locale), $locale);
         $labelField->setRequired(true);
         $labelField->setColSpan(6);
         $typeForm->addItem($labelField);
@@ -175,9 +175,9 @@ final readonly class FieldMetadataFactory
         }
 
         $checkboxes = [
-            'required' => 'yiggle_form_wizard.form.field.required',
-            'includeInAdminMail' => 'yiggle_form_wizard.form.field.include_in_admin_mail',
-            'includeInCustomerMail' => 'yiggle_form_wizard.form.field.include_in_customer_mail',
+            'required' => 'yiggle_hive.form.field.required',
+            'includeInAdminMail' => 'yiggle_hive.form.field.include_in_admin_mail',
+            'includeInCustomerMail' => 'yiggle_hive.form.field.include_in_customer_mail',
         ];
 
         foreach ($checkboxes as $name => $translationKey) {
@@ -193,7 +193,7 @@ final readonly class FieldMetadataFactory
     {
         $rate = new FieldMetadata('vatRate');
         $rate->setType('single_select');
-        $rate->setLabel($this->translator->trans('yiggle_form_wizard.form.field.vat.rate', [], 'admin', $locale), $locale);
+        $rate->setLabel($this->translator->trans('yiggle_hive.form.field.vat.rate', [], 'admin', $locale), $locale);
         $rate->setColSpan(6);
         $values = new OptionMetadata();
         $values->setName('values');
@@ -203,9 +203,9 @@ final readonly class FieldMetadataFactory
             if ($value === TaxCategory::SecondReduced->value && ! isset($percentages[$value])) {
                 continue;
             }
-            $label = $this->translator->trans('yiggle_form_wizard.form.field.vat.' . ($value === '' ? 'none' : $value), [], 'admin', $locale);
+            $label = $this->translator->trans('yiggle_hive.form.field.vat.' . ($value === '' ? 'none' : $value), [], 'admin', $locale);
             if (isset($percentages[$value])) {
-                $label = $this->translator->trans('yiggle_form_wizard.form.field.vat.with_rate', [
+                $label = $this->translator->trans('yiggle_hive.form.field.vat.with_rate', [
                     '%label%' => $label,
                     '%rate%' => $percentages[$value],
                 ], 'admin', $locale);
@@ -220,7 +220,7 @@ final readonly class FieldMetadataFactory
 
         $exclusive = new FieldMetadata('pricesExcludeVat');
         $exclusive->setType('checkbox');
-        $exclusive->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.form.field.vat.excludes', [], 'admin', $locale), $locale));
+        $exclusive->addOption($this->inlineLabel($this->translator->trans('yiggle_hive.form.field.vat.excludes', [], 'admin', $locale), $locale));
         // `0` is the 0.5 value of `zero`, still stored until the migration of Version20261206120000 has run.
         $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "zero" || vatRate == "0"');
         $exclusive->setColSpan(6);
@@ -234,14 +234,14 @@ final readonly class FieldMetadataFactory
     {
         $source = new FieldMetadata('optionSource');
         $source->setType('single_select');
-        $source->setLabel($this->translator->trans('yiggle_form_wizard.form.field.option_source.label', [], 'admin', $locale), $locale);
-        $source->setDescription($this->translator->trans('yiggle_form_wizard.form.field.option_source.info', [], 'admin', $locale), $locale);
+        $source->setLabel($this->translator->trans('yiggle_hive.form.field.option_source.label', [], 'admin', $locale), $locale);
+        $source->setDescription($this->translator->trans('yiggle_hive.form.field.option_source.info', [], 'admin', $locale), $locale);
         $source->setColSpan(12);
         $values = new OptionMetadata();
         $values->setName('values');
         $values->setType('collection');
         foreach ([
-            '' => 'yiggle_form_wizard.form.field.option_source.none',
+            '' => 'yiggle_hive.form.field.option_source.none',
             ...$sources,
         ] as $value => $labelKey) {
             $option = new OptionMetadata();
@@ -260,8 +260,8 @@ final readonly class FieldMetadataFactory
     {
         $role = new FieldMetadata('role');
         $role->setType('single_select');
-        $role->setLabel($this->translator->trans('yiggle_form_wizard.form.field.role.label', [], 'admin', $locale), $locale);
-        $role->setDescription($this->translator->trans('yiggle_form_wizard.form.field.role.info', [], 'admin', $locale), $locale);
+        $role->setLabel($this->translator->trans('yiggle_hive.form.field.role.label', [], 'admin', $locale), $locale);
+        $role->setDescription($this->translator->trans('yiggle_hive.form.field.role.info', [], 'admin', $locale), $locale);
         $role->setColSpan(12);
         $values = new OptionMetadata();
         $values->setName('values');
@@ -269,7 +269,7 @@ final readonly class FieldMetadataFactory
         foreach (['', ...array_map(static fn (FieldRole $role): string => $role->value, $roles)] as $value) {
             $option = new OptionMetadata();
             $option->setName($value);
-            $option->setTitle($this->translator->trans('yiggle_form_wizard.form.field.role.' . ($value === '' ? 'none' : $value), [], 'admin', $locale), $locale);
+            $option->setTitle($this->translator->trans('yiggle_hive.form.field.role.' . ($value === '' ? 'none' : $value), [], 'admin', $locale), $locale);
             $values->addValueOption($option);
         }
         $role->addOption($values);
@@ -280,8 +280,8 @@ final readonly class FieldMetadataFactory
     {
         $param = new FieldMetadata('prefillParam');
         $param->setType('text_line');
-        $param->setLabel($this->translator->trans('yiggle_form_wizard.form.field.prefill.param', [], 'admin', $locale), $locale);
-        $param->setDescription($this->translator->trans('yiggle_form_wizard.form.field.prefill.param_info', [], 'admin', $locale), $locale);
+        $param->setLabel($this->translator->trans('yiggle_hive.form.field.prefill.param', [], 'admin', $locale), $locale);
+        $param->setDescription($this->translator->trans('yiggle_hive.form.field.prefill.param_info', [], 'admin', $locale), $locale);
         $param->setColSpan(6);
         $typeForm->addItem($param);
 
@@ -291,7 +291,7 @@ final readonly class FieldMetadataFactory
 
         $locked = new FieldMetadata('prefillLocked');
         $locked->setType('checkbox');
-        $locked->addOption($this->inlineLabel($this->translator->trans('yiggle_form_wizard.form.field.prefill.locked', [], 'admin', $locale), $locale));
+        $locked->addOption($this->inlineLabel($this->translator->trans('yiggle_hive.form.field.prefill.locked', [], 'admin', $locale), $locale));
         $locked->setDisabledCondition('!prefillParam');
         $locked->setColSpan(6);
         $typeForm->addItem($locked);

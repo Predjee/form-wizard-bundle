@@ -25,12 +25,12 @@ import {
 } from './inboxState';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.submission.inbox.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.${key}`, parameters);
 
 const PAGE_SIZE = 30;
 const SEARCH_DEBOUNCE_MS = 300;
 const NARROW_QUERY = '(max-width: 899px)';
-const SETTINGS_VIEW = 'yiggle_form_wizard.form_edit.details';
+const SETTINGS_VIEW = 'yiggle_hive.form_edit.details';
 const KNOWN_CHIPS = ['all', 'to_do', 'awaiting_payment', 'refunded'];
 
 const styles = {
@@ -235,14 +235,14 @@ class InboxView extends React.Component {
 
   handleExport = (format, query) => {
     this.set({ exporting: true });
-    notify('info', translate('yiggle_form_wizard.submission.export.preparing'));
+    notify('info', translate('yiggle_hive.submission.export.preparing'));
     downloadExport(this.formId, format, query)
       .then(({ blob, filename }) => {
         triggerBrowserDownload(blob, filename);
         this.set({ exportOpen: false });
-        notify('success', translate('yiggle_form_wizard.submission.export.success'));
+        notify('success', translate('yiggle_hive.submission.export.success'));
       })
-      .catch((error) => notify('error', `${translate('yiggle_form_wizard.submission.export.error')} (${error.message})`))
+      .catch((error) => notify('error', `${translate('yiggle_hive.submission.export.error')} (${error.message})`))
       .finally(() => this.set({ exporting: false }));
   };
 

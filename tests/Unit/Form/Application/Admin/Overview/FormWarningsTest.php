@@ -16,7 +16,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStep;
 
 final class FormWarningsTest extends TestCase
 {
-    private const string PREFIX = 'yiggle_form_wizard.form.overview.warnings.';
+    private const string PREFIX = 'yiggle_hive.form.overview.warnings.';
 
     public function testAnOnlineFormWithReceiversOnlyWarnsAboutItsEmptyStep(): void
     {

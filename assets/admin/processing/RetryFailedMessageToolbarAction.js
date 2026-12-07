@@ -3,7 +3,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { action, extendObservable } from 'mobx';
 
-const t = (key, parameters) => translate(`yiggle_form_wizard.processing.retry.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.processing.retry.${key}`, parameters);
 
 const retry = (id) =>
   fetch(`/admin/api/fw/processing/failed-messages/${encodeURIComponent(id)}/retry`, {

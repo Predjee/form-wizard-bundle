@@ -93,7 +93,7 @@ Pages with a form work behind Symfony HttpCache (`SuluHttpCache`) and Varnish
 
   With a session-based token every form page is private. That is safe, but the page is never shared-cached.
 - **How long.** The template's Sulu cache lifetime, but never past the form's *open until* date, and at most the
-  reservation time (`yiggle_form_wizard.capacity.reservation_minutes`) for a form that limits places, so *Full*
+  reservation time (`yiggle_hive.capacity.reservation_minutes`) for a form that limits places, so *Full*
   appears in time.
 - **Clearing.** Saving a form (also its status and settings), trashing it and restoring it clears every page that
   shows it, through Sulu's cache tags. This needs a proxy client in `sulu_http_cache` (`symfony` or `varnish`) with
@@ -126,7 +126,7 @@ your hosting setup. Go through this list before you go live.
    anyone can press. It is on in debug mode only. Make sure no production configuration contains:
 
    ```yaml
-   yiggle_form_wizard:
+   yiggle_hive:
        commerce:
            payment:
                fake:
@@ -134,7 +134,7 @@ your hosting setup. Go through this list before you go live.
    ```
 
 3. **Keep uploads outside the web root.** The default, `var/form_wizard_uploads`, is. If you point
-   `yiggle_form_wizard.uploads` at another directory or a filesystem service, it must not be reachable by URL.
+   `yiggle_hive.uploads` at another directory or a filesystem service, it must not be reachable by URL.
    Editors download files through the admin only.
 4. **Give admin roles only the permissions they need.** In *Settings > User roles*, the *Form Wizard* group has a
    permission per task:
@@ -182,7 +182,7 @@ your hosting setup. Go through this list before you go live.
 
 ### Spam protection
 
-Every wizard is protected without extra setup. Tune it under `yiggle_form_wizard.spam_protection`:
+Every wizard is protected without extra setup. Tune it under `yiggle_hive.spam_protection`:
 
 | Option | Default | What it does |
 |--------|---------|--------------|

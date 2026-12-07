@@ -51,7 +51,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
 
     private const string DOMAIN = 'admin';
 
-    private const string WEBSITE_DOMAIN = 'yiggle_form_wizard';
+    private const string WEBSITE_DOMAIN = 'yiggle_hive';
 
     public function __construct(
         private SubmissionPaymentRepositoryInterface $payments,
@@ -202,7 +202,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
             'subtotal' => $vat === [] ? null : $format($receipt->getSubtotalCents()),
             'vat' => $vat,
             'total' => $format($receipt->getTotalCents()),
-            'note' => $reverseCharged ? $this->translator->trans('yiggle_form_wizard.form.order_summary.reverse_charge_note', [], self::WEBSITE_DOMAIN, $locale) : null,
+            'note' => $reverseCharged ? $this->translator->trans('yiggle_hive.form.order_summary.reverse_charge_note', [], self::WEBSITE_DOMAIN, $locale) : null,
             'method' => $payment === null ? null : $this->trans('paid_via', [
                 '%provider%' => $this->providerName($payment->getProvider(), $locale),
             ], $locale),
@@ -284,12 +284,12 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
             ]],
         };
 
-        return $this->translator->trans('yiggle_form_wizard.' . $key, $parameters, self::WEBSITE_DOMAIN, $locale);
+        return $this->translator->trans('yiggle_hive.' . $key, $parameters, self::WEBSITE_DOMAIN, $locale);
     }
 
     private function providerName(string $alias, string $locale): string
     {
-        $key = 'yiggle_form_wizard.commerce.payment_provider.' . $alias;
+        $key = 'yiggle_hive.commerce.payment_provider.' . $alias;
         $name = $this->translator->trans($key, [], self::DOMAIN, $locale);
 
         return $name === $key ? ucfirst($alias) : $name;
@@ -300,6 +300,6 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
      */
     private function trans(string $key, array $parameters, string $locale): string
     {
-        return $this->translator->trans('yiggle_form_wizard.submission.inbox.detail.' . $key, $parameters, self::DOMAIN, $locale);
+        return $this->translator->trans('yiggle_hive.submission.inbox.detail.' . $key, $parameters, self::DOMAIN, $locale);
     }
 }

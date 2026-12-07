@@ -3,7 +3,7 @@ import { Button, Form, Input } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.form.builder.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
 const styles = {
   locked: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 40 },

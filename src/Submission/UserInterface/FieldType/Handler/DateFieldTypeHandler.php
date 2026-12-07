@@ -42,14 +42,14 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
         if (FieldConfig::of($config)->has('min')) {
             $min = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('min')) ?: null;
             if ($min) {
-                $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_form_wizard.form.validation.date.min', [], 'yiggle_form_wizard'));
+                $constraints[] = new Assert\GreaterThanOrEqual(value: $min, message: $this->translator->trans('yiggle_hive.form.validation.date.min', [], 'yiggle_hive'));
             }
         }
 
         if (FieldConfig::of($config)->has('max')) {
             $max = \DateTimeImmutable::createFromFormat('Y-m-d', FieldConfig::of($config)->string('max')) ?: null;
             if ($max) {
-                $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_form_wizard.form.validation.date.max', [], 'yiggle_form_wizard'));
+                $constraints[] = new Assert\LessThanOrEqual(value: $max, message: $this->translator->trans('yiggle_hive.form.validation.date.max', [], 'yiggle_hive'));
             }
         }
 
@@ -59,18 +59,18 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
         if ($minAge !== null) {
             $constraints[] = new Assert\LessThanOrEqual(
                 value: $today->modify(\sprintf('-%d years', $minAge)),
-                message: $this->translator->trans('yiggle_form_wizard.form.validation.age.min', [
+                message: $this->translator->trans('yiggle_hive.form.validation.age.min', [
                     '%age%' => $minAge,
-                ], 'yiggle_form_wizard'),
+                ], 'yiggle_hive'),
             );
         }
         $maxAge = $this->years(FieldConfig::of($config)->get('maxAge'));
         if ($maxAge !== null) {
             $constraints[] = new Assert\GreaterThan(
                 value: $today->modify(\sprintf('-%d years', $maxAge + 1)),
-                message: $this->translator->trans('yiggle_form_wizard.form.validation.age.max', [
+                message: $this->translator->trans('yiggle_hive.form.validation.age.max', [
                     '%age%' => $maxAge,
-                ], 'yiggle_form_wizard'),
+                ], 'yiggle_hive'),
             );
         }
 
@@ -85,7 +85,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
                 'name' => 'min',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.date.min',
+                    'title' => 'yiggle_hive.form.field.date.min',
                 ],
                 'colspan' => 6,
             ],
@@ -93,7 +93,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
                 'name' => 'max',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.date.max',
+                    'title' => 'yiggle_hive.form.field.date.max',
                 ],
                 'colspan' => 6,
             ],
@@ -101,7 +101,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
                 'name' => 'minAge',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.date.min_age',
+                    'title' => 'yiggle_hive.form.field.date.min_age',
                 ],
                 'colspan' => 6,
                 'params' => [[
@@ -116,7 +116,7 @@ final class DateFieldTypeHandler extends AbstractWizardFieldTypeHandler implemen
                 'name' => 'maxAge',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.date.max_age',
+                    'title' => 'yiggle_hive.form.field.date.max_age',
                 ],
                 'colspan' => 6,
                 'params' => [[

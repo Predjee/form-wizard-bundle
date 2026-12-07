@@ -28,7 +28,7 @@ const TONES = {
   },
 };
 
-export const UNKNOWN_LABEL = 'yiggle_form_wizard.status.unknown';
+export const UNKNOWN_LABEL = 'yiggle_hive.status.unknown';
 
 /** Every kind with its states, for screens and tests that need the full list. */
 export const statusKinds = () => Object.fromEntries(Object.entries(TONES).map(([kind, states]) => [kind, Object.keys(states)]));
@@ -40,5 +40,5 @@ export function badgeOf(kind, status) {
     return { tone: 'neutral', labelKey: UNKNOWN_LABEL };
   }
 
-  return { tone, labelKey: `yiggle_form_wizard.status.${kind}.${status}` };
+  return { tone, labelKey: `yiggle_hive.status.${kind}.${status}` };
 }

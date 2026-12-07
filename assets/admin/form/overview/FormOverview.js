@@ -19,12 +19,12 @@ import {
 } from './overviewModel';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.form.overview.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.form.overview.${key}`, parameters);
 
 const TAB_TITLES = {
-  settings: 'yiggle_form_wizard.form.tabs.settings',
-  emails: 'yiggle_form_wizard.form.tabs.email',
-  payment: 'yiggle_form_wizard.commerce.tabs.payment',
+  settings: 'yiggle_hive.form.tabs.settings',
+  emails: 'yiggle_hive.form.tabs.email',
+  payment: 'yiggle_hive.commerce.tabs.payment',
 };
 
 const styles = {
@@ -149,7 +149,7 @@ class FormOverview extends React.Component {
     return h(Card, null,
       h(SectionHeader, { title: t('status_title') }),
       h('div', { style: styles.status },
-        h(Badge, { tone: online ? 'neutral' : 'warning' }, translate(online ? 'yiggle_form_wizard.form.status_online' : 'yiggle_form_wizard.form.status_draft')),
+        h(Badge, { tone: online ? 'neutral' : 'warning' }, translate(online ? 'yiggle_hive.form.status_online' : 'yiggle_hive.form.status_draft')),
         h('span', { style: styles.muted }, data.openUntil ? t('closes_on', { date: formatDate(data.openUntil) }) : t('never_closes'))));
   }
 
@@ -179,7 +179,7 @@ class FormOverview extends React.Component {
         ? h('p', { style: styles.muted }, t('latest_empty'))
         : h('ul', { style: styles.list }, latest.items.map((item) => h('li', { key: item.id, style: styles.row },
           h('span', { style: styles.text }, formatDate(item.createdAt)),
-          h(Badge, null, translate(`yiggle_form_wizard.submission.filter.status.${item.status}`))))),
+          h(Badge, null, translate(`yiggle_hive.submission.filter.status.${item.status}`))))),
       latest.total > 0 && reachable(SUBMISSIONS_VIEW)
         ? h('div', { style: { marginTop: space.m } }, h(LinkButton, { label: t('all_submissions', { count: latest.total }), onClick: () => this.open(SUBMISSIONS_VIEW) }))
         : null);

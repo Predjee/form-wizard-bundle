@@ -4,7 +4,7 @@
             "fields": [
                 {
                     "name": "id",
-                    "label": "yiggle_form_wizard.admin.id",
+                    "label": "yiggle_hive.admin.id",
                     "type": "string",
                     "visibility": "no",
                     "sortable": true,
@@ -15,7 +15,7 @@
                 },
                 {
                     "name": "title",
-                    "label": "yiggle_form_wizard.form.title",
+                    "label": "yiggle_hive.form.title",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": true,
@@ -26,7 +26,7 @@
                 },
                 {
                     "name": "places",
-                    "label": "yiggle_form_wizard.form.places",
+                    "label": "yiggle_hive.form.places",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": false,
@@ -37,7 +37,7 @@
                 },
                 {
                     "name": "status",
-                    "label": "yiggle_form_wizard.form.status",
+                    "label": "yiggle_hive.form.status",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": true,
@@ -72,7 +72,7 @@
             "descriptors": {
                 "id": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
-                    "translation": "yiggle_form_wizard.admin.id",
+                    "translation": "yiggle_hive.admin.id",
                     "searchability": "never",
                     "fieldName": "uuid",
                     "entityName": "App\\Entity\\Form",
@@ -80,7 +80,7 @@
                 },
                 "title": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
-                    "translation": "yiggle_form_wizard.form.title",
+                    "translation": "yiggle_hive.form.title",
                     "searchability": "yes",
                     "fieldName": "title",
                     "entityName": "App\\Entity\\Form",
@@ -88,7 +88,7 @@
                 },
                 "places": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
-                    "translation": "yiggle_form_wizard.form.places",
+                    "translation": "yiggle_hive.form.places",
                     "searchability": "never",
                     "fieldName": "availabilitySettings.maxRegistrations",
                     "entityName": "App\\Entity\\Form",
@@ -96,7 +96,7 @@
                 },
                 "status": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\Doctrine\\FieldDescriptor\\DoctrineFieldDescriptor",
-                    "translation": "yiggle_form_wizard.form.status",
+                    "translation": "yiggle_hive.form.status",
                     "searchability": "never",
                     "fieldName": "published",
                     "entityName": "App\\Entity\\Form",
@@ -124,7 +124,7 @@
             "fields": [
                 {
                     "name": "id",
-                    "label": "yiggle_form_wizard.submission.reference",
+                    "label": "yiggle_hive.submission.reference",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": false,
@@ -135,7 +135,7 @@
                 },
                 {
                     "name": "createdAt",
-                    "label": "yiggle_form_wizard.submission.date",
+                    "label": "yiggle_hive.submission.date",
                     "type": "datetime",
                     "visibility": "always",
                     "sortable": false,
@@ -146,7 +146,7 @@
                 },
                 {
                     "name": "email",
-                    "label": "yiggle_form_wizard.submission.email",
+                    "label": "yiggle_hive.submission.email",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -157,7 +157,7 @@
                 },
                 {
                     "name": "total",
-                    "label": "yiggle_form_wizard.submission.total",
+                    "label": "yiggle_hive.submission.total",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": false,
@@ -168,7 +168,7 @@
                 },
                 {
                     "name": "status",
-                    "label": "yiggle_form_wizard.submission.status",
+                    "label": "yiggle_hive.submission.status",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -176,17 +176,17 @@
                     "filterType": "select",
                     "filterTypeParameters": {
                         "options": {
-                            "submitted": "yiggle_form_wizard.submission.filter.status.submitted",
-                            "awaiting_payment": "yiggle_form_wizard.submission.filter.status.awaiting_payment",
-                            "completed": "yiggle_form_wizard.submission.filter.status.completed",
-                            "cancelled": "yiggle_form_wizard.submission.filter.status.cancelled"
+                            "submitted": "yiggle_hive.submission.filter.status.submitted",
+                            "awaiting_payment": "yiggle_hive.submission.filter.status.awaiting_payment",
+                            "completed": "yiggle_hive.submission.filter.status.completed",
+                            "cancelled": "yiggle_hive.submission.filter.status.cancelled"
                         }
                     },
                     "width": "shrink"
                 },
                 {
                     "name": "paymentStatus",
-                    "label": "yiggle_form_wizard.submission.payment_status",
+                    "label": "yiggle_hive.submission.payment_status",
                     "type": "fw_payment_status",
                     "visibility": "yes",
                     "sortable": false,
@@ -197,7 +197,7 @@
                 },
                 {
                     "name": "confirmation",
-                    "label": "yiggle_form_wizard.submission.confirmation.title",
+                    "label": "yiggle_hive.submission.confirmation.title",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -208,7 +208,7 @@
                 },
                 {
                     "name": "handled",
-                    "label": "yiggle_form_wizard.submission.handled",
+                    "label": "yiggle_hive.submission.handled",
                     "type": "bool",
                     "visibility": "always",
                     "sortable": false,
@@ -221,7 +221,7 @@
             "descriptors": {
                 "id": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.reference",
+                    "translation": "yiggle_hive.submission.reference",
                     "searchability": "yes",
                     "fieldName": null,
                     "entityName": null,
@@ -229,7 +229,7 @@
                 },
                 "createdAt": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.date",
+                    "translation": "yiggle_hive.submission.date",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -237,7 +237,7 @@
                 },
                 "email": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.email",
+                    "translation": "yiggle_hive.submission.email",
                     "searchability": "yes",
                     "fieldName": null,
                     "entityName": null,
@@ -245,7 +245,7 @@
                 },
                 "total": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.total",
+                    "translation": "yiggle_hive.submission.total",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -253,7 +253,7 @@
                 },
                 "status": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.status",
+                    "translation": "yiggle_hive.submission.status",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -261,7 +261,7 @@
                 },
                 "paymentStatus": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.payment_status",
+                    "translation": "yiggle_hive.submission.payment_status",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -269,7 +269,7 @@
                 },
                 "confirmation": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.confirmation.title",
+                    "translation": "yiggle_hive.submission.confirmation.title",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -277,7 +277,7 @@
                 },
                 "handled": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.handled",
+                    "translation": "yiggle_hive.submission.handled",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -289,7 +289,7 @@
             "fields": [
                 {
                     "name": "id",
-                    "label": "yiggle_form_wizard.processing.columns.reference",
+                    "label": "yiggle_hive.processing.columns.reference",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -300,7 +300,7 @@
                 },
                 {
                     "name": "createdAt",
-                    "label": "yiggle_form_wizard.submission.date",
+                    "label": "yiggle_hive.submission.date",
                     "type": "datetime",
                     "visibility": "always",
                     "sortable": false,
@@ -311,7 +311,7 @@
                 },
                 {
                     "name": "form",
-                    "label": "yiggle_form_wizard.processing.columns.form",
+                    "label": "yiggle_hive.processing.columns.form",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -322,7 +322,7 @@
                 },
                 {
                     "name": "status",
-                    "label": "yiggle_form_wizard.submission.status",
+                    "label": "yiggle_hive.submission.status",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -335,7 +335,7 @@
             "descriptors": {
                 "id": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.reference",
+                    "translation": "yiggle_hive.processing.columns.reference",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -343,7 +343,7 @@
                 },
                 "createdAt": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.date",
+                    "translation": "yiggle_hive.submission.date",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -351,7 +351,7 @@
                 },
                 "form": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.form",
+                    "translation": "yiggle_hive.processing.columns.form",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -359,7 +359,7 @@
                 },
                 "status": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.submission.status",
+                    "translation": "yiggle_hive.submission.status",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -371,7 +371,7 @@
             "fields": [
                 {
                     "name": "id",
-                    "label": "yiggle_form_wizard.processing.columns.id",
+                    "label": "yiggle_hive.processing.columns.id",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": false,
@@ -382,7 +382,7 @@
                 },
                 {
                     "name": "failedAt",
-                    "label": "yiggle_form_wizard.processing.columns.failed_at",
+                    "label": "yiggle_hive.processing.columns.failed_at",
                     "type": "datetime",
                     "visibility": "always",
                     "sortable": false,
@@ -393,7 +393,7 @@
                 },
                 {
                     "name": "message",
-                    "label": "yiggle_form_wizard.processing.columns.message",
+                    "label": "yiggle_hive.processing.columns.message",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -404,7 +404,7 @@
                 },
                 {
                     "name": "form",
-                    "label": "yiggle_form_wizard.processing.columns.form",
+                    "label": "yiggle_hive.processing.columns.form",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -415,7 +415,7 @@
                 },
                 {
                     "name": "reference",
-                    "label": "yiggle_form_wizard.processing.columns.reference",
+                    "label": "yiggle_hive.processing.columns.reference",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": false,
@@ -426,7 +426,7 @@
                 },
                 {
                     "name": "retries",
-                    "label": "yiggle_form_wizard.processing.columns.retries",
+                    "label": "yiggle_hive.processing.columns.retries",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": false,
@@ -437,7 +437,7 @@
                 },
                 {
                     "name": "error",
-                    "label": "yiggle_form_wizard.processing.columns.error",
+                    "label": "yiggle_hive.processing.columns.error",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -448,7 +448,7 @@
                 },
                 {
                     "name": "errorClass",
-                    "label": "yiggle_form_wizard.processing.columns.error_class",
+                    "label": "yiggle_hive.processing.columns.error_class",
                     "type": "string",
                     "visibility": "yes",
                     "sortable": false,
@@ -461,7 +461,7 @@
             "descriptors": {
                 "id": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.id",
+                    "translation": "yiggle_hive.processing.columns.id",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -469,7 +469,7 @@
                 },
                 "failedAt": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.failed_at",
+                    "translation": "yiggle_hive.processing.columns.failed_at",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -477,7 +477,7 @@
                 },
                 "message": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.message",
+                    "translation": "yiggle_hive.processing.columns.message",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -485,7 +485,7 @@
                 },
                 "form": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.form",
+                    "translation": "yiggle_hive.processing.columns.form",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -493,7 +493,7 @@
                 },
                 "reference": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.reference",
+                    "translation": "yiggle_hive.processing.columns.reference",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -501,7 +501,7 @@
                 },
                 "retries": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.retries",
+                    "translation": "yiggle_hive.processing.columns.retries",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -509,7 +509,7 @@
                 },
                 "error": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.error",
+                    "translation": "yiggle_hive.processing.columns.error",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -517,7 +517,7 @@
                 },
                 "errorClass": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.processing.columns.error_class",
+                    "translation": "yiggle_hive.processing.columns.error_class",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -529,7 +529,7 @@
             "fields": [
                 {
                     "name": "code",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.code",
+                    "label": "yiggle_hive.commerce.discount_codes.code",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -540,7 +540,7 @@
                 },
                 {
                     "name": "discount",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.discount",
+                    "label": "yiggle_hive.commerce.discount_codes.discount",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -551,7 +551,7 @@
                 },
                 {
                     "name": "validUntil",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.valid_until",
+                    "label": "yiggle_hive.commerce.discount_codes.valid_until",
                     "type": "datetime",
                     "visibility": "always",
                     "sortable": false,
@@ -562,7 +562,7 @@
                 },
                 {
                     "name": "uses",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.uses",
+                    "label": "yiggle_hive.commerce.discount_codes.uses",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -573,7 +573,7 @@
                 },
                 {
                     "name": "forms",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.forms",
+                    "label": "yiggle_hive.commerce.discount_codes.forms",
                     "type": "string",
                     "visibility": "always",
                     "sortable": false,
@@ -584,7 +584,7 @@
                 },
                 {
                     "name": "active",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.active",
+                    "label": "yiggle_hive.commerce.discount_codes.active",
                     "type": "bool",
                     "visibility": "always",
                     "sortable": false,
@@ -597,7 +597,7 @@
             "descriptors": {
                 "code": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.commerce.discount_codes.code",
+                    "translation": "yiggle_hive.commerce.discount_codes.code",
                     "searchability": "yes",
                     "fieldName": null,
                     "entityName": null,
@@ -605,7 +605,7 @@
                 },
                 "discount": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.commerce.discount_codes.discount",
+                    "translation": "yiggle_hive.commerce.discount_codes.discount",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -613,7 +613,7 @@
                 },
                 "validUntil": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.commerce.discount_codes.valid_until",
+                    "translation": "yiggle_hive.commerce.discount_codes.valid_until",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -621,7 +621,7 @@
                 },
                 "uses": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.commerce.discount_codes.uses",
+                    "translation": "yiggle_hive.commerce.discount_codes.uses",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -629,7 +629,7 @@
                 },
                 "forms": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.commerce.discount_codes.forms",
+                    "translation": "yiggle_hive.commerce.discount_codes.forms",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -637,7 +637,7 @@
                 },
                 "active": {
                     "class": "Sulu\\Component\\Rest\\ListBuilder\\FieldDescriptor",
-                    "translation": "yiggle_form_wizard.commerce.discount_codes.active",
+                    "translation": "yiggle_hive.commerce.discount_codes.active",
                     "searchability": "never",
                     "fieldName": null,
                     "entityName": null,
@@ -652,8 +652,8 @@
                 {
                     "name": "general",
                     "kind": "section",
-                    "label": "yiggle_form_wizard.form.settings.add.title",
-                    "description": "yiggle_form_wizard.form.settings.add.info",
+                    "label": "yiggle_hive.form.settings.add.title",
+                    "description": "yiggle_hive.form.settings.add.info",
                     "colspan": 12,
                     "visibleCondition": null,
                     "disabledCondition": null,
@@ -661,7 +661,7 @@
                         {
                             "name": "title",
                             "kind": "field",
-                            "label": "yiggle_form_wizard.form.title",
+                            "label": "yiggle_hive.form.title",
                             "description": null,
                             "colspan": 8,
                             "visibleCondition": null,
@@ -686,8 +686,8 @@
                 {
                     "name": "code",
                     "kind": "field",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.code",
-                    "description": "yiggle_form_wizard.commerce.discount_codes.code_info",
+                    "label": "yiggle_hive.commerce.discount_codes.code",
+                    "description": "yiggle_hive.commerce.discount_codes.code_info",
                     "colspan": 6,
                     "visibleCondition": null,
                     "disabledCondition": null,
@@ -700,7 +700,7 @@
                 {
                     "name": "active",
                     "kind": "field",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.active",
+                    "label": "yiggle_hive.commerce.discount_codes.active",
                     "description": null,
                     "colspan": 6,
                     "visibleCondition": null,
@@ -721,7 +721,7 @@
                 {
                     "name": "type",
                     "kind": "field",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.type",
+                    "label": "yiggle_hive.commerce.discount_codes.type",
                     "description": null,
                     "colspan": 6,
                     "visibleCondition": null,
@@ -744,13 +744,13 @@
                                     "name": "percentage",
                                     "type": null,
                                     "value": null,
-                                    "title": "yiggle_form_wizard.commerce.discount_codes.type_percentage"
+                                    "title": "yiggle_hive.commerce.discount_codes.type_percentage"
                                 },
                                 {
                                     "name": "fixed",
                                     "type": null,
                                     "value": null,
-                                    "title": "yiggle_form_wizard.commerce.discount_codes.type_fixed"
+                                    "title": "yiggle_hive.commerce.discount_codes.type_fixed"
                                 }
                             ],
                             "title": null
@@ -761,7 +761,7 @@
                 {
                     "name": "value",
                     "kind": "field",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.value",
+                    "label": "yiggle_hive.commerce.discount_codes.value",
                     "description": null,
                     "colspan": 6,
                     "visibleCondition": null,
@@ -788,7 +788,7 @@
                 {
                     "name": "validFrom",
                     "kind": "field",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.valid_from",
+                    "label": "yiggle_hive.commerce.discount_codes.valid_from",
                     "description": null,
                     "colspan": 6,
                     "visibleCondition": null,
@@ -802,7 +802,7 @@
                 {
                     "name": "validUntil",
                     "kind": "field",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.valid_until",
+                    "label": "yiggle_hive.commerce.discount_codes.valid_until",
                     "description": null,
                     "colspan": 6,
                     "visibleCondition": null,
@@ -816,8 +816,8 @@
                 {
                     "name": "maxUses",
                     "kind": "field",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.max_uses",
-                    "description": "yiggle_form_wizard.commerce.discount_codes.max_uses_info",
+                    "label": "yiggle_hive.commerce.discount_codes.max_uses",
+                    "description": "yiggle_hive.commerce.discount_codes.max_uses_info",
                     "colspan": 6,
                     "visibleCondition": null,
                     "disabledCondition": null,
@@ -837,8 +837,8 @@
                 {
                     "name": "forms",
                     "kind": "field",
-                    "label": "yiggle_form_wizard.commerce.discount_codes.forms",
-                    "description": "yiggle_form_wizard.commerce.discount_codes.forms_info",
+                    "label": "yiggle_hive.commerce.discount_codes.forms",
+                    "description": "yiggle_hive.commerce.discount_codes.forms_info",
                     "colspan": 12,
                     "visibleCondition": null,
                     "disabledCondition": null,

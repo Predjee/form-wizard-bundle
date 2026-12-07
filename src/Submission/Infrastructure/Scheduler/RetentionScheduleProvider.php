@@ -11,11 +11,11 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Yiggle\Hive\Submission\Application\Message\PurgeExpiredSubmissions;
 
 /**
- * Registered only with symfony/scheduler installed; runs once `messenger:consume scheduler_yiggle_form_wizard` does.
+ * Registered only with symfony/scheduler installed; runs once `messenger:consume scheduler_yiggle_hive` does.
  *
  * @internal
  */
-#[AsSchedule('yiggle_form_wizard')]
+#[AsSchedule('yiggle_hive')]
 final readonly class RetentionScheduleProvider implements ScheduleProviderInterface
 {
     #[\Override]

@@ -2,7 +2,7 @@ import { AbstractFormToolbarAction } from 'sulu-admin-bundle/views';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 
-const t = (key) => translate(`yiggle_form_wizard.form.preview.${key}`);
+const t = (key) => translate(`yiggle_hive.form.preview.${key}`);
 
 export default class FormPreviewToolbarAction extends AbstractFormToolbarAction {
   constructor(...args) {

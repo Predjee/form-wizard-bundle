@@ -1,5 +1,5 @@
 {#- A standalone invoice or credit note, for the browser and for dompdf. Every value is escaped; never mark one as raw. -#}
-{% trans_default_domain 'yiggle_form_wizard' %}
+{% trans_default_domain 'yiggle_hive' %}
 <!DOCTYPE html>
 <html lang="{{ locale }}">
 <head>
@@ -26,9 +26,9 @@
 <body>
 {% block invoice_header %}
     <h1>{{ invoice.title }} {{ invoice.number }}</h1>
-    <div class="muted">{{ 'yiggle_form_wizard.commerce.invoice.date'|trans }}: {{ invoice.date }}</div>
+    <div class="muted">{{ 'yiggle_hive.commerce.invoice.date'|trans }}: {{ invoice.date }}</div>
     {% if invoice.creditedNumber %}
-        <div class="muted">{{ 'yiggle_form_wizard.commerce.invoice.credits'|trans({'%number%': invoice.creditedNumber}) }}</div>
+        <div class="muted">{{ 'yiggle_hive.commerce.invoice.credits'|trans({'%number%': invoice.creditedNumber}) }}</div>
     {% endif %}
 {% endblock %}
 
@@ -40,16 +40,16 @@
                 {{ invoice.seller.address }}<br>
                 {{ invoice.seller.postalCode }} {{ invoice.seller.city }}<br>
                 {{ invoice.seller.countryName }}<br>
-                {% if invoice.seller.vatNumber %}{{ 'yiggle_form_wizard.commerce.invoice.vat_number'|trans }}: {{ invoice.seller.vatNumber }}<br>{% endif %}
-                {% if invoice.seller.chamberOfCommerceNumber %}{{ 'yiggle_form_wizard.commerce.invoice.chamber_of_commerce'|trans }}: {{ invoice.seller.chamberOfCommerceNumber }}<br>{% endif %}
-                {% if invoice.seller.iban %}{{ 'yiggle_form_wizard.commerce.invoice.iban'|trans }}: {{ invoice.seller.iban }}<br>{% endif %}
+                {% if invoice.seller.vatNumber %}{{ 'yiggle_hive.commerce.invoice.vat_number'|trans }}: {{ invoice.seller.vatNumber }}<br>{% endif %}
+                {% if invoice.seller.chamberOfCommerceNumber %}{{ 'yiggle_hive.commerce.invoice.chamber_of_commerce'|trans }}: {{ invoice.seller.chamberOfCommerceNumber }}<br>{% endif %}
+                {% if invoice.seller.iban %}{{ 'yiggle_hive.commerce.invoice.iban'|trans }}: {{ invoice.seller.iban }}<br>{% endif %}
                 {% if invoice.seller.email %}{{ invoice.seller.email }}{% endif %}
             </td>
             <td>
-                <strong>{{ 'yiggle_form_wizard.commerce.invoice.customer'|trans }}</strong><br>
+                <strong>{{ 'yiggle_hive.commerce.invoice.customer'|trans }}</strong><br>
                 {% if invoice.customer.companyName %}{{ invoice.customer.companyName }}<br>{% endif %}
                 {% if invoice.customer.countryName %}{{ invoice.customer.countryName }}<br>{% endif %}
-                {% if invoice.customer.vatNumber %}{{ 'yiggle_form_wizard.commerce.invoice.vat_number'|trans }}: {{ invoice.customer.vatNumber }}{% endif %}
+                {% if invoice.customer.vatNumber %}{{ 'yiggle_hive.commerce.invoice.vat_number'|trans }}: {{ invoice.customer.vatNumber }}{% endif %}
             </td>
         </tr>
     </table>
@@ -59,11 +59,11 @@
     <table class="lines">
         <thead>
             <tr>
-                <th>{{ 'yiggle_form_wizard.commerce.invoice.description'|trans }}</th>
-                <th class="num">{{ 'yiggle_form_wizard.commerce.invoice.quantity'|trans }}</th>
-                <th class="num">{{ 'yiggle_form_wizard.commerce.invoice.unit_price'|trans }}</th>
-                {% if invoice.chargesVat %}<th class="num">{{ 'yiggle_form_wizard.commerce.invoice.vat'|trans }}</th>{% endif %}
-                <th class="num">{{ 'yiggle_form_wizard.commerce.invoice.amount'|trans }}</th>
+                <th>{{ 'yiggle_hive.commerce.invoice.description'|trans }}</th>
+                <th class="num">{{ 'yiggle_hive.commerce.invoice.quantity'|trans }}</th>
+                <th class="num">{{ 'yiggle_hive.commerce.invoice.unit_price'|trans }}</th>
+                {% if invoice.chargesVat %}<th class="num">{{ 'yiggle_hive.commerce.invoice.vat'|trans }}</th>{% endif %}
+                <th class="num">{{ 'yiggle_hive.commerce.invoice.amount'|trans }}</th>
             </tr>
         </thead>
         <tbody>
@@ -83,23 +83,23 @@
 {% block invoice_totals %}
     <table class="totals">
         {% if invoice.vat is not empty %}
-            <tr><td>{{ 'yiggle_form_wizard.form.receipt.subtotal'|trans }}</td><td class="num">{{ invoice.subtotal }}</td></tr>
+            <tr><td>{{ 'yiggle_hive.form.receipt.subtotal'|trans }}</td><td class="num">{{ invoice.subtotal }}</td></tr>
             {% for row in invoice.vat %}
-                <tr><td>{{ row.label }} <span class="muted">({{ 'yiggle_form_wizard.commerce.invoice.over'|trans({'%amount%': row.base}) }})</span></td><td class="num">{{ row.amount }}</td></tr>
+                <tr><td>{{ row.label }} <span class="muted">({{ 'yiggle_hive.commerce.invoice.over'|trans({'%amount%': row.base}) }})</span></td><td class="num">{{ row.amount }}</td></tr>
             {% endfor %}
         {% endif %}
-        <tr class="grand"><td>{{ 'yiggle_form_wizard.mail.total'|trans }}</td><td class="num">{{ invoice.total }}</td></tr>
+        <tr class="grand"><td>{{ 'yiggle_hive.mail.total'|trans }}</td><td class="num">{{ invoice.total }}</td></tr>
     </table>
 {% endblock %}
 
 {% block invoice_notes %}
     {% if invoice.reverseCharged %}
-        <p class="note">{{ 'yiggle_form_wizard.form.order_summary.reverse_charge_note'|trans }}</p>
+        <p class="note">{{ 'yiggle_hive.form.order_summary.reverse_charge_note'|trans }}</p>
     {% endif %}
     {% if not invoice.chargesVat %}
-        <p class="note">{{ 'yiggle_form_wizard.commerce.invoice.no_vat'|trans }}</p>
+        <p class="note">{{ 'yiggle_hive.commerce.invoice.no_vat'|trans }}</p>
     {% endif %}
-    <p class="note muted">{{ 'yiggle_form_wizard.commerce.invoice.paid'|trans }}</p>
+    <p class="note muted">{{ 'yiggle_hive.commerce.invoice.paid'|trans }}</p>
 {% endblock %}
 </body>
 </html>

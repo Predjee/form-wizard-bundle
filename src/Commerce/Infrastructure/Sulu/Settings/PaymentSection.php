@@ -71,25 +71,25 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     {
         $paying = 'paymentMode != "' . PaymentMode::None->value . '"';
 
-        $section->title('yiggle_form_wizard.commerce.payment.title')
-            ->help('yiggle_form_wizard.commerce.payment.info');
-        $section->singleSelect('paymentMode', 'yiggle_form_wizard.commerce.payment.visitors')->required()->colspan(4)
+        $section->title('yiggle_hive.commerce.payment.title')
+            ->help('yiggle_hive.commerce.payment.info');
+        $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.visitors')->required()->colspan(4)
             ->defaultValue(PaymentMode::None->value)
             ->choices([
-                PaymentMode::None->value => 'yiggle_form_wizard.commerce.payment.do_not_pay',
-                PaymentMode::Required->value => 'yiggle_form_wizard.commerce.payment.pay',
+                PaymentMode::None->value => 'yiggle_hive.commerce.payment.do_not_pay',
+                PaymentMode::Required->value => 'yiggle_hive.commerce.payment.pay',
             ]);
-        $section->number('fixedAmount', 'yiggle_form_wizard.commerce.payment.amount')->colspan(4)
+        $section->number('fixedAmount', 'yiggle_hive.commerce.payment.amount')->colspan(4)
             ->visibleIf($paying)
-            ->help('yiggle_form_wizard.commerce.payment.amount_info');
-        $section->singleSelect('paymentProvider', 'yiggle_form_wizard.commerce.payment.provider')->colspan(4)
+            ->help('yiggle_hive.commerce.payment.amount_info');
+        $section->singleSelect('paymentProvider', 'yiggle_hive.commerce.payment.provider')->colspan(4)
             ->visibleIf($paying)
             ->choicesFrom(PaymentProviderValuesProvider::class);
-        $section->singleSelect('currency', 'yiggle_form_wizard.commerce.currency')->colspan(4)
+        $section->singleSelect('currency', 'yiggle_hive.commerce.currency')->colspan(4)
             ->visibleIf($paying)
             ->defaultValue(self::CURRENCIES[0])
             ->choices(array_combine(self::CURRENCIES, self::CURRENCIES));
-        $section->checkbox('showReceipt', 'yiggle_form_wizard.commerce.show_receipt')->colspan(8);
+        $section->checkbox('showReceipt', 'yiggle_hive.commerce.show_receipt')->colspan(8);
     }
 
     #[\Override]

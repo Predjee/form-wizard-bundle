@@ -21,7 +21,7 @@ final readonly class ShopSettingsDataMapper
 
     public const string VAT_NOT_CHARGED = 'not_charged';
 
-    private const string ERROR = 'yiggle_form_wizard.commerce.shop_settings.errors.';
+    private const string ERROR = 'yiggle_hive.commerce.shop_settings.errors.';
 
     /**
      * @param array<string, mixed> $data

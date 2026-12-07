@@ -15,9 +15,9 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
  */
 final readonly class DiscountSeriesCodesList implements AdminListInterface
 {
-    private const string CODE = 'yiggle_form_wizard.commerce.discount_codes.';
+    private const string CODE = 'yiggle_hive.commerce.discount_codes.';
 
-    private const string SERIES = 'yiggle_form_wizard.commerce.discount_series.';
+    private const string SERIES = 'yiggle_hive.commerce.discount_series.';
 
     #[\Override]
     public static function key(): string

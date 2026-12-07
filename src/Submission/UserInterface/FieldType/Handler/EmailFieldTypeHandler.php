@@ -38,7 +38,7 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
     public function getSuluProperties(): array
     {
         return [
-            ...$this->commonSuluTextProps('yiggle_form_wizard.form.field.email'),
+            ...$this->commonSuluTextProps('yiggle_hive.form.field.email'),
         ];
     }
 
@@ -46,7 +46,7 @@ final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler impleme
     public function getConstraints(array $config): array
     {
         $constraints = parent::getConstraints($config);
-        $constraints[] = new Assert\Email(message: $this->translator->trans('yiggle_form_wizard.form.validation.email_format', [], 'yiggle_form_wizard'));
+        $constraints[] = new Assert\Email(message: $this->translator->trans('yiggle_hive.form.validation.email_format', [], 'yiggle_hive'));
         return $constraints;
     }
 

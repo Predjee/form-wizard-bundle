@@ -3,11 +3,11 @@
 > **Who is this for:** site builders tuning the bundle for their project.
 > **What you will know:** what every option does, its default, and when to change it.
 
-All options live under `yiggle_form_wizard` in `config/packages/yiggle_form_wizard.yaml`. Every option has a working
+All options live under `yiggle_hive` in `config/packages/yiggle_hive.yaml`. Every option has a working
 default; most sites only set the sender and the payment keys. The full reference with descriptions:
 
 ```bash
-bin/console config:dump-reference yiggle_form_wizard
+bin/console config:dump-reference yiggle_hive
 ```
 
 `bin/console debug:form-wizard` shows the configuration that is actually in use, with secrets masked.
@@ -15,8 +15,8 @@ bin/console config:dump-reference yiggle_form_wizard
 ## A typical configuration
 
 ```yaml
-# config/packages/yiggle_form_wizard.yaml
-yiggle_form_wizard:
+# config/packages/yiggle_hive.yaml
+yiggle_hive:
     notifiers:
         email:
             default_from_email: '%env(YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL)%'
@@ -55,7 +55,7 @@ A form can set its own sender on its *Emails* tab, under *Sender*.
 Editors can override color, logo and footer per form. Templates you register appear as a choice under *Branding* on the form's *Emails* tab:
 
 ```yaml
-yiggle_form_wizard:
+yiggle_hive:
     mail:
         templates:
             event:
@@ -149,7 +149,7 @@ Limits count per IP address. Behind a proxy or CDN, configure `framework.trusted
 [Operating](operating.md#before-you-go-live).
 
 ```yaml
-yiggle_form_wizard:
+yiggle_hive:
     spam_protection:
         captcha:
             provider: turnstile

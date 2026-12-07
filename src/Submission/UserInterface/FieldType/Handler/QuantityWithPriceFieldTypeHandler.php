@@ -62,7 +62,7 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
             'name' => $name,
             'type' => 'number',
             'meta' => [
-                'title' => 'yiggle_form_wizard.form.field.quantity_with_price.' . $title,
+                'title' => 'yiggle_hive.form.field.quantity_with_price.' . $title,
             ],
             'colspan' => $colspan,
             'params' => [
@@ -83,7 +83,7 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHan
                 'name' => 'receiptLabel',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.receipt.label',
+                    'title' => 'yiggle_hive.form.field.receipt.label',
                 ],
                 'colspan' => 8,
             ],

@@ -20,7 +20,7 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
     /**
      * A view the bundle registers in `assets/admin`; it survives minification as a string.
      */
-    private const string MARKER = 'yiggle_form_wizard.processing_overview';
+    private const string MARKER = 'yiggle_hive.processing_overview';
 
     /**
      * The field type of the visual form builder, registered in `assets/admin/form/builder`.
@@ -35,7 +35,7 @@ final readonly class AdminBuildCheck implements SetupCheckInterface
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
         private string $projectDir,
-        #[Autowire(param: 'yiggle_form_wizard.config')]
+        #[Autowire(param: 'yiggle_hive.config')]
         private array $config,
     ) {
     }

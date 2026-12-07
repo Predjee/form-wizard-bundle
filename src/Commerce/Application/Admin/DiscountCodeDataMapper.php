@@ -35,11 +35,11 @@ final readonly class DiscountCodeDataMapper
 
         $value = DiscountCode::normalize(\is_string($data['code'] ?? null) ? $data['code'] : '');
         if (preg_match('/^[A-Z0-9_-]{3,64}$/D', $value) !== 1) {
-            throw InvalidDiscountCode::because('yiggle_form_wizard.commerce.discount_codes.invalid_code');
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_codes.invalid_code');
         }
         $existing = $this->codes->findByCode($value);
         if ($existing !== null && $existing->getUuid() !== $code->getUuid()) {
-            throw InvalidDiscountCode::because('yiggle_form_wizard.commerce.discount_codes.duplicate_code');
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_codes.duplicate_code');
         }
 
         $terms = DiscountTerms::fromAdmin($data);

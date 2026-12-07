@@ -48,13 +48,13 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
     private function confirmation(WizardSubmissionInterface $submission, ?\DateTimeImmutable $confirmedAt, string $locale): string
     {
         if ($confirmedAt !== null) {
-            return $this->translator->trans('yiggle_form_wizard.submission.confirmation.sent', [
+            return $this->translator->trans('yiggle_hive.submission.confirmation.sent', [
                 '%date%' => $confirmedAt->format('d-m-Y H:i'),
             ], self::DOMAIN, $locale);
         }
 
         return $this->translator->trans($submission->getStatus() === SubmissionStatus::Completed
-            ? 'yiggle_form_wizard.submission.confirmation.unsent'
-            : 'yiggle_form_wizard.submission.confirmation.not_applicable', [], self::DOMAIN, $locale);
+            ? 'yiggle_hive.submission.confirmation.unsent'
+            : 'yiggle_hive.submission.confirmation.not_applicable', [], self::DOMAIN, $locale);
     }
 }

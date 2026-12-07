@@ -1,7 +1,7 @@
-{#- Editor preview of a form inside a website page template (yiggle_form_wizard.preview.template or the webspace default), which must define a "content" block. -#}
+{#- Editor preview of a form inside a website page template (yiggle_hive.preview.template or the webspace default), which must define a "content" block. -#}
 {% extends previewTemplate %}
-{% trans_default_domain 'yiggle_form_wizard' %}
-{% set content = { title: 'yiggle_form_wizard.submission.preview.title'|trans({ '%title%': wizard.title }) } %}
+{% trans_default_domain 'yiggle_hive' %}
+{% set content = { title: 'yiggle_hive.submission.preview.title'|trans({ '%title%': wizard.title }) } %}
 {% set extension = { seo: { noIndex: true, noFollow: true }, excerpt: {} } %}
 {% set localizations = [] %}
 {% set view = {} %}

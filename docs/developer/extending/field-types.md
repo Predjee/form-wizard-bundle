@@ -103,12 +103,12 @@ Autoconfiguration registers the class: with the default `config/services.yaml`, 
 
 ## 3. Name it in the admin
 
-The field type picker reads `yiggle_form_wizard.form.field.type.<key>` from the `admin` domain. Setting titles
+The field type picker reads `yiggle_hive.form.field.type.<key>` from the `admin` domain. Setting titles
 use the keys you return in `meta.title`.
 
 ```yaml
 # translations/admin.en.yaml
-yiggle_form_wizard:
+yiggle_hive:
     form:
         field:
             type:
@@ -145,7 +145,7 @@ return `false` when the field cannot repeat, such as a file upload.
 
 ### Palette icon and group
 
-The visual form builder (`yiggle_form_wizard.admin.form_editor: builder`) lists field types by their translated
+The visual form builder (`yiggle_hive.admin.form_editor: builder`) lists field types by their translated
 name in groups. Without `FieldTypePresentationInterface` a field type appears under *Advanced* with a pen icon, so
 nothing is required. To place it elsewhere:
 

@@ -22,7 +22,7 @@ final readonly class FormStatusListColumn implements WizardFormListColumnInterfa
     {
         return [
             'status' => $this->translator->trans(
-                $form->isPublished() ? 'yiggle_form_wizard.form.status_online' : 'yiggle_form_wizard.form.status_draft',
+                $form->isPublished() ? 'yiggle_hive.form.status_online' : 'yiggle_hive.form.status_draft',
                 domain: 'admin',
             ),
         ];

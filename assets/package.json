@@ -1,6 +1,6 @@
 {
-  "name": "@yiggle/form-wizard-bundle",
-  "description": "Stimulus controllers of the Yiggle Form Wizard bundle (AssetMapper, no build step)",
+  "name": "@yiggle/hive-bundle",
+  "description": "Stimulus controllers of the Yiggle Hive bundle (AssetMapper, no build step)",
   "license": "MIT",
   "private": true,
   "type": "module",

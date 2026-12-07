@@ -8,7 +8,7 @@ import { loadSubmission, postAction, resendConfirmation, updateSubmission } from
 import PaneSections from './sections/PaneSections';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_form_wizard.submission.inbox.detail.${key}`);
+const t = (key) => translate(`yiggle_hive.submission.inbox.detail.${key}`);
 
 const styles = {
   body: { display: 'grid', gap: 28 },
@@ -94,8 +94,8 @@ export default function SubmissionDetail({ id, editable, deletable, onChanged, o
   const resend = () =>
     run(
       'resend',
-      () => resendConfirmation(id).then((data) => notify('success', data?.message || translate('yiggle_form_wizard.submission.inbox.resend.sent_all'))),
-      (failure) => notify('error', failure.message || translate('yiggle_form_wizard.submission.inbox.resend.error')),
+      () => resendConfirmation(id).then((data) => notify('success', data?.message || translate('yiggle_hive.submission.inbox.resend.sent_all'))),
+      (failure) => notify('error', failure.message || translate('yiggle_hive.submission.inbox.resend.error')),
     );
 
   if (error) {
@@ -123,7 +123,7 @@ export default function SubmissionDetail({ id, editable, deletable, onChanged, o
         }, t('handled')),
         h('span', { style: styles.spacer }),
         editable
-          ? h(Button, { skin: 'secondary', icon: 'su-envelope', loading: busy === 'resend', disabled: busy !== null, onClick: resend }, translate('yiggle_form_wizard.submission.inbox.resend.button'))
+          ? h(Button, { skin: 'secondary', icon: 'su-envelope', loading: busy === 'resend', disabled: busy !== null, onClick: resend }, translate('yiggle_hive.submission.inbox.resend.button'))
           : null,
         deletable
           ? h(Button, { skin: 'secondary', icon: 'su-trash-alt', disabled: busy !== null, onClick: onDelete }, t('delete'))

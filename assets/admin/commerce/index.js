@@ -13,7 +13,7 @@ export function registerCommerce() {
   fieldRegistry.add('fw_invoice_number_preview', InvoiceNumberPreviewField);
   fieldRegistry.add('fw_tax_rates', TaxRatesField);
   listFieldTransformerRegistry.add('fw_payment_status', new PaymentStatusFieldTransformer());
-  formToolbarActionRegistry.add('yiggle_form_wizard.download_codes', DownloadCodesToolbarAction);
+  formToolbarActionRegistry.add('yiggle_hive.download_codes', DownloadCodesToolbarAction);
   // The money section's *Refund money…* action opens this dialog (FW-990b).
   registerActionDialog('refund', RefundDialog);
 }

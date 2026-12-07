@@ -209,7 +209,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
 
     private function filesystem(): FilesystemOperator
     {
-        $filesystem = self::getContainer()->get('yiggle_form_wizard.uploads.filesystem');
+        $filesystem = self::getContainer()->get('yiggle_hive.uploads.filesystem');
         self::assertInstanceOf(FilesystemOperator::class, $filesystem);
 
         return $filesystem;

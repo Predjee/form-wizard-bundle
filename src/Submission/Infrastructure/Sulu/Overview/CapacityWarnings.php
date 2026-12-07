@@ -30,7 +30,7 @@ final readonly class CapacityWarnings implements FormOverviewWarningsInterface
             return [];
         }
 
-        return [new OverviewWarning('yiggle_form_wizard.form.overview.warnings.full', FormSettingsTab::SETTINGS, 'form.registering', [
+        return [new OverviewWarning('yiggle_hive.form.overview.warnings.full', FormSettingsTab::SETTINGS, 'form.registering', [
             'max' => $places['max'],
         ])];
     }

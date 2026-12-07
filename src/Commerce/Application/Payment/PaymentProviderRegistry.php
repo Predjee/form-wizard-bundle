@@ -16,7 +16,7 @@ final readonly class PaymentProviderRegistry implements PaymentProviderRegistryI
      * @param ServiceProviderInterface<PaymentProviderInterface> $providers
      */
     public function __construct(
-        #[AutowireLocator('yiggle_form_wizard.payment_provider', indexAttribute: 'alias')]
+        #[AutowireLocator('yiggle_hive.payment_provider', indexAttribute: 'alias')]
         private ServiceProviderInterface $providers,
     ) {
     }

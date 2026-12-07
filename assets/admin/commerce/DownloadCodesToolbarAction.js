@@ -37,7 +37,7 @@ export default class DownloadCodesToolbarAction extends AbstractFormToolbarActio
         return response.blob().then((blob) => triggerBrowserDownload(blob, filename));
       })
       .catch(() => {
-        snackbarStore.add({ type: 'error', text: translate('yiggle_form_wizard.commerce.discount_series.download_failed') }, 6000);
+        snackbarStore.add({ type: 'error', text: translate('yiggle_hive.commerce.discount_series.download_failed') }, 6000);
       })
       .finally(() => this.setLoading(false));
   }
@@ -45,7 +45,7 @@ export default class DownloadCodesToolbarAction extends AbstractFormToolbarActio
   getToolbarItemConfig() {
     return {
       type: 'button',
-      label: translate('yiggle_form_wizard.commerce.discount_series.download'),
+      label: translate('yiggle_hive.commerce.discount_series.download'),
       icon: 'su-download',
       loading: this.loading,
       disabled: !this.resourceFormStore?.id || this.resourceFormStore.dirty,

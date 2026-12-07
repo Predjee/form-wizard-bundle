@@ -100,7 +100,7 @@ final class CommerceAdmin extends Admin
                 ->createListViewBuilder(CommerceAdminKeys::DISCOUNT_LIST_VIEW, '/discount-codes')
                 ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
                 ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_CODES)
-                ->setTabTitle('yiggle_form_wizard.commerce.discount_codes.title')
+                ->setTabTitle('yiggle_hive.commerce.discount_codes.title')
                 ->addListAdapters(['table'])
                 ->addToolbarActions($listActions)
                 ->setAddView(CommerceAdminKeys::DISCOUNT_ADD_VIEW)
@@ -172,7 +172,7 @@ final class CommerceAdmin extends Admin
                 ->createListViewBuilder(CommerceAdminKeys::SERIES_LIST_VIEW, '/discount-code-series')
                 ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES)
                 ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_SERIES)
-                ->setTabTitle('yiggle_form_wizard.commerce.discount_series.title')
+                ->setTabTitle('yiggle_hive.commerce.discount_series.title')
                 ->addListAdapters(['table'])
                 ->addToolbarActions($listActions)
                 ->setAddView(CommerceAdminKeys::SERIES_ADD_VIEW)
@@ -220,7 +220,7 @@ final class CommerceAdmin extends Admin
                 ->createListViewBuilder(CommerceAdminKeys::SERIES_EDIT_VIEW . '.codes', '/codes')
                 ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
                 ->setListKey(CommerceAdminKeys::LIST_KEY_SERIES_CODES)
-                ->setTabTitle('yiggle_form_wizard.commerce.discount_series.codes')
+                ->setTabTitle('yiggle_hive.commerce.discount_series.codes')
                 ->addListAdapters(['table'])
                 ->addResourceStorePropertiesToListRequest([
                     'id' => 'series',
@@ -263,9 +263,9 @@ final class CommerceAdmin extends Admin
                 ->createFormViewBuilder(CommerceAdminKeys::PAYMENT_VIEW, '/payment')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormSettingsTab::formKey(FormSettingsTab::PAYMENT))
-                ->setTabTitle('yiggle_form_wizard.commerce.tabs.payment')
+                ->setTabTitle('yiggle_hive.commerce.tabs.payment')
                 ->setTabOrder(FormAdminKeys::TAB_PAYMENT)
-                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_form_wizard.form_preview')])
+                ->addToolbarActions([new ToolbarAction('sulu_admin.save'), new ToolbarAction('yiggle_hive.form_preview')])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
     }
@@ -287,7 +287,7 @@ final class CommerceAdmin extends Admin
                 ->createFormViewBuilder(CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details', '/details')
                 ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS)
                 ->setFormKey(CommerceAdminKeys::FORM_SHOP_SETTINGS)
-                ->setTabTitle('yiggle_form_wizard.commerce.shop_settings.title')
+                ->setTabTitle('yiggle_hive.commerce.shop_settings.title')
                 ->addToolbarActions($canEdit ? [new ToolbarAction('sulu_admin.save')] : [])
                 ->setParent(CommerceAdminKeys::SHOP_SETTINGS_VIEW)
         );

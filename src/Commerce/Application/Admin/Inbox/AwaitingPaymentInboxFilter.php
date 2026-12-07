@@ -24,7 +24,7 @@ final readonly class AwaitingPaymentInboxFilter implements InboxFilterInterface
     #[\Override]
     public function label(): string
     {
-        return 'yiggle_form_wizard.submission.inbox.chip.awaiting_payment';
+        return 'yiggle_hive.submission.inbox.chip.awaiting_payment';
     }
 
     #[\Override]

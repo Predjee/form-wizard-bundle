@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Application\Mail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Mail templates a developer registered under `yiggle_form_wizard.mail.templates`; editors pick one by name.
+ * Mail templates a developer registered under `yiggle_hive.mail.templates`; editors pick one by name.
  *
  * @internal
  */
@@ -21,7 +21,7 @@ final readonly class MailTemplateRegistry
      * @param array<string, array{label: string, html: string, text: string|null}> $templates
      */
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.mail.templates')]
+        #[Autowire(param: 'yiggle_hive.mail.templates')]
         private array $templates = [],
     ) {
     }

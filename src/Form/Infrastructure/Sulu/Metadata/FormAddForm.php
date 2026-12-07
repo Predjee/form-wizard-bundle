@@ -25,8 +25,8 @@ final readonly class FormAddForm implements AdminFormInterface
     public function build(AdminFormBuilder $form): void
     {
         $section = $form->section('general')
-            ->title('yiggle_form_wizard.form.settings.add.title')
-            ->help('yiggle_form_wizard.form.settings.add.info');
-        $section->text('title', 'yiggle_form_wizard.form.title')->colspan(8)->required();
+            ->title('yiggle_hive.form.settings.add.title')
+            ->help('yiggle_hive.form.settings.add.info');
+        $section->text('title', 'yiggle_hive.form.title')->colspan(8)->required();
     }
 }

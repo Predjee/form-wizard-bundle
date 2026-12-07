@@ -27,7 +27,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  */
 final readonly class PaymentWarnings implements FormOverviewWarningsInterface
 {
-    private const string PREFIX = 'yiggle_form_wizard.form.overview.warnings.';
+    private const string PREFIX = 'yiggle_hive.form.overview.warnings.';
 
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $paymentSettings,

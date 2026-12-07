@@ -93,6 +93,13 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
 | Bundle class | `Yiggle\FormWizardBundle\YiggleFormWizardBundle` | `Yiggle\Hive\YiggleHiveBundle` |
 | Twig namespace | `@YiggleFormWizard` | `@YiggleHive` |
 | Template overrides | `templates/bundles/YiggleFormWizardBundle/` | `templates/bundles/YiggleHiveBundle/` |
+| Configuration key | `yiggle_form_wizard:` | `yiggle_hive:` |
+| Service ids, parameters, tags | `yiggle_form_wizard.*` | `yiggle_hive.*` |
+| Translation domain | `yiggle_form_wizard` (keys `yiggle_form_wizard.*`) | `yiggle_hive` (keys `yiggle_hive.*`) |
+| Admin translation keys (`admin` domain) | `yiggle_form_wizard.*` | `yiggle_hive.*` |
+| Asset package (Stimulus and Sulu admin) | `@yiggle/form-wizard-bundle` | `@yiggle/hive-bundle` |
+| Stimulus identifiers | `yiggle--form-wizard-bundle--*` | `yiggle--hive-bundle--*` |
+| Stylesheet | `yiggle/form-wizard-bundle/form_wizard.css` | `yiggle/hive-bundle/form_wizard.css` |
 
 **Required.**
 
@@ -100,8 +107,17 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
    `composer update yiggle/hive-bundle`. The new package replaces the old one, so nothing else may require both.
 2. In `config/bundles.php`, register `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]`. The old class name
    still works until 2.0.
-3. The package now installs into `vendor/yiggle/hive-bundle`. In `assets/admin/package.json`, point the admin
-   package to `file:../../vendor/yiggle/hive-bundle/assets/admin/`, then run `npm install` and rebuild the admin.
+3. The package now installs into `vendor/yiggle/hive-bundle` and its admin package is `@yiggle/hive-bundle`. In
+   `assets/admin/package.json`, replace the `@yiggle/form-wizard-bundle` dependency by
+   `"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"`, in `assets/admin/app.js` write
+   `import '@yiggle/hive-bundle';`, then run `npm install` and rebuild the admin.
+4. In `assets/controllers.json`, rename the key `@yiggle/form-wizard-bundle` to `@yiggle/hive-bundle`. The bundle's
+   templates now use the Stimulus identifiers `yiggle--hive-bundle--*`. If your own markup or a template override
+   uses `yiggle--form-wizard-bundle--*` (in `data-controller`, `data-action` or a `data-…-target`/`-value`
+   attribute), rename it; the old identifiers are deprecated and no longer registered.
+5. If you override bundle translations, move them: `translations/yiggle_form_wizard.<locale>.yaml` becomes
+   `yiggle_hive.<locale>.yaml`, and keys under `yiggle_form_wizard:` (also in your `admin.<locale>.yaml`) move under
+   `yiggle_hive:`. Symfony has no fallback from one domain or key to another, so old overrides are silently ignored.
 
 **Recommended.** Every old name keeps working until 2.0, so the rest can follow in your own time:
 
@@ -117,6 +133,12 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
 - Move template overrides from `templates/bundles/YiggleFormWizardBundle/` to `templates/bundles/YiggleHiveBundle/`
   and write `@YiggleHive/` instead of `@YiggleFormWizard/` in your own templates.
 - Rename the message classes in `framework.messenger.routing`.
+- Rename the configuration key `yiggle_form_wizard:` to `yiggle_hive:` (also the file name
+  `config/packages/yiggle_form_wizard.yaml` if you like). Both keys are merged, the new one wins; `yiggle:form-wizard:check`
+  warns while the old one is in use.
+- Rename service ids, parameters (`%yiggle_form_wizard.…%`) and service tags from `yiggle_form_wizard.` to
+  `yiggle_hive.`. A service tagged with an old tag name is still collected and reported once per tag name.
+- Link the stylesheet as `asset('yiggle/hive-bundle/form_wizard.css')`; the old path loads it through an `@import`.
 
 **What keeps working until 2.0.** Old class and interface names are aliases of the new ones: as a parent, interface,
 attribute (`#[AsWizardFieldType]`, `#[AsPaymentProvider]`, `#[AsFormKind]`, `#[AsOptionSource]`,

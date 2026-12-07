@@ -20,7 +20,7 @@ use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 #[AutoconfigureTag(self::TAG)]
 interface AvailabilityInterface
 {
-    public const string TAG = 'yiggle_form_wizard.availability';
+    public const string TAG = 'yiggle_hive.availability';
 
     public function supports(ItemReference $item): bool;
 

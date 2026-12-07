@@ -27,7 +27,7 @@ final class PurgeSubmissionsCommand extends Command
 {
     public function __construct(
         private readonly SubmissionPurger $purger,
-        #[Autowire(param: 'yiggle_form_wizard.retention.anonymize_paid')]
+        #[Autowire(param: 'yiggle_hive.retention.anonymize_paid')]
         private readonly bool $anonymizePaidByDefault = false,
     ) {
         parent::__construct();
@@ -39,7 +39,7 @@ final class PurgeSubmissionsCommand extends Command
         $this
             ->addOption('older-than', null, InputOption::VALUE_REQUIRED, 'Retention in months for all forms; without it every form uses its own retention period')
             ->addOption('form', null, InputOption::VALUE_REQUIRED, 'Only submissions of this form (UUID), requires --older-than')
-            ->addOption('anonymize-paid', null, InputOption::VALUE_NONE, 'Keep paid or refunded submissions without their answers and files instead of deleting them (default: yiggle_form_wizard.retention.anonymize_paid)')
+            ->addOption('anonymize-paid', null, InputOption::VALUE_NONE, 'Keep paid or refunded submissions without their answers and files instead of deleting them (default: yiggle_hive.retention.anonymize_paid)')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Only count what would happen');
     }
 

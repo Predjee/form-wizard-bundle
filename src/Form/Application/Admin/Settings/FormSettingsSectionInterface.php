@@ -16,7 +16,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  */
 interface FormSettingsSectionInterface
 {
-    public const string TAG = 'yiggle_form_wizard.admin.settings_section';
+    public const string TAG = 'yiggle_hive.admin.settings_section';
 
     /**
      * Unique id, prefixed by its owner (`form.privacy`, `app.cost_center`). The part after the first dot names the

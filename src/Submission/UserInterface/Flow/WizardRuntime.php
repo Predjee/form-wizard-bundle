@@ -134,7 +134,7 @@ final readonly class WizardRuntime
                     'wizard' => $id,
                     'ip' => $request->getClientIp(),
                 ]);
-                $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.submission.validation.captcha', [], 'yiggle_form_wizard') ?? 'Please confirm that you are not a robot.'));
+                $flow->addError(new FormError($this->translator?->trans('yiggle_hive.submission.validation.captcha', [], 'yiggle_hive') ?? 'Please confirm that you are not a robot.'));
 
                 return WizardRuntimeResult::render(
                     wizard: $wizard,
@@ -180,7 +180,7 @@ final readonly class WizardRuntime
                     'wizard' => $id,
                     'reason' => $message,
                 ]);
-                $flow->addError(new FormError($this->translator?->trans($message, $parameters, 'yiggle_form_wizard') ?? $message));
+                $flow->addError(new FormError($this->translator?->trans($message, $parameters, 'yiggle_hive') ?? $message));
 
                 return WizardRuntimeResult::render(
                     wizard: $wizard,
@@ -255,7 +255,7 @@ final readonly class WizardRuntime
             'wizard' => $id,
             'ip' => $request->getClientIp(),
         ]);
-        $flow->addError(new FormError($this->translator?->trans('yiggle_form_wizard.submission.validation.rate_limited', [], 'yiggle_form_wizard') ?? 'Too many submissions, please try again later.'));
+        $flow->addError(new FormError($this->translator?->trans('yiggle_hive.submission.validation.rate_limited', [], 'yiggle_hive') ?? 'Too many submissions, please try again later.'));
 
         return WizardRuntimeResult::render(
             wizard: $wizard,
@@ -347,13 +347,13 @@ final readonly class WizardRuntime
         }
         foreach ($wizard->getSteps() as $step) {
             if ($outcome->stepUuid !== null && $step->getUuid() === $outcome->stepUuid && $step->getTitle() !== '') {
-                return ['yiggle_form_wizard.submission.capacity.option_full_on_step', [
+                return ['yiggle_hive.submission.capacity.option_full_on_step', [
                     '%step%' => $step->getTitle(),
                 ]];
             }
         }
 
-        return ['yiggle_form_wizard.submission.capacity.option_full', []];
+        return ['yiggle_hive.submission.capacity.option_full', []];
     }
 
     private function renderUnavailable(WizardFormInterface $wizard, string $id, string $variantTemplate, string $reason, int $status = Response::HTTP_OK): WizardRuntimeResult

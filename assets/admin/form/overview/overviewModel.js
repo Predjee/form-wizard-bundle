@@ -1,6 +1,6 @@
 // Pure logic behind the form overview tab (ADR 017): where a *Change* or a warning leads and how summaries group.
 
-const EDIT_VIEW = 'yiggle_form_wizard.form_edit';
+const EDIT_VIEW = 'yiggle_hive.form_edit';
 
 // Views of the form tabs, by the tab keys the server uses (FormSettingsTab, FormOverview::STEPS_TAB).
 export const TAB_VIEWS = {
@@ -14,7 +14,7 @@ export const SUBMISSIONS_VIEW = `${EDIT_VIEW}.submissions`;
 
 // Warnings fixed outside the form, by tab key, with the route attributes of the view they open.
 const OUTSIDE_VIEWS = {
-  shop_settings: { view: 'yiggle_form_wizard.shop_settings.details', attributes: { id: 'shop' } },
+  shop_settings: { view: 'yiggle_hive.shop_settings.details', attributes: { id: 'shop' } },
 };
 
 const TAB_ORDER = ['settings', 'emails', 'payment'];

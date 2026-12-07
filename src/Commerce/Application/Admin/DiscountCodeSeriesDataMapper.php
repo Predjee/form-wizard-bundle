@@ -18,7 +18,7 @@ final readonly class DiscountCodeSeriesDataMapper
     private const int MAX_NAME_LENGTH = 120;
 
     public function __construct(
-        #[Autowire(param: 'yiggle_form_wizard.commerce.discount_codes.max_codes_per_run')]
+        #[Autowire(param: 'yiggle_hive.commerce.discount_codes.max_codes_per_run')]
         private int $maxCodesPerRun = 10000,
     ) {
     }
@@ -31,7 +31,7 @@ final readonly class DiscountCodeSeriesDataMapper
     {
         $name = trim(\is_string($data['name'] ?? null) ? $data['name'] : '');
         if ($name === '' || mb_strlen($name) > self::MAX_NAME_LENGTH) {
-            throw InvalidDiscountCode::because('yiggle_form_wizard.commerce.discount_series.invalid_name');
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_name');
         }
 
         $terms = DiscountTerms::fromAdmin($data);
@@ -54,13 +54,13 @@ final readonly class DiscountCodeSeriesDataMapper
     {
         $length = is_numeric($data['codeLength'] ?? null) ? (int) $data['codeLength'] : DiscountCodeGenerator::DEFAULT_LENGTH;
         if ($length < DiscountCodeGenerator::MIN_LENGTH || $length > DiscountCodeGenerator::MAX_LENGTH) {
-            throw InvalidDiscountCode::because('yiggle_form_wizard.commerce.discount_series.invalid_length');
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_length');
         }
 
         try {
             $series->setCodeFormat(\is_string($data['prefix'] ?? null) ? $data['prefix'] : '', $length);
         } catch (\InvalidArgumentException) {
-            throw InvalidDiscountCode::because('yiggle_form_wizard.commerce.discount_series.invalid_prefix');
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_prefix');
         }
     }
 
@@ -77,7 +77,7 @@ final readonly class DiscountCodeSeriesDataMapper
 
         $count = is_numeric($value) && (float) $value === floor((float) $value) ? (int) $value : 0;
         if ($count < 1 || $count > $this->maxCodesPerRun) {
-            throw InvalidDiscountCode::because('yiggle_form_wizard.commerce.discount_series.invalid_count', [
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_count', [
                 '{max}' => $this->maxCodesPerRun,
             ]);
         }

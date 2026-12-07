@@ -7,7 +7,7 @@ import { allowedActions, createActionRunner, isAllowedEndpoint } from './section
 import { renderableSections } from './sectionRules';
 
 const h = React.createElement;
-const t = (key, parameters) => translate(`yiggle_form_wizard.submission.inbox.detail.${key}`, parameters);
+const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.detail.${key}`, parameters);
 
 const styles = {
   heading: { fontSize: fontSize.small, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: color.muted, margin: `0 0 ${space.s}px` },

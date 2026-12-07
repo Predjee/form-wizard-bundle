@@ -30,7 +30,7 @@ final class DebugFormWizardCommand extends Command
      */
     public function __construct(
         private readonly WizardFieldTypeRegistryInterface $fieldTypes,
-        #[Autowire(param: 'yiggle_form_wizard.config')]
+        #[Autowire(param: 'yiggle_hive.config')]
         private readonly array $config,
         #[AutowireIterator(DebugSectionInterface::TAG)]
         private readonly iterable $sections = [],
@@ -62,7 +62,7 @@ final class DebugFormWizardCommand extends Command
             $section->render($io);
         }
 
-        $io->section('Configuration (yiggle_form_wizard)');
+        $io->section('Configuration (yiggle_hive)');
         $io->writeln(Yaml::dump($this->masked($this->config), 6, 2));
 
         return Command::SUCCESS;

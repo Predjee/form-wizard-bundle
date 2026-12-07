@@ -300,15 +300,15 @@ final class SubmissionCsvExporterTest extends TestCase
             ->method('trans')
             ->willReturnCallback(
                 static fn (string $id, array $parameters = [], ?string $domain = null): string => match ($id) {
-                    'yiggle_form_wizard.submission.csv.date' => 'Submission Date',
-                    'yiggle_form_wizard.submission.csv.reference_id' => 'Reference ID',
-                    'yiggle_form_wizard.submission.csv.total_paid' => 'Total Paid',
-                    'yiggle_form_wizard.submission.csv.total_excl_vat' => 'Total excl. VAT',
-                    'yiggle_form_wizard.submission.csv.vat' => 'VAT',
-                    'yiggle_form_wizard.submission.csv.row_price' => 'Row Price',
-                    'yiggle_form_wizard.submission.csv.status' => 'Status',
-                    'yiggle_form_wizard.commerce.csv.payment_status' => 'Payment status',
-                    'yiggle_form_wizard.submission.status.completed' => 'Completed',
+                    'yiggle_hive.submission.csv.date' => 'Submission Date',
+                    'yiggle_hive.submission.csv.reference_id' => 'Reference ID',
+                    'yiggle_hive.submission.csv.total_paid' => 'Total Paid',
+                    'yiggle_hive.submission.csv.total_excl_vat' => 'Total excl. VAT',
+                    'yiggle_hive.submission.csv.vat' => 'VAT',
+                    'yiggle_hive.submission.csv.row_price' => 'Row Price',
+                    'yiggle_hive.submission.csv.status' => 'Status',
+                    'yiggle_hive.commerce.csv.payment_status' => 'Payment status',
+                    'yiggle_hive.submission.status.completed' => 'Completed',
                     default => $id,
                 }
             );

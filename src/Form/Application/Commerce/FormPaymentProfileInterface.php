@@ -8,7 +8,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * What the core needs to know about the payment setup of a form, answered by the commerce module. Read it
- * through CommerceFeature, which also respects `yiggle_form_wizard.commerce.enabled`.
+ * through CommerceFeature, which also respects `yiggle_hive.commerce.enabled`.
  *
  * @internal
  */

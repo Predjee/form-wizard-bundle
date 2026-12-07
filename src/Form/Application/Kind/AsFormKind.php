@@ -13,7 +13,7 @@ namespace Yiggle\Hive\Form\Application\Kind;
 #[\Attribute(\Attribute::TARGET_CLASS)]
 final readonly class AsFormKind
 {
-    public const string TAG = 'yiggle_form_wizard.form_kind';
+    public const string TAG = 'yiggle_hive.form_kind';
 
     public function __construct(
         public string $key,

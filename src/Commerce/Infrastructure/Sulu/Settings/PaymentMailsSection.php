@@ -59,20 +59,20 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.form.email.section_payment')
-            ->help('yiggle_form_wizard.form.email.section_payment_info')
+        $section->title('yiggle_hive.form.email.section_payment')
+            ->help('yiggle_hive.form.email.section_payment_info')
             ->collapsed();
 
-        $section->checkbox('failedMailEnabled', 'yiggle_form_wizard.form.email.payment_failed_mail');
+        $section->checkbox('failedMailEnabled', 'yiggle_hive.form.email.payment_failed_mail');
         self::mailFields($section, 'failedMail');
 
-        $section->checkbox('reminderMailEnabled', 'yiggle_form_wizard.form.email.payment_reminder_mail')->colspan(6);
-        $section->number('reminderMailAfterHours', 'yiggle_form_wizard.form.email.payment_reminder_after')->colspan(6)
+        $section->checkbox('reminderMailEnabled', 'yiggle_hive.form.email.payment_reminder_mail')->colspan(6);
+        $section->number('reminderMailAfterHours', 'yiggle_hive.form.email.payment_reminder_after')->colspan(6)
             ->visibleWhen('reminderMailEnabled');
         self::mailFields($section, 'reminderMail');
 
-        $section->checkbox('refundedMailEnabled', 'yiggle_form_wizard.form.email.payment_refunded_mail');
-        self::mailFields($section, 'refundedMail', 'yiggle_form_wizard.form.email.refund_text_info');
+        $section->checkbox('refundedMailEnabled', 'yiggle_hive.form.email.payment_refunded_mail');
+        self::mailFields($section, 'refundedMail', 'yiggle_hive.form.email.refund_text_info');
     }
 
     #[\Override]
@@ -103,7 +103,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
         $refunded = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentRefunded);
 
-        return new SettingsSummary('yiggle_form_wizard.form.email.section_payment_summary', [
+        return new SettingsSummary('yiggle_hive.form.email.section_payment_summary', [
             'failed' => $failed->enabled ? 'yes' : 'no',
             'reminder' => $reminder->enabled ? 'yes' : 'no',
             'hours' => $reminder->afterHours,
@@ -162,12 +162,12 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         );
     }
 
-    private static function mailFields(SettingsSectionBuilder $section, string $prefix, string $textHelp = 'yiggle_form_wizard.form.email.status_text_info'): void
+    private static function mailFields(SettingsSectionBuilder $section, string $prefix, string $textHelp = 'yiggle_hive.form.email.status_text_info'): void
     {
-        $section->field($prefix . 'Subject', 'fw_mail_subject', 'yiggle_form_wizard.form.email.status_subject')
+        $section->field($prefix . 'Subject', 'fw_mail_subject', 'yiggle_hive.form.email.status_subject')
             ->visibleWhen($prefix . 'Enabled')
-            ->help('yiggle_form_wizard.form.email.status_subject_info');
-        $section->field($prefix . 'Text', 'fw_mail_text', 'yiggle_form_wizard.form.email.status_text')
+            ->help('yiggle_hive.form.email.status_subject_info');
+        $section->field($prefix . 'Text', 'fw_mail_text', 'yiggle_hive.form.email.status_text')
             ->visibleWhen($prefix . 'Enabled')
             ->help($textHelp);
     }

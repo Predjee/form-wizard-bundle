@@ -71,7 +71,7 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         $display = $tester->getDisplay();
-        foreach (['Field types', 'Payment providers', 'Configuration (yiggle_form_wizard)'] as $section) {
+        foreach (['Field types', 'Payment providers', 'Configuration (yiggle_hive)'] as $section) {
             self::assertStringContainsString($section, $display);
         }
         self::assertMatchesRegularExpression('/^\s*text\s/m', $display);

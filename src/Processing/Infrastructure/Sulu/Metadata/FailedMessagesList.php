@@ -13,7 +13,7 @@ use Yiggle\Hive\Processing\Application\Admin\ProcessingAdminKeys;
  */
 final readonly class FailedMessagesList implements AdminListInterface
 {
-    private const string LABEL = 'yiggle_form_wizard.processing.columns.';
+    private const string LABEL = 'yiggle_hive.processing.columns.';
 
     #[\Override]
     public static function key(): string

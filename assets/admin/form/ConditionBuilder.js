@@ -8,7 +8,7 @@ import { Card, SentenceRow } from '../shared/ui';
 import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
 const h = React.createElement;
-const t = (key) => translate(`yiggle_form_wizard.form.condition.${key}`);
+const t = (key) => translate(`yiggle_hive.form.condition.${key}`);
 
 // HTML collapses leading spaces, so the field list is indented with non-breaking ones.
 const INDENT = '    ';

@@ -25,7 +25,7 @@ final class FormPreviewPageFunctionalTest extends FunctionalTestCase
         self::assertSame('example', $crawler->filter('body')->attr('data-webspace'));
         self::assertCount(1, $crawler->filter('header.site-header'));
         self::assertSame('noindex', $crawler->filter('meta[name="robots"]')->attr('content'));
-        self::assertCount(1, $crawler->filter('link[href$="yiggle/form-wizard-bundle/form_wizard.css"]'));
+        self::assertCount(1, $crawler->filter('link[href$="yiggle/hive-bundle/form_wizard.css"]'));
         self::assertCount(1, $crawler->filter('script[type="importmap"]'));
         self::assertCount(1, $crawler->filter('main .yw-preview-banner'));
         self::assertCount(1, $crawler->filter('main turbo-frame[id="wizard-frame-preview-form"]'));

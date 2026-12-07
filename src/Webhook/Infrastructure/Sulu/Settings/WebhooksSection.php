@@ -71,8 +71,8 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $section->title('yiggle_form_wizard.webhook.settings.title')
-            ->help('yiggle_form_wizard.webhook.settings.info')
+        $section->title('yiggle_hive.webhook.settings.title')
+            ->help('yiggle_hive.webhook.settings.info')
             ->collapsed();
         // One card per webhook as a sentence, with its last delivery, a test message and the secret (FW-945).
         $section->field('webhooks', 'fw_webhooks');
@@ -94,7 +94,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     {
         $webhookIds = array_map(static fn (Webhook $webhook): string => $webhook->id, $form->getWebhooks());
 
-        return new SettingsSummary('yiggle_form_wizard.webhook.settings.summary', [
+        return new SettingsSummary('yiggle_hive.webhook.settings.summary', [
             'count' => \count($webhookIds),
             'last' => $this->lastDelivery($form, $webhookIds),
         ]);

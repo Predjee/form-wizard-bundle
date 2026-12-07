@@ -56,7 +56,7 @@ function OptionCapacityField(props) {
 
   return h(React.Fragment, null,
     h(NumberField, props),
-    places ? h('p', { style: styles.places, 'aria-live': 'polite' }, translate('yiggle_form_wizard.form.field.choice.places', places)) : null,
+    places ? h('p', { style: styles.places, 'aria-live': 'polite' }, translate('yiggle_hive.form.field.choice.places', places)) : null,
   );
 }
 

@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag(self::TAG)]
 interface DebugSectionInterface
 {
-    public const string TAG = 'yiggle_form_wizard.debug_section';
+    public const string TAG = 'yiggle_hive.debug_section';
 
     public function render(SymfonyStyle $io): void;
 }

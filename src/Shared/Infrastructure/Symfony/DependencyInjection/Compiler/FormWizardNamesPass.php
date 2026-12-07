@@ -6,12 +6,14 @@ namespace Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 
 /**
  * Lets host configuration written against the names from before the rename keep working until 2.0, where Symfony
  * matches a class by the name as written instead of loading it: service ids for autowiring, event listeners and
- * Messenger routing. Attributes are handled where they are registered.
+ * Messenger routing. Attributes are handled where they are registered. Old service ids, parameters and tags
+ * (`FormWizardNames::OLD_ID_PREFIX`) keep working too.
  *
  * @internal
  */
@@ -25,6 +27,8 @@ final readonly class FormWizardNamesPass implements CompilerPassInterface
     public function process(ContainerBuilder $container): void
     {
         $this->aliasServiceIds($container);
+        $this->aliasParameters($container);
+        $this->forwardOldTags($container);
         $this->aliasEvents($container);
         $this->translateMessengerRouting($container);
     }
@@ -33,7 +37,7 @@ final readonly class FormWizardNamesPass implements CompilerPassInterface
     {
         $ids = [...array_keys($container->getDefinitions()), ...array_keys($container->getAliases())];
         foreach ($ids as $id) {
-            foreach (FormWizardNames::oldNames($id) as $oldId) {
+            foreach ([...FormWizardNames::oldNames($id), ...array_filter([FormWizardNames::oldId($id)])] as $oldId) {
                 if ($container->has($oldId)) {
                     continue;
                 }
@@ -45,6 +49,57 @@ final readonly class FormWizardNamesPass implements CompilerPassInterface
                 );
             }
         }
+    }
+
+    private function aliasParameters(ContainerBuilder $container): void
+    {
+        foreach ($container->getParameterBag()->all() as $name => $value) {
+            $oldName = FormWizardNames::oldId($name);
+            if ($oldName === null || $container->hasParameter($oldName)) {
+                continue;
+            }
+
+            $container->setParameter($oldName, $value);
+            $container->deprecateParameter(
+                $oldName,
+                'yiggle/hive-bundle',
+                '0.6',
+                'The "' . $oldName . '" parameter is deprecated, use "' . $name . '" instead; it will be removed in 2.0.',
+            );
+        }
+    }
+
+    /**
+     * A host service tagged with an old tag name gets the current tag as well, so the bundle collects it.
+     */
+    private function forwardOldTags(ContainerBuilder $container): void
+    {
+        $oldTags = [];
+        foreach ($container->findTags() as $oldTag) {
+            $tag = FormWizardNames::newId($oldTag);
+            if ($tag === null) {
+                continue;
+            }
+
+            foreach ($container->findTaggedServiceIds($oldTag) as $id => $attributes) {
+                $definition = $container->getDefinition($id);
+                if ($definition->hasTag($tag)) {
+                    continue;
+                }
+
+                foreach ($attributes as $attribute) {
+                    $definition->addTag($tag, $attribute);
+                }
+            }
+
+            $oldTags[] = $oldTag;
+            trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" service tag is deprecated, use "%s" instead; it will be removed in 2.0.', $oldTag, $tag);
+        }
+
+        // The bundle records the old configuration key while prepending.
+        /** @var list<string> $inUse */
+        $inUse = $container->hasParameter(SetupCheckParameters::DEPRECATED_NAMES) ? $container->getParameter(SetupCheckParameters::DEPRECATED_NAMES) : [];
+        $container->setParameter(SetupCheckParameters::DEPRECATED_NAMES, [...$inUse, ...$oldTags]);
     }
 
     private function aliasEvents(ContainerBuilder $container): void

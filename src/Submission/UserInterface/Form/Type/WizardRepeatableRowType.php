@@ -133,7 +133,7 @@ final class WizardRepeatableRowType extends AbstractType
         $resolver->setRequired('row_fields_config');
 
         $resolver->setDefaults([
-            'translation_domain' => 'yiggle_form_wizard',
+            'translation_domain' => 'yiggle_hive',
             'data_class' => null,
             'required' => false,
             'compound' => true,

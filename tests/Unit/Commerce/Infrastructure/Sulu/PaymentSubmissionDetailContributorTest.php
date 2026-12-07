@@ -50,11 +50,11 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
     {
         $awaiting = [[
             'tone' => 'pending',
-            'text' => 'yiggle_form_wizard.submission.inbox.detail.notice.awaiting_payment',
+            'text' => 'yiggle_hive.submission.inbox.detail.notice.awaiting_payment',
         ]];
         $stopped = [[
             'tone' => 'problem',
-            'text' => 'yiggle_form_wizard.submission.inbox.detail.notice.payment_stopped',
+            'text' => 'yiggle_hive.submission.inbox.detail.notice.payment_stopped',
         ]];
 
         yield 'open with reminder' => [PaymentStatus::Open, true, $awaiting];
@@ -62,7 +62,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         yield 'open without reminder' => [PaymentStatus::Open, false, []];
         yield 'failed' => [PaymentStatus::Failed, false, [[
             'tone' => 'problem',
-            'text' => 'yiggle_form_wizard.submission.inbox.detail.notice.payment_failed',
+            'text' => 'yiggle_hive.submission.inbox.detail.notice.payment_failed',
         ]]];
         yield 'cancelled' => [PaymentStatus::Cancelled, false, $stopped];
         yield 'expired' => [PaymentStatus::Expired, false, $stopped];
@@ -118,7 +118,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $documents = array_column($sections, null, 'type')['documents'];
 
         self::assertSame([[
-            'label' => 'yiggle_form_wizard.submission.inbox.detail.document.invoice',
+            'label' => 'yiggle_hive.submission.inbox.detail.document.invoice',
             'href' => '/admin/api/fw/invoices/' . $invoices->issued[0]->getId(),
         ]], $documents['items']);
     }
@@ -156,7 +156,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $money = $this->refundMoney(new TestPaymentProvider(), true);
 
         self::assertSame([], $money['actions']);
-        self::assertSame('yiggle_form_wizard.submission.inbox.detail.refund_elsewhere', $money['refundHint']);
+        self::assertSame('yiggle_hive.submission.inbox.detail.refund_elsewhere', $money['refundHint']);
     }
 
     public function testRefundsShowPerLineAndMoneyOnItsWayIsANotice(): void
@@ -177,7 +177,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
 
         self::assertSame(['notice', 'money'], array_column($sections, 'type'));
         self::assertSame('pending', $sections[0]['tone']);
-        self::assertSame(['yiggle_form_wizard.submission.inbox.detail.line_refunded_count', null, null], array_column($sections[1]['lines'], 'refunded'));
+        self::assertSame(['yiggle_hive.submission.inbox.detail.line_refunded_count', null, null], array_column($sections[1]['lines'], 'refunded'));
         self::assertNotNull($sections[1]['refunded']);
         self::assertSame(['refund'], array_column($sections[1]['actions'], 'key'), 'One ticket is still left to refund.');
     }

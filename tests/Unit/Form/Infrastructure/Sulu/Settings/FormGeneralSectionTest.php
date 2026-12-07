@@ -139,7 +139,7 @@ final class FormGeneralSectionTest extends TestCase
             self::fail('A form without questions went online.');
         } catch (InvalidWizardDefinition $exception) {
             self::assertSame('status', $exception->property);
-            self::assertSame('yiggle_form_wizard.form.status_needs_questions', $exception->getMessage());
+            self::assertSame('yiggle_hive.form.status_needs_questions', $exception->getMessage());
         }
 
         self::assertSame($initial, $wizard->isPublished());

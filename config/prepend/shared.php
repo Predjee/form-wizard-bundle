@@ -14,7 +14,7 @@ return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('framework', [
         'html_sanitizer' => [
             'sanitizers' => [
-                'yiggle_form_wizard.admin_html' => [
+                'yiggle_hive.admin_html' => [
                     'allow_safe_elements' => true,
                     'allowed_link_schemes' => ['http', 'https', 'mailto', 'tel'],
                     'drop_elements' => ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'form'],
@@ -53,9 +53,10 @@ return static function (ContainerBuilder $builder): void {
         $builder->prependExtensionConfig('framework', [
             'asset_mapper' => [
                 'paths' => [
-                    $bundlePath . '/assets/styles' => 'yiggle/form-wizard-bundle',
-                    // Same logical path a host used to map by hand, so both setups keep working.
-                    $bundlePath . '/assets/controllers' => 'yiggle/form-wizard-bundle/controllers',
+                    $bundlePath . '/assets/styles' => 'yiggle/hive-bundle',
+                    $bundlePath . '/assets/controllers' => 'yiggle/hive-bundle/controllers',
+                    // AssetMapper maps a directory under one name only, so the old stylesheet path gets its own.
+                    $bundlePath . '/assets/compat' => FormWizardNames::OLD_ASSET_NAMESPACE,
                 ],
             ],
         ]);

@@ -44,12 +44,12 @@ final class InboxFiltersTest extends TestCase
         self::assertSame([
             [
                 'key' => 'all',
-                'label' => 'yiggle_form_wizard.submission.inbox.chip.all',
+                'label' => 'yiggle_hive.submission.inbox.chip.all',
                 'count' => 5,
             ],
             [
                 'key' => 'to_do',
-                'label' => 'yiggle_form_wizard.submission.inbox.chip.to_do',
+                'label' => 'yiggle_hive.submission.inbox.chip.to_do',
                 'count' => 2,
             ],
         ], $this->filters($queries)->counts('form', 'an', 'en'));

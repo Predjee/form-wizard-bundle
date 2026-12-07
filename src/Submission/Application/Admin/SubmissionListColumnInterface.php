@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 #[AutoconfigureTag(self::TAG)]
 interface SubmissionListColumnInterface
 {
-    public const string TAG = 'yiggle_form_wizard.submission_list_column';
+    public const string TAG = 'yiggle_hive.submission_list_column';
 
     /**
      * Gets one page at a time, so an implementation can load what it needs in one query.

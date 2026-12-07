@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 #[AutoconfigureTag(self::TAG)]
 interface FormOverviewBlockInterface
 {
-    public const string TAG = 'yiggle_form_wizard.admin.overview_block';
+    public const string TAG = 'yiggle_hive.admin.overview_block';
 
     public static function key(): string;
 

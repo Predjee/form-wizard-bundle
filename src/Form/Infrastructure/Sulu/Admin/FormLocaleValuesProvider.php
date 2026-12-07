@@ -32,7 +32,7 @@ final readonly class FormLocaleValuesProvider
     {
         $values = [[
             'name' => self::DEFAULT,
-            'title' => $this->translator->trans('yiggle_form_wizard.form.locale_default', [
+            'title' => $this->translator->trans('yiggle_hive.form.locale_default', [
                 '%locale%' => $this->title($this->defaultLocale),
             ], 'admin'),
         ]];

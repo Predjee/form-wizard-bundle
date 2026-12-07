@@ -4,7 +4,7 @@ const ALL_GENERAL_VARIABLES = ['reference', 'date', 'total', 'payment_status', '
 const COMMERCE_VARIABLES = ['total', 'payment_status'];
 let commerceEnabled = true;
 
-// Set from the admin config (yiggle_form_wizard.commerceEnabled); price variables are hidden without commerce.
+// Set from the admin config (yiggle_hive.commerceEnabled); price variables are hidden without commerce.
 export const setCommerceEnabled = (enabled) => {
   commerceEnabled = enabled !== false;
 };

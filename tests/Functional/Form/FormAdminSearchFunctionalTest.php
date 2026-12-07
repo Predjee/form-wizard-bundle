@@ -45,7 +45,7 @@ final class FormAdminSearchFunctionalTest extends FunctionalTestCase
         $resources = self::getContainer()->getParameter('sulu_search.admin_resources');
 
         self::assertSame([
-            'name' => 'yiggle_form_wizard.form.forms',
+            'name' => 'yiggle_hive.form.forms',
             'icon' => 'su-forms',
             'route' => [
                 'name' => FormAdminKeys::EDIT_VIEW,

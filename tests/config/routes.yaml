@@ -19,7 +19,7 @@ admin_submission_export_controller:
 
 form_wizard_website:
     resource: website
-    type: yiggle_form_wizard
+    type: yiggle_hive
 
 admin_test_mail_controller:
     resource: ../../src/Mail/UserInterface/Controller/Admin/WizardTestMailController.php

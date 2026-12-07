@@ -48,7 +48,7 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
                 'name' => 'min',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.number.min',
+                    'title' => 'yiggle_hive.form.field.number.min',
                 ],
                 'colspan' => 4,
             ],
@@ -56,7 +56,7 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
                 'name' => 'max',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.number.max',
+                    'title' => 'yiggle_hive.form.field.number.max',
                 ],
                 'colspan' => 4,
             ],
@@ -64,7 +64,7 @@ final class NumberFieldTypeHandler extends AbstractWizardFieldTypeHandler implem
                 'name' => 'step',
                 'type' => 'number',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.number.step',
+                    'title' => 'yiggle_hive.form.field.number.step',
                 ],
                 'colspan' => 4,
                 'params' => [[

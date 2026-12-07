@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 #[AutoconfigureTag(self::TAG)]
 interface PersonalDataSectionInterface
 {
-    public const string TAG = 'yiggle_form_wizard.personal_data_section';
+    public const string TAG = 'yiggle_hive.personal_data_section';
 
     /**
      * Key of the section in the JSON export.

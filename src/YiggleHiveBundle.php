@@ -24,12 +24,15 @@ use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\WizardFormRepository;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
+use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
+use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\FormWizardNamesPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\ResolveTargetEntitiesPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
+use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\FormWizardConfigExtension;
 use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
@@ -71,13 +74,14 @@ final class YiggleHiveBundle extends AbstractBundle
      */
     private const array CONTEXTS = ['shared', 'form', 'submission', 'mail', 'webhook', 'upload', 'processing', 'commerce'];
 
-    // The configuration root keeps its name until FW-997b moves it to yiggle_hive.
-    protected string $extensionAlias = 'yiggle_form_wizard';
+    protected string $extensionAlias = 'yiggle_hive';
 
     #[\Override]
     public function build(ContainerBuilder $container): void
     {
         parent::build($container);
+
+        $container->registerExtension(new FormWizardConfigExtension());
 
         // Run after autoconfiguration and before Twig collects its extension services.
         $container->addCompilerPass(new RegisterIntlExtensionPass(), PassConfig::TYPE_BEFORE_OPTIMIZATION, 5);
@@ -113,7 +117,7 @@ final class YiggleHiveBundle extends AbstractBundle
         $config['enable_sulu'] = self::resolveEnableSulu($config['enable_sulu'] ?? null, $builder);
 
         // The context service files read their options from this parameter.
-        $builder->setParameter('yiggle_form_wizard.config', $config);
+        $builder->setParameter('yiggle_hive.config', $config);
 
         foreach (self::CONTEXTS as $context) {
             $container->import('../config/services/' . $context . '.php');
@@ -127,10 +131,12 @@ final class YiggleHiveBundle extends AbstractBundle
     #[\Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        self::mergeOldConfiguration($builder);
+
         // Prepended config of bundles that load before this one (sulu_admin) reads the model parameters.
         foreach (self::OBJECTS as $name => $object) {
             $builder->setParameter(
-                \sprintf('yiggle_form_wizard.model.%s.class', $name),
+                \sprintf('yiggle_hive.model.%s.class', $name),
                 self::configuredModel($builder, $name) ?? $object['model'],
             );
         }
@@ -148,12 +154,30 @@ final class YiggleHiveBundle extends AbstractBundle
     }
 
     /**
+     * Configuration under the key from before the rename comes first, so the current key wins where both set an option.
+     */
+    private static function mergeOldConfiguration(ContainerBuilder $builder): void
+    {
+        $oldConfigs = $builder->getExtensionConfig(FormWizardNames::OLD_CONFIG_ROOT);
+        if ($oldConfigs === []) {
+            return;
+        }
+
+        foreach (array_reverse($oldConfigs) as $oldConfig) {
+            $builder->prependExtensionConfig('yiggle_hive', $oldConfig);
+        }
+
+        trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" configuration key is deprecated, use "yiggle_hive" instead; it will be removed in 2.0.', FormWizardNames::OLD_CONFIG_ROOT);
+        $builder->setParameter(SetupCheckParameters::DEPRECATED_NAMES, [FormWizardNames::OLD_CONFIG_ROOT]);
+    }
+
+    /**
      * The raw, unvalidated model class of an object; the configuration tree validates it when the extension loads.
      */
     private static function configuredModel(ContainerBuilder $builder, string $name): ?string
     {
         $model = null;
-        foreach ($builder->getExtensionConfig('yiggle_form_wizard') as $config) {
+        foreach ($builder->getExtensionConfig('yiggle_hive') as $config) {
             $configured = $config['objects'][$name]['model'] ?? null;
             if (\is_string($configured)) {
                 $model = $configured;
@@ -173,7 +197,7 @@ final class YiggleHiveBundle extends AbstractBundle
         $suluRegistered = \in_array(SuluAdminBundle::class, $bundles, true);
 
         if ($configured === true && ! $suluRegistered) {
-            throw new InvalidConfigurationException(\sprintf('"yiggle_form_wizard.enable_sulu" is true but %s is not registered in config/bundles.php. Register it, or remove the option to detect Sulu automatically.', SuluAdminBundle::class));
+            throw new InvalidConfigurationException(\sprintf('"yiggle_hive.enable_sulu" is true but %s is not registered in config/bundles.php. Register it, or remove the option to detect Sulu automatically.', SuluAdminBundle::class));
         }
 
         return \is_bool($configured) ? $configured : $suluRegistered;
@@ -188,7 +212,7 @@ final class YiggleHiveBundle extends AbstractBundle
         $replaced = [];
         foreach (self::OBJECTS as $name => $object) {
             $model = $config[$name]['model'];
-            $builder->setParameter(\sprintf('yiggle_form_wizard.model.%s.class', $name), $model);
+            $builder->setParameter(\sprintf('yiggle_hive.model.%s.class', $name), $model);
             $container->services()->alias($object['repository_interface'], $config[$name]['repository']);
             $targets[$object['interface']] = $model;
             if ($model !== $object['model']) {

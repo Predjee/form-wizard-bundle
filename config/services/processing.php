@@ -19,9 +19,9 @@ use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLo
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
     /** @var array{enable_sulu: bool, processing: array{queue_transport: string, failure_transport: string}} $config */
-    $config = $builder->getParameter('yiggle_form_wizard.config');
-    $builder->setParameter('yiggle_form_wizard.processing.queue_transport', $config['processing']['queue_transport']);
-    $builder->setParameter('yiggle_form_wizard.processing.failure_transport', $config['processing']['failure_transport']);
+    $config = $builder->getParameter('yiggle_hive.config');
+    $builder->setParameter('yiggle_hive.processing.queue_transport', $config['processing']['queue_transport']);
+    $builder->setParameter('yiggle_hive.processing.failure_transport', $config['processing']['failure_transport']);
 
     $services = $container->services();
 

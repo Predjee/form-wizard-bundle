@@ -33,7 +33,7 @@ final class FormPreviewLinkController extends AbstractController implements Secu
     public function __construct(
         private readonly WizardFormRepositoryInterface $forms,
         private readonly FormPreviewAccess $access,
-        #[Autowire(service: 'yiggle_form_wizard.uri_signer')]
+        #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
         private readonly FormAccessInterface $formAccess,
     ) {

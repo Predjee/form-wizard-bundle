@@ -44,7 +44,7 @@ final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
                 'name' => 'linkUrl',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.consent.link_url',
+                    'title' => 'yiggle_hive.form.field.consent.link_url',
                 ],
                 'colspan' => 6,
             ],
@@ -52,7 +52,7 @@ final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler imple
                 'name' => 'linkText',
                 'type' => 'text_line',
                 'meta' => [
-                    'title' => 'yiggle_form_wizard.form.field.consent.link_text',
+                    'title' => 'yiggle_hive.form.field.consent.link_text',
                 ],
                 'colspan' => 6,
             ],

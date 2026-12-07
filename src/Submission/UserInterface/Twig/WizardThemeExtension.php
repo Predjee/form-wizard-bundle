@@ -12,9 +12,9 @@ use Twig\TwigFunction;
 /**
  * Framework-agnostic styling of the wizard templates. Every element renders a stable `yw-*` hook class
  * (used by the optional bundle stylesheet and the JavaScript) followed by the classes the host configures
- * under `yiggle_form_wizard.theme.classes`, e.g. Tailwind utilities or Bootstrap classes:
+ * under `yiggle_hive.theme.classes`, e.g. Tailwind utilities or Bootstrap classes:
  *
- *     yiggle_form_wizard:
+ *     yiggle_hive:
  *         theme:
  *             classes:
  *                 button_primary: 'btn btn-primary'
@@ -149,11 +149,11 @@ final class WizardThemeExtension extends AbstractExtension
      */
     public function __construct(
         private readonly UrlGeneratorInterface $urls,
-        #[Autowire(param: 'yiggle_form_wizard.theme.classes')]
+        #[Autowire(param: 'yiggle_hive.theme.classes')]
         private readonly array $classes = [],
-        #[Autowire(param: 'yiggle_form_wizard.theme.heading_level')]
+        #[Autowire(param: 'yiggle_hive.theme.heading_level')]
         private readonly int $headingLevel = 2,
-        #[Autowire(param: 'yiggle_form_wizard.theme.page_template')]
+        #[Autowire(param: 'yiggle_hive.theme.page_template')]
         private readonly ?string $pageTemplate = null,
     ) {
     }
@@ -178,12 +178,12 @@ final class WizardThemeExtension extends AbstractExtension
      */
     public function formAttributes(string $wizardId, array $attr = []): array
     {
-        $receipt = 'yiggle--form-wizard-bundle--receipt-trigger';
-        $condition = 'yiggle--form-wizard-bundle--condition';
+        $receipt = 'yiggle--hive-bundle--receipt-trigger';
+        $condition = 'yiggle--hive-bundle--condition';
 
         return [
             ...$attr,
-            'data-controller' => trim($receipt . ' yiggle--form-wizard-bundle--field-validation ' . $condition . ' ' . ($attr['data-controller'] ?? '')),
+            'data-controller' => trim($receipt . ' yiggle--hive-bundle--field-validation ' . $condition . ' ' . ($attr['data-controller'] ?? '')),
             'data-' . $receipt . '-url-value' => $this->urls->generate('fw_wizard_preview', [
                 'id' => $wizardId,
             ]),

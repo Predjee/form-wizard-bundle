@@ -24,7 +24,7 @@ final readonly class MailVariableBuilder
 {
     private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
 
-    private const string TRANSLATION_DOMAIN = 'yiggle_form_wizard';
+    private const string TRANSLATION_DOMAIN = 'yiggle_hive';
 
     /**
      * @param iterable<MailContextProviderInterface> $contextProviders

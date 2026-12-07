@@ -26,7 +26,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  */
 final readonly class InvoiceSection implements SecuredFormSettingsSectionInterface, FormSettingsSummaryInterface
 {
-    private const string PREFIX = 'yiggle_form_wizard.commerce.invoices.';
+    private const string PREFIX = 'yiggle_hive.commerce.invoices.';
 
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
