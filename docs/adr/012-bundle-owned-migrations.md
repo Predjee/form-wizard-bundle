@@ -42,11 +42,14 @@ MariaDB on shared hosting, and must be able to install fresh or upgrade from v0.
    `ProcessingQueryInterface`). Implementations live in `<Context>\Infrastructure\Doctrine`. Domain models may
    carry mapping attributes, nothing more of Doctrine.
 
-5. **Bundle migrations touch only `fw_*` tables, with one exception.** The migration that carries existing role
-   permissions over to the security contexts of [ADR 006](006-security-model.md) (amendment "permissions per task")
-   inserts rows into Sulu's `se_permissions`: the new contexts for every role with the matching form permissions, and
-   export for every role with view on submissions. It only adds missing rows, so running it twice changes nothing,
-   and it is skipped when `se_permissions` does not exist. No other migration writes a table the bundle does not own.
+5. **Bundle migrations touch only the bundle's tables (`hive_*`, `fw_*` before 0.6), with two exceptions.** The
+   0.6 migration carries existing role permissions over to the security contexts of [ADR 006](006-security-model.md)
+   (amendment "permissions per task") by inserting rows into Sulu's `se_permissions`: the new contexts for every role
+   with the matching form permissions, and export for every role with view on submissions; it only adds missing rows.
+   The same migration renames what Sulu stored under the bundle's old names (ADR 023): security contexts in
+   `se_permissions`, `ac_activities` and `tr_trash_items`, resource keys in `ac_activities`, `tr_trash_items` and
+   `re_references`, and the default form class in `se_access_controls`. Each step is skipped when its Sulu table does
+   not exist. No other migration writes a table the bundle does not own.
 
 ### Amendment: attribute mapping
 
@@ -72,14 +75,29 @@ attributes removed from the models. The schema stays the same, so no migration i
 affected as long as the `Base*` classes stay mapped superclasses. `MySqlMigrationTest` would prove the switch.
 It is not done now because it changes nothing for hosts or editors and splits every model over two files.
 
+### Amendment: one migration per release
+
+A host migrates from one release to the next in a single run, so migrations that only record the order work was done
+in add files and tests without adding a step a host can stop at. From 0.6 on a release ships at most one new
+migration, named after the release (`Version20261215120000` takes a 0.5.0 database to 0.6):
+
+- Until the release is tagged, a change to the schema changes that migration instead of adding one.
+- Inside it every step keeps its own guard (point 2), so a database that already has part of the schema, from a host
+  or a run that failed halfway, still finishes.
+- A released migration is never edited or merged; new migrations use the namespace `Yiggle\Hive\Migrations`, released
+  ones keep `Yiggle\FormWizardBundle\Migrations` so `doctrine_migration_versions` keeps matching.
+- It has no `down()`: a release that moves data is not folded back; the backup taken before the upgrade is the way
+  back.
+
 ```mermaid
 flowchart TD
     Migrate[doctrine:migrations:migrate] --> Has{fw_forms exists?}
     Has -->|no| Baseline[Version20260401000000 creates v0.4.2 schema]
     Has -->|yes| Skip[baseline skipped]
-    Baseline --> Upgrade[Version20261125120000]
+    Baseline --> Upgrade[Version20261125120000: 0.5]
     Skip --> Upgrade
-    Upgrade --> Steps[each step guarded: rename, add, move data, drop]
+    Upgrade --> Release[Version20261215120000: 0.6]
+    Release --> Steps[each step guarded: add, move data, rename to hive_*]
     Steps --> Mapping[schema equals ORM mapping]
 ```
 
@@ -119,8 +137,10 @@ All contexts with persistence: `Form`, `Submission`, `Mail`, `Webhook`, `Process
   unchanged through the admin API and takes a new submission on the website, the paid form through the fake
   provider; earlier submissions, payments, mails and webhook attempts stay as they were (FW-920).
 - CI runs both on MySQL 8.0 and MariaDB 10.11 on every leg (`FW_TEST_MYSQL_URL`).
-- `tests/Integration/Migration/Version20261125120000Test.php`: data moves, camelCase renames, re-running is
-  skipped.
+- `tests/Integration/Migration/Version20261125120000Test.php` and `Version20261215120000Test.php`: the data moves
+  of each release migration, a partly migrated database, re-running is skipped.
+- Review: a pull request that adds a file to `migrations/` while the release migration is still unreleased changes
+  that one instead.
 - `tests/Functional/Shared/NamingStrategyFunctionalTest.php`: the schema is the same on the default and the
   underscore naming strategy, so a missing explicit name fails.
 - `composer deptrac` (`deptrac.php`): `Domain` and `Application` may use only Doctrine's mapping, DBAL types and

@@ -147,18 +147,6 @@ final class MigrationDatabase
     }
 
     /**
-     * Runs one migration; false when it skipped.
-     *
-     * @param class-string<AbstractMigration> $migration
-     */
-    public static function run(Connection $connection, string $migration): bool
-    {
-        require_once self::MIGRATIONS . '/' . substr($migration, (int) strrpos($migration, '\\') + 1) . '.php';
-
-        return self::execute($connection, new $migration($connection, new NullLogger()));
-    }
-
-    /**
      * Every migration after the baseline, oldest first, read from the directory so a new one is never left out.
      *
      * @return list<class-string<AbstractMigration>>

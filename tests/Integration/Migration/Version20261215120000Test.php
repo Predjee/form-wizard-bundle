@@ -6,6 +6,9 @@ namespace Yiggle\Hive\Tests\Integration\Migration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Name\OptionallyQualifiedName;
+use Doctrine\Migrations\Exception\IrreversibleMigration;
 use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -15,14 +18,20 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 
 /**
- * The rename to Yiggle Hive (FW-997c) on a filled SQLite database: same rows under the new table names, the same
- * grants under the new security contexts, keys named after the new tables, and back again.
+ * The 0.5 to 0.6 migration (FW-999a) on a filled SQLite 0.5 database: the data moves of every step, the rename to
+ * hive_* with the same rows and grants, and a development database that already ran part of it.
  */
 final class Version20261215120000Test extends TestCase
 {
     private const string FORM = '0192e7a0-0000-7000-8000-000000000001';
 
-    private const string OLD_FORM_CLASS = 'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm';
+    private const int VIEW = 64;
+
+    private const int ADD = 32;
+
+    private const int EDIT = 16;
+
+    private const int DELETE = 8;
 
     private Connection $connection;
 
@@ -42,80 +51,166 @@ final class Version20261215120000Test extends TestCase
     {
         $before = MigrationDatabase::rows($this->connection, $this->tables('fw_'));
 
-        $this->migrate('up');
+        $this->migrate();
 
         self::assertSame([], $this->tables('fw_'));
         $after = MigrationDatabase::rows($this->connection, $this->tables('hive_'));
         self::assertCount(19, $after);
         foreach ($before as $table => $rows) {
-            self::assertSame($rows, $after['hive_' . substr($table, 3)], $table);
+            $renamed = $after['hive_' . substr($table, 3)];
+            if ($table === 'fw_fields') {
+                // Price fields get tax categories; testPriceFieldsGetTaxCategoriesAlsoInsideAGroup covers the values.
+                $rows = array_map(static fn (array $row): array => array_diff_key($row, [
+                    'config' => true,
+                ]), $rows);
+            }
+            if ($table === 'fw_sent_notifications') {
+                $renamed = array_values(array_filter($renamed, static fn (array $row): bool => $row['type'] !== 'admin_notification'));
+            }
+            self::assertSame($rows, array_map(
+                static fn (array $row): array => array_intersect_key($row, $rows[0] ?? []),
+                $renamed,
+            ), $table);
         }
         self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM hive_step_fields f JOIN hive_steps s ON s.uuid = f.step_uuid JOIN hive_forms w ON w.uuid = s.form_uuid'));
+        self::assertSame('form', $this->connection->fetchOne('SELECT kind FROM hive_forms'));
     }
 
     public function testKeysAreNamedAfterTheNewTables(): void
     {
-        $this->migrate('up');
+        $this->migrate();
 
         $schemaManager = $this->connection->createSchemaManager();
-        $indexes = array_map(
-            static fn (\Doctrine\DBAL\Schema\Index $index): string => $index->getObjectName()->toString(),
-            $schemaManager->introspectTable('hive_step_fields')->getIndexes(),
+        $indexNames = static fn (string $table): array => array_map(
+            static fn (Index $index): string => $index->getObjectName()->toString(),
+            $schemaManager->introspectTable($table)->getIndexes(),
         );
-        self::assertContains('IDX_' . strtoupper(dechex(crc32('hive_step_fields'))) . strtoupper(dechex(crc32('step_uuid'))), $indexes);
-        self::assertContains('hive_discount_codes_code', array_map(
-            static fn (\Doctrine\DBAL\Schema\Index $index): string => $index->getObjectName()->toString(),
-            $schemaManager->introspectTable('hive_discount_codes')->getIndexes(),
-        ));
+        self::assertContains(self::generated('IDX', 'hive_step_fields', 'step_uuid'), $indexNames('hive_step_fields'));
+        self::assertContains('hive_discount_codes_code', $indexNames('hive_discount_codes'));
+        self::assertContains('IDX_HIVE_TAX_RATES_LOOKUP', $indexNames('hive_tax_rates'));
         $foreignKeys = array_values($schemaManager->introspectTable('hive_steps')->getForeignKeys());
         self::assertCount(1, $foreignKeys);
         self::assertSame('hive_forms', $foreignKeys[0]->getReferencedTableName()->toString());
-        self::assertSame('FK_' . strtoupper(dechex(crc32('hive_steps'))) . strtoupper(dechex(crc32('form_uuid'))), $foreignKeys[0]->getObjectName()?->toString());
+        self::assertSame(self::generated('FK', 'hive_steps', 'form_uuid'), $foreignKeys[0]->getObjectName()?->toString());
+        $orderKeys = array_values($schemaManager->introspectTable('hive_order_lines')->getForeignKeys());
+        self::assertSame('hive_orders', $orderKeys[0]->getReferencedTableName()->toString());
     }
 
-    public function testRoleGrantsPermissionsAndSuluRecordsMoveToTheNewNames(): void
+    public function testRolesGetThePermissionsPerTaskUnderTheNewContexts(): void
     {
-        $this->migrate('up');
+        $this->migrate();
 
         self::assertSame([
             '1 yiggle.hive.forms 120',
+            '1 yiggle.hive.integrations 80',
+            '1 yiggle.hive.payment 80',
+            '1 yiggle.hive.submissions 72',
             '1 yiggle.hive.submissions_export 64',
-            '2 yiggle.hive.submissions 72',
-            '3 sulu.contact.people 64',
+            '2 yiggle.hive.forms 64',
+            '2 yiggle.hive.integrations 0',
+            '2 yiggle.hive.payment 64',
+            '3 yiggle.hive.forms 16',
+            '4 sulu.contact.people 64',
         ], $this->rows('SELECT idRoles, context, permissions FROM se_permissions ORDER BY idRoles, context'));
+    }
+
+    public function testPerFormPermissionsAndSuluRecordsMoveToTheNewNames(): void
+    {
+        $this->migrate();
+
         self::assertSame(['Yiggle\Hive\Form\Domain\Model\WizardForm ' . self::FORM, 'App\Entity\Form other'], $this->rows('SELECT entityClass, entityId FROM se_access_controls ORDER BY id'));
         self::assertSame(['hive_forms yiggle.hive.forms', 'pages '], $this->rows('SELECT resourceKey, resourceSecurityContext FROM ac_activities ORDER BY id'));
         self::assertSame(['hive_forms yiggle.hive.forms'], $this->rows('SELECT resourceKey, resourceSecurityContext FROM tr_trash_items'));
         self::assertSame(['hive_forms pages'], $this->rows('SELECT resourceKey, referenceResourceKey FROM re_references'));
     }
 
+    public function testExistingConfirmationsCoverTheAdminMail(): void
+    {
+        $this->migrate();
+
+        self::assertSame([
+            'submission admin_notification 2026-12-01 10:00:00 2026-12-01 10:00:00',
+            'submission confirmation 2026-12-01 10:00:00 2026-12-01 10:00:00',
+            'submission payment_failed 2026-12-01 11:00:00 2026-12-01 11:00:00',
+        ], $this->rows('SELECT submission_uuid, type, claimed_at, sent_at FROM hive_sent_notifications ORDER BY type'));
+
+        $this->connection->insert('hive_sent_notifications', [
+            'claimed_at' => '2026-12-02 09:00:00',
+            'type' => 'reminder',
+            'submission_uuid' => 'submission',
+        ]);
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM hive_sent_notifications WHERE sent_at IS NULL'));
+    }
+
+    public function testPriceFieldsGetTaxCategoriesAlsoInsideAGroup(): void
+    {
+        $this->migrate();
+
+        self::assertSame([
+            'exempt' => '{"vatRate":"exempt"}',
+            'field' => '{}',
+            'group' => '{"fields":[{"name":"meal","config":{"vatRate":"reduced"}},{"name":"gift","config":{"vatRate":"zero"}}]}',
+            'price' => '{"vatRate":"standard","price":12.5}',
+        ], $this->connection->fetchAllKeyValue('SELECT uuid, config FROM hive_fields ORDER BY uuid'));
+    }
+
+    public function testADatabaseThatRanPartOfItFinishes(): void
+    {
+        $this->connection->executeStatement('CREATE TABLE fw_orders (id VARCHAR(36) NOT NULL PRIMARY KEY, submission_uuid VARCHAR(36) NOT NULL)');
+        $this->connection->executeStatement('CREATE TABLE fw_order_lines (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id VARCHAR(36) NOT NULL, tax_rate VARCHAR(10) DEFAULT NULL)');
+        $this->connection->insert('fw_orders', [
+            'id' => 'order',
+            'submission_uuid' => 'submission',
+        ]);
+        foreach (['21', '9', '0', 'exempt', null] as $rate) {
+            $this->connection->insert('fw_order_lines', [
+                'order_id' => 'order',
+                'tax_rate' => $rate,
+            ]);
+        }
+
+        $this->migrate();
+
+        self::assertSame([
+            'standard 2100 NL domestic',
+            'reduced 900 NL domestic',
+            'zero 0 NL domestic',
+            'exempt 0 NL exempt',
+            '   ',
+        ], $this->rows('SELECT tax_category, tax_rate_basis_points, tax_country, tax_scheme FROM hive_order_lines ORDER BY id'));
+        $schemaManager = $this->connection->createSchemaManager();
+        self::assertTrue($schemaManager->introspectTableByUnquotedName('hive_order_lines')->hasColumn('item_reference'));
+        self::assertTrue($schemaManager->introspectTableByUnquotedName('hive_orders')->hasColumn('refunded_at'));
+    }
+
     public function testRunningTwiceIsSkipped(): void
     {
-        $this->migrate('up');
+        $this->migrate();
 
         $this->expectException(SkipMigration::class);
-        $this->migrate('up');
+        $this->migrate();
     }
 
-    public function testDownRestoresTheOldNames(): void
+    public function testCannotBeRolledBack(): void
     {
-        $before = MigrationDatabase::rows($this->connection, [...$this->tables('fw_'), 'se_permissions', 'se_access_controls', 'ac_activities', 'tr_trash_items', 're_references']);
+        $this->migrate();
 
-        $this->migrate('up');
-        $this->migrate('down');
-
-        self::assertSame([], $this->tables('hive_'));
-        self::assertSame($before, MigrationDatabase::rows($this->connection, [...$this->tables('fw_'), 'se_permissions', 'se_access_controls', 'ac_activities', 'tr_trash_items', 're_references']));
-        self::assertSame('FK_' . strtoupper(dechex(crc32('fw_steps'))) . strtoupper(dechex(crc32('form_uuid'))), array_values($this->connection->createSchemaManager()->introspectTable('fw_steps')->getForeignKeys())[0]->getObjectName()?->toString());
+        $this->expectException(IrreversibleMigration::class);
+        new Version20261215120000($this->connection, new NullLogger())->down($this->connection->createSchemaManager()->introspectSchema());
     }
 
-    private function migrate(string $direction): void
+    private function migrate(): void
     {
         $migration = new Version20261215120000($this->connection, new NullLogger());
-        $migration->{$direction}($this->connection->createSchemaManager()->introspectSchema());
+        $migration->up($this->connection->createSchemaManager()->introspectSchema());
         foreach ($migration->getSql() as $query) {
             $this->connection->executeStatement($query->getStatement(), $query->getParameters(), $query->getTypes());
         }
+    }
+
+    private static function generated(string $prefix, string $table, string $column): string
+    {
+        return $prefix . '_' . strtoupper(dechex(crc32($table))) . strtoupper(dechex(crc32($column)));
     }
 
     /**
@@ -123,11 +218,11 @@ final class Version20261215120000Test extends TestCase
      */
     private function tables(string $prefix): array
     {
-        $tables = array_values(array_filter(
+        $names = array_map(
+            static fn (OptionallyQualifiedName $name): string => $name->getUnqualifiedName()->getValue(),
             $this->connection->createSchemaManager()->introspectTableNames(),
-            static fn (\Doctrine\DBAL\Schema\Name\OptionallyQualifiedName $name): bool => str_starts_with($name->getUnqualifiedName()->getValue(), $prefix),
-        ));
-        $names = array_map(static fn (\Doctrine\DBAL\Schema\Name\OptionallyQualifiedName $name): string => $name->getUnqualifiedName()->getValue(), $tables);
+        );
+        $names = array_values(array_filter($names, static fn (string $name): bool => str_starts_with($name, $prefix)));
         sort($names);
 
         return $names;
@@ -147,7 +242,7 @@ final class Version20261215120000Test extends TestCase
     private function createSuluTables(): void
     {
         foreach ([
-            'CREATE TABLE se_permissions (id INTEGER PRIMARY KEY AUTOINCREMENT, context VARCHAR(255) NOT NULL, permissions INTEGER NOT NULL, idRoles INTEGER NOT NULL)',
+            'CREATE TABLE se_permissions (id INTEGER PRIMARY KEY AUTOINCREMENT, context VARCHAR(191) NOT NULL, permissions SMALLINT NOT NULL, idRoles INTEGER NOT NULL, UNIQUE (context, idRoles))',
             'CREATE TABLE se_access_controls (id INTEGER PRIMARY KEY AUTOINCREMENT, permissions INTEGER NOT NULL, entityId VARCHAR(36) NOT NULL, entityClass VARCHAR(191) NOT NULL, idRoles INTEGER NOT NULL)',
             'CREATE TABLE ac_activities (id INTEGER PRIMARY KEY AUTOINCREMENT, resourceKey VARCHAR(191) NOT NULL, resourceId VARCHAR(191) NOT NULL, resourceSecurityContext VARCHAR(191) DEFAULT NULL)',
             'CREATE TABLE tr_trash_items (id INTEGER PRIMARY KEY AUTOINCREMENT, resourceKey VARCHAR(191) NOT NULL, resourceId VARCHAR(191) NOT NULL, resourceSecurityContext VARCHAR(191) DEFAULT NULL)',
@@ -177,13 +272,20 @@ final class Version20261215120000Test extends TestCase
             'step_instruction' => '',
             'form_uuid' => self::FORM,
         ]);
-        $this->connection->insert('fw_fields', [
-            'uuid' => 'field',
-            'name' => 'name',
-            'label' => 'Name',
-            'type' => 'text',
-            'config' => '{}',
-        ]);
+        foreach ([
+            'field' => '{}',
+            'price' => '{"vatRate":"21","price":12.5}',
+            'group' => '{"fields":[{"name":"meal","config":{"vatRate":"9"}},{"name":"gift","config":{"vatRate":"0"}}]}',
+            'exempt' => '{"vatRate":"exempt"}',
+        ] as $uuid => $config) {
+            $this->connection->insert('fw_fields', [
+                'uuid' => $uuid,
+                'name' => $uuid,
+                'label' => ucfirst($uuid),
+                'type' => 'text',
+                'config' => $config,
+            ]);
+        }
         $this->connection->insert('fw_step_fields', [
             'uuid' => 'step-field',
             'position' => 0,
@@ -201,20 +303,23 @@ final class Version20261215120000Test extends TestCase
             'status' => 'completed',
             'form_uuid' => self::FORM,
         ]);
-        $this->connection->insert('fw_orders', [
-            'id' => 'order',
-            'submission_uuid' => 'submission',
-            'currency' => 'EUR',
-            'total_cents' => 4250,
-            'state' => 'paid',
-            'placed_at' => '2026-11-20 10:00:00',
-        ]);
+        foreach ([['confirmation', '2026-12-01 10:00:00'], ['payment_failed', '2026-12-01 11:00:00']] as [$type, $sentAt]) {
+            $this->connection->insert('fw_sent_notifications', [
+                'submission_uuid' => 'submission',
+                'type' => $type,
+                'sent_at' => $sentAt,
+            ]);
+        }
 
+        // Role 1 edits forms and views submissions, role 2 only views forms and already had integrations taken away,
+        // role 3 has edit without view on forms (Sulu allows ticking that), role 4 is another bundle's.
         foreach ([
-            [1, 'yiggle.dynamic_form_wizard', 120],
-            [1, 'yiggle.dynamic_form_wizard_submissions_export', 64],
-            [2, 'yiggle.dynamic_form_wizard_submissions', 72],
-            [3, 'sulu.contact.people', 64],
+            [1, 'yiggle.dynamic_form_wizard', self::VIEW | self::ADD | self::EDIT | self::DELETE],
+            [1, 'yiggle.dynamic_form_wizard_submissions', self::VIEW | self::DELETE],
+            [2, 'yiggle.dynamic_form_wizard', self::VIEW],
+            [2, 'yiggle.dynamic_form_wizard_integrations', 0],
+            [3, 'yiggle.dynamic_form_wizard', self::EDIT],
+            [4, 'sulu.contact.people', self::VIEW],
         ] as [$role, $context, $permissions]) {
             $this->connection->insert('se_permissions', [
                 'idRoles' => $role,
@@ -222,9 +327,9 @@ final class Version20261215120000Test extends TestCase
                 'permissions' => $permissions,
             ]);
         }
-        foreach ([[self::OLD_FORM_CLASS, self::FORM], ['App\Entity\Form', 'other']] as [$class, $id]) {
+        foreach ([['Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm', self::FORM], ['App\Entity\Form', 'other']] as [$class, $id]) {
             $this->connection->insert('se_access_controls', [
-                'permissions' => 64,
+                'permissions' => self::VIEW,
                 'entityId' => $id,
                 'entityClass' => $class,
                 'idRoles' => 2,

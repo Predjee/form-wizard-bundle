@@ -12,7 +12,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
-use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
@@ -94,84 +93,78 @@ final class MySqlMigrationTest extends TestCase
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
-        $before = MigrationDatabase::rows($this->connection, [...$tables, 're_references']);
+        $before = MigrationDatabase::rows($this->connection, $tables);
+        $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
+        $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
 
         self::assertFalse(MigrationDatabase::baseline($this->connection), 'The baseline must skip a database that already has the bundle tables.');
-        MigrationDatabase::upgrade($this->connection, until: Version20261215120000::class);
-        MigrationDatabase::upgrade($this->connection, until: Version20261215120000::class);
+        MigrationDatabase::upgrade($this->connection);
+        MigrationDatabase::upgrade($this->connection);
 
-        $added = ['fw_discount_code_series', 'fw_invoice_sequences', 'fw_invoices', 'fw_order_lines', 'fw_orders', 'fw_refunds', 'fw_reservations', 'fw_shop_settings', 'fw_tax_rates'];
-        $after = MigrationDatabase::bundleTables($this->connection, 'fw_');
-        sort($added);
-        self::assertSame($tables, array_values(array_diff($after, $added)));
-        self::assertSame($added, array_values(array_intersect($after, $added)));
-        $after = MigrationDatabase::rows($this->connection, [...$tables, 're_references']);
-        $after['fw_sent_notifications'] = $this->withoutAdminMailEntries($after['fw_sent_notifications']);
+        self::assertSame([], $this->schemaDiff());
+        self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
+        $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
+        $added = ['hive_discount_code_series', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rates'];
+        $expectedTables = [...$renamed, ...$added];
+        sort($expectedTables);
+        self::assertSame($expectedTables, MigrationDatabase::bundleTables($this->connection));
+
+        $after = MigrationDatabase::rows($this->connection, $renamed);
+        $after['hive_sent_notifications'] = $this->withoutAdminMailEntries($after['hive_sent_notifications']);
         $after = $this->withoutColumns($after, [
-            'fw_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
+            'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
         ]);
-        self::assertSame($before, $this->withoutDefaults($after, [
-            'fw_forms' => [
+        self::assertSame(array_combine($renamed, $before), $this->withoutDefaults($after, [
+            'hive_forms' => [
                 'kind' => 'form',
             ],
-            'fw_steps' => [
+            'hive_steps' => [
                 'kind_step' => null,
             ],
-            'fw_form_payment_settings' => [
+            'hive_form_payment_settings' => [
                 'buyers' => 'consumers',
                 'sales_region' => 'home_country',
                 'invoice_mode' => 'off',
             ],
         ]));
-        self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
+
+        $grantsAfter = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
+        ksort($grantsAfter);
+        self::assertSame($this->expectedGrants($grants), $grantsAfter);
+        self::assertSame(array_map(static fn (string $key): string => str_replace('fw_forms', 'hive_forms', $key), $references), $this->keyValue('SELECT id, resourceKey FROM re_references'));
     }
 
-    public function testV050DatabaseKeepsEveryRowAndGrantThroughTheRenameToHive(): void
+    /**
+     * The grants of a 0.5 database after 0.6: the same ones under the new contexts, plus the permissions per task
+     * (FW-947) for roles that had the matching access.
+     *
+     * @param array<string, string> $grants "role context" => permissions
+     *
+     * @return array<string, string>
+     */
+    private function expectedGrants(array $grants): array
     {
-        MigrationDatabase::load($this->connection, MigrationDatabase::V050);
-        MigrationDatabase::upgrade($this->connection, until: Version20261215120000::class);
-        $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
-        $before = MigrationDatabase::rows($this->connection, $tables);
-        $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
-        $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
-
-        self::assertTrue(MigrationDatabase::run($this->connection, Version20261215120000::class));
-
-        self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
-        $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
-        self::assertSame($renamed, MigrationDatabase::bundleTables($this->connection));
-        self::assertSame(array_combine($renamed, $before), MigrationDatabase::rows($this->connection, $renamed));
-        self::assertSame([], $this->schemaDiff());
         $contexts = [
-            'yiggle.dynamic_form_wizard_submissions_export' => 'yiggle.hive.submissions_export',
             'yiggle.dynamic_form_wizard_submissions' => 'yiggle.hive.submissions',
-            'yiggle.dynamic_form_wizard_integrations' => 'yiggle.hive.integrations',
-            'yiggle.dynamic_form_wizard_payment' => 'yiggle.hive.payment',
+            'yiggle.dynamic_form_wizard_processing' => 'yiggle.hive.processing',
             'yiggle.dynamic_form_wizard' => 'yiggle.hive.forms',
         ];
         $expected = [];
         foreach ($grants as $roleContext => $permissions) {
             $expected[strtr($roleContext, $contexts)] = $permissions;
+            [$role, $context] = explode(' ', $roleContext);
+            $permissions = (int) $permissions;
+            if ($context === 'yiggle.dynamic_form_wizard' && ($permissions & 64) !== 0) {
+                $expected[$role . ' yiggle.hive.integrations'] = (string) ($permissions & 80);
+                $expected[$role . ' yiggle.hive.payment'] = (string) ($permissions & 80);
+            }
+            if ($context === 'yiggle.dynamic_form_wizard_submissions' && ($permissions & 64) !== 0) {
+                $expected[$role . ' yiggle.hive.submissions_export'] = '64';
+            }
         }
         ksort($expected);
-        $after = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
-        ksort($after);
-        self::assertNotSame([], $expected);
-        self::assertSame($expected, $after);
-        self::assertSame(array_map(static fn (string $key): string => str_replace('fw_forms', 'hive_forms', $key), $references), $this->keyValue('SELECT id, resourceKey FROM re_references'));
 
-        self::assertFalse(MigrationDatabase::run($this->connection, Version20261215120000::class), 'A second run must be skipped.');
-    }
-
-    public function testRolesKeepAccessAfterThePermissionsPerTask(): void
-    {
-        Version20261202120000Test::createPermissionsTable($this->connection);
-        Version20261202120000Test::seedRoles($this->connection);
-
-        Version20261202120000Test::migrate($this->connection);
-        Version20261202120000Test::migrate($this->connection);
-
-        self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
+        return $expected;
     }
 
     /**

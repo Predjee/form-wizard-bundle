@@ -79,4 +79,4 @@ longer appear in any admin list. Reinstall the package to edit them again.
   Use lowercase letters, digits and `_`, and do not rename them.
 - Keep the methods free of side effects and cheap: the admin calls them on every request that builds the menu or the
   builder.
-- Run the bundle's migrations after updating; `Version20261213120000` adds both columns.
+- Run the bundle's migrations after updating; `Version20261215120000` adds both columns.

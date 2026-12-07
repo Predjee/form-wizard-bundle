@@ -221,7 +221,7 @@ final readonly class FieldMetadataFactory
         $exclusive = new FieldMetadata('pricesExcludeVat');
         $exclusive->setType('checkbox');
         $exclusive->addOption($this->inlineLabel($this->translator->trans('yiggle_hive.form.field.vat.excludes', [], 'admin', $locale), $locale));
-        // `0` is the 0.5 value of `zero`, still stored until the migration of Version20261206120000 has run.
+        // `0` is the 0.5 value of `zero`, still stored until the 0.6 migration (Version20261215120000) has run.
         $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "zero" || vatRate == "0"');
         $exclusive->setColSpan(6);
         $typeForm->addItem($exclusive);

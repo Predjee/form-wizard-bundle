@@ -14,20 +14,23 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    package, the bundle class and the admin package path.
 4. **Configuration.** Nothing is required. To keep the block editor for now, set `admin.form_editor: blocks`
    (see [form editor](#05-to-10-form-editor)).
-5. **Database.** Run `bin/console doctrine:migrations:migrate`. The bundle migration `Version20261202120000` only
-   adds the new permissions to the roles that had the matching access (see
-   [permissions per task](#05-to-10-permissions-per-task)). `Version20261203120000` adds the table
-   `fw_discount_code_series` and four empty columns to `fw_discount_codes`; existing codes keep working unchanged.
-   `Version20261204120000` adds `claimed_at` to `fw_sent_notifications`, makes `sent_at` nullable and logs the
-   organisation mail of every confirmed submission as `admin_notification` (see [PHP API](#05-to-10-php-api)).
-   `Version20261205120000` adds the empty tables `fw_orders` and `fw_order_lines`. There is no backfill: submissions
-   placed before the update keep recalculating their receipt from the current form (see [PHP API](#05-to-10-php-api)).
-   `Version20261206120000` adds the empty table `fw_tax_rates`, stores a tax decision on order lines and rewrites the
-   *VAT rate* of price fields from `21`/`9`/`0` to `standard`/`reduced`/`zero` (`exempt` stays). Totals do not change;
-   imports and code that still use the old values keep working until 2.0 (see [PHP API](#05-to-10-php-api)).
-   The last one, `Version20261215120000`, renames every `fw_*` table to `hive_*` and moves role grants, per-form
-   permissions, activities, trash and page references to the new names (see
-   [Yiggle Hive](#05-to-10-yiggle-hive)); the table names above are the ones before it runs.
+5. **Database.** Run `bin/console doctrine:migrations:migrate`. The one bundle migration of this release,
+   `Version20261215120000`, in order:
+   - adds the new permissions to the roles that had the matching access (see
+     [permissions per task](#05-to-10-permissions-per-task));
+   - adds `claimed_at` to the sent-mail log, makes `sent_at` nullable and logs the organisation mail of every
+     confirmed submission as `admin_notification` (see [PHP API](#05-to-10-php-api));
+   - adds the empty commerce tables (discount code series, orders and their lines, tax rates, shop settings,
+     invoices, refunds, reservations) and new columns whose defaults keep today's behaviour; existing discount codes
+     keep working unchanged. There is no backfill: submissions placed before the update keep recalculating their
+     receipt from the current form (see [PHP API](#05-to-10-php-api));
+   - rewrites the *VAT rate* of price fields from `21`/`9`/`0` to `standard`/`reduced`/`zero` (`exempt` stays).
+     Totals do not change; imports and code that still use the old values keep working until 2.0 (see
+     [PHP API](#05-to-10-php-api));
+   - renames every `fw_*` table to `hive_*` and moves role grants, per-form permissions, activities, trash and page
+     references to the new names (see [Yiggle Hive](#05-to-10-yiggle-hive)).
+
+   It has no `down()` step: restoring the backup is the way back.
 6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
    `bin/adminconsole sulu:admin:update-build`.
 7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
@@ -168,7 +171,7 @@ that name the bundle; nothing to do unless your own code depends on the old name
   their names.
 
 Per-form permissions stored for the bundle's own form entity move to its new class name; those of a host's own form
-entity stay as they are. The migration has a `down()` step, but restoring the backup is the way back.
+entity stay as they are.
 
 **What keeps working until 2.0.** Old class and interface names are aliases of the new ones: as a parent, interface,
 attribute (`#[AsWizardFieldType]`, `#[AsPaymentProvider]`, `#[AsFormKind]`, `#[AsOptionSource]`,
@@ -367,11 +370,10 @@ columns, filters and fields do not change, and host XML with one of these keys i
 ## 0.5 to 1.0: permissions per task
 
 **New permissions, granted by a migration.** The *Form Wizard* group in *Settings > User roles* gets
-`yiggle.dynamic_form_wizard_integrations` (view, edit), `yiggle.dynamic_form_wizard_payment` (view, edit) and
-`yiggle.dynamic_form_wizard_submissions_export` (view). Run `bin/console doctrine:migrations:migrate`: the bundle
-migration `Version20261202120000` gives every role integrations and payment with the view and edit it had on forms,
+`yiggle.hive.integrations` (view, edit), `yiggle.hive.payment` (view, edit) and `yiggle.hive.submissions_export`
+(view). Run `bin/console doctrine:migrations:migrate`: the bundle migration `Version20261215120000` gives every role integrations and payment with the view and edit it had on forms,
 and export when it could view submissions, so no role loses access. It only adds missing rows to Sulu's
-`se_permissions`, can run twice, and is skipped without Sulu security. Narrow the roles afterwards where needed.
+`se_permissions` and does nothing without Sulu security. Narrow the roles afterwards where needed.
 
 **What changes for roles without them.** Without integrations view the form payload no longer contains `webhooks`,
 so the secret is not sent; without integrations or payment edit, a form `PUT` that changes those values answers `403`

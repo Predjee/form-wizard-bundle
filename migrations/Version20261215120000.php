@@ -4,21 +4,669 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Migrations;
 
+use Doctrine\DBAL\Schema\ColumnEditor;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\TableEditor;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
- * FW-997c: the rename to Yiggle Hive (ADR 023). Every `fw_*` table becomes `hive_*` with its indexes and foreign keys,
- * and the Sulu rows that name the bundle follow: role grants, per-form permissions, activities, trash items and page
- * references.
+ * 0.5 to 0.6 in one migration (ADR 012, one migration per release). In order:
  *
- * Guarded by the `hive_forms` table, so running it again is skipped.
+ * - FW-947: roles get the permissions per task they had through the forms and submissions permissions.
+ * - FW-961: the sent-mail log claims a notification before sending, and logs the admin mail on its own.
+ * - Commerce: discount code series, orders with stored lines and a tax decision per line, tax rates, shop settings,
+ *   who buys and where, the VAT number check, invoices, refunds and reservations; existing price fields get tax
+ *   categories instead of Dutch rates.
+ * - FW-992: form kinds and the items order lines reserve.
+ * - FW-997c: every `fw_*` table becomes `hive_*` with its keys, and the Sulu rows that name the bundle follow.
+ *
+ * Every step has its own guard, so a database that already has part of it (a host that added the schema itself, or a
+ * run that failed halfway: MySQL does not roll back DDL) still finishes. Index and key names are the ones the ORM
+ * mapping generates, so a fresh install and an upgrade end on the same schema.
+ *
+ * @phpstan-import-type ColumnSpec from MigrationSchema
+ * @phpstan-import-type TableSpec from MigrationSchema
  */
 final class Version20261215120000 extends AbstractMigration
 {
+    /**
+     * PHP turns the numeric keys into integers; rewriteVatRates() compares them as strings.
+     *
+     * @var array<array-key, string>
+     */
+    public const array VAT_CATEGORIES = [
+        '21' => 'standard',
+        '9' => 'reduced',
+        '0' => 'zero',
+    ];
+
+    private const int VIEW = 64;
+
+    private const int EDIT = 16;
+
+    /**
+     * New context => [existing context, permission bits taken over from it].
+     */
+    private const array TASK_GRANTS = [
+        'yiggle.dynamic_form_wizard_integrations' => ['yiggle.dynamic_form_wizard', self::VIEW | self::EDIT],
+        'yiggle.dynamic_form_wizard_payment' => ['yiggle.dynamic_form_wizard', self::VIEW | self::EDIT],
+        'yiggle.dynamic_form_wizard_submissions_export' => ['yiggle.dynamic_form_wizard_submissions', self::VIEW],
+    ];
+
+    /**
+     * @var TableSpec
+     */
+    private const array SERIES_TABLE = [
+        'columns' => [
+            'uuid' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'name' => [
+                Types::STRING, [
+                    'length' => 120,
+                ]],
+            'type' => [
+                Types::STRING, [
+                    'length' => 20,
+                ]],
+            'value' => [Types::INTEGER, []],
+            'valid_from' => [
+                Types::DATETIME_IMMUTABLE, [
+                    'notnull' => false,
+                ]],
+            'valid_until' => [
+                Types::DATETIME_IMMUTABLE, [
+                    'notnull' => false,
+                ]],
+            'forms' => [Types::JSON, []],
+            'active' => [
+                Types::BOOLEAN, [
+                    'default' => true,
+                ]],
+            'created_at' => [Types::DATETIME_IMMUTABLE, []],
+            'prefix' => [
+                Types::STRING, [
+                    'length' => 20,
+                    'default' => '',
+                ]],
+            'code_length' => [
+                Types::INTEGER, [
+                    'default' => 10,
+                ]],
+        ],
+        'primary' => ['uuid'],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array CODE_COLUMNS = [
+        'series_uuid' => [
+            Types::STRING, [
+                'length' => 36,
+                'notnull' => false,
+            ]],
+        'held_by' => [
+            Types::STRING, [
+                'length' => 36,
+                'notnull' => false,
+            ]],
+        'held_until' => [
+            Types::DATETIME_IMMUTABLE, [
+                'notnull' => false,
+            ]],
+        'used_by' => [
+            Types::STRING, [
+                'length' => 36,
+                'notnull' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, TableSpec>
+     */
+    private const array ORDER_TABLES = [
+        'fw_orders' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'submission_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'currency' => [
+                    Types::STRING, [
+                        'length' => 3,
+                    ]],
+                'total_cents' => [Types::INTEGER, []],
+                'state' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'placed_at' => [Types::DATETIME_IMMUTABLE, []],
+                'paid_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'cancelled_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'UNIQ_EE95B11A43793BC9' => ['submission_uuid'],
+            ],
+            'foreignKeys' => [
+                'FK_EE95B11A43793BC9' => ['submission_uuid', 'fw_submission', 'uuid', 'CASCADE'],
+            ],
+        ],
+        'fw_order_lines' => [
+            'columns' => [
+                'id' => [
+                    Types::INTEGER, [
+                        'autoincrement' => true,
+                    ]],
+                'order_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'position' => [Types::INTEGER, []],
+                'kind' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'label' => [Types::TEXT, []],
+                'description' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+                'group_key' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+                'group_title' => [
+                    Types::TEXT, [
+                        'notnull' => false,
+                    ]],
+                'item_title' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+                'quantity' => [Types::INTEGER, []],
+                'unit_price_cents' => [Types::INTEGER, []],
+                'unit_price_includes_tax' => [Types::BOOLEAN, []],
+                'discount_share_cents' => [Types::INTEGER, []],
+                'net_cents' => [Types::INTEGER, []],
+                'tax_cents' => [Types::INTEGER, []],
+                'gross_cents' => [Types::INTEGER, []],
+                'tax_rate' => [
+                    Types::STRING, [
+                        'length' => 10,
+                        'notnull' => false,
+                    ]],
+                'source_field' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+                'source_key' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+                'source_option' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'IDX_8BD44B7E8D9F6D38' => ['order_id'],
+            ],
+            'foreignKeys' => [
+                'FK_8BD44B7E8D9F6D38' => ['order_id', 'fw_orders', 'id', 'CASCADE'],
+            ],
+        ],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array TAX_DECISION_COLUMNS = [
+        'tax_category' => [
+            Types::STRING, [
+                'length' => 20,
+                'notnull' => false,
+            ]],
+        'tax_rate_basis_points' => [
+            Types::INTEGER, [
+                'notnull' => false,
+            ]],
+        'tax_country' => [
+            Types::STRING, [
+                'length' => 2,
+                'notnull' => false,
+            ]],
+        'tax_scheme' => [
+            Types::STRING, [
+                'length' => 20,
+                'notnull' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, TableSpec>
+     */
+    private const array TAX_RATE_TABLES = [
+        'fw_tax_rates' => [
+            'columns' => [
+                'id' => [
+                    Types::INTEGER, [
+                        'autoincrement' => true,
+                    ]],
+                'country' => [
+                    Types::STRING, [
+                        'length' => 2,
+                    ]],
+                'category' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'rate_basis_points' => [Types::INTEGER, []],
+                'valid_from' => [Types::DATE_IMMUTABLE, []],
+                'created_by' => [
+                    Types::INTEGER, [
+                        'notnull' => false,
+                    ]],
+                'created_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['id'],
+            'indexes' => [
+                'IDX_FW_TAX_RATES_LOOKUP' => ['country', 'category'],
+            ],
+        ],
+    ];
+
+    /**
+     * @var array<non-empty-string, TableSpec>
+     */
+    private const array SHOP_SETTINGS_TABLES = [
+        'fw_shop_settings' => [
+            'columns' => [
+                'id' => [Types::INTEGER, []],
+                'company_name' => [
+                    Types::STRING, [
+                        'length' => 120,
+                        'notnull' => false,
+                    ]],
+                'address' => [
+                    Types::STRING, [
+                        'length' => 160,
+                        'notnull' => false,
+                    ]],
+                'postal_code' => [
+                    Types::STRING, [
+                        'length' => 20,
+                        'notnull' => false,
+                    ]],
+                'city' => [
+                    Types::STRING, [
+                        'length' => 80,
+                        'notnull' => false,
+                    ]],
+                'country' => [
+                    Types::STRING, [
+                        'length' => 2,
+                    ]],
+                'vat_number' => [
+                    Types::STRING, [
+                        'length' => 20,
+                        'notnull' => false,
+                    ]],
+                'chamber_of_commerce_number' => [
+                    Types::STRING, [
+                        'length' => 20,
+                        'notnull' => false,
+                    ]],
+                'iban' => [
+                    Types::STRING, [
+                        'length' => 34,
+                        'notnull' => false,
+                    ]],
+                'invoice_email' => [
+                    Types::STRING, [
+                        'length' => 180,
+                        'notnull' => false,
+                    ]],
+                'payment_term_days' => [Types::INTEGER, []],
+                'charges_vat' => [Types::BOOLEAN, []],
+                'invoice_prefix' => [
+                    Types::STRING, [
+                        'length' => 12,
+                    ]],
+                'invoice_number_with_year' => [Types::BOOLEAN, []],
+                'invoice_number_digits' => [Types::INTEGER, []],
+                'updated_at' => [Types::DATETIME_IMMUTABLE, []],
+            ],
+            'primary' => ['id'],
+        ],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array BUYER_SETTINGS_COLUMNS = [
+        'buyers' => [
+            Types::STRING, [
+                'length' => 30,
+                'default' => 'consumers',
+            ]],
+        'sales_region' => [
+            Types::STRING, [
+                'length' => 20,
+                'default' => 'home_country',
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array BUYER_ORDER_COLUMNS = [
+        'customer_country' => [
+            Types::STRING, [
+                'length' => 2,
+                'notnull' => false,
+            ]],
+        'customer_business' => [
+            Types::BOOLEAN, [
+                'default' => false,
+            ]],
+        'customer_company_name' => [
+            Types::STRING, [
+                'length' => 255,
+                'notnull' => false,
+            ]],
+        'customer_vat_number' => [
+            Types::STRING, [
+                'length' => 20,
+                'notnull' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array VAT_CHECK_SHOP_COLUMNS = [
+        'check_vat_numbers' => [
+            Types::BOOLEAN, [
+                'default' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array VAT_CHECK_ORDER_COLUMNS = [
+        'customer_vat_number_check' => [
+            Types::STRING, [
+                'length' => 20,
+                'default' => 'format_only',
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array INVOICE_SETTINGS_COLUMNS = [
+        'invoice_mode' => [
+            Types::STRING, [
+                'length' => 20,
+                'default' => 'off',
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, TableSpec>
+     */
+    private const array INVOICE_TABLES = [
+        'fw_invoices' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'type' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'number' => [
+                    Types::STRING, [
+                        'length' => 32,
+                    ]],
+                'issue_key' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'issued_at' => [Types::DATETIME_IMMUTABLE, []],
+                'currency' => [
+                    Types::STRING, [
+                        'length' => 3,
+                    ]],
+                'net_cents' => [Types::INTEGER, []],
+                'tax_cents' => [Types::INTEGER, []],
+                'total_cents' => [Types::INTEGER, []],
+                'seller' => [Types::JSON, []],
+                'customer' => [Types::JSON, []],
+                'line_items' => [Types::JSON, []],
+                'vat_breakdown' => [Types::JSON, []],
+                'credited_invoice_number' => [
+                    Types::STRING, [
+                        'length' => 32,
+                        'notnull' => false,
+                    ]],
+                'order_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                        'notnull' => false,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'fw_invoices_number' => ['number'],
+                'fw_invoices_order_issue' => ['order_id', 'issue_key'],
+            ],
+            'indexes' => [
+                'IDX_65950D2D8D9F6D38' => ['order_id'],
+            ],
+            'foreignKeys' => [
+                'FK_65950D2D8D9F6D38' => ['order_id', 'fw_orders', 'id', 'SET NULL'],
+            ],
+        ],
+        'fw_invoice_sequences' => [
+            'columns' => [
+                'series' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'number_year' => [Types::INTEGER, []],
+                'last_number' => [Types::INTEGER, []],
+            ],
+            'primary' => ['series', 'number_year'],
+        ],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array REFUND_ORDER_COLUMNS = [
+        'refunded_at' => [
+            Types::DATETIME_IMMUTABLE, [
+                'notnull' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, TableSpec>
+     */
+    private const array REFUND_TABLES = [
+        'fw_refunds' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'currency' => [
+                    Types::STRING, [
+                        'length' => 3,
+                    ]],
+                'status' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'provider_reference' => [
+                    Types::STRING, [
+                        'length' => 255,
+                        'notnull' => false,
+                    ]],
+                'settled_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'sequence' => [Types::INTEGER, []],
+                'idempotency_key' => [
+                    Types::STRING, [
+                        'length' => 64,
+                    ]],
+                'amount_cents' => [Types::INTEGER, []],
+                'line_items' => [Types::JSON, []],
+                'requested_at' => [Types::DATETIME_IMMUTABLE, []],
+                'order_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'payment_id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'fw_refunds_order_key' => ['order_id', 'idempotency_key'],
+                'fw_refunds_order_sequence' => ['order_id', 'sequence'],
+            ],
+            'indexes' => [
+                'IDX_C43EB6908D9F6D38' => ['order_id'],
+                'IDX_C43EB6904C3A3BB' => ['payment_id'],
+            ],
+            'foreignKeys' => [
+                'FK_C43EB6908D9F6D38' => ['order_id', 'fw_orders', 'id', 'CASCADE'],
+                'FK_C43EB6904C3A3BB' => ['payment_id', 'fw_submission_payment', 'id', 'CASCADE'],
+            ],
+        ],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array RESERVATION_REFUND_COLUMNS = [
+        'releases_places' => [
+            Types::BOOLEAN, [
+                'default' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, TableSpec>
+     */
+    private const array RESERVATION_TABLES = [
+        'fw_reservations' => [
+            'columns' => [
+                'id' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+                'item_reference' => [
+                    Types::STRING, [
+                        'length' => 255,
+                    ]],
+                'quantity' => [Types::INTEGER, []],
+                'state' => [
+                    Types::STRING, [
+                        'length' => 20,
+                    ]],
+                'expires_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'created_at' => [Types::DATETIME_IMMUTABLE, []],
+                'released_at' => [
+                    Types::DATETIME_IMMUTABLE, [
+                        'notnull' => false,
+                    ]],
+                'submission_uuid' => [
+                    Types::STRING, [
+                        'length' => 36,
+                    ]],
+            ],
+            'primary' => ['id'],
+            'unique' => [
+                'fw_reservations_submission_item' => ['submission_uuid', 'item_reference'],
+            ],
+            'indexes' => [
+                'fw_reservations_item_state' => ['item_reference', 'state'],
+                'IDX_6DD70D6143793BC9' => ['submission_uuid'],
+            ],
+            'foreignKeys' => [
+                'FK_6DD70D6143793BC9' => ['submission_uuid', 'fw_submission', 'uuid', 'CASCADE'],
+            ],
+        ],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array KIND_FORM_COLUMNS = [
+        'kind' => [
+            Types::STRING, [
+                'length' => 64,
+                'default' => 'form',
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array KIND_STEP_COLUMNS = [
+        'kind_step' => [
+            Types::STRING, [
+                'length' => 64,
+                'notnull' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
+    private const array LINE_ITEM_COLUMNS = [
+        'item_reference' => [
+            Types::STRING, [
+                'length' => 255,
+                'notnull' => false,
+            ]],
+    ];
+
     /**
      * @var array<non-empty-string, non-empty-string>
      */
@@ -71,13 +719,13 @@ final class Version20261215120000 extends AbstractMigration
     ];
 
     /**
-     * Per-form permissions name the form class; the namespace changed with FW-997a. A host's own form class keeps its
+     * Per-form permissions name the form class, whose namespace changed (FW-997a). A host's own form class keeps its
      * name, so only the bundle's default class moves.
      *
      * @var array<non-empty-string, non-empty-string>
      */
     private const array FORM_CLASSES = [
-        'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm' => \Yiggle\Hive\Form\Domain\Model\WizardForm::class,
+        'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm' => WizardForm::class,
     ];
 
     /**
@@ -88,38 +736,319 @@ final class Version20261215120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive: fw_* tables, security contexts and admin resource keys renamed to hive_*';
+        return 'Yiggle Hive 0.6: permissions per task, mail log, commerce, form kinds and the rename to hive_* tables';
     }
 
     #[\Override]
     public function up(Schema $schema): void
     {
-        $this->skipIf($schema->hasTable('hive_forms'), 'The tables are already renamed to hive_*.');
+        $this->skipIf($schema->hasTable('hive_forms'), 'The database is already on 0.6.');
         $this->abortIf(! $schema->hasTable('fw_forms'), 'fw_forms does not exist: earlier migrations have not run.');
 
-        $this->rename($schema, self::TABLES);
-        $this->moveSuluRows(self::SECURITY_CONTEXTS, self::RESOURCE_KEYS, self::FORM_CLASSES);
+        $this->grantPermissionsPerTask();
+        foreach ([
+            $this->discountCodeSeries(...),
+            $this->twoPhaseMailLog(...),
+            $this->orders(...),
+            $this->taxDecisions(...),
+            $this->shopSettings(...),
+            $this->whoBuysAndWhere(...),
+            $this->vatNumberCheck(...),
+            $this->invoices(...),
+            $this->refunds(...),
+            $this->reservations(...),
+            $this->formKinds(...),
+            $this->orderLineItems(...),
+        ] as $step) {
+            $schema = $step($schema);
+        }
+        $this->renameTables($schema);
+        $this->moveSuluRows();
     }
 
     #[\Override]
     public function down(Schema $schema): void
     {
-        $this->skipIf(! $schema->hasTable('hive_forms'), 'The tables are not renamed to hive_*.');
-
-        $this->rename($schema, array_flip(self::TABLES));
-        $this->moveSuluRows(array_flip(self::SECURITY_CONTEXTS), array_flip(self::RESOURCE_KEYS), array_flip(self::FORM_CLASSES));
+        $this->throwIrreversibleMigrationException('0.6 cannot be folded back into 0.5; restore a database backup instead.');
     }
 
     /**
-     * Renames the tables, then their keys in two steps: drop the foreign keys and rename the indexes, then add the
-     * foreign keys under their new names. Doctrine matches foreign keys by definition, not name, so one diff would not
-     * rename them.
+     * Replaces `vatRate` values anywhere in a field configuration, including the fields of a repeatable group.
      *
-     * @param array<non-empty-string, non-empty-string> $tables old name => new name
+     * @param array<mixed>             $config
+     * @param array<array-key, string> $map
+     * @return array<mixed>
      */
-    private function rename(Schema $schema, array $tables): void
+    public static function rewriteVatRates(array $config, array $map): array
     {
-        $tables = array_filter($tables, $schema->hasTable(...), \ARRAY_FILTER_USE_KEY);
+        foreach ($config as $key => $value) {
+            if ($key === 'vatRate' && (\is_string($value) || \is_int($value)) && isset($map[(string) $value])) {
+                $config[$key] = $map[(string) $value];
+            } elseif (\is_array($value)) {
+                $config[$key] = self::rewriteVatRates($value, $map);
+            }
+        }
+
+        return $config;
+    }
+
+    /**
+     * FW-947: only adds a row where a role has none for the context yet, so an administrator's own setting stays.
+     */
+    private function grantPermissionsPerTask(): void
+    {
+        if (! $this->hasTable('se_permissions')) {
+            return;
+        }
+
+        foreach (self::TASK_GRANTS as $context => [$source, $bits]) {
+            $this->addSql(
+                \sprintf(
+                    'INSERT INTO se_permissions (context, permissions, idRoles)'
+                    . ' SELECT :context, source.permissions & %1$d, source.idRoles FROM se_permissions source'
+                    . ' WHERE source.context = :source AND (source.permissions & %2$d) <> 0'
+                    . ' AND NOT EXISTS (SELECT 1 FROM se_permissions existing WHERE existing.idRoles = source.idRoles AND existing.context = :context)',
+                    $bits,
+                    self::VIEW,
+                ),
+                [
+                    'context' => $context,
+                    'source' => $source,
+                ],
+            );
+        }
+    }
+
+    /**
+     * Guarded on the foreign key, its last part, so a run that failed halfway can still finish.
+     */
+    private function discountCodeSeries(Schema $schema): Schema
+    {
+        $codes = $schema->getTable('fw_discount_codes');
+        if ($schema->hasTable('fw_discount_code_series') && $codes->hasForeignKey('FK_FA8C1D653438D164')) {
+            return $schema;
+        }
+
+        // Taken from fw_discount_codes, not fw_forms: hosts that installed before v0.5.0-rc.3 have that one in the
+        // server default collation.
+        $to = $schema->hasTable('fw_discount_code_series') ? $schema : MigrationSchema::withTables($schema, [
+            'fw_discount_code_series' => self::SERIES_TABLE,
+        ], $this->tableOptions($codes));
+        $missing = array_filter(self::CODE_COLUMNS, static fn (string $name): bool => ! $codes->hasColumn($name), \ARRAY_FILTER_USE_KEY);
+        if ($missing !== []) {
+            $to = MigrationSchema::withColumns($to, 'fw_discount_codes', $missing);
+        }
+        $to = MigrationSchema::withKeys($to, 'fw_discount_codes', $codes->hasIndex('IDX_FA8C1D653438D164') ? [] : [
+            'IDX_FA8C1D653438D164' => ['series_uuid'],
+        ], [
+            'FK_FA8C1D653438D164' => ['series_uuid', 'fw_discount_code_series', 'uuid', 'CASCADE'],
+        ]);
+
+        return $this->migrateTo($schema, $to);
+    }
+
+    /**
+     * FW-961: existing confirmations covered both mails, so each gets an admin mail entry sent at the same time.
+     */
+    private function twoPhaseMailLog(Schema $schema): Schema
+    {
+        if ($schema->getTable('fw_sent_notifications')->hasColumn('claimed_at')) {
+            return $schema;
+        }
+
+        $withClaim = $this->migrateTo($schema, MigrationSchema::withColumns($schema, 'fw_sent_notifications', [
+            'claimed_at' => [
+                Types::DATETIME_IMMUTABLE, [
+                    'notnull' => false,
+                ]],
+        ]));
+        $this->addSql('UPDATE fw_sent_notifications SET claimed_at = sent_at');
+        $this->addSql("INSERT INTO fw_sent_notifications (submission_uuid, type, claimed_at, sent_at) SELECT submission_uuid, 'admin_notification', claimed_at, sent_at FROM fw_sent_notifications WHERE type = 'confirmation'");
+
+        return $this->migrateTo($withClaim, $withClaim->edit()->modifyTableByUnquotedName('fw_sent_notifications', static function (TableEditor $editor): void {
+            foreach ([
+                'claimed_at' => true,
+                'sent_at' => false,
+            ] as $column => $notNull) {
+                $editor->modifyColumnByUnquotedName($column, static function (ColumnEditor $columnEditor) use ($notNull): void {
+                    $columnEditor->setNotNull($notNull);
+                });
+            }
+        })->create());
+    }
+
+    private function orders(Schema $schema): Schema
+    {
+        if ($schema->hasTable('fw_orders')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withTables($schema, self::ORDER_TABLES, $this->tableOptions($schema->getTable('fw_submission'))));
+    }
+
+    /**
+     * FW-984: lines stored before were Dutch and domestic; price fields get tax categories instead of Dutch rates,
+     * also inside a repeatable group. The bundle still reads the old values until 2.0.
+     */
+    private function taxDecisions(Schema $schema): Schema
+    {
+        if ($schema->hasTable('fw_tax_rates')) {
+            return $schema;
+        }
+
+        $withDecision = $this->migrateTo($schema, MigrationSchema::withColumns($schema, 'fw_order_lines', self::TAX_DECISION_COLUMNS));
+        $this->addSql(<<<'SQL'
+            UPDATE fw_order_lines SET
+                tax_category = CASE tax_rate WHEN '21' THEN 'standard' WHEN '9' THEN 'reduced' WHEN '0' THEN 'zero' ELSE 'exempt' END,
+                tax_rate_basis_points = CASE tax_rate WHEN '21' THEN 2100 WHEN '9' THEN 900 ELSE 0 END,
+                tax_country = 'NL',
+                tax_scheme = CASE tax_rate WHEN 'exempt' THEN 'exempt' ELSE 'domestic' END
+            WHERE tax_rate IS NOT NULL
+            SQL);
+
+        $to = $this->migrateTo($withDecision, MigrationSchema::withTables(
+            MigrationSchema::withoutColumns($withDecision, 'fw_order_lines', ['tax_rate']),
+            self::TAX_RATE_TABLES,
+            $this->tableOptions($withDecision->getTable('fw_order_lines')),
+        ));
+
+        $rows = $this->connection->fetchAllAssociative("SELECT uuid, config FROM fw_fields WHERE config LIKE '%vatRate%'");
+        foreach ($rows as $row) {
+            $config = json_decode((string) $row['config'], true, flags: \JSON_THROW_ON_ERROR);
+            if (! \is_array($config)) {
+                continue;
+            }
+            $rewritten = self::rewriteVatRates($config, self::VAT_CATEGORIES);
+            if ($rewritten !== $config) {
+                $this->addSql('UPDATE fw_fields SET config = ? WHERE uuid = ?', [
+                    json_encode($rewritten, \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR),
+                    $row['uuid'],
+                ]);
+            }
+        }
+
+        return $to;
+    }
+
+    /**
+     * FW-987a: without a record the seller stays the Dutch seller charging VAT the bundle assumed before.
+     */
+    private function shopSettings(Schema $schema): Schema
+    {
+        if ($schema->hasTable('fw_shop_settings')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withTables($schema, self::SHOP_SETTINGS_TABLES, $this->tableOptions($schema->getTable('fw_tax_rates'))));
+    }
+
+    /**
+     * FW-988b: existing forms keep selling to consumers in the seller's own country.
+     */
+    private function whoBuysAndWhere(Schema $schema): Schema
+    {
+        if ($schema->getTable('fw_form_payment_settings')->hasColumn('buyers')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withColumns(
+            MigrationSchema::withColumns($schema, 'fw_form_payment_settings', self::BUYER_SETTINGS_COLUMNS),
+            'fw_orders',
+            self::BUYER_ORDER_COLUMNS,
+        ));
+    }
+
+    /**
+     * FW-988c: off for existing shops.
+     */
+    private function vatNumberCheck(Schema $schema): Schema
+    {
+        if ($schema->getTable('fw_shop_settings')->hasColumn('check_vat_numbers')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withColumns(
+            MigrationSchema::withColumns($schema, 'fw_shop_settings', self::VAT_CHECK_SHOP_COLUMNS),
+            'fw_orders',
+            self::VAT_CHECK_ORDER_COLUMNS,
+        ));
+    }
+
+    /**
+     * FW-989a: off for existing forms.
+     */
+    private function invoices(Schema $schema): Schema
+    {
+        if ($schema->hasTable('fw_invoices')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withTables(
+            MigrationSchema::withColumns($schema, 'fw_form_payment_settings', self::INVOICE_SETTINGS_COLUMNS),
+            self::INVOICE_TABLES,
+            $this->tableOptions($schema->getTable('fw_orders')),
+        ));
+    }
+
+    private function refunds(Schema $schema): Schema
+    {
+        if ($schema->hasTable('fw_refunds')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withTables(
+            MigrationSchema::withColumns($schema, 'fw_orders', self::REFUND_ORDER_COLUMNS),
+            self::REFUND_TABLES,
+            $this->tableOptions($schema->getTable('fw_orders')),
+        ));
+    }
+
+    private function reservations(Schema $schema): Schema
+    {
+        if ($schema->hasTable('fw_reservations')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withTables(
+            MigrationSchema::withColumns($schema, 'fw_refunds', self::RESERVATION_REFUND_COLUMNS),
+            self::RESERVATION_TABLES,
+            $this->tableOptions($schema->getTable('fw_submission')),
+        ));
+    }
+
+    /**
+     * FW-992a: existing forms get the bundle's own kind `form` through the column default.
+     */
+    private function formKinds(Schema $schema): Schema
+    {
+        if ($schema->getTable('fw_forms')->hasColumn('kind')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withColumns(
+            MigrationSchema::withColumns($schema, 'fw_forms', self::KIND_FORM_COLUMNS),
+            'fw_steps',
+            self::KIND_STEP_COLUMNS,
+        ));
+    }
+
+    private function orderLineItems(Schema $schema): Schema
+    {
+        if ($schema->getTable('fw_order_lines')->hasColumn('item_reference')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withColumns($schema, 'fw_order_lines', self::LINE_ITEM_COLUMNS));
+    }
+
+    /**
+     * FW-997c: renames the tables, then their keys in two steps: drop the foreign keys and rename the indexes, then add
+     * the foreign keys under their new names. Doctrine matches foreign keys by definition, not name, so one diff would
+     * not rename them.
+     */
+    private function renameTables(Schema $schema): void
+    {
+        $tables = array_filter(self::TABLES, $schema->hasTable(...), \ARRAY_FILTER_USE_KEY);
         foreach ($tables as $old => $new) {
             $this->addSql($this->platform->getRenameTableSQL($old, $new));
         }
@@ -169,53 +1098,72 @@ final class Version20261215120000 extends AbstractMigration
             });
         }
 
-        $schemaManager = $this->connection->createSchemaManager();
-        $middle = $withoutForeignKeys->create();
-        foreach ([
-            ...MigrationSchema::diffSql($schemaManager, $this->platform, $renamed, $middle),
-            ...MigrationSchema::diffSql($schemaManager, $this->platform, $middle, $renamedKeys->create()),
-        ] as $sql) {
-            $this->addSql($sql);
+        $middle = $this->migrateTo($renamed, $withoutForeignKeys->create());
+        $this->migrateTo($middle, $renamedKeys->create());
+    }
+
+    private function moveSuluRows(): void
+    {
+        foreach (self::SECURITY_CONTEXTS as $old => $new) {
+            $this->update('se_permissions', 'context', $old, $new);
+            $this->update('ac_activities', 'resourceSecurityContext', $old, $new);
+            $this->update('tr_trash_items', 'resourceSecurityContext', $old, $new);
+        }
+        foreach (self::RESOURCE_KEYS as $old => $new) {
+            $this->update('ac_activities', 'resourceKey', $old, $new);
+            $this->update('tr_trash_items', 'resourceKey', $old, $new);
+            $this->update('re_references', 'resourceKey', $old, $new);
+        }
+        foreach (self::FORM_CLASSES as $old => $new) {
+            $this->update('se_access_controls', 'entityClass', $old, $new);
         }
     }
 
     /**
-     * @param array<non-empty-string, non-empty-string> $contexts
-     * @param array<non-empty-string, non-empty-string> $resourceKeys
-     * @param array<non-empty-string, non-empty-string> $formClasses
+     * Sulu tables exist only where its bundles are installed.
+     *
+     * @param 'se_permissions'|'ac_activities'|'tr_trash_items'|'re_references'|'se_access_controls' $table
+     * @param 'context'|'resourceSecurityContext'|'resourceKey'|'entityClass'                         $column
      */
-    private function moveSuluRows(array $contexts, array $resourceKeys, array $formClasses): void
+    private function update(string $table, string $column, string $old, string $new): void
     {
-        $schemaManager = $this->connection->createSchemaManager();
-        $has = static fn (string $table): bool => $schemaManager->tablesExist([$table]);
+        if ($this->hasTable($table)) {
+            $this->addSql(\sprintf('UPDATE %1$s SET %2$s = ? WHERE %2$s = ?', $table, $column), [$new, $old]);
+        }
+    }
 
-        foreach ($contexts as $old => $new) {
-            if ($has('se_permissions')) {
-                $this->addSql('UPDATE se_permissions SET context = ? WHERE context = ?', [$new, $old]);
-            }
-            if ($has('ac_activities')) {
-                $this->addSql('UPDATE ac_activities SET resourceSecurityContext = ? WHERE resourceSecurityContext = ?', [$new, $old]);
-            }
-            if ($has('tr_trash_items')) {
-                $this->addSql('UPDATE tr_trash_items SET resourceSecurityContext = ? WHERE resourceSecurityContext = ?', [$new, $old]);
+    private function hasTable(string $table): bool
+    {
+        return $this->connection->createSchemaManager()->tablesExist([$table]);
+    }
+
+    /**
+     * Adds the SQL that turns $from into $to and returns $to, the schema the next step starts from.
+     */
+    private function migrateTo(Schema $from, Schema $to): Schema
+    {
+        foreach (MigrationSchema::diffSql($this->connection->createSchemaManager(), $this->platform, $from, $to) as $sql) {
+            $this->addSql($sql);
+        }
+
+        return $to;
+    }
+
+    /**
+     * The charset and collation of a table the new one refers to, or MySQL rejects the foreign key (error 3780).
+     *
+     * @return array<string, mixed>
+     */
+    private function tableOptions(Table $like): array
+    {
+        $options = $this->connection->createSchemaManager()->createSchemaConfig()->getDefaultTableOptions();
+        foreach (['charset', 'collation'] as $option) {
+            if ($like->hasOption($option)) {
+                $options[$option] = $like->getOption($option);
             }
         }
-        foreach ($resourceKeys as $old => $new) {
-            if ($has('ac_activities')) {
-                $this->addSql('UPDATE ac_activities SET resourceKey = ? WHERE resourceKey = ?', [$new, $old]);
-            }
-            if ($has('tr_trash_items')) {
-                $this->addSql('UPDATE tr_trash_items SET resourceKey = ? WHERE resourceKey = ?', [$new, $old]);
-            }
-            if ($has('re_references')) {
-                $this->addSql('UPDATE re_references SET resourceKey = ? WHERE resourceKey = ?', [$new, $old]);
-            }
-        }
-        foreach ($formClasses as $old => $new) {
-            if ($has('se_access_controls')) {
-                $this->addSql('UPDATE se_access_controls SET entityClass = ? WHERE entityClass = ?', [$new, $old]);
-            }
-        }
+
+        return $options;
     }
 
     /**
@@ -234,13 +1182,11 @@ final class Version20261215120000 extends AbstractMigration
                 return $prefix . strtoupper(dechex(crc32($newTable))) . substr($name, \strlen($prefix . $oldHash));
             }
         }
-
-        [$oldPrefix, $newPrefix] = str_starts_with($oldTable, 'fw_') ? ['fw_', 'hive_'] : ['hive_', 'fw_'];
-        if (str_starts_with($name, $oldPrefix)) {
-            return $newPrefix . substr($name, \strlen($oldPrefix));
+        if (str_starts_with($name, 'fw_')) {
+            return 'hive_' . substr($name, 3);
         }
-        if (str_starts_with($name, 'IDX_' . strtoupper($oldPrefix))) {
-            return 'IDX_' . strtoupper($newPrefix) . substr($name, \strlen('IDX_' . $oldPrefix));
+        if (str_starts_with($name, 'IDX_FW_')) {
+            return 'IDX_HIVE_' . substr($name, 7);
         }
 
         return $name;

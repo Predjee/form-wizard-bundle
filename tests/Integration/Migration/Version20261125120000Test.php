@@ -16,36 +16,12 @@ use Psr\Log\NullLogger;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 use Yiggle\FormWizardBundle\Migrations\Version20261125120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261203120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261204120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261205120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261206120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261207120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261208120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261209120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261210120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261211120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261212120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261213120000;
-use Yiggle\FormWizardBundle\Migrations\Version20261214120000;
 use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261203120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261204120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261205120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261206120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261207120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261208120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261209120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261210120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261211120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261212120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261213120000.php';
-require_once __DIR__ . '/../../../migrations/Version20261214120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 
 /**
@@ -201,24 +177,12 @@ final class Version20261125120000Test extends TestCase
     }
 
     /**
-     * Later schema migrations add what the mapping holds today.
+     * The 0.6 migration adds what the mapping holds today.
      *
      * @return array<string, list<string>>
      */
     private function databaseColumnsAfterLaterMigrations(): array
     {
-        $this->execute(new Version20261203120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261204120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261205120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261206120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261207120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261208120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261209120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261210120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261211120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261212120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261213120000($this->connection, new NullLogger()));
-        $this->execute(new Version20261214120000($this->connection, new NullLogger()));
         $this->execute(new Version20261215120000($this->connection, new NullLogger()));
 
         return $this->databaseColumns();
