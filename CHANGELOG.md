@@ -7,7 +7,7 @@ classes, templates, translation keys and configuration options are in [UPGRADE.m
 
 ## [0.7.0] - Unreleased
 
-## [0.6.0] - 2026-12-07
+## [0.6.0] - Unreleased
 
 Changes since 0.5.0, now as `yiggle/hive-bundle`. Back up the database, then run `doctrine:migrations:migrate` and
 rebuild the Sulu admin after updating; [UPGRADE.md](UPGRADE.md) has every step. The `@api` surface is marked (ADR 005);
