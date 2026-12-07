@@ -13,7 +13,6 @@ on:
       - 'tests/Browser/**'
       - 'templates/**'
       - 'docs/user/installation.md'
-      - 'docs/recipe/**'
       - 'config/**'
       - 'migrations/**'
       - 'assets/**'
@@ -90,16 +89,21 @@ jobs:
 
       - name: 'Docs 1: install the bundle'
         working-directory: project
-        # recipes-contrib still serves the older 0.2 recipe (FW-813), so contrib recipes stay off and the recipe under
-        # test is applied from docs/recipe/ the way Flex applies it.
+        # The bundle has no Flex recipe (FW-999b): contrib recipes stay off, so the old form-wizard recipe cannot
+        # interfere, and yiggle:hive:install does what a recipe would. Running it twice must change nothing.
         run: |
           composer config repositories.form-wizard '{"type": "path", "url": "../dist/form-wizard-bundle", "options": {"symlink": false, "versions": {"yiggle/hive-bundle": "1.0.0"}}}'
           composer config extra.symfony.allow-contrib false
           composer require yiggle/hive-bundle --no-progress
-          php ../bundle/tests/FreshInstall/apply-recipe.php ../bundle/docs/recipe/0.5 .
+          grep -q 'YiggleHiveBundle' config/bundles.php || { echo '::error::the bundle is not registered in config/bundles.php'; exit 1; }
+          bin/console yiggle:hive:install
+          cp config/routes/yiggle_hive.yaml assets/controllers.json ..
+          bin/console yiggle:hive:install
+          cmp config/routes/yiggle_hive.yaml ../yiggle_hive.yaml && cmp assets/controllers.json ../controllers.json || { echo '::error::a second install changed the host'; exit 1; }
+          printf 'YIGGLE_HIVE_DEFAULT_FROM_EMAIL=forms@example.test\n' >> .env.local
           bin/console cache:clear
           grep -q 'stimulus_bootstrap' assets/app.js || { echo '::error::assets/app.js does not import stimulus_bootstrap.js'; exit 1; }
-          grep -q '@yiggle/hive-bundle' assets/controllers.json || { echo '::error::Flex did not register the Stimulus controllers'; exit 1; }
+          grep -q '@yiggle/hive-bundle' assets/controllers.json || { echo '::error::the Stimulus controllers are not registered'; exit 1; }
 
       - name: 'Docs 2: create the tables'
         working-directory: project
@@ -107,7 +111,7 @@ jobs:
           bin/console doctrine:migrations:migrate --no-interaction
           APP_ENV=test bin/console doctrine:migrations:migrate --no-interaction
           sql=$(bin/console doctrine:schema:update --dump-sql)
-          if grep -i 'fw_' <<< "$sql"; then echo '::error::The schema still differs from the migrations for fw_* tables'; exit 1; fi
+          if grep -i 'hive_' <<< "$sql"; then echo '::error::The schema still differs from the migrations for hive_* tables'; exit 1; fi
 
       - name: 'Docs 3: add the admin to the Sulu build'
         working-directory: project/assets/admin
@@ -181,8 +185,8 @@ jobs:
         if: github.event_name != 'pull_request'
         working-directory: project
         run: |
-          form=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e 'SELECT id FROM fw_forms ORDER BY id DESC LIMIT 1')
-          submission=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e "SELECT uuid FROM fw_submission WHERE form_uuid = (SELECT uuid FROM fw_forms WHERE id = $form) LIMIT 1")
+          form=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e 'SELECT id FROM hive_forms ORDER BY id DESC LIMIT 1')
+          submission=$(mysql -h 127.0.0.1 -uroot -proot su_fresh -N -e "SELECT uuid FROM hive_submission WHERE form_uuid = (SELECT uuid FROM hive_forms WHERE id = $form) LIMIT 1")
           ../bundle/tests/Browser/zap-baseline.sh http://127.0.0.1:8000 "$form" "${submission:-00000000-0000-0000-0000-000000000000}"
 
       - name: Keep the browser report

@@ -3,8 +3,10 @@
 > **Who is this for:** site builders tuning the bundle for their project.
 > **What you will know:** what every option does, its default, and when to change it.
 
-All options live under `yiggle_hive` in `config/packages/yiggle_hive.yaml`. Every option has a working
-default; most sites only set the sender and the payment keys. The full reference with descriptions:
+All options live under `yiggle_hive` in `config/packages/yiggle_hive.yaml`, a file you only need when you change one.
+Every option has a working default; the sender and the Mollie settings are read from the environment variables
+`YIGGLE_HIVE_DEFAULT_FROM_EMAIL`, `YIGGLE_HIVE_DEFAULT_FROM_NAME`, `YIGGLE_HIVE_MOLLIE_API_KEY` and
+`YIGGLE_HIVE_MOLLIE_WEBHOOK_URL_BASE` unless you set them here. The full reference with descriptions:
 
 ```bash
 bin/console config:dump-reference yiggle_hive
@@ -19,7 +21,6 @@ bin/console config:dump-reference yiggle_hive
 yiggle_hive:
     notifiers:
         email:
-            default_from_email: '%env(YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL)%'
             default_from_name: 'Avond4daagse Utrecht'
     mail:
         brand_color: '#a3c644'
@@ -27,18 +28,14 @@ yiggle_hive:
         footer_text: "Avond4daagse Utrecht\ninfo@example.com"
     retention:
         months: 24
-    commerce:
-        payment:
-            mollie:
-                api_key: '%env(YIGGLE_FORM_WIZARD_MOLLIE_API_KEY)%'
 ```
 
 ## Sender of the mails
 
 | Option | Default | Change it when |
 |--------|---------|----------------|
-| `notifiers.email.default_from_email` | `noreply@domain.tld` | Always. Use an address your mailer may send from (SPF/DKIM), or mails end up as spam. |
-| `notifiers.email.default_from_name` | `Yiggle Form Wizard` | Always; visitors see this name. |
+| `notifiers.email.default_from_email` | `YIGGLE_HIVE_DEFAULT_FROM_EMAIL`, else `noreply@domain.tld` | Always. Use an address your mailer may send from (SPF/DKIM), or mails end up as spam. |
+| `notifiers.email.default_from_name` | `YIGGLE_HIVE_DEFAULT_FROM_NAME`, else `Yiggle Hive` | Always; visitors see this name. |
 
 A form can set its own sender on its *Emails* tab, under *Sender*.
 
@@ -167,9 +164,9 @@ before anything is stored.
 | `commerce.enabled` | `true` | You only need forms. `false` removes price fields, payments, discount codes and VAT from the bundle and the admin. |
 | `commerce.discount_codes.max_codes_per_run` | `10000` | Editors need more codes in one series save (up to 100 000), or a smaller limit keeps saves short. |
 | `commerce.invoices.keep_years` | `7` | Your country requires keeping invoices for a different period. Until then, retention keeps a submission with an invoice as a record without answers. |
-| `commerce.payment.mollie.api_key` | `null` | You take payments with Mollie. A `test_` key locally, a `live_` key in production. |
+| `commerce.payment.mollie.api_key` | `YIGGLE_HIVE_MOLLIE_API_KEY`, else none | You take payments with Mollie. A `test_` key locally, a `live_` key in production. |
 | `commerce.payment.mollie.enabled` | `null` (on when a key is set) | You want Mollie off while a key is configured. `true` without a key is rejected. |
-| `commerce.payment.mollie.webhook_url_base` | `null` (current URL) | You test locally; Mollie cannot call `localhost`. Set the public URL of a tunnel, for example `https://abc123.ngrok.app`. |
+| `commerce.payment.mollie.webhook_url_base` | `YIGGLE_HIVE_MOLLIE_WEBHOOK_URL_BASE`, else the current URL | You test locally; Mollie cannot call `localhost`. Set the public URL of a tunnel, for example `https://abc123.ngrok.app`. |
 | `commerce.payment.fake.enabled` | `null` (debug mode only) | You test payments in CI. **Never in production.** |
 
 ### Testing payments locally

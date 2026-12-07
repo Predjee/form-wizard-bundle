@@ -54,10 +54,12 @@ load `{{ importmap('app') }}` in your base template; the
 [installation guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md#starting-from-the-sulu-skeleton)
 explains why.
 
-1. Install the bundle; the Flex recipe adds the configuration and routes:
+1. Install the bundle, add its routes and Stimulus controllers, and set the sender in `.env.local`
+   (`YIGGLE_HIVE_DEFAULT_FROM_EMAIL`; without Flex, register `Yiggle\Hive\YiggleHiveBundle` in `config/bundles.php`):
 
    ```bash
    composer require yiggle/hive-bundle
+   bin/console yiggle:hive:install
    ```
 
 2. Create the tables:
@@ -74,7 +76,7 @@ explains why.
    bin/adminconsole sulu:admin:update-build
    ```
 
-4. Check that Flex added the bundle's Stimulus controllers to `assets/controllers.json`.
+4. Check that `assets/app.js` imports `./stimulus_bootstrap.js`, so the controllers step 1 registered load.
 5. Route `ProcessSubmission`, `SendStatusMail` and `SendWebhook` to an async Messenger transport and run
    `messenger:consume` (Supervisor, systemd or cron).
 6. Check the setup; every problem comes with its fix:

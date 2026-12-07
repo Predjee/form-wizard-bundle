@@ -40,9 +40,9 @@ final class Misconfiguration extends \LogicException
     public static function mollieNotConfigured(): self
     {
         return new self(
-            'Mollie is not configured, so no Mollie payment can be created or refreshed. Set'
-            . ' "yiggle_hive.commerce.payment.mollie.api_key" (for example to'
-            . ' "%env(YIGGLE_FORM_WIZARD_MOLLIE_API_KEY)%"), or choose another payment provider on the form. '
+            'Mollie is not configured, so no Mollie payment can be created or refreshed. Set the environment variable'
+            . ' YIGGLE_HIVE_MOLLIE_API_KEY (or "yiggle_hive.commerce.payment.mollie.api_key"), or choose another payment'
+            . ' provider on the form. '
             . self::CHECK_HINT,
         );
     }

@@ -124,11 +124,19 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
    `assets/admin/package.json`, replace the `@yiggle/form-wizard-bundle` dependency by
    `"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"`, in `assets/admin/app.js` write
    `import '@yiggle/hive-bundle';`, then run `npm install` and rebuild the admin.
-4. In `assets/controllers.json`, rename the key `@yiggle/form-wizard-bundle` to `@yiggle/hive-bundle`. The bundle's
+4. Run `bin/console yiggle:hive:install`. It renames the key `@yiggle/form-wizard-bundle` to `@yiggle/hive-bundle`
+   in `assets/controllers.json` (keeping your settings) and reports route imports that still name
+   `@YiggleFormWizardBundle`: that bundle name no longer exists, so write `@YiggleHiveBundle` in those files (Flex
+   recipe 0.2 created `config/routes/yiggle_form_wizard*.yaml`). The bundle's
    templates now use the Stimulus identifiers `yiggle--hive-bundle--*`. If your own markup or a template override
    uses `yiggle--form-wizard-bundle--*` (in `data-controller`, `data-action` or a `data-…-target`/`-value`
    attribute), rename it; the old identifiers are deprecated and no longer registered.
-5. If you override bundle translations, move them: `translations/yiggle_form_wizard.<locale>.yaml` becomes
+5. The bundle has no Flex recipe any more and needs no configuration file. If your `config/packages/yiggle_hive.yaml`
+   (or the old `yiggle_form_wizard.yaml`) only reads the sender and Mollie settings from `YIGGLE_FORM_WIZARD_*`
+   variables, you may delete it and rename the variables in `.env.local` to `YIGGLE_HIVE_DEFAULT_FROM_EMAIL`,
+   `YIGGLE_HIVE_DEFAULT_FROM_NAME`, `YIGGLE_HIVE_MOLLIE_API_KEY` and `YIGGLE_HIVE_MOLLIE_WEBHOOK_URL_BASE`, which
+   the bundle reads by default. A file that sets these options keeps working as it is.
+6. If you override bundle translations, move them: `translations/yiggle_form_wizard.<locale>.yaml` becomes
    `yiggle_hive.<locale>.yaml`, and keys under `yiggle_form_wizard:` (also in your `admin.<locale>.yaml`) move under
    `yiggle_hive:`. Symfony has no fallback from one domain or key to another, so old overrides are silently ignored.
 

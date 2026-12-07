@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\Hive\Mail\Application\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Mail\Application\Port\MailLogoUrlResolverInterface;
+use Yiggle\Hive\Mail\Infrastructure\Check\MailerCheck;
 use Yiggle\Hive\Mail\Infrastructure\Sulu\Admin\EmailFieldProvider;
 use Yiggle\Hive\Mail\Infrastructure\Sulu\SuluAdminMailRecipient;
 use Yiggle\Hive\Mail\Infrastructure\Sulu\SuluMailLogoUrlResolver;
@@ -24,6 +25,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      * } $config
      */
     $config = $builder->getParameter('yiggle_hive.config');
+    // What the sender defaults to without YIGGLE_HIVE_DEFAULT_FROM_EMAIL / _NAME; the setup check warns about the address.
+    $builder->setParameter('yiggle_hive.notifiers.email.fallback_from_email', MailerCheck::PLACEHOLDER_SENDER);
+    $builder->setParameter('yiggle_hive.notifiers.email.fallback_from_name', 'Yiggle Hive');
     $builder->setParameter('yiggle_hive.notifiers.email.default_from_email', $config['notifiers']['email']['default_from_email']);
     $builder->setParameter('yiggle_hive.notifiers.email.default_from_name', $config['notifiers']['email']['default_from_name']);
     $builder->setParameter('yiggle_hive.mail.brand_color', $config['mail']['brand_color']);

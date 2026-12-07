@@ -5,7 +5,7 @@
 
 | Page | Covers |
 |------|--------|
-| [Installation](installation.md) | Composer, recipe, migrations, admin build, Messenger worker, cron |
+| [Installation](installation.md) | Composer, install command, migrations, admin build, Messenger worker, cron |
 | [Configuration](configuration.md) | Every option, when to change it, mail and upload storage |
 | [Styling](styling.md) | Colours and sizes you can change, how your CSS wins, what stays stable |
 | [Form overview](form-overview.md) | The *Overview* tab of a form: status, registrations, latest submissions, warnings |

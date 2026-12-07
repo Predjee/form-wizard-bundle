@@ -4,7 +4,7 @@
 > **What you will know:** which controllers the bundle ships, how to add your own to the wizard form, and how to switch one off or replace it.
 
 The bundle ships its controllers as a Symfony UX package (`@yiggle/hive-bundle`) for AssetMapper, with no
-build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). Flex adds them to your
+build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/console yiggle:hive:install` adds them to your
 `assets/controllers.json`.
 
 | Controller | Identifier | Loaded | Does |

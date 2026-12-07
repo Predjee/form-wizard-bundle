@@ -43,18 +43,30 @@ The skeleton's `.env` also sets `APP_ENV=prod`; set `APP_ENV=dev` in `.env.local
 composer require yiggle/hive-bundle
 ```
 
-The Flex recipe enables the bundle and adds:
+Symfony Flex registers the bundle in `config/bundles.php`; without Flex, add
+`Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` yourself. The bundle has no Flex recipe: one command adds
+the website routes (`/_wizard/…`), the admin routes and the Stimulus controllers:
 
-- `config/packages/yiggle_hive.yaml` with the sender and the Mollie keys read from environment variables;
-- the website routes (`/_wizard/…`) and the admin routes;
-- `YIGGLE_FORM_WIZARD_DEFAULT_FROM_EMAIL`, `YIGGLE_FORM_WIZARD_DEFAULT_FROM_NAME`,
-  `YIGGLE_FORM_WIZARD_MOLLIE_API_KEY` and `YIGGLE_FORM_WIZARD_MOLLIE_WEBHOOK_URL_BASE` in `.env`.
+```bash
+bin/console yiggle:hive:install
+```
 
-Without Flex, or when Composer reports *From auto-generated recipe* for the bundle (it then only enabled the bundle),
-copy the `config/` files from
-[`docs/recipe/0.5/`](https://github.com/Predjee/form-wizard-bundle/tree/main/docs/recipe/0.5) in the bundle's repository
-(the Composer package does not contain `docs/`), add the variables to `.env.local` and, without Flex, register
-`Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]` in `config/bundles.php`.
+It writes `config/routes/yiggle_hive.yaml` unless your routes already import the bundle's, registers the controllers
+in `assets/controllers.json` (see [step 4](#4-enable-the-website-controllers)) and never overwrites what is there, so
+running it again is safe.
+
+No configuration file is needed. Set the sender, and the Mollie key when you take payments, in `.env.local`:
+
+```dotenv
+YIGGLE_HIVE_DEFAULT_FROM_EMAIL=forms@example.com
+YIGGLE_HIVE_DEFAULT_FROM_NAME="My Organisation"
+YIGGLE_HIVE_MOLLIE_API_KEY=test_…
+# Only when Mollie cannot reach this site's own URL, for example a tunnel to localhost.
+YIGGLE_HIVE_MOLLIE_WEBHOOK_URL_BASE=
+```
+
+Everything else has a working default; [Configuration](configuration.md) lists the options, which take precedence
+over these variables when you set them in `config/packages/yiggle_hive.yaml`.
 
 Composer also installs `symfony/stimulus-bundle` and `symfony/ux-turbo`. Check that `assets/app.js` imports
 `./stimulus_bootstrap.js`; the Stimulus recipe adds it only when `assets/app.js` already exists.
@@ -106,8 +118,8 @@ run `npm install` in `assets/admin` first so the copy in `node_modules` is refre
 ## 4. Enable the website controllers
 
 The wizard uses Stimulus controllers for conditional fields, live validation, the receipt and repeatable groups. With
-`symfony/stimulus-bundle` and AssetMapper they need no build step. Symfony Flex adds them to `assets/controllers.json`
-on install; without Flex, add them yourself:
+`symfony/stimulus-bundle` and AssetMapper they need no build step. `bin/console yiggle:hive:install` (step 1) adds
+them to `assets/controllers.json`, keeping any setting you changed; the result looks like this:
 
 ```json
 {
