@@ -57,6 +57,16 @@ final class OldConfigurationKeyTest extends TestCase
         self::assertFalse($builder->hasParameter(SetupCheckParameters::DEPRECATED_NAMES));
     }
 
+    public function testTheEmptyConfigurationTheKernelGivesEveryExtensionReportsNothing(): void
+    {
+        $builder = $this->builder();
+        $builder->loadFromExtension('yiggle_form_wizard', []);
+        $builder->loadFromExtension('yiggle_hive', []);
+
+        self::assertSame([], $this->prepend($builder));
+        self::assertFalse($builder->hasParameter(SetupCheckParameters::DEPRECATED_NAMES));
+    }
+
     public function testTheSetupCheckWarnsPerOldName(): void
     {
         $results = new DeprecatedNamesCheck(['yiggle_form_wizard', 'yiggle_form_wizard.setup_check'])->check();

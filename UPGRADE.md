@@ -138,7 +138,10 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
    variables, you may delete it and rename the variables in `.env.local` to `YIGGLE_HIVE_DEFAULT_FROM_EMAIL`,
    `YIGGLE_HIVE_DEFAULT_FROM_NAME`, `YIGGLE_HIVE_MOLLIE_API_KEY` and `YIGGLE_HIVE_MOLLIE_WEBHOOK_URL_BASE`, which
    the bundle reads by default. A file that sets these options keeps working as it is.
-6. If you override bundle translations, move them: `translations/yiggle_form_wizard.<locale>.yaml` becomes
+6. If `config/packages/doctrine_migrations.yaml` maps `Yiggle\FormWizardBundle\Migrations` to
+   `vendor/yiggle/form-wizard-bundle/migrations` (Flex recipe 0.2 did), remove that line: the directory is gone, and a
+   host mapping wins over the bundle's own. The bundle registers both its migration namespaces itself.
+7. If you override bundle translations, move them: `translations/yiggle_form_wizard.<locale>.yaml` becomes
    `yiggle_hive.<locale>.yaml`, and keys under `yiggle_form_wizard:` (also in your `admin.<locale>.yaml`) move under
    `yiggle_hive:`. Symfony has no fallback from one domain or key to another, so old overrides are silently ignored.
 

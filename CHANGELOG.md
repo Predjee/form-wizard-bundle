@@ -119,6 +119,7 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- `yiggle:hive:check` no longer warns about the old configuration key `yiggle_form_wizard` when no file uses it.
 - The CSV download of a discount code series (used without PhpSpreadsheet) now guards every cell against spreadsheet formulas, like the submissions export.
 - Logs no longer hold visitors' IP addresses: the payment webhook leaves it out, and spam and rate-limit warnings log the network only (last part zeroed).
 - The receipt beside the form stays in view again while scrolling a long step on wide screens; the card no longer clips it with `overflow: hidden`.

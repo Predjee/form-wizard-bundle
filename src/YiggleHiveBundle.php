@@ -158,7 +158,8 @@ final class YiggleHiveBundle extends AbstractBundle
      */
     private static function mergeOldConfiguration(ContainerBuilder $builder): void
     {
-        $oldConfigs = $builder->getExtensionConfig(FormWizardNames::OLD_CONFIG_ROOT);
+        // The kernel gives every registered extension an empty configuration, so only a non-empty one means the key is used.
+        $oldConfigs = array_values(array_filter($builder->getExtensionConfig(FormWizardNames::OLD_CONFIG_ROOT), static fn (array $config): bool => $config !== []));
         if ($oldConfigs === []) {
             return;
         }
