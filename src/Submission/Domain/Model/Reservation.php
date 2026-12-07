@@ -15,9 +15,9 @@ use Symfony\Component\Uid\Uuid;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_reservations')]
-#[ORM\UniqueConstraint(name: 'fw_reservations_submission_item', columns: ['submission_uuid', 'item_reference'])]
-#[ORM\Index(name: 'fw_reservations_item_state', columns: ['item_reference', 'state'])]
+#[ORM\Table(name: 'hive_reservations')]
+#[ORM\UniqueConstraint(name: 'hive_reservations_submission_item', columns: ['submission_uuid', 'item_reference'])]
+#[ORM\Index(name: 'hive_reservations_item_state', columns: ['item_reference', 'state'])]
 class Reservation
 {
     public const string MAX_HOLD = '+1 day';

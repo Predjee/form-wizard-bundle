@@ -15,7 +15,7 @@ use Yiggle\Hive\Commerce\Domain\Discount\DiscountCodeGenerator;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_discount_code_series')]
+#[ORM\Table(name: 'hive_discount_code_series')]
 class DiscountCodeSeries
 {
     #[ORM\Id]

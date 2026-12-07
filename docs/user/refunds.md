@@ -43,4 +43,4 @@ same request every time. Close the dialog and open it again for another refund.
 | "This payment cannot be refunded from here…" | The payment provider of this payment cannot refund from the site. | Refund it in the provider's dashboard; the site picks up a full refund made there. |
 | No *Refund money…* although the person paid | Your role may not refund. | Ask an administrator for edit on the payment permission, on this form too if it has permissions of its own; see [Permissions per form](form-permissions.md). |
 
-Refunding needs view on the submissions and edit on `yiggle.dynamic_form_wizard_payment`, both checked per form.
+Refunding needs view on the submissions and edit on `yiggle.hive.payment`, both checked per form.

@@ -32,7 +32,7 @@ final class ConfirmationResendAdminController extends AbstractController impleme
     ) {
     }
 
-    #[Route('/admin/api/fw/submissions/{uuid}/resend-confirmation', name: 'fw_submissions_resend_confirmation', methods: ['POST'])]
+    #[Route('/admin/api/hive/submissions/{uuid}/resend-confirmation', name: 'hive_submissions_resend_confirmation', methods: ['POST'])]
     public function resendConfirmation(string $uuid, Request $request): JsonResponse
     {
         $submission = $this->submissions->findByUuid($uuid) ?? throw new NotFoundHttpException();

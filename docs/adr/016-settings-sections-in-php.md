@@ -60,7 +60,7 @@ Constraints:
    metadata, so a Sulu upgrade changes one place. Custom Sulu field types (webhook card, sentence editors) are used
    through the builder's custom field kind.
 4. **One loader builds the tabs.** `SettingsFormMetadataLoader` (`Form`, Infrastructure, tag
-   `sulu_admin.form_metadata_loader`) serves the form key of each tab (`fw_form_<tab>`) from the available sections
+   `sulu_admin.form_metadata_loader`) serves the form key of each tab (`hive_form_<tab>`) from the available sections
    in `position()` order. `isAvailable()` depends on installation and configuration only, never on the current user,
    because Sulu caches form metadata; per-user permission stays on the tab view (`*Admin` classes) and on the write.
 5. **One payload, checked keys.** `FormSettingsSections` (`@internal`, replaces `WizardFormAdminSections`) merges
@@ -75,7 +75,7 @@ Constraints:
    name). No extra configuration keys.
 7. **Removed:** the settings XML files (`fw_form_details.xml`, `fw_form_email.xml`, `fw_form_payment.xml`),
    `WizardFormAdminSectionInterface`, `WizardFormAdminSections` and the visitors that only patched those forms.
-   `fw_form_add.xml` (title only) and `fw_form_steps.xml` (builder) were left as XML at first; point 8 moved them.
+   `hive_form_add.xml` (title only) and `hive_form_steps.xml` (builder) were left as XML at first; point 8 moved them.
 8. **Every other admin list and form follows the same pattern** (FW-949). A list is an `AdminListInterface` service
    (`key()`, `build(AdminListBuilder)`), a form that is not a settings tab an `AdminFormInterface` service (`key()`,
    `build(AdminFormBuilder)`, with the field kinds of point 3), both `@api` in `Form\Application\Admin\Metadata`,
@@ -98,7 +98,7 @@ flowchart LR
         H[Host sections]
     end
     F & M & C & W & H -->|tag| Loader[SettingsFormMetadataLoader<br/>build via SettingsSectionBuilder]
-    Loader --> Tabs[Sulu form metadata<br/>fw_form_settings, fw_form_emails, ...]
+    Loader --> Tabs[Sulu form metadata<br/>hive_form_settings, hive_form_emails, ...]
     F & M & C & W & H -->|tag| Sections[FormSettingsSections<br/>read / write]
     Sections <--> Resource[Form admin resource payload]
     Sections --> Tables[(fw_* tables, unchanged)]
@@ -138,7 +138,7 @@ caught at build time instead of silently overwriting each other.
 before/after; stored data does not change). The builder is bundle code to maintain and must grow when a section needs
 a Sulu field option it does not cover yet; the custom field kind is the escape hatch meanwhile. Field layout is no
 longer readable in one XML file; the metadata parity test and the user guide take over that role. Point 8 adds a
-second BC break: a host list or form XML with a bundle key (typically an extra column on `fw_forms_list`) becomes a
+second BC break: a host list or form XML with a bundle key (typically an extra column on `hive_forms_list`) becomes a
 decorator of the bundle's list or form.
 
 ## Alternatives considered

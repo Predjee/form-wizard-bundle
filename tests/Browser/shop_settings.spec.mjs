@@ -3,7 +3,7 @@ import { logInToAdmin } from './support.mjs';
 
 // The shop settings by keyboard only (FW-987b): open the VAT section, add a rate from a date, remove it again through
 // the confirmation dialog. Needs Commerce enabled in the host project.
-const RATES = '/admin/api/fw/shop-settings/shop/tax-rates';
+const RATES = '/admin/api/hive/shop-settings/shop/tax-rates';
 
 /** Presses Tab until the focused element matches, so every step is reachable without a mouse. */
 async function tabTo(page, matches, description) {

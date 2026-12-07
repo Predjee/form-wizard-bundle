@@ -3,7 +3,7 @@
 > **Who is this for:** editors and site builders working with what visitors sent.
 > **What you will know:** how to find, read and export submissions in the inbox, and how retention removes them.
 
-Submissions contain personal data. Only roles with `VIEW` on `yiggle.dynamic_form_wizard_submissions` see them; see
+Submissions contain personal data. Only roles with `VIEW` on `yiggle.hive.submissions` see them; see
 [Operating](operating.md#before-you-go-live) for the permissions.
 
 ## The inbox
@@ -55,7 +55,7 @@ mail or the export.
 
 ## Export
 
-**Download list** in the inbox toolbar (needs `VIEW` on `yiggle.dynamic_form_wizard_submissions_export`) opens a
+**Download list** in the inbox toolbar (needs `VIEW` on `yiggle.hive.submissions_export`) opens a
 dialog:
 
 | Choice | Options |

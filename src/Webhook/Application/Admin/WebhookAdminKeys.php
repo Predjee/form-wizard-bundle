@@ -15,7 +15,7 @@ final class WebhookAdminKeys
      * The webhooks on the settings tab, their deliveries, test messages and secret rotation (ADR 006, "permissions
      * per task").
      */
-    public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_integrations';
+    public const string SECURITY_CONTEXT = 'yiggle.hive.integrations';
 
     /**
      * The former *Integrations* tab; its address now forwards to the settings tab.

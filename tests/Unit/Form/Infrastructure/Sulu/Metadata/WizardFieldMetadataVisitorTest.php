@@ -59,7 +59,7 @@ final class WizardFieldMetadataVisitorTest extends TestCase
             $conditionFields,
         );
         $form = new FormMetadata();
-        $form->setKey('fw_form_steps');
+        $form->setKey('hive_form_steps');
 
         $visitor->visitFormMetadata($form, 'en');
 
@@ -98,7 +98,7 @@ final class WizardFieldMetadataVisitorTest extends TestCase
     public function testOtherFormsAreLeftAlone(): void
     {
         $form = new FormMetadata();
-        $form->setKey('fw_form_settings');
+        $form->setKey('hive_form_settings');
 
         $this->visitor(WizardFieldMetadataVisitor::EDITOR_BUILDER)->visitFormMetadata($form, 'en');
 
@@ -111,7 +111,7 @@ final class WizardFieldMetadataVisitorTest extends TestCase
     private function visit(string $editor, array $handlers = []): FieldMetadata
     {
         $form = new FormMetadata();
-        $form->setKey('fw_form_steps');
+        $form->setKey('hive_form_steps');
 
         $this->visitor($editor, $handlers)->visitFormMetadata($form, 'en');
 

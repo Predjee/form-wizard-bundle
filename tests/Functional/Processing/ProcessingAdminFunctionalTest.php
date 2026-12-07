@@ -18,7 +18,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/processing');
+        $this->client->request('GET', '/admin/api/hive/processing');
 
         self::assertResponseIsSuccessful();
         $data = $this->json();
@@ -40,20 +40,20 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/processing/unconfirmed');
+        $this->client->request('GET', '/admin/api/hive/processing/unconfirmed');
 
         self::assertResponseIsSuccessful();
         $data = $this->json();
         self::assertSame(2, $data['total']);
-        self::assertSame(['unconfirmed', 'crashed'], array_column($data['_embedded']['fw_unconfirmed_submissions'], 'id'));
-        self::assertSame('Walk', $data['_embedded']['fw_unconfirmed_submissions'][0]['form']);
-        self::assertArrayNotHasKey('email', $data['_embedded']['fw_unconfirmed_submissions'][0]);
+        self::assertSame(['unconfirmed', 'crashed'], array_column($data['_embedded']['hive_unconfirmed_submissions'], 'id'));
+        self::assertSame('Walk', $data['_embedded']['hive_unconfirmed_submissions'][0]['form']);
+        self::assertArrayNotHasKey('email', $data['_embedded']['hive_unconfirmed_submissions'][0]);
     }
 
     public function testUnknownFailedMessageIsNotFound(): void
     {
         $this->expectOutputRegex('/NotFoundHttpException/');
-        $this->client->request('POST', '/admin/api/fw/processing/failed-messages/unknown/retry');
+        $this->client->request('POST', '/admin/api/hive/processing/failed-messages/unknown/retry');
 
         self::assertResponseStatusCodeSame(404);
     }

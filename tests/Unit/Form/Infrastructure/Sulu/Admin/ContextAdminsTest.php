@@ -110,7 +110,7 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.permissions',
         ], $this->tabsInSuluOrder($views, FormAdminKeys::EDIT_VIEW));
         self::assertSame('yiggle_hive.form.tabs.settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('tabTitle'));
-        self::assertSame('fw_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
+        self::assertSame('hive_form_settings', $views[FormAdminKeys::EDIT_VIEW . '.details']->getOption('formKey'));
     }
 
     public function testThePermissionsTabNeedsTheSecurityPermissionOnForms(): void
@@ -146,7 +146,7 @@ final class ContextAdminsTest extends TestCase
         $payment = $this->views()[CommerceAdminKeys::PAYMENT_VIEW];
 
         self::assertSame(FormAdminKeys::RESOURCE_KEY, $payment->getOption('resourceKey'));
-        self::assertSame('fw_form_payment', $payment->getOption('formKey'));
+        self::assertSame('hive_form_payment', $payment->getOption('formKey'));
         self::assertSame('yiggle_hive.commerce.tabs.payment', $payment->getOption('tabTitle'));
     }
 

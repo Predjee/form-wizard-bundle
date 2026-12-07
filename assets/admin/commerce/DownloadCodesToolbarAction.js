@@ -23,7 +23,7 @@ export default class DownloadCodesToolbarAction extends AbstractFormToolbarActio
     }
 
     this.setLoading(true);
-    fetch(`/admin/api/fw/discount-code-series/${encodeURIComponent(id)}/download`, {
+    fetch(`/admin/api/hive/discount-code-series/${encodeURIComponent(id)}/download`, {
       method: 'GET',
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
       credentials: 'same-origin',

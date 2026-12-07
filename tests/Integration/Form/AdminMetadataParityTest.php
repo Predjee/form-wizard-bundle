@@ -44,7 +44,7 @@ final class AdminMetadataParityTest extends TestCase
      */
     public static function listKeys(): iterable
     {
-        foreach (['fw_forms_list', 'fw_submissions_list', 'fw_unconfirmed_submissions_list', 'fw_failed_messages_list', 'fw_discount_codes_list'] as $key) {
+        foreach (['hive_forms_list', 'hive_submissions_list', 'hive_unconfirmed_submissions_list', 'hive_failed_messages_list', 'hive_discount_codes_list'] as $key) {
             yield $key => [$key];
         }
     }
@@ -54,7 +54,7 @@ final class AdminMetadataParityTest extends TestCase
      */
     public static function formKeys(): iterable
     {
-        foreach (['fw_form_add', 'fw_form_steps', 'fw_discount_code_details'] as $key) {
+        foreach (['hive_form_add', 'hive_form_steps', 'hive_discount_code_details'] as $key) {
             yield $key => [$key];
         }
     }
@@ -111,7 +111,7 @@ final class AdminMetadataParityTest extends TestCase
 
     public function testSubmissionsListLeavesOutPaymentWithoutCommerce(): void
     {
-        $metadata = $this->lists(commerce: false)->getMetadata('fw_submissions_list', 'en');
+        $metadata = $this->lists(commerce: false)->getMetadata('hive_submissions_list', 'en');
         self::assertNotNull($metadata);
 
         $fields = $metadata->getFields();

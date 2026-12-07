@@ -58,7 +58,7 @@ final class ShopSettingsAdminController extends AbstractController
         $this->messageBus = $messageBus;
     }
 
-    #[Route('/admin/api/fw/shop-settings/{id}', name: 'fw_shop_settings_detail', methods: ['GET'])]
+    #[Route('/admin/api/hive/shop-settings/{id}', name: 'hive_shop_settings_detail', methods: ['GET'])]
     public function detail(string $id, Request $request): JsonResponse
     {
         $this->require($id, PermissionTypes::VIEW);
@@ -66,7 +66,7 @@ final class ShopSettingsAdminController extends AbstractController
         return new JsonResponse($this->serialize($this->settings->find() ?? new ShopSettings(), $request->getLocale()));
     }
 
-    #[Route('/admin/api/fw/shop-settings/{id}', name: 'fw_shop_settings_update', methods: ['PUT'])]
+    #[Route('/admin/api/hive/shop-settings/{id}', name: 'hive_shop_settings_update', methods: ['PUT'])]
     public function update(string $id, Request $request): JsonResponse
     {
         $this->require($id, PermissionTypes::EDIT);
@@ -83,7 +83,7 @@ final class ShopSettingsAdminController extends AbstractController
         return new JsonResponse($this->serialize($settings, $request->getLocale()));
     }
 
-    #[Route('/admin/api/fw/shop-settings/{id}/tax-rates', name: 'fw_shop_settings_tax_rates', methods: ['GET'])]
+    #[Route('/admin/api/hive/shop-settings/{id}/tax-rates', name: 'hive_shop_settings_tax_rates', methods: ['GET'])]
     public function taxRates(string $id): JsonResponse
     {
         $this->require($id, PermissionTypes::VIEW);
@@ -91,7 +91,7 @@ final class ShopSettingsAdminController extends AbstractController
         return new JsonResponse($this->serializeTaxRates());
     }
 
-    #[Route('/admin/api/fw/shop-settings/{id}/tax-rates', name: 'fw_shop_settings_tax_rates_add', methods: ['POST'])]
+    #[Route('/admin/api/hive/shop-settings/{id}/tax-rates', name: 'hive_shop_settings_tax_rates_add', methods: ['POST'])]
     public function addTaxRate(string $id, Request $request): JsonResponse
     {
         $this->require($id, PermissionTypes::EDIT);
@@ -109,7 +109,7 @@ final class ShopSettingsAdminController extends AbstractController
         return new JsonResponse($this->serializeTaxRates(), Response::HTTP_CREATED);
     }
 
-    #[Route('/admin/api/fw/shop-settings/{id}/tax-rates/{rateId}', name: 'fw_shop_settings_tax_rates_remove', methods: ['DELETE'], requirements: [
+    #[Route('/admin/api/hive/shop-settings/{id}/tax-rates/{rateId}', name: 'hive_shop_settings_tax_rates_remove', methods: ['DELETE'], requirements: [
         'rateId' => '\d+',
     ])]
     public function removeTaxRate(string $id, int $rateId, Request $request): JsonResponse

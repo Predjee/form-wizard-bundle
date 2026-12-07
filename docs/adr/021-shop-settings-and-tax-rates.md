@@ -40,7 +40,7 @@ rate". Working out FW-984 showed three gaps.
 2. **Rates are bundled defaults plus administrator entries.**
    - The bundle ships rate data per EU country and category, each with a `since` date and a source. Releases keep it
      current, as ADR 019 says.
-   - Administrators add a rate with a start date in *Shop settings* (`fw_tax_rates`: country, category, rate in basis
+   - Administrators add a rate with a start date in *Shop settings* (`hive_tax_rates`: country, category, rate in basis
      points, start date, who added it). They can enter a change before it takes effect.
    - For a given country, category and date the entry with the latest start date on or before that date applies. When
      a bundled and an administrator entry start on the same date, the administrator's wins. A newer bundled entry

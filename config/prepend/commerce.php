@@ -51,19 +51,19 @@ return static function (ContainerBuilder $builder): void {
         'resources' => [
             CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES => [
                 'routes' => [
-                    'list' => 'fw_discount_codes_list',
-                    'detail' => 'fw_discount_codes_detail',
+                    'list' => 'hive_discount_codes_list',
+                    'detail' => 'hive_discount_codes_detail',
                 ],
             ],
             CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES => [
                 'routes' => [
-                    'list' => 'fw_discount_code_series_list',
-                    'detail' => 'fw_discount_code_series_detail',
+                    'list' => 'hive_discount_code_series_list',
+                    'detail' => 'hive_discount_code_series_detail',
                 ],
             ],
             CommerceAdminKeys::RESOURCE_KEY_SHOP_SETTINGS => [
                 'routes' => [
-                    'detail' => 'fw_shop_settings_detail',
+                    'detail' => 'hive_shop_settings_detail',
                 ],
             ],
         ],

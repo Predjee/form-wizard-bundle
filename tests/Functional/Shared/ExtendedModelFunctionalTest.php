@@ -25,13 +25,13 @@ final class ExtendedModelFunctionalTest extends FunctionalTestCase
     {
         self::assertTrue($this->em->getClassMetadata(WizardForm::class)->isMappedSuperclass);
         self::assertTrue($this->em->getClassMetadata(WizardSubmission::class)->isMappedSuperclass);
-        self::assertSame('fw_forms', $this->em->getClassMetadata(ExtendedWizardForm::class)->getTableName());
-        self::assertSame('fw_submission', $this->em->getClassMetadata(ExtendedWizardSubmission::class)->getTableName());
+        self::assertSame('hive_forms', $this->em->getClassMetadata(ExtendedWizardForm::class)->getTableName());
+        self::assertSame('hive_submission', $this->em->getClassMetadata(ExtendedWizardSubmission::class)->getTableName());
     }
 
     public function testTheExtraFormColumnRoundTripsThroughTheAdminApi(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Walk',
             'costCenter' => 'CC-1',
         ]);
@@ -45,13 +45,13 @@ final class ExtendedModelFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(ExtendedWizardForm::class, $form);
         self::assertSame('CC-1', $form->getCostCenter());
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Walk',
             'costCenter' => 'CC-2',
         ]);
         self::assertResponseIsSuccessful();
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertSame('CC-2', $this->json()['costCenter']);
 
         $this->em->clear();

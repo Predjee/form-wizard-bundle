@@ -48,7 +48,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
         ]);
         $this->em->flush();
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id . '/field-usage');
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id . '/field-usage');
 
         self::assertResponseIsSuccessful();
         self::assertSame([
@@ -83,7 +83,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
         ], new \DateTimeImmutable()));
         $this->em->flush();
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id . '/field-usage');
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id . '/field-usage');
 
         self::assertResponseIsSuccessful();
         $usage = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
@@ -94,7 +94,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
 
     public function testAnUnknownFormIsNotFound(): void
     {
-        $this->client->request('GET', '/admin/api/fw/forms/0192e7a0-0000-7000-8000-0000000000ff/field-usage');
+        $this->client->request('GET', '/admin/api/hive/forms/0192e7a0-0000-7000-8000-0000000000ff/field-usage');
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
@@ -108,7 +108,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
         $this->em->flush();
         $submissionId = $submission->getUuid();
 
-        $this->request('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->request('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Usage',
             'steps' => [$this->step('full_name')],
         ]);
@@ -123,7 +123,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
     private function create(): string
     {
         $this->client->disableReboot();
-        $this->request('POST', '/admin/api/fw/forms', [
+        $this->request('POST', '/admin/api/hive/forms', [
             'title' => 'Usage',
             'steps' => [$this->step('name')],
         ]);

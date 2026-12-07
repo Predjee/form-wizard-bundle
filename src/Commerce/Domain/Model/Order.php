@@ -18,7 +18,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
  * @api
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_orders')]
+#[ORM\Table(name: 'hive_orders')]
 class Order
 {
     #[ORM\Id]

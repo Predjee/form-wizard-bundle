@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_forms')]
+#[ORM\Table(name: 'hive_forms')]
 class WizardForm extends BaseWizardForm
 {
 }

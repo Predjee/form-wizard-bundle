@@ -44,7 +44,7 @@ test('a response without sections renders nothing', () => {
 
 test('documents need a text label for every item', () => {
   const sections = [
-    { type: 'documents', items: [{ label: 'Invoice 2027-00001', href: '/admin/api/fw/invoices/1' }] },
+    { type: 'documents', items: [{ label: 'Invoice 2027-00001', href: '/admin/api/hive/invoices/1' }] },
     { type: 'documents', items: [{ label: { html: '<b>x</b>' } }] },
   ];
 

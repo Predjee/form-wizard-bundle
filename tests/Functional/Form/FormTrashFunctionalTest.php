@@ -52,13 +52,13 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         self::assertSame($form, $forms->findTrashedByUuid('trashed'));
         self::assertNull($forms->findTrashedByUuid('kept'));
 
-        $this->client->request('GET', '/admin/api/fw/forms/trashed');
+        $this->client->request('GET', '/admin/api/hive/forms/trashed');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
         $this->client->request('GET', '/test-wizard/trashed');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
-        $this->client->request('DELETE', '/admin/api/fw/forms/trashed');
+        $this->client->request('DELETE', '/admin/api/hive/forms/trashed');
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         self::assertCount(1, $this->trashItems()->items, 'Removing a trashed form again stores no second trash item.');
     }
@@ -79,7 +79,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         self::assertSame(['gone-1', 'gone-2', 'stays'], $this->submissionUuids());
         self::assertTrue($this->filesystem()->fileExists('submissions/gone-1/file'));
 
-        $this->client->request('GET', '/admin/api/fw/forms/trashed');
+        $this->client->request('GET', '/admin/api/hive/forms/trashed');
         self::assertResponseIsSuccessful();
     }
 
@@ -113,7 +113,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
 
     private function removeInAdmin(string $uuid): void
     {
-        $this->client->request('DELETE', '/admin/api/fw/forms/' . $uuid);
+        $this->client->request('DELETE', '/admin/api/hive/forms/' . $uuid);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $this->em->clear();
     }
@@ -166,7 +166,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
     private function trashItem(): TrashItemInterface
     {
         return $this->trashItems()->getOneBy([
-            'resourceKey' => 'fw_forms',
+            'resourceKey' => 'hive_forms',
             'resourceId' => 'trashed',
         ]);
     }
@@ -177,7 +177,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(RecordingDomainEventCollector::class, $collector);
         $events = array_values(array_filter(
             $collector->collected,
-            static fn (DomainEvent $event): bool => $event->getResourceKey() === 'fw_forms',
+            static fn (DomainEvent $event): bool => $event->getResourceKey() === 'hive_forms',
         ));
 
         return $events === [] ? null : $events[\count($events) - 1];

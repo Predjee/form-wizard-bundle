@@ -1015,27 +1015,27 @@ yiggle_hive:
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
 sulu_activity:
   resource:
-    fw_forms: Form
-    fw_submissions: Submission
-    fw_discount_codes: 'Discount code'
-    fw_discount_code_series: 'Discount code series'
-    fw_failed_messages: 'Failed background message'
-    fw_shop_settings: 'Shop settings'
+    hive_forms: Form
+    hive_submissions: Submission
+    hive_discount_codes: 'Discount code'
+    hive_discount_code_series: 'Discount code series'
+    hive_failed_messages: 'Failed background message'
+    hive_shop_settings: 'Shop settings'
   description:
-    fw_forms:
+    hive_forms:
       created: '{userFullName} has created the form "{resourceTitle}"'
       modified: '{userFullName} has changed the form "{resourceTitle}"'
       removed: '{userFullName} has removed the form "{resourceTitle}"'
       restored: '{userFullName} has restored the form "{resourceTitle}" from the trash'
-    fw_submissions:
+    hive_submissions:
       modified: '{userFullName} has changed a submission of the form "{resourceTitle}"'
       removed: '{userFullName} has deleted a submission of the form "{resourceTitle}"'
       refunded: '{userFullName} has refunded money for a submission of the form "{resourceTitle}"'
-    fw_discount_codes:
+    hive_discount_codes:
       removed: '{userFullName} has deleted the discount code "{resourceTitle}"'
-    fw_discount_code_series:
+    hive_discount_code_series:
       removed: '{userFullName} has deleted the discount code series "{resourceTitle}" and its codes'
-    fw_failed_messages:
+    hive_failed_messages:
       removed: '{userFullName} has deleted the failed background message "{resourceTitle}"'
-    fw_shop_settings:
+    hive_shop_settings:
       modified: '{userFullName} has changed the shop settings'

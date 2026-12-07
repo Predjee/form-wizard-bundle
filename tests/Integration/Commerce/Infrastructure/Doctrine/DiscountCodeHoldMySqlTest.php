@@ -30,6 +30,6 @@ final class DiscountCodeHoldMySqlTest extends MySqlConcurrencyTestCase
         $results = ParallelProcesses::run(self::VISITOR, [['ONCE', 'visitor-a'], ['ONCE', 'visitor-b']], ['held', 'refused']);
 
         self::assertSame(['held', 'refused'], $results);
-        self::assertContains($this->connection->fetchOne("SELECT held_by FROM fw_discount_codes WHERE code = 'ONCE'"), ['visitor-a', 'visitor-b']);
+        self::assertContains($this->connection->fetchOne("SELECT held_by FROM hive_discount_codes WHERE code = 'ONCE'"), ['visitor-a', 'visitor-b']);
     }
 }

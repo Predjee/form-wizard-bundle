@@ -55,7 +55,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $attempts = static::getContainer()->get(WebhookAttemptRepository::class);
         $attempts->record(new WebhookAttempt('form', 'hook', 'submission', 'submission.completed', self::URL, 204, null, 12));
 
-        $this->client->request('GET', '/admin/api/fw/forms/form/webhook-deliveries');
+        $this->client->request('GET', '/admin/api/hive/forms/form/webhook-deliveries');
 
         self::assertResponseIsSuccessful();
         $webhooks = $this->json()['webhooks'];
@@ -71,7 +71,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
     {
         $this->persistForm(self::URL);
 
-        $this->client->request('GET', '/admin/api/fw/forms/form/webhook-deliveries');
+        $this->client->request('GET', '/admin/api/hive/forms/form/webhook-deliveries');
 
         self::assertResponseIsSuccessful();
         self::assertSame('{"webhooks":{}}', $this->client->getResponse()->getContent());
@@ -84,7 +84,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
             'http_code' => 200,
         ]));
 
-        $this->client->request('POST', '/admin/api/fw/forms/form/webhooks/hook/test');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test');
 
         self::assertResponseIsSuccessful();
         $result = $this->json();
@@ -119,7 +119,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
             'http_code' => 500,
         ]));
 
-        $this->client->request('POST', '/admin/api/fw/forms/form/webhooks/hook/test');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test');
 
         self::assertResponseIsSuccessful();
         $result = $this->json();
@@ -133,7 +133,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->persistForm('https://127.0.0.1/hook');
         $this->receiverAnswers(new MockResponse('ok'));
 
-        $this->client->request('POST', '/admin/api/fw/forms/form/webhooks/hook/test');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/test');
 
         self::assertResponseIsSuccessful();
         $result = $this->json();
@@ -147,10 +147,10 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->persistForm(self::URL);
         $this->expectOutputRegex('/NotFoundHttpException.*\\n.*NotFoundHttpException/');
 
-        $this->client->request('POST', '/admin/api/fw/forms/form/webhooks/other/test');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/other/test');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
-        $this->client->request('POST', '/admin/api/fw/forms/missing/webhooks/hook/secret');
+        $this->client->request('POST', '/admin/api/hive/forms/missing/webhooks/hook/secret');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 
@@ -158,7 +158,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
     {
         $this->persistForm(self::URL);
 
-        $this->client->request('POST', '/admin/api/fw/forms/form/webhooks/hook/secret');
+        $this->client->request('POST', '/admin/api/hive/forms/form/webhooks/hook/secret');
 
         self::assertResponseIsSuccessful();
         $secret = $this->json()['secret'];
@@ -180,7 +180,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->persistForm(self::URL);
         $this->securityChecker()->deny(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW);
 
-        $this->client->request('GET', '/admin/api/fw/forms/form');
+        $this->client->request('GET', '/admin/api/hive/forms/form');
 
         self::assertResponseIsSuccessful();
         self::assertArrayNotHasKey('webhooks', $this->json());
@@ -193,7 +193,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->persistForm(self::URL);
         $this->securityChecker()->deny(WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
 
-        $this->client->request('GET', '/admin/api/fw/forms/form');
+        $this->client->request('GET', '/admin/api/hive/forms/form');
 
         self::assertResponseIsSuccessful();
         self::assertSame([WebhooksSection::key()], $this->json()[FormSettingsSections::READ_ONLY_KEY]);
@@ -205,7 +205,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         $this->persistForm(self::URL);
         $this->securityChecker()->deny(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT);
 
-        $this->client->request('GET', '/admin/api/fw/forms/form');
+        $this->client->request('GET', '/admin/api/hive/forms/form');
 
         self::assertResponseIsSuccessful();
         $readOnly = $this->json()[FormSettingsSections::READ_ONLY_KEY];
@@ -294,7 +294,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
      */
     private function formPayload(): array
     {
-        $this->client->request('GET', '/admin/api/fw/forms/form');
+        $this->client->request('GET', '/admin/api/hive/forms/form');
         self::assertResponseIsSuccessful();
 
         return $this->json();
@@ -305,7 +305,7 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
      */
     private function putForm(array $payload): void
     {
-        $this->client->request('PUT', '/admin/api/fw/forms/form', server: [
+        $this->client->request('PUT', '/admin/api/hive/forms/form', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode($payload, \JSON_THROW_ON_ERROR));
     }

@@ -24,7 +24,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 {
     public function testFormCreateModifyAndRemoveAreWritten(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Created',
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -32,13 +32,13 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         self::assertIsString($id);
         self::assertSame('Created', $this->storedForm($id)?->getTitle());
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Modified',
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame('Modified', $this->storedForm($id)?->getTitle());
 
-        $this->send('DELETE', '/admin/api/fw/forms/' . $id);
+        $this->send('DELETE', '/admin/api/hive/forms/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         self::assertTrue($this->storedForm($id)?->isTrashed(), 'Removing goes to the trash (ADR 004).');
 
@@ -52,7 +52,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
             ),
         );
         foreach ($activity->collected as $event) {
-            self::assertSame('fw_forms', $event->getResourceKey());
+            self::assertSame('hive_forms', $event->getResourceKey());
             self::assertSame($id, $event->getResourceId());
         }
     }
@@ -62,7 +62,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
      */
     public function testRetentionIsAcceptedAsNumberOrString(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Retention',
             'retentionMonths' => 6,
         ]);
@@ -71,14 +71,14 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         self::assertIsString($id);
         self::assertSame(6, $this->storedForm($id)?->getRetentionMonths());
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Retention',
             'retentionMonths' => 0,
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame(0, $this->storedForm($id)?->getRetentionMonths());
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Retention',
             'retentionMonths' => 'default',
         ]);
@@ -88,7 +88,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 
     public function testModifyingAnUnknownFormIsNotFound(): void
     {
-        $this->send('PUT', '/admin/api/fw/forms/0192e7a0-0000-7000-8000-00000000dead', [
+        $this->send('PUT', '/admin/api/hive/forms/0192e7a0-0000-7000-8000-00000000dead', [
             'title' => 'Ghost',
         ]);
 
@@ -97,7 +97,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 
     public function testDiscountCodeCreateModifyAndRemoveAreWritten(): void
     {
-        $this->send('POST', '/admin/api/fw/discount-codes', [
+        $this->send('POST', '/admin/api/hive/discount-codes', [
             'code' => 'spring',
             'type' => 'percentage',
             'value' => '10',
@@ -107,7 +107,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         self::assertIsString($id);
         self::assertSame(10, $this->storedCode($id)?->getValue());
 
-        $this->send('PUT', '/admin/api/fw/discount-codes/' . $id, [
+        $this->send('PUT', '/admin/api/hive/discount-codes/' . $id, [
             'code' => 'spring',
             'type' => 'percentage',
             'value' => '25',
@@ -115,7 +115,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame(25, $this->storedCode($id)?->getValue());
 
-        $this->send('DELETE', '/admin/api/fw/discount-codes/' . $id);
+        $this->send('DELETE', '/admin/api/hive/discount-codes/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         self::assertNull($this->storedCode($id));
     }
@@ -124,7 +124,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
     {
         $this->client->catchExceptions(false);
         try {
-            $this->send('POST', '/admin/api/fw/discount-codes', [
+            $this->send('POST', '/admin/api/hive/discount-codes', [
                 'code' => 'x',
                 'value' => '10',
             ]);
@@ -140,7 +140,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
     {
         $this->storeSubmissionWithFile();
 
-        $this->send('PUT', '/admin/api/fw/submissions/sub', [
+        $this->send('PUT', '/admin/api/hive/submissions/sub', [
             'handled' => true,
             'internalNote' => ' Called back ',
         ]);
@@ -149,7 +149,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         self::assertNotNull($stored?->getHandledAt());
         self::assertSame('Called back', $stored->getInternalNote());
 
-        $this->send('DELETE', '/admin/api/fw/submissions/sub');
+        $this->send('DELETE', '/admin/api/hive/submissions/sub');
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         self::assertNull($this->storedSubmission('sub'));
         self::assertFalse($this->filesystem()->fileExists('submissions/sub/upload.txt'));
@@ -157,7 +157,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         $activity = static::getContainer()->get(RecordingDomainEventCollector::class);
         self::assertInstanceOf(RecordingDomainEventCollector::class, $activity);
         self::assertSame(
-            [['fw_submissions', 'modified', 'sub', 'Walk'], ['fw_submissions', 'removed', 'sub', 'Walk']],
+            [['hive_submissions', 'modified', 'sub', 'Walk'], ['hive_submissions', 'removed', 'sub', 'Walk']],
             array_map(
                 static fn (DomainEvent $event): array => [$event->getResourceKey(), $event->getEventType(), $event->getResourceId(), $event->getResourceTitle()],
                 $activity->collected,
@@ -179,25 +179,25 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 
         $this->client->catchExceptions(false);
         try {
-            $this->send('DELETE', '/admin/api/fw/submissions/sub');
+            $this->send('DELETE', '/admin/api/hive/submissions/sub');
             self::fail('The failing flush must surface.');
         } catch (\RuntimeException $exception) {
             self::assertSame('Database delete failed.', $exception->getMessage());
         }
 
         self::assertTrue($this->filesystem()->fileExists('submissions/sub/upload.txt'));
-        self::assertSame(1, $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM fw_submission WHERE uuid = ?', ['sub']));
+        self::assertSame(1, $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM hive_submission WHERE uuid = ?', ['sub']));
     }
 
     public function testModifyingAnUnknownSubmissionIsNotFound(): void
     {
         $this->expectOutputRegex('/NotFoundHttpException.*\\n.*NotFoundHttpException/');
-        $this->send('PUT', '/admin/api/fw/submissions/missing', [
+        $this->send('PUT', '/admin/api/hive/submissions/missing', [
             'handled' => true,
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
-        $this->send('DELETE', '/admin/api/fw/submissions/missing');
+        $this->send('DELETE', '/admin/api/hive/submissions/missing');
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 

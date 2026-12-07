@@ -62,7 +62,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         $this->messageBus = $messageBus;
     }
 
-    #[Route('/admin/api/fw/discount-code-series', name: 'fw_discount_code_series_list', methods: ['GET'])]
+    #[Route('/admin/api/hive/discount-code-series', name: 'hive_discount_code_series_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
         $this->require(PermissionTypes::VIEW);
@@ -83,7 +83,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         ]);
     }
 
-    #[Route('/admin/api/fw/discount-code-series/{id}', name: 'fw_discount_code_series_detail', methods: ['GET'])]
+    #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_detail', methods: ['GET'])]
     public function detail(string $id, Request $request): JsonResponse
     {
         $this->require(PermissionTypes::VIEW);
@@ -91,7 +91,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         return new JsonResponse($this->serialize($this->find($id, PermissionTypes::VIEW), $request->getLocale()));
     }
 
-    #[Route('/admin/api/fw/discount-code-series', name: 'fw_discount_code_series_create', methods: ['POST'])]
+    #[Route('/admin/api/hive/discount-code-series', name: 'hive_discount_code_series_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
@@ -102,7 +102,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         return new JsonResponse($this->serialize($series, $request->getLocale()), Response::HTTP_CREATED);
     }
 
-    #[Route('/admin/api/fw/discount-code-series/{id}', name: 'fw_discount_code_series_update', methods: ['PUT'])]
+    #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_update', methods: ['PUT'])]
     public function update(string $id, Request $request): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
@@ -114,7 +114,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         return new JsonResponse($this->serialize($series, $request->getLocale()));
     }
 
-    #[Route('/admin/api/fw/discount-code-series/{id}', name: 'fw_discount_code_series_delete', methods: ['DELETE'])]
+    #[Route('/admin/api/hive/discount-code-series/{id}', name: 'hive_discount_code_series_delete', methods: ['DELETE'])]
     public function delete(string $id): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
@@ -132,7 +132,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     /**
      * The codes of the series as a spreadsheet for a mail merge; CSV where the runtime cannot write one.
      */
-    #[Route('/admin/api/fw/discount-code-series/{id}/download', name: 'fw_discount_code_series_download', methods: ['GET'])]
+    #[Route('/admin/api/hive/discount-code-series/{id}/download', name: 'hive_discount_code_series_download', methods: ['GET'])]
     public function download(string $id, Request $request): Response
     {
         $this->require(PermissionTypes::VIEW);

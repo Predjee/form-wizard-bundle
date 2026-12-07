@@ -18,7 +18,7 @@ use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 #[ORM\MappedSuperclass]
 abstract class BaseWizardForm implements WizardFormInterface
 {
-    public const string RESOURCE_KEY = 'fw_forms';
+    public const string RESOURCE_KEY = 'hive_forms';
 
     #[ORM\Id]
     #[ORM\Column(name: 'uuid', type: 'string', length: 36)]

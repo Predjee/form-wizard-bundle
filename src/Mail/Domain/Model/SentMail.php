@@ -14,8 +14,8 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_sent_notifications')]
-#[ORM\UniqueConstraint(name: 'fw_sent_notification_unique', columns: ['submission_uuid', 'type'])]
+#[ORM\Table(name: 'hive_sent_notifications')]
+#[ORM\UniqueConstraint(name: 'hive_sent_notification_unique', columns: ['submission_uuid', 'type'])]
 class SentMail
 {
     #[ORM\Id]

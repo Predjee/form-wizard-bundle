@@ -47,6 +47,6 @@ final class InvoiceNumberSequenceMySqlTest extends MySqlConcurrencyTestCase
         $committed = self::PROCESSES * self::NUMBERS_PER_PROCESS * 4 / 5;
         $numbers = array_map(intval(...), $this->connection->fetchFirstColumn('SELECT number FROM fw_test_invoice_number_probe ORDER BY number'));
         self::assertSame(range(1, $committed), $numbers);
-        self::assertSame($committed, (int) $this->connection->fetchOne("SELECT last_number FROM fw_invoice_sequences WHERE series = 'default' AND number_year = 2027"));
+        self::assertSame($committed, (int) $this->connection->fetchOne("SELECT last_number FROM hive_invoice_sequences WHERE series = 'default' AND number_year = 2027"));
     }
 }

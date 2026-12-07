@@ -25,6 +25,9 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    `Version20261206120000` adds the empty table `fw_tax_rates`, stores a tax decision on order lines and rewrites the
    *VAT rate* of price fields from `21`/`9`/`0` to `standard`/`reduced`/`zero` (`exempt` stays). Totals do not change;
    imports and code that still use the old values keep working until 2.0 (see [PHP API](#05-to-10-php-api)).
+   The last one, `Version20261215120000`, renames every `fw_*` table to `hive_*` and moves role grants, per-form
+   permissions, activities, trash and page references to the new names (see
+   [Yiggle Hive](#05-to-10-yiggle-hive)); the table names above are the ones before it runs.
 6. **Sulu admin.** Refresh the copied `file:` admin package (`cd assets/admin && npm install`), then run
    `bin/adminconsole sulu:admin:update-build`.
 7. **Cache and workers.** Run `bin/console cache:clear`, restart the Messenger workers and run
@@ -32,12 +35,15 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
 8. **Roles.** In *Settings > User roles*, narrow the new *Integrations*, *Payment* and *Export submissions*
    permissions where a role should not have them.
 9. **Admin search.** Run `bin/adminconsole cmsig:seal:reindex --index=admin` once, so existing forms show up in
-   Sulu's admin search. Forms created or changed afterwards are indexed on save.
+   Sulu's admin search. Forms created or changed afterwards are indexed on save. Also clear the HTTP cache once
+   (Symfony's HTTP cache: empty `var/cache/<env>/http_cache`; otherwise purge your proxy), as pages with a form
+   were tagged with the old resource key.
 
 ### 0.5 to 1.0: breaking changes
 
-Only code that changes the admin screens and sites that load the bundle stylesheet are affected; stored values, the
-admin API payload and the database do not change.
+Only code that changes the admin screens, sites that load the bundle stylesheet and code that reads the bundle tables
+or names its security contexts are affected; stored values and the admin API payload do not change. The tables,
+security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-10-yiggle-hive)).
 
 - Host XML for the settings tabs and `WizardFormAdminSectionInterface` are replaced by settings sections in PHP
   ([form settings](#05-to-10-form-settings)).
@@ -100,6 +106,10 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
 | Asset package (Stimulus and Sulu admin) | `@yiggle/form-wizard-bundle` | `@yiggle/hive-bundle` |
 | Stimulus identifiers | `yiggle--form-wizard-bundle--*` | `yiggle--hive-bundle--*` |
 | Stylesheet | `yiggle/form-wizard-bundle/form_wizard.css` | `yiggle/hive-bundle/form_wizard.css` |
+| Database tables, their indexes and foreign keys | `fw_*` (`fw_forms`, `fw_submission`, …) | `hive_*` (`hive_forms`, `hive_submission`, …) |
+| Security contexts | `yiggle.dynamic_form_wizard`, `yiggle.dynamic_form_wizard_*` | `yiggle.hive.forms`, `yiggle.hive.*` |
+| Admin API paths | `/admin/api/fw/…` | `/admin/api/hive/…` |
+| Admin route names, resource keys, list keys and form keys | `fw_*` (`fw_forms`, `fw_forms_list`, `fw_form_<tab>`) | `hive_*` |
 
 **Required.**
 
@@ -139,6 +149,26 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
 - Rename service ids, parameters (`%yiggle_form_wizard.…%`) and service tags from `yiggle_form_wizard.` to
   `yiggle_hive.`. A service tagged with an old tag name is still collected and reported once per tag name.
 - Link the stylesheet as `asset('yiggle/hive-bundle/form_wizard.css')`; the old path loads it through an `@import`.
+
+**Database, roles and admin API.** The migration `Version20261215120000` renames the tables and moves the Sulu rows
+that name the bundle; nothing to do unless your own code depends on the old names, which have no alias:
+
+- Own queries, views or reports on `fw_*` tables: use the `hive_*` names. The website keeps the `fw_wizard*` route
+  names and the `fw_*` URL and session parameters, so links in mails already sent keep working.
+- Own Doctrine mappings on the bundle tables (an extended form or submission entity): set
+  `#[ORM\Table(name: 'hive_forms')]` or `'hive_submission'`. Own tables with a foreign key to a bundle table keep it;
+  the database follows the rename.
+- Own role setup (fixtures, a provisioning script, `security.yaml` or voters that name a context): use the new
+  contexts. `yiggle.dynamic_form_wizard` is now `yiggle.hive.forms`; `_submissions`, `_submissions_export`,
+  `_integrations`, `_payment` and `_processing` become `yiggle.hive.submissions`, `.submissions_export`,
+  `.integrations`, `.payment` and `.processing`.
+- Own admin code: calls to `/admin/api/fw/…` go to `/admin/api/hive/…`; a decorated list or form uses the new key
+  (`hive_forms_list`, `hive_form_settings`, …), a host settings tab is served as `hive_form_<tab>`, and links built
+  from an admin route name use `hive_*`. The bundle's Sulu field types (`fw_condition`, `fw_mail_text`, …) keep
+  their names.
+
+Per-form permissions stored for the bundle's own form entity move to its new class name; those of a host's own form
+entity stay as they are. The migration has a `down()` step, but restoring the backup is the way back.
 
 **What keeps working until 2.0.** Old class and interface names are aliases of the new ones: as a parent, interface,
 attribute (`#[AsWizardFieldType]`, `#[AsPaymentProvider]`, `#[AsFormKind]`, `#[AsOptionSource]`,

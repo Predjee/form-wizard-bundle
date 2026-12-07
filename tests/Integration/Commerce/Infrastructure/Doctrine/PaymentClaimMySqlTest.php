@@ -39,6 +39,6 @@ final class PaymentClaimMySqlTest extends MySqlConcurrencyTestCase
         $results = ParallelProcesses::run(self::REQUEST, [[self::PAYMENT], [self::PAYMENT]], ['claimed', 'refused']);
 
         self::assertSame(['claimed', 'refused'], $results);
-        self::assertSame('completed', $this->connection->fetchOne('SELECT status FROM fw_submission_payment WHERE id = ?', [self::PAYMENT]));
+        self::assertSame('completed', $this->connection->fetchOne('SELECT status FROM hive_submission_payment WHERE id = ?', [self::PAYMENT]));
     }
 }

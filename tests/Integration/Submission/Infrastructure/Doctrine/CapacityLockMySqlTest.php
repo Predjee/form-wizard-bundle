@@ -30,6 +30,6 @@ final class CapacityLockMySqlTest extends MySqlConcurrencyTestCase
         $results = ParallelProcesses::run(self::VISITOR, [['form', 'visitor-a'], ['form', 'visitor-b']], ['taken', 'full']);
 
         self::assertSame(['full', 'taken'], $results);
-        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM fw_submission WHERE form_uuid = 'form'"));
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM hive_submission WHERE form_uuid = 'form'"));
     }
 }

@@ -32,7 +32,7 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
  *
  * @internal
  */
-#[Route('/admin/api/fw/processing')]
+#[Route('/admin/api/hive/processing')]
 final class ProcessingAdminController extends AbstractController implements SecuredControllerInterface
 {
     private const int LIST_LIMIT = 100;
@@ -50,13 +50,13 @@ final class ProcessingAdminController extends AbstractController implements Secu
     ) {
     }
 
-    #[Route('', name: 'fw_processing_overview', methods: ['GET'])]
+    #[Route('', name: 'hive_processing_overview', methods: ['GET'])]
     public function overview(): JsonResponse
     {
         return new JsonResponse($this->overview->build($this->clock->now()));
     }
 
-    #[Route('/failed-messages', name: 'fw_processing_failed_messages', methods: ['GET'])]
+    #[Route('/failed-messages', name: 'hive_processing_failed_messages', methods: ['GET'])]
     public function failedMessages(Request $request): JsonResponse
     {
         $messages = $this->queue->failedMessages(self::LIST_LIMIT) ?? [];
@@ -81,7 +81,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
         ));
     }
 
-    #[Route('/failed-messages/{id}', name: 'fw_processing_failed_message', methods: ['DELETE'])]
+    #[Route('/failed-messages/{id}', name: 'hive_processing_failed_message', methods: ['DELETE'])]
     public function removeFailedMessage(string $id): Response
     {
         if (! $this->queue->remove($id)) {
@@ -93,7 +93,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
         return new Response(null, Response::HTTP_NO_CONTENT);
     }
 
-    #[Route('/failed-messages/{id}/retry', name: 'fw_processing_failed_message_retry', methods: ['POST'])]
+    #[Route('/failed-messages/{id}/retry', name: 'hive_processing_failed_message_retry', methods: ['POST'])]
     public function retryFailedMessage(string $id, Request $request): JsonResponse
     {
         if (! $this->queue->retry($id)) {
@@ -105,7 +105,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
         ]);
     }
 
-    #[Route('/unconfirmed', name: 'fw_processing_unconfirmed', methods: ['GET'])]
+    #[Route('/unconfirmed', name: 'hive_processing_unconfirmed', methods: ['GET'])]
     public function unconfirmed(Request $request): JsonResponse
     {
         $before = ProcessingOverviewBuilder::unconfirmedBefore($this->clock->now());

@@ -94,7 +94,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
     {
         $invoice = $this->issue('first');
 
-        $this->client->request('GET', '/admin/api/fw/invoices/' . $invoice->getId());
+        $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId());
 
         self::assertResponseIsSuccessful();
         self::assertStringStartsWith('attachment;', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
@@ -107,7 +107,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(TestSecurityChecker::class, $checker);
         $checker->denyObject('form-first');
 
-        $this->client->request('GET', '/admin/api/fw/invoices/' . $invoice->getId());
+        $this->client->request('GET', '/admin/api/hive/invoices/' . $invoice->getId());
 
         self::assertResponseStatusCodeSame(403);
     }

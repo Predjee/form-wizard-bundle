@@ -12,13 +12,13 @@ const json = (response) =>
   });
 
 export const loadList = (formId, query) =>
-  fetch(`/admin/api/fw/forms/${encodeURIComponent(formId)}/submissions?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+  fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions?${query}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
 export const resendConfirmation = (id) =>
-  fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}/resend-confirmation`, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
+  fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}/resend-confirmation`, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
 
 export const updateSubmission = (id, body) =>
-  fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}`, {
+  fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}`, {
     method: 'PUT',
     credentials: 'same-origin',
     headers: { ...HEADERS, 'Content-Type': 'application/json' },
@@ -26,14 +26,14 @@ export const updateSubmission = (id, body) =>
   }).then(json);
 
 export const loadSubmission = (id) =>
-  fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
+  fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}`, { credentials: 'same-origin', headers: HEADERS }).then(json);
 
 /** Posts a section action; callers pass only endpoints that passed `isAllowedEndpoint`. */
 export const postAction = (endpoint) =>
   fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: HEADERS }).then(json);
 
 export const removeSubmission = (id) =>
-  fetch(`/admin/api/fw/submissions/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin', headers: HEADERS }).then((response) => {
+  fetch(`/admin/api/hive/submissions/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'same-origin', headers: HEADERS }).then((response) => {
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -41,7 +41,7 @@ export const removeSubmission = (id) =>
 
 /** The export file as `{ blob, filename }`; the server message is the error text when it sends one. */
 export function downloadExport(formId, format, query) {
-  const url = `/admin/api/fw/forms/${encodeURIComponent(formId)}/submissions.${format}${query ? `?${query}` : ''}`;
+  const url = `/admin/api/hive/forms/${encodeURIComponent(formId)}/submissions.${format}${query ? `?${query}` : ''}`;
 
   return fetch(url, {
     credentials: 'same-origin',

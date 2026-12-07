@@ -1,6 +1,6 @@
 {
     "lists": {
-        "fw_forms_list": {
+        "hive_forms_list": {
             "fields": [
                 {
                     "name": "id",
@@ -120,7 +120,7 @@
                 }
             }
         },
-        "fw_submissions_list": {
+        "hive_submissions_list": {
             "fields": [
                 {
                     "name": "id",
@@ -285,7 +285,7 @@
                 }
             }
         },
-        "fw_unconfirmed_submissions_list": {
+        "hive_unconfirmed_submissions_list": {
             "fields": [
                 {
                     "name": "id",
@@ -367,7 +367,7 @@
                 }
             }
         },
-        "fw_failed_messages_list": {
+        "hive_failed_messages_list": {
             "fields": [
                 {
                     "name": "id",
@@ -525,7 +525,7 @@
                 }
             }
         },
-        "fw_discount_codes_list": {
+        "hive_discount_codes_list": {
             "fields": [
                 {
                     "name": "code",
@@ -647,7 +647,7 @@
         }
     },
     "forms": {
-        "fw_form_add": {
+        "hive_form_add": {
             "items": [
                 {
                     "name": "general",
@@ -677,11 +677,11 @@
             ],
             "schema": []
         },
-        "fw_form_steps": {
+        "hive_form_steps": {
             "items": [],
             "schema": []
         },
-        "fw_discount_code_details": {
+        "hive_discount_code_details": {
             "items": [
                 {
                     "name": "code",

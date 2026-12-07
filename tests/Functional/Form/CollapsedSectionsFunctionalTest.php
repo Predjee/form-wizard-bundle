@@ -15,7 +15,7 @@ final class CollapsedSectionsFunctionalTest extends FunctionalTestCase
 {
     public function testSavingWithAClosedSectionKeepsItsStoredValues(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Collapsed',
             'retentionMonths' => '24',
             'captchaEnabled' => true,
@@ -25,7 +25,7 @@ final class CollapsedSectionsFunctionalTest extends FunctionalTestCase
         $id = $form['id'];
         self::assertIsString($id);
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             ...$form,
             'title' => 'Renamed',
             FormSettingsSections::toggleName('form.privacy') => false,
@@ -41,7 +41,7 @@ final class CollapsedSectionsFunctionalTest extends FunctionalTestCase
 
     public function testTheResourceCarriesTheSummaryOfEverySection(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Summaries',
             'retentionMonths' => '6',
         ]);

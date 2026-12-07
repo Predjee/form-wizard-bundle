@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_invoice_sequences')]
+#[ORM\Table(name: 'hive_invoice_sequences')]
 class InvoiceSequence
 {
     public function __construct(

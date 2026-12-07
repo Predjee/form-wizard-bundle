@@ -15,7 +15,7 @@ use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_shop_settings')]
+#[ORM\Table(name: 'hive_shop_settings')]
 class ShopSettings
 {
     public const int ID = 1;

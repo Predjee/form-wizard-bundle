@@ -64,20 +64,20 @@ final class FormAdminSearchFunctionalTest extends FunctionalTestCase
         $uuid = $this->createInAdmin('Summer camp registration');
 
         self::assertEquals([[
-            'id' => 'fw_forms__' . $uuid,
+            'id' => 'hive_forms__' . $uuid,
             'resourceKey' => FormAdminKeys::RESOURCE_KEY,
             'resourceId' => $uuid,
             'title' => 'Summer camp registration',
             'securityContext' => FormAdminPermissions::SECURITY_CONTEXT,
         ]], $this->search('camp'));
 
-        $this->client->request('PUT', '/admin/api/fw/forms/' . $uuid, server: [
+        $this->client->request('PUT', '/admin/api/hive/forms/' . $uuid, server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: '{"title":"Winter camp registration"}');
         self::assertResponseIsSuccessful();
         self::assertSame(['Winter camp registration'], array_column($this->search('camp'), 'title'));
 
-        $this->client->request('DELETE', '/admin/api/fw/forms/' . $uuid);
+        $this->client->request('DELETE', '/admin/api/hive/forms/' . $uuid);
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
 
         self::assertSame([], $this->search('camp'));
@@ -106,7 +106,7 @@ final class FormAdminSearchFunctionalTest extends FunctionalTestCase
 
     private function createInAdmin(string $title): string
     {
-        $this->client->request('POST', '/admin/api/fw/forms', server: [
+        $this->client->request('POST', '/admin/api/hive/forms', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode([
             'title' => $title,

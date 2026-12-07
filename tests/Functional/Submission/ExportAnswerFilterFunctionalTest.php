@@ -57,7 +57,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
     {
         $this->formWithSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . self::FORM . '/submissions.csv?' . http_build_query([
+        $this->client->request('GET', '/admin/api/hive/forms/' . self::FORM . '/submissions.csv?' . http_build_query([
             'filters' => json_encode([[
                 'key' => self::STEP . '::unknown',
                 'operator' => 'is',
@@ -79,7 +79,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
 
     private function url(string $format): string
     {
-        return '/admin/api/fw/forms/' . self::FORM . '/submissions.' . $format . '?' . http_build_query([
+        return '/admin/api/hive/forms/' . self::FORM . '/submissions.' . $format . '?' . http_build_query([
             'filters' => json_encode([
                 [
                     'key' => self::STEP . '::email',

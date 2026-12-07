@@ -18,7 +18,7 @@ interface WizardFormListColumnInterface
     public const string TAG = 'yiggle_hive.form_list_column';
 
     /**
-     * @return array<string, scalar|null> list fields by name, as declared in the `fw_forms` list metadata
+     * @return array<string, scalar|null> list fields by name, as declared in the `hive_forms` list metadata
      */
     public function columns(WizardFormInterface $form): array;
 }

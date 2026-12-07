@@ -75,7 +75,7 @@ registered never adds lines.
 
 - `unitCents` includes VAT when the line has a tax category. The VAT rate is decided like for any other line, from the
   seller, the customer and the date.
-- The lines are stored on the order (`fw_order_lines`) with the source key as `line-source:<key>` and their item
+- The lines are stored on the order (`hive_order_lines`) with the source key as `line-source:<key>` and their item
   reference. Changing the cart afterwards does not change the order.
 - A line with an item reference reserves its quantity of that item, through the `AvailabilityInterface` that supports
   the reference (see [Availability and reservations](availability.md)). A new payment attempt reserves the items of the

@@ -140,7 +140,7 @@ class InboxView extends React.Component {
         if (request !== this.request) {
           return;
         }
-        const nextRows = data._embedded?.fw_submissions ?? [];
+        const nextRows = data._embedded?.hive_submissions ?? [];
         this.set({
           rows: page === 1 ? nextRows : appendPage(this.rows, nextRows),
           total: data.total ?? 0,

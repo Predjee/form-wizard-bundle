@@ -14,8 +14,8 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
  * @api
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_submission_payment')]
-#[ORM\Index(name: 'fw_submission_payment_reference_idx', columns: ['provider_reference'])]
+#[ORM\Table(name: 'hive_submission_payment')]
+#[ORM\Index(name: 'hive_submission_payment_reference_idx', columns: ['provider_reference'])]
 class SubmissionPayment
 {
     #[ORM\Id]

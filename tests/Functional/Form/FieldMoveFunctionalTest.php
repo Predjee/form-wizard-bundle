@@ -99,7 +99,7 @@ final class FieldMoveFunctionalTest extends FunctionalTestCase
     private function create(): string
     {
         $this->client->disableReboot();
-        $this->request('POST', '/admin/api/fw/forms', [
+        $this->request('POST', '/admin/api/hive/forms', [
             'title' => 'Moving',
             'steps' => [
                 $this->step(self::FIRST, 'One', [$this->field(self::NAME_FIELD, 'name'), $this->field(self::EMAIL_FIELD, 'email')]),
@@ -120,7 +120,7 @@ final class FieldMoveFunctionalTest extends FunctionalTestCase
      */
     private function update(string $id, array $steps): void
     {
-        $this->request('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->request('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Moving',
             'steps' => $steps,
         ]);

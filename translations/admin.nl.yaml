@@ -1015,27 +1015,27 @@ yiggle_hive:
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
 sulu_activity:
   resource:
-    fw_forms: Formulier
-    fw_submissions: Inzending
-    fw_discount_codes: 'Kortingscode'
-    fw_discount_code_series: 'Kortingscodereeks'
-    fw_failed_messages: 'Mislukt achtergrondbericht'
-    fw_shop_settings: 'Winkelinstellingen'
+    hive_forms: Formulier
+    hive_submissions: Inzending
+    hive_discount_codes: 'Kortingscode'
+    hive_discount_code_series: 'Kortingscodereeks'
+    hive_failed_messages: 'Mislukt achtergrondbericht'
+    hive_shop_settings: 'Winkelinstellingen'
   description:
-    fw_forms:
+    hive_forms:
       created: '{userFullName} heeft het formulier "{resourceTitle}" aangemaakt'
       modified: '{userFullName} heeft het formulier "{resourceTitle}" gewijzigd'
       removed: '{userFullName} heeft het formulier "{resourceTitle}" verwijderd'
       restored: '{userFullName} heeft het formulier "{resourceTitle}" uit de prullenbak teruggezet'
-    fw_submissions:
+    hive_submissions:
       modified: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" gewijzigd'
       removed: '{userFullName} heeft een inzending van het formulier "{resourceTitle}" verwijderd'
       refunded: '{userFullName} heeft geld terugbetaald voor een inzending van het formulier "{resourceTitle}"'
-    fw_discount_codes:
+    hive_discount_codes:
       removed: '{userFullName} heeft de kortingscode "{resourceTitle}" verwijderd'
-    fw_discount_code_series:
+    hive_discount_code_series:
       removed: '{userFullName} heeft de kortingscodereeks "{resourceTitle}" en de codes ervan verwijderd'
-    fw_failed_messages:
+    hive_failed_messages:
       removed: '{userFullName} heeft het mislukte achtergrondbericht "{resourceTitle}" verwijderd'
-    fw_shop_settings:
+    hive_shop_settings:
       modified: '{userFullName} heeft de winkelinstellingen gewijzigd'

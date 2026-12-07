@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_fields')]
+#[ORM\Table(name: 'hive_fields')]
 class WizardField
 {
     #[ORM\Id]

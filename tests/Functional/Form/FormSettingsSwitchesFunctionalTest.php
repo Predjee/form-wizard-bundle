@@ -14,7 +14,7 @@ final class FormSettingsSwitchesFunctionalTest extends FunctionalTestCase
 {
     public function testASwitchThatIsOnWithoutAValueIsRejectedWithAFieldError(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Limited',
             'limitRegistrations' => true,
             'maxRegistrations' => null,
@@ -28,7 +28,7 @@ final class FormSettingsSwitchesFunctionalTest extends FunctionalTestCase
 
     public function testSwitchesFollowTheStoredValuesAndOffClearsThem(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Limited',
             'limitRegistrations' => true,
             'maxRegistrations' => 25,
@@ -45,7 +45,7 @@ final class FormSettingsSwitchesFunctionalTest extends FunctionalTestCase
 
         $id = $form['id'];
         self::assertIsString($id);
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             ...$form,
             'limitRegistrations' => false,
             'closeOnDate' => false,

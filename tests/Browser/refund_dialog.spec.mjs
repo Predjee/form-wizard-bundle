@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 // project needed, so it runs wherever Playwright runs.
 const ORIGIN = 'http://fw-fixture.test';
 const ADMIN = new URL('../../assets/admin/', import.meta.url);
-const ENDPOINT = '/admin/api/fw/submissions/sub-1/refund';
+const ENDPOINT = '/admin/api/hive/submissions/sub-1/refund';
 const require = createRequire(import.meta.url);
 
 const PAGE = `<!doctype html>

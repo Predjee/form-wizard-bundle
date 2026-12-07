@@ -43,9 +43,9 @@ use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
  * @api
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_invoices')]
-#[ORM\UniqueConstraint(name: 'fw_invoices_number', columns: ['number'])]
-#[ORM\UniqueConstraint(name: 'fw_invoices_order_issue', columns: ['order_id', 'issue_key'])]
+#[ORM\Table(name: 'hive_invoices')]
+#[ORM\UniqueConstraint(name: 'hive_invoices_number', columns: ['number'])]
+#[ORM\UniqueConstraint(name: 'hive_invoices_order_issue', columns: ['order_id', 'issue_key'])]
 class Invoice
 {
     public const string SERIES = 'default';

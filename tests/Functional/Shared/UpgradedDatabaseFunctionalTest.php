@@ -23,7 +23,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
 
     private const string PAID_STEP = '0192e7a0-0000-7000-8000-0000000f0001';
 
-    private const array HISTORY = ['fw_submission', 'fw_submission_payment', 'fw_sent_notifications', 'fw_webhook_attempts'];
+    private const array HISTORY = ['hive_submission', 'hive_submission_payment', 'hive_sent_notifications', 'hive_webhook_attempts'];
 
     protected function setUp(): void
     {
@@ -40,9 +40,9 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
         $before = MigrationDatabase::rows($this->connection(), MigrationDatabase::bundleTables($this->connection()));
 
         foreach ($this->formIds(trashed: false) as $id) {
-            $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+            $this->client->request('GET', '/admin/api/hive/forms/' . $id);
             self::assertResponseIsSuccessful();
-            $this->client->request('PUT', '/admin/api/fw/forms/' . $id, server: [
+            $this->client->request('PUT', '/admin/api/hive/forms/' . $id, server: [
                 'CONTENT_TYPE' => 'application/json',
             ], content: (string) $this->client->getResponse()->getContent());
             self::assertResponseIsSuccessful();
@@ -56,7 +56,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
         [$id] = $this->formIds(trashed: true);
         $this->expectOutputRegex('/NotFoundHttpException/');
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         $this->client->request('GET', '/_wizard/' . $id);
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
@@ -92,11 +92,11 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
         foreach ($history as $table => $rows) {
             self::assertSame($rows, array_values(array_filter($after[$table], static fn (array $row): bool => \in_array($row, $rows, true))), $table . ' rows changed.');
         }
-        self::assertCount(\count($history['fw_submission']) + 5, $after['fw_submission']);
+        self::assertCount(\count($history['hive_submission']) + 5, $after['hive_submission']);
         self::assertSame(
             ['completed', 'completed', 4250 + 1500],
             $this->connection()->fetchNumeric(
-                "SELECT s.status, p.status, p.amount_cents FROM fw_submission s JOIN fw_submission_payment p ON p.submission_uuid = s.uuid WHERE JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.\"" . self::PAID_STEP . "\".name')) = 'Katherine'",
+                "SELECT s.status, p.status, p.amount_cents FROM hive_submission s JOIN hive_submission_payment p ON p.submission_uuid = s.uuid WHERE JSON_UNQUOTE(JSON_EXTRACT(s.data, '$.\"" . self::PAID_STEP . "\".name')) = 'Katherine'",
             ),
         );
     }
@@ -127,13 +127,13 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
     {
         /** @var list<string> */
         return $this->connection()->fetchFirstColumn(
-            'SELECT uuid FROM fw_forms WHERE trashed_at IS ' . ($trashed ? 'NOT NULL' : 'NULL') . ' ORDER BY title',
+            'SELECT uuid FROM hive_forms WHERE trashed_at IS ' . ($trashed ? 'NOT NULL' : 'NULL') . ' ORDER BY title',
         );
     }
 
     private function formIdByTitle(mixed $title): string
     {
-        $id = $this->connection()->fetchOne('SELECT uuid FROM fw_forms WHERE title = ?', [$title]);
+        $id = $this->connection()->fetchOne('SELECT uuid FROM hive_forms WHERE title = ?', [$title]);
         self::assertIsString($id, \sprintf('No form "%s" in the v0.5.0 database.', \is_string($title) ? $title : ''));
 
         return $id;

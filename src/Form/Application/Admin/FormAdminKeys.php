@@ -19,16 +19,16 @@ final class FormAdminKeys
 
     public const string NAVIGATION_MANAGE = 'yiggle_hive.form.navigation.manage';
 
-    public const string RESOURCE_KEY = 'fw_forms';
+    public const string RESOURCE_KEY = 'hive_forms';
 
-    public const string LIST_KEY = 'fw_forms_list';
+    public const string LIST_KEY = 'hive_forms_list';
 
     /**
      * Title-only form of the add view; the other settings follow once the form exists (ADR 015).
      */
-    public const string FORM_ADD = 'fw_form_add';
+    public const string FORM_ADD = 'hive_form_add';
 
-    public const string FORM_STEPS = 'fw_form_steps';
+    public const string FORM_STEPS = 'hive_form_steps';
 
     public const string ROOT_VIEW = 'yiggle_hive.root';
 

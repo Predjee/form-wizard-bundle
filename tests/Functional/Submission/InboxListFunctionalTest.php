@@ -18,7 +18,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/forms/inbox/submissions');
+        $this->client->request('GET', '/admin/api/hive/forms/inbox/submissions');
 
         self::assertResponseIsSuccessful();
         self::assertSame([
@@ -35,13 +35,13 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/forms/inbox/submissions?chip=refunded');
+        $this->client->request('GET', '/admin/api/hive/forms/inbox/submissions?chip=refunded');
         self::assertSame(['refunded'], $this->ids());
 
-        $this->client->request('GET', '/admin/api/fw/forms/inbox/submissions?chip=awaiting_payment');
+        $this->client->request('GET', '/admin/api/hive/forms/inbox/submissions?chip=awaiting_payment');
         self::assertSame(['open'], $this->ids());
 
-        $this->client->request('GET', '/admin/api/fw/forms/inbox/submissions?chip=to_do');
+        $this->client->request('GET', '/admin/api/hive/forms/inbox/submissions?chip=to_do');
         self::assertSame(['open', 'refunded', 'new'], $this->ids());
     }
 
@@ -49,7 +49,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/forms/inbox/submissions?search=refunded%40example');
+        $this->client->request('GET', '/admin/api/hive/forms/inbox/submissions?search=refunded%40example');
 
         self::assertSame(['refunded'], $this->ids());
         self::assertSame([
@@ -64,7 +64,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/forms/inbox/submissions?chip=gone');
+        $this->client->request('GET', '/admin/api/hive/forms/inbox/submissions?chip=gone');
 
         self::assertCount(4, $this->ids());
     }
@@ -73,8 +73,8 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $this->client->request('GET', '/admin/api/fw/forms/inbox/submissions?chip=awaiting_payment');
-        $row = $this->json()['_embedded']['fw_submissions'][0];
+        $this->client->request('GET', '/admin/api/hive/forms/inbox/submissions?chip=awaiting_payment');
+        $row = $this->json()['_embedded']['hive_submissions'][0];
 
         self::assertSame(3500, $row['amount']);
         self::assertSame('EUR', $row['currency']);
@@ -134,7 +134,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
      */
     private function ids(): array
     {
-        return array_column($this->json()['_embedded']['fw_submissions'], 'id');
+        return array_column($this->json()['_embedded']['hive_submissions'], 'id');
     }
 
     /**

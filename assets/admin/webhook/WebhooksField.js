@@ -64,7 +64,7 @@ export default class WebhooksField extends React.Component {
     if (!this.formId) {
       return;
     }
-    request(`/admin/api/fw/forms/${this.formId}/webhook-deliveries`)
+    request(`/admin/api/hive/forms/${this.formId}/webhook-deliveries`)
       .then((data) => this.mounted && this.setState({ deliveries: data.webhooks ?? {} }))
       .catch(() => {});
   }
@@ -87,7 +87,7 @@ export default class WebhooksField extends React.Component {
   handleTest = (id) => () => {
     this.setFor('testing', id, true);
     this.setFor('tests', id, null);
-    request(`/admin/api/fw/forms/${this.formId}/webhooks/${id}/test`, 'POST')
+    request(`/admin/api/hive/forms/${this.formId}/webhooks/${id}/test`, 'POST')
       .then((result) => this.mounted && this.setFor('tests', id, result))
       .catch((error) => snackbarStore.add({ type: 'error', text: error.message }, 6000))
       .finally(() => this.mounted && this.setFor('testing', id, false));
@@ -95,7 +95,7 @@ export default class WebhooksField extends React.Component {
 
   handleRotate = (id) => () => {
     this.setFor('rotating', id, true);
-    request(`/admin/api/fw/forms/${this.formId}/webhooks/${id}/secret`, 'POST')
+    request(`/admin/api/hive/forms/${this.formId}/webhooks/${id}/secret`, 'POST')
       .then(({ secret }) => {
         this.setFor('secrets', id, secret);
         snackbarStore.add({ type: 'success', text: t('rotated') }, 6000);

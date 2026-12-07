@@ -96,10 +96,15 @@ final class MigrationDatabase
 
     /**
      * Runs every migration after the baseline; each skips what does not apply, such as permissions without Sulu.
+     *
+     * @param class-string<AbstractMigration>|null $until stops before this migration
      */
-    public static function upgrade(Connection $connection): void
+    public static function upgrade(Connection $connection, ?string $until = null): void
     {
         foreach (self::upgrades() as $migration) {
+            if ($migration === $until) {
+                return;
+            }
             self::execute($connection, new $migration($connection, new NullLogger()));
         }
     }
@@ -123,20 +128,34 @@ final class MigrationDatabase
     }
 
     /**
+     * The bundle's tables: `hive_*`, or `fw_*` before the rename (FW-997c).
+     *
      * @return list<string>
      */
-    public static function bundleTables(Connection $connection): array
+    public static function bundleTables(Connection $connection, string $prefix = 'hive_'): array
     {
         $tables = [];
         foreach ($connection->createSchemaManager()->introspectTableNames() as $table) {
             $name = $table->getUnqualifiedName()->getValue();
-            if (str_starts_with($name, 'fw_')) {
+            if (str_starts_with($name, $prefix)) {
                 $tables[] = $name;
             }
         }
         sort($tables);
 
         return $tables;
+    }
+
+    /**
+     * Runs one migration; false when it skipped.
+     *
+     * @param class-string<AbstractMigration> $migration
+     */
+    public static function run(Connection $connection, string $migration): bool
+    {
+        require_once self::MIGRATIONS . '/' . substr($migration, (int) strrpos($migration, '\\') + 1) . '.php';
+
+        return self::execute($connection, new $migration($connection, new NullLogger()));
     }
 
     /**
@@ -150,7 +169,7 @@ final class MigrationDatabase
         sort($files);
         $migrations = [];
         foreach ($files as $file) {
-            $class = 'Yiggle\\FormWizardBundle\\Migrations\\' . basename($file, '.php');
+            $class = self::className($file);
             if ($class === Version20260401000000::class) {
                 continue;
             }
@@ -162,6 +181,16 @@ final class MigrationDatabase
         }
 
         return $migrations;
+    }
+
+    /**
+     * Released migrations keep their old namespace (ADR 012), new ones use the new one.
+     */
+    private static function className(string $file): string
+    {
+        $namespace = preg_match('/^namespace ([^;]+);/m', (string) file_get_contents($file), $match) === 1 ? $match[1] : '';
+
+        return $namespace . '\\' . basename($file, '.php');
     }
 
     private static function execute(Connection $connection, AbstractMigration $migration): bool

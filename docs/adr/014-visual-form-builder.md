@@ -6,7 +6,7 @@ Accepted (2026-11-30). Since FW-915 every parity row is done and `builder` is th
 
 ## Context
 
-Editors build a form on the *Steps* tab: the `fw_form_steps` form, whose `steps` property
+Editors build a form on the *Steps* tab: the `hive_form_steps` form, whose `steps` property
 `WizardFieldMetadataVisitor` turns into nested Sulu `block` fields (steps → fields → row fields and choice
 options). It works, but long forms become a tall stack of collapsed blocks: no overview, no drag between steps,
 no field palette, and every setting of every type in one block form. 1.0 replaces that editor with a visual builder.
@@ -16,7 +16,7 @@ The constraints come from [1.0 requirements](../tickets/1.0-requirements.md) and
 - Existing forms must open and save in the builder without any change in stored definition or runtime behaviour,
   including configuration the admin does not know (custom field types, extension keys).
 - No schema change, no new required configuration, no separate frontend application, no extra host build step.
-- The admin save path already exists and is secured: `PUT /admin/api/fw/forms/{id}` (`fw_forms_update`) maps the
+- The admin save path already exists and is secured: `PUT /admin/api/hive/forms/{id}` (`hive_forms_update`) maps the
   body to `WizardFormAggregateInput`, sends `ModifyWizardFormMessage` over `sulu_message_bus`
   ([ADR 003](003-admin-writes-via-sulu-message-bus.md)), and `FormStructureSynchronizer` and
   `WizardDefinitionValidator` keep the definition valid, answering 422 when it is not.
@@ -30,7 +30,7 @@ The constraints come from [1.0 requirements](../tickets/1.0-requirements.md) and
 
 1. **A field type, not a view.** The builder is a Sulu form field type `fw_steps_builder`, a React component in
    `assets/admin/form/builder/` registered by `registerForm()` like `fw_condition`. It edits the same `steps`
-   value of the same `fw_form_steps` form. The form view, toolbar (*Save*), dirty state, permission checks, PUT
+   value of the same `hive_form_steps` form. The form view, toolbar (*Save*), dirty state, permission checks, PUT
    endpoint, `WizardFormAggregateInput`, message, synchronizer and validator stay as they are. There is no new
    endpoint for saving and no schema change.
 
@@ -80,7 +80,7 @@ flowchart LR
     Factory --> Blocks
     Builder -->|same steps value| Save[Sulu form view: Save]
     Blocks -->|same steps value| Save
-    Save -->|PUT fw_forms_update| Input[WizardFormAggregateInput]
+    Save -->|PUT hive_forms_update| Input[WizardFormAggregateInput]
     Input --> Message[ModifyWizardFormMessage]
     Message --> Sync[FormStructureSynchronizer]
 ```

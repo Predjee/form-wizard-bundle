@@ -30,7 +30,7 @@ final class FormOverviewAdminController extends AbstractController implements Se
     ) {
     }
 
-    #[Route('/admin/api/fw/forms/{id}/overview', name: 'fw_admin_form_overview', methods: ['GET'])]
+    #[Route('/admin/api/hive/forms/{id}/overview', name: 'hive_admin_form_overview', methods: ['GET'])]
     public function __invoke(string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();

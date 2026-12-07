@@ -19,7 +19,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  * @api
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_order_lines')]
+#[ORM\Table(name: 'hive_order_lines')]
 class OrderLine
 {
     #[ORM\Id]

@@ -45,7 +45,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
  */
 final readonly class PaymentSubmissionDetailContributor implements SubmissionDetailContributorInterface
 {
-    public const string REFUND_ROUTE = 'fw_refund';
+    public const string REFUND_ROUTE = 'hive_refund';
 
     public const string REFUND_DIALOG = 'refund';
 
@@ -96,7 +96,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
                         '%date%' => \IntlDateFormatter::formatObject($invoice->getIssuedAt(), [\IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE], $locale),
                         '%amount%' => $this->money->format($invoice->getTotalCents(), $invoice->getCurrency(), $locale),
                     ], $locale),
-                    'href' => $this->urls?->generate('fw_invoice_download', [
+                    'href' => $this->urls?->generate('hive_invoice_download', [
                         'id' => $invoice->getId(),
                     ]) ?? '',
                 ], $documents));

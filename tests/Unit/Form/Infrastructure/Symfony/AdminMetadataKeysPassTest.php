@@ -36,7 +36,7 @@ final class AdminMetadataKeysPassTest extends TestCase
         $container->register('app.forms_list', FormsList::class)->addTag(AdminListInterface::TAG);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Services "' . FormsList::class . '" and "app.forms_list" both use the key "fw_forms_list".');
+        $this->expectExceptionMessage('Services "' . FormsList::class . '" and "app.forms_list" both use the key "hive_forms_list".');
         new AdminMetadataKeysPass()->process($container);
     }
 

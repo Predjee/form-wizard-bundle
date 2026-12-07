@@ -28,6 +28,7 @@ use Yiggle\FormWizardBundle\Migrations\Version20261211120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261212120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261213120000;
 use Yiggle\FormWizardBundle\Migrations\Version20261214120000;
+use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 
@@ -45,6 +46,7 @@ require_once __DIR__ . '/../../../migrations/Version20261211120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261212120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261213120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261214120000.php';
+require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 
 /**
  * The upgrade migration from v0.4.2 to 0.5.0 (FW-800b), on SQLite: data moves, camelCase hosts, re-runs.
@@ -185,9 +187,9 @@ final class Version20261125120000Test extends TestCase
         $this->upgrade();
 
         self::assertSame($this->mappedColumns(), $this->databaseColumnsAfterLaterMigrations());
-        self::assertSame('tr_open', $this->connection->fetchOne('SELECT provider_reference FROM fw_submission_payment'));
-        self::assertSame('https://example.test/form', $this->connection->fetchOne('SELECT return_url FROM fw_submission'));
-        self::assertSame('fixed', $this->connection->fetchOne('SELECT payment_mode FROM fw_form_payment_settings'));
+        self::assertSame('tr_open', $this->connection->fetchOne('SELECT provider_reference FROM hive_submission_payment'));
+        self::assertSame('https://example.test/form', $this->connection->fetchOne('SELECT return_url FROM hive_submission'));
+        self::assertSame('fixed', $this->connection->fetchOne('SELECT payment_mode FROM hive_form_payment_settings'));
     }
 
     public function testRunningOnTheUpgradedSchemaIsSkipped(): void
@@ -217,6 +219,7 @@ final class Version20261125120000Test extends TestCase
         $this->execute(new Version20261212120000($this->connection, new NullLogger()));
         $this->execute(new Version20261213120000($this->connection, new NullLogger()));
         $this->execute(new Version20261214120000($this->connection, new NullLogger()));
+        $this->execute(new Version20261215120000($this->connection, new NullLogger()));
 
         return $this->databaseColumns();
     }
@@ -323,7 +326,7 @@ final class Version20261125120000Test extends TestCase
     {
         $tables = [];
         foreach ($this->connection->createSchemaManager()->introspectSchema()->getTables() as $table) {
-            if (str_starts_with($table->getObjectName()->toString(), 'fw_')) {
+            if (str_starts_with($table->getObjectName()->toString(), 'hive_')) {
                 $tables[$table->getObjectName()->toString()] = self::describe($table->getColumns());
             }
         }
@@ -342,7 +345,7 @@ final class Version20261125120000Test extends TestCase
             self::assertInstanceOf(EntityManagerInterface::class, $em);
             $tables = [];
             foreach (new SchemaTool($em)->getSchemaFromMetadata($em->getMetadataFactory()->getAllMetadata())->getTables() as $table) {
-                if (str_starts_with($table->getObjectName()->toString(), 'fw_')) {
+                if (str_starts_with($table->getObjectName()->toString(), 'hive_')) {
                     $tables[$table->getObjectName()->toString()] = self::describe($table->getColumns());
                 }
             }

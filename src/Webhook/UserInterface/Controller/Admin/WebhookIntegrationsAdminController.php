@@ -45,7 +45,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
         $this->messageBus = $messageBus;
     }
 
-    #[Route('/admin/api/fw/forms/{id}/webhook-deliveries', name: 'fw_webhook_deliveries', methods: ['GET'])]
+    #[Route('/admin/api/hive/forms/{id}/webhook-deliveries', name: 'hive_webhook_deliveries', methods: ['GET'])]
     public function deliveries(string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -56,7 +56,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
         ]);
     }
 
-    #[Route('/admin/api/fw/forms/{id}/webhooks/{webhookId}/test', name: 'fw_webhook_test', methods: ['POST'])]
+    #[Route('/admin/api/hive/forms/{id}/webhooks/{webhookId}/test', name: 'hive_webhook_test', methods: ['POST'])]
     public function test(string $id, string $webhookId): JsonResponse
     {
         $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
@@ -77,7 +77,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
         ]);
     }
 
-    #[Route('/admin/api/fw/forms/{id}/webhooks/{webhookId}/secret', name: 'fw_webhook_rotate_secret', methods: ['POST'])]
+    #[Route('/admin/api/hive/forms/{id}/webhooks/{webhookId}/secret', name: 'hive_webhook_rotate_secret', methods: ['POST'])]
     public function rotateSecret(string $id, string $webhookId): JsonResponse
     {
         $this->formAccess->isGranted($id, WebhookAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();

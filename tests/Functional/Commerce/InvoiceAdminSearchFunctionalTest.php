@@ -64,7 +64,7 @@ final class InvoiceAdminSearchFunctionalTest extends FunctionalTestCase
 
         $documents = $this->search('2027-00042');
         self::assertCount(1, $documents);
-        self::assertSame('fw_invoices__' . $invoice->getId(), $documents[0]['id']);
+        self::assertSame('hive_invoices__' . $invoice->getId(), $documents[0]['id']);
         self::assertSame('2027-00042', $documents[0]['title']);
         self::assertSame([
             'formId' => 'search-form',
@@ -82,7 +82,7 @@ final class InvoiceAdminSearchFunctionalTest extends FunctionalTestCase
     public function testFullReindexLeavesInvoicesWithoutSubmissionOut(): void
     {
         $this->issueInvoice('2027-00007');
-        $this->em->getConnection()->executeStatement('UPDATE fw_invoices SET order_id = NULL');
+        $this->em->getConnection()->executeStatement('UPDATE hive_invoices SET order_id = NULL');
         $this->em->clear();
 
         $provider = self::getContainer()->get(AdminInvoiceReindexProvider::class);

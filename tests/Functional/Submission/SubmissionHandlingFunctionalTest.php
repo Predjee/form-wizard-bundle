@@ -66,7 +66,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $rows = array_column($this->request('GET', '/admin/api/fw/forms/handling/submissions')['_embedded']['fw_submissions'], null, 'id');
+        $rows = array_column($this->request('GET', '/admin/api/hive/forms/handling/submissions')['_embedded']['hive_submissions'], null, 'id');
 
         self::assertSame('€ 12,50', $rows['paid-old']['total']);
         self::assertTrue($rows['paid-old']['handled']);
@@ -77,7 +77,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $data = $this->request('GET', '/admin/api/fw/submissions/paid-new');
+        $data = $this->request('GET', '/admin/api/hive/submissions/paid-new');
 
         $sections = array_column($data['sections'], null, 'type');
 
@@ -107,7 +107,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->em->persist(new FormPaymentSettings($submission->getForm(), new PaymentSettings(PaymentMode::Required, 'mollie', 'EUR', '99.00')));
         $this->em->flush();
 
-        $money = array_column($this->request('GET', '/admin/api/fw/submissions/paid-new')['sections'], null, 'type')['money'];
+        $money = array_column($this->request('GET', '/admin/api/hive/submissions/paid-new')['sections'], null, 'type')['money'];
 
         self::assertSame('completed', $money['status']);
         self::assertSame('Ticket', $money['lines'][0]['label']);
@@ -126,7 +126,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $types = array_column($this->request('GET', '/admin/api/fw/submissions/paid-old')['sections'], 'type');
+        $types = array_column($this->request('GET', '/admin/api/hive/submissions/paid-old')['sections'], 'type');
 
         self::assertSame(['answers', 'history'], $types);
     }
@@ -135,7 +135,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $data = $this->request('PUT', '/admin/api/fw/submissions/paid-new', [
+        $data = $this->request('PUT', '/admin/api/hive/submissions/paid-new', [
             'handled' => true,
             'internalNote' => '  Called back  ',
         ]);
@@ -144,13 +144,13 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $handledAt = $this->find('paid-new')?->getHandledAt();
         self::assertNotNull($handledAt);
 
-        $this->request('PUT', '/admin/api/fw/submissions/paid-new', [
+        $this->request('PUT', '/admin/api/hive/submissions/paid-new', [
             'handled' => true,
             'internalNote' => 'Called back',
         ]);
         self::assertEquals($handledAt, $this->find('paid-new')?->getHandledAt());
 
-        $data = $this->request('PUT', '/admin/api/fw/submissions/paid-new', [
+        $data = $this->request('PUT', '/admin/api/hive/submissions/paid-new', [
             'handled' => false,
             'internalNote' => '   ',
         ]);
@@ -163,7 +163,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     {
         $this->createSubmissions();
 
-        $this->client->request('DELETE', '/admin/api/fw/submissions/open');
+        $this->client->request('DELETE', '/admin/api/hive/submissions/open');
 
         self::assertResponseStatusCodeSame(204);
         self::assertNull($this->find('open'));
@@ -172,7 +172,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     public function testDeletingUnknownSubmissionIsNotFound(): void
     {
         $this->expectOutputRegex('/NotFoundHttpException/');
-        $this->client->request('DELETE', '/admin/api/fw/submissions/unknown');
+        $this->client->request('DELETE', '/admin/api/hive/submissions/unknown');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -243,8 +243,8 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
      */
     private function listedIds(array $query): array
     {
-        $data = $this->request('GET', '/admin/api/fw/forms/handling/submissions?' . http_build_query($query));
-        $ids = array_column($data['_embedded']['fw_submissions'], 'id');
+        $data = $this->request('GET', '/admin/api/hive/forms/handling/submissions?' . http_build_query($query));
+        $ids = array_column($data['_embedded']['hive_submissions'], 'id');
         self::assertSame(\count($ids), $data['total']);
 
         return array_reverse($ids);

@@ -1,5 +1,5 @@
 // Where an option's capacity setting sits in the builder data, and the places of that option in the answer of
-// /admin/api/fw/forms/{id}/option-places. Plain functions, so node tests cover them.
+// /admin/api/hive/forms/{id}/option-places. Plain functions, so node tests cover them.
 
 const CAPACITY_PATH = /^(.*\/fields\/\d+)\/options\/(\d+)\/capacity$/;
 

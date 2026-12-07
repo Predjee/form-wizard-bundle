@@ -17,7 +17,7 @@ final class FormRevisionConflictFunctionalTest extends FunctionalTestCase
     public function testSecondSaveFromTheSameRevisionIsRejected(): void
     {
         $id = $this->createForm();
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         $loaded = $this->json();
         self::assertSame(1, $loaded['revision']);
 
@@ -41,7 +41,7 @@ final class FormRevisionConflictFunctionalTest extends FunctionalTestCase
     public function testSaveWithoutRevisionIsNotChecked(): void
     {
         $id = $this->createForm();
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         $loaded = $this->json();
         unset($loaded['revision']);
 
@@ -63,7 +63,7 @@ final class FormRevisionConflictFunctionalTest extends FunctionalTestCase
     private function createForm(): string
     {
         $this->client->disableReboot();
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Original',
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
@@ -78,7 +78,7 @@ final class FormRevisionConflictFunctionalTest extends FunctionalTestCase
      */
     private function put(string $id, array $payload): void
     {
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, $payload);
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, $payload);
     }
 
     /**

@@ -19,7 +19,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
 {
     public function testCreatingASeriesGeneratesItsCodesInOneSave(): void
     {
-        $this->send('POST', '/admin/api/fw/discount-code-series', $this->series() + [
+        $this->send('POST', '/admin/api/hive/discount-code-series', $this->series() + [
             'count' => 25,
             'prefix' => 'mem-',
             'codeLength' => 9,
@@ -42,11 +42,11 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
     public function testListShowsCodesUsedAndLeft(): void
     {
         $series = $this->storedSeries(3);
-        $this->em->getConnection()->executeStatement('UPDATE fw_discount_codes SET uses = 1 WHERE code = ?', ['MEMBER-1']);
+        $this->em->getConnection()->executeStatement('UPDATE hive_discount_codes SET uses = 1 WHERE code = ?', ['MEMBER-1']);
 
-        $this->send('GET', '/admin/api/fw/discount-code-series');
+        $this->send('GET', '/admin/api/hive/discount-code-series');
 
-        $rows = $this->json()['_embedded']['fw_discount_code_series'] ?? null;
+        $rows = $this->json()['_embedded']['hive_discount_code_series'] ?? null;
         self::assertIsArray($rows);
         self::assertSame([
             'id' => $series->getUuid(),
@@ -66,11 +66,11 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
         $this->em->persist(new DiscountCode()->setCode('SPRING')->setValue(10));
         $this->em->flush();
 
-        $this->send('GET', '/admin/api/fw/discount-codes');
-        self::assertSame(['SPRING'], array_column($this->json()['_embedded']['fw_discount_codes'] ?? [], 'code'));
+        $this->send('GET', '/admin/api/hive/discount-codes');
+        self::assertSame(['SPRING'], array_column($this->json()['_embedded']['hive_discount_codes'] ?? [], 'code'));
 
-        $this->send('GET', '/admin/api/fw/discount-codes?series=' . $series->getUuid());
-        $rows = $this->json()['_embedded']['fw_discount_codes'] ?? [];
+        $this->send('GET', '/admin/api/hive/discount-codes?series=' . $series->getUuid());
+        $rows = $this->json()['_embedded']['hive_discount_codes'] ?? [];
         self::assertSame(['MEMBER-1', 'MEMBER-2'], array_column($rows, 'code'));
         self::assertSame([
             'id' => $rows[0]['id'],
@@ -85,7 +85,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
     {
         $series = $this->storedSeries(2);
 
-        $this->send('PUT', '/admin/api/fw/discount-code-series/' . $series->getUuid(), [
+        $this->send('PUT', '/admin/api/hive/discount-code-series/' . $series->getUuid(), [
             'name' => 'Members',
             'type' => 'percentage',
             'value' => '20',
@@ -108,7 +108,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
         $series = $this->storedSeries(2);
         [$first, $second] = $this->codesOf($series->getUuid());
 
-        $this->send('PUT', '/admin/api/fw/discount-codes/' . $first->getUuid(), [
+        $this->send('PUT', '/admin/api/hive/discount-codes/' . $first->getUuid(), [
             'code' => 'CHANGED',
             'value' => '99',
             'active' => false,
@@ -126,11 +126,11 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
     public function testDownloadContainsEveryCodeWithItsUsedState(): void
     {
         $series = $this->storedSeries(2);
-        $this->em->getConnection()->executeStatement('UPDATE fw_discount_codes SET uses = 1 WHERE code = ?', ['MEMBER-2']);
+        $this->em->getConnection()->executeStatement('UPDATE hive_discount_codes SET uses = 1 WHERE code = ?', ['MEMBER-2']);
 
         $this->client->disableReboot();
         ob_start();
-        $this->client->request('GET', '/admin/api/fw/discount-code-series/' . $series->getUuid() . '/download');
+        $this->client->request('GET', '/admin/api/hive/discount-code-series/' . $series->getUuid() . '/download');
         $content = ob_get_clean() . $this->client->getInternalResponse()->getContent();
 
         self::assertResponseIsSuccessful();
@@ -148,7 +148,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
     {
         $series = $this->storedSeries(2);
 
-        $this->send('DELETE', '/admin/api/fw/discount-code-series/' . $series->getUuid());
+        $this->send('DELETE', '/admin/api/hive/discount-code-series/' . $series->getUuid());
 
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $this->em->clear();
@@ -160,7 +160,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
     {
         $this->client->catchExceptions(false);
         try {
-            $this->send('POST', '/admin/api/fw/discount-code-series', $this->series() + [
+            $this->send('POST', '/admin/api/hive/discount-code-series', $this->series() + [
                 'count' => 10001,
             ]);
             self::fail('More codes than the limit must be refused.');
@@ -178,7 +178,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
         $this->client->catchExceptions(false);
         $this->expectException(BadRequestHttpException::class);
 
-        $this->send('POST', '/admin/api/fw/discount-code-series', $this->series() + [
+        $this->send('POST', '/admin/api/hive/discount-code-series', $this->series() + [
             'count' => 1,
             'codeLength' => 8,
         ]);

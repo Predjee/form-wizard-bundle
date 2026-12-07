@@ -120,7 +120,7 @@ class FormOverview extends React.Component {
     }
 
     this.setLoading();
-    fetch(`/admin/api/fw/forms/${encodeURIComponent(this.formId)}/overview`, {
+    fetch(`/admin/api/hive/forms/${encodeURIComponent(this.formId)}/overview`, {
       credentials: 'same-origin',
       headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
     })

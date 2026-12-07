@@ -32,18 +32,18 @@ the handlers are the single place where every admin change to a form passes.
    `Form\Infrastructure\Sulu\Activity\SuluFormActivityLog`, turns each entry into a
    `Form\Infrastructure\Sulu\Activity\WizardForm*ActivityEvent` and hands it to Sulu's `DomainEventCollectorInterface`.
    The events extend `WizardFormActivityEvent`, which carries the form uuid and title (not the entity, so a removed
-   form can still be described) and the raw admin payload. Resource key is `FormAdminKeys::RESOURCE_KEY` (`fw_forms`),
+   form can still be described) and the raw admin payload. Resource key is `FormAdminKeys::RESOURCE_KEY` (`hive_forms`),
    security context `FormAdminPermissions::SECURITY_CONTEXT`. Sulu dispatches them after the flush; the handlers never
-   dispatch themselves. The activity texts are the `sulu_activity.resource.fw_forms` and
-   `sulu_activity.description.fw_forms.*` keys in `translations/admin.*.yaml`. Trash and references follow the same
+   dispatch themselves. The activity texts are the `sulu_activity.resource.hive_forms` and
+   `sulu_activity.description.hive_forms.*` keys in `translations/admin.*.yaml`. Trash and references follow the same
    shape: `FormTrashInterface` (adapter `SuluFormTrash`) and `FormReferencesInterface` (adapter `WizardFormReferences`),
    so the admin use case and controller depend on no Sulu class (ADR 007). Submissions follow the same pattern
    (FW-962): `Submission\Application\Admin\SubmissionActivityLogInterface` records modified and removed as
-   `Submission*ActivityEvent` under resource key `fw_submissions`, titled with the form title; they have no trash.
+   `Submission*ActivityEvent` under resource key `hive_submissions`, titled with the form title; they have no trash.
    Every other admin delete is logged the same way (FW-969): `Commerce\Application\Admin\CommerceActivityLogInterface`
-   records removed discount codes (`fw_discount_codes`, titled with the code) and series (`fw_discount_code_series`,
+   records removed discount codes (`hive_discount_codes`, titled with the code) and series (`hive_discount_code_series`,
    one entry for the series and its codes), and `Processing\Application\Admin\ProcessingActivityLogInterface` records
-   removed failed messages (`fw_failed_messages`, titled with the transport id). Removing a failed message flushes no
+   removed failed messages (`hive_failed_messages`, titled with the transport id). Removing a failed message flushes no
    entity manager, so `SuluProcessingActivityLog` dispatches the collector itself.
 2. **These are not bundle domain events.** ADR 002 events are framework-free facts in `<Context>/Domain/Event` that
    hosts listen to. Activity events are Sulu admin integration: they extend a Sulu class, live in
@@ -55,7 +55,7 @@ the handlers are the single place where every admin change to a form passes.
    are filtered out explicitly by the repository queries that serve the admin list, the website and the content
    selection; there is no global Doctrine filter.
 
-   - `BaseWizardForm::$trashedAt` (`fw_forms.trashed_at`) with `moveToTrash()` / `restoreFromTrash()`.
+   - `BaseWizardForm::$trashedAt` (`hive_forms.trashed_at`) with `moveToTrash()` / `restoreFromTrash()`.
    - `RemoveWizardFormMessageHandler` trashes the form and calls `TrashManagerInterface::store()`.
    - `Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler` stores, restores (collecting
      `WizardFormRestoredActivityEvent`) and removes for good; its restore configuration opens the form's edit view.
@@ -65,7 +65,7 @@ the handlers are the single place where every admin change to a form passes.
 
 4. **References come from the content property, not a refresher of our own.** Forms do not embed other resources, so
    the bundle has nothing to refresh. `Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver` returns
-   `ContentView::createResolvableWithReferences()` with resource key `fw_forms`; Sulu's existing refreshers then store
+   `ContentView::createResolvableWithReferences()` with resource key `hive_forms`; Sulu's existing refreshers then store
    a reference per page, snippet or article, locale and stage whenever that content is saved, or on
    `sulu:reference:refresh`.
 
@@ -74,7 +74,7 @@ the handlers are the single place where every admin change to a form passes.
      with its bundle installed and its permission granted. Tab order 6144 keeps it after the tabs other contexts add.
    - `Form\Infrastructure\Sulu\Reference\WizardFormReferences` lists the referencing resources, one per resource
      across locales and stages; without SuluReferenceBundle it returns none.
-   - `DELETE /admin/api/fw/forms/{id}` answers 409 with Sulu's referencing-resources payload (code 1106) while the form
+   - `DELETE /admin/api/hive/forms/{id}` answers 409 with Sulu's referencing-resources payload (code 1106) while the form
      is referenced, unless `force=true`. Sulu's delete toolbar action and list show their "delete anyway?" dialog and
      repeat the request with `force=true`. The warning is not a block: removing still goes to the trash (3).
 
@@ -147,8 +147,8 @@ the admin controller), `Submission` (hard delete on purge).
 ## Enforcement
 
 `tests/Functional/Shared/AdminWriteMessagesFunctionalTest` asserts that create, modify and remove each collect the
-matching activity event for `fw_forms`. `tests/Functional/Form/FormTrashFunctionalTest` runs the trash
+matching activity event for `hive_forms`. `tests/Functional/Form/FormTrashFunctionalTest` runs the trash
 round trip through Sulu's `TrashManager`: remove hides the form from every finder, the admin detail and the website
 while its submissions and files stay; restore brings it back; removing the trash item deletes it with its submissions
 and files. `tests/Unit/Form/Infrastructure/Sulu/Reference/WizardFormReferencesTest` asserts that the selection
-property declares the `fw_forms` reference and that referencing resources are listed once each.
+property declares the `hive_forms` reference and that referencing resources are listed once each.

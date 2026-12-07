@@ -62,7 +62,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         $this->messageBus = $messageBus;
     }
 
-    #[Route('/admin/api/fw/forms/{id}/submissions', name: 'fw_submissions_list', methods: ['GET'])]
+    #[Route('/admin/api/hive/forms/{id}/submissions', name: 'hive_submissions_list', methods: ['GET'])]
     public function list(string $id, Request $request): JsonResponse
     {
         $this->formAccess->isGranted($id, SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -98,7 +98,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         ]);
     }
 
-    #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_detail', methods: ['GET'])]
+    #[Route('/admin/api/hive/submissions/{uuid}', name: 'hive_submissions_detail', methods: ['GET'])]
     public function detail(string $uuid, Request $request): JsonResponse
     {
         $submission = $this->grantedSubmission($uuid, PermissionTypes::VIEW);
@@ -112,7 +112,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         ]);
     }
 
-    #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_update', methods: ['PUT'])]
+    #[Route('/admin/api/hive/submissions/{uuid}', name: 'hive_submissions_update', methods: ['PUT'])]
     public function update(string $uuid, Request $request): JsonResponse
     {
         $this->grantedSubmission($uuid, PermissionTypes::EDIT);
@@ -123,7 +123,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         return $this->detail($uuid, $request);
     }
 
-    #[Route('/admin/api/fw/submissions/{uuid}', name: 'fw_submissions_delete', methods: ['DELETE'])]
+    #[Route('/admin/api/hive/submissions/{uuid}', name: 'hive_submissions_delete', methods: ['DELETE'])]
     public function delete(string $uuid): JsonResponse
     {
         $this->grantedSubmission($uuid, PermissionTypes::DELETE);

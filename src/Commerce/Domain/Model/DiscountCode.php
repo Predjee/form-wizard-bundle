@@ -14,8 +14,8 @@ use Symfony\Component\Uid\Uuid;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_discount_codes')]
-#[ORM\UniqueConstraint(name: 'fw_discount_codes_code', columns: ['code'])]
+#[ORM\Table(name: 'hive_discount_codes')]
+#[ORM\UniqueConstraint(name: 'hive_discount_codes_code', columns: ['code'])]
 class DiscountCode
 {
     #[ORM\Id]

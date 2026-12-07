@@ -52,9 +52,9 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
         self::assertEquals($this->configsSent($fixture['form']), $this->configsStored($before), 'The fixture is not stored as sent.');
         $resultsBefore = $this->results($answers);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertResponseIsSuccessful();
-        $this->request('PUT', '/admin/api/fw/forms/' . $id, (string) $this->client->getResponse()->getContent());
+        $this->request('PUT', '/admin/api/hive/forms/' . $id, (string) $this->client->getResponse()->getContent());
         self::assertResponseIsSuccessful();
 
         self::assertSame($before, $this->definition());
@@ -94,12 +94,12 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
         self::assertIsArray($expected['steps'][0]['fields'][0] ?? null);
         $expected['steps'][0]['fields'][0]['label'] = 'Edited label';
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertResponseIsSuccessful();
         $body = $this->json();
         self::assertIsArray($body['steps'][0]['fields'][0] ?? null);
         $body['steps'][0]['fields'][0]['label'] = 'Edited label';
-        $this->request('PUT', '/admin/api/fw/forms/' . $id, $this->encode($body));
+        $this->request('PUT', '/admin/api/hive/forms/' . $id, $this->encode($body));
         self::assertResponseIsSuccessful();
 
         self::assertSame($expected, $this->definition());
@@ -112,7 +112,7 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         // A new form starts as a draft (FW-926); the website submit needs it online.
-        $this->request('POST', '/admin/api/fw/forms', $this->encode([
+        $this->request('POST', '/admin/api/hive/forms', $this->encode([
             ...$form,
             'status' => 'online',
         ]));

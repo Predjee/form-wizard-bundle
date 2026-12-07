@@ -21,7 +21,7 @@ final class FreshInstallSmokeTest extends SuluTestCase
     public function testAFormCreatedInTheAdminTakesASubmissionOnTheWebsite(): void
     {
         $admin = self::createAuthenticatedClient();
-        $admin->request('POST', '/admin/api/fw/forms', server: [
+        $admin->request('POST', '/admin/api/hive/forms', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode([
             'title' => 'Fresh install',

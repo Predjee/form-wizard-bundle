@@ -33,7 +33,7 @@ export default class TestMailToolbarAction extends AbstractFormToolbarAction {
     }
 
     this.setLoading(true);
-    fetch(`/admin/api/fw/forms/${id}/test-mail`, {
+    fetch(`/admin/api/hive/forms/${id}/test-mail`, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },

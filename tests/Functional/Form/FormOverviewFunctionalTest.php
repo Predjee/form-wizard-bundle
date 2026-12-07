@@ -93,7 +93,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
             'salesRegion' => 'eu',
         ]);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertSame(['businesses', 'eu'], [$this->json()['buyers'] ?? null, $this->json()['salesRegion'] ?? null]);
 
         $warnings = array_values(array_filter(
@@ -109,14 +109,14 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         $id = $this->createForm();
         $this->securityChecker()->deny(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id . '/overview');
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id . '/overview');
 
         self::assertResponseStatusCodeSame(403);
     }
 
     public function testAnUnknownFormIsNotFound(): void
     {
-        $this->client->request('GET', '/admin/api/fw/forms/00000000-0000-0000-0000-000000000000/overview');
+        $this->client->request('GET', '/admin/api/hive/forms/00000000-0000-0000-0000-000000000000/overview');
 
         self::assertResponseStatusCodeSame(404);
     }
@@ -127,7 +127,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
     private function createForm(array $settings = []): string
     {
         $this->client->disableReboot();
-        $this->client->request('POST', '/admin/api/fw/forms', server: [
+        $this->client->request('POST', '/admin/api/hive/forms', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode([
             'title' => 'Overview',
@@ -145,7 +145,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
      */
     private function overview(string $id): array
     {
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id . '/overview');
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id . '/overview');
         self::assertResponseIsSuccessful();
 
         return $this->json();

@@ -22,22 +22,22 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
         $this->createCodes();
         $this->securityChecker()->denyObject('form-a');
 
-        $this->request('GET', '/admin/api/fw/discount-codes');
+        $this->request('GET', '/admin/api/hive/discount-codes');
         self::assertResponseIsSuccessful();
-        self::assertSame(['EVERYWHERE', 'FORM-B'], $this->column('fw_discount_codes', 'code'));
+        self::assertSame(['EVERYWHERE', 'FORM-B'], $this->column('hive_discount_codes', 'code'));
 
-        $this->request('GET', '/admin/api/fw/discount-code-series');
+        $this->request('GET', '/admin/api/hive/discount-code-series');
         self::assertResponseIsSuccessful();
-        self::assertSame(['Series B'], $this->column('fw_discount_code_series', 'name'));
+        self::assertSame(['Series B'], $this->column('hive_discount_code_series', 'name'));
     }
 
     public function testWithoutFormPermissionsEveryCodeIsListed(): void
     {
         $this->createCodes();
 
-        $this->request('GET', '/admin/api/fw/discount-codes');
+        $this->request('GET', '/admin/api/hive/discount-codes');
 
-        self::assertSame(['EVERYWHERE', 'FORM-A', 'FORM-B'], $this->column('fw_discount_codes', 'code'));
+        self::assertSame(['EVERYWHERE', 'FORM-A', 'FORM-B'], $this->column('hive_discount_codes', 'code'));
     }
 
     #[DataProvider('formAEndpoints')]
@@ -56,14 +56,14 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
      */
     public static function formAEndpoints(): iterable
     {
-        yield 'code detail' => ['GET', '/admin/api/fw/discount-codes/code-a'];
-        yield 'code update' => ['PUT', '/admin/api/fw/discount-codes/code-a'];
-        yield 'code deletion' => ['DELETE', '/admin/api/fw/discount-codes/code-a'];
-        yield 'series detail' => ['GET', '/admin/api/fw/discount-code-series/series-a'];
-        yield 'series update' => ['PUT', '/admin/api/fw/discount-code-series/series-a'];
-        yield 'series deletion' => ['DELETE', '/admin/api/fw/discount-code-series/series-a'];
-        yield 'series codes' => ['GET', '/admin/api/fw/discount-codes?series=series-a'];
-        yield 'series download' => ['GET', '/admin/api/fw/discount-code-series/series-a/download'];
+        yield 'code detail' => ['GET', '/admin/api/hive/discount-codes/code-a'];
+        yield 'code update' => ['PUT', '/admin/api/hive/discount-codes/code-a'];
+        yield 'code deletion' => ['DELETE', '/admin/api/hive/discount-codes/code-a'];
+        yield 'series detail' => ['GET', '/admin/api/hive/discount-code-series/series-a'];
+        yield 'series update' => ['PUT', '/admin/api/hive/discount-code-series/series-a'];
+        yield 'series deletion' => ['DELETE', '/admin/api/hive/discount-code-series/series-a'];
+        yield 'series codes' => ['GET', '/admin/api/hive/discount-codes?series=series-a'];
+        yield 'series download' => ['GET', '/admin/api/hive/discount-code-series/series-a/download'];
     }
 
     public function testACodeCannotBeLimitedToADeniedForm(): void
@@ -71,7 +71,7 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
         $this->createCodes();
         $this->securityChecker()->denyObject('form-a');
 
-        $this->request('POST', '/admin/api/fw/discount-codes', [
+        $this->request('POST', '/admin/api/hive/discount-codes', [
             'code' => 'NEW',
             'type' => 'fixed',
             'value' => '5.00',
@@ -79,7 +79,7 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
 
-        $this->request('PUT', '/admin/api/fw/discount-codes/code-b', [
+        $this->request('PUT', '/admin/api/hive/discount-codes/code-b', [
             'code' => 'FORM-B',
             'type' => 'fixed',
             'value' => '5.00',
@@ -87,7 +87,7 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
 
-        $this->request('POST', '/admin/api/fw/discount-code-series', [
+        $this->request('POST', '/admin/api/hive/discount-code-series', [
             'name' => 'New',
             'type' => 'fixed',
             'value' => '5.00',
@@ -102,13 +102,13 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
         $this->createCodes();
         $this->securityChecker()->denyObject('form-a');
 
-        $this->request('GET', '/admin/api/fw/discount-codes/code-all');
+        $this->request('GET', '/admin/api/hive/discount-codes/code-all');
         self::assertResponseIsSuccessful();
 
-        $this->request('GET', '/admin/api/fw/discount-codes/code-b');
+        $this->request('GET', '/admin/api/hive/discount-codes/code-b');
         self::assertResponseIsSuccessful();
 
-        $this->request('GET', '/admin/api/fw/discount-code-series/series-b');
+        $this->request('GET', '/admin/api/hive/discount-code-series/series-b');
         self::assertResponseIsSuccessful();
     }
 

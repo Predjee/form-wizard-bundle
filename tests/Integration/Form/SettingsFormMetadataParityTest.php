@@ -43,7 +43,7 @@ use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 /**
  * ADR 016: the settings tabs built from sections match the XML they replaced (fixtures captured from
- * fw_form_details.xml, fw_form_email.xml and fw_form_payment.xml with the mail visitors applied). Since FW-945 the
+ * fw_form_details.xml, fw_form_email.xml and hive_form_payment.xml with the mail visitors applied). Since FW-945 the
  * webhooks are one card field instead of a block list; since FW-953 they are the last section of the settings tab and
  * the payment mails moved from the emails tab to the payment tab.
  */
@@ -56,9 +56,9 @@ final class SettingsFormMetadataParityTest extends TestCase
      */
     public static function tabs(): iterable
     {
-        yield 'settings' => ['fw_form_settings', 'settings.json'];
-        yield 'emails' => ['fw_form_emails', 'emails.json'];
-        yield 'payment' => ['fw_form_payment', 'payment.json'];
+        yield 'settings' => ['hive_form_settings', 'settings.json'];
+        yield 'emails' => ['hive_form_emails', 'emails.json'];
+        yield 'payment' => ['hive_form_payment', 'payment.json'];
     }
 
     #[DataProvider('tabs')]
@@ -71,7 +71,7 @@ final class SettingsFormMetadataParityTest extends TestCase
 
     public function testEveryFieldIsDisabledWhenItsSectionIsReadOnly(): void
     {
-        $settings = $this->loader(commerce: true)->getMetadata('fw_form_settings', 'en');
+        $settings = $this->loader(commerce: true)->getMetadata('hive_form_settings', 'en');
         self::assertInstanceOf(FormMetadata::class, $settings);
 
         self::assertSame(
@@ -82,7 +82,7 @@ final class SettingsFormMetadataParityTest extends TestCase
 
     public function testEverySectionIsHiddenWhenTheUserMayNotSeeIt(): void
     {
-        $settings = $this->loader(commerce: true)->getMetadata('fw_form_settings', 'en');
+        $settings = $this->loader(commerce: true)->getMetadata('hive_form_settings', 'en');
         self::assertInstanceOf(FormMetadata::class, $settings);
 
         self::assertSame(
@@ -93,16 +93,16 @@ final class SettingsFormMetadataParityTest extends TestCase
 
     public function testTheIntegrationsTabIsNoLongerServed(): void
     {
-        self::assertNull($this->loader(commerce: true)->getMetadata('fw_form_integrations', 'en'));
+        self::assertNull($this->loader(commerce: true)->getMetadata('hive_form_integrations', 'en'));
     }
 
     public function testWithoutCommerceNoPaymentPartIsLeft(): void
     {
         $loader = $this->loader(commerce: false);
 
-        self::assertNull($loader->getMetadata('fw_form_payment', 'en'));
+        self::assertNull($loader->getMetadata('hive_form_payment', 'en'));
 
-        $emails = $loader->getMetadata('fw_form_emails', 'en');
+        $emails = $loader->getMetadata('hive_form_emails', 'en');
         self::assertInstanceOf(FormMetadata::class, $emails);
         $names = array_keys($emails->getFlatFieldMetadata());
         self::assertArrayNotHasKey('payment_mails', $emails->getItems());
@@ -113,7 +113,7 @@ final class SettingsFormMetadataParityTest extends TestCase
 
     public function testTheSchemaKeepsTheTitleRequired(): void
     {
-        $settings = $this->loader(commerce: true)->getMetadata('fw_form_settings', 'en');
+        $settings = $this->loader(commerce: true)->getMetadata('hive_form_settings', 'en');
 
         self::assertInstanceOf(FormMetadata::class, $settings);
         self::assertContains('title', $settings->getSchema()->toJsonSchema()['required'] ?? []);

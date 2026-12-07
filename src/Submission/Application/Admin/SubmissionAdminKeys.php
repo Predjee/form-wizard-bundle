@@ -13,16 +13,16 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
  */
 final class SubmissionAdminKeys
 {
-    public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_submissions';
+    public const string SECURITY_CONTEXT = 'yiggle.hive.submissions';
 
     /**
      * An export moves personal data out of the admin in bulk, so viewing submissions does not imply it (ADR 006).
      */
-    public const string EXPORT_SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard_submissions_export';
+    public const string EXPORT_SECURITY_CONTEXT = 'yiggle.hive.submissions_export';
 
-    public const string RESOURCE_KEY = 'fw_submissions';
+    public const string RESOURCE_KEY = 'hive_submissions';
 
-    public const string LIST_KEY = 'fw_submissions_list';
+    public const string LIST_KEY = 'hive_submissions_list';
 
     /**
      * The inbox tab of a form; the `submission` attribute selects one submission.

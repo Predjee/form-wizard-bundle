@@ -168,7 +168,7 @@ Mails, exports, webhook payloads, the submission detail and the receipt page rea
 through `SubmissionReceipts`: the stored lines, or a recalculation from the current form for submissions placed
 before orders existed. `total_amount_cents` stays on the submission and equals the order total.
 
-The builder's field usage (`GET /admin/api/fw/forms/{id}/field-usage`) counts a form's orders through
+The builder's field usage (`GET /admin/api/hive/forms/{id}/field-usage`) counts a form's orders through
 `StoredReceiptsInterface::countForForm()`, 0 in core. Field types implementing `PriceAwareFieldTypeHandlerInterface`
 carry `priced="true"` on their `fw_builder` tag, and their settings panel notes that earlier orders keep their price.
 
@@ -183,7 +183,7 @@ carry `priced="true"` on their `fw_builder` tag, and their settings panel notes 
 `RefundingPaymentProviderInterface`. `RefundCalculator` works out the amount from the stored lines only: each item at
 what was paid for it after its share of the discount, units at cumulative shares so they add up to the line, and the
 refund that empties the order takes what is left, so all refunds add up to the paid total. `RefundRepository::reserve()`
-locks the order row (`SELECT … FOR UPDATE`) and stores the `Refund` (`fw_refunds`) before the provider is called;
+locks the order row (`SELECT … FOR UPDATE`) and stores the `Refund` (`hive_refunds`) before the provider is called;
 parallel requests wait for the lock, and the unique (order, idempotency key) makes a repeated dialog return the refund
 it already made. A provider that cannot be reached leaves the refund pending without a reference; `sync()`, run on
 every webhook for the payment, sends it again with the same key and refreshes pending refunds. A full refund made in
@@ -194,14 +194,14 @@ the provider's dashboard is recorded as a refund of whatever was left. Each conf
 **Invoices (FW-989).** `InvoiceIssuer` issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode is
 *on payment*, and a credit note on `OrderRefundedEvent`: for the whole invoice on a full refund, for the refunded
 lines only otherwise; it dispatches `InvoiceIssuedEvent` and
-`CreditNoteIssuedEvent`. `Invoice` (`fw_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate
+`CreditNoteIssuedEvent`. `Invoice` (`hive_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate
 and scheme. A unique key on (order, issue key) keeps a repeated webhook from issuing twice. Numbers come from
-`fw_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
+`hive_invoice_sequences`: `InvoiceNumberSequence` raises the row of the series and year inside the transaction that
 stores the document, so the row lock serialises parallel payments and a rollback gives the number back.
 `InvoiceRendererInterface` (`@api`) renders a document: `HtmlInvoiceRenderer` from the overridable template
 `@YiggleHive/commerce/invoice/invoice.html.twig`, and `PdfInvoiceRenderer` (dompdf with remote resources, PHP
 and JavaScript off) when `dompdf/dompdf` is installed. Customers open it through a signed link bound to invoice and
-order (`fw_wizard_invoice`, 30 days); editors through `fw_invoice_download` with per-form access.
+order (`fw_wizard_invoice`, 30 days); editors through `hive_invoice_download` with per-form access.
 
 `OrderPlacedEvent` follows the submission's created event. `PaymentStatusProcessor` changes the order in the same
 flush as the payment and the submission.
@@ -241,28 +241,28 @@ Commerce tables also exist when Commerce is off, so switching it on needs no mig
 
 ```mermaid
 erDiagram
-    fw_forms ||--o{ fw_steps : has
-    fw_steps ||--o{ fw_step_fields : places
-    fw_step_fields ||--|| fw_fields : configures
-    fw_forms ||--o{ fw_submission : receives
-    fw_submission ||--o{ fw_sent_notifications : "mail log"
-    fw_forms ||--o| fw_form_payment_settings : "Commerce"
-    fw_submission ||--o{ fw_submission_payment : "Commerce attempts"
-    fw_submission ||--o| fw_orders : "Commerce order"
-    fw_orders ||--|{ fw_order_lines : contains
-    fw_submission ||..o{ fw_webhook_attempts : "by submission_uuid"
+    hive_forms ||--o{ hive_steps : has
+    hive_steps ||--o{ hive_step_fields : places
+    hive_step_fields ||--|| hive_fields : configures
+    hive_forms ||--o{ hive_submission : receives
+    hive_submission ||--o{ hive_sent_notifications : "mail log"
+    hive_forms ||--o| hive_form_payment_settings : "Commerce"
+    hive_submission ||--o{ hive_submission_payment : "Commerce attempts"
+    hive_submission ||--o| hive_orders : "Commerce order"
+    hive_orders ||--|{ hive_order_lines : contains
+    hive_submission ||..o{ hive_webhook_attempts : "by submission_uuid"
 ```
 
 | Table | Holds |
 |-------|-------|
-| `fw_forms` | Form settings, locale, revision and webhooks (JSON). Replaceable entity, see [Own data](extending/own-data.md). |
-| `fw_steps`, `fw_step_fields`, `fw_fields` | Steps, the placement of a field on a step (width, order) and the field's configuration. |
-| `fw_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
-| `fw_sent_notifications` | One row per mail type per submission, which keeps mails idempotent: claimed before sending (`claimed_at`), `sent_at` set after. |
-| `fw_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
-| `fw_orders`, `fw_order_lines` | Commerce: the order of a submission with prices (state, currency, total) and its lines as the customer saw them: quantity, unit price, discount share, net, VAT, gross, the tax decision (category, rate, country, scheme) and where the price came from (field uuid, sub-field path, option value or discount code). Never recalculated. |
-| `fw_tax_rates` | Commerce: VAT rates administrators added per country and category with a start date (ADR 021). Only added, never changed. |
-| `fw_form_payment_settings`, `fw_submission_payment`, `fw_discount_codes`, `fw_discount_code_series` | Commerce: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
+| `hive_forms` | Form settings, locale, revision and webhooks (JSON). Replaceable entity, see [Own data](extending/own-data.md). |
+| `hive_steps`, `hive_step_fields`, `hive_fields` | Steps, the placement of a field on a step (width, order) and the field's configuration. |
+| `hive_submission` | Answers (`data`, JSON), status, total and currency, editor note and timestamps. Replaceable entity. |
+| `hive_sent_notifications` | One row per mail type per submission, which keeps mails idempotent: claimed before sending (`claimed_at`), `sent_at` set after. |
+| `hive_webhook_attempts` | The delivery log of every webhook attempt; references form and submission by UUID, without foreign keys. |
+| `hive_orders`, `hive_order_lines` | Commerce: the order of a submission with prices (state, currency, total) and its lines as the customer saw them: quantity, unit price, discount share, net, VAT, gross, the tax decision (category, rate, country, scheme) and where the price came from (field uuid, sub-field path, option value or discount code). Never recalculated. |
+| `hive_tax_rates` | Commerce: VAT rates administrators added per country and category with a start date (ADR 021). Only added, never changed. |
+| `hive_form_payment_settings`, `hive_submission_payment`, `hive_discount_codes`, `hive_discount_code_series` | Commerce: price settings per form, payment attempts, discount codes (which list their forms in JSON) and series of generated single-use codes, whose codes read their settings from the series. |
 
 Frontend assets follow the same contexts ([ADR 013](../adr/013-frontend-assets-per-context.md)). Admin settings
 screens are task-based tabs on Sulu form metadata and share the UI parts in `assets/admin/shared/ui/` with the builder

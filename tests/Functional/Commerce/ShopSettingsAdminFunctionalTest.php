@@ -22,7 +22,7 @@ use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
  */
 final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 {
-    private const string URI = '/admin/api/fw/shop-settings/shop';
+    private const string URI = '/admin/api/hive/shop-settings/shop';
 
     public function testBeforeTheFirstSaveTheDutchSellerChargingVatIsShown(): void
     {

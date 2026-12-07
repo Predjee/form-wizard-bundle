@@ -80,7 +80,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
     public function testTheAdminShowsTheSourcesOptionsAndNeverStoresThem(): void
     {
         $this->client->disableReboot();
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Workshops',
         ]);
         $form = $this->json();
@@ -100,14 +100,14 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
             ]],
         ]];
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $form['id'], $form);
+        $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], $form);
         self::assertResponseIsSuccessful();
         $field = $this->json()['steps'][0]['fields'][0];
         self::assertSame(['morning', 'evening'], array_column($field['options'], 'value'));
         self::assertSame(['25.00', '30.00'], array_column($field['options'], 'price'));
 
         $this->em->clear();
-        $stored = $this->em->getConnection()->fetchOne('SELECT config FROM fw_fields WHERE name = ?', ['session']);
+        $stored = $this->em->getConnection()->fetchOne('SELECT config FROM hive_fields WHERE name = ?', ['session']);
         self::assertIsString($stored);
         self::assertSame([
             'optionSource' => WorkshopOptionSource::KEY,

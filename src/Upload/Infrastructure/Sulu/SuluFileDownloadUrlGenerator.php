@@ -25,9 +25,9 @@ final readonly class SuluFileDownloadUrlGenerator implements FileDownloadUrlGene
         ];
 
         if ($origin !== null) {
-            return $origin . $this->urlGenerator->generate('fw_admin_submission_file', $parameters);
+            return $origin . $this->urlGenerator->generate('hive_admin_submission_file', $parameters);
         }
 
-        return $this->urlGenerator->generate('fw_admin_submission_file', $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
+        return $this->urlGenerator->generate('hive_admin_submission_file', $parameters, UrlGeneratorInterface::ABSOLUTE_URL);
     }
 }

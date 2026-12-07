@@ -5,7 +5,7 @@
 
 An existing form opens on its **Overview** tab. It only reads: every *Fix* and *Change* takes you to the tab where you
 change that part, and opens the right section there. You only see the parts your role allows; for example, the latest
-submissions need `VIEW` on `yiggle.dynamic_form_wizard_submissions`.
+submissions need `VIEW` on `yiggle.hive.submissions`.
 
 ## What it shows
 

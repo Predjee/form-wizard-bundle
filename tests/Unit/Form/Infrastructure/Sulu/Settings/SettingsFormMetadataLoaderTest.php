@@ -32,10 +32,10 @@ final class SettingsFormMetadataLoaderTest extends TestCase
 {
     public function testSectionsFollowTheirPositionWithHostSectionsInBetween(): void
     {
-        $form = $this->load('fw_form_settings', new CostCenterSection(), new WebhooksSection(new InMemoryWebhookAttempts()), new FormPrivacySection(), new FormGeneralSection(), new FormAdvancedSection(), new FormRegisteringSection(), new FormAfterSendingSection());
+        $form = $this->load('hive_form_settings', new CostCenterSection(), new WebhooksSection(new InMemoryWebhookAttempts()), new FormPrivacySection(), new FormGeneralSection(), new FormAdvancedSection(), new FormRegisteringSection(), new FormAfterSendingSection());
 
         self::assertInstanceOf(FormMetadata::class, $form);
-        self::assertSame('fw_form_settings', $form->getKey());
+        self::assertSame('hive_form_settings', $form->getKey());
         self::assertSame(
             ['general', 'registering', 'after_sending', 'privacy', 'advanced', 'webhooks', 'cost_center'],
             array_keys($form->getItems()),
@@ -44,7 +44,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
 
     public function testAnUnavailableSectionIsLeftOut(): void
     {
-        $form = $this->load('fw_form_settings', new FormPrivacySection(), new StubSection(available: false));
+        $form = $this->load('hive_form_settings', new FormPrivacySection(), new StubSection(available: false));
 
         self::assertInstanceOf(FormMetadata::class, $form);
         self::assertSame('yiggle_hive.form.settings.privacy.title', $form->getItems()['privacy']->getLabel('en'));
@@ -52,7 +52,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
 
     public function testATabWithoutAvailableSectionsFallsThroughToOtherLoaders(): void
     {
-        self::assertNull($this->load('fw_form_payment', new FormPrivacySection(), new StubSection(available: false, tab: 'payment')));
+        self::assertNull($this->load('hive_form_payment', new FormPrivacySection(), new StubSection(available: false, tab: 'payment')));
     }
 
     /**
@@ -60,10 +60,10 @@ final class SettingsFormMetadataLoaderTest extends TestCase
      */
     public static function otherKeys(): iterable
     {
-        yield 'add form' => ['fw_form_add'];
-        yield 'builder' => ['fw_form_steps'];
+        yield 'add form' => ['hive_form_add'];
+        yield 'builder' => ['hive_form_steps'];
         yield 'other bundle' => ['page'];
-        yield 'bare prefix' => ['fw_form_'];
+        yield 'bare prefix' => ['hive_form_'];
     }
 
     #[DataProvider('otherKeys')]
@@ -74,7 +74,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
 
     public function testAHostTabIsServedUnderItsOwnKey(): void
     {
-        $form = $this->load('fw_form_billing', new FormPrivacySection(), new StubSection(tab: 'billing'));
+        $form = $this->load('hive_form_billing', new FormPrivacySection(), new StubSection(tab: 'billing'));
 
         self::assertInstanceOf(FormMetadata::class, $form);
         self::assertSame(['privacy'], array_keys($form->getItems()));
@@ -82,7 +82,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
 
     public function testACollapsedSectionStartsWithItsToggleAndShowsItsFieldsOnlyWhileOpen(): void
     {
-        $form = $this->load('fw_form_settings', new FormPrivacySection(), new FormGeneralSection());
+        $form = $this->load('hive_form_settings', new FormPrivacySection(), new FormGeneralSection());
 
         self::assertInstanceOf(FormMetadata::class, $form);
         $privacy = $form->getItems()['privacy'];
@@ -101,7 +101,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
 
     public function testAnOpenSectionHasNoToggle(): void
     {
-        $form = $this->load('fw_form_settings', new FormGeneralSection());
+        $form = $this->load('hive_form_settings', new FormGeneralSection());
 
         self::assertInstanceOf(FormMetadata::class, $form);
         $types = array_map(static fn (FieldMetadata $field): string => $field->getType(), $form->getFlatFieldMetadata());
@@ -112,7 +112,7 @@ final class SettingsFormMetadataLoaderTest extends TestCase
     {
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage('Two settings sections on the "settings" tab are named "privacy"');
-        $this->load('fw_form_settings', new FormPrivacySection(), new StubSection());
+        $this->load('hive_form_settings', new FormPrivacySection(), new StubSection());
     }
 
     private function load(string $key, FormSettingsSectionInterface ...$sections): ?FormMetadata

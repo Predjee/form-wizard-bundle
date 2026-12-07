@@ -21,12 +21,12 @@ final class FormPageCacheInvalidationFunctionalTest extends FunctionalTestCase
     {
         $this->persistForm();
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . self::ID);
+        $this->client->request('GET', '/admin/api/hive/forms/' . self::ID);
         self::assertResponseIsSuccessful();
         $form = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($form);
 
-        $this->client->request('PUT', '/admin/api/fw/forms/' . self::ID, server: [
+        $this->client->request('PUT', '/admin/api/hive/forms/' . self::ID, server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode([
             ...$form,
@@ -35,27 +35,27 @@ final class FormPageCacheInvalidationFunctionalTest extends FunctionalTestCase
         ], \JSON_THROW_ON_ERROR));
         self::assertResponseIsSuccessful();
 
-        self::assertSame([['fw_forms', self::ID]], $this->cacheManager()->invalidatedReferences);
+        self::assertSame([['hive_forms', self::ID]], $this->cacheManager()->invalidatedReferences);
     }
 
     public function testTrashingAndRestoringTheFormClearItsPages(): void
     {
         $this->persistForm();
 
-        $this->client->request('DELETE', '/admin/api/fw/forms/' . self::ID);
+        $this->client->request('DELETE', '/admin/api/hive/forms/' . self::ID);
         self::assertResponseIsSuccessful();
-        self::assertSame([['fw_forms', self::ID]], $this->cacheManager()->invalidatedReferences);
+        self::assertSame([['hive_forms', self::ID]], $this->cacheManager()->invalidatedReferences);
 
         $trashItems = self::getContainer()->get(TrashItemRepositoryInterface::class);
         self::assertInstanceOf(TrashItemRepositoryInterface::class, $trashItems);
         $trashManager = self::getContainer()->get(TrashManagerInterface::class);
         self::assertInstanceOf(TrashManagerInterface::class, $trashManager);
         $trashManager->restore($trashItems->getOneBy([
-            'resourceKey' => 'fw_forms',
+            'resourceKey' => 'hive_forms',
             'resourceId' => self::ID,
         ]));
 
-        self::assertSame([['fw_forms', self::ID], ['fw_forms', self::ID]], $this->cacheManager()->invalidatedReferences);
+        self::assertSame([['hive_forms', self::ID], ['hive_forms', self::ID]], $this->cacheManager()->invalidatedReferences);
     }
 
     private function persistForm(): void

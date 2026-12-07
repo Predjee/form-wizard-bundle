@@ -20,7 +20,7 @@ function loadPlaces(formId) {
   if (cached && Date.now() - cached.at < MAX_AGE) {
     return cached.promise;
   }
-  const promise = fetch(`/admin/api/fw/forms/${encodeURIComponent(formId)}/option-places`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+  const promise = fetch(`/admin/api/hive/forms/${encodeURIComponent(formId)}/option-places`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then((response) => (response.ok ? response.json() : null))
     .catch(() => null);
   loaded.set(formId, { at: Date.now(), promise });

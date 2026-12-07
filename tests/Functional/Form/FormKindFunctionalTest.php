@@ -39,12 +39,12 @@ final class FormKindFunctionalTest extends FunctionalTestCase
             'label' => 'E-mail',
         ]];
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $form['id'], $form);
+        $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], $form);
         self::assertResponseIsSuccessful();
         $form = $this->json();
         self::assertSame('Who comes', $form['steps'][0]['title']);
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $form['id'], [
+        $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], [
             ...$form,
             'steps' => [[
                 'title' => 'Another step',
@@ -64,7 +64,7 @@ final class FormKindFunctionalTest extends FunctionalTestCase
             'label' => 'Remarks',
         ]];
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $form['id'], $form);
+        $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], $form);
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame($form['steps'][0]['id'], $this->json()['location']['step'] ?? null);
@@ -72,7 +72,7 @@ final class FormKindFunctionalTest extends FunctionalTestCase
 
     public function testAnUnknownKindIsRefused(): void
     {
-        $this->send('POST', '/admin/api/fw/forms?kind=uninstalled', [
+        $this->send('POST', '/admin/api/hive/forms?kind=uninstalled', [
             'title' => 'Nothing',
         ]);
 
@@ -82,7 +82,7 @@ final class FormKindFunctionalTest extends FunctionalTestCase
     public function testAFormWithoutKindIsTheBundlesOwn(): void
     {
         $this->client->disableReboot();
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Plain',
         ]);
         self::assertResponseIsSuccessful();
@@ -101,7 +101,7 @@ final class FormKindFunctionalTest extends FunctionalTestCase
     private function create(): array
     {
         $this->client->disableReboot();
-        $this->send('POST', '/admin/api/fw/forms?kind=' . WorkshopFormKind::KEY, [
+        $this->send('POST', '/admin/api/hive/forms?kind=' . WorkshopFormKind::KEY, [
             'title' => 'Workshop',
         ]);
         self::assertResponseIsSuccessful();

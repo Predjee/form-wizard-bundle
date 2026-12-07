@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
@@ -68,7 +69,7 @@ final class MySqlMigrationTest extends TestCase
             'open' => 'awaiting_payment',
             'pending-free' => 'submitted',
             'refunded' => 'completed',
-        ], $this->keyValue('SELECT uuid, status FROM fw_submission ORDER BY uuid'));
+        ], $this->keyValue('SELECT uuid, status FROM hive_submission ORDER BY uuid'));
         self::assertSame([
             'cancelled' => 'cancelled',
             'completed' => 'completed',
@@ -76,7 +77,7 @@ final class MySqlMigrationTest extends TestCase
             'failed' => 'failed',
             'open' => 'open',
             'refunded' => 'refunded',
-        ], $this->keyValue('SELECT submission_uuid, status FROM fw_submission_payment ORDER BY submission_uuid'));
+        ], $this->keyValue('SELECT submission_uuid, status FROM hive_submission_payment ORDER BY submission_uuid'));
         self::assertEquals([
             'form_uuid' => 'form',
             'payment_mode' => 'fixed',
@@ -85,23 +86,22 @@ final class MySqlMigrationTest extends TestCase
             'fixed_amount' => '12.50',
             'discount_codes_enabled' => 0,
             'show_receipt' => 1,
-        ], $this->connection->fetchAssociative('SELECT form_uuid, payment_mode, payment_provider, currency, fixed_amount, discount_codes_enabled, show_receipt FROM fw_form_payment_settings'));
-        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM fw_step_fields WHERE step_uuid = 'step' AND field_uuid = 'field'"));
+        ], $this->connection->fetchAssociative('SELECT form_uuid, payment_mode, payment_provider, currency, fixed_amount, discount_codes_enabled, show_receipt FROM hive_form_payment_settings'));
+        self::assertSame(1, (int) $this->connection->fetchOne("SELECT COUNT(*) FROM hive_step_fields WHERE step_uuid = 'step' AND field_uuid = 'field'"));
     }
 
     public function testV050DatabaseIsUpgradedWithoutChangingAnyRow(): void
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
-        $tables = MigrationDatabase::bundleTables($this->connection);
+        $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
         $before = MigrationDatabase::rows($this->connection, [...$tables, 're_references']);
 
         self::assertFalse(MigrationDatabase::baseline($this->connection), 'The baseline must skip a database that already has the bundle tables.');
-        MigrationDatabase::upgrade($this->connection);
-        MigrationDatabase::upgrade($this->connection);
+        MigrationDatabase::upgrade($this->connection, until: Version20261215120000::class);
+        MigrationDatabase::upgrade($this->connection, until: Version20261215120000::class);
 
-        self::assertSame([], $this->schemaDiff());
         $added = ['fw_discount_code_series', 'fw_invoice_sequences', 'fw_invoices', 'fw_order_lines', 'fw_orders', 'fw_refunds', 'fw_reservations', 'fw_shop_settings', 'fw_tax_rates'];
-        $after = MigrationDatabase::bundleTables($this->connection);
+        $after = MigrationDatabase::bundleTables($this->connection, 'fw_');
         sort($added);
         self::assertSame($tables, array_values(array_diff($after, $added)));
         self::assertSame($added, array_values(array_intersect($after, $added)));
@@ -124,6 +124,43 @@ final class MySqlMigrationTest extends TestCase
             ],
         ]));
         self::assertSame(Version20261202120000Test::expectedGrants(), Version20261202120000Test::grants($this->connection));
+    }
+
+    public function testV050DatabaseKeepsEveryRowAndGrantThroughTheRenameToHive(): void
+    {
+        MigrationDatabase::load($this->connection, MigrationDatabase::V050);
+        MigrationDatabase::upgrade($this->connection, until: Version20261215120000::class);
+        $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
+        $before = MigrationDatabase::rows($this->connection, $tables);
+        $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
+        $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
+
+        self::assertTrue(MigrationDatabase::run($this->connection, Version20261215120000::class));
+
+        self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
+        $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
+        self::assertSame($renamed, MigrationDatabase::bundleTables($this->connection));
+        self::assertSame(array_combine($renamed, $before), MigrationDatabase::rows($this->connection, $renamed));
+        self::assertSame([], $this->schemaDiff());
+        $contexts = [
+            'yiggle.dynamic_form_wizard_submissions_export' => 'yiggle.hive.submissions_export',
+            'yiggle.dynamic_form_wizard_submissions' => 'yiggle.hive.submissions',
+            'yiggle.dynamic_form_wizard_integrations' => 'yiggle.hive.integrations',
+            'yiggle.dynamic_form_wizard_payment' => 'yiggle.hive.payment',
+            'yiggle.dynamic_form_wizard' => 'yiggle.hive.forms',
+        ];
+        $expected = [];
+        foreach ($grants as $roleContext => $permissions) {
+            $expected[strtr($roleContext, $contexts)] = $permissions;
+        }
+        ksort($expected);
+        $after = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
+        ksort($after);
+        self::assertNotSame([], $expected);
+        self::assertSame($expected, $after);
+        self::assertSame(array_map(static fn (string $key): string => str_replace('fw_forms', 'hive_forms', $key), $references), $this->keyValue('SELECT id, resourceKey FROM re_references'));
+
+        self::assertFalse(MigrationDatabase::run($this->connection, Version20261215120000::class), 'A second run must be skipped.');
     }
 
     public function testRolesKeepAccessAfterThePermissionsPerTask(): void
@@ -216,7 +253,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * SQL that would bring the fw_ tables in line with the ORM mapping; empty when they match. Host tables are ignored.
+     * SQL that would bring the hive_ tables in line with the ORM mapping; empty when they match. Host tables are ignored.
      *
      * @return list<string>
      */
@@ -237,7 +274,7 @@ final class MySqlMigrationTest extends TestCase
         foreach ([$target, $current] as $schema) {
             foreach ($schema->getTables() as $table) {
                 $name = $table->getObjectName()->toString();
-                if (! str_starts_with($name, 'fw_')) {
+                if (! str_starts_with($name, 'hive_')) {
                     $schema->dropTable($name);
                 }
             }

@@ -53,7 +53,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
         memory_reset_peak_usage();
         $baseline = memory_get_usage();
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . self::FORM . '/submissions.csv');
+        $this->client->request('GET', '/admin/api/hive/forms/' . self::FORM . '/submissions.csv');
 
         $peak = memory_get_peak_usage() - $baseline;
         self::assertResponseIsSuccessful();
@@ -105,7 +105,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
             for ($i = 0; $i < self::SUBMISSIONS; ++$i) {
                 $uuid = Uuid::v4()->toRfc4122();
                 $createdAt = $start->modify(\sprintf('+%d seconds', intdiv($i, 7)));
-                $connection->insert('fw_submission', [
+                $connection->insert('hive_submission', [
                     'uuid' => $uuid,
                     'form_uuid' => self::FORM,
                     'data' => json_encode([
@@ -119,7 +119,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
                     'currency' => 'EUR',
                 ]);
                 foreach ([PaymentStatus::Failed, PaymentStatus::Completed] as $attempt => $status) {
-                    $connection->insert('fw_submission_payment', [
+                    $connection->insert('hive_submission_payment', [
                         'id' => Uuid::v4()->toRfc4122(),
                         'submission_uuid' => $uuid,
                         'amount_cents' => 1000,

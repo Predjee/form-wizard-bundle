@@ -116,14 +116,14 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         $submission = $this->em->getRepository(WizardSubmission::class)->findAll()[0];
         $file = FileReference::listFrom($submission->getData()['documents']['doc'])[0];
 
-        $this->client->request('GET', sprintf('/admin/api/fw/submissions/%s/files/%s', $submission->getUuid(), $file->id));
+        $this->client->request('GET', sprintf('/admin/api/hive/submissions/%s/files/%s', $submission->getUuid(), $file->id));
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('Content-Type', 'application/octet-stream');
         self::assertStringContainsString('attachment; filename=medical.pdf', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
         self::assertStringStartsWith('%PDF', (string) $this->client->getInternalResponse()->getContent());
 
         $this->expectOutputRegex('/NotFoundHttpException/');
-        $this->client->request('GET', sprintf('/admin/api/fw/submissions/%s/files/%s', $submission->getUuid(), str_repeat('a', 32)));
+        $this->client->request('GET', sprintf('/admin/api/hive/submissions/%s/files/%s', $submission->getUuid(), str_repeat('a', 32)));
         self::assertResponseStatusCodeSame(404);
     }
 

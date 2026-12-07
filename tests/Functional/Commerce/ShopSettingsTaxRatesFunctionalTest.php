@@ -22,7 +22,7 @@ use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
  */
 final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
 {
-    private const string SETTINGS = '/admin/api/fw/shop-settings/shop';
+    private const string SETTINGS = '/admin/api/hive/shop-settings/shop';
 
     private const string URI = self::SETTINGS . '/tax-rates';
 
@@ -239,7 +239,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
      */
     private function shopWarnings(string $formId): array
     {
-        $this->send('GET', '/admin/api/fw/forms/' . $formId . '/overview');
+        $this->send('GET', '/admin/api/hive/forms/' . $formId . '/overview');
         self::assertResponseIsSuccessful();
         $warnings = $this->json()['warnings'];
         self::assertIsArray($warnings);
@@ -252,7 +252,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
      */
     private function createForm(array $settings = []): string
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Shop setup',
             ...$settings,
         ]);

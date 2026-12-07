@@ -71,17 +71,17 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
             'paymentFailedText' => 'Please try again.',
         ];
 
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Paid',
         ]);
         $form = $this->json();
         $id = $form['id'];
         self::assertIsString($id);
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, array_replace($form, $payment));
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, array_replace($form, $payment));
         self::assertResponseIsSuccessful();
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         $stored = $this->json();
         foreach ($payment as $key => $value) {
             $actual = $key === 'fixedAmount' ? (float) $stored[$key] : $stored[$key];

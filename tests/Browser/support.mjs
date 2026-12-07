@@ -15,7 +15,7 @@ export async function logInToAdmin(page) {
 
 /** Creates a published form with one required text field per step and returns its id. */
 export async function createForm(page, title, stepFields) {
-  const response = await page.request.post('/admin/api/fw/forms', {
+  const response = await page.request.post('/admin/api/hive/forms', {
     data: {
       title,
       published: true,
@@ -34,7 +34,7 @@ export async function createForm(page, title, stepFields) {
 
 /** Creates a published one-step form with a priced choice shown as radio buttons and returns its id. */
 export async function createPricedForm(page, title, options) {
-  const response = await page.request.post('/admin/api/fw/forms', {
+  const response = await page.request.post('/admin/api/hive/forms', {
     data: {
       title,
       published: true,
@@ -61,7 +61,7 @@ export async function createPricedForm(page, title, options) {
 
 /** The form as the admin API returns it. */
 export async function fetchForm(page, id) {
-  const response = await page.request.get(`/admin/api/fw/forms/${id}`);
+  const response = await page.request.get(`/admin/api/hive/forms/${id}`);
   expect(response.ok(), await response.text()).toBeTruthy();
 
   return response.json();

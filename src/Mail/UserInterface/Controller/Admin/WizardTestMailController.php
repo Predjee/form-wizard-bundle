@@ -28,7 +28,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
  *
  * @internal
  */
-#[Route('/admin/api/fw/forms/{id}/test-mail', name: 'fw_admin_test_mail', methods: ['POST'])]
+#[Route('/admin/api/hive/forms/{id}/test-mail', name: 'hive_admin_test_mail', methods: ['POST'])]
 final class WizardTestMailController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(

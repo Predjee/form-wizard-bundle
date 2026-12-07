@@ -9,7 +9,7 @@ Accepted (2026-12-03)
 A page that embeds a form block is rendered by `WizardContentController`, which extends Sulu's `ContentController`.
 Sulu sets the page's shared cache headers from the template's cache lifetime (`CacheLifetimeEnhancer`), and its
 content resolver tags the page with the uuid of every resource it references, so also the form's uuid under the
-resource key `fw_forms`.
+resource key `hive_forms`.
 
 Before 1.0 nothing cleared that tag. A form that was edited, taken offline or trashed stayed in Symfony HttpCache or
 Varnish for the template's whole cache lifetime. Whether a form page was cached at all depended on whether the request
@@ -40,7 +40,7 @@ time and cannot be announced by an event: the closing date (*open until*) and pl
 5. **Changes clear the page.** `ModifyWizardFormMessageHandler` (every save, including status and settings),
    `RemoveWizardFormMessageHandler` (trash) and `WizardFormTrashItemHandler::restore` call
    `FormPageCacheInvalidatorInterface::invalidate()`. The Sulu implementation `SuluFormPageCacheInvalidator` calls
-   `CacheManagerInterface::invalidateReference('fw_forms', $uuid)` on `sulu_http_cache.cache_manager`, as Sulu's own
+   `CacheManagerInterface::invalidateReference('hive_forms', $uuid)` on `sulu_http_cache.cache_manager`, as Sulu's own
    bundles do for their resources. Sulu defines that service only when a proxy client is configured; without one the
    invalidator does nothing. FOSHttpCache sends the queued invalidations after the response, so after the bus has
    flushed.

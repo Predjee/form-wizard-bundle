@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
  * The form settings tabs that sections can be placed on. Each tab is served under the Sulu form key
- * `fw_form_<tab>`.
+ * `hive_form_<tab>`.
  *
  * @api
  */
@@ -23,7 +23,7 @@ final class FormSettingsTab
      */
     public const string INTEGRATIONS = 'integrations';
 
-    private const string FORM_KEY_PREFIX = 'fw_form_';
+    private const string FORM_KEY_PREFIX = 'hive_form_';
 
     private function __construct()
     {

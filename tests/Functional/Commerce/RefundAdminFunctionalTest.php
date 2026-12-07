@@ -27,7 +27,7 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
 {
     use PaidRefundSubmission;
 
-    private const string ENDPOINT = '/admin/api/fw/submissions/refund-submission/refund';
+    private const string ENDPOINT = '/admin/api/hive/submissions/refund-submission/refund';
 
     protected function setUp(): void
     {
@@ -294,7 +294,7 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
      */
     private function moneySection(): array
     {
-        $detail = $this->request('GET', '/admin/api/fw/submissions/refund-submission');
+        $detail = $this->request('GET', '/admin/api/hive/submissions/refund-submission');
         self::assertResponseIsSuccessful();
         $money = array_column($detail['sections'], null, 'type')['money'] ?? null;
         self::assertIsArray($money);

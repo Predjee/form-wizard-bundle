@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_form_payment_settings')]
+#[ORM\Table(name: 'hive_form_payment_settings')]
 class FormPaymentSettings
 {
     public function __construct(

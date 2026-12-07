@@ -24,7 +24,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Form\Domain\Model\BaseWizardForm;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_forms')] // keep the bundle table, add your columns to it
+#[ORM\Table(name: 'hive_forms')] // keep the bundle table, add your columns to it
 class WizardForm extends BaseWizardForm
 {
     #[ORM\Column(name: 'cost_center', length: 32, nullable: true)]
@@ -35,7 +35,7 @@ class WizardForm extends BaseWizardForm
 }
 ```
 
-Submissions work the same way with `Submission\Domain\Model\BaseWizardSubmission` and table `fw_submission`.
+Submissions work the same way with `Submission\Domain\Model\BaseWizardSubmission` and table `hive_submission`.
 
 ```yaml
 # config/packages/yiggle_hive.yaml
@@ -118,7 +118,7 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
   tab. **`payloadKeys()`** lists the top-level admin payload keys the section reads and writes. Both are static: the
   container build fails, naming both services, when two sections share a key or a payload key.
 - **`tab()`** is `FormSettingsTab::SETTINGS`, `EMAILS` or `PAYMENT` (`INTEGRATIONS` is deprecated and no longer shown), or a key of your own: a tab `billing` is served
-  as the Sulu form `fw_form_billing` for a form view you add in your own `Admin` class.
+  as the Sulu form `hive_form_billing` for a form view you add in your own `Admin` class.
 - **`position()`** orders the sections of a tab. The bundle's use steps of 100 (*Settings*: general 100,
   registering 200, after sending 300, privacy 400, advanced 500, connections 600; *Emails*: admin mail 100, customer
   mail 200, sender 300, branding 400; *Payment*: payment 100, texts 200, payment mails 250, discount codes 300).
@@ -184,7 +184,7 @@ section's `write()` sees the payload. Do not give a field of your own a name wit
 return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_hive.admin.settings_section`
 lists the service ids.
 
-Host XML with the keys `fw_form_settings`, `fw_form_emails`, or `fw_form_payment` is not read: the bundle's loader
+Host XML with the keys `hive_form_settings`, `hive_form_emails`, or `hive_form_payment` is not read: the bundle's loader
 answers those keys before Sulu's XML loader. The bundle tests run this setup in
 `tests/Kernel/ExtendedModelTestKernel.php`.
 
@@ -194,8 +194,8 @@ Add values to the forms list with a `Form\Application\Admin\WizardFormListColumn
 submissions list response with a `Submission\Application\Admin\SubmissionListColumnInterface` service (both
 autoconfigured). The submissions hook gets a whole page at once, so it can load its data in one query; it returns the
 fields per submission uuid. The *Submissions* tab is an inbox, not a table, so those fields arrive in the response of
-`GET /admin/api/fw/forms/{id}/submissions` but are not shown as columns. On the forms list, show a value as a column
-by decorating the bundle's list service (key `fw_forms_list`; `bin/console debug:container
+`GET /admin/api/hive/forms/{id}/submissions` but are not shown as columns. On the forms list, show a value as a column
+by decorating the bundle's list service (key `hive_forms_list`; `bin/console debug:container
 --tag=yiggle_hive.admin.list` lists the service ids) and adding it after the bundle's columns:
 
 ```php
@@ -210,7 +210,7 @@ final readonly class CostCenterFormsList implements AdminListInterface
 
     public static function key(): string
     {
-        return 'fw_forms_list';
+        return 'hive_forms_list';
     }
 
     public function build(AdminListBuilder $list): void
@@ -226,7 +226,7 @@ final readonly class CostCenterFormsList implements AdminListInterface
 `filterOptions([...])` change that. `entityField()` only matters on the forms list, which reads the form entity with
 Sulu's list builder; the other lists get their values from the column hooks above.
 
-Every admin list and every admin form that is not a settings tab (`fw_form_add`, `fw_discount_code_details`) is a
+Every admin list and every admin form that is not a settings tab (`hive_form_add`, `hive_discount_code_details`) is a
 service implementing `AdminListInterface` or `AdminFormInterface` (`Form\Application\Admin\Metadata`); replace or
 extend one the same way. Host list or form XML with a bundle key is not read: the bundle's loaders answer first.
 

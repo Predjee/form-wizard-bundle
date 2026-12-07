@@ -27,7 +27,7 @@ use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
  *
  * @internal
  */
-#[Route('/admin/api/fw/forms/{id}/preview-link', name: 'fw_admin_form_preview_link', methods: ['GET'])]
+#[Route('/admin/api/hive/forms/{id}/preview-link', name: 'hive_admin_form_preview_link', methods: ['GET'])]
 final class FormPreviewLinkController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(

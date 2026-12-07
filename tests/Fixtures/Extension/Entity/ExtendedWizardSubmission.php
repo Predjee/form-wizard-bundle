@@ -11,7 +11,7 @@ use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
  * A host submission entity with one extra column, as documented in docs/developer/extending/own-data.md.
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_submission')]
+#[ORM\Table(name: 'hive_submission')]
 class ExtendedWizardSubmission extends BaseWizardSubmission
 {
     #[ORM\Column(name: 'external_reference', length: 64, nullable: true)]

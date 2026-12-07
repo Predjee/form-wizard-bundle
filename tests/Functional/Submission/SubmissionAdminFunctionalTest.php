@@ -22,21 +22,21 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $this->createForm();
 
-        $this->client->request('GET', '/admin/api/fw/forms/walk/submissions?page=1&limit=2');
+        $this->client->request('GET', '/admin/api/hive/forms/walk/submissions?page=1&limit=2');
 
         self::assertResponseIsSuccessful();
         $data = $this->json();
         self::assertSame(3, $data['total']);
         self::assertSame(2, $data['pages']);
-        $rows = $data['_embedded']['fw_submissions'];
+        $rows = $data['_embedded']['hive_submissions'];
         self::assertSame(['open', 'unsent'], array_column($rows, 'id'));
         self::assertSame('open@example.test', $rows[0]['email']);
         self::assertSame('€ 10,00', $rows[0]['total']);
         self::assertSame('Not paid', $rows[0]['confirmation']);
         self::assertSame('Not sent yet', $rows[1]['confirmation']);
 
-        $this->client->request('GET', '/admin/api/fw/forms/walk/submissions?page=2&limit=2');
-        $rows = $this->json()['_embedded']['fw_submissions'];
+        $this->client->request('GET', '/admin/api/hive/forms/walk/submissions?page=2&limit=2');
+        $rows = $this->json()['_embedded']['hive_submissions'];
         self::assertSame(['sent'], array_column($rows, 'id'));
         self::assertStringStartsWith('Sent ', (string) $rows[0]['confirmation']);
     }
@@ -45,9 +45,9 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
     {
         $this->createForm();
 
-        $this->client->request('GET', '/admin/api/fw/forms/walk/submissions?search=unsent%40example');
+        $this->client->request('GET', '/admin/api/hive/forms/walk/submissions?search=unsent%40example');
 
-        self::assertSame(['unsent'], array_column($this->json()['_embedded']['fw_submissions'], 'id'));
+        self::assertSame(['unsent'], array_column($this->json()['_embedded']['hive_submissions'], 'id'));
     }
 
     public function testNeverSentConfirmationSendsAllMailsOnce(): void
@@ -55,7 +55,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $this->createForm();
 
-        $this->client->request('POST', '/admin/api/fw/submissions/unsent/resend-confirmation');
+        $this->client->request('POST', '/admin/api/hive/submissions/unsent/resend-confirmation');
 
         self::assertResponseIsSuccessful();
         self::assertSame('sent_all', $this->json()['result']);
@@ -74,7 +74,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $this->createForm();
 
-        $this->client->request('POST', '/admin/api/fw/submissions/sent/resend-confirmation');
+        $this->client->request('POST', '/admin/api/hive/submissions/sent/resend-confirmation');
 
         self::assertResponseIsSuccessful();
         self::assertSame('sent_to_customer', $this->json()['result']);
@@ -89,7 +89,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $this->createForm();
 
-        $this->client->request('POST', '/admin/api/fw/submissions/open/resend-confirmation');
+        $this->client->request('POST', '/admin/api/hive/submissions/open/resend-confirmation');
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('not_finished', $this->json()['result']);

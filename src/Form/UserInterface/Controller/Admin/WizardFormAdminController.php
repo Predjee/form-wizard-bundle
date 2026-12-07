@@ -49,7 +49,7 @@ use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
  *
  * @internal
  */
-#[Route('/admin/api/fw/forms')]
+#[Route('/admin/api/hive/forms')]
 final class WizardFormAdminController extends AbstractController implements SecuredControllerInterface
 {
     use HandlesSynchronously;
@@ -80,7 +80,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     /**
      * Lists the forms of one kind (`?kind=`), the bundle's own forms by default (FW-992).
      */
-    #[Route('', name: 'fw_forms_list', methods: ['GET'])]
+    #[Route('', name: 'hive_forms_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
         $kind = $request->query->getString('kind', DefaultFormKind::KEY);
@@ -107,7 +107,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
 
         $representation = new PaginatedRepresentation(
             array_map($this->withColumns(...), $listBuilder->execute()),
-            'fw_forms',
+            'hive_forms',
             (int) $listBuilder->getCurrentPage(),
             (int) $listBuilder->getLimit(),
             $listBuilder->count(),
@@ -119,7 +119,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     /**
      * Named for SuluSecurityListener to map POST requests to the ADD permission.
      */
-    #[Route('', name: 'fw_forms_create', methods: ['POST'])]
+    #[Route('', name: 'hive_forms_create', methods: ['POST'])]
     public function postAction(Request $request, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
         try {
@@ -131,7 +131,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         return $this->json($this->resource($form), 201);
     }
 
-    #[Route('/{id}', name: 'fw_forms_detail', methods: ['GET'])]
+    #[Route('/{id}', name: 'hive_forms_detail', methods: ['GET'])]
     public function getOne(string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();
@@ -145,7 +145,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         return $this->json($this->resource($form));
     }
 
-    #[Route('/{id}', name: 'fw_forms_update', methods: ['PUT'])]
+    #[Route('/{id}', name: 'hive_forms_update', methods: ['PUT'])]
     public function update(Request $request, string $id, #[MapRequestPayload] WizardFormAggregateInput $input): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT) || throw new AccessDeniedHttpException();
@@ -168,7 +168,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
      * A form still embedded in pages answers 409 with Sulu's referencing resources payload, which the admin turns into
      * its "delete anyway?" dialog; that dialog repeats the request with `force=true` (ADR 004).
      */
-    #[Route('/{id}', name: 'fw_forms_delete', methods: ['DELETE'])]
+    #[Route('/{id}', name: 'hive_forms_delete', methods: ['DELETE'])]
     public function delete(Request $request, string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::DELETE) || throw new AccessDeniedHttpException();

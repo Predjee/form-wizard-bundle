@@ -38,7 +38,7 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
         $this->em->persist($code);
         $this->em->flush();
 
-        $this->client->request('DELETE', '/admin/api/fw/discount-codes/' . $code->getUuid());
+        $this->client->request('DELETE', '/admin/api/hive/discount-codes/' . $code->getUuid());
 
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $activity = $this->onlyActivity();
@@ -58,7 +58,7 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
         $this->em->persist($series->newCode('MEMBER-2'));
         $this->em->flush();
 
-        $this->client->request('DELETE', '/admin/api/fw/discount-code-series/' . $series->getUuid());
+        $this->client->request('DELETE', '/admin/api/hive/discount-code-series/' . $series->getUuid());
 
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $activity = $this->onlyActivity();
@@ -98,7 +98,7 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
             }
         });
 
-        $this->client->request('DELETE', '/admin/api/fw/processing/failed-messages/42');
+        $this->client->request('DELETE', '/admin/api/hive/processing/failed-messages/42');
 
         self::assertResponseStatusCodeSame(Response::HTTP_NO_CONTENT);
         $activity = $this->onlyActivity();
@@ -112,7 +112,7 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
     {
         $this->expectOutputRegex('/NotFoundHttpException/');
 
-        $this->client->request('DELETE', '/admin/api/fw/processing/failed-messages/unknown');
+        $this->client->request('DELETE', '/admin/api/hive/processing/failed-messages/unknown');
 
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
         self::assertSame([], $this->collector()->collected);

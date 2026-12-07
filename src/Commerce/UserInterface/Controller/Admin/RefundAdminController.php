@@ -67,7 +67,7 @@ final class RefundAdminController extends AbstractController
         $this->messageBus = $messageBus;
     }
 
-    #[Route('/admin/api/fw/submissions/{uuid}/refund', name: 'fw_refund_options', methods: ['GET'])]
+    #[Route('/admin/api/hive/submissions/{uuid}/refund', name: 'hive_refund_options', methods: ['GET'])]
     public function options(string $uuid, Request $request): JsonResponse
     {
         $order = $this->refundableOrder($uuid);
@@ -91,7 +91,7 @@ final class RefundAdminController extends AbstractController
         ]);
     }
 
-    #[Route('/admin/api/fw/submissions/{uuid}/refund/preview', name: 'fw_refund_preview', methods: ['GET'])]
+    #[Route('/admin/api/hive/submissions/{uuid}/refund/preview', name: 'hive_refund_preview', methods: ['GET'])]
     public function preview(string $uuid, Request $request): JsonResponse
     {
         $order = $this->refundableOrder($uuid);
@@ -116,7 +116,7 @@ final class RefundAdminController extends AbstractController
         ]);
     }
 
-    #[Route('/admin/api/fw/submissions/{uuid}/refund', name: 'fw_refund', methods: ['POST'])]
+    #[Route('/admin/api/hive/submissions/{uuid}/refund', name: 'hive_refund', methods: ['POST'])]
     public function refund(string $uuid, Request $request): JsonResponse
     {
         $order = $this->refundableOrder($uuid);

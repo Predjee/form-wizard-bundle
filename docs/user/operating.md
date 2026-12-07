@@ -5,7 +5,7 @@
 
 ## Monitoring
 
-Open *Yiggle Form Wizard > Processing* (needs `VIEW` on `yiggle.dynamic_form_wizard_processing`). The screen is meant
+Open *Yiggle Form Wizard > Processing* (needs `VIEW` on `yiggle.hive.processing`). The screen is meant
 for developers and hosting support, uses technical terms and shows no answers or e-mail addresses. The **Overview**
 refreshes every 30 seconds and shows one status per signal:
 
@@ -43,7 +43,7 @@ number of retries and the error.
 
 A mail that was already sent is never sent twice, so retrying is always safe. Fix the cause first (see below), then
 retry. **Missing confirmation** lists the submissions without a confirmation; with `EDIT` on
-`yiggle.dynamic_form_wizard_submissions` you can **Send confirmation again** from there.
+`yiggle.hive.submissions` you can **Send confirmation again** from there.
 
 From the command line:
 
@@ -141,12 +141,12 @@ your hosting setup. Go through this list before you go live.
 
    | Permission | Covers |
    |------------|--------|
-   | `yiggle.dynamic_form_wizard` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
-   | `yiggle.dynamic_form_wizard_integrations` | The *Connections* section on *Settings*: webhooks, their deliveries, test messages and secrets. |
-   | `yiggle.dynamic_form_wizard_payment` | The *Payment* tab, discount codes and series of codes (only with payments enabled). |
-   | `yiggle.dynamic_form_wizard_submissions` | Submissions and their answers, file downloads, resent confirmations. |
-   | `yiggle.dynamic_form_wizard_submissions_export` | Exporting submissions, which takes personal data out of the admin in bulk. |
-   | `yiggle.dynamic_form_wizard_processing` | The processing dashboard. |
+   | `yiggle.hive.forms` | Forms: *Steps & fields*, *Settings* and *Emails*. Add and edit allow test mails. |
+   | `yiggle.hive.integrations` | The *Connections* section on *Settings*: webhooks, their deliveries, test messages and secrets. |
+   | `yiggle.hive.payment` | The *Payment* tab, discount codes and series of codes (only with payments enabled). |
+   | `yiggle.hive.submissions` | Submissions and their answers, file downloads, resent confirmations. |
+   | `yiggle.hive.submissions_export` | Exporting submissions, which takes personal data out of the admin in bulk. |
+   | `yiggle.hive.processing` | The processing dashboard. |
 
    Integrations and payment also need view on forms. With view but not edit, a tab opens read-only: fields are
    greyed out and there is no *Save*. Without view on integrations, *Connections* is left out of *Settings* and webhook secrets never reach the browser.

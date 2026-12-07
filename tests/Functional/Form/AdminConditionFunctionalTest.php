@@ -31,7 +31,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
         $created = $this->json();
-        $this->client->request('GET', '/admin/api/fw/forms/' . $created['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $created['id']);
         $form = $this->json();
 
         self::assertNull($form['steps'][0]['fields'][0]['conditions']);
@@ -179,7 +179,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         $this->post($payload);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $form = $this->json();
 
         self::assertNull($form['receivers'][0]['conditions']);
@@ -201,7 +201,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         $this->post($payload);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $form = $this->json();
 
         self::assertTrue($form['failedMailEnabled']);
@@ -225,7 +225,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         $this->post($payload);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $form = $this->json();
 
         self::assertSame('#ff6600', $form['mailBrandColor']);
@@ -309,7 +309,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
 
         $this->post($payload);
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $this->client->request('GET', '/admin/api/fw/forms/' . $this->json()['id']);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $this->json()['id']);
         $rowFields = $this->json()['steps'][0]['fields'][2]['rowFields'];
 
         self::assertArrayNotHasKey('conditions', $rowFields[0]['options'][0]);
@@ -378,7 +378,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
     private function post(array $payload): void
     {
         $this->client->disableReboot();
-        $this->client->request('POST', '/admin/api/fw/forms', server: [
+        $this->client->request('POST', '/admin/api/hive/forms', server: [
             'CONTENT_TYPE' => 'application/json',
         ], content: json_encode($payload, \JSON_THROW_ON_ERROR));
     }

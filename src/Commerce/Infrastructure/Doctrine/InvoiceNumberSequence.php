@@ -9,7 +9,7 @@ use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 /**
- * Gap-free numbers per series and year in `fw_invoice_sequences`. Raising the counter takes the row lock first, so
+ * Gap-free numbers per series and year in `hive_invoice_sequences`. Raising the counter takes the row lock first, so
  * a second transaction waits until the first commits or rolls back; a rollback gives the number back.
  *
  * @internal
@@ -35,7 +35,7 @@ final readonly class InvoiceNumberSequence
             }
             try {
                 $this->connection->executeStatement(
-                    'INSERT INTO fw_invoice_sequences (series, number_year, last_number) VALUES (?, ?, 0)',
+                    'INSERT INTO hive_invoice_sequences (series, number_year, last_number) VALUES (?, ?, 0)',
                     [$series, $year],
                 );
 
@@ -55,7 +55,7 @@ final readonly class InvoiceNumberSequence
             throw new \LogicException('An invoice number is only taken inside the transaction that stores the invoice.');
         }
         $updated = $this->connection->executeStatement(
-            'UPDATE fw_invoice_sequences SET last_number = last_number + 1 WHERE series = ? AND number_year = ?',
+            'UPDATE hive_invoice_sequences SET last_number = last_number + 1 WHERE series = ? AND number_year = ?',
             [$series, $year],
         );
         if ($updated !== 1) {
@@ -63,7 +63,7 @@ final readonly class InvoiceNumberSequence
         }
 
         return (int) $this->connection->fetchOne(
-            'SELECT last_number FROM fw_invoice_sequences WHERE series = ? AND number_year = ?',
+            'SELECT last_number FROM hive_invoice_sequences WHERE series = ? AND number_year = ?',
             [$series, $year],
         );
     }
@@ -71,7 +71,7 @@ final readonly class InvoiceNumberSequence
     private function exists(string $series, int $year): bool
     {
         return $this->connection->fetchOne(
-            'SELECT 1 FROM fw_invoice_sequences WHERE series = ? AND number_year = ?',
+            'SELECT 1 FROM hive_invoice_sequences WHERE series = ? AND number_year = ?',
             [$series, $year],
         ) !== false;
     }

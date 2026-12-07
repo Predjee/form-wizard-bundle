@@ -24,7 +24,7 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
  *
  * @internal
  */
-#[Route('/admin/api/fw/submissions/{submission}/files/{file}', name: 'fw_admin_submission_file', requirements: [
+#[Route('/admin/api/hive/submissions/{submission}/files/{file}', name: 'hive_admin_submission_file', requirements: [
     'file' => '[a-f0-9]{32}',
 ], methods: ['GET'])]
 final class SubmissionFileDownloadController extends AbstractController implements SecuredControllerInterface

@@ -66,7 +66,7 @@ final readonly class ShopSettingsForm implements AdminFormInterface
         $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
             ->help(self::LABEL . 'vat.check_vat_numbers_info')
             ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
-        $vat->field('taxRates', 'fw_tax_rates')
+        $vat->field('taxRates', 'hive_tax_rates')
             ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
 
         $invoices = $form->section(ShopSettingsSummaries::INVOICES)

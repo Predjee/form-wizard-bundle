@@ -36,7 +36,7 @@ final class DiscountCodeIssuerTest extends IntegrationTestCase
         $this->em->flush();
         $this->em->clear();
 
-        $stored = $this->em->getConnection()->fetchFirstColumn('SELECT code FROM fw_discount_codes WHERE series_uuid = ?', [$series->getUuid()]);
+        $stored = $this->em->getConnection()->fetchFirstColumn('SELECT code FROM hive_discount_codes WHERE series_uuid = ?', [$series->getUuid()]);
         self::assertCount(1000, $issued);
         self::assertCount(1000, array_unique($stored));
         self::assertNotContains('SPRING', $stored);

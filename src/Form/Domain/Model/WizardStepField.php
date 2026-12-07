@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_step_fields')]
+#[ORM\Table(name: 'hive_step_fields')]
 class WizardStepField
 {
     #[ORM\Id]

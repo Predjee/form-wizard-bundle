@@ -28,7 +28,7 @@ export default class FormPreviewToolbarAction extends AbstractFormToolbarAction 
 
     // Opened before the request, so pop-up blockers treat it as a direct result of the click.
     const tab = window.open('', '_blank');
-    fetch(`/admin/api/fw/forms/${encodeURIComponent(id)}/preview-link`, {
+    fetch(`/admin/api/hive/forms/${encodeURIComponent(id)}/preview-link`, {
       credentials: 'same-origin',
       headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
     })

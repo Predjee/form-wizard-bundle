@@ -14,8 +14,8 @@ use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_tax_rates')]
-#[ORM\Index(name: 'IDX_FW_TAX_RATES_LOOKUP', columns: ['country', 'category'])]
+#[ORM\Table(name: 'hive_tax_rates')]
+#[ORM\Index(name: 'IDX_HIVE_TAX_RATES_LOOKUP', columns: ['country', 'category'])]
 class TaxRateEntry
 {
     #[ORM\Id]

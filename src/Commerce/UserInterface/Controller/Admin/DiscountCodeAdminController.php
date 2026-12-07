@@ -58,7 +58,7 @@ final class DiscountCodeAdminController extends AbstractController
         $this->messageBus = $messageBus;
     }
 
-    #[Route('/admin/api/fw/discount-codes', name: 'fw_discount_codes_list', methods: ['GET'])]
+    #[Route('/admin/api/hive/discount-codes', name: 'hive_discount_codes_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse
     {
         $this->require(PermissionTypes::VIEW);
@@ -84,7 +84,7 @@ final class DiscountCodeAdminController extends AbstractController
         ]);
     }
 
-    #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_detail', methods: ['GET'])]
+    #[Route('/admin/api/hive/discount-codes/{id}', name: 'hive_discount_codes_detail', methods: ['GET'])]
     public function detail(string $id): JsonResponse
     {
         $this->require(PermissionTypes::VIEW);
@@ -92,7 +92,7 @@ final class DiscountCodeAdminController extends AbstractController
         return new JsonResponse($this->serialize($this->find($id, PermissionTypes::VIEW)));
     }
 
-    #[Route('/admin/api/fw/discount-codes', name: 'fw_discount_codes_create', methods: ['POST'])]
+    #[Route('/admin/api/hive/discount-codes', name: 'hive_discount_codes_create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
@@ -103,7 +103,7 @@ final class DiscountCodeAdminController extends AbstractController
         return new JsonResponse($this->serialize($code), Response::HTTP_CREATED);
     }
 
-    #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_update', methods: ['PUT'])]
+    #[Route('/admin/api/hive/discount-codes/{id}', name: 'hive_discount_codes_update', methods: ['PUT'])]
     public function update(string $id, Request $request): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);
@@ -115,7 +115,7 @@ final class DiscountCodeAdminController extends AbstractController
         return new JsonResponse($this->serialize($code));
     }
 
-    #[Route('/admin/api/fw/discount-codes/{id}', name: 'fw_discount_codes_delete', methods: ['DELETE'])]
+    #[Route('/admin/api/hive/discount-codes/{id}', name: 'hive_discount_codes_delete', methods: ['DELETE'])]
     public function delete(string $id): JsonResponse
     {
         $this->require(PermissionTypes::EDIT);

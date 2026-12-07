@@ -75,7 +75,7 @@ return static function (ContainerBuilder $builder): void {
                     'default_type' => 'list_overlay',
                     'resource_key' => FormAdminKeys::RESOURCE_KEY,
                     'view' => [
-                        'name' => 'fw_forms_list',
+                        'name' => 'hive_forms_list',
                         'result_to_view' => [
                             'id' => 'id',
                             'title' => 'title',
@@ -84,7 +84,7 @@ return static function (ContainerBuilder $builder): void {
                     'types' => [
                         'list_overlay' => [
                             'adapter' => 'table',
-                            'list_key' => 'fw_forms_list',
+                            'list_key' => 'hive_forms_list',
                             'display_properties' => ['title'],
                             'icon' => 'su-forms',
                             'overlay_title' => 'yiggle_hive.select_form',
@@ -97,8 +97,8 @@ return static function (ContainerBuilder $builder): void {
         'resources' => [
             FormAdminKeys::RESOURCE_KEY => [
                 'routes' => [
-                    'list' => 'fw_forms_list',
-                    'detail' => 'fw_forms_detail',
+                    'list' => 'hive_forms_list',
+                    'detail' => 'hive_forms_detail',
                 ],
                 // Read by Sulu's permissions tab (ADR 006).
                 'security_context' => FormAdminPermissions::SECURITY_CONTEXT,

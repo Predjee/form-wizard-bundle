@@ -30,7 +30,7 @@ final class FieldUsageAdminController extends AbstractController implements Secu
     ) {
     }
 
-    #[Route('/admin/api/fw/forms/{id}/field-usage', name: 'fw_admin_field_usage', methods: ['GET'])]
+    #[Route('/admin/api/hive/forms/{id}/field-usage', name: 'hive_admin_field_usage', methods: ['GET'])]
     public function __invoke(string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();

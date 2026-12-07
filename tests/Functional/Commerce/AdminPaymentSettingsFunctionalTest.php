@@ -16,7 +16,7 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
 {
     public function testPaymentSettingsRoundTripThroughTheAdminApi(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Paid',
             'paymentMode' => 'required',
             'paymentProvider' => 'test',
@@ -29,7 +29,7 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
         $id = $this->json()['id'];
         self::assertIsString($id);
 
-        $this->client->request('GET', '/admin/api/fw/forms/' . $id);
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         $form = $this->json();
         self::assertSame('required', $form['paymentMode']);
         self::assertSame('test', $form['paymentProvider']);
@@ -49,7 +49,7 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
 
     public function testAPartialSaveKeepsModeCurrencyAndFlags(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Paid',
             'paymentMode' => 'afterward',
             'currency' => 'GBP',
@@ -58,7 +58,7 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
         $id = $this->json()['id'];
         self::assertIsString($id);
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $id, [
+        $this->send('PUT', '/admin/api/hive/forms/' . $id, [
             'title' => 'Renamed',
             'paymentMode' => 'unknown',
             'currency' => 'euro',
@@ -74,7 +74,7 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
 
     public function testAnInvalidFixedAmountIsRejectedWithAReadableMessage(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Paid',
             'fixedAmount' => 'ten',
         ]);

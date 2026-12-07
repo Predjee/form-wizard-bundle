@@ -32,7 +32,7 @@ final class OptionPlacesAdminController extends AbstractController implements Se
     ) {
     }
 
-    #[Route('/admin/api/fw/forms/{id}/option-places', name: 'fw_admin_option_places', methods: ['GET'])]
+    #[Route('/admin/api/hive/forms/{id}/option-places', name: 'hive_admin_option_places', methods: ['GET'])]
     public function __invoke(string $id): JsonResponse
     {
         $this->formAccess->isGranted($id, FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW) || throw new AccessDeniedHttpException();

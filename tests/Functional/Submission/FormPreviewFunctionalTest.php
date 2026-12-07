@@ -57,7 +57,7 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
     {
         $this->createWizard();
 
-        $this->client->request('GET', '/admin/api/fw/forms/preview-form/preview-link');
+        $this->client->request('GET', '/admin/api/hive/forms/preview-form/preview-link');
         self::assertResponseIsSuccessful();
         $url = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR)['url'];
         self::assertIsString($url);

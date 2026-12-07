@@ -108,7 +108,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $invoices = new InMemoryInvoices();
         $invoices->issued[] = Invoice::forOrder($order, InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
         $urls = $this->createStub(UrlGeneratorInterface::class);
-        $urls->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => '/admin/api/fw/invoices/' . $parameters['id']);
+        $urls->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => '/admin/api/hive/invoices/' . $parameters['id']);
         $payments = $this->createStub(SubmissionPaymentRepositoryInterface::class);
         $orders = $this->createStub(OrderRepositoryInterface::class);
         $orders->method('findBySubmission')->willReturn($order);
@@ -119,7 +119,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
 
         self::assertSame([[
             'label' => 'yiggle_hive.submission.inbox.detail.document.invoice',
-            'href' => '/admin/api/fw/invoices/' . $invoices->issued[0]->getId(),
+            'href' => '/admin/api/hive/invoices/' . $invoices->issued[0]->getId(),
         ]], $documents['items']);
     }
 
@@ -208,7 +208,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         $contributor = new PaymentSubmissionDetailContributor($payments, $orders, new MoneyFormatter(), new IdentityTranslator(), orderRefunds: $orderRefunds, refundableLines: new RefundableLines($refunds), formAccess: $access);
 
         return array_map(
-            static fn (SubmissionDetailSection $section): array => $section->toArray(static fn (): string => '/admin/api/fw/submissions/refund-submission/refund'),
+            static fn (SubmissionDetailSection $section): array => $section->toArray(static fn (): string => '/admin/api/hive/submissions/refund-submission/refund'),
             $contributor->sections($order->getSubmission(), 'en'),
         );
     }

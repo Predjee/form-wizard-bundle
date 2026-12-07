@@ -81,7 +81,7 @@ final class SubmissionDetailBuilderTest extends TestCase
             'key' => 'mail_again',
             'label' => 'Mail again',
             'tone' => 'danger',
-            'endpoint' => '/admin/api/fw/fw_test_mail_again/submission',
+            'endpoint' => '/admin/api/hive/fw_test_mail_again/submission',
             'dialog' => null,
         ]], $documents['actions']);
     }
@@ -166,7 +166,7 @@ final class SubmissionDetailBuilderTest extends TestCase
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturnCallback(
             static fn (string $route, array $parameters): string => str_starts_with($route, 'fw_')
-                ? '/admin/api/fw/' . $route . '/' . implode('/', $parameters)
+                ? '/admin/api/hive/' . $route . '/' . implode('/', $parameters)
                 : '/page',
         );
 

@@ -27,8 +27,8 @@ return static function (ContainerBuilder $builder): void {
         'resources' => [
             SubmissionAdminKeys::RESOURCE_KEY => [
                 'routes' => [
-                    'list' => 'fw_submissions_list',
-                    'detail' => 'fw_submissions_detail',
+                    'list' => 'hive_submissions_list',
+                    'detail' => 'hive_submissions_detail',
                 ],
             ],
         ],

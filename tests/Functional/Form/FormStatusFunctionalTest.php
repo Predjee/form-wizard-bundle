@@ -28,7 +28,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
         self::assertArrayNotHasKey('published', $form);
         self::assertArrayNotHasKey('enabled', $form);
 
-        $this->send('PUT', '/admin/api/fw/forms/' . self::ID, [
+        $this->send('PUT', '/admin/api/hive/forms/' . self::ID, [
             ...$form,
             'status' => 'draft',
         ]);
@@ -46,7 +46,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
 
         $form = $this->detail();
         unset($form['status']);
-        $this->send('PUT', '/admin/api/fw/forms/' . self::ID, [
+        $this->send('PUT', '/admin/api/hive/forms/' . self::ID, [
             ...$form,
             'published' => true,
             'enabled' => false,
@@ -62,7 +62,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
     {
         $this->createWizard();
 
-        $this->send('PUT', '/admin/api/fw/forms/' . self::ID, [
+        $this->send('PUT', '/admin/api/hive/forms/' . self::ID, [
             ...$this->detail(),
             'status' => 'archived',
         ]);
@@ -74,7 +74,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
     public function testANewFormIsADraftAndCannotGoOnlineWithoutQuestions(): void
     {
         $this->client->disableReboot();
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'New form',
         ]);
         self::assertResponseIsSuccessful();
@@ -88,7 +88,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(WizardForm::class, $stored);
         self::assertFalse($stored->isPublished());
 
-        $this->send('PUT', '/admin/api/fw/forms/' . $form['id'], [
+        $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], [
             ...$form,
             'status' => 'online',
         ]);
@@ -98,7 +98,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
 
     public function testANewFormCannotBeAddedOnlineWithoutQuestions(): void
     {
-        $this->send('POST', '/admin/api/fw/forms', [
+        $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'New form',
             'status' => 'online',
         ]);
@@ -132,7 +132,7 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
      */
     private function detail(): array
     {
-        $this->client->request('GET', '/admin/api/fw/forms/' . self::ID);
+        $this->client->request('GET', '/admin/api/hive/forms/' . self::ID);
         self::assertResponseIsSuccessful();
 
         return $this->json();

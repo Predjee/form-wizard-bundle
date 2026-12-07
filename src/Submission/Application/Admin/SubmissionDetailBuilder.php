@@ -24,7 +24,7 @@ final readonly class SubmissionDetailBuilder
 {
     private const string DOMAIN = 'admin';
 
-    private const string ADMIN_API = '/admin/api/fw/';
+    private const string ADMIN_API = '/admin/api/hive/';
 
     /**
      * @param iterable<SubmissionDetailContributorInterface> $contributors

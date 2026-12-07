@@ -18,9 +18,9 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
  * @api
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_refunds')]
-#[ORM\UniqueConstraint(name: 'fw_refunds_order_key', columns: ['order_id', 'idempotency_key'])]
-#[ORM\UniqueConstraint(name: 'fw_refunds_order_sequence', columns: ['order_id', 'sequence'])]
+#[ORM\Table(name: 'hive_refunds')]
+#[ORM\UniqueConstraint(name: 'hive_refunds_order_key', columns: ['order_id', 'idempotency_key'])]
+#[ORM\UniqueConstraint(name: 'hive_refunds_order_sequence', columns: ['order_id', 'sequence'])]
 class Refund
 {
     /**

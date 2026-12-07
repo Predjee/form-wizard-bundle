@@ -252,7 +252,7 @@ class StepsBuilder extends React.Component {
       return;
     }
 
-    fetch(`/admin/api/fw/forms/${encodeURIComponent(id)}/field-usage`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    fetch(`/admin/api/hive/forms/${encodeURIComponent(id)}/field-usage`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then((response) => (response.ok ? response.json() : null))
       .then((usage) => {
         if (this.mounted && usage) {

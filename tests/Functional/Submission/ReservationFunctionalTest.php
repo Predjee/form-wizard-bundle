@@ -52,7 +52,7 @@ final class ReservationFunctionalTest extends FunctionalTestCase
             ],
         ]);
 
-        $this->client->request('GET', '/admin/api/fw/forms/places-form/option-places');
+        $this->client->request('GET', '/admin/api/hive/forms/places-form/option-places');
 
         self::assertResponseIsSuccessful();
         self::assertSame([

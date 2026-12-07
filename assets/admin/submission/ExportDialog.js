@@ -84,7 +84,7 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
     if (!open || options) {
       return;
     }
-    fetch(`/admin/api/fw/forms/${formId}/export-options`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    fetch(`/admin/api/hive/forms/${formId}/export-options`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
       .then((data) => {
         setOptions(data);

@@ -12,8 +12,8 @@ use Doctrine\ORM\Mapping as ORM;
  * @internal
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'fw_webhook_attempts')]
-#[ORM\Index(name: 'fw_webhook_attempts_form', columns: ['form_uuid', 'attempted_at'])]
+#[ORM\Table(name: 'hive_webhook_attempts')]
+#[ORM\Index(name: 'hive_webhook_attempts_form', columns: ['form_uuid', 'attempted_at'])]
 class WebhookAttempt
 {
     #[ORM\Id]

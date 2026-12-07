@@ -1,6 +1,6 @@
 // Pure logic behind the buttons inside pane sections (FW-996c).
 
-const ADMIN_API = /^\/admin\/api\/fw\/[A-Za-z0-9_\-./]+$/;
+const ADMIN_API = /^\/admin\/api\/hive\/[A-Za-z0-9_\-./]+$/;
 
 /**
  * Only endpoints of the bundle's own admin API are called. The server allowlists routes when it builds a section and

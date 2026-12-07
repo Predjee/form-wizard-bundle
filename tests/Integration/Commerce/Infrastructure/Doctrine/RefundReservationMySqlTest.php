@@ -49,7 +49,7 @@ final class RefundReservationMySqlTest extends MySqlConcurrencyTestCase
         $results = ParallelProcesses::run(self::REQUEST, [[$this->order, self::PAYMENT, 'dialog-a'], [$this->order, self::PAYMENT, 'dialog-b']], ['created', 'refused']);
 
         self::assertSame(['created', 'refused'], $results);
-        self::assertSame(2800, (int) $this->connection->fetchOne('SELECT SUM(amount_cents) FROM fw_refunds WHERE order_id = ?', [$this->order]));
+        self::assertSame(2800, (int) $this->connection->fetchOne('SELECT SUM(amount_cents) FROM hive_refunds WHERE order_id = ?', [$this->order]));
     }
 
     public function testADoubleClickRefundsOnce(): void
@@ -57,6 +57,6 @@ final class RefundReservationMySqlTest extends MySqlConcurrencyTestCase
         $results = ParallelProcesses::run(self::REQUEST, [[$this->order, self::PAYMENT, 'dialog'], [$this->order, self::PAYMENT, 'dialog']], ['created', 'existing']);
 
         self::assertSame(['created', 'existing'], $results);
-        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM fw_refunds WHERE order_id = ?', [$this->order]));
+        self::assertSame(1, (int) $this->connection->fetchOne('SELECT COUNT(*) FROM hive_refunds WHERE order_id = ?', [$this->order]));
     }
 }

@@ -75,7 +75,7 @@ longer appear in any admin list. Reinstall the package to edit them again.
 
 ## Rules for your implementation
 
-- Keys are stored in the database: the kind key in `fw_forms.kind` and the required step key in `fw_steps.kind_step`.
+- Keys are stored in the database: the kind key in `hive_forms.kind` and the required step key in `hive_steps.kind_step`.
   Use lowercase letters, digits and `_`, and do not rename them.
 - Keep the methods free of side effects and cheap: the admin calls them on every request that builds the menu or the
   builder.

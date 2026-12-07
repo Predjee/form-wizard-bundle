@@ -25,7 +25,7 @@ form's row lock, so two visitors can never take the last place:
    refunds an order can also tick *Release the place for someone else* in the refund dialog; the places are released
    once the provider confirms the refund (`OrderRefundedEvent`).
 
-Reservations are stored in `fw_reservations`, one row per submission and item. Only a stored submission reserves;
+Reservations are stored in `hive_reservations`, one row per submission and item. Only a stored submission reserves;
 viewing a form or filling it in never holds anything, so opening many sessions cannot block stock.
 
 ## Plugging in your own stock

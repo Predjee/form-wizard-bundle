@@ -7,7 +7,7 @@ import { isoDate, isValidStartDate, ratesOf, toBasisPoints } from './taxRates';
 const h = React.createElement;
 const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
 const t = (key, parameters) => translate(KEY + key, parameters);
-const URL = '/admin/api/fw/shop-settings/shop/tax-rates';
+const URL = '/admin/api/hive/shop-settings/shop/tax-rates';
 // The bundled data dates a rate in force before the bundle tracked it at this day.
 const TRACKED_SINCE = '2000-01-01';
 

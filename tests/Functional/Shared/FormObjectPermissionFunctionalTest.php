@@ -29,34 +29,34 @@ final class FormObjectPermissionFunctionalTest extends FunctionalTestCase
      */
     public static function formAEndpoints(): iterable
     {
-        yield 'form detail' => ['GET', '/admin/api/fw/forms/form-a'];
-        yield 'form deletion' => ['DELETE', '/admin/api/fw/forms/form-a'];
-        yield 'form overview' => ['GET', '/admin/api/fw/forms/form-a/overview'];
-        yield 'field usage' => ['GET', '/admin/api/fw/forms/form-a/field-usage'];
-        yield 'preview link' => ['GET', '/admin/api/fw/forms/form-a/preview-link'];
-        yield 'test mail' => ['POST', '/admin/api/fw/forms/form-a/test-mail'];
-        yield 'webhook deliveries' => ['GET', '/admin/api/fw/forms/form-a/webhook-deliveries'];
-        yield 'webhook test message' => ['POST', '/admin/api/fw/forms/form-a/webhooks/hook/test'];
-        yield 'webhook secret' => ['POST', '/admin/api/fw/forms/form-a/webhooks/hook/secret'];
-        yield 'submissions list' => ['GET', '/admin/api/fw/forms/form-a/submissions'];
-        yield 'inbox chip and counts' => ['GET', '/admin/api/fw/forms/form-a/submissions?chip=to_do'];
-        yield 'csv export' => ['GET', '/admin/api/fw/forms/form-a/submissions.csv'];
-        yield 'export options' => ['GET', '/admin/api/fw/forms/form-a/export-options'];
-        yield 'submission detail' => ['GET', '/admin/api/fw/submissions/submission-a'];
-        yield 'submission update' => ['PUT', '/admin/api/fw/submissions/submission-a'];
-        yield 'submission deletion' => ['DELETE', '/admin/api/fw/submissions/submission-a'];
-        yield 'confirmation resend' => ['POST', '/admin/api/fw/submissions/submission-a/resend-confirmation'];
-        yield 'file download' => ['GET', '/admin/api/fw/submissions/submission-a/files/0123456789abcdef0123456789abcdef'];
+        yield 'form detail' => ['GET', '/admin/api/hive/forms/form-a'];
+        yield 'form deletion' => ['DELETE', '/admin/api/hive/forms/form-a'];
+        yield 'form overview' => ['GET', '/admin/api/hive/forms/form-a/overview'];
+        yield 'field usage' => ['GET', '/admin/api/hive/forms/form-a/field-usage'];
+        yield 'preview link' => ['GET', '/admin/api/hive/forms/form-a/preview-link'];
+        yield 'test mail' => ['POST', '/admin/api/hive/forms/form-a/test-mail'];
+        yield 'webhook deliveries' => ['GET', '/admin/api/hive/forms/form-a/webhook-deliveries'];
+        yield 'webhook test message' => ['POST', '/admin/api/hive/forms/form-a/webhooks/hook/test'];
+        yield 'webhook secret' => ['POST', '/admin/api/hive/forms/form-a/webhooks/hook/secret'];
+        yield 'submissions list' => ['GET', '/admin/api/hive/forms/form-a/submissions'];
+        yield 'inbox chip and counts' => ['GET', '/admin/api/hive/forms/form-a/submissions?chip=to_do'];
+        yield 'csv export' => ['GET', '/admin/api/hive/forms/form-a/submissions.csv'];
+        yield 'export options' => ['GET', '/admin/api/hive/forms/form-a/export-options'];
+        yield 'submission detail' => ['GET', '/admin/api/hive/submissions/submission-a'];
+        yield 'submission update' => ['PUT', '/admin/api/hive/submissions/submission-a'];
+        yield 'submission deletion' => ['DELETE', '/admin/api/hive/submissions/submission-a'];
+        yield 'confirmation resend' => ['POST', '/admin/api/hive/submissions/submission-a/resend-confirmation'];
+        yield 'file download' => ['GET', '/admin/api/hive/submissions/submission-a/files/0123456789abcdef0123456789abcdef'];
     }
 
     public function testAFormUpdateIsRejectedWithoutAccessToTheForm(): void
     {
         $this->createForms();
-        $this->request('GET', '/admin/api/fw/forms/form-a');
+        $this->request('GET', '/admin/api/hive/forms/form-a');
         $payload = (string) $this->client->getResponse()->getContent();
         $this->securityChecker()->denyObject('form-a');
 
-        $this->request('PUT', '/admin/api/fw/forms/form-a', $payload);
+        $this->request('PUT', '/admin/api/hive/forms/form-a', $payload);
 
         self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
     }
@@ -66,14 +66,14 @@ final class FormObjectPermissionFunctionalTest extends FunctionalTestCase
         $this->createForms();
         $this->securityChecker()->denyObject('form-a');
 
-        $this->request('GET', '/admin/api/fw/forms/form-b');
+        $this->request('GET', '/admin/api/hive/forms/form-b');
         self::assertResponseIsSuccessful();
 
-        $this->request('GET', '/admin/api/fw/forms/form-b/submissions');
+        $this->request('GET', '/admin/api/hive/forms/form-b/submissions');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('submission-b', (string) $this->client->getResponse()->getContent());
 
-        $this->request('GET', '/admin/api/fw/submissions/submission-b');
+        $this->request('GET', '/admin/api/hive/submissions/submission-b');
         self::assertResponseIsSuccessful();
     }
 
@@ -82,7 +82,7 @@ final class FormObjectPermissionFunctionalTest extends FunctionalTestCase
         $this->createForms();
         $this->client->disableReboot();
 
-        $this->request('GET', '/admin/api/fw/forms/form-a/submissions');
+        $this->request('GET', '/admin/api/hive/forms/form-a/submissions');
 
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('submission-a', (string) $this->client->getResponse()->getContent());

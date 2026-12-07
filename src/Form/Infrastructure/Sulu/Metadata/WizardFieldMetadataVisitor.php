@@ -58,7 +58,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
     #[\Override]
     public function visitFormMetadata(FormMetadata $formMetadata, string $locale, array $metadataOptions = []): void
     {
-        if ($formMetadata->getKey() !== 'fw_form_steps') {
+        if ($formMetadata->getKey() !== 'hive_form_steps') {
             return;
         }
 

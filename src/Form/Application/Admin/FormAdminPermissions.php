@@ -11,7 +11,7 @@ namespace Yiggle\Hive\Form\Application\Admin;
  */
 final class FormAdminPermissions
 {
-    public const string SECURITY_CONTEXT = 'yiggle.dynamic_form_wizard';
+    public const string SECURITY_CONTEXT = 'yiggle.hive.forms';
 
     private function __construct()
     {

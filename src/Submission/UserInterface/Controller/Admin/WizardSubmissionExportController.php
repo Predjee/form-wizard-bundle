@@ -46,7 +46,7 @@ final class WizardSubmissionExportController extends AbstractController implemen
     ) {
     }
 
-    #[Route('/admin/api/fw/forms/{id}/submissions.{format}', name: 'fw_admin_export_submissions_csv', requirements: [
+    #[Route('/admin/api/hive/forms/{id}/submissions.{format}', name: 'hive_admin_export_submissions_csv', requirements: [
         'format' => 'csv|xlsx',
     ], methods: ['GET'])]
     public function __invoke(string $id, string $format, Request $request): Response
@@ -71,7 +71,7 @@ final class WizardSubmissionExportController extends AbstractController implemen
         return $this->csv($form, $filter);
     }
 
-    #[Route('/admin/api/fw/forms/{id}/export-options', name: 'fw_admin_export_options', methods: ['GET'])]
+    #[Route('/admin/api/hive/forms/{id}/export-options', name: 'hive_admin_export_options', methods: ['GET'])]
     public function options(string $id, Request $request): JsonResponse
     {
         return new JsonResponse($this->filters->options($this->form($id), $request->getLocale()));

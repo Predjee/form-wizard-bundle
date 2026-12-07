@@ -55,7 +55,7 @@ final class MakeWizardFormKind extends AbstractMaker
         $this->writeSuccessMessage($io);
         $io->text([
             'Next: add the label translations (domain <info>admin</info>), choose the field types and the required steps.',
-            'Run the bundle\'s migrations once if you have not: forms keep their kind in <info>fw_forms.kind</info>.',
+            'Run the bundle\'s migrations once if you have not: forms keep their kind in <info>hive_forms.kind</info>.',
         ]);
     }
 }
