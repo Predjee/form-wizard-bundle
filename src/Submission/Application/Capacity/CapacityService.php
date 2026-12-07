@@ -7,6 +7,7 @@ namespace Yiggle\FormWizardBundle\Submission\Application\Capacity;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
 use Yiggle\FormWizardBundle\Submission\Domain\Model\ItemReference;
 
@@ -39,7 +40,7 @@ final readonly class CapacityService
 
     public function limitsPlaces(WizardFormInterface $form): bool
     {
-        return $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $this->optionCapacities($form) !== [];
+        return $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $this->optionCapacities($form) !== [] || $this->hasSourcedItems($form);
     }
 
     /**
@@ -130,8 +131,8 @@ final readonly class CapacityService
     }
 
     /**
-     * The form's own items the answers take places of: the form when it has a maximum, and every chosen option
-     * with places. One place each.
+     * The items the answers take places of: the form when it has a maximum, every chosen option with places and
+     * every chosen option from an option source that names an item. One place each.
      *
      * @param array<string, mixed> $answers
      * @return list<ItemReference>
@@ -152,7 +153,7 @@ final readonly class CapacityService
             }
         }
 
-        return $items;
+        return [...$items, ...$this->sourcedItems($form, $answers)];
     }
 
     /**
@@ -251,6 +252,50 @@ final readonly class CapacityService
         }
 
         return $capacities;
+    }
+
+    private function hasSourcedItems(WizardFormInterface $form): bool
+    {
+        foreach ($form->getSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if ($field->getOptionSource() !== null && array_any(FieldConfig::of($field->getConfig())->options(), static fn (array $option): bool => $option['itemReference'] !== null)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<string, mixed> $answers
+     * @return list<ItemReference>
+     */
+    private function sourcedItems(WizardFormInterface $form, array $answers): array
+    {
+        $items = [];
+        foreach ($form->getSteps() as $step) {
+            $stepAnswers = $answers[$step->getUuid()] ?? null;
+            if (! \is_array($stepAnswers)) {
+                continue;
+            }
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if ($field->getOptionSource() === null) {
+                    continue;
+                }
+                $chosen = $stepAnswers[$field->getName()] ?? null;
+                $chosen = array_map(strval(...), array_filter(\is_array($chosen) ? $chosen : [$chosen], \is_scalar(...)));
+                foreach (FieldConfig::of($field->getConfig())->options() as $option) {
+                    if ($option['itemReference'] !== null && \in_array($option['value'], $chosen, true)) {
+                        $items[] = new ItemReference($option['itemReference']);
+                    }
+                }
+            }
+        }
+
+        return $items;
     }
 
     /**

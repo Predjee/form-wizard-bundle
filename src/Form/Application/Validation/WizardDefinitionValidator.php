@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\FormWizardBundle\Form\Application\Validation;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Yiggle\FormWizardBundle\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionOperator;
 use Yiggle\FormWizardBundle\Form\Domain\Condition\ConditionSet;
@@ -31,6 +32,7 @@ final readonly class WizardDefinitionValidator
          */
         #[AutowireIterator(WizardDefinitionCheckInterface::TAG)]
         private iterable $checks = [],
+        private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
     ) {
     }
 
@@ -112,6 +114,10 @@ final readonly class WizardDefinitionValidator
                     $problems[] = \sprintf('%s has no label.', ucfirst($label));
                 }
                 $problems = [...$problems, ...$this->roleProblems($config['role'] ?? null, $field->getType(), $label, $roles)];
+                $source = $field->getOptionSource();
+                if ($source !== null && ! $this->optionSources->has($source)) {
+                    $problems[] = \sprintf('%s takes its options from a list that no longer exists, so it offers no options.', ucfirst($label));
+                }
                 $conditionProblems = $this->conditionProblems($stepField->getConditions(), $fields, $label);
                 $problems = [...$problems, ...$conditionProblems];
                 if ($conditionProblems === [] && $stepField->isRequired() && ContradictoryConditions::contradict($stepField->getConditions())) {

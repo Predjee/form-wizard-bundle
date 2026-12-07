@@ -277,7 +277,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             if ($cents <= 0) {
                 continue;
             }
-            [$gross, $vatParts, $includesVat] = $this->withVat($cents, $config, $customer);
+            [$gross, $vatParts, $includesVat] = $this->withVat($cents, $config, $customer, $item->taxCategory);
             $totalCents += $gross;
 
             $lines[] = new ReceiptLine(
@@ -335,14 +335,14 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
 
     /**
      * The amount the customer pays for a price, the VAT in it when the field has a rate, and whether the entered
-     * price already includes that VAT.
+     * price already includes that VAT. An item's own tax category comes before the field's.
      *
      * @param Config $config
      * @return array{0: int, 1: list<VatPart>, 2: bool}
      */
-    private function withVat(int $cents, array $config, CustomerTaxProfile $customer): array
+    private function withVat(int $cents, array $config, CustomerTaxProfile $customer, ?TaxCategory $itemCategory = null): array
     {
-        $category = TaxCategory::fromConfig($config['vatRate'] ?? null);
+        $category = $itemCategory ?? TaxCategory::fromConfig($config['vatRate'] ?? null);
         if ($category === null) {
             return [$cents, [], true];
         }

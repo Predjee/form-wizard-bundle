@@ -83,6 +83,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Text / image (`content_block`) | `content`, `image`, `imageAlt`, `showLabel`; no required or mail flags | FW-906 | Done |
 | File upload (`file_upload`) | `kinds`, `maxSizeMb`, `maxFiles`, `adminMail`, `help` | FW-906 | Done |
 | Choice with price (`choice_with_price`) | `presentation`, `multiple`, `receiptLabel`, `options` (`label`, `value`, `price`, `capacity`) | FW-906 | Done |
+| Choice with price from an option source | `optionSource`; options read-only, never stored | FW-992b | Open |
 | Checkbox with price (`checkbox_with_price`) | `price`, `defaultChecked`, `receiptLabel` | FW-906 | Done |
 | Yes/no with price (`radio_with_price`) | `yesLabel`, `noLabel`, `receiptLabelYes`, `receiptLabelNo`, `price` | FW-906 | Done |
 | Quantity with price (`quantity_with_price`) | `price`, quantity limits, `receiptLabel` | FW-906 | Done |

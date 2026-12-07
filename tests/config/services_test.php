@@ -69,6 +69,7 @@ use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubm
 use Yiggle\FormWizardBundle\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\RatingFieldTypeHandler;
 use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopFormKind;
+use Yiggle\FormWizardBundle\Tests\Fixtures\Extension\WorkshopOptionSource;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestCachedPageController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestExportController;
 use Yiggle\FormWizardBundle\Tests\Support\Kernel\Controller\TestWizardController;
@@ -81,6 +82,7 @@ use Yiggle\FormWizardBundle\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\QueryCounter;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingCacheManager;
 use Yiggle\FormWizardBundle\Tests\Support\Shared\RecordingDomainEventCollector;
+use Yiggle\FormWizardBundle\Tests\Support\Submission\RecordingAvailability;
 use Yiggle\FormWizardBundle\Webhook\Application\Delivery\WebhookSender;
 use Yiggle\FormWizardBundle\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 use Yiggle\FormWizardBundle\Webhook\UserInterface\Controller\Admin\WebhookIntegrationsAdminController;
@@ -125,6 +127,10 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(RatingFieldTypeHandler::class);
     $services->set(WorkshopFormKind::class);
+    $services->set(WorkshopOptionSource::class);
+    $services->set('test.workshop_availability', RecordingAvailability::class)
+        ->args([WorkshopOptionSource::ITEM_PREFIX])
+        ->public();
 
     // The settings sections a Sulu host gets (ADR 016); the test kernel runs without enable_sulu.
     foreach ([

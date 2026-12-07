@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Form\Application\Admin;
 
 use Symfony\Component\Uid\Uuid;
 use Yiggle\FormWizardBundle\Form\Application\Kind\FormKindRegistry;
+use Yiggle\FormWizardBundle\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardField;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardFormInterface;
@@ -31,6 +32,7 @@ final readonly class FormStructureSynchronizer
         private StepFieldRemoverInterface $stepFields,
         private AdminConditionParser $conditions = new AdminConditionParser(),
         private FormKindRegistry $kinds = new FormKindRegistry(),
+        private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
     ) {
     }
 
@@ -266,5 +268,7 @@ final readonly class FormStructureSynchronizer
         $field->setLabel($input->label);
         $field->setType($input->type);
         $field->setConfig($this->conditions->configWithConditions($input->getExtraData(), $input->label ?: $input->name));
+
+        $this->optionSources->applyTo($field);
     }
 }

@@ -16,6 +16,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\PriceItem;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\FormWizardBundle\Form\Domain\Model\FieldConfig;
+use Yiggle\FormWizardBundle\Form\Domain\Vat\TaxCategory;
 use Yiggle\FormWizardBundle\Shared\Domain\Money\ConvertsMoney;
 
 /**
@@ -200,9 +201,9 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
 
         $items = [];
         foreach (FieldConfig::of($config)->options() as $option) {
-            $cents = $this->eurosToCents($option['price'] ?? 0);
-            if ($cents > 0 && in_array((string) $option['value'], $selected, true)) {
-                $items[] = new PriceItem(1, $cents, (string) $option['value'], (string) $option['label']);
+            $cents = $option['priceCents'] ?? $this->eurosToCents($option['price'] ?? 0);
+            if ($cents > 0 && in_array($option['value'], $selected, true)) {
+                $items[] = new PriceItem(1, $cents, $option['value'], $option['label'], TaxCategory::fromConfig($option['taxCategory']));
             }
         }
 
@@ -231,7 +232,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
     #[\Override]
     public function shouldTriggerReceiptUpdate(array $config): bool
     {
-        return array_any(FieldConfig::of($config)->options(), fn (array $option): bool => $this->eurosToCents($option['price'] ?? 0) > 0);
+        return array_any(FieldConfig::of($config)->options(), fn (array $option): bool => ($option['priceCents'] ?? $this->eurosToCents($option['price'] ?? 0)) > 0);
     }
 
     #[\Override]

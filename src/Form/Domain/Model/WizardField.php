@@ -6,6 +6,7 @@ namespace Yiggle\FormWizardBundle\Form\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
+use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
 
 /**
  * @internal
@@ -32,6 +33,13 @@ class WizardField
      */
     #[ORM\Column(name: 'config', type: 'json')]
     private array $config = [];
+
+    /**
+     * Options of an option source, filled in after loading and never stored.
+     *
+     * @var list<array<string, mixed>>|null
+     */
+    private ?array $sourcedOptions = null;
 
     public function __construct(?string $uuid = null)
     {
@@ -91,20 +99,53 @@ class WizardField
     }
 
     /**
+     * The stored configuration; a field with an option source gets that source's options.
+     *
      * @return array<string, mixed>
      */
     public function getConfig(): array
     {
-        return $this->config;
+        if ($this->getOptionSource() === null) {
+            return $this->config;
+        }
+
+        return [
+            ...$this->config,
+            'options' => $this->sourcedOptions ?? [],
+        ];
     }
 
     /**
+     * Options from a source are never stored, so the source stays the only place they change.
+     *
      * @param array<string, mixed> $config
      */
     public function setConfig(array $config): static
     {
+        $this->sourcedOptions = null;
         $this->config = $config;
+        if ($this->getOptionSource() !== null) {
+            unset($this->config['options']);
+        }
 
         return $this;
+    }
+
+    /**
+     * The key of the source a choice-with-price field takes its options from; other types have none.
+     */
+    public function getOptionSource(): ?string
+    {
+        $source = $this->config['optionSource'] ?? null;
+
+        return $this->type === CoreFieldType::CHOICE_WITH_PRICE && \is_string($source) && $source !== '' ? $source : null;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $options
+     */
+    public function useSourcedOptions(array $options): void
+    {
+        $this->sourcedOptions = $options;
     }
 }

@@ -13,6 +13,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Yiggle\FormWizardBundle\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
+use Yiggle\FormWizardBundle\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Domain\Model\BaseWizardForm;
 use Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm;
@@ -83,6 +84,7 @@ final class YiggleFormWizardBundle extends AbstractBundle
             AsWizardFieldType::TAG => 'key',
             AsPaymentProvider::TAG => 'alias',
             AsFormKind::TAG => 'key',
+            AsOptionSource::TAG => 'key',
         ]));
     }
 

@@ -30,6 +30,7 @@ use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumnInterface
 use Yiggle\FormWizardBundle\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\FormWizardBundle\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\FormWizardBundle\Form\Application\Kind\AsFormKind;
+use Yiggle\FormWizardBundle\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NoTaxRatePercentages;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\PriceCalculatorInterface;
@@ -39,6 +40,7 @@ use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFieldType;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardFormKind;
+use Yiggle\FormWizardBundle\Form\Infrastructure\Maker\MakeWizardOptionSource;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormCreatedActivityEvent;
 use Yiggle\FormWizardBundle\Form\Infrastructure\Sulu\Activity\WizardFormModifiedActivityEvent;
@@ -83,6 +85,15 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         AsFormKind::class,
         static function (ChildDefinition $definition, AsFormKind $attribute): void {
             $definition->addTag(AsFormKind::TAG, [
+                'key' => $attribute->key,
+            ]);
+        }
+    );
+
+    $builder->registerAttributeForAutoconfiguration(
+        AsOptionSource::class,
+        static function (ChildDefinition $definition, AsOptionSource $attribute): void {
+            $definition->addTag(AsOptionSource::TAG, [
                 'key' => $attribute->key,
             ]);
         }
@@ -199,5 +210,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
         $container->services()->set(MakeWizardFieldType::class)->tag('maker.command');
         $container->services()->set(MakeWizardFormKind::class)->tag('maker.command');
+        $container->services()->set(MakeWizardOptionSource::class)->tag('maker.command');
     }
 };

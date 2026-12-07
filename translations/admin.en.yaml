@@ -453,6 +453,10 @@ yiggle_form_wizard:
         add_label: "Label 'Add' button"
         remove_label: "Label 'Remove' button"
         row_fields: 'Fields per row'
+      option_source:
+        label: 'Options from'
+        info: 'Take the options, prices and VAT from a list kept elsewhere, such as your shop. The options below then show that list and cannot be changed here.'
+        none: 'Enter the options myself'
       vat:
         rate: 'VAT rate'
         none: 'No VAT on the receipt'

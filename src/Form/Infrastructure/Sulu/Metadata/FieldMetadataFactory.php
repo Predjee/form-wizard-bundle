@@ -9,6 +9,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\FormWizardBundle\Form\Application\Commerce\CommerceFeature;
+use Yiggle\FormWizardBundle\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\NoTaxRatePercentages;
 use Yiggle\FormWizardBundle\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\FormWizardBundle\Form\Domain\FieldType\CoreFieldType;
@@ -49,6 +50,7 @@ final readonly class FieldMetadataFactory
         private ConditionFieldMetadataFactory $conditionFields,
         private CommerceFeature $commerce,
         private TaxRatePercentagesInterface $taxRates = new NoTaxRatePercentages(),
+        private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
     ) {
     }
 
@@ -64,7 +66,13 @@ final readonly class FieldMetadataFactory
 
         $this->addCommonFields($fieldType, $locale, ! $handler instanceof DisplayOnlyFieldTypeInterface);
 
+        // Row fields are stored inside their group, not as fields of their own, so only a form's fields take sources.
+        $sources = $prefillable && $key === CoreFieldType::CHOICE_WITH_PRICE ? $this->optionSources->labels() : [];
         foreach ($handler->getSuluProperties() as $propertyConfig) {
+            if ($sources !== [] && ($propertyConfig['name'] ?? null) === 'options') {
+                $this->addOptionSourceField($fieldType, $sources, $locale);
+                $propertyConfig['disabledCondition'] = 'optionSource != null && optionSource != ""';
+            }
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
         }
 
@@ -217,6 +225,32 @@ final readonly class FieldMetadataFactory
         $exclusive->setDisabledCondition('!vatRate || vatRate == "exempt" || vatRate == "zero" || vatRate == "0"');
         $exclusive->setColSpan(6);
         $typeForm->addItem($exclusive);
+    }
+
+    /**
+     * @param array<string, string> $sources label translation keys by source key
+     */
+    private function addOptionSourceField(FormMetadata $typeForm, array $sources, string $locale): void
+    {
+        $source = new FieldMetadata('optionSource');
+        $source->setType('single_select');
+        $source->setLabel($this->translator->trans('yiggle_form_wizard.form.field.option_source.label', [], 'admin', $locale), $locale);
+        $source->setDescription($this->translator->trans('yiggle_form_wizard.form.field.option_source.info', [], 'admin', $locale), $locale);
+        $source->setColSpan(12);
+        $values = new OptionMetadata();
+        $values->setName('values');
+        $values->setType('collection');
+        foreach ([
+            '' => 'yiggle_form_wizard.form.field.option_source.none',
+            ...$sources,
+        ] as $value => $labelKey) {
+            $option = new OptionMetadata();
+            $option->setName((string) $value);
+            $option->setTitle($this->translator->trans($labelKey, [], 'admin', $locale), $locale);
+            $values->addValueOption($option);
+        }
+        $source->addOption($values);
+        $typeForm->addItem($source);
     }
 
     /**

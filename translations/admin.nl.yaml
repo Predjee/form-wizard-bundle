@@ -453,6 +453,10 @@ yiggle_form_wizard:
         add_label: "Label knop 'Toevoegen'"
         remove_label: "Label knop 'Verwijderen'"
         row_fields: 'Velden per rij'
+      option_source:
+        label: 'Opties uit'
+        info: 'Neem de opties, prijzen en btw over uit een lijst die ergens anders wordt bijgehouden, zoals je winkel. De opties hieronder tonen dan die lijst en zijn hier niet aan te passen.'
+        none: 'Ik vul de opties zelf in'
       vat:
         rate: Btw-tarief
         none: 'Geen btw op de bon'

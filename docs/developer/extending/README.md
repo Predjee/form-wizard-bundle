@@ -16,6 +16,7 @@ extending a class that is not `Base*` or `Abstract*`, is unsupported and may bre
 |-------------|------|---------------|
 | Add an input type editors can pick | [Field types](field-types.md) | `#[AsWizardFieldType('key')]` |
 | Add a kind of form with its own field types, steps and admin list | [Form kinds](form-kinds.md) | `#[AsFormKind('key')]` |
+| Fill a choice field's options and prices from a catalogue | [Option sources](option-sources.md) | `#[AsOptionSource('key')]` |
 | Take payments through another provider | [Payment providers](payment-providers.md) | `#[AsPaymentProvider('alias')]` |
 | Store and edit own data on forms or submissions | [Own data](own-data.md) | `objects.*.model`, autoconfigured interfaces |
 | React to a submission or payment | [Events](events.md) | `#[AsEventListener]` |
