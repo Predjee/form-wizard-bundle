@@ -129,7 +129,7 @@ function History({ section }) {
   );
 }
 
-// Buttons a section carries (FW-989 documents, FW-990 refunds); one runs at a time and its error stays in the section.
+// Buttons a section carries (documents, refunds); one runs at a time and its error stays in the section.
 // An action with a dialog opens it; the dialog posts and reports back with the server's message.
 function SectionActions({ section, post, onDone }) {
   const [state, setState] = useState({ running: null, error: null });

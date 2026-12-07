@@ -179,7 +179,7 @@ carry `priced="true"` on their `fw_builder` tag, and their settings panel notes 
 | no payment collected | stays `placed` |
 | a refund is confirmed by the provider | `partially_refunded`, or `refunded` once all money went back |
 
-**Refunds (FW-990).** `OrderRefunds` refunds a selection of an order's items through a provider implementing
+**Refunds.** `OrderRefunds` refunds a selection of an order's items through a provider implementing
 `RefundingPaymentProviderInterface`. `RefundCalculator` works out the amount from the stored lines only: each item at
 what was paid for it after its share of the discount, units at cumulative shares so they add up to the line, and the
 refund that empties the order takes what is left, so all refunds add up to the paid total. `RefundRepository::reserve()`
@@ -191,7 +191,7 @@ the provider's dashboard is recorded as a refund of whatever was left. Each conf
 `OrderRefundedEvent` with the refund; `RefundNotifier` then queues the `payment_refunded` mail and the
 `submission.refunded` webhook, both once per refund (the occurrence is the refund's sequence).
 
-**Invoices (FW-989).** `InvoiceIssuer` issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode is
+**Invoices.** `InvoiceIssuer` issues the invoice when `OrderPaidEvent` arrives and the form's invoice mode is
 *on payment*, and a credit note on `OrderRefundedEvent`: for the whole invoice on a full refund, for the refunded
 lines only otherwise; it dispatches `InvoiceIssuedEvent` and
 `CreditNoteIssuedEvent`. `Invoice` (`hive_invoices`) is an immutable snapshot of seller, customer, lines and VAT per rate

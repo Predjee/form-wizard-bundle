@@ -26,7 +26,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * FW-501: list filters, detail with timeline, handled/internal note and delete; FW-996b: detail sections.
+ * List filters, detail with timeline, handled/internal note and delete; detail sections.
  */
 final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
 {

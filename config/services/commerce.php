@@ -102,7 +102,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $payment = $commerce['payment'];
     $fakeEnabled = $commerce['enabled'] && ($payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug'));
 
-    // Controller directories per route set of FormWizardRouteLoader.
     $builder->setParameter('yiggle_hive.routing.module_directories', $commerce['enabled'] ? [
         'website' => [
             '@YiggleHiveBundle/src/Commerce/UserInterface/Controller/Website/',
@@ -184,7 +183,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(InvoiceRepositoryInterface::class, InvoiceRepository::class);
     $services->alias(RefundRepositoryInterface::class, RefundRepository::class);
     $services->alias(InvoiceLinkGeneratorInterface::class, InvoiceLinkGenerator::class);
-    // PDF when the host installed dompdf (suggested), otherwise the HTML page.
     $services->alias(InvoiceRendererInterface::class, PdfInvoiceRenderer::isAvailable() ? PdfInvoiceRenderer::class : HtmlInvoiceRenderer::class);
     $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);

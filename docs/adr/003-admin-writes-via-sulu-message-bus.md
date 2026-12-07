@@ -19,8 +19,7 @@ request and called `DiscountCodeRepositoryInterface::save()`. Every repository w
 three costs:
 
 - the write logic (including discount code validation) sat in the UserInterface layer;
-- there is no single place to hook into a write: Sulu's trash and activity log (FW-821) and reference tracking
-  (FW-822) both need one;
+- there is no single place to hook into a write: Sulu's trash and activity log and reference tracking both need one;
 - a write that touches several repositories (a form plus the payment settings other contexts attach to it) could be
   flushed halfway.
 
@@ -75,7 +74,7 @@ sequenceDiagram
 
 *Positive*
 
-- One write path per resource; trash, activity and reference tracking (FW-821, FW-822) hook into the handlers or a
+- One write path per resource; trash, activity and reference tracking hook into the handlers or a
   middleware instead of every controller.
 - A whole admin save is flushed once, after every context's section has run, or not at all.
 - Validation and write rules are in the Application layer and testable without HTTP.

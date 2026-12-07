@@ -20,7 +20,7 @@ const types = { step: { form: { fields: { types: { wizard_repeatable_group: { fo
 
 const largeForm = () => structuredClone(roundTripFixtures().find(({ name }) => name === 'large-form').form);
 
-// The status as the builder computed it before FW-914: the earlier sources of every location on their own.
+// The status as the builder computed it before memoizing: the earlier sources of every location on their own.
 function statusPerLocation(steps, location, owner) {
   const rules = Array.isArray(owner?.conditions?.rules) ? owner.conditions.rules : [];
   if (rules.length === 0) {

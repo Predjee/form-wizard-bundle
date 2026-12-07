@@ -11,7 +11,7 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\FormWizardNamesPass;
 
 /**
- * FW-997b: service ids, parameters and tags from before the rename to Yiggle Hive keep working until 2.0.
+ * Service ids, parameters and tags from before the rename to Yiggle Hive keep working until 2.0.
  */
 final class FormWizardNamesPassTest extends TestCase
 {

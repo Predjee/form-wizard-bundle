@@ -24,8 +24,8 @@ const styles = {
 /**
  * Settings of the selected field, rendered with Sulu's own form fields from the field type's metadata (ADR 014).
  * `schema` is `null` for a field type that is not registered: its settings are shown as kept, not editable.
- * `nameSetting` is the builder's own name setting, shown first under *Advanced* (FW-909). `notice` is an optional
- * line above the settings, such as the reminder that a price change leaves earlier orders alone (FW-983).
+ * `nameSetting` is the builder's own name setting, shown first under *Advanced*. `notice` is an optional
+ * line above the settings, such as the reminder that a price change leaves earlier orders alone.
  */
 function FieldSettings({ field, typeLabel, notice = null, backLabel, schema, schemaPath, dataPath, data, error, formInspector, router, showAllErrors, nameSetting, onChange, onFinish, onBack, disabled = false }) {
   const groups = schema ? settingsGroups(schema) : [];

@@ -27,8 +27,8 @@ use Yiggle\Hive\Webhook\Infrastructure\Doctrine\WebhookAttemptRepository;
 use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 /**
- * FW-945: the webhook cards' endpoints: last deliveries, test message and secret rotation. FW-947: the form
- * payload follows the integrations permission. FW-953: the cards are a section of the settings tab, hidden without
+ * The webhook cards' endpoints: last deliveries, test message and secret rotation. The form
+ * payload follows the integrations permission. The cards are a section of the settings tab, hidden without
  * integrations view.
  */
 final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase

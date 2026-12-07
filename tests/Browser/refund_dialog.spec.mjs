@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
 
-// The inbox's refund dialog (FW-990b) on a fixture page, keyboard only: React from its UMD build, the dialog and the
+// The inbox's refund dialog on a fixture page, keyboard only: React from its UMD build, the dialog and the
 // UI kit straight from assets/, Sulu's translate as a shim and the refund endpoints answered by the test. No Sulu
 // project needed, so it runs wherever Playwright runs.
 const ORIGIN = 'http://fw-fixture.test';

@@ -14,7 +14,7 @@ use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
- * Two refunds of the same order at the same moment (FW-990a): the order row lock in RefundRepository::reserve lets
+ * Two refunds of the same order at the same moment: the order row lock in RefundRepository::reserve lets
  * only one of them take the money, whether they come from one dialog or from two.
  */
 final class RefundReservationMySqlTest extends MySqlConcurrencyTestCase

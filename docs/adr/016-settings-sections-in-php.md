@@ -76,7 +76,7 @@ Constraints:
 7. **Removed:** the settings XML files (`fw_form_details.xml`, `fw_form_email.xml`, `fw_form_payment.xml`),
    `WizardFormAdminSectionInterface`, `WizardFormAdminSections` and the visitors that only patched those forms.
    `hive_form_add.xml` (title only) and `hive_form_steps.xml` (builder) were left as XML at first; point 8 moved them.
-8. **Every other admin list and form follows the same pattern** (FW-949). A list is an `AdminListInterface` service
+8. **Every other admin list and form follows the same pattern**. A list is an `AdminListInterface` service
    (`key()`, `build(AdminListBuilder)`), a form that is not a settings tab an `AdminFormInterface` service (`key()`,
    `build(AdminFormBuilder)`, with the field kinds of point 3), both `@api` in `Form\Application\Admin\Metadata`,
    autoconfigured, and implemented by the context that owns the screen (`FormsList`, `SubmissionsList`,
@@ -169,7 +169,7 @@ Infrastructure), `Mail`, `Webhook` (their sections), `Commerce` (its sections, l
 - The ADR 005 test keeps `FormSettingsSectionInterface` and `SettingsSectionBuilder` `@api` and their implementations
   `@internal`.
 - Admin metadata parity test (`tests/Integration/Form/AdminMetadataParityTest.php`): every list's metadata and field
-  descriptors and every form's metadata and schema match a fixture captured from the XML before FW-949;
+  descriptors and every form's metadata and schema match a fixture captured from the XML;
   `AdminMetadataKeysPassTest` covers duplicate keys.
 - Code review: no new `config/lists/*.xml` or `config/forms/*.xml`, and no metadata visitor on the bundle's own lists
   and forms; a test cannot tell a deliberate exception from a regression here.

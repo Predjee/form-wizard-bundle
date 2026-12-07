@@ -78,7 +78,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
     }
 
     /**
-     * Lists the forms of one kind (`?kind=`), the bundle's own forms by default (FW-992).
+     * Lists the forms of one kind (`?kind=`), the bundle's own forms by default.
      */
     #[Route('', name: 'hive_forms_list', methods: ['GET'])]
     public function list(Request $request): JsonResponse

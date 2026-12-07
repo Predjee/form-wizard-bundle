@@ -183,7 +183,6 @@ final class FormAdmin extends Admin
                 ->createFormViewBuilder(FormAdminKeys::EDIT_VIEW . '.steps', '/steps')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setFormKey(FormAdminKeys::FORM_STEPS)
-                // The palette offers the field types of the form's kind (FW-992).
                 ->addRouterAttributesToFormMetadata(['id'])
                 ->setTabTitle('yiggle_hive.form.tabs.steps')
                 ->setTabOrder(FormAdminKeys::TAB_STEPS)
@@ -254,7 +253,7 @@ final class FormAdmin extends Admin
     }
 
     /**
-     * A list and an add view per form kind with a menu item; editing uses the form views above (FW-992).
+     * A list and an add view per form kind with a menu item; editing uses the form views above.
      */
     private function configureKindViews(ViewCollection $viewCollection): void
     {
@@ -344,7 +343,7 @@ final class FormAdmin extends Admin
 
     /**
      * Sulu's "Insights" tab, as on media: who changed the form (ADR 004 activity) and which pages embed it
-     * (FW-822 references). Last tab, after the tabs other contexts add; hidden without either bundle or permission.
+     * (references). Last tab, after the tabs other contexts add; hidden without either bundle or permission.
      */
     private function configureInsightsViews(ViewCollection $viewCollection): void
     {

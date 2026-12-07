@@ -11,7 +11,7 @@ use Yiggle\Hive\Commerce\Application\Invoice\RenderedInvoice;
 use Yiggle\Hive\Commerce\UserInterface\Http\InvoiceResponse;
 
 /**
- * The headers a passive scan would check on an invoice (FW-994c). The fresh-install scan runs without Commerce, so
+ * The headers a passive scan would check on an invoice. The fresh-install scan runs without Commerce, so
  * these are locked here instead.
  */
 final class InvoiceResponseTest extends TestCase

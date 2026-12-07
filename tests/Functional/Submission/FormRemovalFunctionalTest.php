@@ -12,7 +12,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * FW-703i2b: the form owns no submission association; Submission removes them with the form.
+ * The form owns no submission association; Submission removes them with the form.
  */
 final class FormRemovalFunctionalTest extends FunctionalTestCase
 {

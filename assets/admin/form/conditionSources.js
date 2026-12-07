@@ -91,7 +91,7 @@ function outerSources(steps, location, fieldTypes) {
 /**
  * Calls `visit(owner, location, sourcesByKey)` for every step, field, option, row field and row field option in
  * stored order. `sourcesByKey` answers `get(key)` exactly like a map of `earlierSources(steps, location)` would, but
- * the walk visits every field once instead of once per location (FW-914). It is only valid during the call.
+ * the walk visits every field once instead of once per location. It is only valid during the call.
  */
 export function walkConditionOwners(steps, fieldTypes, visit) {
   if (!Array.isArray(steps)) {

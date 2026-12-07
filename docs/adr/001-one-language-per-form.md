@@ -23,7 +23,7 @@ request that is the request locale. In a Messenger worker it is the application'
 sent asynchronously. The form itself does not know its language.
 
 0.5.0 is the release in which the schema is settled (one baseline migration and one upgrade migration from 0.4.2).
-The admin write messages (FW-820) and the Sulu Trash payload (FW-821) serialise the form aggregate. Whatever model
+The admin write messages and the Sulu Trash payload serialise the form aggregate. Whatever model
 we choose now becomes their payload, so the decision cannot wait until after 0.5.0.
 
 The bundle's users build registration and order forms for one event, club or shop. A form collects submissions,
@@ -65,7 +65,7 @@ flowchart LR
 
 - The schema stays as it is, plus one nullable column. The upgrade migration from 0.4.2 adds `locale` and touches
   no existing data.
-- The FW-820 message payloads and the FW-821 Trash payload carry one value per text, not a map per locale.
+- The admin message payloads and the Trash payload carry one value per text, not a map per locale.
 - Submissions, exports and the processing dashboard stay per form, which is how organisers already work: the Dutch
   and German registrations are separate lists with their own mail settings and receivers.
 - Mails, receipts and PDFs sent from a worker use the form's language instead of the default locale.
@@ -85,7 +85,7 @@ flowchart LR
   to a translation table or a per-locale JSON map, including the keys inside `config`, `overrides`,
   `customer_text_blocks` and `status_mails`. The admin needs Sulu's locale switcher with fallback rules for missing
   translations, a submission must record its locale, the export needs a header language, and the upgrade migration
-  must move all existing text into the default locale. FW-820 and FW-821 payloads become maps per locale. That is the
+  must move all existing text into the default locale. Those payloads become maps per locale. That is the
   largest change in the release, for a need no current user has. If it is ever needed, the columns of this ADR remain
   the default-locale text and a translation overlay can be added without changing them, so choosing one language now
   does not force a second schema break later.

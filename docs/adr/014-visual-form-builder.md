@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-30). Since FW-915 every parity row is done and `builder` is the default; `blocks` is deprecated.
+Accepted (2026-11-30). Since 0.6 every parity row is done and `builder` is the default; `blocks` is deprecated.
 
 ## Context
 
@@ -11,7 +11,7 @@ Editors build a form on the *Steps* tab: the `hive_form_steps` form, whose `step
 options). It works, but long forms become a tall stack of collapsed blocks: no overview, no drag between steps,
 no field palette, and every setting of every type in one block form. 1.0 replaces that editor with a visual builder.
 
-The constraints come from [1.0 requirements](../tickets/1.0-requirements.md) and earlier ADRs:
+The constraints come from the 1.0 requirements and earlier ADRs:
 
 - Existing forms must open and save in the builder without any change in stored definition or runtime behaviour,
   including configuration the admin does not know (custom field types, extension keys).
@@ -96,7 +96,7 @@ editor is a fallback while the builder matures.
 builder depends on Sulu's admin form components and metadata format, so a Sulu admin major can force builder
 changes. The metadata for every field type is sent with the form, which grows with the number of registered types.
 Without JSX the builder components are verbose. To link a rejected save (422) to a step or field, the builder wraps the
-form store's `save` and reads the rejection body (FW-910); Sulu's form view keeps handling the result as before. Editors only see the builder by default once parity is reached.
+form store's `save` and reads the rejection body; Sulu's form view keeps handling the result as before. Editors only see the builder by default once parity is reached.
 
 ## Alternatives considered
 

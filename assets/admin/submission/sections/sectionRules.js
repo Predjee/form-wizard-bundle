@@ -1,5 +1,3 @@
-// Pure logic behind the inbox pane (FW-996b): which sections from the detail response can be rendered.
-
 const TONES = ['info', 'pending', 'problem'];
 
 const isText = (value) => typeof value === 'string';

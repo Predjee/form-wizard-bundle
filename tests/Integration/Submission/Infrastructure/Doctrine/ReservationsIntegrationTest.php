@@ -20,7 +20,7 @@ use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 
 /**
- * The bundle's availability on the database (FW-991): places are counted over the submissions as before, and a
+ * The bundle's availability on the database: places are counted over the submissions as before, and a
  * released reservation takes its submission out of that count.
  */
 final class ReservationsIntegrationTest extends IntegrationTestCase

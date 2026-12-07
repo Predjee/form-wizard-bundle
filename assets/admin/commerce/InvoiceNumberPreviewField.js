@@ -9,7 +9,6 @@ const styles = {
   number: { fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
 };
 
-// "Your next invoice: 2027-00001", following the format fields as they are typed. Stores no value.
 function InvoiceNumberPreviewField({ formInspector }) {
   const value = (path) => formInspector?.getValueByPath(`/${path}`);
   const number = invoiceNumber(

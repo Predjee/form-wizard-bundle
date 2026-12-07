@@ -50,7 +50,7 @@ class WizardStep
     private ?array $conditions = null;
 
     /**
-     * Key of the form kind's required step this step is, which the editor cannot remove (FW-992).
+     * Key of the form kind's required step this step is, which the editor cannot remove.
      */
     #[ORM\Column(name: 'kind_step', type: 'string', length: 64, nullable: true)]
     private ?string $kindStep = null;

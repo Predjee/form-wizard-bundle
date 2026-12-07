@@ -8,7 +8,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 
 /**
  * Deletes a step field the editor removed. Step fields are not orphan-removed because the builder may move them
- * to another step, which orphan removal would turn into a delete (FW-905).
+ * to another step, which orphan removal would turn into a delete.
  *
  * @internal
  */

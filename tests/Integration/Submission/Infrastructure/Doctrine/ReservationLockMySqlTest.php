@@ -10,7 +10,7 @@ use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
- * Two visitors reserve the last place of a form at the same moment (FW-991): the form lock lets only one of them
+ * Two visitors reserve the last place of a form at the same moment: the form lock lets only one of them
  * place a submission with a reservation, so the last place is never sold twice.
  */
 final class ReservationLockMySqlTest extends MySqlConcurrencyTestCase

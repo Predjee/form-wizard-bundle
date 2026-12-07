@@ -99,7 +99,7 @@ final readonly class FormStructureSynchronizer
     }
 
     /**
-     * The form kind decides which field types a form may use and which steps it keeps (FW-992); the builder only
+     * The form kind decides which field types a form may use and which steps it keeps; the builder only
      * offers those, so this catches a request that bypasses it.
      */
     private function assertKindRules(WizardFormInterface $form): void

@@ -11,7 +11,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
  * A form of another kind starts with the kind's required steps, keeps them and only takes the kind's field types
- * (FW-992).
+ *.
  */
 final class FormKindFunctionalTest extends FunctionalTestCase
 {

@@ -144,7 +144,6 @@ export default class extends Controller {
     return conditions === null || isSatisfied(conditions, answers);
   }
 
-  // Hides options whose rule is not met and clears them when they were selected.
   applyOptions(row, answers) {
     let changed = false;
 

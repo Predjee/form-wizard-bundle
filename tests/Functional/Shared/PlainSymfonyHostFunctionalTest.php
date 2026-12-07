@@ -12,7 +12,7 @@ use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\PlainSymfonyTestKernel;
 
 /**
- * A fresh install works with the old recipe, the new recipe or no recipe at all (FW-814).
+ * A fresh install works with the old recipe, the new recipe or no recipe at all.
  */
 final class PlainSymfonyHostFunctionalTest extends TestCase
 {

@@ -33,7 +33,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     #[\Override]
     public static function payloadKeys(): array
     {
-        // `published` and `enabled` stay accepted on write for API clients from before the status (FW-952).
+        // `published` and `enabled` stay accepted on write for API clients from before the status.
         return ['title', 'status', 'published', 'enabled', 'locale'];
     }
 

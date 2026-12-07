@@ -27,7 +27,7 @@ use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
 /**
- * A payment attempt holds the submission's places again, and gives them back when it cannot start (FW-991).
+ * A payment attempt holds the submission's places again, and gives them back when it cannot start.
  */
 final class WizardPaymentInitiatorReservationsTest extends TestCase
 {

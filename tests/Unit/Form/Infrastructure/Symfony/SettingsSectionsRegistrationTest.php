@@ -127,7 +127,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
     }
 
     /**
-     * FW-925: without the tag the forms list shows the raw `published` flag, which the admin renders as an empty cell.
+     * Without the tag the forms list shows the raw `published` flag, which the admin renders as an empty cell.
      */
     public function testTheFormsListColumnsAreTagged(): void
     {

@@ -43,8 +43,8 @@ use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 /**
  * ADR 016: the settings tabs built from sections match the XML they replaced (fixtures captured from
- * fw_form_details.xml, fw_form_email.xml and hive_form_payment.xml with the mail visitors applied). Since FW-945 the
- * webhooks are one card field instead of a block list; since FW-953 they are the last section of the settings tab and
+ * fw_form_details.xml, fw_form_email.xml and hive_form_payment.xml with the mail visitors applied). Since the webhook cards the
+ * webhooks are one card field instead of a block list; they are the last section of the settings tab and
  * the payment mails moved from the emails tab to the payment tab.
  */
 final class SettingsFormMetadataParityTest extends TestCase
@@ -130,7 +130,7 @@ final class SettingsFormMetadataParityTest extends TestCase
     }
 
     /**
-     * The read-only (FW-947) and hidden (FW-953) conditions are the intended differences from the XML.
+     * The read-only and hidden conditions are the intended differences from the XML.
      *
      * @param list<array<string, mixed>> $items
      *

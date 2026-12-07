@@ -97,7 +97,7 @@ final readonly class WizardFieldMetadataVisitor implements FormMetadataVisitorIn
     }
 
     /**
-     * The field types the form's kind offers (FW-992); every type while the form is unknown.
+     * The field types the form's kind offers; every type while the form is unknown.
      *
      * @return array<string, WizardFieldTypeHandlerInterface>
      */

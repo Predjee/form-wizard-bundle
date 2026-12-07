@@ -25,7 +25,7 @@ require_once __DIR__ . '/../../../migrations/Version20261125120000.php';
 require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 
 /**
- * The upgrade migration from v0.4.2 to 0.5.0 (FW-800b), on SQLite: data moves, camelCase hosts, re-runs.
+ * The upgrade migration from v0.4.2 to 0.5.0, on SQLite: data moves, camelCase hosts, re-runs.
  */
 final class Version20261125120000Test extends TestCase
 {

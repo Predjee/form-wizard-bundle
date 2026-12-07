@@ -1,5 +1,5 @@
 /**
- * Where keyboard focus goes after a builder action (FW-913). Elements that can take focus carry
+ * Where keyboard focus goes after a builder action. Elements that can take focus carry
  * `data-fw-focus="<kind>:<key>"`; a marker on a wrapper focuses the first control inside it.
  */
 

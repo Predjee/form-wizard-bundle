@@ -13,8 +13,8 @@ use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * One status (Draft / Online) on `published`; the old `published` and `enabled` keys keep working (FW-952).
- * A new form starts as a draft and cannot go online without questions (FW-926).
+ * One status (Draft / Online) on `published`; the old `published` and `enabled` keys keep working.
+ * A new form starts as a draft and cannot go online without questions.
  */
 final class FormStatusFunctionalTest extends FunctionalTestCase
 {

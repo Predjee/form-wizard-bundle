@@ -1,6 +1,6 @@
 name: Fresh install
 
-# Installs the bundle into a clean Sulu 3 skeleton by following docs/user/installation.md step by step (FW-921).
+# Installs the bundle into a clean Sulu 3 skeleton by following docs/user/installation.md step by step.
 # A step that has to differ from the docs is a docs bug: fix the docs, not this workflow.
 on:
   schedule:
@@ -89,7 +89,7 @@ jobs:
 
       - name: 'Docs 1: install the bundle'
         working-directory: project
-        # The bundle has no Flex recipe (FW-999b): contrib recipes stay off, so the old form-wizard recipe cannot
+        # The bundle has no Flex recipe: contrib recipes stay off, so the old form-wizard recipe cannot
         # interfere, and yiggle:hive:install does what a recipe would. Running it twice must change nothing.
         run: |
           composer config repositories.form-wizard '{"type": "path", "url": "../dist/form-wizard-bundle", "options": {"symlink": false, "versions": {"yiggle/hive-bundle": "1.0.0"}}}'
@@ -123,7 +123,7 @@ jobs:
           npm install --no-audit --no-fund
           npm run build
 
-      # The bundle's admin package has peer dependencies only; the tree a site builder ships is this one (FW-982).
+      # The bundle's admin package has peer dependencies only; the tree a site builder ships is this one.
       - name: 'Security: audit the admin build dependencies'
         working-directory: project/assets/admin
         run: npm audit --omit=dev
@@ -164,7 +164,7 @@ jobs:
           composer dump-autoload
           vendor/bin/phpunit ../bundle/tests/FreshInstall/FreshInstallSmokeTest.php
 
-      # In a real browser (FW-967): a visitor completes a two-step form inside its Turbo frame on a host page, and an
+      # In a real browser: a visitor completes a two-step form inside its Turbo frame on a host page, and an
       # editor adds a field in the admin builder. The host page and its route come from tests/Browser/host.
       - name: 'Browser: Turbo wizard and admin builder'
         working-directory: project
@@ -180,7 +180,7 @@ jobs:
           npx playwright install --with-deps chromium
           npx playwright test
 
-      # Passive scan of the routes a visitor reaches, nightly (FW-982).
+      # Passive scan of the routes a visitor reaches, nightly.
       - name: 'Security: OWASP ZAP baseline'
         if: github.event_name != 'pull_request'
         working-directory: project

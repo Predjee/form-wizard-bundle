@@ -62,7 +62,7 @@ above for every Sulu page, not only for forms.
 - **Never share a form page:** simple, but landing pages with a form are often the busiest pages of a campaign, and a
   bundle should work on every hosting setup.
 - **The bundle's own header rules (`private, no-store` for visitor state):** duplicates Symfony's session listener;
-  dropped during FW-959b.
+  dropped.
 - **Invalidate on every submission for forms with limited places:** places are also taken and freed by reservations
   that start and expire without an admin event; the lifetime cap covers both with one rule.
 

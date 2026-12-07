@@ -30,7 +30,7 @@ use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
 /**
  * A second form kind, an option source and an order line source together, as a shop bridge uses them: one order
- * with the chosen option and the cart's lines, priced by the bundle and reserved per item (FW-992).
+ * with the chosen option and the cart's lines, priced by the bundle and reserved per item.
  */
 final class ShopExtensionsFunctionalTest extends FunctionalTestCase
 {

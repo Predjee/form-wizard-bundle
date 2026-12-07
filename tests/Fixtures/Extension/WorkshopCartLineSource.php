@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * A cart that adds workshop materials to the order of a workshop form, built on `@api` types only, as a host or shop
- * bridge would (FW-992). Empty until a test fills it.
+ * bridge would. Empty until a test fills it.
  */
 #[AsOrderLineSource(self::KEY, kind: WorkshopFormKind::KEY)]
 final class WorkshopCartLineSource implements OrderLineSourceInterface

@@ -11,7 +11,7 @@ use Doctrine\Migrations\AbstractMigration;
 use Yiggle\FormWizardBundle\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
- * FW-800b: upgrades the v0.4.2 schema to 0.5.0 in one migration.
+ * Upgrades the v0.4.2 schema to 0.5.0 in one migration.
  *
  * Every step is guarded by what the database already has, so one path serves a v0.4.2 install, a fresh
  * install (after the baseline) and a host that already created part of the 0.5.0 schema itself:

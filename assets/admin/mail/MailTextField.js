@@ -10,7 +10,6 @@ const SIMPLE_VARIABLE = /^\{\{([^#/{}][^{}]*)\}\}$/;
 
 const h = React.createElement;
 
-// Sulu's text editor with an "Insert data" button that inserts at the cursor of the CKEditor instance.
 export default class MailTextField extends React.Component {
   root = null;
 

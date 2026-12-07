@@ -9,7 +9,7 @@ use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
 /**
- * Two visitors pay with the same single-use code at the same moment (FW-957): both see the code as free, only one
+ * Two visitors pay with the same single-use code at the same moment: both see the code as free, only one
  * holds it.
  */
 final class DiscountCodeHoldMySqlTest extends MySqlConcurrencyTestCase

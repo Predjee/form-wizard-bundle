@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-27), amended (2026-12-04, FW-960: implement and use-only interfaces, fewer model types)
+Accepted (2026-11-27), amended (2026-12-04: implement and use-only interfaces, fewer model types)
 
 ## Context
 

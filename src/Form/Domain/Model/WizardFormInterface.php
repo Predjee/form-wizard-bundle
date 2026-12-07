@@ -114,7 +114,7 @@ interface WizardFormInterface
     public function getSteps(): iterable;
 
     /**
-     * Key of the form kind (FW-992); `form` for the bundle's own forms.
+     * Key of the form kind; `form` for the bundle's own forms.
      */
     public function getKind(): string;
 

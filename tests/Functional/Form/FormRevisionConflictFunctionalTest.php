@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * FW-911: a save from an older revision is rejected so two editors cannot overwrite each other; a save without a
+ * A save from an older revision is rejected so two editors cannot overwrite each other; a save without a
  * revision keeps working for older integrations.
  */
 final class FormRevisionConflictFunctionalTest extends FunctionalTestCase

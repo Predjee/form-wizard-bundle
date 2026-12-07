@@ -17,8 +17,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
- * FW-944: payment settings have their own tab, owned by Commerce, and keep the payload of the form resource. FW-953:
- * the payment mails are on it too.
+ * Payment settings have their own tab, owned by Commerce, and keep the payload of the form resource. * the payment mails are on it too.
  */
 final class PaymentTabFunctionalTest extends FunctionalTestCase
 {

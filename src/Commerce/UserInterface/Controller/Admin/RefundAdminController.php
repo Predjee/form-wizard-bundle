@@ -38,7 +38,7 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
- * @internal The refund dialog of the inbox (FW-990): what can be refunded, a side-effect-free preview of the amount
+ * @internal The refund dialog of the inbox: what can be refunded, a side-effect-free preview of the amount
  *           for a selection, and the refund itself as a message over `sulu_message_bus` (ADR 003). All three need
  *           edit on the payment security context and view on the submissions, both checked per form (ADR 006).
  *           The amount is always worked out here from the selected rows; the browser never sends one.

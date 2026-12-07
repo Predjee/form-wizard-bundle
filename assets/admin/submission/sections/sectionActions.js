@@ -1,5 +1,3 @@
-// Pure logic behind the buttons inside pane sections (FW-996c).
-
 const ADMIN_API = /^\/admin\/api\/hive\/[A-Za-z0-9_\-./]+$/;
 
 /**

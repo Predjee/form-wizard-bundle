@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Infrastructure\Compat\DeprecatedNamesCheck;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
- * FW-997b: configuration under `yiggle_form_wizard` is merged into `yiggle_hive` until 2.0.
+ * Configuration under `yiggle_form_wizard` is merged into `yiggle_hive` until 2.0.
  */
 final class OldConfigurationKeyTest extends TestCase
 {

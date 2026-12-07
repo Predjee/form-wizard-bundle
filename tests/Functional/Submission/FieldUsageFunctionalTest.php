@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * The builder warns before a field name or a price changes (FW-909, FW-983): the endpoint reports what depends on the
+ * The builder warns before a field name or a price changes: the endpoint reports what depends on the
  * saved definition, and a rename never rewrites stored answers.
  */
 final class FieldUsageFunctionalTest extends FunctionalTestCase

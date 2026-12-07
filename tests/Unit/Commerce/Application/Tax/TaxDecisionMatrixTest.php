@@ -34,10 +34,10 @@ use Yiggle\Hive\Tests\Support\Commerce\InMemoryShopSettings;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
 
 /**
- * Runs `tests/Fixtures/tax-decisions.json` (FW-984): country × business × VAT number × category → scheme and rate,
- * on the bundled rates plus the administrator entries the fixture lists. The profile cases (FW-988b) start one step
+ * Runs `tests/Fixtures/tax-decisions.json`: country × business × VAT number × category → scheme and rate,
+ * on the bundled rates plus the administrator entries the fixture lists. The profile cases start one step
  * earlier, from the Payment tab answers and the answers to the role fields, through the price calculator, with a
- * faked EU VAT register when the case sets `vies` (FW-988c).
+ * faked EU VAT register when the case sets `vies`.
  *
  * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
  * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}

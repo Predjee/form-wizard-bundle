@@ -20,7 +20,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * A generated code of a series gives its discount once (FW-957): the visitor who pays with it holds it and uses it,
+ * A generated code of a series gives its discount once: the visitor who pays with it holds it and uses it,
  * a later visitor gets the same message as for an unknown code.
  */
 final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase

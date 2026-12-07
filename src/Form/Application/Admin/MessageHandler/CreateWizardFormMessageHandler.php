@@ -49,7 +49,7 @@ final readonly class CreateWizardFormMessageHandler
             $form->addStep(new WizardStep()->setTitle($required->title)->setPosition($position)->setKindStep($required->key));
         }
         $this->forms->add($form);
-        // A new form has no questions yet, so it cannot be online (FW-926).
+        // A new form has no questions yet, so it cannot be online.
         $form->setPublished(false);
         $this->updater->apply($form, $message->input, $message->payload);
         $this->activity->record(FormActivity::created($form->getUuid(), $form->getTitle(), $message->payload));

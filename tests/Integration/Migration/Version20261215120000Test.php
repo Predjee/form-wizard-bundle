@@ -18,7 +18,7 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 require_once __DIR__ . '/../../../migrations/Version20261215120000.php';
 
 /**
- * The 0.5 to 0.6 migration (FW-999a) on a filled SQLite 0.5 database: the data moves of every step, the rename to
+ * The 0.5 to 0.6 migration on a filled SQLite 0.5 database: the data moves of every step, the rename to
  * hive_* with the same rows and grants, and a development database that already ran part of it.
  */
 final class Version20261215120000Test extends TestCase

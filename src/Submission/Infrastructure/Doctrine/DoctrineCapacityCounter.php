@@ -60,7 +60,7 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
             ->andWhere('IDENTITY(s.form) = :form')
             // An awaiting submission holds its place from its latest hold start (a payment attempt), or from creation.
             ->andWhere('s.status = :completed OR (s.status = :awaiting AND COALESCE(s.holdStartedAt, s.createdAt) >= :since)')
-            // Places given back for someone else (a failed payment, a refund) no longer count (FW-991).
+            // Places given back for someone else (a failed payment, a refund) no longer count.
             ->andWhere('NOT EXISTS (SELECT r.id FROM ' . Reservation::class . ' r WHERE r.submission = s AND r.state = :released AND SUBSTRING(r.itemReference, 1, :prefixLength) = :prefix)')
             ->setParameter('form', $formUuid)
             ->setParameter('completed', SubmissionStatus::Completed->value)

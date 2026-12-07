@@ -17,7 +17,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Webhook\Application\Admin\WebhookAdminKeys;
 
 /**
- * Owns the integrations permission; the webhooks are the *Connections* section of the settings tab (FW-953). The
+ * Owns the integrations permission; the webhooks are the *Connections* section of the settings tab. The
  * addresses of the former *Integrations* and *Webhook log* tabs forward to it.
  *
  * @internal

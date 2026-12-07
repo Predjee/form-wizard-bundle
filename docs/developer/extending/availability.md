@@ -82,4 +82,4 @@ Rules for an implementation:
 - The bundle's own references (`form:`) are handled by the bundle; do not claim them.
 
 In 1.0 the bundle reserves only its own items. Option sources that give an option your item reference follow with
-the shop extension points (FW-992).
+the shop extension points.

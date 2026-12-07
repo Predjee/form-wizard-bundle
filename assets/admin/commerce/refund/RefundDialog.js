@@ -157,7 +157,6 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
       // A retry after a failure must post what the first attempt posted, under the same key.
       h('fieldset', { disabled: attempted, style: { margin: 0, padding: 0, border: 0, minWidth: 0 } },
         h(Selection, { name, lines, selection, onChange: setSelection }),
-        // Only shown when the submission holds places of a form or option with a limit (FW-991).
         places > 0
           ? h('label', { style: styles.places },
             h('input', { type: 'checkbox', checked: releasePlaces, onChange: (event) => setReleasePlaces(event.target.checked) }),

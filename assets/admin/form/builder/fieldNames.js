@@ -1,4 +1,4 @@
-// Field names in the visual form builder (FW-909). A name keys stored answers, export columns, mail variables,
+// Field names in the visual form builder. A name keys stored answers, export columns, mail variables,
 // prefill links and webhook payloads, so a saved name only changes when the editor explicitly asks for it.
 // Plain functions without React or Sulu, so node tests cover them.
 

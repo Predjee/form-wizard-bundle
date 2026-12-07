@@ -9,7 +9,7 @@ use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
 /**
  * What depends on a form's saved definition outside of it: stored answers, webhooks and orders. The builder warns
- * with it before a name changes (FW-909) or a price changes (FW-983); references inside the definition it reads from
+ * with it before a name changes or a price changes; references inside the definition it reads from
  * the form itself.
  *
  * @internal

@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
 /**
- * A collapsed section in an admin form that is no settings tab, such as the shop settings (FW-987a).
+ * A collapsed section in an admin form that is no settings tab, such as the shop settings.
  */
 final class SettingsMetadataFactoryFormTest extends TestCase
 {

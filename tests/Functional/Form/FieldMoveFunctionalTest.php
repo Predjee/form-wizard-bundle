@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * The builder moves fields between steps with their uuid (FW-905): the stored field moves along instead of being
+ * The builder moves fields between steps with their uuid: the stored field moves along instead of being
  * deleted and created again.
  */
 final class FieldMoveFunctionalTest extends FunctionalTestCase

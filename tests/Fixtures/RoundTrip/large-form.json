@@ -1,5 +1,5 @@
 {
-    "description": "A large form for FW-914: 20 steps of 30 fields, conditions on half of them, option and step conditions and two repeatable groups with row field conditions.",
+    "description": "A large form: 20 steps of 30 fields, conditions on half of them, option and step conditions and two repeatable groups with row field conditions.",
     "form": {
         "title": "Large form",
         "steps": [

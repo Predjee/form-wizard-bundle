@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-04). Amended on acceptance after the FW-981 audit: rule 4 names the importmap nonce, rule 8
+Accepted (2026-12-04). Amended on acceptance after a frontend audit: rule 4 names the importmap nonce, rule 8
 says how the budget is measured.
 
 ## Context
@@ -99,9 +99,9 @@ stylesheet in `assets/styles`.
 
 ## Enforcement
 
-- FW-982: tests fail on non-allowlisted `|raw`, `innerHTML`-style sinks and `dangerouslySetInnerHTML`.
-- FW-981b: browser smoke test under a strict CSP header with an axe check; JavaScript size budget as a test in
+- Tests fail on non-allowlisted `|raw`, `innerHTML`-style sinks and `dangerouslySetInnerHTML`.
+- Browser smoke test under a strict CSP header with an axe check; JavaScript size budget as a test in
   `tests/js`.
 - Rule 1 (server decides) is checked in code review, because no tool can tell display logic from a decision; the
-  functional tests in FW-985 render every money state without JavaScript, which catches a decision that only exists
+  functional tests of the order summary render every money state without JavaScript, which catches a decision that only exists
   in the browser.

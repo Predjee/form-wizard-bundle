@@ -16,7 +16,7 @@ use Yiggle\FormWizardBundle\Migrations\Version20260401000000;
 require_once __DIR__ . '/../../../migrations/Version20260401000000.php';
 
 /**
- * A real MySQL or MariaDB database for the migration and upgrade tests (FW-802, FW-920): released databases are
+ * A real MySQL or MariaDB database for the migration and upgrade tests: released databases are
  * loaded from a dump and brought to the current version by the bundle migrations, as `doctrine:migrations:migrate`
  * would on a host.
  *
@@ -128,7 +128,7 @@ final class MigrationDatabase
     }
 
     /**
-     * The bundle's tables: `hive_*`, or `fw_*` before the rename (FW-997c).
+     * The bundle's tables: `hive_*`, or `fw_*` before the rename.
      *
      * @return list<string>
      */

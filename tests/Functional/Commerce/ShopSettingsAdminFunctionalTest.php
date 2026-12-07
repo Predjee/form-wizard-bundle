@@ -17,7 +17,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
- * The shop settings in the admin (FW-987a): their own permission (FW-994a), server-side checks of every value, the invoice
+ * The shop settings in the admin: their own permission, server-side checks of every value, the invoice
  * number preview, the activity log and the alert to the invoice address.
  */
 final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase

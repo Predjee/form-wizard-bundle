@@ -1,4 +1,4 @@
-# Dependency and advisory updates (FW-982, ADR 006).
+# Dependency and advisory updates (ADR 006).
 version: 2
 updates:
   - package-ecosystem: composer

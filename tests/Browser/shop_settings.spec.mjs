@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { logInToAdmin } from './support.mjs';
 
-// The shop settings by keyboard only (FW-987b): open the VAT section, add a rate from a date, remove it again through
+// The shop settings by keyboard only: open the VAT section, add a rate from a date, remove it again through
 // the confirmation dialog. Needs Commerce enabled in the host project.
 const RATES = '/admin/api/hive/shop-settings/shop/tax-rates';
 

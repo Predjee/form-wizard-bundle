@@ -1,5 +1,3 @@
-// Sulu admin entry point: each bounded context registers its own admin parts.
-// Shared, context-neutral modules live in ./shared.
 import { fieldRegistry } from 'sulu-admin-bundle/containers';
 import { registerCommerce } from './commerce';
 import { registerForm } from './form';

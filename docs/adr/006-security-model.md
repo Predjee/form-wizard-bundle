@@ -4,7 +4,7 @@
 
 Accepted (2026-11-27). Amended (2026-12-02): permissions per task, see [Amendment](#amendment-permissions-per-task).
 Amended (2026-12-04): permissions per form, see [Amendment](#amendment-permissions-per-form).
-Amended (2026-12-07): money, documents and customer data (FW-994), see [Amendment](#amendment-money-documents-and-customer-data).
+Amended (2026-12-07): money, documents and customer data, see [Amendment](#amendment-money-documents-and-customer-data).
 
 ## Context
 
@@ -128,7 +128,7 @@ settings. With the settings tabs of [ADR 015](015-settings-screens-for-editors.m
   `se_permissions` table ([ADR 012](012-bundle-owned-migrations.md), exception).
 
 Sulu permission types are fixed, so export is its own context, `yiggle.hive.submissions_export`, with
-view only. Implemented in FW-947; point 6 is superseded where it differs.
+view only. Point 6 is superseded where it differs.
 
 ### Amendment: permissions per form
 
@@ -157,7 +157,7 @@ with a `LIKE` on the encoded JSON `forms` column (`FormsColumnFilter`), so it ru
 
 ### Amendment: money, documents and customer data
 
-Phase 10 (orders, VAT, invoices, refunds, availability) added the most sensitive surfaces. The FW-994 review checked
+Phase 10 (orders, VAT, invoices, refunds, availability) added the most sensitive surfaces. A security review checked
 them against the threat table of the commerce plan and OWASP ASVS level 2. The rules:
 
 - **Amounts only from the server.** Order lines are built from field configuration and order line sources;
@@ -242,7 +242,7 @@ processing, discount codes, orders, VAT and VIES, invoices, refunds, shop settin
 - `tests/Functional/Commerce/PaymentRetryFunctionalTest.php`: signed retry links and same-host POST.
 - `tests/Functional/Commerce/ShopSettingsAdminFunctionalTest.php` and
   `tests/Functional/Shared/AdminPermissionFunctionalTest.php`: the shop settings permission.
-- Guardrails a build fails on (FW-982):
+- Guardrails a build fails on:
   - SQL: `tests/Support/PHPStan/SqlLiteralStringRule.php` (registered in `phpstan.neon`) requires literal query text
     for `QueryBuilder::where/andWhere/orWhere/having/andHaving/orHaving` (ORM and DBAL),
     `Connection::executeQuery/executeStatement/prepare/fetch*/iterate*` and `EntityManager::createQuery/createNativeQuery`;

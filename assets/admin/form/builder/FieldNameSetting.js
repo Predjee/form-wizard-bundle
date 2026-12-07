@@ -11,7 +11,7 @@ const styles = {
 };
 
 /**
- * The name of a field under *Advanced* (FW-909). A stored name is read-only while answers may use it; "Change
+ * The name of a field under *Advanced*. A stored name is read-only while answers may use it; "Change
  * anyway" asks the builder to show what depends on it first.
  */
 export default function FieldNameSetting({ id, name, locked, error, onChange, onFinish, onChangeAnyway }) {

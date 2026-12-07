@@ -98,7 +98,7 @@ jobs:
         if: matrix.quality
         run: composer deps
 
-      # Fails on any advisory for the resolved dependencies of this leg (FW-982).
+      # Fails on any advisory for the resolved dependencies of this leg.
       - name: Security advisories
         if: matrix.quality
         run: composer audit --no-interaction
@@ -136,7 +136,7 @@ jobs:
           FW_TEST_MYSQL_URL: mysql://root:root@127.0.0.1:3306/fw_bundle_migration_test?serverVersion=8.0.32&charset=utf8mb4
         run: composer test
 
-      # The upgrade and concurrency tests again on the other supported database (FW-920, FW-967); MySQL is covered by
+      # The upgrade and concurrency tests again on the other supported database; MySQL is covered by
       # the step above.
       - name: Migration, upgrade and concurrency tests on MariaDB
         env:

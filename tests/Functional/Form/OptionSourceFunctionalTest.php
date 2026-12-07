@@ -25,7 +25,7 @@ use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
 
 /**
  * A choice-with-price field takes its options, prices, tax categories and items from an option source; the
- * options are never stored and a posted price or option counts for nothing (FW-992).
+ * options are never stored and a posted price or option counts for nothing.
  */
 final class OptionSourceFunctionalTest extends FunctionalTestCase
 {

@@ -27,7 +27,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Webhook\Application\Payload\WebhookPayloadBuilder;
 
 /**
- * What a customer paid stays what mails, exports and webhooks show, whatever the editor changes afterwards (FW-983).
+ * What a customer paid stays what mails, exports and webhooks show, whatever the editor changes afterwards.
  */
 final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
 {

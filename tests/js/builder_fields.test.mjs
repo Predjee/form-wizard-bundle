@@ -160,6 +160,6 @@ test('deleting a field lists the rules, mails and prefill name that use it', () 
   assert.deepEqual(fieldDeleteImpact(steps(), at(0, 2), { subject: '{{card_number}}' }).mails, []);
 });
 
-test('field operations keep FW-901 round-trip fixtures intact when nothing changes', () => {
+test('field operations keep the round-trip fixtures intact when nothing changes', () => {
   assertRoundTrip((form) => ({ ...form, steps: save(moveField(load(form.steps), at(0, 0), at(0, 0))) }));
 });

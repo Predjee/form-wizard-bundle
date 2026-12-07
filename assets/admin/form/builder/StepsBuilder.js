@@ -188,7 +188,7 @@ class StepsBuilder extends React.Component {
 
   pendingFocus = null;
 
-  // Large forms stay fast (FW-914): the plain copy of the value and everything derived from it are computed once per
+  // Large forms stay fast: the plain copy of the value and everything derived from it are computed once per
   // change, not on every render or selection.
   plainValue = memoizeLast((value) => computed(() => toJS(value), { keepAlive: true }));
 
@@ -635,7 +635,6 @@ class StepsBuilder extends React.Component {
 
   handleWarningDismiss = () => this.setState({ moveWarning: null });
 
-  // Choosing the open step again returns to its settings.
   selectStepAt(index) {
     this.setState({ selectedStep: index, selectedField: null, selectedRow: null, rowPalette: null });
   }
@@ -795,7 +794,6 @@ class StepsBuilder extends React.Component {
     );
   }
 
-  // The step is the first item of its own panel: selecting it shows its settings, just like selecting a field.
   renderStepHeader(builder) {
     const index = builder.selectedStep;
     const step = selectedStep(builder);
@@ -825,7 +823,6 @@ class StepsBuilder extends React.Component {
     );
   }
 
-  // Names what the settings belong to, so the right column always reads as "settings of the selected item".
   renderSettingsHeader(builder) {
     const step = selectedStep(builder);
     const group = builder.selectedField === null ? null : fieldsOf(step)[builder.selectedField];
@@ -1076,7 +1073,7 @@ class StepsBuilder extends React.Component {
         status.broken ? t('condition_broken') : translate('yiggle_hive.form.condition.badge')));
   }
 
-  // Orders keep the lines they were placed with, so a price change only reaches new orders (FW-983).
+  // Orders keep the lines they were placed with, so a price change only reaches new orders.
   priceNotice(type) {
     const orders = this.state.usage?.orders ?? 0;
 

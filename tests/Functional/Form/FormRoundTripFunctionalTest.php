@@ -62,7 +62,7 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * The first answer set of every fixture is a complete, valid submission (FW-920): the website accepts it.
+     * The first answer set of every fixture is a complete, valid submission: the website accepts it.
      */
     #[DataProvider('fixtures')]
     public function testFirstAnswerSetSubmitsOnTheWebsite(string $file): void
@@ -80,7 +80,7 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * The builder's settings panel changes only the key the editor edits (FW-906); unknown config keys survive.
+     * The builder's settings panel changes only the key the editor edits; unknown config keys survive.
      */
     #[DataProvider('fixtures')]
     public function testEditingOneLabelChangesOnlyThatLabel(string $file): void
@@ -111,7 +111,7 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
     private function createForm(array $form): string
     {
         $this->client->disableReboot();
-        // A new form starts as a draft (FW-926); the website submit needs it online.
+        // A new form starts as a draft; the website submit needs it online.
         $this->request('POST', '/admin/api/hive/forms', $this->encode([
             ...$form,
             'status' => 'online',

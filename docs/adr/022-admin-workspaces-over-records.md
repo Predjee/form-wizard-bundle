@@ -20,7 +20,7 @@ describe the admin as "Sulu forms, only neater". The cause is the shape, not sin
 - **Two ways to sell.** With the shop bridge (ADR 019), a product can be sold through an order form or through the
   shop. Editors need to see which one they are using and why.
 
-Phase 10 adds invoices (FW-989), refunds (FW-990) and availability (FW-991). These are the heaviest admin actions so
+Phase 10 adds invoices, refunds and availability. These are the heaviest admin actions so
 far. Screens built in the record model now would have to be rebuilt later. All admin JavaScript and the detail
 contracts are `@internal` (ADR 005), so the direction can change before and after 1.0 without a BC break.
 
@@ -29,12 +29,11 @@ contracts are `@internal` (ADR 005), so the direction can change before and afte
 1. **Workspaces per editor task, inside the Sulu shell.** A workspace is a custom Sulu view registered from
    `assets/admin/<context>/`. It uses Sulu's navigation, colours and typography, and never replaces the shell.
    Settings forms stay Sulu forms (ADR 016). Workspaces are for *handling* and *overseeing*, not for editing settings.
-2. **Inbox per form (FW-996, before FW-989).** The *Submissions* tab becomes a split view: people on the left, one
+2. **Inbox per form (before invoices).** The *Submissions* tab becomes a split view: people on the left, one
    person on the right. The pane renders typed sections (`answers`, `money`, `documents`, `history`, `notice`) built
    on the server by `SubmissionDetailBuilder` from `SubmissionDetailContributorInterface` implementations. Contexts
    add sections and section actions. The pane holds no business logic and does no money arithmetic.
-3. **Money actions live where the person is.** Refund, invoice download and resend happen in the section they concern
-   (FW-989, FW-990). They never go in a list toolbar. Irreversible actions go through `ConsequenceDialog`, whose
+3. **Money actions live where the person is.** Refund, invoice download and resend happen in the section they concern. They never go in a list toolbar. Irreversible actions go through `ConsequenceDialog`, whose
    button names the action and the amount. Amounts are server previews (ADR 020).
 4. **The route is the form's home (1.1).** *Overview* becomes a horizontal route:
    *Fills in → Pays → Gets confirmation → You get notified → In your list*. Each stop shows its state in one line,
@@ -50,19 +49,19 @@ contracts are `@internal` (ADR 005), so the direction can change before and afte
    of the bridge and never appears in a form's settings.
 7. **The noun follows the goal (1.1).** The inbox and lists say *Registrations*, *Orders* or *Requests* according to the
    form's goal. The checkout form always says *Orders*.
-8. **No WYSIWYG builder now.** The builder (ADR 014) stays. If the FW-995 audit shows editors get stuck inside it,
-   the next step is editing in the preview (FW-912), not a rebuild.
+8. **No WYSIWYG builder now.** The builder (ADR 014) stays. If the task audit shows editors get stuck inside it,
+   the next step is editing in the preview, not a rebuild.
 
 ## Consequences
 
-*Positive.* Handling people, money and documents happens in one place, with the keyboard. FW-989/990/991 get a
+*Positive.* Handling people, money and documents happens in one place, with the keyboard. Invoices, refunds and availability get a
 home with fixed rules instead of new toolbar actions. The route and goals reuse the summary and message contracts
 that already exist. Forms and shop stay clearly apart for editors, matching the package split in ADR 019.
 
 *Negative.* The inbox is our own React view instead of Sulu's list view, so list features such as column options
 and adapters are ours to maintain. Section types become a small internal protocol between PHP and JS that needs
-tests on both sides. Goals are presets that must keep up with new field types and mails. FW-996 moves FW-989 one
-ticket later.
+tests on both sides. Goals are presets that must keep up with new field types and mails. The inbox comes before invoices,
+so they arrive later.
 
 ## Alternatives considered
 
@@ -78,13 +77,13 @@ ticket later.
 
 ## Affected contexts
 
-`Submission` (inbox, detail sections), `Commerce` (`money` section, section actions for FW-989/990/991), `Mail`
+`Submission` (inbox, detail sections), `Commerce` (`money` section, section actions for invoices, refunds and availability), `Mail`
 (resend action, route stop), `Form` (route, goals), `Shared` (`ConsequenceDialog`, `StatusBadge`, `MoneyText`).
 
 ## Enforcement
 
 - Node tests in `tests/js` cover the inbox state and section rendering. Unknown section types are skipped, and
-  render is text-only under the FW-982 DOM sink guardrail.
+  render is text-only under the DOM sink guardrail.
 - Functional tests check that every section action endpoint enforces its own permission and per-form access, and
   that the detail response never carries a section action outside the context's allowlist.
 - "Money actions live where the person is" and "goals never offer a shop" can only be checked in code review. A

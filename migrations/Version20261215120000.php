@@ -17,13 +17,13 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 /**
  * 0.5 to 0.6 in one migration (ADR 012, one migration per release). In order:
  *
- * - FW-947: roles get the permissions per task they had through the forms and submissions permissions.
- * - FW-961: the sent-mail log claims a notification before sending, and logs the admin mail on its own.
+ * - Roles get the permissions per task they had through the forms and submissions permissions.
+ * - The sent-mail log claims a notification before sending, and logs the admin mail on its own.
  * - Commerce: discount code series, orders with stored lines and a tax decision per line, tax rates, shop settings,
  *   who buys and where, the VAT number check, invoices, refunds and reservations; existing price fields get tax
  *   categories instead of Dutch rates.
- * - FW-992: form kinds and the items order lines reserve.
- * - FW-997c: every `fw_*` table becomes `hive_*` with its keys, and the Sulu rows that name the bundle follow.
+ * - Form kinds and the items order lines reserve.
+ * - Every `fw_*` table becomes `hive_*` with its keys, and the Sulu rows that name the bundle follow.
  *
  * Every step has its own guard, so a database that already has part of it (a host that added the schema itself, or a
  * run that failed halfway: MySQL does not roll back DDL) still finishes. Index and key names are the ones the ORM
@@ -56,7 +56,7 @@ final class Version20261215120000 extends AbstractMigration
         'yiggle.dynamic_form_wizard_integrations' => ['yiggle.dynamic_form_wizard', self::VIEW | self::EDIT],
         'yiggle.dynamic_form_wizard_payment' => ['yiggle.dynamic_form_wizard', self::VIEW | self::EDIT],
         'yiggle.dynamic_form_wizard_submissions_export' => ['yiggle.dynamic_form_wizard_submissions', self::VIEW],
-        // FW-994a: split off from payment, granted after it so every role keeps what payment gave it.
+        // Split off from payment, granted after it so every role keeps what payment gave it.
         'yiggle.dynamic_form_wizard_shop_settings' => ['yiggle.dynamic_form_wizard_payment', self::VIEW | self::EDIT],
     ];
 
@@ -722,7 +722,7 @@ final class Version20261215120000 extends AbstractMigration
     ];
 
     /**
-     * Per-form permissions name the form class, whose namespace changed (FW-997a). A host's own form class keeps its
+     * Per-form permissions name the form class, whose namespace changed. A host's own form class keeps its
      * name, so only the bundle's default class moves.
      *
      * @var array<non-empty-string, non-empty-string>
@@ -796,7 +796,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-947: only adds a row where a role has none for the context yet, so an administrator's own setting stays.
+     * Only adds a row where a role has none for the context yet, so an administrator's own setting stays.
      */
     private function grantPermissionsPerTask(): void
     {
@@ -851,7 +851,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-961: existing confirmations covered both mails, so each gets an admin mail entry sent at the same time.
+     * Existing confirmations covered both mails, so each gets an admin mail entry sent at the same time.
      */
     private function twoPhaseMailLog(Schema $schema): Schema
     {
@@ -890,7 +890,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-984: lines stored before were Dutch and domestic; price fields get tax categories instead of Dutch rates,
+     * Lines stored before were Dutch and domestic; price fields get tax categories instead of Dutch rates,
      * also inside a repeatable group. The bundle still reads the old values until 2.0.
      */
     private function taxDecisions(Schema $schema): Schema
@@ -934,7 +934,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-987a: without a record the seller stays the Dutch seller charging VAT the bundle assumed before.
+     * Without a record the seller stays the Dutch seller charging VAT the bundle assumed before.
      */
     private function shopSettings(Schema $schema): Schema
     {
@@ -946,7 +946,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-988b: existing forms keep selling to consumers in the seller's own country.
+     * Existing forms keep selling to consumers in the seller's own country.
      */
     private function whoBuysAndWhere(Schema $schema): Schema
     {
@@ -962,7 +962,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-988c: off for existing shops.
+     * Off for existing shops.
      */
     private function vatNumberCheck(Schema $schema): Schema
     {
@@ -978,7 +978,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-989a: off for existing forms.
+     * Off for existing forms.
      */
     private function invoices(Schema $schema): Schema
     {
@@ -1020,7 +1020,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-992a: existing forms get the bundle's own kind `form` through the column default.
+     * Existing forms get the bundle's own kind `form` through the column default.
      */
     private function formKinds(Schema $schema): Schema
     {
@@ -1045,7 +1045,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * FW-997c: renames the tables, then their keys in two steps: drop the foreign keys and rename the indexes, then add
+     * Renames the tables, then their keys in two steps: drop the foreign keys and rename the indexes, then add
      * the foreign keys under their new names. Doctrine matches foreign keys by definition, not name, so one diff would
      * not rename them.
      */

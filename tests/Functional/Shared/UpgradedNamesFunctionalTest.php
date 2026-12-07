@@ -22,7 +22,7 @@ use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
- * FW-997a/b: a host written against the names from before the rename to Yiggle Hive boots and takes a submission.
+ * A host written against the names from before the rename to Yiggle Hive boots and takes a submission.
  */
 final class UpgradedNamesFunctionalTest extends FunctionalTestCase
 {

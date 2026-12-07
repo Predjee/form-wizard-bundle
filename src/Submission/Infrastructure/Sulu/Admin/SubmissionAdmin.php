@@ -17,7 +17,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * Submissions tab on a form, shown as the inbox (FW-996). It shows personal data, so it has its own permission next to
+ * Submissions tab on a form, shown as the inbox. It shows personal data, so it has its own permission next to
  * managing forms.
  *
  * @internal

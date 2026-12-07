@@ -135,7 +135,7 @@ All contexts with persistence: `Form`, `Submission`, `Mail`, `Webhook`, `Process
   its header says how). Add a dump here when a release changes the schema.
 - `tests/Functional/Shared/UpgradedDatabaseFunctionalTest.php`: on the upgraded v0.5.0 database every form saves
   unchanged through the admin API and takes a new submission on the website, the paid form through the fake
-  provider; earlier submissions, payments, mails and webhook attempts stay as they were (FW-920).
+  provider; earlier submissions, payments, mails and webhook attempts stay as they were.
 - CI runs both on MySQL 8.0 and MariaDB 10.11 on every leg (`FW_TEST_MYSQL_URL`).
 - `tests/Integration/Migration/Version20261125120000Test.php` and `Version20261215120000Test.php`: the data moves
   of each release migration, a partly migrated database, re-running is skipped.

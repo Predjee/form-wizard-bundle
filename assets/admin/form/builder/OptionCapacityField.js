@@ -30,7 +30,7 @@ function loadPlaces(formId) {
 
 /**
  * The places setting of a choice option, with "12 of 50 taken, 3 waiting for payment" below it once the form
- * has registrations (FW-991). The input itself is Sulu's number field.
+ * has registrations. The input itself is Sulu's number field.
  */
 function OptionCapacityField(props) {
   const { dataPath, formInspector, value } = props;

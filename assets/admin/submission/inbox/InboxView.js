@@ -61,7 +61,7 @@ const styles = {
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
 
 /**
- * The people who filled in one form: a list on the left, the selected person on the right (FW-996). The selection
+ * The people who filled in one form: a list on the left, the selected person on the right. The selection
  * lives in the URL, so Back, a reload and a shared link open the same person.
  */
 class InboxView extends React.Component {

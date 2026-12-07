@@ -15,7 +15,7 @@ use Yiggle\Hive\Tests\Fixtures\Extension\Legacy\LegacyNamedPaymentProvider;
 use Yiggle\Hive\Tests\Kernel\LegacyNamesTestKernel;
 
 /**
- * The 0.5 names of the extension points stay usable until 2.0 (FW-960).
+ * The 0.5 names of the extension points stay usable until 2.0.
  */
 final class LegacyExtensionPointNamesTest extends KernelTestCase
 {

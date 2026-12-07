@@ -5,7 +5,7 @@ parameters:
         - migrations
         - tests
     excludePaths:
-        # Deliberately unsafe code the guardrail rules must catch (FW-982).
+        # Deliberately unsafe code the guardrail rules must catch.
         - tests/Fixtures/PHPStan
     tmpDir: var/phpstan
     bootstrapFiles:

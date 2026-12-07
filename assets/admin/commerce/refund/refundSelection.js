@@ -1,4 +1,4 @@
-// Pure logic behind the refund dialog (FW-990b). The browser only chooses rows and quantities; every amount comes
+// Pure logic behind the refund dialog. The browser only chooses rows and quantities; every amount comes
 // from the server, which works it out again when the refund is made.
 
 export const Mode = Object.freeze({ ALL: 'all', PART: 'part' });

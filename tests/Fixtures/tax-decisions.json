@@ -1,5 +1,5 @@
 {
-  "_comment": "FW-984 tax decision matrix; 'profileCases' (FW-988b) start from the Payment tab answers and the role fields of a form sold by an NL seller charging VAT; with 'vies' set the shop checks VAT numbers and the EU VAT register answers registered, not_registered or down (FW-988c) (ADR 019, ADR 021). Rates in basis points. 'administratorRates' are entries as an administrator adds them in the shop settings; every case runs with them, so dates before 2027 show the bundled rates.",
+  "_comment": "Tax decision matrix; 'profileCases' start from the Payment tab answers and the role fields of a form sold by an NL seller charging VAT; with 'vies' set the shop checks VAT numbers and the EU VAT register answers registered, not_registered or down (ADR 019, ADR 021). Rates in basis points. 'administratorRates' are entries as an administrator adds them in the shop settings; every case runs with them, so dates before 2027 show the bundled rates.",
   "administratorRates": [
     {
       "country": "NL",

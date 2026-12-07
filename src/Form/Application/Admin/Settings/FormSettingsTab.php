@@ -19,7 +19,7 @@ final class FormSettingsTab
     public const string PAYMENT = 'payment';
 
     /**
-     * @deprecated since 1.0, the webhooks are a section of the settings tab (FW-953); removed in 2.0.
+     * @deprecated since 1.0, the webhooks are a section of the settings tab; removed in 2.0.
      */
     public const string INTEGRATIONS = 'integrations';
 

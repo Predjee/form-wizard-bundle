@@ -46,7 +46,6 @@ export default function FieldPalette({ id, catalog, onSelect, onClose }) {
 
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.form.builder.${key}`);
-// Same Sulu admin palette as StepsBuilder.
 const styles = {
   panel: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderBottom: '1px solid #e1e1e1', background: '#fafafa' },
   groupHeading: { margin: '0 0 6px', color: '#666', fontSize: 12, fontWeight: 700 },

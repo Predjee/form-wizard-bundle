@@ -20,7 +20,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 /**
- * FW-990b: the refund dialog's endpoints. The preview changes nothing, the refund works out the amount itself, the
+ * The refund dialog's endpoints. The preview changes nothing, the refund works out the amount itself, the
  * same dialog refunds once, and the pane offers *Refund money…* only to an editor who may refund.
  */
 final class RefundAdminFunctionalTest extends FunctionalTestCase

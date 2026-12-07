@@ -18,7 +18,7 @@ use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * The order summary is rendered on the server, so what these tests see is what a visitor without JavaScript sees (FW-985).
+ * The order summary is rendered on the server, so what these tests see is what a visitor without JavaScript sees.
  */
 final class OrderSummaryFunctionalTest extends FunctionalTestCase
 {

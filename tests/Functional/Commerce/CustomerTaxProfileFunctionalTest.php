@@ -27,8 +27,8 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Commerce\FakeVatNumberRegistry;
 
 /**
- * Who buys and where decide the VAT of every line, and the order keeps the profile it was decided on (FW-988b); a VAT
- * number is checked for its format and, when the shop asks for it, in the EU VAT register (FW-988c).
+ * Who buys and where decide the VAT of every line, and the order keeps the profile it was decided on; a VAT
+ * number is checked for its format and, when the shop asks for it, in the EU VAT register.
  */
 final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 {

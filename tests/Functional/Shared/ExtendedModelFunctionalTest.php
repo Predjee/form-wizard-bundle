@@ -17,7 +17,7 @@ use Yiggle\Hive\Tests\Kernel\ExtendedModelTestKernel;
 
 /**
  * Host entities extending both aggregate roots: created through the factories, persisted, reloaded and edited
- * through the form admin API with an admin section for the extra column (FW-703f).
+ * through the form admin API with an admin section for the extra column.
  */
 final class ExtendedModelFunctionalTest extends FunctionalTestCase
 {

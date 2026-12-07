@@ -26,7 +26,7 @@ used for real sales, and two more show up when they are combined with a product 
   support custom attribute types (`AttributeTypeInterface`).
 - **A cart is not a form.** A wizard runs one form in one session. A cart spans product pages and visits.
 
-The `@api` boundary (ADR 005, amended by FW-960) is frozen at 1.0. Anything a shop needs from this bundle has to be a
+The `@api` boundary (ADR 005, amended) is frozen at 1.0. Anything a shop needs from this bundle has to be a
 stable contract by then, or the shop waits for 2.0 or builds on `@internal` types.
 
 ## Decision
@@ -80,7 +80,7 @@ flowchart LR
      and providers without refunds keep working.
    - **Availability** generalises today's form capacity and option capacity into a port keyed by an item reference,
      with reservations that expire with an unpaid submission, so the bridge can plug in product stock.
-3. **The bundle offers three extension points** (`@api`, *implement* kind per FW-960) that the bridge needs and that
+3. **The bundle offers three extension points** (`@api`, of the *implement* kind) that the bridge needs and that
    are useful without it:
    - **Form kinds:** a registered kind decides which field types the builder offers, which steps it requires and
      under which admin navigation item its forms are listed. The bundle registers the default kind; existing forms
@@ -102,7 +102,7 @@ flowchart LR
 without a shop. The bridge proves the extension model: if it cannot be built on `@api` types, the gap shows before
 1.0. Sulu keeps a clean PIM and the shop does not compete with it.
 
-*Negative.* 1.0 moves later by the tickets FW-981 to FW-994. Commerce grows tables (orders, order lines, invoices,
+*Negative.* 1.0 moves later by the commerce work. Commerce grows tables (orders, order lines, invoices,
 refunds, reservations, business details) and a migration rewrites the VAT values in field configuration. Three
 packages and a pack must be released and tested together; the bridge depends on a PIM without a release yet. Invoice
 PDFs need a rendering library, which must stay optional for shared hosting.
@@ -129,11 +129,11 @@ palette), `Submission` (availability, order line sources at completion), `Mail` 
 
 ## Enforcement
 
-- `PublicApiTest` and the BC check (FW-922) keep the new extension points `@api` and stable after 1.0.
+- `PublicApiTest` and the BC check keep the new extension points `@api` and stable after 1.0.
 - `deptrac.php` keeps orders, tax and invoices inside `Commerce`; core reaches them through ports with neutral
   defaults (ADR 009).
-- FW-993 builds a proof-of-concept bridge against `@api` types only; a needed `@internal` type is a failing
+- A proof-of-concept bridge is built against `@api` types only; a needed `@internal` type is a failing
   acceptance criterion, not a workaround.
-- Order line immutability and gap-free numbering are covered by tests in FW-983 and FW-989, including the MySQL
-  concurrency suite (FW-967).
-- FW-982's guardrails and FW-994's review cover the security of every new surface.
+- Order line immutability and gap-free numbering are covered by tests, including the MySQL
+  concurrency suite.
+- The security guardrails and a security review cover the security of every new surface.

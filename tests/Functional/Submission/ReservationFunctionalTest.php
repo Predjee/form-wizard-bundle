@@ -15,7 +15,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
 
 /**
- * FW-991: a submission placed on the website holds its places, and the form builder shows how full each option is.
+ * A submission placed on the website holds its places, and the form builder shows how full each option is.
  */
 final class ReservationFunctionalTest extends FunctionalTestCase
 {

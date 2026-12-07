@@ -87,7 +87,6 @@ export function wrapTokens(html) {
   return wrapped.replace(/\u0000(\d+)\u0000/g, (match, index) => chips[Number(index)]);
 }
 
-// Label per variable name for the chips: the picker label without its step prefix.
 export function variableLabels(variables) {
   const labels = new Map();
   variables.forEach((variable) => {

@@ -64,7 +64,7 @@ final class PaymentRetryController extends AbstractController
             try {
                 return $this->redirect($this->paymentInitiator->startPayment($wizard, $found), Response::HTTP_SEE_OTHER);
             } catch (CapacityExceeded) {
-                // Checked again on retry (FW-991): the places were taken while the payment was open.
+                // Checked again on retry: the places were taken while the payment was open.
                 $soldOut = true;
                 $payable = false;
             } catch (\Throwable $exception) {

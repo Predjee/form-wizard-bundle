@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Kind\FormKindNavigation;
 use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 
 /**
- * A second form kind built on `@api` types only, as a host or the shop bridge would (FW-992).
+ * A second form kind built on `@api` types only, as a host or the shop bridge would.
  */
 #[AsFormKind(self::KEY)]
 final class WorkshopFormKind implements FormKindInterface

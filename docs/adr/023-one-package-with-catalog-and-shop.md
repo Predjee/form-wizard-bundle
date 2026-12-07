@@ -19,8 +19,8 @@ and the bridge are replaced, its order, tax, invoice, refund and availability de
   that a site switches off (`commerce.enabled`, [ADR 009](009-forms-core-commerce-optional.md)), with optional
   dependencies (`mollie/mollie-api-php`, `dompdf/dompdf`) under `suggest` and `composer smoke-no-dev` proving the
   bundle boots without them. deptrac keeps the contexts apart.
-- **The contracts a shop needs exist.** Form kinds, option sources and order line sources (FW-992), availability per
-  item (FW-991) and field roles (FW-988a) were built for the bridge and work just as well for a slice in this package.
+- **The contracts a shop needs exist.** Form kinds, option sources and order line sources, availability per
+  item and field roles were built for the bridge and work just as well for a slice in this package.
 - **The name stops fitting.** `yiggle/form-wizard-bundle` and `Yiggle\FormWizardBundle\` would hold a PIM and a shop.
   The `@api` namespaces are frozen at 1.0 ([ADR 005](005-public-api-boundary.md)); a rename after that is a 2.0 break.
 - **Hosting.** Sites run on shared hosting: MySQL 8 or MariaDB, no Elasticsearch, no long-running processes besides a
@@ -149,12 +149,12 @@ The catalogue holds what a product *is*; the shop holds how it is *sold*:
   catalogue attributes. The shop adds its *Selling* tab to the product form through the catalogue's `@api` form
   section extension point, so the catalogue stays unaware of it.
 - **Shipping** as methods with a cost per country zone and a tax category, added to the order as a line.
-- **Stock** through an `AvailabilityInterface` implementation for `shop:` item references (ADR 019, FW-991), so
+- **Stock** through an `AvailabilityInterface` implementation for `shop:` item references (ADR 019), so
   reservations, release on failed payments and refunds work as for forms.
 - **A cart** in its own table, identified by a cookie token, priced server-side on every read, expiring after a
   configurable period. It feeds the order through an **order line source**.
 - **Checkout is a form of the `checkout` kind.** Its required steps come from the kind; the shop owner orders the rest,
-  adds fields and chooses B2B questions in the form builder. Field roles (FW-988a) give country, company and VAT number
+  adds fields and chooses B2B questions in the form builder. Field roles give country, company and VAT number
   their meaning, so tax, invoices and the order work unchanged.
 - **Products as choices in any form** come from an **option source** over a category or product type, so a
   registration form can offer catalogue items as a dropdown without a cart.
@@ -188,7 +188,7 @@ set and UPGRADE.md steps for existing sites:
 | Configuration root, translation domain, service tag prefix | `yiggle_form_wizard` | `yiggle_hive` |
 | Twig namespace | `@YiggleFormWizard` | `@YiggleHive` |
 | Tables | `fw_*` | `hive_*`, one migration; released migrations stay untouched (ADR 012) |
-| Sulu security contexts, admin API paths, Stimulus identifiers | `fw` names | `hive` names, role grants migrated like FW-934 |
+| Sulu security contexts, admin API paths, Stimulus identifiers | `fw` names | `hive` names, role grants migrated like the permissions per task |
 
 Feature names stay where they describe a feature: the form *wizard*, `make:wizard-*` makers and the `/_wizard` website
 routes belong to `Form` and keep their names. The bee is branding (logo, README, website); class names stay plain

@@ -11,7 +11,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
 
 /**
- * Runs inside a freshly installed Sulu skeleton, not in the bundle's own suite (FW-921, see
+ * Runs inside a freshly installed Sulu skeleton, not in the bundle's own suite (see
  * .github/workflows/fresh-install.yml): an editor creates a published form in the admin, a visitor submits it.
  */
 final class FreshInstallSmokeTest extends SuluTestCase

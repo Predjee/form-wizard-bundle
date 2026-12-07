@@ -14,7 +14,7 @@ use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Kernel\UnderscoreNamingTestKernel;
 
 /**
- * Every bundle column carries an explicit name, so the host's Doctrine naming strategy cannot change the schema (FW-801).
+ * Every bundle column carries an explicit name, so the host's Doctrine naming strategy cannot change the schema.
  */
 final class NamingStrategyFunctionalTest extends TestCase
 {

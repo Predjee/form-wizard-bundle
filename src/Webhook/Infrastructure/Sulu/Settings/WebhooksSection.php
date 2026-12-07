@@ -74,7 +74,6 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
         $section->title('yiggle_hive.webhook.settings.title')
             ->help('yiggle_hive.webhook.settings.info')
             ->collapsed();
-        // One card per webhook as a sentence, with its last delivery, a test message and the secret (FW-945).
         $section->field('webhooks', 'fw_webhooks');
     }
 

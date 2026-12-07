@@ -32,7 +32,7 @@ final readonly class ModifyWizardFormMessageHandler
     public function __invoke(ModifyWizardFormMessage $message): WizardFormInterface
     {
         $form = $this->forms->findWithStructure($message->uuid) ?? throw WizardFormNotFound::withUuid($message->uuid);
-        // A save without a revision comes from an integration that predates FW-911 and is not checked.
+        // A save without a revision comes from an integration that predates revisions and is not checked.
         $expected = $message->input->revision;
         if ($expected !== null && $expected !== $form->getRevision()) {
             throw WizardFormRevisionConflict::for($form->getUuid(), $expected, $form->getRevision());

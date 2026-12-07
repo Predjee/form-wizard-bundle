@@ -196,7 +196,6 @@ class ConditionBuilder extends React.Component {
 
   renderRule(rule, index, groups, sourcesByKey, issue) {
     const source = sourcesByKey.get(sourceKey(rule.field));
-    // Operators such as "is empty" take no value: the operator then uses the whole row.
     const hasValue = Boolean(source && VALUE_INPUT[rule.operator]);
     const removeLabel = t('remove_rule');
     // Sulu's Button does not forward ARIA props, so the accessible name is set on the element itself.

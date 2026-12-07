@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 
 /**
- * Reads the customer's tax profile from the answers of the fields with a role (FW-988a), within what the form's
+ * Reads the customer's tax profile from the answers of the fields with a role, within what the form's
  * Payment tab allows: a form for consumers never sees a business, a form for the own country never another country.
  * Only a VAT number in its issuing state's format counts; when the shop checks numbers, the EU VAT register is asked
  * for a number of the customer's own country, the only one a reverse charge can follow from.

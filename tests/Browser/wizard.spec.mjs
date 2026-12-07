@@ -39,7 +39,7 @@ test('a visitor completes a two-step form inside its Turbo frame', async ({ page
   expect(cspViolations).toEqual([]);
 });
 
-// FW-985: the server renders the order summary and streams it; the total reaches screen readers through the live region.
+// The server renders the order summary and streams it; the total reaches screen readers through the live region.
 test('the order summary announces a new total without breaking the CSP', async ({ page }) => {
   await logInToAdmin(page);
   const id = await createPricedForm(page, 'Browser smoke order summary', [['Adult', 25], ['Child', 12.5]]);

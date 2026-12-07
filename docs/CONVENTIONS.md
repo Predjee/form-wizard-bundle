@@ -33,7 +33,7 @@ Then the shortest path to the outcome. Background goes after the steps, not befo
 - Say what to do, then why. Do not explain what the reader did not ask.
 - Name things exactly as they appear in the code, the admin or the configuration (`hive_submissions`,
   `yiggle_hive.mail.from`, *Submissions* tab).
-- No ticket numbers in user-facing pages; they belong in `docs/tickets/` and commit messages.
+- No ticket numbers anywhere in the repository; they belong in commit messages only.
 
 ## Code examples
 

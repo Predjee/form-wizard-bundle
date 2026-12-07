@@ -22,7 +22,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Webhook\Application\Payload\WebhookPayloadBuilder;
 
 /**
- * FW-989a/c: a paid order gets one invoice, a repeated webhook none, a refund a credit note; the webhook reports both.
+ * A paid order gets one invoice, a repeated webhook none, a refund a credit note; the webhook reports both.
  */
 final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
 {

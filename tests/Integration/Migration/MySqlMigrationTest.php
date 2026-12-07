@@ -17,7 +17,7 @@ use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
 /**
- * Bundle migrations on a real MySQL or MariaDB server (FW-802, FW-920): an empty database and the databases of the
+ * Bundle migrations on a real MySQL or MariaDB server: an empty database and the databases of the
  * released versions 0.4.2 and 0.5.0 all end on exactly the schema of the ORM mapping, the check
  * `doctrine:schema:validate` does, without losing a row.
  *
@@ -136,7 +136,7 @@ final class MySqlMigrationTest extends TestCase
 
     /**
      * The grants of a 0.5 database after 0.6: the same ones under the new contexts, plus the permissions per task
-     * (FW-947) for roles that had the matching access.
+     * for roles that had the matching access.
      *
      * @param array<string, string> $grants "role context" => permissions
      *
@@ -170,7 +170,7 @@ final class MySqlMigrationTest extends TestCase
 
     /**
      * Checks that every logged confirmation got an admin mail entry and that every entry is claimed at its send time
-     * (FW-961), then returns the entries as they were before.
+     *, then returns the entries as they were before.
      *
      * @param list<array<string, mixed>> $rows
      * @return list<array<string, mixed>>
@@ -203,7 +203,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * Drops the columns later migrations added (FW-957), all empty on an upgraded database, so the rows can be compared.
+     * Drops the columns later migrations added, all empty on an upgraded database, so the rows can be compared.
      *
      * @param array<string, list<array<string, mixed>>> $rows
      * @param array<string, list<string>> $columns

@@ -18,7 +18,7 @@ use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * FW-990a: a refund from the admin with the fake provider issues a credit note and mails the customer; a repeated
+ * A refund from the admin with the fake provider issues a credit note and mails the customer; a repeated
  * message with the same key refunds nothing more.
  */
 final class RefundFunctionalTest extends FunctionalTestCase

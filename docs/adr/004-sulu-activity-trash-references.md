@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-27). Activity (FW-821a), Trash (FW-821b) and References (FW-822) are implemented.
+Accepted (2026-11-27). Activity, Trash and References are implemented.
 
 ## Context
 
@@ -37,10 +37,9 @@ the handlers are the single place where every admin change to a form passes.
    dispatch themselves. The activity texts are the `sulu_activity.resource.hive_forms` and
    `sulu_activity.description.hive_forms.*` keys in `translations/admin.*.yaml`. Trash and references follow the same
    shape: `FormTrashInterface` (adapter `SuluFormTrash`) and `FormReferencesInterface` (adapter `WizardFormReferences`),
-   so the admin use case and controller depend on no Sulu class (ADR 007). Submissions follow the same pattern
-   (FW-962): `Submission\Application\Admin\SubmissionActivityLogInterface` records modified and removed as
+   so the admin use case and controller depend on no Sulu class (ADR 007). Submissions follow the same pattern: `Submission\Application\Admin\SubmissionActivityLogInterface` records modified and removed as
    `Submission*ActivityEvent` under resource key `hive_submissions`, titled with the form title; they have no trash.
-   Every other admin delete is logged the same way (FW-969): `Commerce\Application\Admin\CommerceActivityLogInterface`
+   Every other admin delete is logged the same way: `Commerce\Application\Admin\CommerceActivityLogInterface`
    records removed discount codes (`hive_discount_codes`, titled with the code) and series (`hive_discount_code_series`,
    one entry for the series and its codes), and `Processing\Application\Admin\ProcessingActivityLogInterface` records
    removed failed messages (`hive_failed_messages`, titled with the transport id). Removing a failed message flushes no
@@ -48,7 +47,7 @@ the handlers are the single place where every admin change to a form passes.
 2. **These are not bundle domain events.** ADR 002 events are framework-free facts in `<Context>/Domain/Event` that
    hosts listen to. Activity events are Sulu admin integration: they extend a Sulu class, live in
    `Infrastructure/Sulu/Activity`, are `@internal`, and are named `*ActivityEvent` so the two never mix.
-3. **Trash keeps the data in place (FW-821b).** Removing a form in the admin marks it trashed instead of deleting it,
+3. **Trash keeps the data in place.** Removing a form in the admin marks it trashed instead of deleting it,
    and stores a Sulu trash item that holds only the form uuid. Submissions, files, payments and mails stay where they
    are. Restoring clears the mark. Removing the trash item for good runs today's hard delete, so
    `Submission\Infrastructure\Doctrine\RemoveFormSubmissionsListener` still removes submissions and files. Trashed forms

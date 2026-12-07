@@ -5,7 +5,6 @@ import { insertAt } from './mailVariables';
 
 const h = React.createElement;
 
-// A single-line text field with an "Insert data" button that inserts at the cursor.
 export default class MailSubjectField extends React.Component {
   input = null;
 

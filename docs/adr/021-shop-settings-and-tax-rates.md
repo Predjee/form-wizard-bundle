@@ -9,7 +9,7 @@ categories and business details.
 
 ADR 019 puts tax in the bundle: a category on the price field, a decision stored per order line, and rates as data
 bundled per EU country, "maintained by bundle releases and overridable by developers; administrators never type a
-rate". Working out FW-984 showed three gaps.
+rate". Working out the tax decisions showed three gaps.
 
 - **A rate change needs a release and a deploy.** Member states change rates on a date, sometimes with a few months'
   notice. With bundled data only, an organiser waits for a bundle release and for a developer to update the site;
@@ -19,7 +19,7 @@ rate". Working out FW-984 showed three gaps.
   association charges no VAT at all. Today that can only be expressed by setting *No VAT* on every price field.
 - **Settings have no home.** Commerce settings are spread over YAML (enabled, provider keys), the planned *Business
   details* screen, the form's *Payment* tab and the price field, without a rule for which level decides what. New
-  settings land wherever the ticket at hand happens to be.
+  settings land wherever the change at hand happens to be.
 - **Four categories are too coarse for other member states.** Several countries have two reduced rates (Belgium 6%
   and 12%, France 5.5% and 10%, Ireland 9% and 13.5%). With one *reduced* category a seller in such a country cannot
   express its own second rate.
@@ -32,7 +32,7 @@ rate". Working out FW-984 showed three gaps.
    |---|---|---|---|
    | Installation | developer | `yiggle_form_wizard.commerce.*` | Commerce on or off, payment provider credentials, replaced services |
    | Shop | administrator with the payment permission | *Shop settings* / *Winkelinstellingen* under *Forms* | Business details, VAT status, tax rates, invoice numbering |
-   | Form | editor | the form's *Payment* tab | Fixed amount, payment provider, who buys and where (FW-988) |
+   | Form | editor | the form's *Payment* tab | Fixed amount, payment provider, who buys and where |
    | Field | editor | the price field | Price, tax category, whether the entered price includes VAT |
 
    Anything an administrator decides is never YAML. A developer setting is never shown as an admin input.
@@ -47,7 +47,7 @@ rate". Working out FW-984 showed three gaps.
      (a later law) therefore applies without anyone acting, and an administrator can correct or anticipate any rate
      without a release.
    - An entry that has taken effect is never edited or deleted; a correction is a new entry. Orders keep the decision
-     stored on their lines (FW-983), so no entry changes what a customer paid.
+     stored on their lines, so no entry changes what a customer paid.
    - The setup check names, in one sentence, a bundled change the administrator has overridden or a bundled change
      coming within 60 days.
 
@@ -67,7 +67,7 @@ rate". Working out FW-984 showed three gaps.
 *Positive.* An organiser follows a rate change on the day it is announced, without a developer. A small business or
 association turns VAT off once instead of on every field. New commerce settings have an obvious place.
 
-*Negative.* Commerce gains a table and an admin section that FW-987 must build and secure. An administrator can enter a
+*Negative.* Commerce gains a table and an admin section that must be built and secured. An administrator can enter a
 wrong rate; the setup check and the "set by you" marker make that visible, but the bundle cannot prevent it, and the
 user documentation says the administrator stays responsible. The resolver must merge two sources per lookup, cached per
 request.

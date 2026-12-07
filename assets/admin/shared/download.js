@@ -1,4 +1,3 @@
-// Saving a file the admin API answers with, under the name from its Content-Disposition header.
 export const parseFilenameFromContentDisposition = (value, fallback) => {
   if (!value) return fallback;
 

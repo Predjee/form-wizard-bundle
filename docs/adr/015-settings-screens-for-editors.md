@@ -9,7 +9,7 @@ Accepted (2026-12-02)
 The visual builder ([ADR 014](014-visual-form-builder.md)) gives editors tasks, sentences, a basic/advanced split
 and readable text. The other form tabs are still long Sulu forms grouped by how the data is stored: *Details* mixes
 publication, privacy, webhooks, payment and website texts; optional values are empty fields whose meaning editors
-have to guess; some settings are negative checkboxes ("Disable …"). The admin UX rule in `AGENTS.md` says the admin is
+have to guess; some settings are negative checkboxes ("Disable …"). The project's admin UX rule says the admin is
 built for non-technical editors.
 
 Constraints:

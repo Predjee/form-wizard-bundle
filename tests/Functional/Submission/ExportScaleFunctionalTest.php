@@ -35,7 +35,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
     private const int FIXED_QUERIES = 10;
 
     /**
-     * Submissions, their latest payment statuses, their orders and their invoices (FW-989c).
+     * Submissions, their latest payment statuses, their orders and their invoices.
      */
     private const int QUERIES_PER_BATCH = 4;
 

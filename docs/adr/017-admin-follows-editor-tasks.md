@@ -34,7 +34,7 @@ Constraints:
   separate settings application ([ADR 015](015-settings-screens-for-editors.md), alternatives).
 - No schema change for layout alone; stored values and admin payload keys keep their meaning
   ([ADR 012](012-bundle-owned-migrations.md), [ADR 016](016-settings-sections-in-php.md)).
-- Permissions stay per task ([ADR 006](006-security-model.md), FW-947): moving a section to another tab must not widen
+- Permissions stay per task ([ADR 006](006-security-model.md)): moving a section to another tab must not widen
   who may see or change it.
 - Before 1.0 a BC break in an admin URL or tab key is acceptable when UPGRADE.md shows it and the old URL forwards.
 
@@ -92,7 +92,7 @@ screens, less text to translate and keep correct. Summaries make settings testab
 
 *Negative.* New admin code to maintain: the toggle field type, the overview view and a summary per collapsed section,
 in PHP and in both translation files. A collapsed field cannot be found by scrolling, so the summary must be good
-enough to tell where a setting lives. The metadata fixtures of ADR 016 change on purpose with every layout ticket.
+enough to tell where a setting lives. The metadata fixtures of ADR 016 change on purpose with every layout change.
 BC break: the *Integrations* tab URL and its form key go away (forwarded), and a host section on the *Emails* tab
 that relied on payment mails being there may need another `position()`.
 
@@ -119,7 +119,7 @@ that relied on payment mails being there may need another `position()`.
 
 - `SettingsSectionsRegistrationTest`: every bundle section marked collapsed implements `FormSettingsSummaryInterface`.
 - Unit tests per summary (state in, sentence out, both locales present).
-- `SettingsFormMetadataParityTest` fixtures are regenerated deliberately per ticket; a diff shows any layout change.
+- `SettingsFormMetadataParityTest` fixtures are regenerated deliberately per layout change; a diff shows any layout change.
 - Functional tests: the overview hides blocks the user may not see; old tab URLs forward.
 - Code review for the text budget and for jargon in the editor's screens; a test cannot judge whether help text is
   needed.

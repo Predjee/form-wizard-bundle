@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { expect, test } from '@playwright/test';
 
-// The admin's ConsequenceDialog on a fixture page (FW-986): React from its UMD build, the UI kit straight from
+// The admin's ConsequenceDialog on a fixture page: React from its UMD build, the UI kit straight from
 // assets/, no Sulu project needed. The fixture action counts its calls and finishes when the test releases it.
 const ORIGIN = 'http://fw-fixture.test';
 const UI = new URL('../../assets/admin/shared/ui/', import.meta.url);

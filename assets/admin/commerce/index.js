@@ -14,6 +14,5 @@ export function registerCommerce() {
   fieldRegistry.add('hive_tax_rates', TaxRatesField);
   listFieldTransformerRegistry.add('fw_payment_status', new PaymentStatusFieldTransformer());
   formToolbarActionRegistry.add('yiggle_hive.download_codes', DownloadCodesToolbarAction);
-  // The money section's *Refund money…* action opens this dialog (FW-990b).
   registerActionDialog('refund', RefundDialog);
 }

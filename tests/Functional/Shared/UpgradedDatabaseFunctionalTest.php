@@ -12,7 +12,7 @@ use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
 
 /**
- * A v0.5.0 host after the upgrade (FW-920): every form opens and saves unchanged in the admin, takes a new
+ * A v0.5.0 host after the upgrade: every form opens and saves unchanged in the admin, takes a new
  * submission on the website, and the submissions, payments, mails and webhook attempts from before stay as they were.
  *
  * Runs only with FW_TEST_MYSQL_URL, see MySqlMigrationTest.

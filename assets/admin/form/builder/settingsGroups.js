@@ -12,7 +12,7 @@ const GROUPED_KEYS = {
 };
 
 // `type` is never offered: changing it would invalidate stored answers. `name` is not rendered by Sulu: the builder
-// shows its own setting for it under *Advanced* (FW-909). A group's row fields are edited on the
+// shows its own setting for it under *Advanced*. A group's row fields are edited on the
 // canvas, inside the group's card.
 const HIDDEN_KEYS = ['id', 'type', 'name', 'rowFields'];
 

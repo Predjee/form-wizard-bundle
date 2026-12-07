@@ -1,9 +1,9 @@
--- Database of a host on form wizard bundle v0.5.0 (FW-920), dumped with mysqldump from MySQL 8.0.
+-- Database of a host on form wizard bundle v0.5.0, dumped with mysqldump from MySQL 8.0.
 -- Built on v0.5.0-rc.4 (code-identical to 0.5.0) by running its own migrations and then its admin API and
--- website flow: the four FW-901 round-trip forms submitted with their first answer set, a paid form (fake
+-- website flow: the four round-trip forms submitted with their first answer set, a paid form (fake
 -- provider, discount codes, capacity, closing date, retention, webhook) with one registration per payment
 -- status, and a trashed form with a submission. Two states were set by hand: one submission still queued
--- ("submitted") and one handled by an editor. The generator patched in the FW-920 range fix, without which
+-- ("submitted") and one handled by an editor. The generator carries a range fix, without which
 -- 0.5.0 cannot submit a quantity field. se_permissions and re_references stand in for the Sulu host tables.
 -- Collation: the server default utf8mb4_0900_ai_ci is replaced by utf8mb4_unicode_ci, so MariaDB loads it.
 

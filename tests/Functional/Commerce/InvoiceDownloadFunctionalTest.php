@@ -19,7 +19,7 @@ use Yiggle\Hive\Tests\Support\Commerce\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 /**
- * FW-989b: the customer's signed invoice link, the admin download and the escaped HTML invoice.
+ * The customer's signed invoice link, the admin download and the escaped HTML invoice.
  */
 final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
 {
