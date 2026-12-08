@@ -9,6 +9,7 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -41,7 +42,7 @@ final class SettingsSchemaFunctionalTest extends FunctionalTestCase
 
         $sections = $this->sections()->forTab($tab);
         self::assertSame(
-            array_map(static fn ($section): string => $section::key(), $sections),
+            array_map(static fn (FormSettingsSectionInterface $section): string => $section::key(), $sections),
             array_column($schema['sections'], 'key'),
         );
         $this->client->request('POST', '/admin/api/hive/forms', server: [
