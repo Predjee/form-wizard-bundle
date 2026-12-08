@@ -1,5 +1,5 @@
 import React from 'react';
-import { action, extendObservable } from 'mobx';
+import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
 import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
@@ -95,7 +95,8 @@ const LinkButton = ({ label, description, onClick }) =>
 class FormOverview extends React.Component {
   constructor(props) {
     super(props);
-    extendObservable(this, { data: null, failed: false, loading: false });
+    // By reference: a deep MobX 4 observable turns the arrays into array-likes that fail Array.isArray.
+    extendObservable(this, { data: null, failed: false, loading: false }, { data: observable.ref });
     this.setResult = action((data, failed) => {
       this.data = data;
       this.failed = failed;

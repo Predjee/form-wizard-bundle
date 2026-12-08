@@ -1049,6 +1049,8 @@ yiggle_hive:
       pending: 'Wordt terugbetaald'
       completed: Terugbetaald
       failed: 'Terugbetaling mislukt'
+  select_form: 'Kies formulieren'
+  no_form_selected: 'Geen formulier gekozen'
 
 # Sulu activity log (ADR 004); Sulu expects these exact keys.
 sulu_activity:

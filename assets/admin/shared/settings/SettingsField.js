@@ -34,6 +34,8 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   const value = formStore.data[field.name];
   const finish = () => {
     formStore.finishField(`/${field.name}`);
+    // As Sulu's own Form does: without it the errors of the first load stay, also on fields filled in since.
+    formStore.validate();
     onFinish?.(field.name);
   };
   const change = (next) => {
