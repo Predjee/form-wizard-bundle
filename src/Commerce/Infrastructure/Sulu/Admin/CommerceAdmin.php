@@ -36,6 +36,8 @@ final class CommerceAdmin extends Admin
     private const string LIST_ADAPTER = 'hive_table';
 
     private const array DETAIL_VIEWS = [
+        CommerceAdminKeys::DISCOUNT_KIND_VIEW,
+        CommerceAdminKeys::DISCOUNT_OPEN_VIEW,
         CommerceAdminKeys::DISCOUNT_ADD_VIEW,
         CommerceAdminKeys::DISCOUNT_ADD_VIEW . '.details',
         CommerceAdminKeys::DISCOUNT_EDIT_VIEW,
@@ -107,19 +109,20 @@ final class CommerceAdmin extends Admin
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createListViewBuilder(CommerceAdminKeys::DISCOUNT_LIST_VIEW, '/discount-codes')
-                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
-                ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_CODES)
+                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNTS)
+                ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNTS)
                 ->setTabTitle('yiggle_hive.commerce.discount_codes.title')
                 ->addListAdapters([self::LIST_ADAPTER])
                 ->addAdapterOptions([
                     self::LIST_ADAPTER => self::emptyState('yiggle_hive.commerce.discount_codes.', $canEdit),
                 ])
                 ->addToolbarActions($listActions)
-                ->setAddView(CommerceAdminKeys::DISCOUNT_ADD_VIEW)
-                ->setEditView(CommerceAdminKeys::DISCOUNT_EDIT_VIEW)
+                ->setAddView(CommerceAdminKeys::DISCOUNT_KIND_VIEW)
+                ->setEditView(CommerceAdminKeys::DISCOUNT_OPEN_VIEW)
                 ->disableColumnOptions()
                 ->setParent(FormAdminKeys::ROOT_VIEW)
         );
+        $this->configureListRouting($viewCollection);
 
         foreach ([
             CommerceAdminKeys::DISCOUNT_ADD_VIEW => '/discount-codes/add',
@@ -169,27 +172,45 @@ final class CommerceAdmin extends Admin
     }
 
     /**
-     * Series of single-use codes: a tab next to the discount codes, a series with its settings and its codes, and one
-     * code of a series, which can only be switched off.
+     * The one list holds both kinds (FW-1018): adding first asks which kind, opening a row asks the server which kind
+     * it is. Both views then move on to the details view of that kind.
+     */
+    private function configureListRouting(ViewCollection $viewCollection): void
+    {
+        $kindViews = [
+            'codeView' => CommerceAdminKeys::DISCOUNT_ADD_VIEW,
+            'seriesView' => CommerceAdminKeys::SERIES_ADD_VIEW,
+            'backView' => CommerceAdminKeys::DISCOUNT_LIST_VIEW,
+        ];
+        $openViews = [
+            'resourceKey' => CommerceAdminKeys::RESOURCE_KEY_DISCOUNTS,
+            'codeView' => CommerceAdminKeys::DISCOUNT_EDIT_VIEW,
+            'seriesView' => CommerceAdminKeys::SERIES_EDIT_VIEW,
+            'backView' => CommerceAdminKeys::DISCOUNT_LIST_VIEW,
+        ];
+
+        foreach ([
+            [CommerceAdminKeys::DISCOUNT_KIND_VIEW, '/discounts/add', $kindViews],
+            [CommerceAdminKeys::DISCOUNT_OPEN_VIEW, '/discounts/:id', $openViews],
+        ] as [$view, $path, $options]) {
+            $builder = $this->viewBuilderFactory->createViewBuilder($view, $path, $view);
+            foreach ($options as $name => $value) {
+                $builder->setOption($name, $value);
+            }
+            $viewCollection->add($builder);
+        }
+    }
+
+    /**
+     * Series of single-use codes: a series with its settings and its codes, and one code of a series, which can only
+     * be switched off. The old address of the series list leads to the one list.
      */
     private function configureSeries(ViewCollection $viewCollection, bool $canEdit): void
     {
-        $listActions = $canEdit ? [new ToolbarAction('sulu_admin.add'), new ToolbarAction('sulu_admin.delete')] : [];
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createListViewBuilder(CommerceAdminKeys::SERIES_LIST_VIEW, '/discount-code-series')
-                ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES)
-                ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_SERIES)
-                ->setTabTitle('yiggle_hive.commerce.discount_series.title')
-                ->addListAdapters([self::LIST_ADAPTER])
-                ->addAdapterOptions([
-                    self::LIST_ADAPTER => self::emptyState('yiggle_hive.commerce.discount_series.', $canEdit),
-                ])
-                ->addToolbarActions($listActions)
-                ->setAddView(CommerceAdminKeys::SERIES_ADD_VIEW)
-                ->setEditView(CommerceAdminKeys::SERIES_EDIT_VIEW)
-                ->disableColumnOptions()
-                ->setParent(FormAdminKeys::ROOT_VIEW)
+                ->createViewBuilder(CommerceAdminKeys::SERIES_LIST_VIEW, '/discount-code-series', 'yiggle_hive.redirect')
+                ->setOption('view', CommerceAdminKeys::DISCOUNT_LIST_VIEW)
         );
 
         foreach ([
@@ -200,7 +221,7 @@ final class CommerceAdmin extends Admin
                 $this->viewBuilderFactory
                     ->createViewBuilder($view, $path, 'sulu_admin.resource_tabs')
                     ->setOption('resourceKey', CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES)
-                    ->setOption('backView', CommerceAdminKeys::SERIES_LIST_VIEW)
+                    ->setOption('backView', CommerceAdminKeys::DISCOUNT_LIST_VIEW)
                     ->setOption('titleProperty', 'name')
             );
 
@@ -242,7 +263,7 @@ final class CommerceAdmin extends Admin
             $this->viewBuilderFactory
                 ->createViewBuilder(CommerceAdminKeys::SERIES_CODE_EDIT_VIEW, '/discount-series-codes/:id', 'sulu_admin.resource_tabs')
                 ->setOption('resourceKey', CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
-                ->setOption('backView', CommerceAdminKeys::SERIES_LIST_VIEW)
+                ->setOption('backView', CommerceAdminKeys::DISCOUNT_LIST_VIEW)
                 ->setOption('titleProperty', 'code')
         );
         $viewCollection->add($this->document(

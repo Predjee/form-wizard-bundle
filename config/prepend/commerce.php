@@ -49,6 +49,12 @@ return static function (ContainerBuilder $builder): void {
 
     $builder->prependExtensionConfig('sulu_admin', [
         'resources' => [
+            CommerceAdminKeys::RESOURCE_KEY_DISCOUNTS => [
+                'routes' => [
+                    'list' => 'hive_discounts_list',
+                    'detail' => 'hive_discounts_detail',
+                ],
+            ],
             CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES => [
                 'routes' => [
                     'list' => 'hive_discount_codes_list',

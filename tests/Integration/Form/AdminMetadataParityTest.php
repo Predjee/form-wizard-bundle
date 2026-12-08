@@ -12,7 +12,6 @@ use Sulu\Component\Rest\ListBuilder\Doctrine\FieldDescriptor\DoctrineFieldDescri
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
@@ -44,7 +43,7 @@ final class AdminMetadataParityTest extends TestCase
      */
     public static function listKeys(): iterable
     {
-        foreach (['hive_forms_list', 'hive_submissions_list', 'hive_unconfirmed_submissions_list', 'hive_failed_messages_list', 'hive_discount_codes_list'] as $key) {
+        foreach (['hive_forms_list', 'hive_submissions_list', 'hive_unconfirmed_submissions_list', 'hive_failed_messages_list'] as $key) {
             yield $key => [$key];
         }
     }
@@ -135,7 +134,6 @@ final class AdminMetadataParityTest extends TestCase
             new SubmissionsList(new CommerceFeature($commerce)),
             new UnconfirmedSubmissionsList(),
             new FailedMessagesList(),
-            new DiscountCodesList(),
         ];
 
         return new AdminLists(

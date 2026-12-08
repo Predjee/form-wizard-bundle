@@ -20,6 +20,7 @@ use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\InvoiceSection;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\PaymentTextsSection;
+use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountAdminController;
 use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountCodeAdminController;
 use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountCodeSeriesAdminController;
 use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
@@ -79,6 +80,8 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(CommerceActivityLogInterface::class, SuluCommerceActivityLog::class);
 
     $services->set(DiscountFormAccess::class);
+    $services->set(DiscountAdminController::class)
+        ->tag('controller.service_arguments');
     $services->set(DiscountCodeAdminController::class)
         ->tag('controller.service_arguments');
     $services->set(DiscountCodeSeriesAdminController::class)

@@ -9,22 +9,23 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 
 /**
- * @internal
+ * @internal Single codes and code series in one list (FW-1018).
  */
-final readonly class DiscountCodesList implements AdminListInterface
+final readonly class DiscountsList implements AdminListInterface
 {
     private const string LABEL = 'yiggle_hive.commerce.discount_codes.';
 
     #[\Override]
     public static function key(): string
     {
-        return CommerceAdminKeys::LIST_KEY_DISCOUNT_CODES;
+        return CommerceAdminKeys::LIST_KEY_DISCOUNTS;
     }
 
     #[\Override]
     public function build(AdminListBuilder $list): void
     {
-        $list->column('code', self::LABEL . 'code')->alwaysVisible()->searchable()->notSortable();
+        $list->column('name', self::LABEL . 'name')->alwaysVisible()->searchable()->notSortable();
+        $list->column('kindLabel', self::LABEL . 'kind')->alwaysVisible()->notSortable()->shrink();
         $list->column('discount', self::LABEL . 'discount')->alwaysVisible()->notSortable()->shrink();
         $list->column('validUntil', self::LABEL . 'valid_until')->alwaysVisible()->notSortable()->type('datetime')->shrink();
         $list->column('uses', self::LABEL . 'uses')->alwaysVisible()->notSortable()->shrink();

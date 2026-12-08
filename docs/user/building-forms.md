@@ -297,7 +297,9 @@ country. To also check it in the EU VAT register, turn on the check in the shop 
 
 ### Discount codes
 
-Manage codes under *Yiggle Form Wizard > Forms > Discount codes*: an amount or percentage (two cards to choose from),
+Manage codes under *Yiggle Hive > Forms > Discount codes*. The list holds single codes and series of codes together,
+newest first; searching for a code also finds the series it belongs to. **Add** first asks *One code for everyone* or
+*A personal code per person* (a series, below). A single code has an amount or percentage (two cards to choose from),
 from/until, a maximum number of uses and optionally only certain forms; the form picker only offers forms you may
 edit. Switch on **Show a discount code field** on the form's *Payment* tab to add
 the field to its last step. The discount is its own line on the receipt; the total never goes below zero. Unknown, expired and used-up
@@ -305,8 +307,8 @@ codes all get the same message. A use counts when the submission is paid or comp
 
 #### Series of codes
 
-To give everyone their own code, for example each of 200 members, create a series under *Yiggle Form Wizard > Forms >
-Series of codes* instead of 200 codes by hand. A series holds what all its codes share: a name only you see, the
+To give everyone their own code, for example each of 200 members, add *A personal code per person* under *Discount
+codes* instead of 200 codes by hand. A series holds what all its codes share: a name only you see, the
 discount, from/until, *Active* and optionally only certain forms. Choose the **Number of codes** (at most 10 000 per
 save), optionally what the **Codes start with** (for example `SPRING-`) and the **Characters after the start** (9 to 20).
 Saving makes the codes, each usable once. They use letters and digits that cannot be mistaken for each other (no 0/O or
@@ -315,7 +317,7 @@ Saving makes the codes, each usable once. They use letters and digits that canno
 - Changing the discount, the dates, the forms or *Active* of the series changes all its codes. A code already used keeps
   the discount the registration got.
 - **Add codes** on the series makes more codes in the same style when you save.
-- The list of series shows per series how many codes there are, how many are used and how many are left. The *Codes* tab
+- In the list a series is one row that says how many codes there are, how many are used and how many are left. The *Codes* tab
   lists every code: used or not and the registration it was used on. Open a code to switch only that code off, or to go
   to the registrations of the form it was used on.
 - **Download codes** gives a spreadsheet with the code, whether it is used and where, ready for a mail merge.

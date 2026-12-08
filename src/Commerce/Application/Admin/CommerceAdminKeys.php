@@ -26,8 +26,6 @@ final class CommerceAdminKeys
 
     public const string RESOURCE_KEY_DISCOUNT_CODES = 'hive_discount_codes';
 
-    public const string LIST_KEY_DISCOUNT_CODES = 'hive_discount_codes_list';
-
     public const string FORM_DISCOUNT_CODE = 'hive_discount_code_details';
 
     public const string DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list';
@@ -38,7 +36,22 @@ final class CommerceAdminKeys
 
     public const string RESOURCE_KEY_DISCOUNT_SERIES = 'hive_discount_code_series';
 
-    public const string LIST_KEY_DISCOUNT_SERIES = 'hive_discount_code_series_list';
+    /**
+     * The one list of single codes and code series (FW-1018).
+     */
+    public const string RESOURCE_KEY_DISCOUNTS = 'hive_discounts';
+
+    public const string LIST_KEY_DISCOUNTS = 'hive_discounts_list';
+
+    /**
+     * Asks which kind of discount to add, then opens its add view.
+     */
+    public const string DISCOUNT_KIND_VIEW = 'yiggle_hive.discount_kind';
+
+    /**
+     * Opens a row of the list in the details view of its kind.
+     */
+    public const string DISCOUNT_OPEN_VIEW = 'yiggle_hive.discount_open';
 
     public const string LIST_KEY_SERIES_CODES = 'hive_discount_series_codes_list';
 

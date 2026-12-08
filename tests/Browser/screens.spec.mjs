@@ -51,4 +51,10 @@ test('the processing dashboard, the shop screens and the payment tab pass axe', 
     await expect(page.locator('.yh-error')).toHaveCount(0);
     await expectAccessible(page, '[data-hive-screen="settings"]', name);
   }
+
+  await page.goto('/admin/#/discount-codes');
+  await page.getByRole('button', { name: /add|toevoegen/i }).first().click();
+  await expect(page.locator('[data-hive-screen="discount-kind"]')).toBeVisible();
+  await expectFilledChoices(page);
+  await expectAccessible(page, '[data-hive-screen="discount-kind"]', 'discount kind choice');
 });

@@ -14,10 +14,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeForm;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesAddForm;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesForm;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodeSeriesList;
-use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountCodesList;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodeForm;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountSeriesCodesList;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\DiscountsList;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\ShopSettingsForm;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\CustomerTaxSection;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings\DiscountCodesSection;
@@ -115,7 +114,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
         $builder = $this->hostContainer($commerce);
 
         self::assertSame(
-            self::sorted($commerce ? [...self::CORE_LISTS, DiscountCodesList::class, DiscountCodeSeriesList::class, DiscountSeriesCodesList::class] : self::CORE_LISTS),
+            self::sorted($commerce ? [...self::CORE_LISTS, DiscountSeriesCodesList::class, DiscountsList::class] : self::CORE_LISTS),
             self::sorted(array_keys($builder->findTaggedServiceIds(AdminListInterface::TAG))),
         );
         self::assertSame(

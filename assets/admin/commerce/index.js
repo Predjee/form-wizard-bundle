@@ -1,5 +1,7 @@
-import { fieldRegistry, listFieldTransformerRegistry } from 'sulu-admin-bundle/containers';
+import { fieldRegistry, listFieldTransformerRegistry, viewRegistry } from 'sulu-admin-bundle/containers';
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
+import DiscountKindView from './discounts/DiscountKindView';
+import DiscountOpenView from './discounts/DiscountOpenView';
 import DownloadCodesToolbarAction from './DownloadCodesToolbarAction';
 import { registerActionDialog } from '../submission/sections/actionDialogs';
 import InvoiceNumberPreviewField from './InvoiceNumberPreviewField';
@@ -17,6 +19,8 @@ export function registerCommerce() {
   fieldRegistry.add('hive_tax_rates', TaxRatesField);
   listFieldTransformerRegistry.add('fw_payment_status', new PaymentStatusFieldTransformer());
   formToolbarActionRegistry.add('yiggle_hive.download_codes', DownloadCodesToolbarAction);
+  viewRegistry.add('yiggle_hive.discount_kind', DiscountKindView);
+  viewRegistry.add('yiggle_hive.discount_open', DiscountOpenView);
   registerActionDialog('refund', RefundDialog);
   Object.entries({ ...PAYMENT_SETTINGS_EXTENSIONS, ...SHOP_SETTINGS_EXTENSIONS })
     .forEach(([sectionKey, extension]) => settingsSectionRegistry.add(sectionKey, extension));

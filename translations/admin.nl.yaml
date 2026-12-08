@@ -839,8 +839,17 @@ yiggle_hive:
     currency: Valuta
     discount_codes:
       title: Kortingscodes
-      empty: 'Nog geen kortingscodes. Met een code krijgen bezoekers korting als ze betalen.'
+      empty: 'Nog geen kortingscodes. Geef bezoekers korting met één code voor iedereen, of met een eigen code per persoon voor een mailing.'
       add_first: 'Kortingscode toevoegen'
+      name: 'Code of naam'
+      kind: Soort
+      kind_question: 'Wat voor korting wil je toevoegen?'
+      kind_code: 'Eén code voor iedereen'
+      kind_code_info: 'Je kiest zelf de code, bijvoorbeeld LENTE10. Iedereen mag hem gebruiken, zo vaak als jij toestaat.'
+      kind_series: 'Een eigen code per persoon'
+      kind_series_info: 'We maken zoveel codes als je nodig hebt, elk voor één keer. Handig voor een mailing aan leden.'
+      next: Verder
+      open_failed: 'Deze korting kon niet worden geopend. Misschien is ze verwijderd; ga terug naar de lijst en probeer het opnieuw.'
       active_switch: 'Bezoekers kunnen deze code gebruiken'
       section_info: 'Laat bezoekers de prijs verlagen met een code.'
       summary: '{enabled, select, yes {Bezoekers kunnen een kortingscode gebruiken} other {Geen kortingscodes}}'
@@ -869,9 +878,6 @@ yiggle_hive:
       invalid_date: 'Een van de datums is niet geldig.'
     discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
     discount_series:
-      title: 'Reeksen codes'
-      empty: 'Nog geen reeksen codes. Een reeks maakt in één keer veel codes voor eenmalig gebruik, bijvoorbeeld voor een mailing.'
-      add_first: 'Reeks codes toevoegen'
       active_switch: 'Bezoekers kunnen de codes van deze reeks gebruiken'
       name: Naam
       name_info: 'Alleen jij ziet deze naam, bijvoorbeeld "Leden 2027".'
@@ -886,8 +892,6 @@ yiggle_hive:
       add_codes: 'Codes toevoegen'
       add_codes_info: 'Aantal nieuwe codes dat wordt gemaakt als je opslaat. Ze lijken op de codes die je al hebt.'
       codes: Codes
-      used: Gebruikt
-      left: Over
       code_used: Gebruikt
       used_on: 'Gebruikt bij'
       series: Reeks
