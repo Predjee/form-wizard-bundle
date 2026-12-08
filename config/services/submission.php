@@ -137,7 +137,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
-        $container->services()->set(RetentionScheduleProvider::class)->autoconfigure();
+        $container->services()->set(RetentionScheduleProvider::class)->autowire()->autoconfigure();
         $container->services()->set(PurgeExpiredSubmissionsHandler::class)->autowire()->autoconfigure();
     }
 

@@ -201,8 +201,9 @@ On shared hosting, start it from cron every minute; the time limit stops it befo
 | `yiggle:hive:purge-uploads` | Hourly | Deletes files of forms that were never finished. |
 | `yiggle:hive:purge` | Daily | Deletes submissions past their retention period, see [Submissions](submissions.md#retention-and-purging). |
 
-With `symfony/scheduler` installed, the bundle schedules the nightly purge itself (03:17). Consume its transport
-instead of the third cron line:
+With `symfony/scheduler` installed, the bundle schedules the nightly purge itself (03:17). It keeps its last run in
+the app cache, so a worker that was not running at 03:17 catches up once when it starts. Consume its transport instead
+of the third cron line:
 
 ```cron
 * * * * *   cd /path/to/project && bin/console messenger:consume scheduler_yiggle_hive --time-limit=55 --quiet

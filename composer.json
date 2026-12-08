@@ -89,6 +89,7 @@
     "symfony/twig-bridge": "^7.4 || ^8.0",
     "symfony/uid": "^7.4 || ^8.0",
     "symfony/yaml": "^7.4 || ^8.0",
+    "symfony/cache-contracts": "^3.5",
     "symfony/event-dispatcher-contracts": "^3.5",
     "symfony/http-client-contracts": "^3.5",
     "symfony/service-contracts": "^3.5",
