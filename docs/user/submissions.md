@@ -14,7 +14,8 @@ name* and *Last name*, see [Building forms](building-forms.md); without them fro
 as `firstname`, `achternaam` or `naam`) or else their e-mail address, the amount and how long ago they sent it. Badges only show what sets a row apart: the payment status, a submission that is not completed, and
 *To do* until someone marks it handled.
 
-- **Search** matches the reference and any answer, such as a name or an e-mail address, in upper or lower case.
+- **Search** matches the reference and any answer, such as a name or an e-mail address, in upper or lower case;
+  with more words, each word must occur somewhere, so a full name finds a first and last name asked apart.
 - **Filter chips** above the list show how many people each one holds, following the search: *Everything*, *To do*
   (not handled yet) and, with payments, *Awaiting payment* and *Refunded*.
 - **Load more** at the bottom adds the next people; there are no page numbers.

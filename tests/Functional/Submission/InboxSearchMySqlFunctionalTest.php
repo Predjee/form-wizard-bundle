@@ -47,6 +47,15 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
             ]);
             $this->em->persist($submission);
         }
+        $split = new WizardSubmission('split-name');
+        $split->setForm($form);
+        $split->setData([
+            'step' => [
+                'firstname' => 'Anna',
+                'lastname' => 'de Vries',
+            ],
+        ]);
+        $this->em->persist($split);
         $this->em->flush();
     }
 
@@ -60,6 +69,8 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
         yield 'upper case' => ['JANSEN'];
         yield 'letter with diaeresis' => ['daniëlle'];
         yield 'letter with diaeresis, upper case' => ['DANIËLLE'];
+        yield 'first and last name stored apart' => ['Anna de Vries'];
+        yield 'words in another order' => ['vries anna'];
     }
 
     #[DataProvider('searches')]

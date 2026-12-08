@@ -146,8 +146,9 @@ from 1.0 on it only breaks in a major release.
   they showed as `date: 1990-05-17 00:00:00.000000; timezone_type: 3; …`. New submissions store the date as
   `1990-05-17`; submissions stored before are read as they are. The export now shows a country by its name, like the
   inbox.
-- Inbox search ignores upper and lower case and finds names with letters such as *ë* on MySQL and MariaDB; it
-  only found an exact match of the case.
+- Inbox search ignores upper and lower case, finds names with letters such as *ë* on MySQL and MariaDB, and matches
+  every word on its own, so *Anna de Vries* finds a first and last name asked in separate fields. It only found an
+  exact match of the case and of the whole text.
 - Searching the inbox and moving through it with the arrow keys work again in the browser; both stopped with an
   *Illegal invocation* error.
 - The inbox pane shows the entries of a repeatable group, such as participants, as one block per entry with a label

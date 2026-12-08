@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\AbstractQuery;
+use Doctrine\ORM\Query\Expr\Comparison;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -32,6 +33,8 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
 class WizardSubmissionRepository extends ServiceEntityRepository implements WizardSubmissionRepositoryInterface, SubmissionAdminQueryInterface, SubmissionExportSourceInterface, SubmissionAnswerSourceInterface
 {
     private const int EXPORT_BATCH = 200;
+
+    private const int MAX_SEARCH_WORDS = 5;
 
     /**
      * @param class-string<BaseWizardSubmission> $entityClass
@@ -219,14 +222,18 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
             $qb->andWhere($filter->handled ? 's.handledAt IS NOT NULL' : 's.handledAt IS NULL');
         }
 
-        if ($search !== null && $search !== '') {
-            // The JSON column compares binary on MySQL and MariaDB, so both sides are lowered. MariaDB keeps the JSON
-            // text as Doctrine wrote it, with letters such as "ë" escaped, so that form is searched as well.
-            $lowered = mb_strtolower($search);
-            $escaped = substr(json_encode($lowered, \JSON_THROW_ON_ERROR), 1, -1);
-            $qb->andWhere('s.uuid LIKE :search OR LOWER(s.data) LIKE :search OR LOWER(s.data) LIKE :escaped')
-                ->setParameter('search', self::like($lowered))
-                ->setParameter('escaped', self::like($escaped));
+        // Every word must occur somewhere, so "Anna de Vries" finds a first and a last name stored apart. The JSON
+        // column compares binary on MySQL and MariaDB, so both sides are lowered; MariaDB keeps the JSON text as
+        // Doctrine wrote it, with letters such as "ë" escaped, so that form is searched as well.
+        foreach (array_slice(preg_split('/\s+/u', mb_strtolower(trim($search ?? '')), -1, \PREG_SPLIT_NO_EMPTY) ?: [], 0, self::MAX_SEARCH_WORDS) as $index => $word) {
+            $escaped = substr(json_encode($word, \JSON_THROW_ON_ERROR), 1, -1);
+            $qb->andWhere($qb->expr()->orX(
+                new Comparison('s.uuid', 'LIKE', ':word' . $index),
+                new Comparison('LOWER(s.data)', 'LIKE', ':word' . $index),
+                new Comparison('LOWER(s.data)', 'LIKE', ':escaped' . $index),
+            ))
+                ->setParameter('word' . $index, self::like($word))
+                ->setParameter('escaped' . $index, self::like($escaped));
         }
 
         return $qb;
