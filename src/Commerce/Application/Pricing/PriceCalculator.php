@@ -289,7 +289,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             $lines[] = new ReceiptLine(
                 label: $label,
                 amountCents: $gross,
-                description: $item->description,
+                description: self::description($item->description, $label),
                 groupKey: $groupKey,
                 groupTitle: $groupTitle,
                 itemTitle: $itemTitle,
@@ -399,5 +399,13 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     private function isEmptyValue(mixed $value): bool
     {
         return $value === null || $value === '' || $value === [];
+    }
+
+    /**
+     * A choice whose answer reads like the field's own label ("Lunch" for the field "Lunch") adds nothing to it.
+     */
+    private static function description(?string $description, string $label): ?string
+    {
+        return $description === null || mb_strtolower(trim($description)) === mb_strtolower(trim($label)) ? null : $description;
     }
 }

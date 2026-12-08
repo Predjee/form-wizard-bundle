@@ -75,6 +75,21 @@ final class OrderLinesTest extends TestCase
         self::assertFalse($lines[3]->isUnitPriceIncludingTax());
     }
 
+    public function testAnAnswerThatRepeatsTheFieldLabelIsNoDescription(): void
+    {
+        $receipt = $this->receipt([
+            'meals' => ['veg', 'plain'],
+        ]);
+
+        self::assertSame([
+            ['Meals', 'Vegetarian'],
+            ['Meals', null],
+        ], array_map(
+            static fn (ReceiptLine $line): array => [$line->label, $line->description],
+            $receipt->getLines(),
+        ));
+    }
+
     public function testRepeatableGroupRowsKeepTheirGroupAndSubFieldPath(): void
     {
         $lines = $this->roundTrip($this->receipt([
@@ -224,6 +239,10 @@ final class OrderLinesTest extends TestCase
                     'value' => 'fish',
                     'label' => 'Fish',
                     'price' => '10.00',
+                ], [
+                    'value' => 'plain',
+                    'label' => 'meals',
+                    'price' => '5.00',
                 ]],
             ]],
             'shirt' => [CoreFieldType::CHECKBOX_WITH_PRICE, [
