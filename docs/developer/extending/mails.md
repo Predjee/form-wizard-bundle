@@ -56,8 +56,8 @@ the number of hours set on the form.
 ## Mail templates
 
 Register extra designs editors can pick per form with `yiggle_hive.mail.templates`, or override the default
-template; both are described in [Configuration](../../user/configuration.md#mails). Overridden templates receive
-the variables listed there.
+template; both are described in [Configuration](../../user/configuration.md#look-of-the-mails). Overridden
+templates receive the variables listed there.
 
 ## Mail design tokens
 

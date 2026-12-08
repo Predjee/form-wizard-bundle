@@ -131,6 +131,7 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- Clicking the form selected in a page block opens that form in the admin; it pointed to a view that does not exist.
 - Settings screens (discount codes, code series, form and shop settings) re-check a field once it is filled in, so *This field must have a value* no longer stays after you fill it in and saving works.
 - The form overview shows its *Needs your attention* warnings and *Latest submissions* again; they stayed empty because the loaded data became a deep MobX observable whose lists are no arrays.
 - The shop settings and the places shown under a choice option in the builder no longer render a blank admin page: components with React hooks are no longer wrapped in Sulu's mobx-react 5 `observer()`.

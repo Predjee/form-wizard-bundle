@@ -2,8 +2,10 @@
 
 ## 0.5 to 0.6: steps
 
-0.6 adds tables but changes no Messenger message and no Composer dependency, and every configuration option keeps its
-default. Editors get the visual form builder and the reorganised form tabs once you rebuild the Sulu admin. Code that
+0.6 adds tables but changes no Messenger message, and every configuration option keeps its default except the sender
+name (*Yiggle Hive* instead of *Yiggle Form Wizard* while `default_from_name` is unset). The bundle now
+requires `symfony/lock`, plus `symfony/intl`, `symfony/expression-language` and `cmsig/seal`, which Sulu 3 already
+installs. Editors get the visual form builder and the reorganised form tabs once you rebuild the Sulu admin. Code that
 only uses `@api` types needs no change unless it hooks into the admin screens; see
 [breaking changes](#05-to-06-breaking-changes) below.
 
@@ -236,7 +238,7 @@ same forms, so stored forms, submissions and the admin API do not change and not
 **Switching back.** To keep the block editor for now, set the option and rebuild the admin:
 
 ```yaml
-yiggle_form_wizard:
+yiggle_hive:
     admin:
         form_editor: blocks
 ```

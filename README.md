@@ -92,7 +92,7 @@ explains why.
 
 7. Grant the *Yiggle Hive* permissions to a role, add a form under *Yiggle Hive > Forms*, build its
    steps on *Steps & fields* and set its *Status* to *Online* on *Settings*.
-8. Add the form wizard block to a page and select the form.
+8. Add a form block to your page templates ([how](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md#place-a-form-on-a-page)) and select the form on a page.
 
 The [installation guide](https://github.com/Predjee/form-wizard-bundle/blob/main/docs/user/installation.md) has every
 step in full, including the cron lines for shared hosting.

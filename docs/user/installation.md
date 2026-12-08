@@ -223,12 +223,48 @@ after every deploy.
 1. In *Settings > User roles*, grant the *Yiggle Hive* permissions (see [Operating](operating.md#before-you-go-live)).
 2. Open *Yiggle Hive > Forms*, add a form, give it one step and one field on *Steps & fields*,
    and set its *Status* to *Online* on *Settings*.
-3. Add the form wizard block to a page and select the form.
+3. Add a form block to a page and select the form (see [Place a form on a page](#place-a-form-on-a-page)).
 
 Forms show up in Sulu's admin search by title and open their edit view. To find forms that existed before the bundle
 was installed or updated, index them once with `bin/adminconsole cmsig:seal:reindex --index=admin`.
 
 [Building forms](building-forms.md) covers everything a form can do.
+
+### Place a form on a page
+
+The bundle ships the field type `single_wizard_selection`, not a block: add it to a block or page template of your
+own, so the form sits in your layout. For example `config/templates/blocks/form.xml`:
+
+```xml
+<?xml version="1.0" ?>
+<template xmlns="http://schemas.sulu.io/template/template"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://schemas.sulu.io/template/template http://schemas.sulu.io/template/template-1.0.xsd">
+    <key>form</key>
+    <meta>
+        <title lang="en">Form</title>
+    </meta>
+    <properties>
+        <property name="form" type="single_wizard_selection">
+            <meta>
+                <title lang="en">Form</title>
+            </meta>
+        </property>
+    </properties>
+</template>
+```
+
+Add the block to the `blocks` property of your page templates and render it in its Twig template; `block.form` is
+the selected form, or empty when the editor chose none:
+
+```twig
+{% if block.form %}
+    {{ form_wizard(block.form.uuid) }}
+{% endif %}
+```
+
+Selecting a form records the page as a place where it is used: deleting the form shows that page first, and
+clicking the selected form opens it in the admin.
 
 ### Outside Sulu content
 
