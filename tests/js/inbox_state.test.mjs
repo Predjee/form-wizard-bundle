@@ -108,3 +108,24 @@ test('a row shows only the badges that set it apart', () => {
   assert.deepEqual(rowBadges({ submissionStatus: 'cancelled', status: 'Cancelled', handled: true }), [{ kind: 'status', label: 'Cancelled' }]);
   assert.deepEqual(rowBadges({ submissionStatus: 'awaiting_payment', status: 'Awaiting payment', paymentStatus: 'open', handled: true }), [{ kind: 'payment', status: 'open' }]);
 });
+
+test('debounce calls the timer functions without a receiver, as browsers require', () => {
+  const calls = [];
+  const timers = {
+    setTimeout(callback) {
+      assert.equal(this, undefined);
+      calls.push('scheduled');
+      callback();
+      return 1;
+    },
+    clearTimeout() {
+      assert.equal(this, undefined);
+    },
+  };
+  const later = debounce(() => calls.push('ran'), 10, timers);
+
+  later();
+  later.cancel();
+
+  assert.deepEqual(calls, ['scheduled', 'ran']);
+});

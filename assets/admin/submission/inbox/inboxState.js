@@ -97,20 +97,22 @@ export function relativeTime(iso, now, locale) {
  * Runs `fn` once calls have paused for `ms`; `cancel()` drops a pending call, e.g. when the view unmounts.
  * The timer functions are injectable so tests do not wait.
  */
-export function debounce(fn, ms = DEBOUNCE_MS, timers = { setTimeout, clearTimeout }) {
+export function debounce(fn, ms = DEBOUNCE_MS, timers = {}) {
+  // Taken out of the object: browsers throw "Illegal invocation" when setTimeout runs with another `this`.
+  const { setTimeout: schedule = globalThis.setTimeout, clearTimeout: unschedule = globalThis.clearTimeout } = timers;
   let handle = null;
   const debounced = (...args) => {
     if (handle !== null) {
-      timers.clearTimeout(handle);
+      unschedule(handle);
     }
-    handle = timers.setTimeout(() => {
+    handle = schedule(() => {
       handle = null;
       fn(...args);
     }, ms);
   };
   debounced.cancel = () => {
     if (handle !== null) {
-      timers.clearTimeout(handle);
+      unschedule(handle);
       handle = null;
     }
   };

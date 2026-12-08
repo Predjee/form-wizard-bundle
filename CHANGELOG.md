@@ -131,6 +131,8 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- Searching the inbox and moving through it with the arrow keys work again in the browser; both stopped with an
+  *Illegal invocation* error.
 - The inbox pane shows the entries of a repeatable group, such as participants, as one block per entry with a label
   and value per field; empty fields are left out. It showed the group's raw layout data before.
 - Clicking the form selected in a page block opens that form in the admin; it pointed to a view that does not exist.
