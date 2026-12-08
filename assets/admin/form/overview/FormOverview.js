@@ -179,7 +179,11 @@ class FormOverview extends React.Component {
       latest.items.length === 0
         ? h('p', { style: styles.muted }, t('latest_empty'))
         : h('ul', { style: styles.list }, latest.items.map((item) => h('li', { key: item.id, style: styles.row },
-          h('span', { style: styles.text }, formatDate(item.createdAt)),
+          h('span', { style: styles.text },
+            typeof item.person === 'string' && reachable(SUBMISSIONS_VIEW)
+              ? h(LinkButton, { label: item.person, onClick: () => this.open(SUBMISSIONS_VIEW, null, { id: this.formId, submission: item.id }) })
+              : (item.person ?? formatDate(item.createdAt)),
+            typeof item.person === 'string' ? h('span', { style: { color: color.muted } }, ` · ${formatDate(item.createdAt)}`) : null),
           h(Badge, null, translate(`yiggle_hive.submission.filter.status.${item.status}`))))),
       latest.total > 0 && reachable(SUBMISSIONS_VIEW)
         ? h('div', { style: { marginTop: space.m } }, h(LinkButton, { label: t('all_submissions', { count: latest.total }), onClick: () => this.open(SUBMISSIONS_VIEW) }))

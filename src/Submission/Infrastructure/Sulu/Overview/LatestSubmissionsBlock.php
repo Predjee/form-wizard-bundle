@@ -10,6 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
+use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumns;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
@@ -24,6 +25,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
     public function __construct(
         private SubmissionAdminQueryInterface $submissions,
         private SecurityCheckerInterface $securityChecker,
+        private SubmissionListColumns $columns,
     ) {
     }
 
@@ -34,7 +36,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
     }
 
     /**
-     * @return array{total: int, items: list<array{id: string, createdAt: string, status: string}>}|null
+     * @return array{total: int, items: list<array{id: string, createdAt: string, status: string, person: ?string}>}|null
      */
     #[\Override]
     public function read(WizardFormInterface $form): ?array
@@ -44,6 +46,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
         }
 
         $page = $this->submissions->findPageForForm($form->getUuid(), 1, self::LIMIT, null);
+        $columns = $this->columns->for($page['items'], $form->getLocale() ?? 'en');
 
         return [
             'total' => $page['total'],
@@ -51,7 +54,22 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
                 'id' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,
+                'person' => self::person($columns[$submission->getUuid()] ?? []),
             ], $page['items']),
         ];
+    }
+
+    /**
+     * @param array<string, scalar|null> $columns
+     */
+    private static function person(array $columns): ?string
+    {
+        foreach (['name', 'email'] as $key) {
+            if (\is_string($columns[$key] ?? null) && $columns[$key] !== '') {
+                return $columns[$key];
+            }
+        }
+
+        return null;
     }
 }

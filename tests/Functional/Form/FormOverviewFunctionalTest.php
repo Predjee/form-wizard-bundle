@@ -7,7 +7,12 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -53,6 +58,41 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         self::assertSame('missing', $overview['summaries']['emails']['mail.admin_mail']['parameters']['state']);
         self::assertArrayHasKey('form.privacy', $overview['summaries']['settings']);
         self::assertArrayHasKey('mail.sender', $overview['summaries']['emails']);
+    }
+
+    public function testTheLatestSubmissionsNameThePerson(): void
+    {
+        $id = $this->createForm();
+        $form = $this->em->find(WizardForm::class, $id);
+        self::assertInstanceOf(WizardForm::class, $form);
+        $step = new WizardStep('about');
+        $form->addStep($step);
+        foreach ([
+            'voornaam' => 'Voornaam',
+            'achternaam' => 'Achternaam',
+        ] as $name => $label) {
+            $field = new WizardField($name . '-field');
+            $field->setName($name);
+            $field->setLabel($label);
+            $field->setType('text');
+            $step->addStepField(new WizardStepField($step, $field));
+            $this->em->persist($field);
+        }
+        $submission = new WizardSubmission('latest');
+        $submission->setForm($form);
+        $submission->setData([
+            'about' => [
+                'voornaam' => 'Anna',
+                'achternaam' => 'de Vries',
+            ],
+        ]);
+        $this->em->persist($submission);
+        $this->em->flush();
+
+        $latest = $this->overview($id)['blocks']['latestSubmissions'];
+
+        self::assertSame(1, $latest['total']);
+        self::assertSame(['latest', 'Anna de Vries'], [$latest['items'][0]['id'], $latest['items'][0]['person']]);
     }
 
     public function testNoSubmissionDataWithoutTheSubmissionsViewPermission(): void

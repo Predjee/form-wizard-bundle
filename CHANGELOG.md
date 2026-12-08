@@ -131,6 +131,8 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- *Latest submissions* on the form overview names each person (name, else e-mail address) and opens that person in
+  the inbox; it showed only a date and a status.
 - A price line whose answer reads like the field's label shows the label once (*Lunch*, not *Lunch: Lunch*), on the
   receipt, in the mails, the inbox and on invoices.
 - The history of a submission no longer says *Confirmation sent* or *Mail to your organisation sent* when the form
