@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Mail\Application\Admin;
 
+use Yiggle\Hive\Mail\Application\Confirmation\ConfirmationDelivery;
 use Yiggle\Hive\Mail\Application\MessageHandler\SendStatusMailHandler;
+use Yiggle\Hive\Mail\Application\Port\CustomerMailerInterface;
 use Yiggle\Hive\Mail\Application\Port\SentMailQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
@@ -16,6 +18,7 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
 {
     public function __construct(
         private SentMailQueryInterface $sentMails,
+        private CustomerMailerInterface $customers,
     ) {
     }
 
@@ -36,9 +39,26 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     {
         $events = [];
         foreach ($this->sentMails->sentFor($submission->getUuid()) as $type => $sentAt) {
-            $events[] = ['mail.' . explode(SendStatusMailHandler::OCCURRENCE_SEPARATOR, $type, 2)[0], $sentAt];
+            if ($this->wentOut($submission, $type)) {
+                $events[] = ['mail.' . explode(SendStatusMailHandler::OCCURRENCE_SEPARATOR, $type, 2)[0], $sentAt];
+            }
         }
 
         return $events;
+    }
+
+    /**
+     * The confirmation and the organisation's mail are logged once handled, also when the form had nobody to send them
+     * to, so the queue does not try again; only one that could have gone out is shown as sent.
+     */
+    private function wentOut(WizardSubmissionInterface $submission, string $type): bool
+    {
+        $settings = $submission->getForm()->getMailSettings();
+
+        return match ($type) {
+            ConfirmationDelivery::CUSTOMER_TYPE => ! $settings->isDisableCustomerMails() && $this->customers->customerAddress($submission) !== null,
+            ConfirmationDelivery::ADMIN_TYPE => ! $settings->isDisableAdminMails() && $settings->getReceivers() !== [],
+            default => true,
+        };
     }
 }

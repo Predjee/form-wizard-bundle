@@ -182,6 +182,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $form = new WizardForm('handling');
         $form->setTitle('Walk');
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
         $step = new WizardStep('contact');
         $step->setTitle('Contact');
         $form->addStep($step);

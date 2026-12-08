@@ -131,6 +131,8 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- The history of a submission no longer says *Confirmation sent* or *Mail to your organisation sent* when the form
+  had no e-mail address or receiver to send it to, or had that mail turned off.
 - The inbox shows the person's name on forms without fields *Used for* the first or last name, such as forms
   built before 0.6: it takes text fields named for a name (`firstname`, `lastName`, `achternaam`, `naam`, …). It showed
   the e-mail address only.
