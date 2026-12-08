@@ -5,7 +5,7 @@
 > setup check on a form's overview tells you, and who is told when something changes.
 
 The shop settings say who sells: they appear on invoices and receipts and decide which VAT you charge. They apply to
-every form and every webspace. Open them under *Yiggle Form Wizard > Shop settings*. The menu item is there when
+every form and every webspace. Open them under *Yiggle Hive > Shop settings*. The menu item is there when
 payments are switched on (`yiggle_hive.commerce.enabled`) and your role has the *Shop settings* permission
 (`yiggle.hive.shop_settings`) in *Settings > User roles*: *View* to read them, *Edit* to change them. It is separate
 from the *Payment* permission on purpose: someone who handles the payments of one form should not be able to change

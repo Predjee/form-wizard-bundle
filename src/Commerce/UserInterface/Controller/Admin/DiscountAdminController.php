@@ -30,7 +30,7 @@ use Yiggle\Hive\Commerce\UserInterface\Discount\DiscountCodeUsage;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
- * @internal The one admin list of single discount codes and code series (FW-1018). Each kind keeps its own endpoints
+ * @internal The one admin list of single discount codes and code series. Each kind keeps its own endpoints
  *           for its details; this one lists both, tells the admin which kind an id is, and removes either. Guarded
  *           like the others: payment view or edit, and the same permission on every form a discount is limited to.
  */

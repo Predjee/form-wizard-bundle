@@ -15,7 +15,7 @@ const styles = {
   title: { margin: 0, fontSize: fontSize.title, fontWeight: 700 },
 };
 
-// Asks which kind of discount to add before the details view of that kind opens (FW-1018).
+// Asks which kind of discount to add before the details view of that kind opens.
 class DiscountKindView extends React.Component {
   state = { kind: DISCOUNT_KINDS[0] };
 

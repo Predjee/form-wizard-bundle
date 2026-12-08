@@ -182,7 +182,7 @@ final class CommerceAdmin extends Admin
     }
 
     /**
-     * The one list holds both kinds (FW-1018): adding first asks which kind, opening a row asks the server which kind
+     * The one list holds both kinds: adding first asks which kind, opening a row asks the server which kind
      * it is. Both views then move on to the details view of that kind.
      */
     private function configureListRouting(ViewCollection $viewCollection): void

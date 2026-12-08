@@ -31,7 +31,7 @@ final class CommerceAdminKeys
     public const string DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list';
 
     /**
-     * The address of the list when it was a tab under *Forms* (before FW-1017d); forwards to the list.
+     * The former address of the list as a tab under *Forms*; forwards to the list.
      */
     public const string LEGACY_DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list.legacy';
 
@@ -42,7 +42,7 @@ final class CommerceAdminKeys
     public const string RESOURCE_KEY_DISCOUNT_SERIES = 'hive_discount_code_series';
 
     /**
-     * The one list of single codes and code series (FW-1018).
+     * The one list of single codes and code series.
      */
     public const string RESOURCE_KEY_DISCOUNTS = 'hive_discounts';
 

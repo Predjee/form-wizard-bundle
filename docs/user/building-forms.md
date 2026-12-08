@@ -3,7 +3,7 @@
 > **Who is this for:** editors building forms in the Sulu admin.
 > **What you will know:** how to set up steps, fields, conditions, mails, payments and webhooks, and how a visitor moves through the wizard.
 
-Forms live under *Yiggle Form Wizard > Forms*. A form has steps, a step has fields, and every finished form becomes a
+Forms live under *Yiggle Hive > Forms*. A form has steps, a step has fields, and every finished form becomes a
 submission:
 
 ```mermaid

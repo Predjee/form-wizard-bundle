@@ -5,7 +5,7 @@
 
 ## Monitoring
 
-Open *Yiggle Form Wizard > Processing* (needs `VIEW` on `yiggle.hive.processing`). The screen is meant
+Open *Yiggle Hive > Processing* (needs `VIEW` on `yiggle.hive.processing`). The screen is meant
 for developers and hosting support, uses technical terms and shows no answers or e-mail addresses. The **Overview**
 refreshes every 30 seconds and shows one status per signal:
 

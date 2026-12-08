@@ -106,7 +106,7 @@ final class FormAdmin extends Admin
             return;
         }
 
-        // The list was a tab under this address until the discount codes got their own menu item (FW-1017d).
+        // The list was a tab under this address until the discount codes got their own menu item.
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createViewBuilder(FormAdminKeys::ROOT_VIEW, '/form-wizard', 'yiggle_hive.redirect')

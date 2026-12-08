@@ -59,7 +59,7 @@ test('the processing dashboard, the shop screens and the payment tab pass axe', 
   await expectAccessible(page, '[data-hive-screen="discount-kind"]', 'discount kind choice');
 });
 
-// Guards the overview's data path (FW-1017b): a fresh form mails the organisation but has nobody to mail to.
+// Guards the overview's data path: a fresh form mails the organisation but has nobody to mail to.
 test('the overview names the missing receivers under needs attention', async ({ page }) => {
   await logInToAdmin(page);
   const id = await createForm(page, 'Browser overview warnings', [['About you', 'Full name']]);

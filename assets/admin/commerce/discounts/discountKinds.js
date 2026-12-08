@@ -1,4 +1,4 @@
-// The two kinds of discount in the one list (FW-1018): one code for everyone, or a series with a code per person.
+// The two kinds of discount in the one list: one code for everyone, or a series with a code per person.
 // The values are the server's `kind` of a row (DiscountAdminController).
 export const DISCOUNT_KINDS = ['code', 'series'];
 

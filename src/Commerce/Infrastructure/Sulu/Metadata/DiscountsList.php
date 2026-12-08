@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 
 /**
- * @internal Single codes and code series in one list (FW-1018).
+ * @internal Single codes and code series in one list.
  */
 final readonly class DiscountsList implements AdminListInterface
 {

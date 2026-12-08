@@ -12,7 +12,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 /**
- * The one admin list of single codes and code series (FW-1018).
+ * The one admin list of single codes and code series.
  */
 final class DiscountListFunctionalTest extends FunctionalTestCase
 {

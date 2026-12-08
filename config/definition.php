@@ -48,7 +48,7 @@ return static function (DefinitionConfigurator $definition): void {
     };
 
     $definition->rootNode()
-        ->info('Yiggle Form Wizard: multi-step forms with mails, uploads, webhooks and optional payments.')
+        ->info('Yiggle Hive: multi-step forms with mails, uploads, webhooks and optional payments.')
         ->addDefaultsIfNotSet()
         ->beforeNormalization()
         ->ifTrue(static fn (mixed $config): bool => \is_array($config) && \array_key_exists('payment', $config))
