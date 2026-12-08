@@ -21,6 +21,8 @@ import {
   moveSelection,
   relativeTime,
   replaceRow,
+  rowBadges,
+  rowTitle,
   selectionFromAttribute,
 } from './inboxState';
 
@@ -82,6 +84,7 @@ class InboxView extends React.Component {
       chip: ALL_CHIP,
       search: '',
       published: true,
+      pages: [],
       loading: false,
       failed: false,
       highlighted: null,
@@ -146,6 +149,7 @@ class InboxView extends React.Component {
           total: data.total ?? 0,
           counts: data.counts ?? [],
           published: data.form?.published !== false,
+          pages: Array.isArray(data.form?.pages) ? data.form.pages.filter((title) => typeof title === 'string' && title !== '') : [],
           page,
           loading: false,
         });
@@ -256,7 +260,7 @@ class InboxView extends React.Component {
   }
 
   nameOf(row) {
-    return row.email || t('without_email');
+    return rowTitle(row) ?? t('without_email');
   }
 
   renderChips() {
@@ -289,14 +293,20 @@ class InboxView extends React.Component {
     h('span', { style: styles.amount }, Number.isSafeInteger(row.amount) && row.amount > 0 ? h(MoneyText, { amount: row.amount, currency: row.currency, locale }) : null),
     h('time', { dateTime: row.createdAt, style: styles.muted }, relativeTime(row.createdAt, now, locale)),
     h('span', { style: { display: 'flex', gap: space.xs, justifyContent: 'flex-end' } },
-      row.paymentStatus ? h(StatusBadge, { kind: 'payment', status: row.paymentStatus }) : h(Badge, null, row.status),
-      row.handled ? null : h(Badge, { tone: 'warning' }, t('to_do'))));
+      rowBadges(row).map((badge) => {
+        if (badge.kind === 'payment') {
+          return h(StatusBadge, { key: badge.kind, kind: 'payment', status: badge.status });
+        }
+
+        return h(Badge, { key: badge.kind, tone: badge.kind === 'to_do' ? 'warning' : undefined }, badge.kind === 'to_do' ? t('to_do') : badge.label);
+      })));
   }
 
   renderEmpty(state) {
     if (state === 'nobody') {
       return h('div', { style: styles.empty },
-        h('p', { style: { margin: 0 } }, t('empty.nobody')),
+        h('p', { style: { margin: 0, color: color.text } }, t('empty.nobody')),
+        h('p', { style: { margin: 0 } }, this.nextStep()),
         this.published ? null : h('button', { type: 'button', style: styles.button, onClick: this.putOnline }, t('empty.put_online')));
     }
 
@@ -314,6 +324,15 @@ class InboxView extends React.Component {
           this.chooseChip(ALL_CHIP);
         },
       }, t('empty.show_all')));
+  }
+
+  // What gets the first answers in: putting the form online, placing it on a page, or sharing the page it is on.
+  nextStep() {
+    if (!this.published) {
+      return t('empty.draft');
+    }
+
+    return this.pages.length === 0 ? t('empty.no_page') : t('empty.on_pages', { pages: this.pages.join(', ') });
   }
 
   renderList() {
@@ -369,7 +388,7 @@ class InboxView extends React.Component {
         onChanged: this.handleChanged,
         onDelete: () => this.set({ deleteOpen: true }),
       })
-      : h('p', { style: styles.muted }, t('pick_someone')));
+      : this.rows.length > 0 ? h('p', { style: styles.muted }, t('pick_someone')) : null);
   }
 
   render() {

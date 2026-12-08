@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   attentionSections,
   changedSections,
+  choicesOf,
   currentSection,
   emptySections,
   errorSections,
@@ -16,6 +17,7 @@ import {
   saveState,
   sectionId,
   serverErrorTarget,
+  shownErrors,
   suluEntryOf,
   switchValue,
   toSchemaOptions,
@@ -229,4 +231,29 @@ test('a two-way select can be drawn as a switch that stores its own values', () 
   assert.equal(toggle.checked, true);
   assert.equal(toggle.valueOf(false), 'not_charged');
   assert.equal(switchValue({ type: 'checkbox' }, 1).valueOf(true), true);
+});
+
+// Sulu keeps its form schema in MobX 4, where an observable array is an array-like object, not an Array.
+const observableArrayLike = (items) => Object.assign(Object.create({ slice() { return items.slice(); } }), { ...items, length: items.length });
+
+test('choice cards come from the settings schema, and from Sulu\'s observable schema when the settings schema has none', () => {
+  const values = [{ name: 'none', value: null, title: 'No, the form is free' }, { name: 'required', value: null, title: 'Yes, visitors pay' }];
+  const field = { name: 'paymentMode', options: { display: 'cards', values } };
+  const suluEntry = { options: { values: { name: 'values', value: observableArrayLike([{ name: 'none', title: 'Sulu title' }]) } } };
+  const expected = [{ value: 'none', label: 'No, the form is free' }, { value: 'required', label: 'Yes, visitors pay' }];
+
+  assert.deepEqual(choicesOf(field, suluEntry), expected);
+  assert.deepEqual(choicesOf(field, { options: { values: { value: [] } } }), expected);
+  assert.deepEqual(choicesOf({ name: 'type', options: { display: 'cards' } }, { options: { values: { value: observableArrayLike(values) } } }), expected);
+  assert.deepEqual(choicesOf({ name: 'type', options: { display: 'cards' } }, null), []);
+  assert.deepEqual(choicesOf({ options: { values: [{ name: 'fixed' }, null, { title: 'no name' }] } }, null), [{ value: 'fixed', label: 'fixed' }]);
+});
+
+test('errors show for fields the editor left, and all of them after a save attempt', () => {
+  const errors = { code: { keyword: 'required' }, value: { keyword: 'required' }, note: null };
+
+  assert.deepEqual(shownErrors(errors), {});
+  assert.deepEqual(Object.keys(shownErrors(errors, { finished: ['code', 'note'] })), ['code']);
+  assert.deepEqual(Object.keys(shownErrors(errors, { showAll: true })), ['code', 'value']);
+  assert.deepEqual(shownErrors(null, { showAll: true }), {});
 });

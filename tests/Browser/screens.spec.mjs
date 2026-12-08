@@ -12,6 +12,13 @@ const formScreens = [
   ['submissions', 'inbox', 'inbox'],
 ];
 
+// A choice-card question without cards cannot be answered, and axe does not notice an empty fieldset.
+async function expectFilledChoices(page) {
+  for (const group of await page.locator('.yh-choices').all()) {
+    await expect(group.locator('input[type="radio"]').first()).toBeVisible();
+  }
+}
+
 test('every screen of a form passes axe', async ({ page }) => {
   await logInToAdmin(page);
   const id = await createForm(page, 'Browser screens', [['About you', 'Full name']]);
@@ -20,10 +27,11 @@ test('every screen of a form passes axe', async ({ page }) => {
     await page.goto(`/admin/#/forms/${id}/${path}`);
     await expect(page.locator(`[data-hive-screen="${screen}"]`)).toBeVisible();
     await expectAccessible(page, `[data-hive-screen="${screen}"]`, name);
+    await expectFilledChoices(page);
   }
 });
 
-test('the processing dashboard and the shop settings pass axe', async ({ page }) => {
+test('the processing dashboard, the shop screens and the payment tab pass axe', async ({ page }) => {
   await logInToAdmin(page);
 
   await page.goto('/admin/#/form-processing/overview');
@@ -33,4 +41,14 @@ test('the processing dashboard and the shop settings pass axe', async ({ page })
   await page.goto('/admin/#/shop-settings/details');
   await expect(page.locator('[data-hive-screen="settings"]')).toBeVisible();
   await expectAccessible(page, '[data-hive-screen="settings"]', 'shop settings');
+
+  const id = await createForm(page, 'Browser shop screens', [['About you', 'Full name']]);
+  for (const [path, name] of [[`/forms/${id}/payment`, 'payment tab'], ['/discount-codes/add', 'new discount code'], ['/discount-code-series/add', 'new code series']]) {
+    await page.goto(`/admin/#${path}`);
+    await expect(page.locator('[data-hive-screen="settings"]')).toBeVisible();
+    await expect(page.locator('.yh-choices').first()).toBeVisible();
+    await expectFilledChoices(page);
+    await expect(page.locator('.yh-error')).toHaveCount(0);
+    await expectAccessible(page, '[data-hive-screen="settings"]', name);
+  }
 });

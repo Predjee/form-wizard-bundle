@@ -155,18 +155,19 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
     public function summary(WizardFormInterface $form): SettingsSummary
     {
         $mail = $form->getMailSettings();
-        $receivers = $mail->getReceivers();
+        $receivers = array_values(array_filter($mail->getReceivers(), static fn (array $receiver): bool => trim($receiver['email']) !== ''));
         usort($receivers, static fn (array $a, array $b): int => (($a['receiverType'] ?? 'to') !== 'to') <=> (($b['receiverType'] ?? 'to') !== 'to'));
+        $missing = ! $mail->isDisableAdminMails() && $receivers === [];
 
         return new SettingsSummary('yiggle_hive.form.email.section_admin_summary', [
             'state' => match (true) {
                 $mail->isDisableAdminMails() => 'off',
-                $receivers === [] => 'missing',
+                $missing => 'missing',
                 default => 'on',
             },
             'to' => $receivers === [] ? '' : $receivers[0]['email'],
             'more' => max(0, \count($receivers) - 1),
-        ]);
+        ], $missing ? 'yiggle_hive.form.overview.warnings.no_receivers' : null);
     }
 
     /**

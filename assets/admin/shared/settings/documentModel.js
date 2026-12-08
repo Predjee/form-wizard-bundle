@@ -44,6 +44,19 @@ export function errorSections(sections, errors) {
   return failing;
 }
 
+/**
+ * The client errors an editor sees: all of them after a save attempt, before that only those of fields they left,
+ * so a new screen does not open full of complaints.
+ */
+export function shownErrors(errors, { showAll = false, finished = [] } = {}) {
+  if (errors === null || typeof errors !== 'object') {
+    return {};
+  }
+  const left = new Set(finished);
+
+  return Object.fromEntries(Object.entries(errors).filter(([name, error]) => error !== undefined && error !== null && (showAll || left.has(name))));
+}
+
 /** The field a rejected save is about: `property` names the payload key, possibly with a path behind it. */
 export function serverErrorTarget(sections, error) {
   const property = typeof error?.property === 'string' ? error.property.split(/[.[/]/)[0] : '';
@@ -166,6 +179,25 @@ export function toSchemaOptions(options) {
   });
 
   return schemaOptions;
+}
+
+// Sulu's form schema lives in MobX 4, whose observable arrays are array-likes that fail Array.isArray.
+const listOf = (value) => {
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  return value !== null && typeof value === 'object' && Number.isInteger(value.length) ? Array.from(value) : [];
+};
+
+/** The cards of a `display: cards` select: the settings schema's own values first, Sulu's form schema second. */
+export function choicesOf(field, suluEntry) {
+  const own = listOf(field?.options?.values);
+  const entries = own.length > 0 ? own : listOf(suluEntry?.options?.values?.value);
+
+  return entries
+    .filter((entry) => entry !== null && typeof entry === 'object' && entry.name !== undefined && entry.name !== null)
+    .map((entry) => ({ value: entry.name, label: entry.title ?? String(entry.name) }));
 }
 
 /** A Sulu checkbox field drawn as a switch, or a two-way select asked to be one (`display: switch`). */

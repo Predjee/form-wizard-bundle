@@ -4,7 +4,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import ChoiceCards from '../ui/ChoiceCards';
 import Note from '../ui/Note';
 import Switch from '../ui/Switch';
-import { isSwitch, switchValue, toSchemaOptions } from './documentModel';
+import { choicesOf, isSwitch, switchValue, toSchemaOptions } from './documentModel';
 
 const h = React.createElement;
 
@@ -19,18 +19,12 @@ function clientErrorText(error) {
   return translate(`sulu_admin.error_${error.keyword.toLowerCase()}`);
 }
 
-function choicesOf(field, suluEntry) {
-  const values = suluEntry?.options?.values?.value ?? toSchemaOptions(field.options).values?.value ?? [];
-
-  return Array.isArray(values) ? values.map((entry) => ({ value: entry.name, label: entry.title ?? String(entry.name) })) : [];
-}
-
 /**
  * One setting: our own switch, checkbox and choice cards, any other type through its Sulu field component with the
  * label, help and error around it, and below it a consequence note and a context's add-on. Read-only fields stay
  * visible and say nothing they cannot do.
  */
-export default function SettingsField({ field, suluEntry, formStore, formInspector, router, disabled, dependent, error, serverError, note, Addon }) {
+export default function SettingsField({ field, suluEntry, formStore, formInspector, router, disabled, dependent, error, serverError, note, Addon, onFinish }) {
   const id = fieldId(field.name);
   const helpId = field.help ? `${id}-help` : undefined;
   const errorText = serverError ?? clientErrorText(error);
@@ -38,9 +32,13 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
   const noteId = note ? `${id}-note` : undefined;
   const describedBy = [helpId, errorId, noteId].filter(Boolean).join(' ') || undefined;
   const value = formStore.data[field.name];
+  const finish = () => {
+    formStore.finishField(`/${field.name}`);
+    onFinish?.(field.name);
+  };
   const change = (next) => {
     formStore.change(field.name, next);
-    formStore.finishField(`/${field.name}`);
+    finish();
   };
   const className = `yh-field${dependent ? ' yh-field--dependent' : ''}`;
   const style = { gridColumn: `span ${Math.min(12, Math.max(1, field.width || 12))}` };
@@ -94,7 +92,7 @@ export default function SettingsField({ field, suluEntry, formStore, formInspect
         formInspector,
         label: field.label || field.name,
         onChange: (next, context) => !disabled && formStore.change(field.name, next, context),
-        onFinish: () => formStore.finishField(`/${field.name}`),
+        onFinish: finish,
         onFocus: () => {},
         onSuccess: undefined,
         router,

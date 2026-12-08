@@ -698,27 +698,6 @@
                     "types": []
                 },
                 {
-                    "name": "active",
-                    "kind": "field",
-                    "label": "yiggle_hive.commerce.discount_codes.active",
-                    "description": null,
-                    "colspan": 6,
-                    "visibleCondition": null,
-                    "disabledCondition": null,
-                    "type": "checkbox",
-                    "required": false,
-                    "defaultType": null,
-                    "options": [
-                        {
-                            "name": "default_value",
-                            "type": "string",
-                            "value": true,
-                            "title": null
-                        }
-                    ],
-                    "types": []
-                },
-                {
                     "name": "type",
                     "kind": "field",
                     "label": "yiggle_hive.commerce.discount_codes.type",
@@ -863,6 +842,33 @@
                                     "title": null
                                 }
                             ],
+                            "title": null
+                        }
+                    ],
+                    "types": []
+                },
+                {
+                    "name": "active",
+                    "kind": "field",
+                    "label": "yiggle_hive.commerce.discount_codes.active_switch",
+                    "description": null,
+                    "colspan": 12,
+                    "visibleCondition": null,
+                    "disabledCondition": null,
+                    "type": "checkbox",
+                    "required": false,
+                    "defaultType": null,
+                    "options": [
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "value": "toggler",
+                            "title": null
+                        },
+                        {
+                            "name": "default_value",
+                            "type": "string",
+                            "value": true,
                             "title": null
                         }
                     ],

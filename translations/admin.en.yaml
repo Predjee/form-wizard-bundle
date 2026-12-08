@@ -17,9 +17,9 @@ yiggle_hive:
       button: 'Preview'
       save_first: 'Save your changes first; the preview shows the saved form.'
       error: 'The preview could not be opened.'
-    forms: 'Form Wizards'
+    forms: 'Forms'
     navigation:
-      forms: 'Yiggle Form Wizard'
+      forms: 'Yiggle Hive'
       manage: Forms
     tabs:
       overview: 'Overview'
@@ -39,7 +39,7 @@ yiggle_hive:
       latest_title: 'Latest submissions'
       latest_empty: 'No submissions yet.'
       all_submissions: 'All submissions ({count})'
-      settings_title: 'Settings at a glance'
+      settings_title: 'At a glance'
       other_tab: 'Other'
       change: 'Change'
       empty_title: 'This form has no questions yet'
@@ -51,6 +51,7 @@ yiggle_hive:
         no_steps: 'The form has no questions yet.'
         step_problems: '{count, plural, one {One thing in the steps and fields needs a look} other {# things in the steps and fields need a look}}.'
         no_receivers: 'Nobody receives the mail for your organisation.'
+        no_customer_address: 'The confirmation goes nowhere: choose the question that asks for the email address.'
         closed: 'The closing date has passed: nobody can register any more.'
         full: 'All {max} places are taken: nobody can register any more.'
         no_provider: 'Payment is on, but no way of paying is ready.'
@@ -403,8 +404,10 @@ yiggle_hive:
         help: 'Help text'
       role:
         label: 'Used for'
-        info: 'Lets payments read this answer, for example to apply the right VAT. Use each option on one field only.'
+        info: 'What this answer is used for, such as the name in the list of submissions or the VAT details of a payment. Use each option on one field only.'
         none: 'Nothing else'
+        first_name: 'First name'
+        last_name: 'Last name'
         billing_country: 'Billing country'
         company_name: 'Company name'
         vat_number: 'VAT number'
@@ -561,6 +564,9 @@ yiggle_hive:
       download_list: 'Download list'
       empty:
         nobody: 'Nobody has filled in this form yet.'
+        draft: 'The form is a draft. Put it online so visitors can fill it in.'
+        no_page: 'No page shows this form yet. Add it to a page so visitors can fill it in.'
+        on_pages: 'Visitors find it on: {pages}.'
         put_online: 'Put online'
         search: 'Nobody found for “{search}”.'
         show_all: 'Show everything'
@@ -833,6 +839,9 @@ yiggle_hive:
     currency: Currency
     discount_codes:
       title: 'Discount codes'
+      empty: 'No discount codes yet. A code gives visitors a discount when they pay.'
+      add_first: 'Add a discount code'
+      active_switch: 'Visitors can use this code'
       section_info: 'Let visitors lower the price with a code.'
       summary: '{enabled, select, yes {Visitors can use a discount code} other {No discount codes}}'
       manage: 'Manage discount codes'
@@ -861,6 +870,9 @@ yiggle_hive:
     discount_codes_enabled: 'Show a discount code field on the last step'
     discount_series:
       title: 'Series of codes'
+      empty: 'No series of codes yet. A series makes many single-use codes at once, for example for a mailing.'
+      add_first: 'Add a series of codes'
+      active_switch: 'Visitors can use the codes of this series'
       name: Name
       name_info: 'Only you see it, for example "Members 2027".'
       count: 'Number of codes'

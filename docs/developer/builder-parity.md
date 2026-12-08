@@ -56,7 +56,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Name (`name`, unique, key of stored answers) | Done |
 | Width (`width`: 100%, 75%, 66%, 50%, 33%, 25%) | Done |
 | Required (`required`) | Done |
-| Used for (`role`: `billing_country`, `company_name`, `vat_number`; one field per role, top-level fields only) | Done |
+| Used for (`role`: `first_name`, `last_name`; with payments also `billing_country`, `company_name`, `vat_number`; one field per role, top-level fields only) | Done |
 | Include in mail to us (`includeInAdminMail`) | Done |
 | Include in mail to the customer (`includeInCustomerMail`) | Done |
 | Field conditions, *When to show this field?* (`conditions`, all/any) | Done |

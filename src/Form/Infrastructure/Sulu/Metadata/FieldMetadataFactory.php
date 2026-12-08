@@ -80,8 +80,12 @@ final readonly class FieldMetadataFactory
             $this->addVatFields($fieldType, $locale);
         }
 
-        if ($prefillable && $this->commerce->isEnabled() && FieldRole::forType($key) !== []) {
-            $this->addRoleField($fieldType, FieldRole::forType($key), $locale);
+        $roles = array_values(array_filter(
+            FieldRole::forType($key),
+            fn (FieldRole $role): bool => ! $role->isForPayments() || $this->commerce->isEnabled(),
+        ));
+        if ($prefillable && $roles !== []) {
+            $this->addRoleField($fieldType, $roles, $locale);
         }
 
         if ($prefillable && $handler instanceof PrefillableFieldTypeInterface) {

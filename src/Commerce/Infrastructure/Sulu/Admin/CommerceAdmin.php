@@ -30,6 +30,11 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 #[AutoconfigureTag('sulu.admin')]
 final class CommerceAdmin extends Admin
 {
+    /**
+     * Sulu's table with an empty state that says what to add (assets/admin/shared/EmptyStateTableAdapter.js).
+     */
+    private const string LIST_ADAPTER = 'hive_table';
+
     private const array DETAIL_VIEWS = [
         CommerceAdminKeys::DISCOUNT_ADD_VIEW,
         CommerceAdminKeys::DISCOUNT_ADD_VIEW . '.details',
@@ -105,7 +110,10 @@ final class CommerceAdmin extends Admin
                 ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_CODES)
                 ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_CODES)
                 ->setTabTitle('yiggle_hive.commerce.discount_codes.title')
-                ->addListAdapters(['table'])
+                ->addListAdapters([self::LIST_ADAPTER])
+                ->addAdapterOptions([
+                    self::LIST_ADAPTER => self::emptyState('yiggle_hive.commerce.discount_codes.', $canEdit),
+                ])
                 ->addToolbarActions($listActions)
                 ->setAddView(CommerceAdminKeys::DISCOUNT_ADD_VIEW)
                 ->setEditView(CommerceAdminKeys::DISCOUNT_EDIT_VIEW)
@@ -173,7 +181,10 @@ final class CommerceAdmin extends Admin
                 ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNT_SERIES)
                 ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNT_SERIES)
                 ->setTabTitle('yiggle_hive.commerce.discount_series.title')
-                ->addListAdapters(['table'])
+                ->addListAdapters([self::LIST_ADAPTER])
+                ->addAdapterOptions([
+                    self::LIST_ADAPTER => self::emptyState('yiggle_hive.commerce.discount_series.', $canEdit),
+                ])
                 ->addToolbarActions($listActions)
                 ->setAddView(CommerceAdminKeys::SERIES_ADD_VIEW)
                 ->setEditView(CommerceAdminKeys::SERIES_EDIT_VIEW)
@@ -328,5 +339,18 @@ final class CommerceAdmin extends Admin
     {
         return $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)
             && $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, $permission);
+    }
+
+    /**
+     * @return array{empty: string, add?: string}
+     */
+    private static function emptyState(string $prefix, bool $canAdd): array
+    {
+        return $canAdd ? [
+            'empty' => $prefix . 'empty',
+            'add' => $prefix . 'add_first',
+        ] : [
+            'empty' => $prefix . 'empty',
+        ];
     }
 }

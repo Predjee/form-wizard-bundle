@@ -148,14 +148,16 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
         $mail = $form->getMailSettings();
         $label = $this->fieldLabel($form, $mail->getCustomerEmailToField() ?? '');
 
+        $missing = ! $mail->isDisableCustomerMails() && $label === null;
+
         return new SettingsSummary('yiggle_hive.form.email.section_customer_summary', [
             'state' => match (true) {
                 $mail->isDisableCustomerMails() => 'off',
-                $label === null => 'missing',
+                $missing => 'missing',
                 default => 'on',
             },
             'field' => $label ?? '',
-        ]);
+        ], $missing ? 'yiggle_hive.form.overview.warnings.no_customer_address' : null);
     }
 
     /**

@@ -12,6 +12,8 @@ namespace Yiggle\Hive\Form\Domain\FieldType;
  */
 enum FieldRole: string
 {
+    case FirstName = 'first_name';
+    case LastName = 'last_name';
     case BillingCountry = 'billing_country';
     case CompanyName = 'company_name';
     case VatNumber = 'vat_number';
@@ -33,7 +35,18 @@ enum FieldRole: string
     {
         return match ($this) {
             self::BillingCountry => $fieldType === CoreFieldType::COUNTRY,
-            self::CompanyName, self::VatNumber => $fieldType === CoreFieldType::TEXT,
+            self::FirstName, self::LastName, self::CompanyName, self::VatNumber => $fieldType === CoreFieldType::TEXT,
+        };
+    }
+
+    /**
+     * A role only payments read, offered when the shop part is installed.
+     */
+    public function isForPayments(): bool
+    {
+        return match ($this) {
+            self::FirstName, self::LastName => false,
+            self::BillingCountry, self::CompanyName, self::VatNumber => true,
         };
     }
 }

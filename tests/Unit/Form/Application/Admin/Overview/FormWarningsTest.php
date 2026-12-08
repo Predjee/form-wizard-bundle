@@ -39,11 +39,11 @@ final class FormWarningsTest extends TestCase
         $warnings = $this->warnings($form);
 
         self::assertSame(
-            [self::PREFIX . 'draft', self::PREFIX . 'no_steps', self::PREFIX . 'no_receivers', self::PREFIX . 'closed'],
+            [self::PREFIX . 'draft', self::PREFIX . 'no_steps', self::PREFIX . 'closed'],
             array_map(static fn (OverviewWarning $warning): string => $warning->key, $warnings),
         );
         self::assertSame(
-            [['settings', 'form.general'], ['steps', null], ['emails', 'mail.admin_mail'], ['settings', 'form.registering']],
+            [['settings', 'form.general'], ['steps', null], ['settings', 'form.registering']],
             array_map(static fn (OverviewWarning $warning): array => [$warning->tab, $warning->section], $warnings),
         );
     }

@@ -17,9 +17,9 @@ yiggle_hive:
       button: 'Voorbeeld'
       save_first: 'Sla je wijzigingen eerst op; het voorbeeld toont het opgeslagen formulier.'
       error: 'Het voorbeeld kon niet worden geopend.'
-    forms: 'Formulier Wizards'
+    forms: 'Formulieren'
     navigation:
-      forms: 'Yiggle Form Wizard'
+      forms: 'Yiggle Hive'
       manage: Formulieren
     tabs:
       overview: 'Overzicht'
@@ -39,7 +39,7 @@ yiggle_hive:
       latest_title: 'Laatste inzendingen'
       latest_empty: 'Nog geen inzendingen.'
       all_submissions: 'Alle inzendingen ({count})'
-      settings_title: 'Instellingen in het kort'
+      settings_title: 'In één oogopslag'
       other_tab: 'Overig'
       change: 'Wijzigen'
       empty_title: 'Dit formulier heeft nog geen vragen'
@@ -51,6 +51,7 @@ yiggle_hive:
         no_steps: 'Het formulier heeft nog geen vragen.'
         step_problems: '{count, plural, one {Eén ding in de stappen en velden vraagt aandacht} other {# dingen in de stappen en velden vragen aandacht}}.'
         no_receivers: 'Niemand ontvangt de mail voor je organisatie.'
+        no_customer_address: 'De bevestiging gaat nergens heen: kies de vraag naar het e-mailadres.'
         closed: 'De sluitingsdatum is voorbij: niemand kan zich nog inschrijven.'
         full: 'Alle {max} plaatsen zijn bezet: niemand kan zich nog inschrijven.'
         no_provider: 'Betalen staat aan, maar er is nog geen betaalmanier klaar.'
@@ -403,8 +404,10 @@ yiggle_hive:
         help: Helptekst
       role:
         label: 'Gebruikt voor'
-        info: 'Laat betalingen dit antwoord lezen, bijvoorbeeld om de juiste btw te rekenen. Gebruik elke keuze bij maar één veld.'
+        info: 'Waarvoor dit antwoord gebruikt wordt, zoals de naam in de lijst met inzendingen of de btw-gegevens van een betaling. Kies elke optie bij één veld.'
         none: 'Niets anders'
+        first_name: 'Voornaam'
+        last_name: 'Achternaam'
         billing_country: Factuurland
         company_name: Bedrijfsnaam
         vat_number: Btw-nummer
@@ -561,6 +564,9 @@ yiggle_hive:
       download_list: 'Lijst downloaden'
       empty:
         nobody: 'Nog niemand heeft dit formulier ingevuld.'
+        draft: 'Het formulier is een concept. Zet het online zodat bezoekers het kunnen invullen.'
+        no_page: 'Nog geen pagina toont dit formulier. Voeg het toe aan een pagina zodat bezoekers het kunnen invullen.'
+        on_pages: 'Bezoekers vinden het op: {pages}.'
         put_online: 'Online zetten'
         search: 'Niemand gevonden voor “{search}”.'
         show_all: 'Alles tonen'
@@ -833,6 +839,9 @@ yiggle_hive:
     currency: Valuta
     discount_codes:
       title: Kortingscodes
+      empty: 'Nog geen kortingscodes. Met een code krijgen bezoekers korting als ze betalen.'
+      add_first: 'Kortingscode toevoegen'
+      active_switch: 'Bezoekers kunnen deze code gebruiken'
       section_info: 'Laat bezoekers de prijs verlagen met een code.'
       summary: '{enabled, select, yes {Bezoekers kunnen een kortingscode gebruiken} other {Geen kortingscodes}}'
       manage: 'Kortingscodes beheren'
@@ -861,6 +870,9 @@ yiggle_hive:
     discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
     discount_series:
       title: 'Reeksen codes'
+      empty: 'Nog geen reeksen codes. Een reeks maakt in één keer veel codes voor eenmalig gebruik, bijvoorbeeld voor een mailing.'
+      add_first: 'Reeks codes toevoegen'
+      active_switch: 'Bezoekers kunnen de codes van deze reeks gebruiken'
       name: Naam
       name_info: 'Alleen jij ziet deze naam, bijvoorbeeld "Leden 2027".'
       count: 'Aantal codes'

@@ -54,6 +54,12 @@ final readonly class FormOverview
                 $warnings[] = $warning->toArray();
             }
         }
+        $summaries = $this->sections->summaries($form);
+        foreach ($summaries as $sectionKey => $summary) {
+            if ($summary->attention !== null) {
+                $warnings[] = new OverviewWarning($summary->attention, $this->sections->tabOf($sectionKey), $sectionKey, $summary->parameters)->toArray();
+            }
+        }
 
         return [
             'status' => $form->isPublished() ? 'online' : 'draft',
@@ -61,17 +67,18 @@ final readonly class FormOverview
             'hasSteps' => $form->getOrderedSteps() !== [],
             'blocks' => (object) $blocks,
             'warnings' => $warnings,
-            'summaries' => (object) $this->summariesByTab($form),
+            'summaries' => (object) $this->summariesByTab($summaries),
         ];
     }
 
     /**
+     * @param array<string, SettingsSummary> $summaries
      * @return array<string, array<string, array{key: string, parameters: object}>>
      */
-    private function summariesByTab(WizardFormInterface $form): array
+    private function summariesByTab(array $summaries): array
     {
         $byTab = [];
-        foreach ($this->sections->summaries($form) as $sectionKey => $summary) {
+        foreach ($summaries as $sectionKey => $summary) {
             $byTab[$this->sections->tabOf($sectionKey)][$sectionKey] = self::summary($summary);
         }
 

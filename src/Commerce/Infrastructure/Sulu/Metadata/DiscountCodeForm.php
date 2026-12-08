@@ -25,7 +25,6 @@ final readonly class DiscountCodeForm implements AdminFormInterface
     public function build(AdminFormBuilder $form): void
     {
         $form->text('code', self::LABEL . 'code')->colspan(6)->required()->help(self::LABEL . 'code_info');
-        $form->checkbox('active', self::LABEL . 'active')->colspan(6)->param('default_value', true);
         $form->singleSelect('type', self::LABEL . 'type')->required()
             ->param('display', 'cards')
             ->defaultValue('percentage')
@@ -44,5 +43,6 @@ final readonly class DiscountCodeForm implements AdminFormInterface
             ->paramList('request_parameters', [
                 'editable' => 'true',
             ]);
+        $form->switch('active', self::LABEL . 'active_switch')->param('default_value', true);
     }
 }

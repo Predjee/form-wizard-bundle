@@ -159,6 +159,10 @@ app:
     summary: '{booked, select, yes {Booked on cost center {code}} other {No cost center}}'
 ```
 
+A summary that needs the editor's attention passes a third argument, the key of a warning in the `admin` domain that
+takes the same parameters: `new SettingsSummary($key, $parameters, 'app.cost_center.missing')`. The form overview
+then lists that warning, linked to the section, so it says the same as the tab's *Needs attention* mark.
+
 The same sentence is used by the settings index and by the form overview. The settings document recomputes it
 while the editor types only when the section registers a client formula in the admin JavaScript
 (`settingsSectionRegistry.add('app.cost_center', { summary: (data, server) => … })`); otherwise it shows the

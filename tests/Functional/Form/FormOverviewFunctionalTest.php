@@ -37,15 +37,20 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
             'items' => [],
         ], $overview['blocks']['latestSubmissions']);
         self::assertSame(
-            [self::WARNING . 'draft', self::WARNING . 'no_steps', self::WARNING . 'no_receivers', self::WARNING . 'closed'],
+            [self::WARNING . 'draft', self::WARNING . 'no_steps', self::WARNING . 'closed', self::WARNING . 'no_receivers', self::WARNING . 'no_customer_address'],
             array_column($overview['warnings'], 'key'),
         );
         self::assertSame([
             'key' => self::WARNING . 'no_receivers',
             'tab' => 'emails',
             'section' => 'mail.admin_mail',
-            'parameters' => [],
-        ], $overview['warnings'][2]);
+            'parameters' => [
+                'state' => 'missing',
+                'to' => '',
+                'more' => 0,
+            ],
+        ], $overview['warnings'][3]);
+        self::assertSame('missing', $overview['summaries']['emails']['mail.admin_mail']['parameters']['state']);
         self::assertArrayHasKey('form.privacy', $overview['summaries']['settings']);
         self::assertArrayHasKey('mail.sender', $overview['summaries']['emails']);
     }

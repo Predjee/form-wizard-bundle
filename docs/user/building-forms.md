@@ -130,8 +130,9 @@ Once a form has submissions a saved name is read-only, because the answers alrea
 anyway* first shows how many submissions answered the field and which visibility rules, mails, prefill link and
 webhooks use it.
 
-With payments turned on, a country field and a text field have the setting **Used for**: *Billing country* on a country
-field, *Company name* or *VAT number* on a text field. Payments read these answers, for example to charge the right VAT.
+A text field has the setting **Used for**: *First name* or *Last name* puts the answer as the person's name in the
+list of submissions. With payments turned on, there is more: *Billing country* on a country field, *Company name* or
+*VAT number* on a text field. Payments read these answers, for example to charge the right VAT.
 Each choice can be used by one field in the form, and not by a field inside a repeatable group; the problems overview
 says so before saving.
 

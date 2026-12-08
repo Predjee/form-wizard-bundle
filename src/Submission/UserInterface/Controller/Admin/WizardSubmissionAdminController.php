@@ -19,6 +19,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
@@ -56,6 +57,7 @@ final class WizardSubmissionAdminController extends AbstractController implement
         private readonly SubmissionDetailBuilder $details,
         private readonly FormAccessInterface $formAccess,
         private readonly InboxFilters $inboxFilters,
+        private readonly FormReferencesInterface $references,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
     ) {
@@ -94,6 +96,8 @@ final class WizardSubmissionAdminController extends AbstractController implement
             'counts' => $this->inboxFilters->counts($form->getUuid(), $search, $locale),
             'form' => [
                 'published' => $form->isPublished(),
+                // Only the empty inbox names the pages the form is on, as its next step.
+                'pages' => $result['total'] === 0 ? array_column($this->references->referencingResources($form->getUuid()), 'title') : [],
             ],
         ]);
     }

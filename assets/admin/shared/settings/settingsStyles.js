@@ -11,7 +11,7 @@ export const SETTINGS_CSS = `
 .yh-index a:hover .yh-index__name { color: ${color.accentInk}; }
 .yh-index a[aria-current="true"] { border-left-color: ${color.accentInk}; background: ${color.surface}; border-radius: 0 ${radius.panel}px ${radius.panel}px 0; }
 .yh-index__name { display: flex; align-items: center; gap: ${space.s}px; font-weight: 600; }
-.yh-index__summary { display: block; margin-top: 1px; color: ${color.muted}; font-size: 13.5px; }
+.yh-index__summary { display: block; margin-top: 1px; color: ${color.muted}; font-size: 13.5px; overflow-wrap: anywhere; }
 .yh-index__mark { margin-left: auto; font-size: 12px; font-weight: 600; }
 .yh-index__mark--changed { color: ${color.accentInk}; }
 .yh-index__mark--error { color: ${color.error}; }
@@ -23,6 +23,8 @@ export const SETTINGS_CSS = `
 .yh-section__lead { max-width: 62ch; margin: ${space.xs}px 0 20px; color: ${color.muted}; }
 .yh-fields { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px ${space.xl}px; }
 .yh-field { min-width: 0; }
+.yh-field [class*="addButtonContainer"] { text-align: left; }
+.yh-field [class*="addButtonContainer"] [class*="addButton"] { margin-left: 0; }
 .yh-field--dependent { padding-left: ${space.l}px; border-left: 2px solid ${color.accentWash}; }
 .yh-label { display: block; margin-bottom: 6px; font-weight: 600; }
 .yh-hint { display: block; max-width: 62ch; margin-top: 6px; color: ${color.muted}; font-size: 13.5px; }

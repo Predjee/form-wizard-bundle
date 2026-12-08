@@ -6,7 +6,11 @@ namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
@@ -79,6 +83,58 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         self::assertSame(3500, $row['amount']);
         self::assertSame('EUR', $row['currency']);
         self::assertSame('awaiting_payment', $row['submissionStatus']);
+    }
+
+    public function testAnEmptyInboxNamesNoPagesWithoutReferences(): void
+    {
+        $this->client->disableReboot();
+        $form = new WizardForm('empty');
+        $form->setTitle('Empty');
+        $this->em->persist($form);
+        $this->em->flush();
+
+        $this->client->request('GET', '/admin/api/hive/forms/empty/submissions');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(0, $this->json()['total']);
+        self::assertSame([], $this->json()['form']['pages']);
+    }
+
+    public function testRowsCarryTheNameFromTheNameFields(): void
+    {
+        $this->client->disableReboot();
+        $form = new WizardForm('named');
+        $form->setTitle('Named');
+        $step = new WizardStep('contact');
+        foreach ([
+            'first' => 'first_name',
+            'last' => 'last_name',
+        ] as $name => $role) {
+            $field = new WizardField($name);
+            $field->setName($name);
+            $field->setType(CoreFieldType::TEXT);
+            $field->setConfig([
+                'role' => $role,
+            ]);
+            $step->addStepField(new WizardStepField($step, $field));
+        }
+        $form->addStep($step);
+        $this->em->persist($form);
+        $submission = new WizardSubmission('anna');
+        $submission->setForm($form);
+        $submission->setData([
+            'contact' => [
+                'first' => 'Anna',
+                'last' => 'de Vries',
+            ],
+        ]);
+        $this->em->persist($submission);
+        $this->em->flush();
+
+        $this->client->request('GET', '/admin/api/hive/forms/named/submissions');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('Anna de Vries', $this->json()['_embedded']['hive_submissions'][0]['name']);
     }
 
     private function createSubmissions(): void

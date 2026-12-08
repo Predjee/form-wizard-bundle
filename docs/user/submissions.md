@@ -9,8 +9,10 @@ Submissions contain personal data. Only roles with `VIEW` on `yiggle.hive.submis
 ## The inbox
 
 Open a form and go to its **Submissions** tab. It is an inbox: the people who filled in the form on the left, newest
-first, and the person you pick on the right. Each row shows the e-mail address, the amount, how long ago they sent it,
-the payment or submission status and *To do* until someone marks it handled.
+first, and the person you pick on the right. Each row shows the person's name (from the fields *Used for* *First
+name* and *Last name*, see [Building forms](building-forms.md)) or else their e-mail address, the amount and how long
+ago they sent it. Badges only show what sets a row apart: the payment status, a submission that is not completed, and
+*To do* until someone marks it handled.
 
 - **Search** matches the reference and any answer, such as a name or an e-mail address.
 - **Filter chips** above the list show how many people each one holds, following the search: *Everything*, *To do*
@@ -22,7 +24,9 @@ the payment or submission status and *To do* until someone marks it handled.
   person.
 - On a narrow screen the list fills the screen; picking someone opens their details with *Back to list*.
 
-When nobody filled in the form yet, the inbox says so; when the form is a draft, *Put online* opens its settings.
+When nobody filled in the form yet, the inbox says so and what gets the first answers in: when the form is a draft,
+*Put online* opens its settings; when it is online, the inbox names the pages that show it, or says that no page shows
+it yet. The discount code lists likewise offer *Add* when they are empty.
 
 ## One person
 

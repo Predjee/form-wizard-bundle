@@ -9,6 +9,8 @@ import {
   listQuery,
   moveSelection,
   relativeTime,
+  rowBadges,
+  rowTitle,
   selectionFromAttribute,
 } from '../../assets/admin/submission/inbox/inboxState.js';
 
@@ -92,4 +94,17 @@ test('the pane follows only after the keys pause, and a cancelled call never run
   follow.cancel();
   assert.equal(pending.size, 0);
   assert.deepEqual(calls, ['c']);
+});
+
+test('a row is called by the name fields, then the email address', () => {
+  assert.equal(rowTitle({ name: ' Anna de Vries ', email: 'anna@example.com' }), 'Anna de Vries');
+  assert.equal(rowTitle({ name: '', email: 'anna@example.com' }), 'anna@example.com');
+  assert.equal(rowTitle({ email: null }), null);
+});
+
+test('a row shows only the badges that set it apart', () => {
+  assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', handled: true }), []);
+  assert.deepEqual(rowBadges({ submissionStatus: 'completed', status: 'Completed', handled: false }), [{ kind: 'to_do' }]);
+  assert.deepEqual(rowBadges({ submissionStatus: 'cancelled', status: 'Cancelled', handled: true }), [{ kind: 'status', label: 'Cancelled' }]);
+  assert.deepEqual(rowBadges({ submissionStatus: 'awaiting_payment', status: 'Awaiting payment', paymentStatus: 'open', handled: true }), [{ kind: 'payment', status: 'open' }]);
 });

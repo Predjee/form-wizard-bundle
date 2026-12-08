@@ -126,3 +126,32 @@ export function replaceRow(rows, row) {
 
   return rows.map((current) => (current.id === row.id ? { ...current, ...row } : current));
 }
+
+/** What a row is called: the name from the name fields, else the email address, else `null`. */
+export function rowTitle(row) {
+  for (const value of [row?.name, row?.email]) {
+    if (typeof value === 'string' && value.trim() !== '') {
+      return value.trim();
+    }
+  }
+
+  return null;
+}
+
+/**
+ * The badges that set a row apart: the payment state when there is one, otherwise the submission state unless it is
+ * the usual *completed*, and *To do* while nobody handled it.
+ */
+export function rowBadges(row) {
+  const badges = [];
+  if (typeof row?.paymentStatus === 'string' && row.paymentStatus !== '') {
+    badges.push({ kind: 'payment', status: row.paymentStatus });
+  } else if (row?.submissionStatus !== 'completed' && typeof row?.status === 'string' && row.status !== '') {
+    badges.push({ kind: 'status', label: row.status });
+  }
+  if (row?.handled !== true) {
+    badges.push({ kind: 'to_do' });
+  }
+
+  return badges;
+}

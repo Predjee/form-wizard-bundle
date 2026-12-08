@@ -11,8 +11,8 @@ use Yiggle\Hive\Form\Application\Validation\WizardDefinitionValidator;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * The form's own warnings: draft, nothing to fill in, problems in the steps, mail to the organisation without
- * receivers and a closing date in the past.
+ * The form's own warnings: draft, nothing to fill in, problems in the steps and a closing date in the past. Mails
+ * that reach nobody are warned about by their section summaries.
  *
  * @internal
  */
@@ -43,11 +43,6 @@ final readonly class FormWarnings implements FormOverviewWarningsInterface
                     'count' => $problems,
                 ]);
             }
-        }
-
-        $mail = $form->getMailSettings();
-        if (! $mail->isDisableAdminMails() && $mail->getReceivers() === []) {
-            $warnings[] = new OverviewWarning(self::PREFIX . 'no_receivers', FormSettingsTab::EMAILS, 'mail.admin_mail');
         }
 
         $openUntil = $form->getAvailabilitySettings()->getOpenUntil();

@@ -32,6 +32,7 @@ import {
   saveState,
   sectionId,
   serverErrorTarget,
+  shownErrors,
   suluEntryOf,
 } from './documentModel';
 import { SETTINGS_CSS } from './settingsStyles';
@@ -88,6 +89,8 @@ class SettingsDocument extends React.Component {
       serverError: null,
       showDirtyWarning: false,
       errors: [],
+      showAllErrors: false,
+      finished: [],
     });
 
     const { resourceStore, router } = props;
@@ -185,6 +188,8 @@ class SettingsDocument extends React.Component {
 
   snapshot = action(() => {
     this.saved = toJS(this.formStore.data);
+    this.showAllErrors = false;
+    this.finished.splice(0, this.finished.length);
   });
 
   attachScrollSpy() {
@@ -242,6 +247,7 @@ class SettingsDocument extends React.Component {
         }
       })
       .catch((error) => {
+        this.revealErrors();
         const target = error && typeof error === 'object' ? serverErrorTarget(this.sections, error) : null;
         if (target) {
           this.setServerError({ field: target.field, message: error.detail || t('save_failed_one') });
@@ -265,6 +271,20 @@ class SettingsDocument extends React.Component {
     this.props.resourceStore.reload();
     snackbarStore.add({ type: 'info', text: t('undone') }, 4000);
   };
+
+  revealErrors = action(() => {
+    this.showAllErrors = true;
+  });
+
+  finishField = action((name) => {
+    if (!this.finished.includes(name)) {
+      this.finished.push(name);
+    }
+  });
+
+  get visibleErrors() {
+    return shownErrors(toJS(this.formStore.errors), { showAll: this.showAllErrors, finished: this.finished });
+  }
 
   setServerError = action((error) => {
     this.serverError = error;
@@ -309,6 +329,7 @@ class SettingsDocument extends React.Component {
     const data = this.conditionData;
     const readOnly = !this.canSave || isReadOnly(section, this.formStore.data);
     const addons = (typeof section.key === 'string' ? extensionOf(section.key)?.addons : null) ?? {};
+    const visibleErrors = this.visibleErrors;
     const visible = section.fields.filter((field) => isVisible(field, data, evaluate));
     if (visible.length === 0) {
       return null;
@@ -341,7 +362,8 @@ class SettingsDocument extends React.Component {
         router: this.props.router,
         disabled,
         dependent: typeof field.visibleCondition === 'string' && field.visibleCondition !== '',
-        error: this.formStore.errors?.[field.name],
+        error: visibleErrors[field.name],
+        onFinish: this.finishField,
         serverError: this.serverError?.field === field.name ? this.serverError.message : null,
         note: readOnly ? null : notes[field.name] ?? null,
         Addon: addons[field.name] ?? null,
@@ -357,7 +379,7 @@ class SettingsDocument extends React.Component {
       return h(Loader);
     }
 
-    const errors = errorSections(this.sections, this.formStore.errors);
+    const errors = errorSections(this.sections, this.visibleErrors);
     if (this.serverError) {
       const target = serverErrorTarget(this.sections, { property: this.serverError.field });
       if (target) {

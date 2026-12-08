@@ -24,7 +24,6 @@ final class DiscountCodeSeriesTerms
     public static function build(AdminFormBuilder $form): void
     {
         $form->text('name', self::SERIES . 'name')->colspan(6)->required()->help(self::SERIES . 'name_info');
-        $form->checkbox('active', self::CODE . 'active')->colspan(6)->param('default_value', true);
         $form->singleSelect('type', self::CODE . 'type')->required()
             ->param('display', 'cards')
             ->defaultValue('percentage')
@@ -41,5 +40,6 @@ final class DiscountCodeSeriesTerms
             ->paramList('request_parameters', [
                 'editable' => 'true',
             ]);
+        $form->switch('active', self::SERIES . 'active_switch')->param('default_value', true);
     }
 }
