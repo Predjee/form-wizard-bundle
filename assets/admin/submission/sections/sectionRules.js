@@ -29,3 +29,15 @@ export function renderableSections(sections) {
     return validators[section.type](section) ? [{ key: `${section.type}-${index}`, section }] : [];
   });
 }
+
+const isPair = (item) => item !== null && typeof item === 'object' && isText(item.label) && isText(item.value);
+
+/** The entries of a repeatable group answer, each a list of label and value; null when the answer has none. */
+export function answerRows(answer) {
+  const rows = answer?.rows;
+  if (!isList(rows) || !rows.every((row) => isList(row) && row.every(isPair))) {
+    return null;
+  }
+
+  return rows;
+}

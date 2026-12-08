@@ -4,7 +4,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
 import { actionDialog, hasActionDialog } from './actionDialogs';
 import { allowedActions, createActionRunner, isAllowedEndpoint } from './sectionActions';
-import { renderableSections } from './sectionRules';
+import { answerRows, renderableSections } from './sectionRules';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.submission.inbox.detail.${key}`, parameters);
@@ -15,6 +15,11 @@ const styles = {
   list: { display: 'grid', gridTemplateColumns: 'minmax(120px, 35%) 1fr', gap: `${space.xs}px ${space.l}px`, margin: 0 },
   term: { color: color.muted },
   value: { margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+  wide: { gridColumn: '1 / -1' },
+  entries: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: space.s },
+  entry: { display: 'grid', gridTemplateColumns: 'auto 1fr', gap: space.m, alignItems: 'start', padding: `${space.s}px ${space.m}px`, border: `1px solid ${color.border}`, borderRadius: radius.control, background: color.surfaceSubtle },
+  entryNumber: { minWidth: '1.5em', color: color.muted, fontWeight: 700, fontVariantNumeric: 'tabular-nums' },
+  entryList: { display: 'grid', gridTemplateColumns: 'minmax(90px, 40%) 1fr', gap: `${space.xs}px ${space.m}px`, margin: 0 },
   amounts: { margin: 0 },
   row: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: space.l, padding: `${space.xs}px 0`, borderBottom: `1px solid ${color.border}` },
   rowLabel: { margin: 0, overflowWrap: 'anywhere' },
@@ -66,15 +71,43 @@ function Notice({ section }) {
   return h('p', { role, style: { ...noticeStyles[section.tone], margin: 0, padding: `${space.s}px ${space.m}px`, borderRadius: radius.control } }, section.text);
 }
 
+function renderAnswer(answer) {
+  const rows = answerRows(answer);
+  if (rows === null) {
+    return answer.value;
+  }
+  if (rows.length === 0) {
+    return '–';
+  }
+
+  return h('ol', { style: styles.entries },
+    ...rows.map((fields, rowIndex) =>
+      h('li', { key: rowIndex, style: styles.entry },
+        h('span', { style: styles.entryNumber, 'aria-hidden': true }, rowIndex + 1),
+        h('dl', { style: styles.entryList },
+          ...fields.flatMap((field, index) => [
+            h('dt', { key: `t${index}`, style: styles.term }, field.label),
+            h('dd', { key: `d${index}`, style: styles.value }, field.value),
+          ]),
+        ),
+      ),
+    ),
+  );
+}
+
 function Answers({ section }) {
   return h(React.Fragment, null,
     ...section.steps.map((step, stepIndex) =>
       h(Section, { key: stepIndex, title: step.title },
         h('dl', { style: styles.list },
-          ...step.answers.flatMap((answer, index) => [
-            h('dt', { key: `t${index}`, style: styles.term }, answer.label),
-            h('dd', { key: `d${index}`, style: styles.value }, answer.value),
-          ]),
+          ...step.answers.flatMap((answer, index) => {
+            const grouped = answerRows(answer) !== null;
+
+            return [
+              h('dt', { key: `t${index}`, style: grouped ? { ...styles.term, ...styles.wide } : styles.term }, answer.label),
+              h('dd', { key: `d${index}`, style: grouped ? { ...styles.value, ...styles.wide } : styles.value }, renderAnswer(answer)),
+            ];
+          }),
         ),
       ),
     ),

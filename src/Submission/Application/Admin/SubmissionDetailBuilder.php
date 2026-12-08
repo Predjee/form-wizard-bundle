@@ -11,6 +11,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
@@ -57,10 +58,16 @@ final readonly class SubmissionDetailBuilder
                 if ($this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof DisplayOnlyFieldTypeInterface) {
                     continue;
                 }
-                $value = $visible[$step->getUuid()][$field->getName()] ?? null;
-                $answers[] = [
-                    'label' => $field->getLabel() ?: $field->getName(),
-                    'value' => $this->display($this->values->map($field, $value), $locale),
+                $value = $this->values->map($field, $visible[$step->getUuid()][$field->getName()] ?? null);
+                $label = $field->getLabel() ?: $field->getName();
+                $rows = $this->rows($field, $value, $locale);
+                $answers[] = $rows === null ? [
+                    'label' => $label,
+                    'value' => $this->display($value, $locale),
+                ] : [
+                    'label' => $label,
+                    'value' => $rows === [] ? '–' : (string) \count($rows),
+                    'rows' => $rows,
                 ];
             }
             if ($answers !== []) {
@@ -85,7 +92,44 @@ final readonly class SubmissionDetailBuilder
     }
 
     /**
-     * @param list<array{title: string, answers: list<array{label: string, value: string}>}> $steps
+     * The entries of a repeatable group, each as label and value per filled-in field; null for any other field.
+     *
+     * @return list<list<array{label: string, value: string}>>|null
+     */
+    private function rows(WizardField $field, mixed $value, string $locale): ?array
+    {
+        if (($field->getConfig()['rowFields'] ?? []) === []) {
+            return null;
+        }
+        if (! \is_array($value) || ! array_is_list($value)) {
+            return [];
+        }
+
+        $rows = [];
+        foreach ($value as $entry) {
+            $fields = [];
+            foreach (\is_array($entry) ? $entry : [] as $item) {
+                if (! \is_array($item) || ! \is_string($item['label'] ?? null)) {
+                    continue;
+                }
+                $text = $this->display($item['value'] ?? null, $locale);
+                if ($text !== '–') {
+                    $fields[] = [
+                        'label' => $item['label'],
+                        'value' => $text,
+                    ];
+                }
+            }
+            if ($fields !== []) {
+                $rows[] = $fields;
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param list<array{title: string, answers: list<array{label: string, value: string, rows?: list<list<array{label: string, value: string}>>}>}> $steps
      *
      * @return list<SubmissionDetailSection>
      */

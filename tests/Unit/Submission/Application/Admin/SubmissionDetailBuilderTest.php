@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
@@ -108,6 +109,88 @@ final class SubmissionDetailBuilderTest extends TestCase
         $this->expectExceptionMessage('outside the Form Wizard admin API');
 
         $this->build([$contributor]);
+    }
+
+    public function testARepeatableGroupShowsEveryEntryAsLabelsAndValuesWithoutEmptyFields(): void
+    {
+        $form = new WizardForm('form');
+        $step = new WizardStep('participants-step');
+        $step->setTitle('Participants');
+        $form->addStep($step);
+        $group = new WizardField('group');
+        $group->setName('participants');
+        $group->setLabel('Participants');
+        $group->setType('wizard_repeatable_group');
+        $group->setConfig([
+            'rowFields' => [
+                [
+                    'name' => 'firstname',
+                    'type' => 'text',
+                    'label' => 'First name',
+                ],
+                [
+                    'name' => 'distance',
+                    'type' => 'choice',
+                    'label' => 'Distance',
+                    'options' => [[
+                        'label' => '5 kilometres',
+                        'value' => '5',
+                    ]],
+                ],
+                [
+                    'name' => 'phone',
+                    'type' => 'tel',
+                    'label' => 'Phone',
+                ],
+            ],
+        ]);
+        $step->addStepField(new WizardStepField($step, $group));
+        $submission = new WizardSubmission('submission');
+        $submission->setForm($form);
+        $submission->setData([
+            'participants-step' => [
+                'participants' => [
+                    [
+                        'firstname' => 'Jan',
+                        'distance' => '5',
+                        'phone' => null,
+                    ],
+                    [
+                        'firstname' => 'Piet',
+                        'distance' => '5',
+                        'phone' => '0612345678',
+                    ],
+                ],
+            ],
+        ]);
+
+        $fieldTypes = $this->createStub(WizardFieldTypeRegistryInterface::class);
+        $fieldTypes->method('has')->willReturn(false);
+        $builder = new SubmissionDetailBuilder(new FieldValueMapper(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
+
+        self::assertSame([
+            'label' => 'Participants',
+            'value' => '2',
+            'rows' => [
+                [[
+                    'label' => 'First name',
+                    'value' => 'Jan',
+                ], [
+                    'label' => 'Distance',
+                    'value' => '5 kilometres',
+                ]],
+                [[
+                    'label' => 'First name',
+                    'value' => 'Piet',
+                ], [
+                    'label' => 'Distance',
+                    'value' => '5 kilometres',
+                ], [
+                    'label' => 'Phone',
+                    'value' => '0612345678',
+                ]],
+            ],
+        ], $builder->build($submission, 'en')['sections'][0]['steps'][0]['answers'][0]);
     }
 
     /**
