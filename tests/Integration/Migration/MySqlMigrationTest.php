@@ -99,7 +99,7 @@ final class MySqlMigrationTest extends TestCase
 
         self::assertFalse(MigrationDatabase::baseline($this->connection), 'The baseline must skip a database that already has the bundle tables.');
         MigrationDatabase::upgrade($this->connection);
-        MigrationDatabase::upgrade($this->connection);
+        MigrationDatabase::rerunLatest($this->connection);
 
         self::assertSame([], $this->schemaDiff());
         self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
@@ -284,7 +284,7 @@ final class MySqlMigrationTest extends TestCase
      */
     private function keyValue(string $sql): array
     {
-        /** @var array<string, string> */
-        return $this->connection->fetchAllKeyValue($sql);
+        // pdo_mysql returns integer columns as int or string depending on driver and PHP version.
+        return array_map(strval(...), $this->connection->fetchAllKeyValue($sql));
     }
 }

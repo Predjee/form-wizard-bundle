@@ -110,6 +110,20 @@ final class MigrationDatabase
     }
 
     /**
+     * Runs the unreleased migration again, as after a failed or repeated deploy. Doctrine never repeats a released
+     * migration, and the earlier ones expect the `fw_*` names this one renames.
+     */
+    public static function rerunLatest(Connection $connection): void
+    {
+        $upgrades = self::upgrades();
+        $latest = end($upgrades);
+        if ($latest === false) {
+            throw new \LogicException('No migration after the baseline.');
+        }
+        self::execute($connection, new $latest($connection, new NullLogger()));
+    }
+
+    /**
      * All rows of the tables, ordered, as a host would see them: the proof that an upgrade left data untouched.
      *
      * @param list<string> $tables

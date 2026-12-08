@@ -15,8 +15,13 @@ final readonly class WebsiteWizardWalker
 {
     private const int MAX_STEPS = 50;
 
+    /**
+     * @param bool $renderedFieldsOnly skip answers for fields the form does not show, for a form saved by an older
+     *                                 release than the fixture
+     */
     public function __construct(
         private KernelBrowser $client,
+        private bool $renderedFieldsOnly = false,
     ) {
     }
 
@@ -49,7 +54,11 @@ final readonly class WebsiteWizardWalker
             $form = $button->form();
             $values = $form->getPhpValues();
             $rendered = \is_array($values['wizard_flow'] ?? null) ? $values['wizard_flow'] : [];
-            $values['wizard_flow'] = array_replace_recursive($rendered, array_intersect_key($this->stepValues($answers, $this->yesNoFields($crawler)), $rendered));
+            $answered = array_intersect_key($this->stepValues($answers, $this->yesNoFields($crawler)), $rendered);
+            if ($this->renderedFieldsOnly) {
+                $answered = $this->onlyRenderedFields($answered, $crawler);
+            }
+            $values['wizard_flow'] = array_replace_recursive($rendered, $answered);
             $crawler = $this->client->request('POST', $form->getUri(), $values);
         }
 
@@ -77,6 +86,28 @@ final readonly class WebsiteWizardWalker
                     $values[$step][$name] = $converted;
                 }
             }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Read from the page, not from the form values: an unchecked checkbox is a field without a value.
+     *
+     * @param array<string, array<string, mixed>> $values
+     * @return array<string, array<string, mixed>>
+     */
+    private function onlyRenderedFields(array $values, Crawler $crawler): array
+    {
+        $fields = [];
+        $crawler->filter('[name^="wizard_flow["]')->each(static function (Crawler $node) use (&$fields): void {
+            if (preg_match('/^wizard_flow\[([^\]]+)\]\[([^\]]+)\]/', (string) $node->attr('name'), $match) === 1) {
+                $fields[$match[1]][$match[2]] = true;
+            }
+        });
+
+        foreach ($values as $step => $stepValues) {
+            $values[$step] = array_intersect_key($stepValues, $fields[$step] ?? []);
         }
 
         return $values;

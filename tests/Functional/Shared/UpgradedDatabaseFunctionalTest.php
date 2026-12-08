@@ -25,6 +25,8 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
 
     private const array HISTORY = ['hive_submission', 'hive_submission_payment', 'hive_sent_notifications', 'hive_webhook_attempts'];
 
+    private const array UNTOUCHED_BY_SAVING = ['hive_steps', 'hive_step_fields', 'hive_fields', ...self::HISTORY];
+
     protected function setUp(): void
     {
         if (MigrationDatabase::url() === null) {
@@ -37,18 +39,22 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
 
     public function testEveryFormSavesUnchangedInTheAdmin(): void
     {
-        $before = MigrationDatabase::rows($this->connection(), MigrationDatabase::bundleTables($this->connection()));
+        $untouched = MigrationDatabase::rows($this->connection(), self::UNTOUCHED_BY_SAVING);
 
         foreach ($this->formIds(trashed: false) as $id) {
-            $this->client->request('GET', '/admin/api/hive/forms/' . $id);
-            self::assertResponseIsSuccessful();
+            $before = $this->adminForm($id);
             $this->client->request('PUT', '/admin/api/hive/forms/' . $id, server: [
                 'CONTENT_TYPE' => 'application/json',
-            ], content: (string) $this->client->getResponse()->getContent());
+            ], content: json_encode($before, \JSON_THROW_ON_ERROR));
             self::assertResponseIsSuccessful();
+
+            $after = $this->adminForm($id);
+            self::assertSame($before['revision'] + 1, $after['revision']);
+            unset($before['revision'], $after['revision']);
+            self::assertSame($before, $after, 'The admin shows form ' . $id . ' differently after saving it unchanged.');
         }
 
-        self::assertSame($before, MigrationDatabase::rows($this->connection(), MigrationDatabase::bundleTables($this->connection())));
+        self::assertSame($untouched, MigrationDatabase::rows($this->connection(), self::UNTOUCHED_BY_SAVING));
     }
 
     public function testATrashedFormStaysOutOfTheAdminAndTheWebsite(): void
@@ -65,7 +71,8 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
     public function testEveryFormTakesANewSubmissionAndTheHistoryStaysIntact(): void
     {
         $history = MigrationDatabase::rows($this->connection(), self::HISTORY);
-        $walker = new WebsiteWizardWalker($this->client);
+        // The fixtures gained questions after 0.5.0 that the forms saved by 0.5.0 do not have.
+        $walker = new WebsiteWizardWalker($this->client, renderedFieldsOnly: true);
 
         foreach (glob(self::ROUND_TRIP . '/*.json') ?: [] as $file) {
             $fixture = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);
@@ -113,6 +120,21 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
         MigrationDatabase::dropAllTables($this->connection());
         MigrationDatabase::load($this->connection(), MigrationDatabase::V050);
         MigrationDatabase::upgrade($this->connection());
+    }
+
+    /**
+     * @return array<string, mixed>&array{revision: int}
+     */
+    private function adminForm(string $id): array
+    {
+        $this->client->request('GET', '/admin/api/hive/forms/' . $id);
+        self::assertResponseIsSuccessful();
+        $form = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($form);
+        self::assertIsInt($form['revision'] ?? null);
+
+        /** @var array<string, mixed>&array{revision: int} $form */
+        return $form;
     }
 
     private function connection(): Connection
