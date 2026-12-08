@@ -37,7 +37,9 @@ final readonly class FormSettingsSections
     public const string SUMMARIES_KEY = '_summaries';
 
     /**
-     * Prefix of the payload keys whose values say whether a collapsed section is open; reserved, never stored.
+     * Prefix of the payload keys of the section toggle of ADR 017; still stripped from the payload, never stored.
+     *
+     * @deprecated since 0.6, no screen sends these keys any more (ADR 024); removed in 2.0.
      */
     public const string TOGGLE_PREFIX = '_open_';
 
@@ -171,7 +173,9 @@ final readonly class FormSettingsSections
     }
 
     /**
-     * Payload key of the toggle that opens a collapsed section.
+     * Payload key of the toggle that opened a collapsed section.
+     *
+     * @deprecated since 0.6, sections no longer collapse (ADR 024); removed in 2.0.
      */
     public static function toggleName(string $sectionKey): string
     {

@@ -6,7 +6,7 @@ import { withToolbar } from 'sulu-admin-bundle/containers';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { triggerBrowserDownload } from '../../shared/download';
-import { requestOpen } from '../../shared/sectionToggleState';
+import { requestOpen } from '../../shared/sectionRequest';
 import { Badge, ConsequenceDialog, MoneyText, StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
 import SubmissionDetail from '../SubmissionDetail';

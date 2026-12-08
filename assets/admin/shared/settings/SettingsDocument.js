@@ -13,7 +13,7 @@ import { Requester } from 'sulu-admin-bundle/services';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { formToolbarActionRegistry } from 'sulu-admin-bundle/views';
-import { takeOpenRequestAmong } from '../sectionToggleState';
+import { takeOpenRequestAmong } from '../sectionRequest';
 import SettingsField from './SettingsField';
 import SettingsIndex from './SettingsIndex';
 import settingsSectionRegistry from './settingsSectionRegistry';

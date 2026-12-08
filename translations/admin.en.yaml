@@ -64,8 +64,6 @@ yiggle_hive:
           rate_change_coming: 'On {date} the {category, select, standard {standard VAT} reduced {reduced VAT} other {second reduced VAT}} changes from {other}% to {rate}%. This happens by itself.'
           vat_numbers_unchecked: 'You sell to businesses in other EU countries, but their VAT numbers are only checked for their format. Turn on the check in the EU VAT register in the shop settings.'
     settings:
-      section_change: 'Change'
-      section_close: 'Close'
       add:
         title: 'New form'
         info: 'Give the form a name. You add steps and fields right after saving.'

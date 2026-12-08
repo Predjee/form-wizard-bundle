@@ -9,7 +9,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * Collapsed settings sections (ADR 017) send their toggle and keep their stored values while closed.
+ * The retired section toggle (ADR 017, ADR 024): a client that still sends its payload key changes nothing, and the
+ * resource carries the summary of every section.
  */
 final class CollapsedSectionsFunctionalTest extends FunctionalTestCase
 {

@@ -80,22 +80,15 @@ final class SettingsFormMetadataLoaderTest extends TestCase
         self::assertSame(['privacy'], array_keys($form->getItems()));
     }
 
-    public function testACollapsedSectionStartsWithItsToggleAndShowsItsFieldsOnlyWhileOpen(): void
+    public function testEverySectionShowsItsFieldsWithoutAToggle(): void
     {
         $form = $this->load('hive_form_settings', new FormPrivacySection(), new FormGeneralSection());
 
         self::assertInstanceOf(FormMetadata::class, $form);
         $privacy = $form->getItems()['privacy'];
         self::assertInstanceOf(SectionMetadata::class, $privacy);
-        self::assertSame(['_open_form_privacy', 'retentionMonths', 'captchaEnabled'], array_keys($privacy->getItems()));
-
-        $toggle = $privacy->getItems()['_open_form_privacy'];
-        self::assertInstanceOf(FieldMetadata::class, $toggle);
-        self::assertSame(SettingsMetadataFactory::TOGGLE_TYPE, $toggle->getType());
-        self::assertNull($toggle->getVisibleCondition());
-        self::assertNull($toggle->getDisabledCondition());
-        self::assertSame('form.privacy', $toggle->getOptions()['section']->getValue());
-        self::assertSame('_open_form_privacy == true', $privacy->getItems()['retentionMonths']->getVisibleCondition());
+        self::assertSame(['retentionMonths', 'captchaEnabled'], array_keys($privacy->getItems()));
+        self::assertNull($privacy->getItems()['retentionMonths']->getVisibleCondition());
         self::assertSame(SettingsMetadataFactory::disabledFor('form.privacy'), $privacy->getItems()['retentionMonths']->getDisabledCondition());
     }
 

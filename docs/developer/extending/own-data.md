@@ -168,24 +168,9 @@ without it keeps working.
 **A section for administrators.** Call `technical()` in `build()` for a section only administrators change, such as
 a connection to another system. The *Settings* tab lists it apart, under *For administrators*, and draws it quieter.
 
-**A collapsed section.** Call `collapsed()` in `build()` for a section editors rarely change; the *Settings* tab
-shows every section open, the *Emails* and *Payment* tabs still collapse it. It starts closed and
-shows its summary sentence with *Change*; its fields appear once the editor opens it, and it opens itself when a save
-is refused for one of its `payloadKeys()`. Implement `FormSettingsSummaryInterface` as well, otherwise the closed
-section says nothing about how it stands:
-
-```php
-public function build(SettingsSectionBuilder $section): void
-{
-    $section->title('app.cost_center.title')
-        ->help('app.cost_center.info')
-        ->collapsed();
-    $section->text('costCenter', 'app.cost_center.label');
-}
-```
-
-The open state travels as a payload key starting with `_open_`, which is reserved: the bundle strips it before any
-section's `write()` sees the payload. Do not give a field of your own a name with that prefix.
+**Collapsed sections are retired.** Every section shows open on the settings document (ADR 024), so `collapsed()` is
+deprecated and does nothing; call `technical()` for a section meant for administrators. The `fw_section_toggle` field
+type draws nothing and payload keys starting with `_open_` are still stripped before `write()`; both go in 2.0.
 
 **Replacing or removing a bundle section.** Decorate its service with your own section that keeps the same `key()`;
 return `false` from `isAvailable()` to remove it. `bin/console debug:container --tag=yiggle_hive.admin.settings_section`

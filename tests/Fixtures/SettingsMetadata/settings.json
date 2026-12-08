@@ -298,52 +298,12 @@
         "disabledCondition": null,
         "items": [
             {
-                "name": "_open_form_privacy",
-                "kind": "field",
-                "label": null,
-                "description": null,
-                "colspan": 12,
-                "visibleCondition": null,
-                "disabledCondition": null,
-                "type": "fw_section_toggle",
-                "required": false,
-                "defaultType": null,
-                "options": [
-                    {
-                        "name": "section",
-                        "type": "string",
-                        "value": "form.privacy",
-                        "title": null
-                    },
-                    {
-                        "name": "fields",
-                        "type": "collection",
-                        "value": [
-                            {
-                                "name": "retentionMonths",
-                                "type": null,
-                                "value": "retentionMonths",
-                                "title": null
-                            },
-                            {
-                                "name": "captchaEnabled",
-                                "type": null,
-                                "value": "captchaEnabled",
-                                "title": null
-                            }
-                        ],
-                        "title": null
-                    }
-                ],
-                "types": []
-            },
-            {
                 "name": "retentionMonths",
                 "kind": "field",
                 "label": "yiggle_hive.submission.retention.title",
                 "description": "yiggle_hive.submission.retention.info",
                 "colspan": 12,
-                "visibleCondition": "_open_form_privacy == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "single_select",
                 "required": false,
@@ -407,7 +367,7 @@
                 "label": "yiggle_hive.form.captcha",
                 "description": "yiggle_hive.form.captcha_info",
                 "colspan": 12,
-                "visibleCondition": "_open_form_privacy == true",
+                "visibleCondition": null,
                 "disabledCondition": null,
                 "type": "checkbox",
                 "required": false,

@@ -22,6 +22,10 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
  */
 final readonly class SettingsMetadataFactory
 {
+    /**
+     * @deprecated since 0.6, the field type of the section toggle of ADR 017; the admin draws nothing for it. Removed
+     *             in 2.0.
+     */
     public const string TOGGLE_TYPE = 'fw_section_toggle';
 
     private const string DOMAIN = 'admin';
@@ -45,31 +49,6 @@ final readonly class SettingsMetadataFactory
     }
 
     /**
-     * A collapsed section (ADR 017): a toggle showing the section's summary comes first, the other fields only show
-     * while it is open. The toggle is never disabled, so who may only read the section can still open it.
-     *
-     * @param list<string> $payloadKeys the section's payload keys; a rejected save naming one opens the section
-     */
-    public function collapsedSection(SettingsSectionBuilder $builder, string $sectionKey, array $payloadKeys, string $locale): SectionMetadata
-    {
-        $toggleName = FormSettingsSections::toggleName($sectionKey);
-        $toggle = new SettingsField($toggleName, self::TOGGLE_TYPE);
-        $toggle->param('section', $sectionKey)->paramList('fields', array_combine($payloadKeys, $payloadKeys));
-
-        $section = $this->plainSection($builder, $locale, $sectionKey, $this->field($toggle, $locale));
-        $section->setVisibleCondition(self::visibleFor($sectionKey));
-        $open = \sprintf('%s == true', $toggleName);
-        foreach ($section->getItems() as $name => $item) {
-            if ($name !== $toggleName && $item instanceof FieldMetadata) {
-                $own = $item->getVisibleCondition();
-                $item->setVisibleCondition($own === null ? $open : \sprintf('%s && (%s)', $open, $own));
-            }
-        }
-
-        return $section;
-    }
-
-    /**
      * Without schema; the loader adds it, because only Sulu's schema provider knows the field types.
      */
     public function form(AdminFormBuilder $builder, string $key, string $locale): FormMetadata
@@ -77,11 +56,7 @@ final readonly class SettingsMetadataFactory
         $form = new FormMetadata();
         $form->setKey($key);
         foreach ($builder->items() as $item) {
-            $form->addItem(match (true) {
-                ! $item instanceof SettingsSectionBuilder => $this->field($item, $locale),
-                $item->isCollapsed() => $this->collapsedSection($item, $item->name(), array_map(static fn (SettingsField $field): string => $field->name(), $item->fields()), $locale),
-                default => $this->plainSection($item, $locale),
-            });
+            $form->addItem($item instanceof SettingsSectionBuilder ? $this->plainSection($item, $locale) : $this->field($item, $locale));
         }
 
         return $form;
@@ -99,12 +74,9 @@ final readonly class SettingsMetadataFactory
         return \sprintf('!(%1$s && %2$s in %1$s)', FormSettingsSections::HIDDEN_KEY, json_encode($sectionKey, \JSON_THROW_ON_ERROR));
     }
 
-    private function plainSection(SettingsSectionBuilder $builder, string $locale, ?string $readOnlyKey = null, ?FieldMetadata $first = null): SectionMetadata
+    private function plainSection(SettingsSectionBuilder $builder, string $locale, ?string $readOnlyKey = null): SectionMetadata
     {
         $section = new SectionMetadata($builder->name());
-        if ($first !== null) {
-            $section->addItem($first);
-        }
         $section->setColSpan($builder->width());
         if ($builder->titleKey() !== null) {
             $section->setLabel($this->trans($builder->titleKey(), $locale), $locale);

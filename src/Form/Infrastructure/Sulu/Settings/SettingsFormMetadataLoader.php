@@ -48,9 +48,7 @@ final readonly class SettingsFormMetadataLoader implements FormMetadataLoaderInt
             if (\array_key_exists($builder->name(), $form->getItems())) {
                 throw new \LogicException(\sprintf('Two settings sections on the "%s" tab are named "%s"; the part of the key after the first dot must be unique per tab.', $tab, $builder->name()));
             }
-            $form->addItem($builder->isCollapsed()
-                ? $this->factory->collapsedSection($builder, $section::key(), $section::payloadKeys(), $locale)
-                : $this->factory->section($builder, $section::key(), $locale));
+            $form->addItem($this->factory->section($builder, $section::key(), $locale));
         }
         $this->schema->apply($form);
 

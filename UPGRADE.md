@@ -249,11 +249,15 @@ values and the admin API do not change. The sections are renamed and regrouped: 
 `.details` is now of type `yiggle_hive.settings_document` instead of a Sulu form view; route, form key, payload and
 toolbar actions stay. A host that overrides the `hive_form_settings` metadata or decorates Sulu's form view for this
 tab loses that change; add a settings section in PHP instead. The same holds for the *Emails* tab (`.email`,
-`hive_form_emails`) and the *Payment* tab (`CommerceAdminKeys::PAYMENT_VIEW`, `hive_form_payment`). The translations
+`hive_form_emails`) and the *Payment* tab (`/payment`, `hive_form_payment`). The translations
 `yiggle_hive.commerce.payment.visitors`, `.pay`, `.do_not_pay`, `.amount` and `.provider` are now standalone labels
 instead of parts of a sentence; a host that overrides them should reword its override. The shop settings
-(`CommerceAdminKeys::SHOP_SETTINGS_VIEW . '.details'`) follow too; their VAT status uses the new label
-`yiggle_hive.commerce.shop_settings.vat.charges`. So do the details of discount codes, series and series codes. Errors of the general, registering, advanced and
+(`/shop-settings/details`) follow too; their VAT status uses the new label
+`yiggle_hive.commerce.shop_settings.vat.charges`. So do the details of discount codes, series and series codes.
+
+**Collapsed sections are retired** (ADR 024). Replace `->collapsed()` in your settings sections with `->technical()`
+when the section is meant for administrators, or drop it; it does nothing now and is removed in 2.0. The
+translations `yiggle_hive.form.settings.section_change` and `.section_close` are removed. Errors of the general, registering, advanced and
 connection settings now carry `property`.
 
 **Adding a form asks only for the title.** The add view uses the new form key `fw_form_add`; after saving, the form

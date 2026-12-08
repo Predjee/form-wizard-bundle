@@ -60,8 +60,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     public function build(SettingsSectionBuilder $section): void
     {
         $section->title('yiggle_hive.form.email.section_payment')
-            ->help('yiggle_hive.form.email.section_payment_info')
-            ->collapsed();
+            ->help('yiggle_hive.form.email.section_payment_info');
 
         $section->checkbox('failedMailEnabled', 'yiggle_hive.form.email.payment_failed_mail');
         self::mailFields($section, 'failedMail');

@@ -5,7 +5,7 @@ import { Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { routeRegistry } from 'sulu-admin-bundle/services/Router';
 import { translate } from 'sulu-admin-bundle/utils';
-import { requestOpen } from '../../shared/sectionToggleState';
+import { requestOpen } from '../../shared/sectionRequest';
 import { Badge, Card, SectionHeader, color, fontSize, radius, space } from '../../shared/ui';
 import {
   SUBMISSIONS_VIEW,

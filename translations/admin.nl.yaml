@@ -64,8 +64,6 @@ yiggle_hive:
           rate_change_coming: 'Op {date} gaat {category, select, standard {standaard btw} reduced {verlaagde btw} other {tweede verlaagde btw}} van {other}% naar {rate}%. Dat gebeurt vanzelf.'
           vat_numbers_unchecked: 'Je verkoopt aan bedrijven in andere EU-landen, maar hun btw-nummers worden alleen op vorm gecontroleerd. Zet in de winkelinstellingen de controle in het EU-btw-register aan.'
     settings:
-      section_change: 'Wijzigen'
-      section_close: 'Sluiten'
       add:
         title: 'Nieuw formulier'
         info: 'Geef het formulier een naam. Na het opslaan voeg je stappen en velden toe.'

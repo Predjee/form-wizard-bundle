@@ -10,7 +10,7 @@ import {
   viewOf,
   warningsOf,
 } from '../../assets/admin/form/overview/overviewModel.js';
-import { requestOpen, takeOpenRequest } from '../../assets/admin/shared/sectionToggleState.js';
+import { requestOpen, takeOpenRequestAmong } from '../../assets/admin/shared/sectionRequest.js';
 
 const summary = (key) => ({ key, parameters: {} });
 
@@ -73,11 +73,11 @@ test('blocks are read only when the server sent them', () => {
   assert.equal(latestSubmissionsOf({ blocks: {} }), null);
 });
 
-test('a requested section opens once, and only that section', () => {
+test('a requested section is taken once, only by a document that shows it', () => {
   requestOpen('form.privacy');
-  assert.equal(takeOpenRequest('mail.sender'), false);
-  assert.equal(takeOpenRequest('form.privacy'), true);
-  assert.equal(takeOpenRequest('form.privacy'), false);
+  assert.equal(takeOpenRequestAmong(['mail.sender']), null);
+  assert.equal(takeOpenRequestAmong(['form.general', 'form.privacy']), 'form.privacy');
+  assert.equal(takeOpenRequestAmong(['form.privacy']), null);
   requestOpen(null);
-  assert.equal(takeOpenRequest('form.privacy'), false);
+  assert.equal(takeOpenRequestAmong(['form.privacy']), null);
 });

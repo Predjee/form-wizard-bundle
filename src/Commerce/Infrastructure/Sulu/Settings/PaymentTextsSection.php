@@ -60,8 +60,7 @@ final readonly class PaymentTextsSection implements SecuredFormSettingsSectionIn
     public function build(SettingsSectionBuilder $section): void
     {
         $section->title('yiggle_hive.commerce.payment_texts.title')
-            ->help('yiggle_hive.commerce.payment_texts.info')
-            ->collapsed();
+            ->help('yiggle_hive.commerce.payment_texts.info');
         $section->text('paymentPendingTitle', 'yiggle_hive.commerce.payment_pending_title');
         $section->textArea('paymentPendingText', 'yiggle_hive.commerce.payment_pending_text');
         $section->text('paymentFailedTitle', 'yiggle_hive.commerce.payment_failed_title');

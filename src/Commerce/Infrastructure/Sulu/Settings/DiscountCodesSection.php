@@ -66,8 +66,7 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
     public function build(SettingsSectionBuilder $section): void
     {
         $section->title('yiggle_hive.commerce.discount_codes.title')
-            ->help('yiggle_hive.commerce.discount_codes.section_info')
-            ->collapsed();
+            ->help('yiggle_hive.commerce.discount_codes.section_info');
         $section->checkbox('discountCodesEnabled', 'yiggle_hive.commerce.discount_codes_enabled')->colspan(8);
         $section->field('discountCodesLink', 'fw_view_link')->colspan(4)
             ->param('view', CommerceAdminKeys::DISCOUNT_LIST_VIEW)

@@ -18,8 +18,6 @@ final class SettingsSectionBuilder extends SettingsFields
 
     private int $colspan = 12;
 
-    private bool $collapsed = false;
-
     private bool $technical = false;
 
     public function __construct(
@@ -59,20 +57,22 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * Closed until the editor opens it; shows the section's summary (FormSettingsSummaryInterface) meanwhile.
-     * For sections that are rarely changed (ADR 017). In an AdminFormInterface form, the resource sends the summary
-     * under `_summaries`, keyed by section name.
+     * @deprecated since 0.6, every section shows open on the settings document (ADR 024); call technical() for a
+     *             section meant for administrators. Does nothing; removed in 2.0.
      */
     public function collapsed(): self
     {
-        $this->collapsed = true;
+        trigger_deprecation('yiggle/hive-bundle', '0.6', '"%s::collapsed()" does nothing, every settings section shows open; call technical() for a section meant for administrators. It will be removed in 2.0.', self::class);
 
         return $this;
     }
 
+    /**
+     * @deprecated since 0.6, a section never collapses (ADR 024); removed in 2.0.
+     */
     public function isCollapsed(): bool
     {
-        return $this->collapsed;
+        return false;
     }
 
     /**

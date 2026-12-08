@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
-use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FieldMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
@@ -16,7 +16,11 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
  */
 final class SettingsMetadataFactoryFormTest extends TestCase
 {
-    public function testACollapsedSectionOfAnAdminFormOpensWithItsToggle(): void
+    /**
+     * `collapsed()` is deprecated and does nothing (ADR 024): a host section calling it renders open.
+     */
+    #[IgnoreDeprecations]
+    public function testACollapsedSectionOfAnAdminFormRendersOpen(): void
     {
         $builder = new AdminFormBuilder();
         $business = $builder->section('business')->collapsed();
@@ -28,13 +32,8 @@ final class SettingsMetadataFactoryFormTest extends TestCase
 
         $section = $form->getItems()['business'];
         self::assertInstanceOf(SectionMetadata::class, $section);
-        self::assertSame(['_open_business', 'companyName', 'city'], array_keys($section->getItems()));
-        $toggle = $section->getItems()['_open_business'];
-        self::assertInstanceOf(FieldMetadata::class, $toggle);
-        self::assertSame(SettingsMetadataFactory::TOGGLE_TYPE, $toggle->getType());
-        self::assertSame('business', $toggle->getOptions()['section']->getValue());
-        self::assertSame('_open_business == true', $section->getItems()['city']->getVisibleCondition());
-        self::assertSame(SettingsMetadataFactory::disabledFor('business'), $section->getItems()['city']->getDisabledCondition());
+        self::assertSame(['companyName', 'city'], array_keys($section->getItems()));
+        self::assertNull($section->getItems()['city']->getVisibleCondition());
 
         $notes = $form->getItems()['notes'];
         self::assertInstanceOf(SectionMetadata::class, $notes);
