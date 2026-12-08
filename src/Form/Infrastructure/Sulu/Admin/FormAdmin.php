@@ -82,7 +82,7 @@ final class FormAdmin extends Admin
 
         $manage = new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE);
         $manage->setPosition(10);
-        $manage->setView(FormAdminKeys::ROOT_VIEW);
+        $manage->setView(FormAdminKeys::LIST_VIEW);
         // Adding and editing a form live outside /form-wizard, so the path prefix does not cover them.
         $manage->setChildViews(self::FORM_DETAIL_VIEWS);
         $parent->addChild($manage);
@@ -106,18 +106,19 @@ final class FormAdmin extends Admin
             return;
         }
 
+        // The list was a tab under this address until the discount codes got their own menu item (FW-1017d).
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createViewBuilder(FormAdminKeys::ROOT_VIEW, '/form-wizard', 'sulu_admin.tabs')
+                ->createViewBuilder(FormAdminKeys::ROOT_VIEW, '/form-wizard', 'yiggle_hive.redirect')
+                ->setOption('view', FormAdminKeys::LIST_VIEW)
         );
 
         $viewCollection->add(
             $this->viewBuilderFactory
-                ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/forms')
+                ->createListViewBuilder(FormAdminKeys::LIST_VIEW, '/form-wizard/forms')
                 ->setResourceKey(FormAdminKeys::RESOURCE_KEY)
                 ->setListKey(FormAdminKeys::LIST_KEY)
                 ->setTitle('yiggle_hive.form.forms')
-                ->setTabTitle('yiggle_hive.form.forms')
                 ->addListAdapters(['table'])
                 ->addToolbarActions($this->actions([
                     PermissionTypes::ADD => 'sulu_admin.add',
@@ -125,7 +126,6 @@ final class FormAdmin extends Admin
                 ]))
                 ->setAddView(FormAdminKeys::ADD_VIEW)
                 ->setEditView(FormAdminKeys::EDIT_VIEW)
-                ->setParent(FormAdminKeys::ROOT_VIEW)
         );
 
         $viewCollection->add(

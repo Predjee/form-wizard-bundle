@@ -58,3 +58,34 @@ test('the processing dashboard, the shop screens and the payment tab pass axe', 
   await expectFilledChoices(page);
   await expectAccessible(page, '[data-hive-screen="discount-kind"]', 'discount kind choice');
 });
+
+// Guards the overview's data path (FW-1017b): a fresh form mails the organisation but has nobody to mail to.
+test('the overview names the missing receivers under needs attention', async ({ page }) => {
+  await logInToAdmin(page);
+  const id = await createForm(page, 'Browser overview warnings', [['About you', 'Full name']]);
+
+  await page.goto(`/admin/#/forms/${id}/overview`);
+  const attention = page.getByRole('region', { name: 'Needs attention' });
+  await expect(attention.getByRole('listitem').filter({ hasText: 'Nobody receives the mail for your organisation.' })).toHaveCount(1);
+  await expect(attention.getByText('Nothing needs attention.')).toHaveCount(0);
+});
+
+test('discount codes have their own menu item and a filled-in code saves without stale errors', async ({ page }) => {
+  await logInToAdmin(page);
+
+  await page.goto('/admin/#/form-wizard/discount-codes');
+  await expect(page).toHaveURL(/#\/discount-codes$/);
+
+  await page.goto('/admin/#/discount-codes/add');
+  await expect(page.locator('[data-hive-screen="settings"]')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Parts of these settings' })).toHaveCount(0);
+
+  await page.locator('[data-field="code"] input').fill(`BROWSER-${Date.now()}`);
+  await page.locator('[data-field="type"]').getByText('Fixed amount').click();
+  await page.locator('[data-field="value"] input').fill('5');
+  await expect(page.getByText('This field must have a value')).toHaveCount(0);
+
+  const created = page.waitForResponse((response) => response.url().endsWith('/admin/api/hive/discount-codes') && response.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Save' }).click();
+  expect((await created).ok()).toBeTruthy();
+});

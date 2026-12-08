@@ -392,7 +392,8 @@ class InboxView extends React.Component {
   }
 
   render() {
-    const showPane = !this.narrow || this.selectedId !== null;
+    // Without anyone in the list there is nobody to pick, so no empty pane next to the empty state.
+    const showPane = this.narrow ? this.selectedId !== null : this.selectedId !== null || this.rows.length > 0;
     const showList = !this.narrow || this.selectedId === null;
 
     return h(React.Fragment, null,

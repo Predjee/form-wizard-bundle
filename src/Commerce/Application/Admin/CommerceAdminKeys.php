@@ -30,6 +30,11 @@ final class CommerceAdminKeys
 
     public const string DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list';
 
+    /**
+     * The address of the list when it was a tab under *Forms* (before FW-1017d); forwards to the list.
+     */
+    public const string LEGACY_DISCOUNT_LIST_VIEW = 'yiggle_hive.discount_codes_list.legacy';
+
     public const string DISCOUNT_ADD_VIEW = 'yiggle_hive.discount_code_add';
 
     public const string DISCOUNT_EDIT_VIEW = 'yiggle_hive.discount_code_edit';
@@ -82,6 +87,8 @@ final class CommerceAdminKeys
     public const string SHOP_SETTINGS_VIEW = 'yiggle_hive.shop_settings';
 
     public const string NAVIGATION_SHOP_SETTINGS = 'yiggle_hive.commerce.navigation.shop_settings';
+
+    public const string NAVIGATION_DISCOUNT_CODES = 'yiggle_hive.commerce.navigation.discount_codes';
 
     /**
      * Tab key of an overview warning fixed in the shop settings, which is no tab of the form.

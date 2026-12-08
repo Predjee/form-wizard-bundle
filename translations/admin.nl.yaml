@@ -665,6 +665,7 @@ yiggle_hive:
       reset: 'Antwoorden wissen'
   commerce:
     navigation:
+      discount_codes: 'Kortingscodes'
       shop_settings: 'Winkelinstellingen'
     shop_settings:
       title: 'Winkelinstellingen'

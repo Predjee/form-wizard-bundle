@@ -22,8 +22,8 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 
 /**
- * Discount codes tab next to the form list, the payment tab of a form and the shop settings, guarded by the payment
- * permission (ADR 006, "permissions per task"). Only registered with commerce enabled.
+ * The discount codes and the shop settings as menu items under Yiggle Hive and the payment tab of a form, guarded by
+ * the payment permission (ADR 006, "permissions per task"). Only registered with commerce enabled.
  *
  * @internal
  */
@@ -35,7 +35,7 @@ final class CommerceAdmin extends Admin
      */
     private const string LIST_ADAPTER = 'hive_table';
 
-    private const array DETAIL_VIEWS = [
+    private const array DISCOUNT_DETAIL_VIEWS = [
         CommerceAdminKeys::DISCOUNT_KIND_VIEW,
         CommerceAdminKeys::DISCOUNT_OPEN_VIEW,
         CommerceAdminKeys::DISCOUNT_ADD_VIEW,
@@ -49,7 +49,6 @@ final class CommerceAdmin extends Admin
         CommerceAdminKeys::SERIES_EDIT_VIEW . '.codes',
         CommerceAdminKeys::SERIES_CODE_EDIT_VIEW,
         CommerceAdminKeys::SERIES_CODE_EDIT_VIEW . '.details',
-        CommerceAdminKeys::PAYMENT_VIEW,
     ];
 
     public function __construct(
@@ -59,32 +58,39 @@ final class CommerceAdmin extends Admin
     ) {
     }
 
-    // After the form admin, so the tab comes after the form list.
+    // After the form admin, so the payment tab comes after the tabs of the form.
     #[\Override]
     public static function getPriority(): int
     {
         return 10;
     }
 
-    // Adding and editing a code live outside /form-wizard, so the path prefix of "manage forms" does not cover them.
+    // Codes apply across forms, so they get their own item between *Forms* and *Shop settings*. The detail views of
+    // codes and series do not share the list's path prefix, hence the child views.
     #[\Override]
     public function configureNavigationItems(NavigationItemCollection $navigationItemCollection): void
     {
         if (! $navigationItemCollection->has(FormAdminKeys::NAVIGATION_ITEM)) {
             return;
         }
+        $parent = $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM);
 
-        $manage = $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)
-            ->findChildren(new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE));
-        foreach (self::DETAIL_VIEWS as $view) {
-            $manage?->addChildView($view);
+        $parent->findChildren(new NavigationItem(FormAdminKeys::NAVIGATION_MANAGE))
+            ?->addChildView(CommerceAdminKeys::PAYMENT_VIEW);
+
+        if ($this->canForm(PermissionTypes::VIEW) && $this->canPayment(PermissionTypes::VIEW)) {
+            $codes = new NavigationItem(CommerceAdminKeys::NAVIGATION_DISCOUNT_CODES);
+            $codes->setPosition(12);
+            $codes->setView(CommerceAdminKeys::DISCOUNT_LIST_VIEW);
+            $codes->setChildViews(self::DISCOUNT_DETAIL_VIEWS);
+            $parent->addChild($codes);
         }
 
         if ($this->canForm(PermissionTypes::VIEW) && $this->canShopSettings(PermissionTypes::VIEW)) {
             $shop = new NavigationItem(CommerceAdminKeys::NAVIGATION_SHOP_SETTINGS);
             $shop->setPosition(15);
             $shop->setView(CommerceAdminKeys::SHOP_SETTINGS_VIEW);
-            $navigationItemCollection->get(FormAdminKeys::NAVIGATION_ITEM)->addChild($shop);
+            $parent->addChild($shop);
         }
     }
 
@@ -111,7 +117,7 @@ final class CommerceAdmin extends Admin
                 ->createListViewBuilder(CommerceAdminKeys::DISCOUNT_LIST_VIEW, '/discount-codes')
                 ->setResourceKey(CommerceAdminKeys::RESOURCE_KEY_DISCOUNTS)
                 ->setListKey(CommerceAdminKeys::LIST_KEY_DISCOUNTS)
-                ->setTabTitle('yiggle_hive.commerce.discount_codes.title')
+                ->setTitle('yiggle_hive.commerce.discount_codes.title')
                 ->addListAdapters([self::LIST_ADAPTER])
                 ->addAdapterOptions([
                     self::LIST_ADAPTER => self::emptyState('yiggle_hive.commerce.discount_codes.', $canEdit),
@@ -120,7 +126,11 @@ final class CommerceAdmin extends Admin
                 ->setAddView(CommerceAdminKeys::DISCOUNT_KIND_VIEW)
                 ->setEditView(CommerceAdminKeys::DISCOUNT_OPEN_VIEW)
                 ->disableColumnOptions()
-                ->setParent(FormAdminKeys::ROOT_VIEW)
+        );
+        $viewCollection->add(
+            $this->viewBuilderFactory
+                ->createViewBuilder(CommerceAdminKeys::LEGACY_DISCOUNT_LIST_VIEW, '/form-wizard/discount-codes', 'yiggle_hive.redirect')
+                ->setOption('view', CommerceAdminKeys::DISCOUNT_LIST_VIEW)
         );
         $this->configureListRouting($viewCollection);
 

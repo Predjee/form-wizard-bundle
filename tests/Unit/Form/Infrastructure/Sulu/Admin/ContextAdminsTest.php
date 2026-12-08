@@ -40,7 +40,7 @@ final class ContextAdminsTest extends TestCase
         self::assertNotNull($parent);
         self::assertNull($parent->getView());
         self::assertSame(
-            [FormAdminKeys::ROOT_VIEW, CommerceAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
+            [FormAdminKeys::LIST_VIEW, CommerceAdminKeys::DISCOUNT_LIST_VIEW, CommerceAdminKeys::SHOP_SETTINGS_VIEW, ProcessingAdminKeys::VIEW],
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }
@@ -56,11 +56,41 @@ final class ContextAdminsTest extends TestCase
             FormAdminKeys::EDIT_VIEW . '.submissions',
             WebhookAdminKeys::INTEGRATIONS_VIEW,
             WebhookAdminKeys::LEGACY_LOG_VIEW,
-            CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details',
             CommerceAdminKeys::PAYMENT_VIEW,
         ] as $view) {
             self::assertContains($view, $childViews);
         }
+        self::assertNotContains(CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details', $childViews);
+    }
+
+    public function testDiscountCodesAreAMenuItemThatStaysActiveOnCodesAndSeries(): void
+    {
+        $parent = $this->navigation(new TestSecurityChecker());
+
+        self::assertNotNull($parent);
+        $codes = $parent->getChildren()[1];
+        self::assertSame(CommerceAdminKeys::NAVIGATION_DISCOUNT_CODES, $codes->getName());
+        self::assertSame(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $codes->getView());
+        foreach ([CommerceAdminKeys::DISCOUNT_EDIT_VIEW . '.details', CommerceAdminKeys::SERIES_EDIT_VIEW . '.codes'] as $view) {
+            self::assertContains($view, $codes->getChildViews());
+        }
+
+        $views = $this->views();
+        self::assertNull($views[CommerceAdminKeys::DISCOUNT_LIST_VIEW]->getParent());
+        self::assertNull($views[FormAdminKeys::LIST_VIEW]->getParent());
+        self::assertSame(CommerceAdminKeys::DISCOUNT_LIST_VIEW, $views[CommerceAdminKeys::LEGACY_DISCOUNT_LIST_VIEW]->getOption('view'));
+        self::assertSame(FormAdminKeys::LIST_VIEW, $views[FormAdminKeys::ROOT_VIEW]->getOption('view'));
+    }
+
+    public function testDiscountCodesAreHiddenFromTheMenuWithoutThePaymentPermission(): void
+    {
+        $parent = $this->navigation($this->denying(CommerceAdminKeys::SECURITY_CONTEXT));
+
+        self::assertNotNull($parent);
+        self::assertNotContains(
+            CommerceAdminKeys::DISCOUNT_LIST_VIEW,
+            array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
+        );
     }
 
     public function testProcessingIsHiddenWithoutItsPermission(): void
@@ -69,7 +99,7 @@ final class ContextAdminsTest extends TestCase
 
         self::assertNotNull($parent);
         self::assertSame(
-            [FormAdminKeys::ROOT_VIEW, CommerceAdminKeys::SHOP_SETTINGS_VIEW],
+            [FormAdminKeys::LIST_VIEW, CommerceAdminKeys::DISCOUNT_LIST_VIEW, CommerceAdminKeys::SHOP_SETTINGS_VIEW],
             array_map(static fn (NavigationItem $child): ?string => $child->getView(), $parent->getChildren()),
         );
     }

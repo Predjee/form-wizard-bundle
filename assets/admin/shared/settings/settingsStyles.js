@@ -4,6 +4,7 @@ import { color, radius, space } from '../ui/tokens';
 // narrow-screen index need selectors that inline styles cannot express. Every class starts with `yh-`.
 export const SETTINGS_CSS = `
 .yh-doc { display: grid; grid-template-columns: 260px minmax(0, 760px); gap: 40px; align-items: start; padding: ${space.xl}px 0; color: ${color.text}; font-size: 15px; line-height: 1.5; }
+.yh-doc--single { grid-template-columns: minmax(0, 1060px); }
 .yh-doc :focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px ${color.accentInk}; }
 .yh-index { position: sticky; top: ${space.l}px; }
 .yh-index ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid ${color.border}; }

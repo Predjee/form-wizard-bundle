@@ -395,11 +395,13 @@ class SettingsDocument extends React.Component {
     const entries = indexEntries(this.sections, { changed, errors, attention, summaries })
       .filter((entry) => !empty.has(entry.id));
     const state = saveState(changed.size);
+    const single = this.sections.length === 1;
 
     return h('div', { ref: this.root, 'data-hive-screen': 'settings' },
       h('style', null, SETTINGS_CSS),
-      h('div', { className: 'yh-doc' },
-        h(SettingsIndex, { entries, current: this.current ?? entries[0]?.id, onJump: this.jumpTo }),
+      // An index of one entry only takes width: a single-section document uses the whole column.
+      h('div', { className: single ? 'yh-doc yh-doc--single' : 'yh-doc' },
+        single ? null : h(SettingsIndex, { entries, current: this.current ?? entries[0]?.id, onJump: this.jumpTo }),
         h('div', null,
           this.canSave
             ? h('p', { className: 'yh-status', role: 'status', 'aria-live': 'polite', 'data-dirty': changed.size > 0 ? 'true' : 'false' },

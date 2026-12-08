@@ -665,6 +665,7 @@ yiggle_hive:
       reset: 'Clear answers'
   commerce:
     navigation:
+      discount_codes: 'Discount codes'
       shop_settings: 'Shop settings'
     shop_settings:
       title: 'Shop settings'

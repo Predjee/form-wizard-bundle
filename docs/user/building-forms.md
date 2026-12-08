@@ -297,7 +297,7 @@ country. To also check it in the EU VAT register, turn on the check in the shop 
 
 ### Discount codes
 
-Manage codes under *Yiggle Hive > Forms > Discount codes*. The list holds single codes and series of codes together,
+Manage codes under *Yiggle Hive > Discount codes*. The list holds single codes and series of codes together,
 newest first; searching for a code also finds the series it belongs to. **Add** first asks *One code for everyone* or
 *A personal code per person* (a series, below). A single code has an amount or percentage (two cards to choose from),
 from/until, a maximum number of uses and optionally only certain forms; the form picker only offers forms you may
