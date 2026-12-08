@@ -75,7 +75,7 @@ return static function (ContainerBuilder $builder): void {
                     'default_type' => 'list_overlay',
                     'resource_key' => FormAdminKeys::RESOURCE_KEY,
                     'view' => [
-                        'name' => 'hive_forms_list',
+                        'name' => FormAdminKeys::EDIT_VIEW,
                         'result_to_view' => [
                             'id' => 'id',
                             'title' => 'title',
@@ -84,7 +84,7 @@ return static function (ContainerBuilder $builder): void {
                     'types' => [
                         'list_overlay' => [
                             'adapter' => 'table',
-                            'list_key' => 'hive_forms_list',
+                            'list_key' => FormAdminKeys::LIST_KEY,
                             'display_properties' => ['title'],
                             'icon' => 'su-forms',
                             'overlay_title' => 'yiggle_hive.select_form',
