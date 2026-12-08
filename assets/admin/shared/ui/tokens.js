@@ -7,6 +7,9 @@ export const color = {
   accentStrong: '#1d7f93',
   accentInk: '#1a7386',
   accentWash: '#eaf6f9',
+  // Text on accentWash, and the track of a switch that is off: 3:1 or more against white (WCAG 1.4.11).
+  infoText: '#14505d',
+  controlOff: '#7d8b93',
   canvas: '#f3f5f6',
   borderStrong: '#c5ccd1',
   error: '#cf3839',

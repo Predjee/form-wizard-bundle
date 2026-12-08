@@ -31,86 +31,87 @@ import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
 import { Badge, SectionHeader } from '../../shared/ui';
+import { color } from '../../shared/ui/tokens';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
-// Sulu's admin palette: borders #e1e1e1, muted text #666, selection #52b6ca, errors #cf3839, radius 3px.
+// Colours come from the shared tokens (ADR 024), aligned with Sulu's admin palette.
 const styles = {
-  root: { fontSize: 14, lineHeight: 1.45, color: '#333', overflowWrap: 'break-word' },
-  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: '1px solid #e1e1e1', minHeight: 48 },
-  heading: { margin: 0, padding: '12px 0', color: '#666', fontSize: 12, fontWeight: 700 },
+  root: { fontSize: 14, lineHeight: 1.45, color: color.text, overflowWrap: 'break-word' },
+  header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: `1px solid ${color.border}`, minHeight: 48 },
+  heading: { margin: 0, padding: '12px 0', color: color.muted, fontSize: 12, fontWeight: 700 },
   list: { listStyle: 'none', margin: 0, padding: 8 },
   stepNumber: (selected) => ({
     display: 'inline-flex', flex: '0 0 auto', alignItems: 'center', justifyContent: 'center', minWidth: 24, height: 24,
-    padding: '0 6px', borderRadius: 12, background: selected ? '#333' : '#e1e1e1', color: selected ? '#fff' : '#333',
+    padding: '0 6px', borderRadius: 12, background: selected ? color.text : color.border, color: selected ? color.surface : color.text,
     fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
   }),
   stepHeader: (selected) => ({
-    display: 'flex', alignItems: 'center', gap: 4, margin: 8, borderLeft: `3px solid ${selected ? '#52b6ca' : 'transparent'}`,
-    borderRadius: 3, background: selected ? '#f0f8fa' : undefined,
+    display: 'flex', alignItems: 'center', gap: 4, margin: 8, borderLeft: `3px solid ${selected ? color.accent : 'transparent'}`,
+    borderRadius: 3, background: selected ? color.accentWash : undefined,
   }),
   stepHeaderButton: {
     display: 'flex', flex: '1 1 auto', flexDirection: 'column', alignItems: 'flex-start', gap: 2, minWidth: 0, minHeight: 64,
     padding: '10px 12px', border: 0, background: 'transparent', color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer',
   },
-  eyebrow: { display: 'block', color: '#666', fontSize: 12, fontWeight: 400 },
+  eyebrow: { display: 'block', color: color.muted, fontSize: 12, fontWeight: 400 },
   stepHeaderTitle: { display: 'block', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 16, fontWeight: 700 },
-  stepHeaderHint: { display: 'inline-flex', gap: 6, alignItems: 'center', color: '#666', fontSize: 12 },
-  inspectorHeader: { margin: 0, padding: '12px 16px', borderBottom: '1px solid #e1e1e1', borderLeft: '3px solid #52b6ca', background: '#fff' },
+  stepHeaderHint: { display: 'inline-flex', gap: 6, alignItems: 'center', color: color.muted, fontSize: 12 },
+  inspectorHeader: { margin: 0, padding: '12px 16px', borderBottom: `1px solid ${color.border}`, borderLeft: `3px solid ${color.accent}`, background: color.surface },
   inspectorTitle: { display: 'block', overflowWrap: 'anywhere', fontSize: 16, fontWeight: 700 },
   stepTitle: { maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  stepError: { flex: '0 0 auto', color: '#cf3839' },
-  stepBadge: { flex: '0 0 auto', color: '#666' },
+  stepError: { flex: '0 0 auto', color: color.error },
+  stepBadge: { flex: '0 0 auto', color: color.muted },
   badges: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 4 },
-  settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: '1px solid #e1e1e1' },
+  settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: `1px solid ${color.border}` },
   stepActions: { display: 'flex', flex: '0 0 auto', alignItems: 'center' },
   iconButton: (disabled) => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, padding: 0, border: 0,
-    borderRadius: 3, background: 'transparent', color: disabled ? '#ccc' : '#666', cursor: disabled ? 'default' : 'pointer',
+    borderRadius: 3, background: 'transparent', color: disabled ? color.borderStrong : color.muted, cursor: disabled ? 'default' : 'pointer',
   }),
-  dragHandle: { flex: '0 0 auto', padding: '0 4px', color: '#666', cursor: 'grab' },
+  dragHandle: { flex: '0 0 auto', padding: '0 4px', color: color.muted, cursor: 'grab' },
   fieldItem: (selected, dropTarget) => ({
-    borderLeft: `3px solid ${selected ? '#52b6ca' : 'transparent'}`, borderRadius: 3, background: selected ? '#f0f8fa' : undefined,
-    boxShadow: dropTarget ? 'inset 0 2px 0 #52b6ca' : 'none',
+    borderLeft: `3px solid ${selected ? color.accent : 'transparent'}`, borderRadius: 3, background: selected ? color.accentWash : undefined,
+    boxShadow: dropTarget ? `inset 0 2px 0 ${color.accent}` : 'none',
   }),
   fieldRow: { display: 'flex', alignItems: 'center', minHeight: 48 },
   fieldButton: {
     display: 'flex', flex: '1 1 auto', gap: 12, alignItems: 'center', minWidth: 0, padding: '6px 8px', border: 0,
     background: 'transparent', font: 'inherit', textAlign: 'left', cursor: 'pointer',
   },
-  fieldIcon: { flex: '0 0 auto', color: '#666' },
+  fieldIcon: { flex: '0 0 auto', color: color.muted },
   fieldToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 10px 36px' },
-  moveLabel: { display: 'inline-flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', minWidth: 0, maxWidth: '100%', color: '#666', fontSize: 12 },
-  moveSelect: { minWidth: 0, maxWidth: 'min(240px, 100%)',height: 36, padding: '0 6px', border: '1px solid #e1e1e1', borderRadius: 3, background: '#fff', font: 'inherit', fontSize: 12 },
-  warning: { display: 'flex', gap: 12, alignItems: 'flex-start', margin: 8, padding: '10px 12px', border: '1px solid #f0c36d', borderRadius: 3, background: '#fdf6e3' },
-  warningIcon: { flex: '0 0 auto', color: '#b26a00', paddingTop: 2 },
+  moveLabel: { display: 'inline-flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', minWidth: 0, maxWidth: '100%', color: color.muted, fontSize: 12 },
+  moveSelect: { minWidth: 0, maxWidth: 'min(240px, 100%)',height: 36, padding: '0 6px', border: `1px solid ${color.border}`, borderRadius: 3, background: color.surface, font: 'inherit', fontSize: 12 },
+  warning: { display: 'flex', gap: 12, alignItems: 'flex-start', margin: 8, padding: '10px 12px', border: `1px solid ${color.warningBorder}`, borderRadius: 3, background: color.warningSurface },
+  warningIcon: { flex: '0 0 auto', color: color.warningText, paddingTop: 2 },
   warningText: { flex: '1 1 auto', minWidth: 0 },
   warningParagraph: { margin: '0 0 4px' },
   fieldText: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   fieldLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  fieldType: { color: '#666', fontSize: 12 },
-  rowGroup: { margin: '0 8px 10px 36px', padding: '4px 0 4px 12px', borderLeft: '2px solid #e1e1e1' },
-  rowHeading: { margin: '4px 0', color: '#666', fontSize: 12, fontWeight: 700 },
+  fieldType: { color: color.muted, fontSize: 12 },
+  rowGroup: { margin: '0 8px 10px 36px', padding: '4px 0 4px 12px', borderLeft: `2px solid ${color.border}` },
+  rowHeading: { margin: '4px 0', color: color.muted, fontSize: 12, fontWeight: 700 },
   rowList: { listStyle: 'none', margin: 0, padding: 0 },
-  rowEmpty: { margin: '4px 0 8px', color: '#666', fontSize: 12 },
+  rowEmpty: { margin: '4px 0 8px', color: color.muted, fontSize: 12 },
   rowToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 8px 28px' },
   settings: { padding: 16 },
-  empty: { margin: 0, padding: '24px 16px', color: '#666', textAlign: 'center' },
+  empty: { margin: 0, padding: '24px 16px', color: color.muted, textAlign: 'center' },
   emptyIcon: { display: 'block', marginBottom: 8, fontSize: 20 },
-  liveForm: { margin: '0 0 16px', padding: '10px 12px', border: '1px solid #9cc5e8', borderRadius: 3, background: '#eef6fc' },
-  problems: { marginBottom: 16, border: '1px solid #f0c36d', borderRadius: 3, background: '#fdf6e3' },
+  liveForm: { margin: '0 0 16px', padding: '10px 12px', border: `1px solid ${color.borderStrong}`, borderRadius: 3, background: color.accentWash },
+  problems: { marginBottom: 16, border: `1px solid ${color.warningBorder}`, borderRadius: 3, background: color.warningSurface },
   problemsToggle: {
     display: 'flex', gap: 10, alignItems: 'center', width: '100%', padding: '10px 12px', border: 0, background: 'transparent',
     font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer',
   },
-  problemsHint: { flex: '1 1 auto', color: '#666', fontSize: 12, fontWeight: 400 },
+  problemsHint: { flex: '1 1 auto', color: color.muted, fontSize: 12, fontWeight: 400 },
   problemList: { listStyle: 'none', margin: 0, padding: '0 12px 10px 38px' },
   problemLink: (server) => ({
-    padding: '4px 0', border: 0, background: 'transparent', color: server ? '#cf3839' : '#333', font: 'inherit',
+    padding: '4px 0', border: 0, background: 'transparent', color: server ? color.error : color.text, font: 'inherit',
     textAlign: 'left', textDecoration: 'underline', cursor: 'pointer',
   }),
-  problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? '#cf3839' : '#333' }),
+  problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? color.error : color.text }),
   dialogList: { margin: '8px 0 0', paddingLeft: 20, textAlign: 'left' },
   visuallyHidden: { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 },
 };
@@ -118,28 +119,28 @@ const styles = {
 // Inline styles cannot express focus, hover, sticky-in-grid or narrow-screen rules; the host admin may also reset
 // outlines on native controls.
 const builderCss = `
-.fw-steps-builder button:focus-visible, .fw-steps-builder select:focus-visible { outline: 2px solid #52b6ca; outline-offset: 1px; }
-.fw-builder-card { container: fw-builder / inline-size; border: 1px solid #d5d5d5; border-radius: 4px; background: #fff; }
-.fw-builder-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; padding: 8px 8px 0; border-bottom: 1px solid #d5d5d5; border-radius: 4px 4px 0 0; background: #f5f5f5; }
+.fw-steps-builder button:focus-visible, .fw-steps-builder select:focus-visible { outline: 2px solid ${color.accentInk}; outline-offset: 1px; }
+.fw-builder-card { container: fw-builder / inline-size; border: 1px solid ${color.borderStrong}; border-radius: 4px; background: ${color.surface}; }
+.fw-builder-tabbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; padding: 8px 8px 0; border-bottom: 1px solid ${color.borderStrong}; border-radius: 4px 4px 0 0; background: ${color.surfaceSubtle}; }
 .fw-builder-tabs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .fw-builder-tab-item { display: flex; align-items: center; min-width: 0; max-width: 100%; margin-bottom: -1px; border: 1px solid transparent; border-radius: 4px 4px 0 0; }
-.fw-builder-tab-item:hover { background: #ebebeb; }
-.fw-builder-tab-item[data-selected] { border-color: #d5d5d5; border-bottom-color: #fff; background: #fff; box-shadow: inset 0 3px 0 #52b6ca; }
-.fw-builder-tab-item[data-drop="step"] { box-shadow: inset 3px 0 0 #52b6ca; }
-.fw-builder-tab-item[data-drop="field"] { box-shadow: inset 0 0 0 2px #52b6ca; }
-.fw-builder-tab { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 0 14px 0 2px; border: 0; background: transparent; color: #333; font: inherit; cursor: pointer; }
+.fw-builder-tab-item:hover { background: ${color.border}; }
+.fw-builder-tab-item[data-selected] { border-color: ${color.borderStrong}; border-bottom-color: ${color.surface}; background: ${color.surface}; box-shadow: inset 0 3px 0 ${color.accent}; }
+.fw-builder-tab-item[data-drop="step"] { box-shadow: inset 3px 0 0 ${color.accent}; }
+.fw-builder-tab-item[data-drop="field"] { box-shadow: inset 0 0 0 2px ${color.accent}; }
+.fw-builder-tab { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 0 14px 0 2px; border: 0; background: transparent; color: ${color.text}; font: inherit; cursor: pointer; }
 .fw-builder-tab[aria-selected="true"] { font-weight: 700; }
 .fw-builder-tabbar-add { align-self: center; margin-bottom: 4px; }
 .fw-builder-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .fw-builder-structure { min-width: 0; }
-.fw-builder-item:hover { background: #f7f7f7; }
-.fw-builder-inspector { min-width: 0; border-left: 1px solid #e1e1e1; background: #fafafa; }
+.fw-builder-item:hover { background: ${color.surfaceSubtle}; }
+.fw-builder-inspector { min-width: 0; border-left: 1px solid ${color.border}; background: ${color.surfaceSubtle}; }
 /* Sulu's Grid pulls its gutter out with margin-right: -20px; that strip is empty, so clip it instead of scrolling. */
 .fw-builder-inspector-inner { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-x: hidden; overflow-y: auto; }
 .fw-builder-inspector label { white-space: normal; }
 @container fw-builder (max-width: 879px) {
   .fw-builder-body { grid-template-columns: minmax(0, 1fr); }
-  .fw-builder-inspector { border-left: 0; border-top: 1px solid #d5d5d5; }
+  .fw-builder-inspector { border-left: 0; border-top: 1px solid ${color.borderStrong}; }
   .fw-builder-inspector-inner { position: static; max-height: none; }
 }
 `;
@@ -1257,7 +1258,7 @@ class StepsBuilder extends React.Component {
     const step = selectedStep(builder);
     const { announcement } = this.state;
 
-    return h('div', { className: 'fw-steps-builder', style: styles.root, ref: (root) => { this.root = root; } },
+    return h('div', { className: 'fw-steps-builder', 'data-hive-screen': 'builder', style: styles.root, ref: (root) => { this.root = root; } },
       h('style', null, builderCss),
       h('div', { role: 'status', style: styles.visuallyHidden }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
       this.renderLiveForm(),

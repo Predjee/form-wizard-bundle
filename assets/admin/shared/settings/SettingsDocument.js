@@ -374,7 +374,7 @@ class SettingsDocument extends React.Component {
       .filter((entry) => !empty.has(entry.id));
     const state = saveState(changed.size);
 
-    return h('div', { ref: this.root },
+    return h('div', { ref: this.root, 'data-hive-screen': 'settings' },
       h('style', null, SETTINGS_CSS),
       h('div', { className: 'yh-doc' },
         h(SettingsIndex, { entries, current: this.current ?? entries[0]?.id, onJump: this.jumpTo }),

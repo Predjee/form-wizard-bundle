@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Icon, Input } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { paletteGroups } from './builderState';
+import { color } from '../../shared/ui/tokens';
 
 /**
  * Grouped, searchable list of the field types an editor can add (ADR 014). Choosing a type calls `onSelect` with
@@ -47,15 +48,15 @@ export default function FieldPalette({ id, catalog, onSelect, onClose }) {
 const h = React.createElement;
 const t = (key) => translate(`yiggle_hive.form.builder.${key}`);
 const styles = {
-  panel: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderBottom: '1px solid #e1e1e1', background: '#fafafa' },
-  groupHeading: { margin: '0 0 6px', color: '#666', fontSize: 12, fontWeight: 700 },
+  panel: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, borderBottom: `1px solid ${color.border}`, background: color.surfaceSubtle },
+  groupHeading: { margin: '0 0 6px', color: color.muted, fontSize: 12, fontWeight: 700 },
   grid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 100%), 1fr))', gap: 6, listStyle: 'none', margin: 0, padding: 0 },
   type: {
     display: 'flex', gap: 8, alignItems: 'center', width: '100%', minHeight: 36, padding: '6px 10px',
-    border: '1px solid #e1e1e1', borderRadius: 3, background: '#fff', font: 'inherit', textAlign: 'left', cursor: 'pointer',
+    border: `1px solid ${color.border}`, borderRadius: 3, background: color.surface, font: 'inherit', textAlign: 'left', cursor: 'pointer',
   },
-  typeIcon: { flex: '0 0 auto', color: '#52b6ca' },
+  typeIcon: { flex: '0 0 auto', color: color.accentInk },
   typeTitle: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  empty: { margin: 0, padding: '12px 0', color: '#666', textAlign: 'center' },
+  empty: { margin: 0, padding: '12px 0', color: color.muted, textAlign: 'center' },
   visuallyHidden: { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 },
 };

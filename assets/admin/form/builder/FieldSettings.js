@@ -6,6 +6,7 @@ import { translate } from 'sulu-admin-bundle/utils';
 import { settingsGroups } from './settingsGroups';
 import { SectionHeader } from '../../shared/ui';
 import { readOnlyGroup } from './readOnlyGroup';
+import { color } from '../../shared/ui/tokens';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
@@ -13,12 +14,12 @@ const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, para
 const styles = {
   panel: { padding: '8px 16px 16px' },
   back: { margin: '0 0 8px -8px' },
-  type: { margin: '0 0 16px', padding: '10px 12px', borderRadius: 3, background: '#f5f5f5' },
-  typeLabel: { display: 'block', color: '#666', fontSize: 12 },
+  type: { margin: '0 0 16px', padding: '10px 12px', borderRadius: 3, background: color.surfaceSubtle },
+  typeLabel: { display: 'block', color: color.muted, fontSize: 12 },
   typeName: { display: 'block', fontWeight: 700 },
-  typeHint: { display: 'block', marginTop: 4, color: '#666', fontSize: 12 },
-  notice: { margin: '0 0 16px', padding: '10px 12px', border: '1px solid #9cc5e8', borderRadius: 3, background: '#eef6fc' },
-  group: { margin: '0 0 8px', padding: '16px 0 0', border: 0, borderTop: '1px solid #e1e1e1' },
+  typeHint: { display: 'block', marginTop: 4, color: color.muted, fontSize: 12 },
+  notice: { margin: '0 0 16px', padding: '10px 12px', border: `1px solid ${color.borderStrong}`, borderRadius: 3, background: color.accentWash },
+  group: { margin: '0 0 8px', padding: '16px 0 0', border: 0, borderTop: `1px solid ${color.border}` },
 };
 
 /**

@@ -226,7 +226,7 @@ class FormOverview extends React.Component {
     // The empty state already says what to do first, so the "no steps" warning would only repeat it.
     const warnings = warningsOf(data).filter((warning) => !(empty && warning.view === TAB_VIEWS.steps));
 
-    return h('div', { style: styles.page },
+    return h('div', { style: styles.page, 'data-hive-screen': 'overview' },
       empty ? this.renderEmpty() : null,
       this.renderWarnings(warnings),
       this.renderStatus(data),

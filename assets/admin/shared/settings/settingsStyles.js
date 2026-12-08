@@ -30,7 +30,7 @@ export const SETTINGS_CSS = `
 .yh-switch-row { display: flex; align-items: flex-start; gap: 14px; }
 .yh-switch-row__text { cursor: pointer; }
 .yh-switch-row__text .yh-hint { margin-top: 0; }
-.yh-switch { flex: none; position: relative; width: 42px; height: 24px; margin-top: 1px; padding: 0; border: 0; border-radius: 999px; background: #b9c4ca; cursor: pointer; }
+.yh-switch { flex: none; position: relative; width: 42px; height: 24px; margin-top: 1px; padding: 0; border: 0; border-radius: 999px; background: ${color.controlOff}; cursor: pointer; }
 .yh-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
 .yh-switch[aria-checked="true"] { background: ${color.accentInk}; }
 .yh-switch[aria-checked="true"]::after { transform: translateX(18px); }
@@ -44,7 +44,7 @@ export const SETTINGS_CSS = `
 .yh-choice:has(input:checked) { border-color: ${color.accentInk}; background: ${color.accentWash}; }
 .yh-choice:has(input:focus-visible) { box-shadow: 0 0 0 2px #fff, 0 0 0 4px ${color.accentInk}; }
 .yh-note { display: flex; gap: 10px; margin-top: ${space.l}px; padding: ${space.m}px 14px; border-radius: ${radius.control}px; font-size: 14.5px; }
-.yh-note--info { background: ${color.accentWash}; color: #14505d; }
+.yh-note--info { background: ${color.accentWash}; color: ${color.infoText}; }
 .yh-note--attention { border: 1px solid ${color.warningBorder}; background: ${color.warningSurface}; color: ${color.warningText}; }
 .yh-status { margin: 0 0 ${space.l}px; color: ${color.muted}; font-size: 14px; }
 .yh-status[data-dirty="true"] { color: ${color.accentInk}; font-weight: 600; }

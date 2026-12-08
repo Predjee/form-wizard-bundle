@@ -377,7 +377,7 @@ class InboxView extends React.Component {
     const showList = !this.narrow || this.selectedId === null;
 
     return h(React.Fragment, null,
-      h('div', { style: this.narrow ? styles.narrowPage : styles.page },
+      h('div', { style: this.narrow ? styles.narrowPage : styles.page, 'data-hive-screen': 'inbox' },
         showList ? this.renderList() : null,
         showPane ? this.renderPane() : null),
       this.options.exportable

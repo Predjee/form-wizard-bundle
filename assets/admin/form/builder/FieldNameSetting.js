@@ -1,13 +1,14 @@
 import React from 'react';
 import { Button, Form, Input } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
+import { color } from '../../shared/ui/tokens';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
 const styles = {
   locked: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 40 },
-  value: { padding: '8px 12px', borderRadius: 3, background: '#f5f5f5', overflowWrap: 'anywhere' },
+  value: { padding: '8px 12px', borderRadius: 3, background: color.surfaceSubtle, overflowWrap: 'anywhere' },
 };
 
 /**
