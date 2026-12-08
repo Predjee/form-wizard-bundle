@@ -12,6 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Application\FieldValue\DateAnswer;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCreatedEvent;
@@ -60,7 +61,7 @@ final readonly class WizardSubmissionCreator implements WizardSubmissionCreatorI
         $submission = $this->factory->createNew();
 
         $submission->setForm($wizard);
-        $submission->setData($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData);
+        $submission->setData(DateAnswer::storable($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData));
         $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
         $submission->setTotalAmountCents($receipt->getTotalCents());
         $submission->setCurrency($currency);

@@ -256,11 +256,7 @@ final readonly class SubmissionCsvExporter
                         FileReference::listFrom($val),
                     ));
                 } else {
-                    $options = is_array($cfg['options'] ?? null) ? $cfg['options'] : [];
-
-                    $staticRow[$lbl] = $this->translateValue(
-                        $this->fieldValueMapper->mapFromConfig($val, $cfg, $options)
-                    );
+                    $staticRow[$lbl] = $this->translateValue($this->fieldValueMapper->map($field, $val));
                 }
             }
         }
@@ -313,6 +309,9 @@ final readonly class SubmissionCsvExporter
 
     private function translateValue(mixed $value): string
     {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('d-m-Y');
+        }
         if ($value instanceof TranslatableInterface) {
             return $value->trans($this->translator);
         }

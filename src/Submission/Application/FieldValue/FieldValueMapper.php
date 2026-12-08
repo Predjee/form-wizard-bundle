@@ -21,6 +21,9 @@ final readonly class FieldValueMapper
         if ($field->getType() === CoreFieldType::COUNTRY) {
             return CountryName::fromValue($value);
         }
+        if ($field->getType() === CoreFieldType::DATE) {
+            return DateAnswer::fromStored($value) ?? $value;
+        }
 
         $config = $field->getConfig();
         $options = is_array($config['options'] ?? null) ? $config['options'] : [];
@@ -38,6 +41,9 @@ final readonly class FieldValueMapper
     {
         if (($config['type'] ?? null) === CoreFieldType::COUNTRY) {
             return CountryName::fromValue($value);
+        }
+        if (($config['type'] ?? null) === CoreFieldType::DATE) {
+            return DateAnswer::fromStored($value) ?? $value;
         }
 
         return $this->resolve($value, $config, $options, $rowFields);
@@ -160,9 +166,11 @@ final readonly class FieldValueMapper
             $rawValue = $entry[$name];
             $options = is_array($fieldConfig['options'] ?? null) ? $fieldConfig['options'] : [];
 
-            $displayValue = is_array($rawValue)
-                ? $this->renderValueSafe($rawValue)
-                : $this->mapScalar($rawValue, $fieldConfig, $options);
+            $displayValue = match (true) {
+                ($fieldConfig['type'] ?? null) === CoreFieldType::DATE => DateAnswer::fromStored($rawValue) ?? $rawValue,
+                is_array($rawValue) => $this->renderValueSafe($rawValue),
+                default => $this->mapScalar($rawValue, $fieldConfig, $options),
+            };
 
             $mapped[] = [
                 'label' => (string) ($fieldConfig['label'] ?? $name),
