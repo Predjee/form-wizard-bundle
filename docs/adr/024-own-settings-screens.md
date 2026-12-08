@@ -17,11 +17,10 @@ on that value for every other field of the section.
 In use this does not work well. Opening a section behaves like a setting, not like navigation. A section jumps open
 when it has a validation error. The summary sits apart from the fields. Keyboard and screen reader users get no
 disclosure pattern. Every fix runs into the same limit: the layout, the save flow and the error handling belong to
-Sulu's form renderer. This is also where the "Sulu forms, only neater" feeling from the task audit comes from.
+Sulu's form renderer. This is also where the "Sulu forms, only neater" feeling comes from.
 
 The builder ([ADR 014](014-visual-form-builder.md)) and the inbox ([ADR 022](022-admin-workspaces-over-records.md))
-are already our own views inside the Sulu shell, so the pattern exists. The approved design is the local prototype
-`design/settings-prototype.html`.
+are already our own views inside the Sulu shell, so the pattern exists.
 
 ## Decision
 
@@ -100,8 +99,8 @@ since ADR 016.
   would all have to be rebuilt; two admins confuse editors.
 - **Keep Sulu's form view, show all sections open with an index beside it:** quick, but the save flow, error
   handling and layout stay Sulu's, so the "Sulu forms, only neater" problem stays.
-- **Collapsible sections in our own view:** possible, but the prototype showed that an always-open document with a
-  summarising index is easier to scan and has no hidden errors.
+- **Collapsible sections in our own view:** possible, but an always-open document with a summarising index is easier to
+  scan and hides no errors.
 
 ## Affected contexts
 

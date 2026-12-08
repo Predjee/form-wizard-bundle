@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createForm, expectAccessible, logInToAdmin } from './support.mjs';
 
-// axe on every Yiggle Hive screen (FW-1017): only the part each screen draws itself, marked with data-hive-screen,
+// axe on every Yiggle Hive screen: only the part each screen draws itself, marked with data-hive-screen,
 // so findings in Sulu's own chrome do not hide ours. Shop settings need Commerce in the host project.
 
 const formScreens = [

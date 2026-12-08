@@ -49,7 +49,7 @@ contracts are `@internal` (ADR 005), so the direction can change before and afte
    of the bridge and never appears in a form's settings.
 7. **The noun follows the goal (1.1).** The inbox and lists say *Registrations*, *Orders* or *Requests* according to the
    form's goal. The checkout form always says *Orders*.
-8. **No WYSIWYG builder now.** The builder (ADR 014) stays. If the task audit shows editors get stuck inside it,
+8. **No WYSIWYG builder now.** The builder (ADR 014) stays. If editors turn out to get stuck inside it,
    the next step is editing in the preview, not a rebuild.
 
 ## Consequences
