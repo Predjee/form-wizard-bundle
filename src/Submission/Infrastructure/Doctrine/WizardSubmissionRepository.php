@@ -185,6 +185,11 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
         return $qb->getQuery()->toIterable();
     }
 
+    private static function like(string $value): string
+    {
+        return '%' . addcslashes($value, '%_\\') . '%';
+    }
+
     /**
      * Null when the filter can match nothing, so no query runs with an empty IN list.
      */
@@ -215,8 +220,13 @@ class WizardSubmissionRepository extends ServiceEntityRepository implements Wiza
         }
 
         if ($search !== null && $search !== '') {
-            $qb->andWhere('s.uuid LIKE :search OR s.data LIKE :search')
-                ->setParameter('search', '%' . addcslashes($search, '%_\\') . '%');
+            // The JSON column compares binary on MySQL and MariaDB, so both sides are lowered. MariaDB keeps the JSON
+            // text as Doctrine wrote it, with letters such as "ë" escaped, so that form is searched as well.
+            $lowered = mb_strtolower($search);
+            $escaped = substr(json_encode($lowered, \JSON_THROW_ON_ERROR), 1, -1);
+            $qb->andWhere('s.uuid LIKE :search OR LOWER(s.data) LIKE :search OR LOWER(s.data) LIKE :escaped')
+                ->setParameter('search', self::like($lowered))
+                ->setParameter('escaped', self::like($escaped));
         }
 
         return $qb;
