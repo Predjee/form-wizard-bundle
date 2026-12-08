@@ -545,6 +545,7 @@ yiggle_hive:
       sent: 'Verstuurd %date%'
       unsent: 'Nog niet verstuurd'
       not_applicable: 'Niet betaald'
+      none: 'Geen bevestiging'
     inbox:
       list: Mensen
       pane: 'Geselecteerde persoon'

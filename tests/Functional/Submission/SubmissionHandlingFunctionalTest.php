@@ -73,6 +73,19 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         self::assertFalse($rows['paid-new']['handled']);
     }
 
+    public function testWithoutAConfirmationFieldTheRowShowsTheFirstEmailAnswerAndNoConfirmation(): void
+    {
+        $this->createSubmissions();
+        $form = $this->em->find(WizardForm::class, 'handling');
+        self::assertInstanceOf(WizardForm::class, $form);
+        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
+        $this->em->flush();
+
+        $rows = array_column($this->request('GET', '/admin/api/hive/forms/handling/submissions')['_embedded']['hive_submissions'], null, 'id');
+
+        self::assertSame(['paid-new@example.test', 'No confirmation'], [$rows['paid-new']['email'], $rows['paid-new']['confirmation']]);
+    }
+
     public function testDetailShowsAnswersByLabelAndTimeline(): void
     {
         $this->createSubmissions();

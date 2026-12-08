@@ -545,6 +545,7 @@ yiggle_hive:
       sent: 'Sent %date%'
       unsent: 'Not sent yet'
       not_applicable: 'Not paid'
+      none: 'No confirmation'
     inbox:
       list: People
       pane: 'Selected person'
