@@ -80,7 +80,7 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
   after `capacity.reservation_minutes`. Starting the payment again checks for a free place first
   ([availability](docs/developer/extending/availability.md)).
 - The admin view `yiggle_hive.root` is no longer a tab container but forwards to the forms list
-  `yiggle_hive.forms_list`, which has no parent. A view that used `FormAdminKeys::ROOT_VIEW` as its parent to add a
+  `yiggle_hive.forms_list`, which has no parent. A view that used `yiggle_hive.root` as its parent to add a
   tab next to the forms list no longer shows; give it a menu item of its own instead.
 
 ### 0.5 to 0.6: recovery
