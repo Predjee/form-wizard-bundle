@@ -117,7 +117,7 @@ final class ProcessingAdmin extends Admin
     {
         return [
             'Sulu' => [
-                'Form Wizard' => [
+                FormAdminKeys::SECURITY_GROUP => [
                     ProcessingAdminKeys::SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
                         PermissionTypes::EDIT,

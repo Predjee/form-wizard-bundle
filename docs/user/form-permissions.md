@@ -3,7 +3,7 @@
 > **Who is this for:** administrators who set up user roles for several teams working with forms.
 > **What you will know:** how to limit a form, and everything that belongs to it, to the roles of one team.
 
-By default the *Form Wizard* permissions in *Settings > User roles* apply to every form (see
+By default the *Yiggle Hive* permissions in *Settings > User roles* apply to every form (see
 [Operating](operating.md#before-you-go-live)). When several teams share one site, you can limit a single form to the
 roles that work with it.
 

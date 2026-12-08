@@ -90,7 +90,7 @@ explains why.
    bin/console yiggle:hive:check
    ```
 
-7. Grant the *Form Wizard* permissions to a role, add a form under *Yiggle Hive > Forms*, build its
+7. Grant the *Yiggle Hive* permissions to a role, add a form under *Yiggle Hive > Forms*, build its
    steps on *Steps & fields* and set its *Status* to *Online* on *Settings*.
 8. Add the form wizard block to a page and select the form.
 

@@ -222,7 +222,7 @@ final class FormAdmin extends Admin
     {
         return [
             'Sulu' => [
-                'Form Wizard' => [
+                FormAdminKeys::SECURITY_GROUP => [
                     FormAdminPermissions::SECURITY_CONTEXT => [
                         PermissionTypes::VIEW,
                         PermissionTypes::ADD,

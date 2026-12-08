@@ -173,7 +173,7 @@ final class CommerceAdmin extends Admin
     {
         return [
             'Sulu' => [
-                'Form Wizard' => [
+                FormAdminKeys::SECURITY_GROUP => [
                     CommerceAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
                     CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
                 ],

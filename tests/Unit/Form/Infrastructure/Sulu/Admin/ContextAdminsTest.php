@@ -303,7 +303,7 @@ final class ContextAdminsTest extends TestCase
             CommerceAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT],
             ProcessingAdminKeys::SECURITY_CONTEXT => [PermissionTypes::VIEW, PermissionTypes::EDIT, PermissionTypes::DELETE],
-        ], $contexts['Sulu']['Form Wizard']);
+        ], $contexts['Sulu']['Yiggle Hive']);
     }
 
     private function navigation(SecurityCheckerInterface $security): ?NavigationItem

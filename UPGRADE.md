@@ -48,6 +48,9 @@ Only code that changes the admin screens, sites that load the bundle stylesheet 
 or names its security contexts are affected; stored values and the admin API payload do not change. The tables,
 security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
+- The security contexts are listed under *Yiggle Hive* in *Settings > User roles* (was *Form Wizard*). A host admin
+  that adds its own contexts to the `Form Wizard` group now gets a group of its own; use `Yiggle Hive` to keep them
+  together.
 - Host XML for the settings tabs and `WizardFormAdminSectionInterface` are replaced by settings sections in PHP
   ([form settings](#05-to-06-form-settings)).
 - Host XML for the bundle's admin lists and forms is no longer read; decorate the PHP list or form instead
@@ -404,7 +407,7 @@ columns, filters and fields do not change, and host XML with one of these keys i
 
 ## 0.5 to 0.6: permissions per task
 
-**New permissions, granted by a migration.** The *Form Wizard* group in *Settings > User roles* gets
+**New permissions, granted by a migration.** The *Yiggle Hive* group in *Settings > User roles* gets
 `yiggle.hive.integrations` (view, edit), `yiggle.hive.payment` (view, edit), `yiggle.hive.shop_settings` (view, edit)
 and `yiggle.hive.submissions_export` (view). Run `bin/console doctrine:migrations:migrate`: the bundle migration
 `Version20261215120000` gives every role integrations, payment and shop settings with the view and edit it had on

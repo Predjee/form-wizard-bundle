@@ -136,7 +136,7 @@ your hosting setup. Go through this list before you go live.
 3. **Keep uploads outside the web root.** The default, `var/form_wizard_uploads`, is. If you point
    `yiggle_hive.uploads` at another directory or a filesystem service, it must not be reachable by URL.
    Editors download files through the admin only.
-4. **Give admin roles only the permissions they need.** In *Settings > User roles*, the *Form Wizard* group has a
+4. **Give admin roles only the permissions they need.** In *Settings > User roles*, the *Yiggle Hive* group has a
    permission per task:
 
    | Permission | Covers |

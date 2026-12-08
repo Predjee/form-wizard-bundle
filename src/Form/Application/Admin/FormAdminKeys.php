@@ -19,6 +19,11 @@ final class FormAdminKeys
 
     public const string NAVIGATION_MANAGE = 'yiggle_hive.form.navigation.manage';
 
+    /**
+     * Group of every Yiggle Hive security context in *Settings > User roles*. Sulu shows it untranslated.
+     */
+    public const string SECURITY_GROUP = 'Yiggle Hive';
+
     public const string RESOURCE_KEY = 'hive_forms';
 
     public const string LIST_KEY = 'hive_forms_list';
