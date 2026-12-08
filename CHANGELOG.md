@@ -131,6 +131,9 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- The inbox shows the person's name on forms without fields *Used for* the first or last name, such as forms
+  built before 0.6: it takes text fields named for a name (`firstname`, `lastName`, `achternaam`, `naam`, …). It showed
+  the e-mail address only.
 - Date answers show as a date (17-05-1990) in the inbox, the export, the mails and the webhook display value;
   they showed as `date: 1990-05-17 00:00:00.000000; timezone_type: 3; …`. New submissions store the date as
   `1990-05-17`; submissions stored before are read as they are. The export now shows a country by its name, like the

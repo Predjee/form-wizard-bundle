@@ -51,14 +51,74 @@ final class PersonNameSubmissionListColumnTest extends TestCase
     {
         $form = new WizardForm('form');
         $step = new WizardStep('about');
-        self::field($step, 'naam', CoreFieldType::TEXT, null);
+        self::field($step, 'city', CoreFieldType::TEXT, null);
         self::field($step, 'country', CoreFieldType::COUNTRY, 'first_name');
         $form->addStep($step);
 
         self::assertSame([], new PersonNameSubmissionListColumn()->columns([
             self::submission($form, 'one', [
-                'naam' => 'Anna',
+                'city' => 'Emmen',
                 'country' => 'NL',
+            ]),
+        ], 'en'));
+    }
+
+    public function testWithoutNameRolesTheNameComesFromFieldsNamedForIt(): void
+    {
+        $form = new WizardForm('form');
+        $step = new WizardStep('about');
+        self::field($step, 'lastName', CoreFieldType::TEXT, null);
+        self::field($step, 'first_name', CoreFieldType::TEXT, null);
+        self::field($step, 'naam', CoreFieldType::TEXT, null);
+        $form->addStep($step);
+
+        self::assertSame([
+            'one' => [
+                'name' => 'Anna de Vries',
+            ],
+        ], new PersonNameSubmissionListColumn()->columns([
+            self::submission($form, 'one', [
+                'first_name' => 'Anna',
+                'lastName' => 'de Vries',
+                'naam' => 'Ignored while first and last name exist',
+            ]),
+        ], 'en'));
+    }
+
+    public function testWithoutFirstAndLastNameAFullNameFieldIsUsed(): void
+    {
+        $form = new WizardForm('form');
+        $step = new WizardStep('about');
+        self::field($step, 'Full Name', CoreFieldType::TEXT, null);
+        $form->addStep($step);
+
+        self::assertSame([
+            'one' => [
+                'name' => 'Ada Lovelace',
+            ],
+        ], new PersonNameSubmissionListColumn()->columns([
+            self::submission($form, 'one', [
+                'Full Name' => 'Ada Lovelace',
+            ]),
+        ], 'en'));
+    }
+
+    public function testARoleWinsOverAFieldNamedForTheName(): void
+    {
+        $form = new WizardForm('form');
+        $step = new WizardStep('about');
+        self::field($step, 'naam', CoreFieldType::TEXT, null);
+        self::field($step, 'roepnaam_kind', CoreFieldType::TEXT, 'first_name');
+        $form->addStep($step);
+
+        self::assertSame([
+            'one' => [
+                'name' => 'Sam',
+            ],
+        ], new PersonNameSubmissionListColumn()->columns([
+            self::submission($form, 'one', [
+                'naam' => 'Parent',
+                'roepnaam_kind' => 'Sam',
             ]),
         ], 'en'));
     }

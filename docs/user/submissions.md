@@ -10,11 +10,11 @@ Submissions contain personal data. Only roles with `VIEW` on `yiggle.hive.submis
 
 Open a form and go to its **Submissions** tab. It is an inbox: the people who filled in the form on the left, newest
 first, and the person you pick on the right. Each row shows the person's name (from the fields *Used for* *First
-name* and *Last name*, see [Building forms](building-forms.md)) or else their e-mail address, the amount and how long
-ago they sent it. Badges only show what sets a row apart: the payment status, a submission that is not completed, and
+name* and *Last name*, see [Building forms](building-forms.md); without them from text fields named for a name, such
+as `firstname`, `achternaam` or `naam`) or else their e-mail address, the amount and how long ago they sent it. Badges only show what sets a row apart: the payment status, a submission that is not completed, and
 *To do* until someone marks it handled.
 
-- **Search** matches the reference and any answer, such as a name or an e-mail address.
+- **Search** matches the reference and any answer, such as a name or an e-mail address, in upper or lower case.
 - **Filter chips** above the list show how many people each one holds, following the search: *Everything*, *To do*
   (not handled yet) and, with payments, *Awaiting payment* and *Refunded*.
 - **Load more** at the bottom adds the next people; there are no page numbers.
