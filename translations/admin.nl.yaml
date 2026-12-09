@@ -838,7 +838,6 @@ yiggle_hive:
         what: 'Wat gaat er terug naar de klant?'
         everything: 'Alles wat nog over is'
         part: 'Een deel ervan'
-        quantity: '{label}: hoeveel?'
         left: '{left, plural, =0 {niets meer over} one {# van {quantity} over} other {# van {quantity} over}}'
         amount_sentence: '%amount% gaat terug naar de bankrekening van de klant.'
         credit_note: 'Er wordt een creditfactuur gemaakt.'

@@ -838,7 +838,6 @@ yiggle_hive:
         what: 'What goes back to the customer?'
         everything: 'Everything that is left'
         part: 'Part of it'
-        quantity: '{label}: how many?'
         left: '{left, plural, =0 {nothing left} one {# of {quantity} left} other {# of {quantity} left}}'
         amount_sentence: '%amount% goes back to the customer''s bank account.'
         credit_note: 'A credit note is created.'

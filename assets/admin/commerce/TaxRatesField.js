@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react';
+import { Button, DatePicker, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, ConsequenceDialog, color, fontSize, radius, space } from '../shared/ui';
 import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toBasisPoints } from './taxRates';
@@ -8,16 +9,6 @@ const h = React.createElement;
 const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
 const t = (key, parameters) => translate(KEY + key, parameters);
 const URL = '/admin/api/hive/shop-settings/shop/tax-rates';
-
-const control = {
-  minHeight: 32,
-  padding: `0 ${space.s}px`,
-  border: `1px solid ${color.border}`,
-  borderRadius: radius.control,
-  background: color.surface,
-  color: color.text,
-  fontSize: fontSize.body,
-};
 
 const styles = {
   root: { display: 'grid', gap: space.l },
@@ -31,7 +22,7 @@ const styles = {
   change: { display: 'flex', alignItems: 'center', gap: space.m, minHeight: 32, paddingLeft: '12em', fontSize: fontSize.small, color: color.muted },
   push: { marginLeft: 'auto' },
   empty: { margin: 0, color: color.muted },
-  link: { alignSelf: 'start', padding: 0, border: 0, background: 'none', color: color.accentStrong, fontSize: fontSize.body, fontWeight: 600, cursor: 'pointer' },
+  link: { alignSelf: 'start' },
   note: { margin: `0 0 ${space.m}px`, color: color.muted, fontSize: fontSize.small },
   actions: { display: 'flex', gap: space.s },
   muted: { color: color.muted },
@@ -39,10 +30,10 @@ const styles = {
   legend: { padding: `0 ${space.xs}px`, fontWeight: 700, fontSize: fontSize.body },
   row: { display: 'flex', flexWrap: 'wrap', gap: space.m, alignItems: 'flex-end' },
   label: { display: 'grid', gap: space.xs, fontSize: fontSize.small, color: color.muted },
+  type: { width: 200 },
   percent: { display: 'inline-flex', alignItems: 'center', gap: space.xs },
-  rateInput: { ...control, width: 80, textAlign: 'right' },
-  button: { ...control, padding: `0 ${space.l}px`, cursor: 'pointer' },
-  primary: { ...control, padding: `0 ${space.l}px`, border: `1px solid ${color.accentStrong}`, background: color.accentStrong, color: '#fff', cursor: 'pointer' },
+  rateInput: { width: 96 },
+  date: { width: 180 },
   error: { margin: `${space.s}px 0 0`, color: color.error, fontSize: fontSize.small },
   status: { margin: 0, color: color.successText, fontSize: fontSize.small },
   srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
@@ -54,11 +45,21 @@ const styles = {
 
 const categoryLabel = (category) => translate(`yiggle_hive.form.field.vat.${category}`);
 
-function formatDate(iso) {
+function dateOf(iso) {
   const [year, month, day] = iso.split('-').map(Number);
 
-  return new Date(year, month - 1, day).toLocaleDateString(undefined, { dateStyle: 'medium' });
+  return new Date(year, month - 1, day);
 }
+
+function formatDate(iso) {
+  return dateOf(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
+}
+
+// Sulu's Button takes no aria-label, so the full name is spoken from hidden text instead of the short visible one.
+const spokenLabel = (visible, spoken) => [
+  h('span', { key: 'visible', 'aria-hidden': 'true' }, visible),
+  h('span', { key: 'spoken', style: styles.srOnly }, spoken),
+];
 
 function request(method, url, body) {
   return fetch(url, {
@@ -216,13 +217,8 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     h('ul', { style: styles.findings }, data.findings.map((finding) => h('li', { key: `${finding.country}-${finding.category}-${finding.kind}-${finding.appliesOn}`, style: styles.finding },
       h('span', { style: styles.findingText }, findingText(finding)),
       editable && finding.canBeAdded
-        ? h('button', {
-          type: 'button',
-          style: styles.button,
-          disabled: adding,
-          'aria-label': t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] }),
-          onClick: () => takeOver(finding),
-        }, t('finding_add'))
+        ? h(Button, { skin: 'secondary', disabled: adding, onClick: () => takeOver(finding) },
+          spokenLabel(t('finding_add'), t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] })))
         : null))));
 
   const remove = () => request('DELETE', `${URL}/${encodeURIComponent(removing.rate.id)}`).then((saved) => {
@@ -235,7 +231,11 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
   });
 
   // Enter in a field adds the rate instead of saving the surrounding shop settings form; Escape closes the form.
+  // Only typed fields: the type dropdown handles its own keys.
   const onKeyDown = (event) => {
+    if (event.target.tagName !== 'INPUT') {
+      return;
+    }
     if (event.key === 'Enter') {
       event.preventDefault();
       add();
@@ -245,8 +245,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     }
   };
 
-  const errorId = 'fw-tax-rate-error';
-  const invalid = (property) => (error?.property === property ? { 'aria-invalid': 'true', 'aria-describedby': errorId } : {});
+  const valid = (property) => error?.property !== property;
 
   const items = data.categories.map(({ category, current, upcoming }) => h('li', { key: category, style: styles.item },
     h('div', { style: styles.line },
@@ -259,54 +258,47 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       h('span', null, t('becomes', { rate: rate.rate, date: formatDate(rate.since) })),
       rate.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null,
       editable && rate.removable
-        ? h('button', {
-          type: 'button',
-          style: { ...styles.button, ...styles.push },
-          'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }),
-          onClick: () => setRemoving({ category, rate }),
-        }, t('remove'))
+        ? h('span', { style: styles.push },
+          h(Button, { skin: 'secondary', onClick: () => setRemoving({ category, rate }) },
+            spokenLabel(t('remove'), t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }))))
         : null))));
 
-  const form = h('fieldset', { style: styles.fieldset },
+  const form = h('fieldset', { style: styles.fieldset, onKeyDown },
     h('legend', { style: styles.legend }, t('add_title')),
     h('p', { style: styles.note }, t('add_note')),
     h('div', { style: styles.row },
       h('label', { style: styles.label }, t('type'),
-        h('select', {
-          value: draft.category,
-          style: control,
-          onChange: (event) => setDraft({ ...draft, category: event.target.value, rate: suggestedRate(data.types, event.target.value) }),
-          onKeyDown,
-          ...invalid('category'),
-        }, data.types.map(({ category }) => h('option', { key: category, value: category }, categoryLabel(category))))),
+        h('span', { style: styles.type },
+          h(SingleSelect, {
+            value: draft.category,
+            onChange: (category) => setDraft({ ...draft, category, rate: suggestedRate(data.types, category) }),
+          }, data.types.map(({ category }) => h(SingleSelect.Option, { key: category, value: category }, categoryLabel(category)))))),
       h('label', { style: styles.label }, t('rate'),
         h('span', { style: styles.percent },
-          h('input', {
-            ref: rateInput,
-            type: 'text',
-            inputMode: 'decimal',
-            autoComplete: 'off',
-            value: draft.rate,
-            style: styles.rateInput,
-            onChange: (event) => setDraft({ ...draft, rate: event.target.value }),
-            onKeyDown,
-            ...invalid('rate'),
-          }),
+          h('span', { style: styles.rateInput },
+            h(Input, {
+              inputRef: (element) => {
+                rateInput.current = element;
+              },
+              inputMode: 'decimal',
+              autocomplete: 'off',
+              alignment: 'right',
+              value: draft.rate,
+              valid: valid('rate'),
+              onChange: (rate) => setDraft({ ...draft, rate: rate ?? '' }),
+            })),
           h('span', { 'aria-hidden': 'true' }, '%'))),
       h('label', { style: styles.label }, t('start'),
-        h('input', {
-          type: 'date',
-          min: isoDate(today),
-          value: draft.validFrom,
-          style: control,
-          onChange: (event) => setDraft({ ...draft, validFrom: event.target.value }),
-          onKeyDown,
-          ...invalid('validFrom'),
-        })),
+        h('span', { style: styles.date },
+          h(DatePicker, {
+            value: draft.validFrom === '' ? null : dateOf(draft.validFrom),
+            valid: valid('validFrom'),
+            onChange: (date) => setDraft({ ...draft, validFrom: date ? isoDate(date) : '' }),
+          }))),
       h('div', { style: styles.actions },
-        h('button', { type: 'button', style: styles.primary, disabled: adding, onClick: add }, t('add')),
-        h('button', { type: 'button', style: styles.button, onClick: closeForm }, t('cancel')))),
-    error ? h('p', { id: errorId, role: 'alert', style: styles.error }, error.message) : null);
+        h(Button, { skin: 'primary', disabled: adding, loading: adding, onClick: add }, t('add')),
+        h(Button, { skin: 'secondary', onClick: closeForm }, t('cancel')))),
+    error ? h('p', { role: 'alert', style: styles.error }, error.message) : null);
 
   return h('div', { role: 'group', 'aria-labelledby': 'fw-tax-rates-title', style: styles.root },
     h('div', null,
@@ -320,7 +312,15 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     items.length > 0 ? h('ul', { style: styles.list }, items) : h('p', { style: styles.empty }, t('empty')),
     editable && open ? form : null,
     editable && !open
-      ? h('button', { ref: opener, type: 'button', style: styles.link, onClick: openForm }, `+ ${t('add')}`)
+      ? h('span', { style: styles.link },
+        h(Button, {
+          skin: 'link',
+          icon: 'su-plus',
+          buttonRef: (element) => {
+            opener.current = element;
+          },
+          onClick: openForm,
+        }, t('add')))
       : null,
     h('p', { role: 'status', 'aria-live': 'polite', style: styles.status }, status),
     h(ConsequenceDialog, {

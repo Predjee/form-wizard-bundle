@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Checkbox, Number, Radio, RadioGroup } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import ConsequenceDialog from '../../shared/ui/ConsequenceDialog';
 import { color, fontSize, space } from '../../shared/ui/tokens';
@@ -22,30 +23,24 @@ const PREVIEW_DELAY = 200;
 
 const styles = {
   legend: { padding: 0, marginBottom: space.s, fontSize: fontSize.body, fontWeight: 700 },
-  choice: { display: 'flex', alignItems: 'center', gap: space.s, marginBottom: space.xs, fontSize: fontSize.body, cursor: 'pointer' },
   lines: { listStyle: 'none', margin: `${space.s}px 0 0`, padding: `0 0 0 ${space.l * 1.5}px`, display: 'grid', gap: space.s },
   line: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: space.m, fontSize: fontSize.body },
   left: { display: 'block', color: color.muted, fontSize: fontSize.small },
-  quantity: { width: 64, minHeight: 32, padding: `0 ${space.s}px`, border: `1px solid ${color.border}`, borderRadius: 3, fontSize: fontSize.body, fontVariantNumeric: 'tabular-nums' },
+  quantity: { width: 96, flex: 'none' },
   status: { margin: 0, color: color.muted, fontSize: fontSize.body },
   problem: { margin: `${space.s}px 0 0`, color: color.error, fontSize: fontSize.body },
-  places: { display: 'flex', alignItems: 'center', gap: space.s, marginTop: space.l, fontSize: fontSize.body, cursor: 'pointer' },
+  places: { marginTop: space.l },
 };
 
-function Choice({ name, value, checked, onChange, children }) {
-  return h('label', { style: styles.choice },
-    h('input', { type: 'radio', name, value, checked, onChange: () => onChange(value) }),
-    children,
-  );
-}
-
-function Selection({ name, lines, selection, onChange }) {
+function Selection({ name, lines, selection, disabled, onChange }) {
   const setMode = (mode) => onChange({ ...selection, mode });
 
   return h('div', { role: 'radiogroup', 'aria-label': t('what') },
     h('p', { style: styles.legend }, t('what')),
-    h(Choice, { name, value: Mode.ALL, checked: selection.mode === Mode.ALL, onChange: setMode }, t('everything')),
-    h(Choice, { name, value: Mode.PART, checked: selection.mode === Mode.PART, onChange: setMode }, t('part')),
+    h(RadioGroup, { value: selection.mode, disabled, onChange: setMode },
+      h(Radio, { name, value: Mode.ALL }, t('everything')),
+      h(Radio, { name, value: Mode.PART }, t('part')),
+    ),
     selection.mode === Mode.PART
       ? h('ul', { style: styles.lines },
         ...lines.map((line) => {
@@ -56,18 +51,17 @@ function Selection({ name, lines, selection, onChange }) {
               line.label,
               h('span', { style: styles.left }, t('left', { left: line.left, quantity: line.quantity })),
             ),
-            h('input', {
-              id,
-              type: 'number',
-              inputMode: 'numeric',
-              min: 0,
-              max: line.left,
-              step: 1,
-              value: selection.quantities[line.key] ?? 0,
-              'aria-label': t('quantity', { label: line.label }),
-              style: styles.quantity,
-              onChange: (event) => onChange(withQuantity(selection, line, event.target.value)),
-            }),
+            h('div', { style: styles.quantity },
+              h(Number, {
+                id,
+                min: 0,
+                max: line.left,
+                step: 1,
+                value: selection.quantities[line.key] ?? 0,
+                disabled,
+                onChange: (value) => onChange(withQuantity(selection, line, value)),
+              }),
+            ),
           );
         }),
       )
@@ -156,11 +150,12 @@ export default function RefundDialog({ endpoint, onClose, onDone }) {
     body = h(React.Fragment, null,
       // A retry after a failure must post what the first attempt posted, under the same key.
       h('fieldset', { disabled: attempted, style: { margin: 0, padding: 0, border: 0, minWidth: 0 } },
-        h(Selection, { name, lines, selection, onChange: setSelection }),
+        h(Selection, { name, lines, selection, disabled: attempted, onChange: setSelection }),
         places > 0
-          ? h('label', { style: styles.places },
-            h('input', { type: 'checkbox', checked: releasePlaces, onChange: (event) => setReleasePlaces(event.target.checked) }),
-            t('release_places', { count: places }),
+          ? h('div', { style: styles.places },
+            h(Checkbox, { checked: releasePlaces, disabled: attempted, onChange: setReleasePlaces },
+              t('release_places', { count: places }),
+            ),
           )
           : null,
       ),
