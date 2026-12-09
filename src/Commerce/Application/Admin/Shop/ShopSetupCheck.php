@@ -16,6 +16,7 @@ use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
@@ -56,6 +57,9 @@ final readonly class ShopSetupCheck
         }
         if ($form !== null && self::sellsToEuBusinesses($form) && ! $settings->checksVatNumbers()) {
             $issues[] = ShopSetupIssue::vatNumbersUnchecked();
+        }
+        if ($form !== null && \in_array($form->getSupplyKind(), SupplyKind::followingTheThreshold(), true) && ! $settings->hasAnsweredEuThreshold()) {
+            $issues[] = ShopSetupIssue::euThresholdUnanswered();
         }
 
         $this->rates->reset();

@@ -11,6 +11,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Commerce\Application\Tax\VatNumberVerifier;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
@@ -29,6 +30,7 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
     public function __construct(
         private readonly VatNumberVerifier $verifier,
         private readonly TranslatorInterface $translator,
+        private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
     ) {
     }
 
@@ -42,12 +44,18 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $step = $options['wizard_step'];
-        $name = $step instanceof WizardStep ? $this->vatNumberField($step) : null;
+        if (! $step instanceof WizardStep) {
+            return;
+        }
+        $name = $this->vatNumberField($step);
         if ($name === null) {
             return;
         }
 
-        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($name): void {
+        // Where a VAT number cannot change the VAT it only goes on the invoice: its format is checked, not the register.
+        $askRegister = $this->paymentSettings->settingsFor($step->getForm())->getSupplyKind()->dependsOnVatNumber();
+
+        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($name, $askRegister): void {
             $form = $event->getForm();
             if (! $form->has($name)) {
                 return;
@@ -61,7 +69,7 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
             $number = VatNumber::fromPrefixed($answer);
             $error = match (true) {
                 $number === null => 'vat_number_format',
-                $this->verifier->verify($number) === null => 'vat_number_unknown',
+                $askRegister && $this->verifier->verify($number) === null => 'vat_number_unknown',
                 default => null,
             };
             if ($error !== null) {

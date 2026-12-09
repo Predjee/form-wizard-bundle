@@ -6,6 +6,8 @@ import {
   costsMoney,
   paysOnline,
   lacksProvider,
+  customersNotes,
+  customersSummary,
   missingRoles,
   paymentMailsSummary,
   paymentTextsSummary,
@@ -44,12 +46,26 @@ test('selling to businesses or in the EU needs fields with those roles, as Payme
   const steps = [{ fields: [{ name: 'vat', role: 'vat_number' }] }];
 
   assert.deepEqual(missingRoles({ buyers: 'consumers', salesRegion: 'home_country', steps }), []);
-  assert.deepEqual(missingRoles({ buyers: 'businesses', salesRegion: 'eu', steps }), ['billing_country']);
-  assert.deepEqual(missingRoles({ buyers: 'consumers_and_businesses', salesRegion: 'home_country', steps: [] }), ['vat_number']);
+  assert.deepEqual(missingRoles({ supplyKind: 'service', buyers: 'businesses', salesRegion: 'eu', steps }), ['billing_country']);
+  assert.deepEqual(missingRoles({ supplyKind: 'service', buyers: 'consumers_and_businesses', salesRegion: 'home_country', steps: [] }), ['vat_number']);
 
   const { attention } = PAYMENT_SETTINGS_EXTENSIONS['commerce.customers'];
-  assert.equal(attention({ pricedFields: false, buyers: 'businesses', steps: [] }), false);
-  assert.equal(attention({ pricedFields: true, paymentMode: 'offline', buyers: 'businesses', steps: [] }), true);
+  assert.equal(attention({ pricedFields: false, supplyKind: 'service', buyers: 'businesses', steps: [] }), false);
+  assert.equal(attention({ pricedFields: true, paymentMode: 'offline', supplyKind: 'service', buyers: 'businesses', steps: [] }), true);
+});
+
+test('a VAT number is only needed where what is sold lets it change the VAT', () => {
+  for (const supplyKind of [undefined, 'admission', 'goods_collected']) {
+    assert.deepEqual(missingRoles({ supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), [], String(supplyKind));
+  }
+  for (const supplyKind of ['service', 'goods_sent', 'digital']) {
+    assert.deepEqual(missingRoles({ supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), ['vat_number'], supplyKind);
+  }
+
+  assert.equal(customersNotes({ pricedFields: true, supplyKind: 'admission', buyers: 'businesses' }).buyers.key, 'yiggle_hive.commerce.customers.vat_number_invoice_only');
+  assert.deepEqual(customersNotes({ pricedFields: true, supplyKind: 'service', buyers: 'businesses' }), {});
+  assert.deepEqual(customersNotes({ pricedFields: true, supplyKind: 'admission', buyers: 'consumers' }), {});
+  assert.deepEqual(customersSummary({ supplyKind: 'digital', buyers: 'consumers' }).parameters, { kind: 'digital', buyers: 'consumers', region: 'home_country' });
 });
 
 test('the summaries mirror the sections in PHP', () => {

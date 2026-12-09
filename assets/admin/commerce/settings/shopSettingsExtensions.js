@@ -33,6 +33,10 @@ export function vatSummary(data, server) {
   };
 }
 
+/** A form sells goods sent or something digital while the EU threshold question is still open. */
+export const needsThresholdAnswer = (data) => data.vatStatus === CHARGED && data.sellsAcrossBorders === true
+  && (data.euThreshold === null || data.euThreshold === undefined);
+
 export function invoicesSummary(data, server, year = new Date().getFullYear()) {
   const number = invoiceNumber({
     prefix: data.invoicePrefix ?? '',
@@ -44,7 +48,7 @@ export function invoicesSummary(data, server, year = new Date().getFullYear()) {
 }
 
 // Settings whose change is mailed to the old and the new invoice address; the field that holds each one.
-const SENSITIVE = ['iban', 'vatNumber', 'vatStatus', 'checkVatNumbers', 'invoiceEmail'];
+const SENSITIVE = ['iban', 'vatNumber', 'vatStatus', 'checkVatNumbers', 'euThreshold', 'invoiceEmail'];
 
 /** A note on each changed sensitive setting saying who will be told about the change. */
 export function changeNotes(data, saved) {
@@ -70,6 +74,6 @@ const notes = (data, now, section, saved) => {
 
 export const SHOP_SETTINGS_EXTENSIONS = {
   business: { summary: businessSummary, attention: (data) => data.invoicesInUse === true && missingDetails(data).length > 0, notes },
-  vat: { summary: vatSummary, notes },
+  vat: { summary: vatSummary, attention: needsThresholdAnswer, notes },
   invoices: { summary: invoicesSummary },
 };

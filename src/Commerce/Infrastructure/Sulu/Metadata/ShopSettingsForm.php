@@ -68,6 +68,14 @@ final readonly class ShopSettingsForm implements AdminFormInterface
             ]);
         $vat->field('taxRates', 'hive_tax_rates')
             ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));
+        $vat->singleSelect('euThreshold', self::LABEL . 'vat.eu_threshold')
+            ->help(self::LABEL . 'vat.eu_threshold_info')
+            ->param('display', 'cards')
+            ->visibleIf(\sprintf('vatStatus == "%s" && sellsAcrossBorders == true', ShopSettingsDataMapper::VAT_CHARGED))
+            ->choices([
+                ShopSettingsDataMapper::BELOW_THRESHOLD => self::LABEL . 'vat.eu_threshold_below',
+                ShopSettingsDataMapper::ABOVE_THRESHOLD => self::LABEL . 'vat.eu_threshold_above',
+            ]);
         $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
             ->help(self::LABEL . 'vat.check_vat_numbers_info')
             ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));

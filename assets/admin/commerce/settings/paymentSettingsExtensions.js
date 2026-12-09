@@ -1,6 +1,7 @@
 // The *Payment* tab in the browser: summary formulas that say the same sentences as the commerce sections'
 // summary() in PHP, and *Needs attention* where PaymentWarnings warns: online payment without a way of paying that is
-// ready, or customers whose VAT needs a field the form does not have. Free of React and Sulu so node tests cover it.
+// ready, or customers whose VAT needs a field the form does not have. A VAT number only counts where what is sold
+// lets it change the VAT. Free of React and Sulu so node tests cover it.
 
 /** FormCharges::costsMoney() while typing: prices on the questions, or the fixed amount as it is typed. */
 export const costsMoney = (data) => data.pricedFields === true || Number(data.fixedAmount) > 0;
@@ -8,6 +9,9 @@ export const costsMoney = (data) => data.pricedFields === true || Number(data.fi
 /** FormCharges::collectsOnline(). */
 export const paysOnline = (data) => costsMoney(data) && data.paymentMode === 'online';
 const BUSINESSES = ['businesses', 'consumers_and_businesses'];
+
+/** SupplyKind::dependsOnVatNumber(): for admission and goods collected a VAT number never changes the VAT. */
+export const vatNumberChangesVat = (data) => !['admission', 'goods_collected'].includes(data.supplyKind ?? 'admission');
 
 /** The values a single select offers, from the field's choices in the settings schema. */
 export function choiceValues(section, fieldName) {
@@ -30,7 +34,7 @@ export function lacksProvider(data, section) {
 /** Roles the answers to *Who buys?* and *Where are your customers?* need and no top-level question has. */
 export function missingRoles(data) {
   const needed = [];
-  if (BUSINESSES.includes(data.buyers)) {
+  if (BUSINESSES.includes(data.buyers) && vatNumberChangesVat(data)) {
     needed.push('vat_number');
   }
   if (data.salesRegion === 'eu') {
@@ -45,8 +49,19 @@ export function missingRoles(data) {
 
 export const customersSummary = (data) => ({
   key: 'yiggle_hive.commerce.customers.summary',
-  parameters: { buyers: String(data.buyers ?? 'consumers'), region: String(data.salesRegion ?? 'home_country') },
+  parameters: {
+    kind: String(data.supplyKind ?? 'admission'),
+    buyers: String(data.buyers ?? 'consumers'),
+    region: String(data.salesRegion ?? 'home_country'),
+  },
 });
+
+/** Selling to businesses where their VAT number cannot change the VAT: say it only goes on the invoice. */
+export function customersNotes(data) {
+  return costsMoney(data) && BUSINESSES.includes(data.buyers) && !vatNumberChangesVat(data)
+    ? { buyers: { tone: 'info', key: 'yiggle_hive.commerce.customers.vat_number_invoice_only' } }
+    : {};
+}
 
 export const invoicesSummary = (data) => ({
   key: 'yiggle_hive.commerce.invoices.summary',
@@ -89,6 +104,7 @@ export const PAYMENT_SETTINGS_EXTENSIONS = {
   'commerce.customers': {
     summary: customersSummary,
     attention: (data) => costsMoney(data) && missingRoles(data).length > 0,
+    notes: (data) => customersNotes(data),
   },
   'commerce.invoices': { summary: invoicesSummary },
   'commerce.payment_texts': { summary: paymentTextsSummary },

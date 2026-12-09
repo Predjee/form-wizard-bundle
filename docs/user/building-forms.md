@@ -266,7 +266,8 @@ With prices the tab asks **How do visitors pay?**:
   the currency and *Show an overview of the costs*, the running receipt visitors see while filling in the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.
-- **Customers:** *Who buys?* and *Where are your customers?*, see [Who buys and where](#who-buys-and-where).
+- **Customers:** *What do visitors pay for?*, *Who buys?* and *Where are your customers?*, see
+  [What is sold, who buys and where](#what-is-sold-who-buys-and-where).
 - **Payment mails:** the mail when a payment failed and the reminder, see [Payment mails](#payment-mails).
 - **Discount codes:** *Show a discount code field* and a *Manage discount codes* button to the list of codes.
 
@@ -278,31 +279,49 @@ rate (see [Shop settings](shop-settings.md#vat-rates)). You pick the rate type, 
 applies the rate in force on the day of the order. When a rate changes by law, existing price fields follow it on that
 date without editing them; orders placed earlier keep the VAT they were placed with.
 
-The bundle ships the EU rates and keeps them current in its releases. Until the *Shop settings* screen arrives, the
-seller is Dutch and charges VAT. You stay responsible for charging the right VAT: check the rates the dropdown shows.
+The bundle ships the EU rates and keeps them current in its releases; your country and whether you charge VAT are set
+in the [Shop settings](shop-settings.md). You stay responsible for charging the right VAT: check the rates the
+dropdown shows.
 
 With rates set, receipts and mails show the subtotal excluding VAT, the VAT per rate and the total. VAT is calculated
 per receipt line and rounded half up to whole cents. The **currency** is set per form (EUR by default).
 
-### Who buys and where
+### What is sold, who buys and where
 
-Two questions on the **Payment** tab decide which VAT each customer pays. You answer the questions; the bundle picks
+Three questions on the **Payment** tab decide which VAT each customer pays. You answer the questions; the bundle picks
 the VAT.
 
+- **What do visitors pay for?** *A ticket or place at an event or activity* (the default), *A membership, fee or other
+  service*, *Products we send*, *Products they collect* or *Something digital: a download or online access*. It decides
+  whose VAT a customer from another country pays:
+
+  | Visitors pay for | A consumer from another country pays | A business from another EU country with a VAT number pays |
+  |---|---|---|
+  | A ticket or place, products they collect | your VAT | your VAT |
+  | A membership, fee or other service | your VAT | no VAT, the business accounts for it (reverse charge) |
+  | Products we send, something digital | your VAT, or their country's VAT once you are above the EU threshold | no VAT, the business accounts for it |
+
+  For a customer outside the EU, products you send and something digital carry no VAT. The EU threshold is a question
+  in the [Shop settings](shop-settings.md#vat), asked once a form sells products you send or something digital.
 - **Who buys?** *Consumers only* (the default), *Consumers and businesses* or *Businesses only*. With businesses, add a
-  text field *Used for* the *VAT number*, and one for the *Company name* if you need it. With *Consumers and
-  businesses*, a customer who fills in a company name or a VAT number buys as a business.
+  text field *Used for* the *VAT number* where it can change the VAT (a service, products you send, something digital),
+  and one for the *Company name* if you need it. For a ticket or products they collect a VAT number changes nothing; ask
+  it only when businesses want it on their invoice. With *Consumers and businesses*, a customer who fills in a company
+  name or a VAT number buys as a business.
 - **Where are your customers?** *Only in my own country* (the default) or *Also in other EU countries*. With the second,
-  add a *Country* field *Used for* the *Billing country*. A consumer in another EU country then pays the VAT of their
-  own country, and a business there with a VAT number pays no VAT: the receipt says "VAT reverse-charged" and the
-  business accounts for the VAT itself. A country outside the EU is charged as your own country.
+  add a *Country* field *Used for* the *Billing country*; the table above shows what it changes.
+
+These rules cover what most forms sell. Admission to an event abroad, catering, passenger transport, services
+related to land and margin schemes follow other rules; ask your accountant, and a developer can replace the rules
+(see [Tax](../developer/extending/tax.md)). Sales outside the EU can owe VAT there, for example digital services to
+consumers in the United Kingdom, Norway or Switzerland; the bundle does not register or charge it.
 
 The *Overview* tab warns when an answer needs a field the form does not have, for example "You sell to businesses, but
 the form has no VAT number field." The receipt shows the effect while the visitor fills in the form, but the server
 decides when the order is placed, and the order keeps the country and business details the VAT was based on.
 
-A VAT number only leads to a reverse charge when it is in the right format and was issued by the customer's billing
-country. To also check it in the EU VAT register, turn on the check in the shop settings, see
+A VAT number only leads to a reverse charge when it is in the right format, was issued by the customer's billing
+country and what is sold allows one. To also check it in the EU VAT register, turn on the check in the shop settings, see
 [Checking customers' VAT numbers](shop-settings.md#checking-customers-vat-numbers).
 
 ### Discount codes

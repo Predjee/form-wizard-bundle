@@ -48,7 +48,9 @@ final readonly class CustomerTaxProfileReader
 
         $country = $this->country($settings->getSalesRegion(), $answers[FieldRole::BillingCountry->value] ?? null);
         $check = VatNumberCheck::FormatOnly;
-        if ($business && $vatNumber !== null && $this->verifier !== null && $vatNumber->country() === $country) {
+        // Where a VAT number cannot change the VAT it only goes on the invoice, so the register is not asked.
+        $changesVat = $settings->getSupplyKind()->dependsOnVatNumber();
+        if ($business && $changesVat && $vatNumber !== null && $this->verifier !== null && $vatNumber->country() === $country) {
             $verified = $this->verifier->verify($vatNumber);
             if ($verified === null) {
                 $vatNumber = null;

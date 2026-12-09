@@ -12,6 +12,7 @@ use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 
 /**
  * @internal
@@ -40,6 +41,18 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
             ->andWhere('entry.settings.paymentMode = :online')
             ->setParameter('invoices', InvoiceMode::OnPayment)
             ->setParameter('online', PaymentMode::Online)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult() !== null;
+    }
+
+    #[\Override]
+    public function anySellsAcrossBorders(): bool
+    {
+        return $this->createQueryBuilder('entry')
+            ->select('1')
+            ->where('entry.settings.supplyKind IN (:kinds)')
+            ->setParameter('kinds', SupplyKind::followingTheThreshold())
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;

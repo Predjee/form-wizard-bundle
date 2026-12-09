@@ -26,6 +26,11 @@ interface FormPaymentSettingsRepositoryInterface
     public function anySendsInvoices(): bool;
 
     /**
+     * Whether a form sells something whose VAT abroad depends on the EU threshold: goods sent or digital services.
+     */
+    public function anySellsAcrossBorders(): bool;
+
+    /**
      * Persists the settings; the caller flushes.
      */
     public function save(WizardFormInterface $form, PaymentSettings $settings): void;

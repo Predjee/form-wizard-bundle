@@ -13,10 +13,13 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 
 /**
- * "Who buys?" and "Where are your customers?": the questions the VAT of a paying form follows.
+ * "What do visitors pay for?", "Who buys?" and "Where are your customers?": the questions the VAT of a paying form
+ * follows. What is sold decides whose VAT applies to a customer abroad.
  *
  * @internal
  */
@@ -44,7 +47,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     #[\Override]
     public static function payloadKeys(): array
     {
-        return ['buyers', 'salesRegion'];
+        return ['supplyKind', 'buyers', 'salesRegion'];
     }
 
     #[\Override]
@@ -70,6 +73,14 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     {
         $section->title(self::PREFIX . 'title')
             ->help(self::PREFIX . 'info');
+        $section->singleSelect('supplyKind', self::PREFIX . 'supply_kind')->required()
+            ->visibleIf(PaymentConditions::COSTS_MONEY)
+            ->param('display', 'cards')
+            ->defaultValue(SupplyKind::Admission->value)
+            ->choices(array_combine(
+                array_map(static fn (SupplyKind $kind): string => $kind->value, SupplyKind::cases()),
+                array_map(static fn (SupplyKind $kind): string => self::PREFIX . 'supply_kind_' . $kind->value, SupplyKind::cases()),
+            ));
         $section->singleSelect('buyers', self::PREFIX . 'buyers')->required()->colspan(6)
             ->visibleIf(PaymentConditions::COSTS_MONEY)
             ->defaultValue(Buyers::Consumers->value)
@@ -94,6 +105,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
         $settings = $this->settings->settingsFor($form);
 
         return [
+            'supplyKind' => $settings->getSupplyKind()->value,
             'buyers' => $settings->getBuyers()->value,
             'salesRegion' => $settings->getSalesRegion()->value,
         ];
@@ -105,26 +117,39 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
         $settings = $this->settings->settingsFor($form);
 
         return new SettingsSummary(self::PREFIX . 'summary', [
+            'kind' => $settings->getSupplyKind()->value,
             'buyers' => $settings->getBuyers()->value,
             'region' => $settings->getSalesRegion()->value,
         ]);
     }
 
     /**
-     * A missing or unknown answer keeps what is stored.
+     * A missing answer keeps what is stored; what is sold decides the VAT, so an unknown kind is refused.
      */
     #[\Override]
     public function write(WizardFormInterface $form, array $payload): void
     {
         $current = $this->settings->settingsFor($form);
+        $kind = self::supplyKind($payload['supplyKind'] ?? null);
         $buyers = \is_string($payload['buyers'] ?? null) ? Buyers::tryFrom($payload['buyers']) : null;
         $region = \is_string($payload['salesRegion'] ?? null) ? SalesRegion::tryFrom($payload['salesRegion']) : null;
-        if ($buyers === null && $region === null) {
+        if ($kind === null && $buyers === null && $region === null) {
             return;
         }
 
         $this->settings->save($form, $current
+            ->withSupplyKind($kind ?? $current->getSupplyKind())
             ->withBuyers($buyers ?? $current->getBuyers())
             ->withSalesRegion($region ?? $current->getSalesRegion()));
+    }
+
+    private static function supplyKind(mixed $value): ?SupplyKind
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return (\is_string($value) ? SupplyKind::tryFrom($value) : null)
+            ?? throw InvalidWizardDefinition::forSetting('supplyKind', self::PREFIX . 'supply_kind_invalid');
     }
 }

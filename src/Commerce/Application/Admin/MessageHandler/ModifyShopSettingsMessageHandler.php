@@ -24,9 +24,9 @@ use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 final readonly class ModifyShopSettingsMessageHandler
 {
     /**
-     * Bank account, VAT number, VAT status, the VAT number check and the address the alerts go to.
+     * Bank account, VAT number, VAT status, the VAT number check, the EU threshold and the address the alerts go to.
      */
-    private const array SENSITIVE = ['iban', 'vatNumber', 'chargesVat', 'checkVatNumbers', 'invoiceEmail'];
+    private const array SENSITIVE = ['iban', 'vatNumber', 'chargesVat', 'checkVatNumbers', 'aboveEuThreshold', 'invoiceEmail'];
 
     public function __construct(
         private ShopSettingsRepositoryInterface $repository,

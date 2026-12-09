@@ -27,6 +27,8 @@ final readonly class ShopSetupIssue
 
     public const string OFFICIAL_RATES_DIFFER = 'official_rates_differ';
 
+    public const string EU_THRESHOLD_UNANSWERED = 'eu_threshold_unanswered';
+
     /**
      * @param list<string> $settings names of missing settings
      */
@@ -73,6 +75,15 @@ final readonly class ShopSetupIssue
     public static function vatNumbersUnchecked(): self
     {
         return new self(self::VAT_NUMBERS_UNCHECKED);
+    }
+
+    /**
+     * The form sells goods sent or something digital, and the shop settings do not say yet whether the seller is
+     * above the EU threshold.
+     */
+    public static function euThresholdUnanswered(): self
+    {
+        return new self(self::EU_THRESHOLD_UNANSWERED);
     }
 
     /**

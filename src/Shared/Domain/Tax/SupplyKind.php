@@ -27,6 +27,16 @@ enum SupplyKind: string
     case Digital = 'digital';
 
     /**
+     * What is sold where a consumer abroad pays their own country's VAT once the seller is above the EU threshold.
+     *
+     * @return list<self>
+     */
+    public static function followingTheThreshold(): array
+    {
+        return [self::GoodsSent, self::Digital];
+    }
+
+    /**
      * Whether a business customer's VAT number can change the VAT: for admission and goods collected it never does.
      */
     public function dependsOnVatNumber(): bool

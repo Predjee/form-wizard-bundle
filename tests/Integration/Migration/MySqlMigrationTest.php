@@ -157,11 +157,22 @@ final class MySqlMigrationTest extends TestCase
         }
         foreach ([
             'hive_form_payment_settings' => 'supply_kind',
-            'hive_shop_settings' => 'above_eu_threshold',
             'hive_order_lines' => 'supply_kind',
         ] as $table => $column) {
             $this->connection->executeStatement(\sprintf('ALTER TABLE %s DROP COLUMN %s', $table, $column));
         }
+        // The build before the threshold question stored "below" for every shop.
+        $this->connection->executeStatement('ALTER TABLE hive_shop_settings MODIFY above_eu_threshold TINYINT(1) DEFAULT 0 NOT NULL');
+        $this->connection->insert('hive_shop_settings', [
+            'id' => 1,
+            'country' => 'NL',
+            'payment_term_days' => 14,
+            'charges_vat' => 1,
+            'invoice_prefix' => '',
+            'invoice_number_with_year' => 1,
+            'invoice_number_digits' => 4,
+            'updated_at' => '2026-12-01 10:00:00',
+        ]);
         $this->connection->executeStatement('DROP TABLE hive_tax_rate_findings');
         $tables = MigrationDatabase::bundleTables($this->connection);
         $before = MigrationDatabase::rows($this->connection, $tables);
@@ -175,7 +186,8 @@ final class MySqlMigrationTest extends TestCase
         self::assertContains('online', $newModes);
         $after = MigrationDatabase::rows($this->connection, $tables);
         self::assertSame(['admission'], array_values(array_unique(array_column($after['hive_form_payment_settings'], 'supply_kind'))));
-        unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings']);
+        self::assertSame([null], array_column($after['hive_shop_settings'], 'above_eu_threshold'), 'An unanswered threshold is asked again.');
+        unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings'], $before['hive_shop_settings'], $after['hive_shop_settings']);
         self::assertSame($before, $after);
         self::assertSame([], $this->schemaDiff());
     }

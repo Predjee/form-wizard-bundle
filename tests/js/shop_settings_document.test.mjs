@@ -55,3 +55,12 @@ test('notes stay in the section that holds the setting', () => {
 
   assert.deepEqual(Object.keys(notes), ['iban']);
 });
+
+test('the EU threshold needs an answer only while VAT is charged and a form sells across borders', () => {
+  const { attention } = SHOP_SETTINGS_EXTENSIONS.vat;
+
+  assert.equal(attention({ vatStatus: 'charged', sellsAcrossBorders: true, euThreshold: null }), true);
+  assert.equal(attention({ vatStatus: 'charged', sellsAcrossBorders: true, euThreshold: 'below' }), false);
+  assert.equal(attention({ vatStatus: 'charged', sellsAcrossBorders: false, euThreshold: null }), false);
+  assert.equal(attention({ vatStatus: 'not_charged', sellsAcrossBorders: true, euThreshold: null }), false);
+});

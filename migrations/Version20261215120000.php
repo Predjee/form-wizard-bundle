@@ -455,7 +455,7 @@ final class Version20261215120000 extends AbstractMigration
         'shop_settings' => [
             'above_eu_threshold' => [
                 Types::BOOLEAN, [
-                    'default' => false,
+                    'notnull' => false,
                 ]],
         ],
         'order_lines' => [
@@ -1035,8 +1035,9 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * What a form sells and the seller's EU threshold. Existing forms sell admission and existing shops are
-     * below the threshold; existing order lines keep no supply kind, because they were decided before it counted.
+     * What a form sells and the seller's EU threshold. Existing forms sell admission and existing shops have not
+     * answered the threshold, which counts as below it; existing order lines keep no supply kind, because they were
+     * decided before it counted.
      *
      * @param 'fw_'|'hive_' $prefix
      */
@@ -1050,7 +1051,16 @@ final class Version20261215120000 extends AbstractMigration
             }
         }
 
-        return $to === $schema ? $schema : $this->migrateTo($schema, $to);
+        $to = $to === $schema ? $schema : $this->migrateTo($schema, $to);
+
+        // An earlier 0.6 build stored the threshold as "no"; unanswered is null now, so the shop settings ask it.
+        if (! $to->getTable($prefix . 'shop_settings')->getColumn('above_eu_threshold')->getNotnull()) {
+            return $to;
+        }
+        $to = $this->migrateTo($to, MigrationSchema::withNullableColumns($to, $prefix . 'shop_settings', ['above_eu_threshold']));
+        $this->addSql(\sprintf('UPDATE %sshop_settings SET above_eu_threshold = NULL WHERE above_eu_threshold = 0', $prefix));
+
+        return $to;
     }
 
     /**

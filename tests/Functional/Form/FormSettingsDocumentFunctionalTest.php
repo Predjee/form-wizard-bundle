@@ -121,6 +121,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
             'paymentProvider' => 'test',
             'currency' => 'EUR',
             'showReceipt' => true,
+            'supplyKind' => 'digital',
             'buyers' => 'consumers_and_businesses',
             'salesRegion' => 'eu',
             'discountCodesEnabled' => true,
@@ -164,6 +165,26 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
 
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertSame('webhooks', $this->json()['property']);
+    }
+
+    public function testANewFormSellsATicketAndAnUnknownKindIsRefused(): void
+    {
+        $this->send('POST', '/admin/api/hive/forms', [
+            'title' => 'Walk',
+            'fixedAmount' => '5',
+        ]);
+        $form = $this->json();
+        self::assertIsString($form['id']);
+        self::assertSame('admission', $form['supplyKind']);
+        self::assertSame('admission', $form['_summaries']['commerce.customers']['parameters']['kind']);
+
+        $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], [
+            ...$form,
+            'supplyKind' => 'luxury',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+        self::assertSame('supplyKind', $this->json()['property']);
     }
 
     /**

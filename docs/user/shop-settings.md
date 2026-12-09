@@ -59,6 +59,15 @@ you enter.
 
 The rates follow the country as it is saved: after choosing another country, save the shop settings to see its rates.
 
+### Selling across EU borders
+
+Once a form sells products you send or something digital, the VAT section asks: *Do you sell more than €10,000 a year
+in products you send or digital services to consumers in other EU countries, or are you registered for OSS?* Below the
+threshold you charge your own VAT to every EU consumer; above it, or registered for the One Stop Shop, a consumer in
+another EU country pays the VAT of their own country. Your accountant knows the answer: the bundle does not count
+your sales, which may also happen outside it. Until you answer, you count as below the threshold, and the overview of
+such a form reminds you. A change is listed on the *Activity* tab and reported to the invoice address.
+
 ### Checking against the official rates
 
 With `commerce.tax_rate_check.enabled` on (see [Configuration](configuration.md)), the bundle compares your rates
@@ -79,9 +88,11 @@ dashboard shows it.
 
 ### Checking customers' VAT numbers
 
-A business customer in another EU country who gives a valid VAT number pays no VAT: the VAT is reverse-charged (see
-[Who buys and where](building-forms.md#who-buys-and-where)). A VAT number is always checked for its format: it starts
-with the country code (Greece uses `EL`) and has the length and characters that country issues. A number in the wrong
+For a service, products you send or something digital, a business customer in another EU country who gives a valid VAT
+number pays no VAT: the VAT is reverse-charged (see
+[What is sold, who buys and where](building-forms.md#what-is-sold-who-buys-and-where)). A VAT number is always checked
+for its format: it starts with the country code (Greece uses `EL`) and has the length and characters that country
+issues. The register is only asked where the number can change the VAT, never for a ticket or products collected. A number in the wrong
 format stops the step with "Enter a valid VAT number, starting with the country code".
 
 Turn on **Check VAT numbers of business customers in the EU VAT register (VIES)** to also ask the European Commission's

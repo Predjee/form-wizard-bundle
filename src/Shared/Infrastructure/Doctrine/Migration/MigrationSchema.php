@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\ColumnEditor;
 use Doctrine\DBAL\Schema\ComparatorConfig;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
@@ -103,6 +104,21 @@ final class MigrationSchema
         return self::modify($schema, $table, static function (TableEditor $editor) use ($columns): void {
             foreach ($columns as $column) {
                 $editor->dropColumnByUnquotedName($column);
+            }
+        });
+    }
+
+    /**
+     * @param non-empty-string       $table
+     * @param list<non-empty-string> $columns
+     */
+    public static function withNullableColumns(Schema $schema, string $table, array $columns): Schema
+    {
+        return self::modify($schema, $table, static function (TableEditor $editor) use ($columns): void {
+            foreach ($columns as $column) {
+                $editor->modifyColumnByUnquotedName($column, static function (ColumnEditor $editor): void {
+                    $editor->setNotNull(false)->setDefaultValue(null);
+                });
             }
         });
     }

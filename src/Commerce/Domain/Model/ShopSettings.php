@@ -64,10 +64,8 @@ class ShopSettings
     ])]
     private bool $checkVatNumbers = false;
 
-    #[ORM\Column(name: 'above_eu_threshold', type: 'boolean', options: [
-        'default' => false,
-    ])]
-    private bool $aboveEuThreshold = false;
+    #[ORM\Column(name: 'above_eu_threshold', type: 'boolean', nullable: true)]
+    private ?bool $aboveEuThreshold = null;
 
     #[ORM\Column(name: 'invoice_prefix', type: 'string', length: 12)]
     private string $invoicePrefix = '';
@@ -215,7 +213,15 @@ class ShopSettings
      */
     public function isAboveEuThreshold(): bool
     {
-        return $this->aboveEuThreshold;
+        return $this->aboveEuThreshold === true;
+    }
+
+    /**
+     * Whether the administrator answered the threshold question; until then the shop counts as below it.
+     */
+    public function hasAnsweredEuThreshold(): bool
+    {
+        return $this->aboveEuThreshold !== null;
     }
 
     public function changeEuThreshold(bool $aboveEuThreshold): void
@@ -265,6 +271,7 @@ class ShopSettings
             'paymentTermDays' => $this->paymentTermDays,
             'chargesVat' => $this->chargesVat,
             'checkVatNumbers' => $this->checkVatNumbers,
+            'aboveEuThreshold' => $this->aboveEuThreshold,
             'invoicePrefix' => $this->invoicePrefix,
             'invoiceNumberWithYear' => $this->invoiceNumberWithYear,
             'invoiceNumberDigits' => $this->invoiceNumberDigits,

@@ -21,6 +21,10 @@ final readonly class ShopSettingsDataMapper
 
     public const string VAT_NOT_CHARGED = 'not_charged';
 
+    public const string ABOVE_THRESHOLD = 'above';
+
+    public const string BELOW_THRESHOLD = 'below';
+
     private const string ERROR = 'yiggle_hive.commerce.shop_settings.errors.';
 
     /**
@@ -93,6 +97,15 @@ final readonly class ShopSettingsDataMapper
             $settings->changeVatNumberCheck($data['checkVatNumbers'] === true);
         }
 
+        // No answer keeps it unanswered; the shop settings only ask it while a form sells across borders.
+        if (($data['euThreshold'] ?? null) !== null) {
+            $settings->changeEuThreshold(match ($data['euThreshold']) {
+                self::ABOVE_THRESHOLD => true,
+                self::BELOW_THRESHOLD => false,
+                default => throw InvalidShopSettings::for('euThreshold', self::ERROR . 'eu_threshold'),
+            });
+        }
+
         $settings->changeInvoiceNumberFormat(self::invoiceNumberFormat($settings->getInvoiceNumberFormat(), $data));
     }
 
@@ -116,6 +129,11 @@ final readonly class ShopSettingsDataMapper
             'paymentTermDays' => $settings->getPaymentTermDays(),
             'vatStatus' => $settings->chargesVat() ? self::VAT_CHARGED : self::VAT_NOT_CHARGED,
             'checkVatNumbers' => $settings->checksVatNumbers(),
+            'euThreshold' => match (true) {
+                ! $settings->hasAnsweredEuThreshold() => null,
+                $settings->isAboveEuThreshold() => self::ABOVE_THRESHOLD,
+                default => self::BELOW_THRESHOLD,
+            },
             'invoicePrefix' => $format->prefix,
             'invoiceNumberWithYear' => $format->withYear,
             'invoiceNumberDigits' => $format->digits,

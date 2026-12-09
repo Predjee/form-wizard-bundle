@@ -9,6 +9,8 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupCheck;
+use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupIssue;
 use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
 use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
@@ -17,6 +19,7 @@ use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
@@ -60,6 +63,33 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $this->em->flush();
         $this->send('GET', self::URI);
         self::assertTrue($this->json()['invoicesInUse']);
+    }
+
+    public function testTheEuThresholdIsAskedOnceAFormSellsAcrossBorders(): void
+    {
+        $form = new WizardForm('downloads');
+        $form->setTitle('Downloads');
+        $this->em->persist($form);
+        $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00'));
+        $this->em->persist($settings);
+        $this->em->flush();
+
+        $this->send('GET', self::URI);
+        self::assertSame([false, null], [$this->json()['sellsAcrossBorders'], $this->json()['euThreshold']]);
+
+        $settings->change($settings->getSettings()->withSupplyKind(SupplyKind::Digital));
+        $this->em->flush();
+        $this->send('GET', self::URI);
+        self::assertTrue($this->json()['sellsAcrossBorders']);
+        self::assertEquals([ShopSetupIssue::euThresholdUnanswered()], $this->thresholdIssues($settings->getSettings()));
+
+        $this->send('PUT', self::URI, [
+            'euThreshold' => 'above',
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame('above', $this->json()['euThreshold']);
+        self::assertTrue($this->seller()->isAboveEuThreshold());
+        self::assertSame([], $this->thresholdIssues($settings->getSettings()));
     }
 
     public function testSavingStoresTheSettingsAndTheSellerFollows(): void
@@ -114,6 +144,9 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
      */
     public static function invalidSettings(): iterable
     {
+        yield 'an unknown answer to the EU threshold' => [[
+            'euThreshold' => 'maybe',
+        ], 'euThreshold'];
         yield 'IBAN with wrong check digits' => [[
             'iban' => 'NL92ABNA0417164300',
         ], 'iban'];
@@ -226,6 +259,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $this->send('PUT', self::URI, [
             ...$this->complete(),
             'checkVatNumbers' => true,
+            'euThreshold' => 'above',
             'invoicePrefix' => 'YG-',
             'invoiceNumberDigits' => 6,
         ]);
@@ -309,6 +343,25 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
             'paymentTermDays' => 14,
             'vatStatus' => 'charged',
         ];
+    }
+
+    /**
+     * @return list<ShopSetupIssue>
+     */
+    private function thresholdIssues(PaymentSettings $form): array
+    {
+        $check = self::getContainer()->get(ShopSetupCheck::class);
+        self::assertInstanceOf(ShopSetupCheck::class, $check);
+
+        return array_values(array_filter($check->issues($form), static fn (ShopSetupIssue $issue): bool => $issue->type === ShopSetupIssue::EU_THRESHOLD_UNANSWERED));
+    }
+
+    private function seller(): SellerTaxProfileInterface
+    {
+        $seller = self::getContainer()->get(SellerTaxProfileInterface::class);
+        self::assertInstanceOf(SellerTaxProfileInterface::class, $seller);
+
+        return $seller;
     }
 
     private function stored(): ?ShopSettings
