@@ -27,6 +27,12 @@ enum SupplyKind: string
     case Digital = 'digital';
 
     /**
+     * Admission to an event or activity attended online, live-streamed: a consumer's own VAT from the first euro,
+     * reverse charged for businesses in another EU country.
+     */
+    case VirtualEvent = 'virtual_event';
+
+    /**
      * What is sold where a consumer abroad pays their own country's VAT once the seller is above the EU threshold.
      *
      * @return list<self>

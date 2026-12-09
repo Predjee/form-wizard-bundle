@@ -703,8 +703,8 @@ yiggle_hive:
         not_charged: 'I do not charge VAT (small-business scheme or exempt organisation)'
         check_vat_numbers: 'Check VAT numbers of business customers in the EU VAT register (VIES)'
         check_vat_numbers_info: 'Without this check, a VAT number from another EU country only needs the right format to sell without VAT (reverse charge). With it, only numbers the EU knows do. If the register cannot be reached, the order still goes through with VAT and is marked "VAT number still to be checked".'
-        eu_threshold: 'Do you sell more than €10,000 a year in products you send or digital services to consumers in other EU countries, or are you registered for OSS?'
-        eu_threshold_info: 'Your accountant knows the answer; Yiggle Hive does not count your sales. Below the threshold you charge your own VAT, above it the VAT of the customer''s country.'
+        eu_threshold: 'Did you sell more than €10,000 in products you send or digital services to consumers in other EU countries, this calendar year or last, or are you registered for OSS?'
+        eu_threshold_info: 'Counted without VAT, over all EU countries together; Yiggle Hive does not count your sales. The threshold only applies when your business is established in one EU country. Below it you charge your own VAT; from the sale that crosses it, the VAT of the customer''s country. Online events never use the threshold.'
         eu_threshold_below: 'No, I charge my own VAT'
         eu_threshold_above: 'Yes, I charge the VAT of the customer''s country'
       invoices:
@@ -803,6 +803,7 @@ yiggle_hive:
       supply_kind_goods_sent: 'Products we send'
       supply_kind_goods_collected: 'Products they collect'
       supply_kind_digital: 'Something digital: a download or online access'
+      supply_kind_virtual_event: 'An event or activity attended online, live-streamed'
       supply_kind_invalid: 'Choose what visitors pay for.'
       vat_number_invoice_only: 'For what visitors pay for here, a VAT number does not change the VAT. Ask for it only if businesses want it on their invoice.'
       buyers: 'Who buys?'
@@ -813,7 +814,7 @@ yiggle_hive:
       region_info: 'With other EU countries, add a Country field used for the billing country. Whose VAT applies then follows from what visitors pay for.'
       region_home_country: 'Only in my own country'
       region_eu: 'Also in other EU countries'
-      summary: '{kind, select, service {A service} goods_sent {Products sent} goods_collected {Products collected} digital {Something digital} other {A ticket or place}} for {buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, eu {in the EU} other {in your own country}}'
+      summary: '{kind, select, service {A service} goods_sent {Products sent} goods_collected {Products collected} digital {Something digital} virtual_event {An online event} other {A ticket or place}} for {buyers, select, businesses {businesses} consumers_and_businesses {consumers and businesses} other {consumers}} {region, select, eu {in the EU} other {in your own country}}'
     invoices:
       title: 'Invoices'
       info: 'An invoice with a number goes to the customer when the payment comes in. Refunds get a credit note.'

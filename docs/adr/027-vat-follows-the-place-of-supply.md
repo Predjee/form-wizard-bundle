@@ -2,8 +2,9 @@
 
 ## Status
 
-Proposed (2026-12-09). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md) and
-[ADR 021](021-shop-settings-and-tax-rates.md) on cross-border decisions.
+Accepted (2026-12-09). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md) and
+[ADR 021](021-shop-settings-and-tax-rates.md) on cross-border decisions. Reviewed by the maintainers against the text
+of the VAT Directive, not by a tax adviser; see [Sources and review](#sources-and-review).
 
 ## Context
 
@@ -18,17 +19,20 @@ That rule is right for one kind of sale only: goods sent to, or digital services
 seller above the EU threshold. EU VAT decides the *place of supply* from what is sold (Directive 2006/112/EC,
 articles 44, 45, 53, 54, 58 and 59c, and the distance sales rules of article 33):
 
-| What is sold | Consumer | Business with a valid EU VAT number |
-|---|---|---|
-| Admission to an event or activity on location (ticket, course day, guided walk) | where it takes place | where it takes place, **no reverse charge** |
-| Another service (membership, fee, advice) | the seller's country, also outside the EU | the customer's country, reverse charged |
-| Goods sent to the customer | the customer's country, or the seller's below the threshold | the customer's country, intra-community supply at 0% |
-| Goods collected at the seller or the event | the seller's country | the seller's country |
-| Digital services (download, online access, streaming) | the customer's country, or the seller's below the threshold | the customer's country, reverse charged |
+| What is sold | Consumer | Business with a valid EU VAT number | Directive 2006/112/EC |
+|---|---|---|---|
+| Admission to an event or activity on location (ticket, course day, guided walk) | where it takes place | where it takes place, **no reverse charge** | art. 54(1), 53 |
+| An event or activity attended online, live-streamed (from 2025) | the customer's country, **no threshold** | the customer's country, reverse charged | art. 54(1) second subparagraph, 53 last sentence, 44, 196 |
+| Another service (membership, fee, advice) | the seller's country, also outside the EU | the customer's country, reverse charged | art. 45, 44, 196 |
+| Goods sent to the customer | the customer's country, or the seller's below the threshold | the customer's country, intra-community supply at 0% | art. 33, 59c, 138; export art. 146 |
+| Goods collected at the seller or the event | the seller's country | the seller's country | art. 31 |
+| Digital services (download, online access, recorded streaming) | the customer's country, or the seller's below the threshold | the customer's country, reverse charged | art. 58, 59c, 44, 196; outside the EU art. 59 |
 
-The **threshold** is EUR 10,000 a calendar year of cross-border sales of goods sent and digital services to
-consumers in other EU countries together (article 59c). Below it the seller charges their own VAT, unless they chose
-to register for the One Stop Shop (OSS).
+The **threshold** is EUR 10,000, without VAT, of cross-border sales of goods sent and digital services to consumers in
+other EU countries together, in the current calendar year and in the previous one (article 59c). It only applies to a
+seller established in one member state. Below it the seller charges their own VAT, unless they chose to register for
+the One Stop Shop (OSS), which binds them for two calendar years; from the sale that crosses it the customer's VAT
+applies. A live-streamed event is not an electronically supplied service, so the threshold never applies to it.
 
 Most forms sell admission to something that takes place in the seller's country. With today's rule a Belgian walker
 of the Dutch avond4daagse pays Belgian VAT, a German company buying tickets gets them reverse charged, and an American
@@ -41,7 +45,7 @@ data.
 ## Decision
 
 1. **Every price says what kind of supply it is.** `Shared\Domain\Tax\SupplyKind` (`@api`, next to `TaxCategory`):
-   `Admission`, `Service`, `GoodsSent`, `GoodsCollected` and `Digital`.
+   `Admission`, `VirtualEvent`, `Service`, `GoodsSent`, `GoodsCollected` and `Digital`.
    - A form has one supply kind for all its prices, stored with its payment settings; the default is `Admission`.
    - A developer's source can give a line its own: `SourceLine::$supplyKind` and `SourceOption::$supplyKind`
      (optional, the form's applies when null), as with the tax category.
@@ -58,19 +62,22 @@ data.
    - `GoodsSent` and `Digital` to a consumer in another EU country use that country's rate when the seller is above
      the threshold, otherwise the seller's. A business with a valid EU VAT number is reverse charged. Outside the EU
      no VAT applies (`OutsideEu`).
+   - `VirtualEvent` follows `Digital` without the threshold: a consumer in another EU country always pays their
+     country's rate.
    - The seller without VAT (ADR 021, point 3) and `TaxCategory::Exempt` still give `Exempt`, before any of this.
    - A rate the customer's country lacks still falls back to the seller's, as now.
 
-3. **The threshold is one question in the shop settings.** *Shop settings > VAT*: "Do you sell more than EUR 10,000
-   a year in goods sent or digital services to consumers in other EU countries, or are you registered for OSS?",
-   *No* by default (`ShopSettings::$aboveEuThreshold`). Only sellers who sell goods sent or digital services see it.
-   The bundle does not count the turnover: it cannot see sales outside it, and the seller's accountant decides.
+3. **The threshold is one question in the shop settings.** *Shop settings > VAT*: "Did you sell more than EUR 10,000
+   in goods sent or digital services to consumers in other EU countries, this calendar year or last, or are you
+   registered for OSS?" (`ShopSettings::$aboveEuThreshold`), unanswered until the seller answers, which counts as
+   below. Only sellers whose forms sell goods sent or digital services see it. The bundle does not count the turnover:
+   it cannot see sales outside it.
 
 4. **The order line keeps the supply kind.** `OrderLine` stores it next to the tax decision (`supply_kind`), so an
    invoice and a later check show why a rate applied. The unreleased 0.6 migration adds the column (ADR 012).
 
-5. **A form only asks what its supply kind needs.** A VAT number only changes the VAT of `Service`, `GoodsSent` and
-   `Digital`. A form whose prices are all `Admission` or `GoodsCollected` asks no VAT number for tax, and its
+5. **A form only asks what its supply kind needs.** A VAT number only changes the VAT of `Service`, `GoodsSent`,
+   `Digital` and `VirtualEvent`. A form whose prices are all `Admission` or `GoodsCollected` asks no VAT number for tax, and its
    *Customers* part says so. A business that wants its details on the invoice can still give them.
 
 ```mermaid
@@ -83,13 +90,30 @@ flowchart TD
     SB -- EU --> R[Reverse charge]
     SB -- outside EU --> O[Outside EU]
     SB -- no --> S
-    K -- GoodsSent / Digital --> GB{Customer}
+    K -- GoodsSent / Digital / VirtualEvent --> GB{Customer}
     GB -- business, valid EU VAT number --> R
     GB -- outside EU --> O
-    GB -- EU consumer abroad --> T{Above threshold?}
-    T -- yes --> C[Customer's country]
+    GB -- EU consumer abroad --> V{Virtual event?}
+    V -- yes --> C[Customer's country]
+    V -- no --> T{Above threshold?}
+    T -- yes --> C
     T -- no --> S
 ```
+
+### What the bundle leaves to the seller
+
+The resolver decides the rate on the receipt. The conditions around it stay the seller's:
+
+- **Proof for 0%.** An intra-community supply (art. 138) and an export (art. 146) are exempt only with proof that the
+  goods left the country, and an intra-community supply belongs in the recapitulative statement (ICP). The bundle
+  charges 0% on the VAT number and the country; it keeps no transport proof.
+- **Goods collected by a business that takes them abroad** can be an intra-community supply. The bundle charges the
+  seller's VAT, which is allowed but not the cheapest outcome for the customer.
+- **Exempt services** such as many membership fees (art. 132) are set with the tax category *No VAT (exempt)*, not
+  with the supply kind.
+- **The threshold from 2027** counts only goods sent from the seller's own member state; the question's wording covers
+  the usual case of one establishment.
+
 
 ## Consequences
 
@@ -128,4 +152,13 @@ customer questions), `Form` (source option), and `Catalog` from 0.7.
 - A functional test: an `Admission` form with a business customer from another EU country charges the seller's VAT
   and the invoice names no reverse charge.
 - deptrac keeps `SupplyKind` in `Shared`, which depends on no context.
-- A tax adviser reviews the table before this ADR is accepted; code review cannot check the law.
+- Every row of the table names the articles it follows; a change to a rule changes its row and its cases together.
+- Code review cannot check the law. The table is open for review by anyone who uses the bundle; a correction comes as a
+  case in `tests/Fixtures/tax-decisions.json` that fails first.
+
+## Sources and review
+
+The maintainers compared each row with the text of Council Directive 2006/112/EC as amended by Directive 2022/542
+(virtual events, in force from 1 January 2025) and Directive 2017/2455 (the EUR 10,000 threshold, art. 59c), and with
+the Commission's OSS explanatory notes (revised for 1 January 2027). No tax adviser reviewed it. The bundle states this
+in its user documentation, and the seller stays responsible for the VAT they charge.

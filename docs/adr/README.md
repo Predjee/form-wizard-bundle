@@ -37,7 +37,7 @@ reopen settled questions without new arguments.
 | [024](024-own-settings-screens.md) | Render the Yiggle Hive settings screens ourselves, as one document with an index | Accepted | `Form`, `Mail`, `Commerce`, `Webhook`, `Shared` |
 | [025](025-what-a-form-costs-follows-from-its-prices.md) | Derive whether a form costs money from its prices, and ask only how visitors pay | Accepted | `Form`, `Commerce`, `Submission` |
 | [026](026-tax-category-is-shared-rates-are-the-shops.md) | Keep the tax category with what is sold and let administrators choose which categories their shop uses | Accepted | `Shared`, `Form`, `Commerce` |
-| [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Proposed | `Shared`, `Commerce`, `Form` |
+| [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Accepted | `Shared`, `Commerce`, `Form` |
 
 ## Status legend
 

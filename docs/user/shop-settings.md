@@ -61,11 +61,13 @@ The rates follow the country as it is saved: after choosing another country, sav
 
 ### Selling across EU borders
 
-Once a form sells products you send or something digital, the VAT section asks: *Do you sell more than €10,000 a year
-in products you send or digital services to consumers in other EU countries, or are you registered for OSS?* Below the
-threshold you charge your own VAT to every EU consumer; above it, or registered for the One Stop Shop, a consumer in
-another EU country pays the VAT of their own country. Your accountant knows the answer: the bundle does not count
-your sales, which may also happen outside it. Until you answer, you count as below the threshold, and the overview of
+Once a form sells products you send or something digital, the VAT section asks: *Did you sell more than €10,000 in
+products you send or digital services to consumers in other EU countries, this calendar year or last, or are you
+registered for OSS?* Count without VAT and over all EU countries together; the threshold only applies when your
+business is established in one EU country. Below it you charge your own VAT to every EU consumer; from the sale that
+crosses it, or once registered for the One Stop Shop (which binds you for two years), a consumer in another EU country
+pays the VAT of their own country. The bundle does not count your sales, which may also happen outside it. Online events
+never use the threshold: a consumer abroad always pays their own country's VAT. Until you answer, you count as below the threshold, and the overview of
 such a form reminds you. A change is listed on the *Activity* tab and reported to the invoice address.
 
 ### Checking against the official rates

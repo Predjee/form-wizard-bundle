@@ -291,17 +291,19 @@ per receipt line and rounded half up to whole cents. The **currency** is set per
 Three questions on the **Payment** tab decide which VAT each customer pays. You answer the questions; the bundle picks
 the VAT.
 
-- **What do visitors pay for?** *A ticket or place at an event or activity* (the default), *A membership, fee or other
-  service*, *Products we send*, *Products they collect* or *Something digital: a download or online access*. It decides
-  whose VAT a customer from another country pays:
+- **What do visitors pay for?** *A ticket or place at an event or activity* (the default), *An event or activity
+  attended online, live-streamed*, *A membership, fee or other service*, *Products we send*, *Products they collect* or
+  *Something digital: a download or online access*. It decides whose VAT a customer from another country pays:
 
   | Visitors pay for | A consumer from another country pays | A business from another EU country with a VAT number pays |
   |---|---|---|
   | A ticket or place, products they collect | your VAT | your VAT |
+  | An event attended online | their country's VAT, always | no VAT, the business accounts for it |
   | A membership, fee or other service | your VAT | no VAT, the business accounts for it (reverse charge) |
   | Products we send, something digital | your VAT, or their country's VAT once you are above the EU threshold | no VAT, the business accounts for it |
 
-  For a customer outside the EU, products you send and something digital carry no VAT. The EU threshold is a question
+  For a customer outside the EU, products you send, something digital and an online event carry no VAT. A live event
+  people follow online is an online event; a recording they watch later is something digital. The EU threshold is a question
   in the [Shop settings](shop-settings.md#vat), asked once a form sells products you send or something digital.
 - **Who buys?** *Consumers only* (the default), *Consumers and businesses* or *Businesses only*. With businesses, add a
   text field *Used for* the *VAT number* where it can change the VAT (a service, products you send, something digital),
@@ -310,6 +312,14 @@ the VAT.
   name or a VAT number buys as a business.
 - **Where are your customers?** *Only in my own country* (the default) or *Also in other EU countries*. With the second,
   add a *Country* field *Used for* the *Billing country*; the table above shows what it changes.
+
+**What stays yours to do.** 0% for products sent to a business in another EU country or outside the EU needs proof
+that they left the country, and sales to EU businesses go in your recapitulative statement (ICP); the bundle keeps no
+such proof. Many membership fees are exempt: set their price field to *No VAT (exempt)*.
+
+**No tax advice.** These rules follow the text of the EU VAT Directive, as the maintainers read it; no tax adviser
+reviewed them, and you stay responsible for the VAT you charge. Each rule and its source is listed in
+[ADR 027](../adr/027-vat-follows-the-place-of-supply.md). Found a mistake? Please report it.
 
 These rules cover what most forms sell. Admission to an event abroad, catering, passenger transport, services
 related to land and margin schemes follow other rules; ask your accountant, and a developer can replace the rules

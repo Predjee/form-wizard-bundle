@@ -1386,6 +1386,210 @@
         "rate": 0,
         "country": "NL"
       }
+    },
+    {
+      "case": "Virtual event, below threshold: NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: BE consumer pays BE VAT from the first euro",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2100,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: FR consumer pays FR VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "FR",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2000,
+        "country": "FR"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "rate": 0,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: BE business without a valid VAT number pays BE VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2100,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, below threshold: US consumer pays no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "US"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: NL consumer pays NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": null,
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: BE consumer pays BE VAT from the first euro",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2100,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: FR consumer pays FR VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "FR",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2000,
+        "country": "FR"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: BE business with a valid VAT number is reverse charged",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "reverse_charge",
+        "rate": 0,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: BE business without a valid VAT number pays BE VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "BE",
+      "business": true,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "other_eu_country",
+        "rate": 2100,
+        "country": "BE"
+      }
+    },
+    {
+      "case": "Virtual event, above threshold: US consumer pays no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": true,
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "US"
+      }
     }
   ],
   "profileCases": [

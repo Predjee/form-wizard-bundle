@@ -58,7 +58,7 @@ test('a VAT number is only needed where what is sold lets it change the VAT', ()
   for (const supplyKind of [undefined, 'admission', 'goods_collected']) {
     assert.deepEqual(missingRoles({ supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), [], String(supplyKind));
   }
-  for (const supplyKind of ['service', 'goods_sent', 'digital']) {
+  for (const supplyKind of ['service', 'goods_sent', 'digital', 'virtual_event']) {
     assert.deepEqual(missingRoles({ supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), ['vat_number'], supplyKind);
   }
 

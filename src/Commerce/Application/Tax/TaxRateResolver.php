@@ -19,7 +19,9 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  *   reverse charged, a business outside the EU pays none;
  * - goods sent and digital services: a customer outside the EU pays none, an EU business with a valid VAT number is
  *   reverse charged, an EU consumer abroad pays their country's rate when the seller is above the EU threshold and
- *   the seller's below it.
+ *   the seller's below it;
+ * - an event attended online: the same, but an EU consumer abroad always pays their country's rate, as no threshold
+ *   applies to it.
  *
  * @internal
  */
@@ -59,10 +61,10 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
                 $validBusiness => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
                 default => $this->atRateOf($seller, $question, TaxScheme::Domestic),
             },
-            SupplyKind::GoodsSent, SupplyKind::Digital => match (true) {
+            SupplyKind::GoodsSent, SupplyKind::Digital, SupplyKind::VirtualEvent => match (true) {
                 ! $customerInEu => $this->decision($question, 0, $customer, TaxScheme::OutsideEu),
                 $validBusiness => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
-                ! $question->sellerAboveEuThreshold => $this->atRateOf($seller, $question, TaxScheme::Domestic),
+                $question->supplyKind !== SupplyKind::VirtualEvent && ! $question->sellerAboveEuThreshold => $this->atRateOf($seller, $question, TaxScheme::Domestic),
                 default => $this->atRateOf($customer, $question, TaxScheme::OtherEuCountry)
                     ?? $this->fallBackToSeller($customer, $question),
             },

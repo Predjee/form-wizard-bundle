@@ -703,8 +703,8 @@ yiggle_hive:
         not_charged: 'Ik reken geen btw (kleineondernemersregeling of vrijgestelde organisatie)'
         check_vat_numbers: 'Controleer btw-nummers van zakelijke klanten in het EU-btw-register (VIES)'
         check_vat_numbers_info: 'Zonder deze controle hoeft een btw-nummer uit een ander EU-land alleen de juiste vorm te hebben om zonder btw te verkopen (btw verlegd). Met de controle geldt dat alleen voor nummers die de EU kent. Is het register niet bereikbaar, dan gaat de bestelling toch door, met btw, en staat erbij "Btw-nummer nog te controleren".'
-        eu_threshold: 'Verkoop je per jaar meer dan €10.000 aan producten die je opstuurt of digitale diensten aan consumenten in andere EU-landen, of ben je aangemeld voor OSS?'
-        eu_threshold_info: 'Je boekhouder weet het antwoord; Yiggle Hive telt je verkopen niet. Onder de drempel reken je je eigen btw, erboven de btw van het land van de klant.'
+        eu_threshold: 'Verkocht je dit of vorig kalenderjaar voor meer dan €10.000 aan producten die je opstuurt of digitale diensten aan consumenten in andere EU-landen, of ben je aangemeld voor OSS?'
+        eu_threshold_info: 'Gerekend zonder btw, over alle EU-landen samen; Yiggle Hive telt je verkopen niet. De drempel geldt alleen als je bedrijf in één EU-land gevestigd is. Eronder reken je je eigen btw; vanaf de verkoop die erover gaat de btw van het land van de klant. Voor online evenementen geldt de drempel nooit.'
         eu_threshold_below: 'Nee, ik reken mijn eigen btw'
         eu_threshold_above: 'Ja, ik reken de btw van het land van de klant'
       invoices:
@@ -803,6 +803,7 @@ yiggle_hive:
       supply_kind_goods_sent: 'Producten die we opsturen'
       supply_kind_goods_collected: 'Producten die ze ophalen'
       supply_kind_digital: 'Iets digitaals: een download of online toegang'
+      supply_kind_virtual_event: 'Een evenement of activiteit die online wordt gevolgd, via een livestream'
       supply_kind_invalid: 'Kies waar bezoekers voor betalen.'
       vat_number_invoice_only: 'Voor waar bezoekers hier voor betalen, verandert een btw-nummer de btw niet. Vraag het alleen als bedrijven het op hun factuur willen.'
       buyers: 'Wie koopt er?'
@@ -813,7 +814,7 @@ yiggle_hive:
       region_info: 'Met andere EU-landen voeg je een veld Land toe dat gebruikt wordt voor het factuurland. Welke btw dan geldt, volgt uit waar bezoekers voor betalen.'
       region_home_country: 'Alleen in mijn eigen land'
       region_eu: 'Ook in andere EU-landen'
-      summary: '{kind, select, service {Een dienst} goods_sent {Producten die we opsturen} goods_collected {Producten die ze ophalen} digital {Iets digitaals} other {Een kaartje of plek}} voor {buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, eu {in de EU} other {in je eigen land}}'
+      summary: '{kind, select, service {Een dienst} goods_sent {Producten die we opsturen} goods_collected {Producten die ze ophalen} digital {Iets digitaals} virtual_event {Een online evenement} other {Een kaartje of plek}} voor {buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, eu {in de EU} other {in je eigen land}}'
     invoices:
       title: 'Facturen'
       info: 'Een genummerde factuur gaat naar de klant zodra de betaling binnen is. Terugbetalingen krijgen een creditfactuur.'
