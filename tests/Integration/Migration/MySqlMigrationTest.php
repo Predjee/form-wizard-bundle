@@ -125,6 +125,7 @@ final class MySqlMigrationTest extends TestCase
                 'buyers' => 'consumers',
                 'sales_region' => 'home_country',
                 'invoice_mode' => 'off',
+                'supply_kind' => 'admission',
             ],
         ]));
 
@@ -135,10 +136,10 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * A development database that ran the 0.6 migration before ADR 025 still holds the old payment modes; running
-     * the migration again (UPGRADE.md) moves only those.
+     * A development database that ran the 0.6 migration before ADR 025 and ADR 027 still holds the old payment modes
+     * and lacks the supply kind columns; running the migration again (UPGRADE.md) adds only those.
      */
-    public function testDatabaseOnAnEarlier06BuildOnlyGetsThePaymentModes(): void
+    public function testDatabaseOnAnEarlier06BuildOnlyGetsTheLaterSteps(): void
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         $oldModes = $this->keyValue('SELECT form_uuid, payment_mode FROM fw_form_payment_settings ORDER BY form_uuid');
@@ -153,6 +154,13 @@ final class MySqlMigrationTest extends TestCase
                 'form_uuid' => $form,
             ]);
         }
+        foreach ([
+            'hive_form_payment_settings' => 'supply_kind',
+            'hive_shop_settings' => 'above_eu_threshold',
+            'hive_order_lines' => 'supply_kind',
+        ] as $table => $column) {
+            $this->connection->executeStatement(\sprintf('ALTER TABLE %s DROP COLUMN %s', $table, $column));
+        }
         $tables = MigrationDatabase::bundleTables($this->connection);
         $before = MigrationDatabase::rows($this->connection, $tables);
 
@@ -164,6 +172,7 @@ final class MySqlMigrationTest extends TestCase
         self::assertContains('offline', $newModes);
         self::assertContains('online', $newModes);
         $after = MigrationDatabase::rows($this->connection, $tables);
+        self::assertSame(['admission'], array_values(array_unique(array_column($after['hive_form_payment_settings'], 'supply_kind'))));
         unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings']);
         self::assertSame($before, $after);
         self::assertSame([], $this->schemaDiff());

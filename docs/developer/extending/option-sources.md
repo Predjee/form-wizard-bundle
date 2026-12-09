@@ -12,8 +12,9 @@ change. Conditions, the export, mails and the order summary see them like option
 |-------------|------|
 | `Form\Application\OptionSource\OptionSourceInterface` | Implement it for your source. |
 | `Form\Application\OptionSource\AsOptionSource` | Registers the class under a key: `#[AsOptionSource('workshops')]`. |
-| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in cents, tax category, item reference. |
+| `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in cents, tax category, item reference, supply kind. |
 | `Shared\Domain\Tax\TaxCategory` | The option's VAT category; `null` uses the field's VAT setting. |
+| `Shared\Domain\Tax\SupplyKind` | What the option sells, which decides whose VAT applies abroad ([tax](tax.md)); `null` uses the form's. |
 
 `bin/console make:wizard-option-source` writes a skeleton.
 

@@ -64,6 +64,11 @@ class ShopSettings
     ])]
     private bool $checkVatNumbers = false;
 
+    #[ORM\Column(name: 'above_eu_threshold', type: 'boolean', options: [
+        'default' => false,
+    ])]
+    private bool $aboveEuThreshold = false;
+
     #[ORM\Column(name: 'invoice_prefix', type: 'string', length: 12)]
     private string $invoicePrefix = '';
 
@@ -202,6 +207,20 @@ class ShopSettings
     public function changeVatNumberCheck(bool $checkVatNumbers): void
     {
         $this->checkVatNumbers = $checkVatNumbers;
+    }
+
+    /**
+     * The seller's answer to the EU threshold (ADR 027): above EUR 10,000 a year in goods sent and digital services
+     * to consumers in other EU countries, or registered for OSS.
+     */
+    public function isAboveEuThreshold(): bool
+    {
+        return $this->aboveEuThreshold;
+    }
+
+    public function changeEuThreshold(bool $aboveEuThreshold): void
+    {
+        $this->aboveEuThreshold = $aboveEuThreshold;
     }
 
     public function getInvoiceNumberFormat(): InvoiceNumberFormat

@@ -6,26 +6,38 @@
 | `@api` type | Role |
 |-------------|------|
 | `Commerce\Application\Tax\TaxRateResolverInterface` | Decides the VAT on one price. Implement it to replace the rules. |
-| `Commerce\Application\Tax\TaxQuestion` | What the decision depends on: category, seller country and VAT status, customer country and type, date. |
-| `Commerce\Application\Tax\SellerTaxProfileInterface` | The seller's country and whether they charge VAT. |
+| `Commerce\Application\Tax\TaxQuestion` | What the decision depends on: category, what is sold, seller country, VAT status and EU threshold, customer country and type, date. |
+| `Commerce\Application\Tax\SellerTaxProfileInterface` | The seller's country, whether they charge VAT, and whether they are above the EU threshold. |
 | `Shared\Domain\Tax\TaxCategory` | `standard`, `reduced`, `reduced_2`, `zero`, `exempt`: what an editor picks on a price field. |
-| `Shared\Domain\Tax\TaxDecision` | The outcome, stored on every order line: category, rate in basis points, country, scheme. |
+| `Shared\Domain\Tax\SupplyKind` | `admission`, `service`, `goods_sent`, `goods_collected`, `digital`: what is sold, which decides whose VAT applies abroad. |
+| `Shared\Domain\Tax\TaxDecision` | The outcome, stored on every order line: category, rate in basis points, country, scheme, what was sold. |
 | `Shared\Domain\Tax\TaxScheme` | `domestic`, `other_eu_country`, `reverse_charge`, `exempt`, `outside_eu`. |
 
 ## How a price gets its VAT
 
 An editor picks a category on the price field, never a rate ([ADR 019](../../adr/019-order-in-core-shop-in-bridge-product-in-pim.md),
-[ADR 021](../../adr/021-shop-settings-and-tax-rates.md)). While the price is calculated, the resolver turns the
-category into a decision. The default rules, in order:
+[ADR 021](../../adr/021-shop-settings-and-tax-rates.md)). What is sold, the *supply kind*, decides whose VAT applies
+to a customer abroad ([ADR 027](../../adr/027-vat-follows-the-place-of-supply.md)): a form has one
+(`PaymentSettings::getSupplyKind()`, `admission` by default), and a source line or source option may give its own.
+While the price is calculated, the resolver turns the category into a decision:
 
 1. A seller who does not charge VAT, or an `exempt` price: `exempt`, 0%.
 2. A customer in the seller's country, or no customer country: `domestic`, the seller's rate.
-3. A customer outside the EU: `outside_eu`, 0%.
-4. A business with a valid VAT number in another EU country: `reverse_charge`, 0%.
-5. Anyone else in another EU country: `other_eu_country`, that country's rate.
+3. Otherwise by supply kind:
+
+| Supply kind | Consumer abroad | Business with a valid EU VAT number | Customer outside the EU |
+|---|---|---|---|
+| `admission`, `goods_collected` | `domestic`, seller's rate | `domestic`, seller's rate | `domestic`, seller's rate |
+| `service` | `domestic`, seller's rate | `reverse_charge`, 0% | consumer `domestic`, business `outside_eu` 0% |
+| `goods_sent`, `digital` | above the EU threshold `other_eu_country`, their rate; below it `domestic` | `reverse_charge`, 0% | `outside_eu`, 0% |
+
+The EU threshold is the seller's answer in the shop settings (`SellerTaxProfileInterface::isAboveEuThreshold()`): more
+than EUR 10,000 a year in goods sent and digital services to consumers in other EU countries, or registered for OSS.
+The bundle does not count it. Admission to an event abroad, catering, passenger transport, services related to land
+and margin schemes are not covered; replace the resolver for those.
 
 A customer country that is not a two-letter code, or an EU country without a rate for the category, falls back to the
-seller's rate and logs a warning. A seller country without a rate logs an error and charges 0%.
+seller's rate and logs a warning. Order lines placed before 0.6 have no supply kind (`TaxDecision::$supplyKind` is null). A seller country without a rate logs an error and charges 0%.
 
 The decision is stored on the order line (`OrderLine::getTaxDecision()`), so a later rate change never alters an order.
 The rounding is the same for every decision: per line, half up to whole cents.

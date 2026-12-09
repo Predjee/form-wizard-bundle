@@ -27,6 +27,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
@@ -115,8 +116,8 @@ final class OrderLinesTest extends TestCase
             'shirt' => '1',
         ]));
 
-        $standard = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic);
-        $reduced = new TaxDecision(TaxCategory::Reduced, 900, 'NL', TaxScheme::Domestic);
+        $standard = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic, SupplyKind::Admission);
+        $reduced = new TaxDecision(TaxCategory::Reduced, 900, 'NL', TaxScheme::Domestic, SupplyKind::Admission);
         foreach ([[$standard, 1210, true], [$standard, 1000, true], [$reduced, 1250, false]] as $index => [$rate, $price, $includesVat]) {
             $expected = VatPart::forLine($rate, $price, $includesVat);
             self::assertSame([$expected->grossCents, $expected->vatCents, $expected->netCents()], [$lines[$index]->getGrossCents(), $lines[$index]->getTaxCents(), $lines[$index]->getNetCents()]);

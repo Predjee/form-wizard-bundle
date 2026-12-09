@@ -15,7 +15,6 @@ use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
 use Yiggle\Hive\Commerce\Application\Tax\TaxQuestion;
 use Yiggle\Hive\Commerce\Application\Tax\TaxRateResolver;
 use Yiggle\Hive\Commerce\Application\Tax\TaxRateResolverInterface;
-use Yiggle\Hive\Commerce\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
@@ -32,6 +31,7 @@ use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Types;
 
@@ -67,7 +67,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $lines = [];
         $settings = $this->paymentSettings?->settingsFor($form) ?? new PaymentSettings();
         $totalCents = $this->eurosToCents($settings->getFixedAmount());
-        $customer = $this->customers->read($form, $settings, $submittedData);
+        $buyer = new TaxBuyer($this->customers->read($form, $settings, $submittedData), $settings->getSupplyKind());
 
         if ($totalCents > 0) {
             $lines[] = new ReceiptLine($form->getTitle(), $totalCents);
@@ -94,7 +94,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                 $value = $stepData[$fieldName] ?? null;
 
                 if ($this->isEmptyValue($value)) {
-                    $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $customer);
+                    $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $buyer);
                     continue;
                 }
 
@@ -109,16 +109,16 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                         groupValue: $value,
                         lines: $lines,
                         totalCents: $totalCents,
-                        customer: $customer,
+                        buyer: $buyer,
                         sourceField: $field->getUuid(),
                     );
 
-                    $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $customer, $groupKey, $groupTitle);
+                    $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $buyer, $groupKey, $groupTitle);
                     continue;
                 }
 
                 if (! $this->registry->has($typeKey)) {
-                    $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $customer);
+                    $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $buyer);
                     continue;
                 }
 
@@ -129,7 +129,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                     fallbackLabel: $fallback,
                     lines: $lines,
                     totalCents: $totalCents,
-                    customer: $customer,
+                    buyer: $buyer,
                     groupKey: null,
                     groupTitle: null,
                     itemTitle: null,
@@ -137,11 +137,11 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                     sourceKey: null,
                 );
 
-                $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $customer);
+                $this->addBasePrice($stepField, $config, $fallback, $lines, $totalCents, $buyer);
             }
         }
 
-        $this->addSourceLines($form, $settings->getCurrency(), $lines, $totalCents, $customer);
+        $this->addSourceLines($form, $settings->getCurrency(), $lines, $totalCents, $buyer);
 
         $discount = $this->discounts->resolve($form, $submittedData);
         $discountCents = $discount?->amountFor($totalCents) ?? 0;
@@ -167,7 +167,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         mixed $groupValue,
         array &$lines,
         int &$totalCents,
-        CustomerTaxProfile $customer,
+        TaxBuyer $buyer,
         string $sourceField,
     ): void {
         if (! is_array($groupValue)) {
@@ -220,7 +220,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                         groupValue: $subValue,
                         lines: $lines,
                         totalCents: $totalCents,
-                        customer: $customer,
+                        buyer: $buyer,
                         sourceField: $sourceField,
                     );
                     continue;
@@ -239,7 +239,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                     fallbackLabel: $fallbackLabel,
                     lines: $lines,
                     totalCents: $totalCents,
-                    customer: $customer,
+                    buyer: $buyer,
                     groupKey: $groupKey,
                     groupTitle: $groupTitle,
                     itemTitle: $itemTitle,
@@ -261,7 +261,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         string $fallbackLabel,
         array &$lines,
         int &$totalCents,
-        CustomerTaxProfile $customer,
+        TaxBuyer $buyer,
         ?string $groupKey,
         ?string $groupTitle,
         ?string $itemTitle,
@@ -283,7 +283,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             if ($cents <= 0) {
                 continue;
             }
-            [$gross, $vatParts, $includesVat] = $this->withVat($cents, $config, $customer, $item->taxCategory);
+            [$gross, $vatParts, $includesVat] = $this->withVat($cents, $config, $buyer, $item->taxCategory, $item->supplyKind);
             $totalCents += $gross;
 
             $lines[] = new ReceiptLine(
@@ -314,7 +314,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         string $fallback,
         array &$lines,
         int &$totalCents,
-        CustomerTaxProfile $customer,
+        TaxBuyer $buyer,
         ?string $groupKey = null,
         ?string $groupTitle = null
     ): void {
@@ -322,7 +322,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $baseCents = $this->eurosToCents($base);
 
         if ($baseCents > 0) {
-            [$gross, $vatParts, $includesVat] = $this->withVat($baseCents, $config, $customer);
+            [$gross, $vatParts, $includesVat] = $this->withVat($baseCents, $config, $buyer);
             $totalCents += $gross;
 
             $label = (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback);
@@ -345,11 +345,11 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
      *
      * @param list<ReceiptLine> $lines
      */
-    private function addSourceLines(WizardFormInterface $form, string $currency, array &$lines, int &$totalCents, CustomerTaxProfile $customer): void
+    private function addSourceLines(WizardFormInterface $form, string $currency, array &$lines, int &$totalCents, TaxBuyer $buyer): void
     {
         foreach ($this->lineSources->linesFor($form, $currency) as $key => $sourceLines) {
             foreach ($sourceLines as $line) {
-                [$gross, $vatParts, $includesVat] = $this->withVat($line->totalCents(), [], $customer, $line->taxCategory);
+                [$gross, $vatParts, $includesVat] = $this->withVat($line->totalCents(), [], $buyer, $line->taxCategory, $line->supplyKind);
                 $totalCents += $gross;
 
                 $lines[] = new ReceiptLine(
@@ -369,12 +369,13 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
 
     /**
      * The amount the customer pays for a price, the VAT in it when the field has a rate, and whether the entered
-     * price already includes that VAT. An item's own tax category comes before the field's.
+     * price already includes that VAT. An item's own tax category comes before the field's, its own supply kind before
+     * the form's.
      *
      * @param Config $config
      * @return array{0: int, 1: list<VatPart>, 2: bool}
      */
-    private function withVat(int $cents, array $config, CustomerTaxProfile $customer, ?TaxCategory $itemCategory = null): array
+    private function withVat(int $cents, array $config, TaxBuyer $buyer, ?TaxCategory $itemCategory = null, ?SupplyKind $itemSupplyKind = null): array
     {
         $category = $itemCategory ?? TaxCategory::fromConfig($config['vatRate'] ?? null);
         if ($category === null) {
@@ -387,9 +388,11 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             sellerCountry: $this->seller->getCountry(),
             date: $this->clock->now(),
             sellerChargesVat: $this->seller->chargesVat(),
-            customerCountry: $customer->country,
-            business: $customer->business,
-            validVatNumber: $customer->hasValidVatNumber(),
+            customerCountry: $buyer->customer->country,
+            business: $buyer->customer->business,
+            validVatNumber: $buyer->customer->hasValidVatNumber(),
+            supplyKind: $itemSupplyKind ?? $buyer->supplyKind,
+            sellerAboveEuThreshold: $this->seller->isAboveEuThreshold(),
         ));
         $part = VatPart::forLine($decision, $cents, $includesVat);
 

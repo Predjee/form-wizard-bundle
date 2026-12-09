@@ -6,11 +6,13 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -141,10 +143,18 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertSame(['businesses', 'eu'], [$this->json()['buyers'] ?? null, $this->json()['salesRegion'] ?? null]);
 
-        $warnings = array_values(array_filter(
-            $this->overview($id)['warnings'],
-            static fn (array $warning): bool => str_starts_with((string) $warning['key'], self::WARNING . 'missing_role.'),
-        ));
+        // A ticket form, the default: a VAT number never changes its VAT (ADR 027), so only the country is missing.
+        self::assertSame([self::WARNING . 'missing_role.billing_country'], array_column($this->missingRoles($id), 'key'));
+
+        $payment = $this->em->getRepository(FormPaymentSettings::class)->findOneBy([
+            'form' => $this->em->find(WizardForm::class, $id),
+        ]);
+        self::assertInstanceOf(FormPaymentSettings::class, $payment);
+        $payment->change($payment->getSettings()->withSupplyKind(SupplyKind::Service));
+        $this->em->flush();
+        $this->em->clear();
+
+        $warnings = $this->missingRoles($id);
         self::assertSame([self::WARNING . 'missing_role.vat_number', self::WARNING . 'missing_role.billing_country'], array_column($warnings, 'key'));
         self::assertSame(['steps', 'steps'], array_column($warnings, 'tab'));
     }
@@ -164,6 +174,17 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/00000000-0000-0000-0000-000000000000/overview');
 
         self::assertResponseStatusCodeSame(404);
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function missingRoles(string $id): array
+    {
+        return array_values(array_filter(
+            $this->overview($id)['warnings'],
+            static fn (array $warning): bool => str_starts_with((string) $warning['key'], self::WARNING . 'missing_role.'),
+        ));
     }
 
     /**

@@ -33,4 +33,10 @@ final readonly class StoredSellerTaxProfile implements SellerTaxProfileInterface
     {
         return $this->settings->find()?->chargesVat() ?? $this->fallback->chargesVat();
     }
+
+    #[\Override]
+    public function isAboveEuThreshold(): bool
+    {
+        return $this->settings->find()?->isAboveEuThreshold() ?? $this->fallback->isAboveEuThreshold();
+    }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 
 /**
  * Whether and how a form takes payment: mode, provider, currency, fixed amount, discount codes, receipt, who buys
@@ -50,6 +51,10 @@ final class PaymentSettings
             'default' => 'off',
         ])]
         private InvoiceMode $invoiceMode = InvoiceMode::Off,
+        #[ORM\Column(name: 'supply_kind', length: 20, enumType: SupplyKind::class, options: [
+            'default' => 'admission',
+        ])]
+        private SupplyKind $supplyKind = SupplyKind::Admission,
     ) {
         $this->currency = self::currency($currency);
         $this->fixedAmount = self::amount($fixedAmount);
@@ -169,6 +174,22 @@ final class PaymentSettings
     {
         $clone = clone $this;
         $clone->salesRegion = $salesRegion;
+
+        return $clone;
+    }
+
+    /**
+     * What visitors pay for, which decides whose VAT applies to a customer abroad (ADR 027).
+     */
+    public function getSupplyKind(): SupplyKind
+    {
+        return $this->supplyKind;
+    }
+
+    public function withSupplyKind(SupplyKind $supplyKind): self
+    {
+        $clone = clone $this;
+        $clone->supplyKind = $supplyKind;
 
         return $clone;
     }

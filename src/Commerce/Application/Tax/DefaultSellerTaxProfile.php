@@ -22,4 +22,10 @@ final readonly class DefaultSellerTaxProfile implements SellerTaxProfileInterfac
     {
         return true;
     }
+
+    #[\Override]
+    public function isAboveEuThreshold(): bool
+    {
+        return false;
+    }
 }

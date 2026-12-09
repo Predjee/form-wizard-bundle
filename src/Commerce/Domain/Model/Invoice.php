@@ -26,7 +26,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  *     chargesVat: bool,
  * }
  * @phpstan-type Customer array{country: ?string, business: bool, companyName: ?string, vatNumber: ?string}
- * @phpstan-type Tax array{category: string, rateBasisPoints: int, country: string, scheme: string}
+ * @phpstan-type Tax array{category: string, rateBasisPoints: int, country: string, scheme: string, supplyKind?: string|null}
  * @phpstan-type Line array{
  *     kind: string,
  *     label: string,
@@ -337,6 +337,7 @@ class Invoice
                 'rateBasisPoints' => $tax->rateBasisPoints,
                 'country' => $tax->country,
                 'scheme' => $tax->scheme->value,
+                'supplyKind' => $tax->supplyKind?->value,
             ],
         ];
     }

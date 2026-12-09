@@ -8,7 +8,7 @@ namespace Yiggle\Hive\Form\Domain\Model;
  * Typed read access to a field's configuration as the Sulu admin stores it. Every getter tolerates missing
  * keys and wrong types (the JSON is edited by people), so handlers never repeat `$config['x'] ?? …` casts.
  *
- * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceCents: int|null, taxCategory: string|null, itemReference: string|null}
+ * @phpstan-type Option array{label: string, value: string, price: mixed, capacity: mixed, conditions: mixed, priceCents: int|null, taxCategory: string|null, supplyKind: string|null, itemReference: string|null}
  *
  * @internal
  */
@@ -96,7 +96,7 @@ final readonly class FieldConfig
 
     /**
      * Options of a choice field, without entries that have no label or value. Options from an option source also
-     * carry their price in cents, tax category and item reference.
+     * carry their price in cents, tax category, supply kind and item reference.
      *
      * @return list<Option>
      */
@@ -113,6 +113,7 @@ final readonly class FieldConfig
                     'conditions' => $option['conditions'] ?? null,
                     'priceCents' => \is_int($option['priceCents'] ?? null) && $option['priceCents'] >= 0 ? $option['priceCents'] : null,
                     'taxCategory' => \is_string($option['taxCategory'] ?? null) ? $option['taxCategory'] : null,
+                    'supplyKind' => \is_string($option['supplyKind'] ?? null) ? $option['supplyKind'] : null,
                     'itemReference' => \is_string($option['itemReference'] ?? null) ? $option['itemReference'] : null,
                 ];
             }

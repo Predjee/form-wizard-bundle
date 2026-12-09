@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\OptionSource;
 
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
@@ -23,6 +24,7 @@ final readonly class SourceOption
         public int $unitCents = 0,
         public ?TaxCategory $taxCategory = null,
         public ?string $itemReference = null,
+        public ?SupplyKind $supplyKind = null,
     ) {
         foreach ([
             'value' => $value,

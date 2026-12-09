@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * The VAT applied to one price: its category, the rate in basis points (2100 is 21%), the country whose rate applies
- * and the scheme. It is decided once and stored on the order line, so a later rate change never alters it.
+ * The VAT applied to one price: its category, the rate in basis points (2100 is 21%), the country whose rate applies,
+ * the scheme and what was sold (ADR 027; null on a decision made before 0.6 knew it). It is decided once and stored
+ * on the order line, so a later rate change never alters it.
  *
  * @api
  */
@@ -17,6 +18,7 @@ final readonly class TaxDecision
         public int $rateBasisPoints,
         public string $country,
         public TaxScheme $scheme,
+        public ?SupplyKind $supplyKind = null,
     ) {
         if ($rateBasisPoints < 0 || $rateBasisPoints > 10000) {
             throw new \InvalidArgumentException('A VAT rate lies between 0 and 100%.');
@@ -40,7 +42,7 @@ final readonly class TaxDecision
     }
 
     /**
-     * Two decisions with the same key are one row of a VAT breakdown.
+     * Two decisions with the same key are one row of a VAT breakdown; what was sold does not split a row.
      */
     public function key(): string
     {

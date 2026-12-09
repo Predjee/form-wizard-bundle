@@ -408,6 +408,32 @@ final class Version20261215120000 extends AbstractMigration
     ];
 
     /**
+     * @var array<string, array<non-empty-string, ColumnSpec>>
+     */
+    private const array SUPPLY_KIND_COLUMNS = [
+        'form_payment_settings' => [
+            'supply_kind' => [
+                Types::STRING, [
+                    'length' => 20,
+                    'default' => 'admission',
+                ]],
+        ],
+        'shop_settings' => [
+            'above_eu_threshold' => [
+                Types::BOOLEAN, [
+                    'default' => false,
+                ]],
+        ],
+        'order_lines' => [
+            'supply_kind' => [
+                Types::STRING, [
+                    'length' => 20,
+                    'notnull' => false,
+                ]],
+        ],
+    ];
+
+    /**
      * @var array<non-empty-string, ColumnSpec>
      */
     private const array VAT_CHECK_SHOP_COLUMNS = [
@@ -746,8 +772,10 @@ final class Version20261215120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         if ($schema->hasTable('hive_forms')) {
-            // A database that ran an earlier 0.6 build only needs the payment modes of ADR 025.
-            $this->skipIf(! $this->paymentModes('hive_form_payment_settings'), 'The database is already on 0.6.');
+            // A database that ran an earlier 0.6 build only needs the steps added since: ADR 025 and ADR 027.
+            $movedModes = $this->paymentModes('hive_form_payment_settings');
+            $addedSupplyKinds = $this->supplyKinds($schema, 'hive_') !== $schema;
+            $this->skipIf(! $movedModes && ! $addedSupplyKinds, 'The database is already on 0.6.');
 
             return;
         }
@@ -767,6 +795,7 @@ final class Version20261215120000 extends AbstractMigration
             $this->reservations(...),
             $this->formKinds(...),
             $this->orderLineItems(...),
+            fn (Schema $schema): Schema => $this->supplyKinds($schema, 'fw_'),
         ] as $step) {
             $schema = $step($schema);
         }
@@ -965,6 +994,25 @@ final class Version20261215120000 extends AbstractMigration
             'fw_orders',
             self::BUYER_ORDER_COLUMNS,
         ));
+    }
+
+    /**
+     * What a form sells and the seller's EU threshold (ADR 027). Existing forms sell admission and existing shops are
+     * below the threshold; existing order lines keep no supply kind, because they were decided before it counted.
+     *
+     * @param 'fw_'|'hive_' $prefix
+     */
+    private function supplyKinds(Schema $schema, string $prefix): Schema
+    {
+        $to = $schema;
+        foreach (self::SUPPLY_KIND_COLUMNS as $table => $columns) {
+            $missing = array_filter($columns, static fn (string $column): bool => ! $to->getTable($prefix . $table)->hasColumn($column), \ARRAY_FILTER_USE_KEY);
+            if ($missing !== []) {
+                $to = MigrationSchema::withColumns($to, $prefix . $table, $missing);
+            }
+        }
+
+        return $to === $schema ? $schema : $this->migrateTo($schema, $to);
     }
 
     /**

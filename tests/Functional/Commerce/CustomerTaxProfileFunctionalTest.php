@@ -22,6 +22,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Commerce\FakeVatNumberRegistry;
@@ -146,6 +147,29 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     }
 
     /**
+     * Admission to an event in the seller's country: Dutch VAT for a Belgian business with a VAT number and for a
+     * consumer abroad alike, never reverse charged (ADR 027).
+     */
+    public function testATicketFormChargesTheSellersVatToABusinessAbroad(): void
+    {
+        $this->wizard(Buyers::ConsumersAndBusinesses, supplyKind: SupplyKind::Admission);
+
+        $this->post([
+            'country' => 'BE',
+            'company' => 'Acme BV',
+            'vat' => 'BE0123456789',
+        ]);
+
+        $order = $this->onlyOrder();
+        self::assertSame([
+            ['domestic', 2100, 'NL', 2178, 378],
+            ['domestic', 900, 'NL', 327, 27],
+        ], self::taxes($order));
+        self::assertSame(SupplyKind::Admission, $order->getLines()[0]->getTaxDecision()?->supplyKind);
+        self::assertSame('BE0123456789', $order->getCustomer()->vatNumber);
+    }
+
+    /**
      * @return list<array{string|null, int|null, string|null, int, int}>
      */
     private static function taxes(Order $order): array
@@ -206,17 +230,23 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         return $order;
     }
 
-    private function wizard(Buyers $buyers, bool $checkVatNumbers = false): void
+    /**
+     * Products sent by a seller above the EU threshold unless a test says otherwise: the sale where the customer's
+     * country and VAT number decide the VAT (ADR 027).
+     */
+    private function wizard(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent): void
     {
         $this->client->disableReboot();
         $shop = new ShopSettings();
         $shop->changeVatNumberCheck($checkVatNumbers);
+        $shop->changeEuThreshold(true);
         $this->em->persist($shop);
         $wizard = new WizardForm('tickets');
         $wizard->setTitle('Tickets');
         $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
             ->withBuyers($buyers)
-            ->withSalesRegion(SalesRegion::EuropeanUnion);
+            ->withSalesRegion(SalesRegion::EuropeanUnion)
+            ->withSupplyKind($supplyKind);
         $this->em->persist(new FormPaymentSettings($wizard, $settings));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new WizardStep('only');

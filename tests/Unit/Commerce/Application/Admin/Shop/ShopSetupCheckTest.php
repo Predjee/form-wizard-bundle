@@ -20,6 +20,7 @@ use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Shop\Iban;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
 
@@ -85,7 +86,7 @@ final class ShopSetupCheckTest extends TestCase
 
     public function testAFormWithoutVatOnItsPricesHasNoVatIssues(): void
     {
-        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::EuropeanUnion);
+        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::EuropeanUnion)->withSupplyKind(SupplyKind::Service);
 
         self::assertSame([], $this->check([], $this->complete())->issues($form, []));
     }
@@ -178,11 +179,12 @@ final class ShopSetupCheckTest extends TestCase
     public function testAFormSellingToEuBusinessesAsksForTheVatNumberCheck(): void
     {
         $settings = $this->complete();
-        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::EuropeanUnion);
+        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::EuropeanUnion)->withSupplyKind(SupplyKind::Service);
 
         self::assertContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form));
         self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withSalesRegion(SalesRegion::HomeCountry)));
         self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withBuyers(Buyers::Consumers)));
+        self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withSupplyKind(SupplyKind::Admission)));
 
         $settings->changeVatNumberCheck(true);
         self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form));

@@ -127,6 +127,7 @@ final class FieldConfigTest extends TestCase
                 'conditions' => null,
                 'priceCents' => null,
                 'taxCategory' => null,
+                'supplyKind' => null,
                 'itemReference' => null,
             ],
             [
@@ -137,6 +138,7 @@ final class FieldConfigTest extends TestCase
                 'conditions' => [],
                 'priceCents' => null,
                 'taxCategory' => null,
+                'supplyKind' => null,
                 'itemReference' => null,
             ],
         ], $config->options());

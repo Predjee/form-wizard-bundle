@@ -79,6 +79,7 @@ final class OptionSourceRegistry implements ResetInterface
             'price' => \sprintf('%d.%02d', intdiv($option->unitCents, 100), $option->unitCents % 100),
             'priceCents' => $option->unitCents,
             'taxCategory' => $option->taxCategory?->value,
+            'supplyKind' => $option->supplyKind?->value,
             'itemReference' => $option->itemReference,
         ], $this->options($key)));
     }

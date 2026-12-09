@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Commerce\Application\Tax;
 
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * Everything a tax decision depends on. Countries are ISO 3166 alpha-2 codes; a null customer country means the
- * customer buys in the seller's country.
+ * customer buys in the seller's country. `sellerAboveEuThreshold` is the seller's answer to the EU threshold of
+ * EUR 10,000 a year in goods sent and digital services to consumers abroad, or their OSS registration (ADR 027).
  *
  * @api
  */
@@ -22,6 +24,8 @@ final readonly class TaxQuestion
         public ?string $customerCountry = null,
         public bool $business = false,
         public bool $validVatNumber = false,
+        public SupplyKind $supplyKind = SupplyKind::Admission,
+        public bool $sellerAboveEuThreshold = false,
     ) {
     }
 }

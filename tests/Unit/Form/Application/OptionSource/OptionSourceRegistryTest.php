@@ -37,6 +37,7 @@ final class OptionSourceRegistryTest extends TestCase
             'price' => '25.00',
             'priceCents' => 2500,
             'taxCategory' => 'reduced',
+            'supplyKind' => null,
             'itemReference' => 'workshop:morning',
         ], [
             'label' => 'Evening session',
@@ -44,6 +45,7 @@ final class OptionSourceRegistryTest extends TestCase
             'price' => '30.00',
             'priceCents' => 3000,
             'taxCategory' => null,
+            'supplyKind' => null,
             'itemReference' => 'workshop:evening',
         ]], $field->getConfig()['options']);
         self::assertSame('workshops', $field->getConfig()['optionSource']);

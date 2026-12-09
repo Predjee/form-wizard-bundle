@@ -18,4 +18,10 @@ interface SellerTaxProfileInterface
     public function getCountry(): string;
 
     public function chargesVat(): bool;
+
+    /**
+     * Above the EU threshold of EUR 10,000 a year in goods sent and digital services to consumers in other EU
+     * countries, or registered for OSS: those consumers then pay their own country's VAT (ADR 027).
+     */
+    public function isAboveEuThreshold(): bool;
 }

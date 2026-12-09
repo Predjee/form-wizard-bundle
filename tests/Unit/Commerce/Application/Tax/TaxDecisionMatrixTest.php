@@ -27,8 +27,10 @@ use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tests\Support\Commerce\FakeVatNumberRegistry;
+use Yiggle\Hive\Tests\Support\Commerce\FixedSellerTaxProfile;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryShopSettings;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
@@ -39,8 +41,8 @@ use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
  * earlier, from the Payment tab answers and the answers to the role fields, through the price calculator, with a
  * faked EU VAT register when the case sets `vies`.
  *
- * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
- * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
+ * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, supplyKind: string, sellerAboveEuThreshold: bool, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
+ * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, supplyKind: string, sellerAboveEuThreshold: bool, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
  * @phpstan-type Matrix array{administratorRates: list<array{country: string, category: string, rate: int, validFrom: string}>, cases: list<TaxCase>, profileCases: list<ProfileCase>}
  */
 final class TaxDecisionMatrixTest extends TestCase
@@ -71,6 +73,8 @@ final class TaxDecisionMatrixTest extends TestCase
             customerCountry: $case['customer'],
             business: $case['business'],
             validVatNumber: $case['validVatNumber'],
+            supplyKind: SupplyKind::from($case['supplyKind']),
+            sellerAboveEuThreshold: $case['sellerAboveEuThreshold'],
         ));
 
         self::assertSame(
@@ -123,12 +127,14 @@ final class TaxDecisionMatrixTest extends TestCase
         }
         $settings = new PaymentSettings()
             ->withBuyers(Buyers::from($case['buyers']))
-            ->withSalesRegion(SalesRegion::from($case['salesRegion']));
+            ->withSalesRegion(SalesRegion::from($case['salesRegion']))
+            ->withSupplyKind(SupplyKind::from($case['supplyKind']));
         $calculator = new PriceCalculator(
             new WizardFieldTypeRegistry(new ServiceLocator([])),
             new ConditionEvaluator(),
             paymentSettings: InMemoryFormPaymentSettings::with($form, $settings),
             taxRates: self::resolver(),
+            seller: new FixedSellerTaxProfile('NL', aboveEuThreshold: $case['sellerAboveEuThreshold']),
             clock: new MockClock($case['date'] . ' 14:30'),
             customers: self::customers($case['vies'] ?? null, $case['answers']['vatNumber']),
         );
@@ -161,7 +167,7 @@ final class TaxDecisionMatrixTest extends TestCase
     public function testMissingDestinationRateFallsBackWithAWarning(): void
     {
         $logger = self::logger();
-        $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::SecondReduced, 'BE', new \DateTimeImmutable('2026-12-04'), customerCountry: 'DE'));
+        $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::SecondReduced, 'BE', new \DateTimeImmutable('2026-12-04'), customerCountry: 'DE', supplyKind: SupplyKind::GoodsSent, sellerAboveEuThreshold: true));
 
         self::assertSame([600, 'BE'], [$decision->rateBasisPoints, $decision->country]);
         self::assertSame(['warning'], $logger->levels);

@@ -69,7 +69,8 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
     private function missingRoles(WizardFormInterface $form, PaymentSettings $settings): array
     {
         $needed = [];
-        if ($settings->getBuyers()->includesBusinesses()) {
+        // For admission and goods collected a VAT number never changes the VAT (ADR 027), so it is not needed.
+        if ($settings->getBuyers()->includesBusinesses() && $settings->getSupplyKind()->dependsOnVatNumber()) {
             $needed[] = FieldRole::VatNumber;
         }
         if ($settings->getSalesRegion() === SalesRegion::EuropeanUnion) {

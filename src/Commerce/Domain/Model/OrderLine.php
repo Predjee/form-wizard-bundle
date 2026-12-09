@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Shared\Domain\Money\Money;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
@@ -45,6 +46,9 @@ class OrderLine
 
     #[ORM\Column(name: 'tax_scheme', type: 'string', length: 20, nullable: true, enumType: TaxScheme::class)]
     private ?TaxScheme $taxScheme;
+
+    #[ORM\Column(name: 'supply_kind', type: 'string', length: 20, nullable: true, enumType: SupplyKind::class)]
+    private ?SupplyKind $supplyKind;
 
     /**
      * @internal lines are created from a receipt when an order is placed
@@ -96,6 +100,7 @@ class OrderLine
         $this->taxRateBasisPoints = $tax?->rateBasisPoints;
         $this->taxCountry = $tax?->country;
         $this->taxScheme = $tax?->scheme;
+        $this->supplyKind = $tax?->supplyKind;
     }
 
     /**
@@ -221,7 +226,7 @@ class OrderLine
             return null;
         }
 
-        return new TaxDecision($this->taxCategory, $this->taxRateBasisPoints, $this->taxCountry, $this->taxScheme);
+        return new TaxDecision($this->taxCategory, $this->taxRateBasisPoints, $this->taxCountry, $this->taxScheme, $this->supplyKind);
     }
 
     /**

@@ -17,6 +17,7 @@ use Yiggle\Hive\Form\Domain\FieldType\PriceItem;
 use Yiggle\Hive\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
@@ -202,7 +203,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractWizardFieldTypeHandl
         foreach (FieldConfig::of($config)->options() as $option) {
             $cents = $option['priceCents'] ?? $this->eurosToCents($option['price'] ?? 0);
             if ($cents > 0 && in_array($option['value'], $selected, true)) {
-                $items[] = new PriceItem(1, $cents, $option['value'], $option['label'], TaxCategory::fromConfig($option['taxCategory']));
+                $items[] = new PriceItem(1, $cents, $option['value'], $option['label'], TaxCategory::fromConfig($option['taxCategory']), SupplyKind::tryFrom($option['supplyKind'] ?? ''));
             }
         }
 
