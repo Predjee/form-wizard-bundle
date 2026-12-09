@@ -106,6 +106,55 @@ final class FormAdmin extends Admin
             return;
         }
 
+        $this->configureListViews($viewCollection);
+        $this->configureEditTabs($viewCollection);
+        $this->configureInsightsViews($viewCollection);
+        $this->configurePermissionsView($viewCollection);
+        $this->configureKindViews($viewCollection);
+    }
+
+    #[\Override]
+    public function getSecurityContexts(): array
+    {
+        return [
+            'Sulu' => [
+                FormAdminKeys::SECURITY_GROUP => [
+                    FormAdminPermissions::SECURITY_CONTEXT => [
+                        PermissionTypes::VIEW,
+                        PermissionTypes::ADD,
+                        PermissionTypes::EDIT,
+                        PermissionTypes::DELETE,
+                        PermissionTypes::SECURITY,
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Read by the admin JavaScript, also when the commerce module is off.
+     *
+     * @return array{commerceEnabled: bool}
+     */
+    #[\Override]
+    public function getConfig(): array
+    {
+        return [
+            'commerceEnabled' => $this->commerce->isEnabled(),
+        ];
+    }
+
+    #[\Override]
+    public function getConfigKey(): string
+    {
+        return 'yiggle_hive';
+    }
+
+    /**
+     * The list of forms and adding a new one.
+     */
+    private function configureListViews(ViewCollection $viewCollection): void
+    {
         // The list was a tab under this address until the discount codes got their own menu item.
         $viewCollection->add(
             $this->viewBuilderFactory
@@ -145,7 +194,13 @@ final class FormAdmin extends Admin
                 ->setEditView(FormAdminKeys::EDIT_VIEW)
                 ->setParent(FormAdminKeys::ADD_VIEW)
         );
+    }
 
+    /**
+     * The tabs of a form: settings, overview, steps and emails.
+     */
+    private function configureEditTabs(ViewCollection $viewCollection): void
+    {
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createViewBuilder(FormAdminKeys::EDIT_VIEW, '/forms/:id', 'sulu_admin.resource_tabs')
@@ -211,47 +266,6 @@ final class FormAdmin extends Admin
                 ->setOption('routerAttributesToFormMetadata', ['id'])
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
-
-        $this->configureInsightsViews($viewCollection);
-        $this->configurePermissionsView($viewCollection);
-        $this->configureKindViews($viewCollection);
-    }
-
-    #[\Override]
-    public function getSecurityContexts(): array
-    {
-        return [
-            'Sulu' => [
-                FormAdminKeys::SECURITY_GROUP => [
-                    FormAdminPermissions::SECURITY_CONTEXT => [
-                        PermissionTypes::VIEW,
-                        PermissionTypes::ADD,
-                        PermissionTypes::EDIT,
-                        PermissionTypes::DELETE,
-                        PermissionTypes::SECURITY,
-                    ],
-                ],
-            ],
-        ];
-    }
-
-    /**
-     * Read by the admin JavaScript, also when the commerce module is off.
-     *
-     * @return array{commerceEnabled: bool}
-     */
-    #[\Override]
-    public function getConfig(): array
-    {
-        return [
-            'commerceEnabled' => $this->commerce->isEnabled(),
-        ];
-    }
-
-    #[\Override]
-    public function getConfigKey(): string
-    {
-        return 'yiggle_hive';
     }
 
     /**
