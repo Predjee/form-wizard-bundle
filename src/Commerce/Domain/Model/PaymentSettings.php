@@ -179,7 +179,7 @@ final class PaymentSettings
     }
 
     /**
-     * What visitors pay for, which decides whose VAT applies to a customer abroad (ADR 027).
+     * What visitors pay for, which decides whose VAT applies to a customer abroad.
      */
     public function getSupplyKind(): SupplyKind
     {

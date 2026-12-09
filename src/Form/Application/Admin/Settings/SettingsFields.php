@@ -70,7 +70,7 @@ abstract class SettingsFields
     }
 
     /**
-     * An on/off toggle, for a switch that shows or hides the fields that depend on it (ADR 015).
+     * An on/off toggle, for a switch that shows or hides the fields that depend on it.
      */
     public function switch(string $name, string $label): SettingsField
     {

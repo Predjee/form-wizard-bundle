@@ -1,4 +1,4 @@
-// Logic of the settings document (ADR 024), free of React and Sulu so node tests cover it. A schema comes from
+// Logic of the settings document, free of React and Sulu so node tests cover it. A schema comes from
 // /admin/api/hive/settings-schema/{screen}: sections in order, each with its fields.
 
 // Fields that show something and hold no value of their own.

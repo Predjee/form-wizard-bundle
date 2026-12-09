@@ -16,7 +16,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListColumn;
 
 /**
- * The only place that turns admin lists into Sulu list metadata and field descriptors (ADR 016).
+ * The only place that turns admin lists into Sulu list metadata and field descriptors.
  *
  * @internal
  */

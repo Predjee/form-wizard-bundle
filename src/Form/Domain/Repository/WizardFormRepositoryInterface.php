@@ -28,7 +28,7 @@ interface WizardFormRepositoryInterface
     public function remove(WizardFormInterface $wizardForm): void;
 
     /*
-     * The finders below skip trashed forms (ADR 004): they serve the admin, the website and content selection.
+     * The finders below skip trashed forms: they serve the admin, the website and content selection.
      */
 
     public function findWithStructure(string $uuid): ?WizardFormInterface;

@@ -186,7 +186,7 @@ final class MigrationDatabase
     }
 
     /**
-     * Released migrations keep their old namespace (ADR 012), new ones use the new one.
+     * Released migrations keep their old namespace, new ones use the new one.
      */
     private static function className(string $file): string
     {

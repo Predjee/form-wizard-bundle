@@ -1,4 +1,4 @@
-// Settings panel of the visual form builder (ADR 014). The panel renders the field type's own Sulu form metadata,
+// Settings panel of the visual form builder. The panel renders the field type's own Sulu form metadata,
 // so custom field types are editable without builder code; this module only picks and groups its entries.
 
 export const SETTINGS_GROUPS = ['general', 'options', 'visibility', 'mail', 'advanced'];

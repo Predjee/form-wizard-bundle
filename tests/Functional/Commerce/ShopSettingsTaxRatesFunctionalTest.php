@@ -24,7 +24,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
- * The VAT rates of the shop settings and the shop setup check (ADR 021): new rates from a date, entries in
+ * The VAT rates of the shop settings and the shop setup check: new rates from a date, entries in
  * force that stay, rates outside 0–100% refused, every change logged and alerted, and the check on the overview.
  */
 final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase

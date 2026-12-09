@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * A rate an administrator set for a country and category from a date on (ADR 021). It is never changed: a correction
+ * A rate an administrator set for a country and category from a date on. It is never changed: a correction
  * is a new entry, so what applied on any past date stays known. Only an entry that has not taken effect may be removed.
  *
  * @internal

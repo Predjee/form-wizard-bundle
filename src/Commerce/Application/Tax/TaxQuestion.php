@@ -10,7 +10,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 /**
  * Everything a tax decision depends on. Countries are ISO 3166 alpha-2 codes; a null customer country means the
  * customer buys in the seller's country. `sellerAboveEuThreshold` is the seller's answer to the EU threshold of
- * EUR 10,000 a year in goods sent and digital services to consumers abroad, or their OSS registration (ADR 027).
+ * EUR 10,000 a year in goods sent and digital services to consumers abroad, or their OSS registration.
  *
  * @api
  */

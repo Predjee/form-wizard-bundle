@@ -30,7 +30,7 @@ final readonly class CommerceFeature
     }
 
     /**
-     * True when the form has prices (ADR 025). Without commerce no form costs money.
+     * True when the form has prices. Without commerce no form costs money.
      */
     public function costsMoney(WizardFormInterface $form): bool
     {

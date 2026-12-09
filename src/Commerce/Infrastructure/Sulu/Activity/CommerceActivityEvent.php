@@ -8,8 +8,8 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 
 /**
- * An admin change to a discount code or series, written to Sulu's activity log (ADR 004). Not a bundle domain event
- * (ADR 002): it is collected by the admin message handlers and dispatched by Sulu after the flush.
+ * An admin change to a discount code or series, written to Sulu's activity log. Not a bundle domain event:
+ * it is collected by the admin message handlers and dispatched by Sulu after the flush.
  *
  * @internal
  */

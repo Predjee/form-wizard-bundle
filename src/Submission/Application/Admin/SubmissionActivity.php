@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * An admin change to a submission for the activity log (ADR 004). Carries the uuid and the form title instead of
+ * An admin change to a submission for the activity log. Carries the uuid and the form title instead of
  * the submission, so a removed submission can still be described.
  *
  * @internal

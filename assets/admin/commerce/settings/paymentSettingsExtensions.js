@@ -1,8 +1,8 @@
-// The *Payment* tab in the browser (ADR 024): summary formulas that say the same sentences as the commerce sections'
+// The *Payment* tab in the browser: summary formulas that say the same sentences as the commerce sections'
 // summary() in PHP, and *Needs attention* where PaymentWarnings warns: online payment without a way of paying that is
 // ready, or customers whose VAT needs a field the form does not have. Free of React and Sulu so node tests cover it.
 
-/** FormCharges::costsMoney() while typing: prices on the questions, or the fixed amount as it is typed (ADR 025). */
+/** FormCharges::costsMoney() while typing: prices on the questions, or the fixed amount as it is typed. */
 export const costsMoney = (data) => data.pricedFields === true || Number(data.fixedAmount) > 0;
 
 /** FormCharges::collectsOnline(). */

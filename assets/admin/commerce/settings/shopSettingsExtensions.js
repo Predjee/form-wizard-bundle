@@ -1,4 +1,4 @@
-// The shop settings in the browser (ADR 024): the sentences of ShopSettingsSummaries recomputed while typing,
+// The shop settings in the browser: the sentences of ShopSettingsSummaries recomputed while typing,
 // *Needs attention* while a form sends invoices that still lack business details, and a note on every setting whose
 // change is reported to the invoice address (ModifyShopSettingsMessageHandler). Free of React and Sulu so node tests
 // cover it.

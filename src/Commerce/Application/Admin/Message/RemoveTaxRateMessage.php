@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Commerce\Application\Admin\Message;
 
 /**
- * Removes an administrator's VAT rate that has not taken effect yet (ADR 021). Handled on `sulu_message_bus`.
+ * Removes an administrator's VAT rate that has not taken effect yet. Handled on `sulu_message_bus`.
  *
  * @internal
  */

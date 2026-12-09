@@ -109,7 +109,7 @@ final readonly class SettingsPayload
     }
 
     /**
-     * A value behind an admin switch (ADR 015): a switch that is off clears it, one that is on needs it, and a payload
+     * A value behind an admin switch: a switch that is off clears it, one that is on needs it, and a payload
      * without the switch keeps the value as given.
      *
      * @template T

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Domain\Model;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 
 /**
- * Hosts extend BaseWizardForm and never implement this interface, so a minor release may add methods (ADR 005).
+ * Hosts extend BaseWizardForm and never implement this interface, so a minor release may add methods.
  * The steps and the mail, availability and completion settings are edited in the admin only, hence `@internal`.
  *
  * @api
@@ -42,7 +42,7 @@ interface WizardFormInterface
     public function setRetentionMonths(?int $retentionMonths): self;
 
     /**
-     * The form's language (ADR 001): null means the application's default locale.
+     * The form's language: null means the application's default locale.
      */
     public function getLocale(): ?string;
 
@@ -158,7 +158,7 @@ interface WizardFormInterface
     public function isMultiStep(): bool;
 
     /**
-     * Removing a form in the admin trashes it; the data stays until the trash item is removed for good (ADR 004).
+     * Removing a form in the admin trashes it; the data stays until the trash item is removed for good.
      */
     public function moveToTrash(\DateTimeImmutable $at): void;
 

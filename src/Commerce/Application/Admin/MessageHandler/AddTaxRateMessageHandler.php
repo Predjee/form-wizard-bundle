@@ -20,9 +20,9 @@ use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * Adds a rate for the seller's country (ADR 021). A start date in the past would rewrite what applied then, so the
+ * Adds a rate for the seller's country. A start date in the past would rewrite what applied then, so the
  * earliest start is today. Any category with a rate can be added, also one the bundled data does not know for the
- * country (ADR 026).
+ * country.
  *
  * @internal
  */

@@ -11,8 +11,8 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
- * Keeps a shared cache from serving a form page past a time-based availability boundary, which no event announces
- * (ADR 018). Which responses are private is left to Symfony's session listener.
+ * Keeps a shared cache from serving a form page past a time-based availability boundary, which no event announces.
+ * Which responses are private is left to Symfony's session listener.
  *
  * @internal
  */

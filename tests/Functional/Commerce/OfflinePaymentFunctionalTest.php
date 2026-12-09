@@ -19,7 +19,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Commerce\PaymentLookup;
 
 /**
- * ADR 025: whether a form costs money follows from its prices, and the *Payment* tab only asks how visitors pay. A
+ * Whether a form costs money follows from its prices, and the *Payment* tab only asks how visitors pay. A
  * volunteer organisation that collects in cash or by transfer sets nothing up and sees no warnings.
  */
 final class OfflinePaymentFunctionalTest extends FunctionalTestCase

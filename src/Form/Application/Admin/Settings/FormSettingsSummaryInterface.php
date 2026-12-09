@@ -8,7 +8,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
  * Optional next to FormSettingsSectionInterface: the sentence a collapsed section and the form overview show about
- * its state (ADR 017). Plain words for an editor, no technical terms.
+ * its state. Plain words for an editor, no technical terms.
  *
  * @api
  */

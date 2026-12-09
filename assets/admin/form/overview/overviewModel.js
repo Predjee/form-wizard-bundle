@@ -1,4 +1,4 @@
-// Pure logic behind the form overview tab (ADR 017): where a *Change* or a warning leads and how summaries group.
+// Pure logic behind the form overview tab: where a *Change* or a warning leads and how summaries group.
 
 const EDIT_VIEW = 'yiggle_hive.form_edit';
 

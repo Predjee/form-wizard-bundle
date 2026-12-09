@@ -10,7 +10,7 @@ use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
- * Who sells: business details, VAT status and the invoice number format, one record per installation (ADR 021).
+ * Who sells: business details, VAT status and the invoice number format, one record per installation.
  *
  * @internal
  */
@@ -210,7 +210,7 @@ class ShopSettings
     }
 
     /**
-     * The seller's answer to the EU threshold (ADR 027): above EUR 10,000 a year in goods sent and digital services
+     * The seller's answer to the EU threshold: above EUR 10,000 a year in goods sent and digital services
      * to consumers in other EU countries, or registered for OSS.
      */
     public function isAboveEuThreshold(): bool

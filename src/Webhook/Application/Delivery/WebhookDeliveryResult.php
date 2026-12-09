@@ -32,7 +32,7 @@ final readonly class WebhookDeliveryResult
     }
 
     /**
-     * The address is not allowed (ADR 006), so nothing was sent and retrying cannot help.
+     * The address is not allowed, so nothing was sent and retrying cannot help.
      */
     public static function refused(): self
     {

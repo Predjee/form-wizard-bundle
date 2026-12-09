@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Keeps ADR 002 true: every event lives in `<Context>/Domain/Event`, is a final readonly value object named `*Event`
+ * Every domain event lives in `<Context>/Domain/Event`, is a final readonly value object named `*Event`
  * and is part of the public API.
  */
 final class DomainEventsTest extends TestCase
@@ -25,7 +25,7 @@ final class DomainEventsTest extends TestCase
             }
         }
 
-        self::assertSame([], $misplaced, 'Events belong in <Context>/Domain/Event (ADR 002).');
+        self::assertSame([], $misplaced, 'Events belong in <Context>/Domain/Event.');
     }
 
     /**

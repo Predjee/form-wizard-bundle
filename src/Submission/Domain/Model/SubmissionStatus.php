@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Domain\Model;
 
 /**
- * Lifecycle of a submission, independent of any payment attempt (see ADR 009).
+ * Lifecycle of a submission, independent of any payment attempt.
  *
  * @api
  */

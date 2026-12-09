@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * What is sold, as EU VAT sees it: it decides whose VAT applies to a customer abroad (ADR 027).
+ * What is sold, as EU VAT sees it: it decides whose VAT applies to a customer abroad.
  *
  * @api
  */

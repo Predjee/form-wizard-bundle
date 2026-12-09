@@ -23,7 +23,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 
 /**
  * The discount codes and the shop settings as menu items under Yiggle Hive and the payment tab of a form, guarded by
- * the payment permission (ADR 006, "permissions per task"). Only registered with commerce enabled.
+ * the payment permission. Only registered with commerce enabled.
  *
  * @internal
  */
@@ -286,7 +286,7 @@ final class CommerceAdmin extends Admin
     }
 
     /**
-     * Payment settings of a form (ADR 015): its own tab, read and written through the form resource.
+     * Payment settings of a form: its own tab, read and written through the form resource.
      */
     private function configurePaymentTab(ViewCollection $viewCollection): void
     {
@@ -338,7 +338,7 @@ final class CommerceAdmin extends Admin
     }
 
     /**
-     * The details tab of a code or series as a settings document (ADR 024); an add view opens `$editView` once saved.
+     * The details tab of a code or series as a settings document; an add view opens `$editView` once saved.
      *
      * @param list<ToolbarAction> $toolbarActions
      */

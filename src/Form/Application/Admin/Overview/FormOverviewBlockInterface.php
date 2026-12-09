@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * One block of data on the form overview (ADR 017), contributed by the context that owns the data.
+ * One block of data on the form overview, contributed by the context that owns the data.
  *
  * @internal
  */

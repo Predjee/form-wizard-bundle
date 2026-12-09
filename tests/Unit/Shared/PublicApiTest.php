@@ -85,7 +85,7 @@ final class PublicApiTest extends TestCase
     }
 
     /**
-     * A @use-only interface may gain methods in a minor release (ADR 005); the BC check must know exactly these.
+     * A @use-only interface may gain methods in a minor release; the BC check must know exactly these.
      */
     public function testBcBaselineAllowsAddedMethodsOnlyOnUseOnlyInterfaces(): void
     {

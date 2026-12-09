@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * The form *Settings* and *Emails* tabs on the settings document (ADR 024): every setting the document lists is
+ * The form *Settings* and *Emails* tabs on the settings document: every setting the document lists is
  * read, saved unchanged and refused with the name of its field.
  */
 final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase

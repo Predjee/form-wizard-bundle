@@ -33,7 +33,7 @@ final readonly class PriceChangeWatch
     public function notices(WizardFormInterface $wizard, WizardReceiptInterface $receipt): array
     {
         $request = $this->requestStack->getCurrentRequest();
-        // Only a visitor who already has a session: starting one here would make a cacheable form page private (ADR 018).
+        // Only a visitor who already has a session: starting one here would make a cacheable form page private.
         if ($request === null || ! $request->hasPreviousSession()) {
             return [];
         }

@@ -6,7 +6,7 @@ declare(strict_types=1);
  * VAT rates per EU member state (ISO 3166 alpha-2) and category, in basis points (2100 is 21%), each from a date on.
  * `reduced` is a country's higher reduced rate, `reduced_2` its lower one; `zero` and `exempt` need no rate.
  * A date of 2000-01-01 means the rate was in force before the bundle tracked it. Bundle releases keep this current;
- * administrators add their own entries in the shop settings (ADR 021).
+ * administrators add their own entries in the shop settings.
  *
  * Source: European Commission, Taxes in Europe Database (TEDB), "VAT rates applied in the Member States".
  */

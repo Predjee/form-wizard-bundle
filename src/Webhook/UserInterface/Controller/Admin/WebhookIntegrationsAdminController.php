@@ -29,7 +29,7 @@ use Yiggle\Hive\Webhook\Domain\Repository\WebhookAttemptRepositoryInterface;
 
 /**
  * @internal The webhook cards on the settings tab: recent deliveries per webhook, test messages and secret rotation. Writes go as
- *           messages over `sulu_message_bus` (ADR 003); POST routes need EDIT on integrations.
+ *           messages over `sulu_message_bus`; POST routes need EDIT on integrations.
  */
 final class WebhookIntegrationsAdminController extends AbstractController implements SecuredControllerInterface
 {

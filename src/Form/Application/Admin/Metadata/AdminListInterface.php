@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
- * The columns of one admin list (ADR 016). The bundle serves every list it owns from these; replace or remove a
+ * The columns of one admin list. The bundle serves every list it owns from these; replace or remove a
  * bundle list by decorating its service. Services implementing it are tagged automatically when autoconfigured.
  *
  * @api

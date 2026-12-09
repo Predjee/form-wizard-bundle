@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-// ADR 020 rule 8. AssetMapper serves these modules unchanged apart from import paths, so the sources are the measure.
+// The admin JavaScript budget. AssetMapper serves these modules unchanged apart from import paths, so the sources are the measure.
 const BUDGET_BYTES = 15 * 1024;
 const ASSETS = new URL('../../assets/', import.meta.url);
 const CONTROLLERS = new URL('controllers/', ASSETS);

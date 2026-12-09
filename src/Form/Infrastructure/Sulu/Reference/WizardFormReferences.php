@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 
 /**
  * Lists the pages, snippets and articles that embed a form, as recorded by Sulu's reference refreshers from the
- * `single_wizard_selection` property (ADR 004). Without SuluReferenceBundle nothing is recorded and the list is empty.
+ * `single_wizard_selection` property. Without SuluReferenceBundle nothing is recorded and the list is empty.
  *
  * @internal
  */

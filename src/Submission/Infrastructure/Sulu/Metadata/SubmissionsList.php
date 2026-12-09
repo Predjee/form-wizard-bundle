@@ -11,7 +11,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
- * Leaves out the total and the "awaiting payment" status without Commerce (ADR 009).
+ * Leaves out the total and the "awaiting payment" status without Commerce.
  *
  * @internal
  */

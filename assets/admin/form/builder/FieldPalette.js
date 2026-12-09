@@ -5,7 +5,7 @@ import { paletteGroups } from './builderState';
 import { color } from '../../shared/ui/tokens';
 
 /**
- * Grouped, searchable list of the field types an editor can add (ADR 014). Choosing a type calls `onSelect` with
+ * Grouped, searchable list of the field types an editor can add. Choosing a type calls `onSelect` with
  * its key; Escape calls `onClose`. `id` prefixes the element ids, so two open palettes do not share one.
  */
 export default function FieldPalette({ id, catalog, onSelect, onClose }) {

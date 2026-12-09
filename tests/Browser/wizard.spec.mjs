@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { createForm, createPricedForm, expectAccessible, logInToAdmin, withStrictCsp } from './support.mjs';
 
 // The page comes from tests/Browser/host: a Twig page that embeds the form with form_wizard(), as a host does.
-// It runs under the strict CSP of ADR 020, with an axe check on every state the visitor sees.
+// It runs under the strict content security policy, with an axe check on every state the visitor sees.
 test('a visitor completes a two-step form inside its Turbo frame', async ({ page }) => {
   await logInToAdmin(page);
   const id = await createForm(page, 'Browser smoke wizard', [['About you', 'Full name'], ['Where', 'City']]);

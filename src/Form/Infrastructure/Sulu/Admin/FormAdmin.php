@@ -154,7 +154,7 @@ final class FormAdmin extends Admin
                 ->setOption('titleProperty', 'title')
         );
 
-        // Our own settings document (ADR 024). It takes Sulu's form toolbar actions; save is drawn by the document.
+        // Our own settings document. It takes Sulu's form toolbar actions; save is drawn by the document.
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createViewBuilder(FormAdminKeys::EDIT_VIEW . '.details', '/details', FormAdminKeys::SETTINGS_DOCUMENT_VIEW_TYPE)
@@ -169,7 +169,7 @@ final class FormAdmin extends Admin
                 ->setParent(FormAdminKeys::EDIT_VIEW)
         );
 
-        // Read only: no toolbar actions, the tabs it links to save their own data (ADR 017).
+        // Read only: no toolbar actions, the tabs it links to save their own data.
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createViewBuilder(FormAdminKeys::OVERVIEW_VIEW, '/overview', FormAdminKeys::OVERVIEW_VIEW_TYPE)
@@ -344,7 +344,7 @@ final class FormAdmin extends Admin
     }
 
     /**
-     * Sulu's "Insights" tab, as on media: who changed the form (ADR 004 activity) and which pages embed it
+     * Sulu's "Insights" tab, as on media: who changed the form and which pages embed it
      * (references). Last tab, after the tabs other contexts add; hidden without either bundle or permission.
      */
     private function configureInsightsViews(ViewCollection $viewCollection): void
@@ -388,7 +388,7 @@ final class FormAdmin extends Admin
     }
 
     /**
-     * Sulu's own permissions form, as on pages: a form without permissions of its own follows the roles (ADR 006).
+     * Sulu's own permissions form, as on pages: a form without permissions of its own follows the roles.
      */
     private function configurePermissionsView(ViewCollection $viewCollection): void
     {

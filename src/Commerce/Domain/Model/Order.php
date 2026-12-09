@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * The money side of one placed submission (ADR 019): the lines the customer agreed to, stored once and never
+ * The money side of one placed submission: the lines the customer agreed to, stored once and never
  * recalculated. The order follows the payment; the submission's own status stays independent.
  *
  * @api

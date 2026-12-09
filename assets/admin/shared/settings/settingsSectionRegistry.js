@@ -1,4 +1,4 @@
-// What a context adds in the browser to its settings sections on the settings document (ADR 024), keyed by section
+// What a context adds in the browser to its settings sections on the settings document, keyed by section
 // key (`form.privacy`). Every part is optional:
 // - `summary(data, server)`: the section's sentence recomputed while typing, `{ key, parameters }` or `null`; `server`
 //   is the summary the resource sent, so a formula can reuse what only the server knows;

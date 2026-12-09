@@ -14,7 +14,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 final class CommerceAdminKeys
 {
     /**
-     * The payment tab of a form and the discount codes (ADR 006, "permissions per task").
+     * The payment tab of a form and the discount codes.
      */
     public const string SECURITY_CONTEXT = 'yiggle.hive.payment';
 

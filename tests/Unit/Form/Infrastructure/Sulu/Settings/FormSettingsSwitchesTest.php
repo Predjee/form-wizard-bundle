@@ -14,7 +14,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 
 /**
- * The switches of the registering and after-sending sections (ADR 015): derived on read, never stored.
+ * The switches of the registering and after-sending sections: derived on read, never stored.
  */
 final class FormSettingsSwitchesTest extends TestCase
 {

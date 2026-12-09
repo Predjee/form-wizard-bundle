@@ -134,7 +134,7 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * Property names of a settings tab as the admin loads it (ADR 016).
+     * Property names of a settings tab as the admin loads it.
      *
      * @return list<string>
      */

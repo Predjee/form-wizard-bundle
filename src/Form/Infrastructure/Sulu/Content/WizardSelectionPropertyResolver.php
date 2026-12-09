@@ -22,7 +22,7 @@ final readonly class WizardSelectionPropertyResolver implements PropertyResolver
             ]);
         }
 
-        // The reference lets Sulu's page/snippet/article refreshers record where a form is used (ADR 004).
+        // The reference lets Sulu's page/snippet/article refreshers record where a form is used.
         return ContentView::createResolvableWithReferences(
             id: $data,
             resourceLoaderKey: WizardResourceLoader::RESOURCE_LOADER_KEY,

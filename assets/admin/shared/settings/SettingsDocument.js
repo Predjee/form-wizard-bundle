@@ -70,7 +70,7 @@ function scrollParent(element) {
 }
 
 /**
- * A settings screen of Yiggle Hive as one document with an index (ADR 024). Sulu keeps the data: the resource store
+ * A settings screen of Yiggle Hive as one document with an index. Sulu keeps the data: the resource store
  * of the surrounding tabs, its form store for changes, validation and saving. This view draws the sections from the
  * settings schema and owns the save flow. Route options: `formKey` (the screen), `resourceKey` and `toolbarActions`
  * as on Sulu's form view: `sulu_admin.save` turns on saving, any other action comes from Sulu's form toolbar action

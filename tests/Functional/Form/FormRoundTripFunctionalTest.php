@@ -17,7 +17,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
 
 /**
- * Opening a form in the admin and saving it without changes must not change the stored definition (ADR 014).
+ * Opening a form in the admin and saving it without changes must not change the stored definition.
  * Every builder ticket keeps this green; the fixtures in tests/Fixtures/RoundTrip are shared with tests/js.
  */
 final class FormRoundTripFunctionalTest extends FunctionalTestCase

@@ -16,14 +16,14 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFieldOption;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
- * The only place that turns settings sections and admin forms into Sulu form metadata (ADR 016).
+ * The only place that turns settings sections and admin forms into Sulu form metadata.
  *
  * @internal
  */
 final readonly class SettingsMetadataFactory
 {
     /**
-     * @deprecated since 0.6, the field type of the section toggle of ADR 017; the admin draws nothing for it. Removed
+     * @deprecated since 0.6, the field type of the retired section toggle; the admin draws nothing for it. Removed
      *             in 2.0.
      */
     public const string TOGGLE_TYPE = 'fw_section_toggle';

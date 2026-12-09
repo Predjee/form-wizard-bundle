@@ -21,7 +21,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
- * Sulu trash for forms (ADR 004 §3). The form is only marked trashed, so the trash item holds nothing but its uuid:
+ * Sulu trash for forms. The form is only marked trashed, so the trash item holds nothing but its uuid:
  * submissions, files, payments and mails stay in place. Restoring clears the mark; removing the trash item deletes
  * the form for good, which removes its submissions and files as before.
  *

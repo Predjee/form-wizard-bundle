@@ -33,9 +33,9 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 
 /**
  * @internal Discount codes in the Sulu admin, guarded by the payment permission: reads need view, writes edit; a
- *           code limited to forms also needs that permission on each of them (ADR 006).
+ *           code limited to forms also needs that permission on each of them.
  *           Not a SecuredControllerInterface, which would map POST and DELETE to permissions the payment context does
- *           not have. Writes go as messages over `sulu_message_bus` (ADR 003).
+ *           not have. Writes go as messages over `sulu_message_bus`.
  */
 final class DiscountCodeAdminController extends AbstractController
 {

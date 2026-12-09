@@ -61,7 +61,7 @@ final class FormPreviewController extends AbstractController
 
         $form = $this->forms->findByUuid($id) ?? throw $this->createNotFoundException();
 
-        // The preview route lies outside any webspace, so without this it follows the browser or admin locale (ADR 001).
+        // The preview route lies outside any webspace, so without this it follows the browser or admin locale.
         $request->setLocale($this->locale->of($form));
 
         return $this->locale->run($form, fn (): Response => $this->preview($request, $id, $url));

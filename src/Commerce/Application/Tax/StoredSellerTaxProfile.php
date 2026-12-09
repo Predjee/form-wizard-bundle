@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Commerce\Application\Tax;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 
 /**
- * The seller of the shop settings (ADR 021); until they are saved, the Dutch seller charging VAT that prices were
+ * The seller of the shop settings; until they are saved, the Dutch seller charging VAT that prices were
  * calculated for before.
  *
  * @internal

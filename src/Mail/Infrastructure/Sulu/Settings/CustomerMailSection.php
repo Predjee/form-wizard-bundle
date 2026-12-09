@@ -92,7 +92,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     }
 
     /**
-     * The send switch (ADR 015) is derived from the stored disable flag and never stored itself.
+     * The send switch is derived from the stored disable flag and never stored itself.
      */
     #[\Override]
     public function read(WizardFormInterface $form): array

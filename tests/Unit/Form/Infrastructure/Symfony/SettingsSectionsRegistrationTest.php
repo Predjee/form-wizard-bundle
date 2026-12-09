@@ -54,7 +54,7 @@ use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
- * ADR 016: in a Sulu host every bundle section, list and form and a host's own section are tagged without
+ * In a Sulu host every bundle section, list and form and a host's own section are tagged without
  * configuration, and the Commerce ones only exist with Commerce.
  */
 final class SettingsSectionsRegistrationTest extends TestCase
@@ -71,7 +71,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
     ];
 
     /**
-     * Rarely changed sections the admin collapses (ADR 017): each says how it stands.
+     * Rarely changed sections the admin collapses: each says how it stands.
      */
     private const array COLLAPSED = [
         FormAfterSendingSection::class, FormPrivacySection::class, FormAdvancedSection::class, WebhooksSection::class,

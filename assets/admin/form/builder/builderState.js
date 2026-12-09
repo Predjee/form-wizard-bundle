@@ -1,4 +1,4 @@
-// State of the visual form builder (ADR 014). Plain functions without React or Sulu, so node tests cover them.
+// State of the visual form builder. Plain functions without React or Sulu, so node tests cover them.
 // The state holds the `steps` value as loaded: steps and fields are the original objects, never rebuilt, so
 // keys the builder does not know survive a save unchanged.
 

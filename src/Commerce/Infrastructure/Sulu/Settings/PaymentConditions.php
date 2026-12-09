@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 
 /**
- * The two questions of ADR 025 as conditions on the *Payment* tab, over `pricedFields` from {@see PaymentSection::read()}
- * and the fixed amount as it is typed.
+ * Whether a form costs money and how visitors pay, as conditions on the *Payment* tab, over `pricedFields` from
+ * {@see PaymentSection::read()} and the fixed amount as it is typed.
  *
  * @internal
  */

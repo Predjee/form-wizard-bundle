@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * Title only; the other settings follow once the form exists (ADR 015).
+ * Title only; the other settings follow once the form exists.
  *
  * @internal
  */

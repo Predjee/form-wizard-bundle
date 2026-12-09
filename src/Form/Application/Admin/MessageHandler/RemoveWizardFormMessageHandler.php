@@ -14,7 +14,7 @@ use Yiggle\Hive\Form\Application\Admin\Message\RemoveWizardFormMessage;
 use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 
 /**
- * Moves the form to Sulu's trash; it is deleted for good when the trash item is removed (ADR 004 §3).
+ * Moves the form to Sulu's trash; it is deleted for good when the trash item is removed.
  *
  * @internal
  */

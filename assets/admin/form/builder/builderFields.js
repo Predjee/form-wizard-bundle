@@ -1,4 +1,4 @@
-// Field operations of the visual form builder (ADR 014). Plain functions without React or Sulu, so node tests
+// Field operations of the visual form builder. Plain functions without React or Sulu, so node tests
 // cover them. A field that is moved keeps its object, so its uuid, name and unknown keys survive a save.
 
 import { fieldsOf } from './builderState.js';

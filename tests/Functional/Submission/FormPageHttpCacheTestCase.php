@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * A page with a two-step wizard behind Symfony's session listener (ADR 018).
+ * A page with a two-step wizard behind Symfony's session listener.
  */
 abstract class FormPageHttpCacheTestCase extends FunctionalTestCase
 {

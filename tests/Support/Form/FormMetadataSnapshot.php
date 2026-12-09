@@ -11,7 +11,7 @@ use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\OptionMetadata;
 use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SectionMetadata;
 
 /**
- * Comparable array form of Sulu form metadata, for the settings metadata parity test (ADR 016).
+ * Comparable array form of Sulu form metadata, for the settings metadata parity test.
  * Values that depend on the registered field types are replaced by a placeholder.
  */
 final class FormMetadataSnapshot

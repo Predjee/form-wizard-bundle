@@ -13,8 +13,9 @@ In the final summary, name any rule that was knowingly bent and why.
 ## Comments and references
 
 - No comment that points to an ADR, ticket, review report or conversation: no `(ADR 027)`, `FW-1030`, "see ticket".
-  The code says what it does; the ADR index says why. A PHPDoc on an `@api` extension point may link one ADR when
-  a host developer needs it to use the type correctly.
+  The code says what it does; the ADR index says why. Host developers find decisions through `docs/developer`, which
+  may link ADRs. `tests/Unit/Shared/CommentReferencesTest.php` enforces this for `src`, `assets`, `config`,
+  `templates`, `tests` and unreleased migrations, and checks every tracked file for ticket ids.
 - Nothing in a tracked file refers to an untracked one: `docs/tickets/` is local-only, so no link, path or ticket id
   to it from code, docs, ADRs, CHANGELOG or commit bodies. Ticket ids belong only in the commit subject scope.
 - No comment that restates the code, narrates a change ("now also…", "no longer…"), or explains history. Only the

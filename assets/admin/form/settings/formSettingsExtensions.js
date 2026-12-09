@@ -1,4 +1,4 @@
-// The form *Settings* tab in the browser (ADR 024): summary formulas that say the same sentences as the sections'
+// The form *Settings* tab in the browser: summary formulas that say the same sentences as the sections'
 // FormSettingsSummaryInterface in PHP, and consequence notes. Free of React and Sulu so node tests cover it.
 
 const isEmptyLink = (link) => link === null || typeof link !== 'object'

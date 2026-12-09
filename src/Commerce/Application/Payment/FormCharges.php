@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Application\Pricing\FormPrices;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * The two questions every commerce rule asks (ADR 025): does the form cost money, and is that money collected online.
+ * The two questions every commerce rule asks: does the form cost money, and is that money collected online.
  *
  * @internal
  */

@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 
 /**
- * Sulu tags every page that embeds a form with the form's uuid through its reference store (ADR 018). Sulu only
+ * Sulu tags every page that embeds a form with the form's uuid through its reference store. Sulu only
  * defines the cache manager when a proxy client is configured; without one there is no shared cache to clear.
  *
  * @internal

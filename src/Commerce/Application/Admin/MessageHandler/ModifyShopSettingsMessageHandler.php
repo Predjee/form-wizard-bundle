@@ -16,7 +16,7 @@ use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 
 /**
  * Stores the shop settings, logs every changed value and alerts the invoice address when a setting where money goes
- * changed (ADR 021, *Security*). Both the old and the new invoice address get that alert, so moving it is noticed.
+ * changed. Both the old and the new invoice address get that alert, so moving it is noticed.
  *
  * @internal
  */

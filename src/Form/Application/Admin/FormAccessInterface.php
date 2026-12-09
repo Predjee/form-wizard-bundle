@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
- * Permissions an editor has on one form (ADR 006). A form without permissions of its own follows the security context;
+ * Permissions an editor has on one form. A form without permissions of its own follows the security context;
  * a form with them restricts every context to what the editor's roles may do on that form.
  *
  * @internal

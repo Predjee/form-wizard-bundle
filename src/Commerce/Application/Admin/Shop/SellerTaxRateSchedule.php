@@ -11,7 +11,7 @@ use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * The VAT rates of a country as the shop settings show them (ADR 021): per category the rate in force today and the
+ * The VAT rates of a country as the shop settings show them: per category the rate in force today and the
  * changes to come, each with who set it. Only an administrator's entry that has not taken effect can be removed.
  *
  * @internal
@@ -31,7 +31,7 @@ final readonly class SellerTaxRateSchedule
     }
 
     /**
-     * Every category an administrator can add a rate for (ADR 026), with the rate that applies today as the
+     * Every category an administrator can add a rate for, with the rate that applies today as the
      * suggestion: the bundled one, or the administrator's own once it took effect.
      *
      * @return list<RateType>

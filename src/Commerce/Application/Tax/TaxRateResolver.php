@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
- * The default tax rules (ADR 019, ADR 021, ADR 027). A seller without VAT or an exempt price is exempt. Otherwise
+ * The default tax rules. A seller without VAT or an exempt price is exempt. Otherwise
  * what is sold decides the place of supply:
  * - admission and goods collected: the seller's country for everyone, never reverse charged;
  * - another service: the seller's country for consumers; a business abroad with a valid VAT number in the EU is

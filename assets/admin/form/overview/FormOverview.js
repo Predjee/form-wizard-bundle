@@ -89,7 +89,7 @@ const LinkButton = ({ label, description, onClick }) =>
   h('button', { type: 'button', style: styles.link, onClick, 'aria-label': description ? `${label}: ${description}` : undefined }, label);
 
 /**
- * First tab of an existing form (ADR 017): how the form stands, what needs attention and one line per settings
+ * First tab of an existing form: how the form stands, what needs attention and one line per settings
  * section, each linking to where it is changed. Reads only; every block is left out when the user may not see it.
  */
 class FormOverview extends React.Component {

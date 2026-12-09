@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Commerce\Domain\Repository;
 use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
 
 /**
- * Entries are never updated; only an entry that has not taken effect may be removed (ADR 021).
+ * Entries are never updated; only an entry that has not taken effect may be removed.
  *
  * @internal
  */

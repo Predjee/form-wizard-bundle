@@ -16,7 +16,7 @@ final class SubmissionAdminKeys
     public const string SECURITY_CONTEXT = 'yiggle.hive.submissions';
 
     /**
-     * An export moves personal data out of the admin in bulk, so viewing submissions does not imply it (ADR 006).
+     * An export moves personal data out of the admin in bulk, so viewing submissions does not imply it.
      */
     public const string EXPORT_SECURITY_CONTEXT = 'yiggle.hive.submissions_export';
 

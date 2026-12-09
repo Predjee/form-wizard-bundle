@@ -45,7 +45,7 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 
 /**
- * Writes go as messages over `sulu_message_bus`, like Sulu's own admin controllers (ADR 003).
+ * Writes go as messages over `sulu_message_bus`, like Sulu's own admin controllers.
  *
  * @internal
  */
@@ -96,7 +96,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
         $listBuilder = $this->listBuilderFactory->create($this->formClass);
         /** @phpstan-ignore-next-line */
         $listBuilder->setIdField($fieldDescriptors['id']);
-        // Trashed forms stay in the table until the trash item is removed (ADR 004).
+        // Trashed forms stay in the table until the trash item is removed.
         $listBuilder->where($fieldDescriptors['trashedAt'], null);
         $listBuilder->where($fieldDescriptors['kind'], $kind);
         $denied = $this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
@@ -170,7 +170,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
 
     /**
      * A form still embedded in pages answers 409 with Sulu's referencing resources payload, which the admin turns into
-     * its "delete anyway?" dialog; that dialog repeats the request with `force=true` (ADR 004).
+     * its "delete anyway?" dialog; that dialog repeats the request with `force=true`.
      */
     #[Route('/{id}', name: 'hive_forms_delete', methods: ['DELETE'])]
     public function delete(Request $request, string $id): JsonResponse

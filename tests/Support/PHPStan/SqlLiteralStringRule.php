@@ -20,7 +20,7 @@ use PHPStan\Type\Type;
 use PHPStan\Type\UnionType;
 
 /**
- * Query text must be written in code (ADR 006): values go in as parameters, never concatenated.
+ * Query text must be written in code: values go in as parameters, never concatenated.
  *
  * @internal
  *

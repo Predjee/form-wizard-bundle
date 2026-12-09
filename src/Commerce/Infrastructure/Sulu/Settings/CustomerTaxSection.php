@@ -16,7 +16,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * "Who buys?" and "Where are your customers?": the questions the VAT of a paying form follows (ADR 019).
+ * "Who buys?" and "Where are your customers?": the questions the VAT of a paying form follows.
  *
  * @internal
  */

@@ -19,7 +19,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
 /**
- * The overview tab (ADR 017) shows only the blocks, warnings and summaries the user may see.
+ * The overview tab shows only the blocks, warnings and summaries the user may see.
  */
 final class FormOverviewFunctionalTest extends FunctionalTestCase
 {
@@ -143,7 +143,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         self::assertSame(['businesses', 'eu'], [$this->json()['buyers'] ?? null, $this->json()['salesRegion'] ?? null]);
 
-        // A ticket form, the default: a VAT number never changes its VAT (ADR 027), so only the country is missing.
+        // A ticket form, the default: a VAT number never changes its VAT, so only the country is missing.
         self::assertSame([self::WARNING . 'missing_role.billing_country'], array_column($this->missingRoles($id), 'key'));
 
         $payment = $this->em->getRepository(FormPaymentSettings::class)->findOneBy([

@@ -25,7 +25,7 @@ use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
  * Sends composed submission mails through Symfony Mailer: adds receivers, attaches files.
- * Composes and renders every mail in the form's locale (ADR 001), also when Mailer itself is asynchronous.
+ * Composes and renders every mail in the form's locale, also when Mailer itself is asynchronous.
  *
  * @internal
  */

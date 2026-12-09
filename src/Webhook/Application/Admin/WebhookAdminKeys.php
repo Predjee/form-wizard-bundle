@@ -12,8 +12,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 final class WebhookAdminKeys
 {
     /**
-     * The webhooks on the settings tab, their deliveries, test messages and secret rotation (ADR 006, "permissions
-     * per task").
+     * The webhooks on the settings tab, their deliveries, test messages and secret rotation.
      */
     public const string SECURITY_CONTEXT = 'yiggle.hive.integrations';
 

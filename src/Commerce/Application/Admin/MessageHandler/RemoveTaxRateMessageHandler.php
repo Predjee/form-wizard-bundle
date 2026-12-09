@@ -16,8 +16,7 @@ use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 
 /**
- * Removes an administrator's rate before it takes effect; once in force it stays, so what applied stays known
- * (ADR 021).
+ * Removes an administrator's rate before it takes effect; once in force it stays, so what applied stays known.
  *
  * @internal
  */

@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 
 /**
- * Serves every admin list from its AdminListInterface service (ADR 016): the columns to the admin, and the field
+ * Serves every admin list from its AdminListInterface service: the columns to the admin, and the field
  * descriptors to a controller that reads the list with Sulu's list builder. Runs before Sulu's XML loader, so an
  * XML file with the same key is never read.
  *

@@ -1,4 +1,4 @@
-// The *Emails* tab in the browser (ADR 024): summary formulas that say the same sentences as AdminMailSection and
+// The *Emails* tab in the browser: summary formulas that say the same sentences as AdminMailSection and
 // CustomerMailSection::summary() in PHP, and *Needs attention* when a mail that is on reaches nobody. Free of React
 // and Sulu so node tests cover it.
 

@@ -11,7 +11,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
 
 /**
- * ADR 018: saving, trashing and restoring a form clears the cached pages that show it.
+ * Saving, trashing and restoring a form clears the cached pages that show it.
  */
 final class FormPageCacheInvalidationFunctionalTest extends FunctionalTestCase
 {

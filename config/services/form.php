@@ -106,7 +106,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     // Explicit, as the interface lives in an excluded directory where its attributes are never read; this also tags
-    // a host's own sections (ADR 016).
+    // a host's own sections.
     $builder->registerForAutoconfiguration(FormSettingsSectionInterface::class)
         ->addTag(FormSettingsSectionInterface::TAG);
     $builder->registerForAutoconfiguration(FormOverviewBlockInterface::class)
@@ -179,7 +179,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(AdminConditionParser::class);
         $services->set(FormStructureSynchronizer::class);
         $services->set(WizardFormAggregateUpdater::class);
-        // Ports of the admin use case, implemented on Sulu's activity log, trash and references (ADR 004).
+        // Ports of the admin use case, implemented on Sulu's activity log, trash and references.
         $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
         $services->alias(FormTrashInterface::class, SuluFormTrash::class);
         $services->alias(FormPageCacheInvalidatorInterface::class, SuluFormPageCacheInvalidator::class);
@@ -187,7 +187,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->arg('$cacheManager', service('sulu_http_cache.cache_manager')->nullOnInvalid());
         $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
         $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
-        // Per-form permissions on Sulu's object permissions, off until a form gets permissions of its own (ADR 006).
+        // Per-form permissions on Sulu's object permissions, off until a form gets permissions of its own.
         $services->alias(FormAccessInterface::class, SuluFormAccess::class);
         $services->get(FormAccessControlProvider::class)
             ->tag('sulu.access_control');

@@ -7,8 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * The form editor's own part of the admin payload; the settings sections read the rest from the raw request
- * (ADR 016).
+ * The form editor's own part of the admin payload; the settings sections read the rest from the raw request.
  *
  * @internal
  */

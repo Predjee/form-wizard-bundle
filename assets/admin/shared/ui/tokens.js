@@ -1,4 +1,4 @@
-// Design tokens for every Yiggle Hive admin screen (ADR 015, ADR 024), aligned with Sulu's admin palette.
+// Design tokens for every Yiggle Hive admin screen, aligned with Sulu's admin palette.
 export const color = {
   text: '#333',
   muted: '#666',

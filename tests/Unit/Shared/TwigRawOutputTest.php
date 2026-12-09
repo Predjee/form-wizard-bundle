@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Unescaped output in a template is an XSS sink (ADR 006): rich text goes through `sanitize_html`, and every
+ * Unescaped output in a template is an XSS sink: rich text goes through `sanitize_html`, and every
  * `|raw` needs a reviewed entry here.
  */
 final class TwigRawOutputTest extends TestCase

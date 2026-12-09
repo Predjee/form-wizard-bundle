@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 /**
- * Collects the title, help line and fields of one settings section (ADR 016). Only the bundle turns this into
+ * Collects the title, help line and fields of one settings section. Only the bundle turns this into
  * Sulu metadata, so sections do not depend on Sulu's metadata API.
  *
  * @api
@@ -33,7 +33,7 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * One line under the title that says what the section is for (ADR 015).
+     * One line under the title that says what the section is for.
      */
     public function help(string $help): self
     {
@@ -43,7 +43,7 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * The width on Sulu's 12-column grid; two short sections of 6 share a row (ADR 017).
+     * The width on Sulu's 12-column grid; two short sections of 6 share a row.
      */
     public function colspan(int $colspan): self
     {
@@ -57,7 +57,7 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * @deprecated since 0.6, every section shows open on the settings document (ADR 024); call technical() for a
+     * @deprecated since 0.6, every section shows open on the settings document; call technical() for a
      *             section meant for administrators. Does nothing; removed in 2.0.
      */
     public function collapsed(): self
@@ -68,7 +68,7 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * @deprecated since 0.6, a section never collapses (ADR 024); removed in 2.0.
+     * @deprecated since 0.6, a section never collapses; removed in 2.0.
      */
     public function isCollapsed(): bool
     {
@@ -76,7 +76,7 @@ final class SettingsSectionBuilder extends SettingsFields
     }
 
     /**
-     * Rarely changed and meant for administrators, such as connections to other systems (ADR 024): listed apart in
+     * Rarely changed and meant for administrators, such as connections to other systems: listed apart in
      * the settings index and drawn quieter.
      */
     public function technical(): self

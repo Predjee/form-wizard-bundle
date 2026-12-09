@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Commerce\Application\Tax;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
- * Decides the VAT on one price. The default reads the bundled rates and the rates an administrator added (ADR 021);
+ * Decides the VAT on one price. The default reads the bundled rates and the rates an administrator added;
  * replace it when other rules apply. Called on the server only, with input that passed validation.
  *
  * @api

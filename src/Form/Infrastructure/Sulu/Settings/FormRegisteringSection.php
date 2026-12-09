@@ -68,7 +68,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
     }
 
     /**
-     * The switches (ADR 015) are derived from the stored values and never stored themselves.
+     * The switches are derived from the stored values and never stored themselves.
      */
     #[\Override]
     public function read(WizardFormInterface $form): array

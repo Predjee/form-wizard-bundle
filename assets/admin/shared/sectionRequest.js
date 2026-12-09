@@ -1,5 +1,5 @@
 // A settings section another view asked for (the overview's *Change*, the inbox's links): the settings document
-// that shows it scrolls there once it is drawn (ADR 024).
+// that shows it scrolls there once it is drawn.
 let requestedSection = null;
 
 export function requestOpen(section) {

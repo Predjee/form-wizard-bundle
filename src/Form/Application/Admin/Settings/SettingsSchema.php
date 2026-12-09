@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * The sections and fields of a settings screen as JSON for the admin's own settings document (ADR 024), built from
+ * The sections and fields of a settings screen as JSON for the admin's own settings document, built from
  * the same definitions as Sulu's form metadata. A screen is a Sulu form key: a form tab (`hive_form_settings`) or an
  * AdminFormInterface form (`hive_shop_settings_details`).
  *

@@ -13,8 +13,8 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * The shop settings (ADR 021): business details, VAT status with the rates and invoice numbers, each a section with
- * its summary on the settings document (ADR 024).
+ * The shop settings: business details, VAT status with the rates and invoice numbers, each a section with
+ * its summary on the settings document.
  *
  * @internal
  */

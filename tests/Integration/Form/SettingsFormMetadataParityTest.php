@@ -43,7 +43,7 @@ use Yiggle\Hive\Tests\Support\Webhook\InMemoryWebhookAttempts;
 use Yiggle\Hive\Webhook\Infrastructure\Sulu\Settings\WebhooksSection;
 
 /**
- * ADR 016: the settings tabs built from sections match the XML they replaced (fixtures captured from
+ * The settings tabs built from sections match the XML they replaced (fixtures captured from
  * fw_form_details.xml, fw_form_email.xml and hive_form_payment.xml with the mail visitors applied). Since the webhook cards the
  * webhooks are one card field instead of a block list; they are the last section of the settings tab and
  * the payment mails moved from the emails tab to the payment tab.

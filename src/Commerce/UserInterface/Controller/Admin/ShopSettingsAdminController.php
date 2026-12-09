@@ -39,7 +39,7 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 /**
  * @internal The shop settings in the Sulu admin, one record with the fixed id `shop`, and the VAT rates of the
  *           seller's country, guarded by the payment permission: reading needs view, saving edit. Writes go as a
- *           message over `sulu_message_bus` (ADR 003).
+ *           message over `sulu_message_bus`.
  */
 final class ShopSettingsAdminController extends AbstractController
 {

@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsFields;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 
 /**
- * Collects the fields and sections of one admin form, in the order they are added (ADR 016). Uses the field kinds
+ * Collects the fields and sections of one admin form, in the order they are added. Uses the field kinds
  * of the settings sections; only the bundle turns it into Sulu metadata.
  *
  * @api

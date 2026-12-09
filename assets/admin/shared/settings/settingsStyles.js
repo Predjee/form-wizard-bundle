@@ -1,6 +1,6 @@
 import { color, radius, space } from '../ui/tokens';
 
-// One stylesheet for the settings document and its controls (ADR 024): focus rings, hover, the switch and the
+// One stylesheet for the settings document and its controls: focus rings, hover, the switch and the
 // narrow-screen index need selectors that inline styles cannot express. Every class starts with `yh-`.
 export const SETTINGS_CSS = `
 .yh-doc { display: grid; grid-template-columns: 260px minmax(0, 760px); gap: 40px; align-items: start; padding: ${space.xl}px 0; color: ${color.text}; font-size: 15px; line-height: 1.5; }

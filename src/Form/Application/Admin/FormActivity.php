@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin;
 
 /**
- * An admin change to a form for the activity log (ADR 004). Carries the uuid and title instead of the form, so a
+ * An admin change to a form for the activity log. Carries the uuid and title instead of the form, so a
  * removed form can still be described.
  *
  * @internal

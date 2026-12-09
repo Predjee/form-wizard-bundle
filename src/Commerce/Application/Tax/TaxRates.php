@@ -9,7 +9,7 @@ use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * The bundled rates and the rates administrators added, as one schedule per country and category (ADR 021): the
+ * The bundled rates and the rates administrators added, as one schedule per country and category: the
  * rate with the latest start date on or before the date applies, an administrator's on a tie.
  *
  * @internal

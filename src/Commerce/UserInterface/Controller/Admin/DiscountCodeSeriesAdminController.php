@@ -38,8 +38,8 @@ use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 
 /**
  * @internal Series of single-use discount codes in the Sulu admin, guarded by the payment permission like single codes:
- *           reads need view, writes edit, on every form a series is limited to as well (ADR 006). Writes go as
- *           messages over `sulu_message_bus` (ADR 003).
+ *           reads need view, writes edit, on every form a series is limited to as well. Writes go as
+ *           messages over `sulu_message_bus`.
  */
 final class DiscountCodeSeriesAdminController extends AbstractController
 {

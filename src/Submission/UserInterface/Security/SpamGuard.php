@@ -48,7 +48,7 @@ final readonly class SpamGuard
      */
     public function observe(Request $request, string $wizardId): void
     {
-        // The first view writes nothing so it can be shared-cached (ADR 018); the form carries its opening time.
+        // The first view writes nothing so it can be shared-cached; the form carries its opening time.
         if ($request->isMethodSafe() || ! $request->hasSession()) {
             return;
         }

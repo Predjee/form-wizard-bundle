@@ -36,7 +36,7 @@ import { color } from '../../shared/ui/tokens';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
-// Colours come from the shared tokens (ADR 024), aligned with Sulu's admin palette.
+// Colours come from the shared tokens, aligned with Sulu's admin palette.
 const styles = {
   root: { fontSize: 14, lineHeight: 1.45, color: color.text, overflowWrap: 'break-word' },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: `1px solid ${color.border}`, minHeight: 48 },
@@ -169,7 +169,7 @@ const focusable = (id, child) => h('span', { 'data-fw-focus': id }, child);
 const savedListeners = new WeakMap();
 
 /**
- * Visual form builder for the `steps` value (ADR 014). Every change goes through `onChange` with the whole
+ * Visual form builder for the `steps` value. Every change goes through `onChange` with the whole
  * `steps` value, so Sulu's form view keeps handling dirty state, validation and saving.
  */
 class StepsBuilder extends React.Component {

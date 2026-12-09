@@ -6,9 +6,9 @@
    - Adds "reset-proof" button/input styling.
    ==========================================================================
 
-   Sections, grouped by bounded context (ADR 013 §7). One file on purpose:
+   Sections, grouped by bounded context. One file on purpose:
    AssetMapper does not inline CSS @import, so a split would add requests.
-   Cascade layers (ADR 020): unlayered host styles beat every rule here
+   Cascade layers: unlayered host styles beat every rule here
    without extra specificity. Tokens live in yiggle.tokens, the scope in
    yiggle.base, everything else in yiggle.components. Within a layer order
    matters for equal-specificity rules: append new blocks to their context,

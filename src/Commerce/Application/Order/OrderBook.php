@@ -16,7 +16,7 @@ use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * Keeps a placed submission's receipt as its order (ADR 019), with the customer tax profile its VAT was decided on.
+ * Keeps a placed submission's receipt as its order, with the customer tax profile its VAT was decided on.
  * Forms without prices place no order.
  *
  * @internal

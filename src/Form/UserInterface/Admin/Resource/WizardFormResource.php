@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * The form editor's own fields plus the values of every settings section (ADR 016).
+ * The form editor's own fields plus the values of every settings section.
  *
  * @internal
  */

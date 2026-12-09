@@ -41,14 +41,14 @@ use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 
 /**
  * Composition root: only wires. The configuration tree lives in config/definition.php, services and prepended
- * configuration per context in config/services/ and config/prepend/ (ADR 007).
+ * configuration per context in config/services/ and config/prepend/.
  *
  * @api registered by the host in config/bundles.php
  */
 final class YiggleHiveBundle extends AbstractBundle
 {
     /**
-     * Aggregate roots hosts may extend with their own data (ADR 008).
+     * Aggregate roots hosts may extend with their own data.
      *
      * @internal read by config/definition.php
      */
@@ -189,7 +189,7 @@ final class YiggleHiveBundle extends AbstractBundle
     }
 
     /**
-     * The admin handlers listen on sulu_message_bus (ADR 003), which only exists in a Sulu host.
+     * The admin handlers listen on sulu_message_bus, which only exists in a Sulu host.
      */
     private static function resolveEnableSulu(mixed $configured, ContainerBuilder $builder): bool
     {

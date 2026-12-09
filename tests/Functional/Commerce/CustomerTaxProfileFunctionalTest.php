@@ -148,7 +148,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
     /**
      * Admission to an event in the seller's country: Dutch VAT for a Belgian business with a VAT number and for a
-     * consumer abroad alike, never reverse charged (ADR 027).
+     * consumer abroad alike, never reverse charged.
      */
     public function testATicketFormChargesTheSellersVatToABusinessAbroad(): void
     {
@@ -232,7 +232,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
     /**
      * Products sent by a seller above the EU threshold unless a test says otherwise: the sale where the customer's
-     * country and VAT number decide the VAT (ADR 027).
+     * country and VAT number decide the VAT.
      */
     private function wizard(Buyers $buyers, bool $checkVatNumbers = false, SupplyKind $supplyKind = SupplyKind::GoodsSent): void
     {

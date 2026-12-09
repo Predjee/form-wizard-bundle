@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 
 /**
- * A save of the shop settings; the payload keeps the old and new value of every changed setting (ADR 021).
+ * A save of the shop settings; the payload keeps the old and new value of every changed setting.
  *
  * @internal
  */

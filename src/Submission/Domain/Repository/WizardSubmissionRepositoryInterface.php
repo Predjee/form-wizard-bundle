@@ -19,7 +19,7 @@ interface WizardSubmissionRepositoryInterface
     public function save(WizardSubmissionInterface $submission): void;
 
     /**
-     * Registers the removal without flushing; the caller flushes (ADR 003). The uploaded files are deleted after
+     * Registers the removal without flushing; the caller flushes. The uploaded files are deleted after
      * that flush.
      */
     public function remove(WizardSubmissionInterface $submission): void;

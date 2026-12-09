@@ -136,7 +136,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * A development database that ran the 0.6 migration before ADR 025 and ADR 027 still holds the old payment modes
+     * A development database that ran the 0.6 migration before payment modes and supply kinds still holds the old payment modes
      * and lacks the supply kind columns; running the migration again (UPGRADE.md) adds only those.
      */
     public function testDatabaseOnAnEarlier06BuildOnlyGetsTheLaterSteps(): void
@@ -179,7 +179,7 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * The one value 0.6 changes on purpose: how visitors pay (ADR 025).
+     * The one value 0.6 changes on purpose: how visitors pay.
      *
      * @param array<string, list<array<string, mixed>>> $rows
      * @return array<string, list<array<string, mixed>>>
@@ -231,8 +231,8 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * Checks that every logged confirmation got an admin mail entry and that every entry is claimed at its send time
-     *, then returns the entries as they were before.
+     * Checks that every logged confirmation got an admin mail entry and that every entry is claimed at its send time,
+     * then returns the entries as they were before.
      *
      * @param list<array<string, mixed>> $rows
      * @return list<array<string, mixed>>

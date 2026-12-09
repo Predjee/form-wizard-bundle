@@ -16,7 +16,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * How much a form costs, how visitors pay it, in which currency and through which provider (ADR 025).
+ * How much a form costs, how visitors pay it, in which currency and through which provider.
  *
  * @internal
  */

@@ -1,4 +1,4 @@
-// Row field operations of the visual form builder (ADR 014): the fields inside the selected repeatable group.
+// Row field operations of the visual form builder: the fields inside the selected repeatable group.
 // Plain functions without React or Sulu, so node tests cover them. Row fields have no uuid; their rules refer to
 // each other by name within the row (`@row`), so a name only has to be unique inside its group.
 

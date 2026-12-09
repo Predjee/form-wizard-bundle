@@ -15,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
- * 0.5 to 0.6 in one migration (ADR 012, one migration per release). In order:
+ * 0.5 to 0.6 in one migration, as every release ships at most one. In order:
  *
  * - Roles get the permissions per task they had through the forms and submissions permissions.
  * - The sent-mail log claims a notification before sending, and logs the admin mail on its own.
@@ -772,7 +772,7 @@ final class Version20261215120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         if ($schema->hasTable('hive_forms')) {
-            // A database that ran an earlier 0.6 build only needs the steps added since: ADR 025 and ADR 027.
+            // A database that ran an earlier 0.6 build only needs the steps added since: payment modes and supply kinds.
             $movedModes = $this->paymentModes('hive_form_payment_settings');
             $addedSupplyKinds = $this->supplyKinds($schema, 'hive_') !== $schema;
             $this->skipIf(! $movedModes && ! $addedSupplyKinds, 'The database is already on 0.6.');
@@ -997,7 +997,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * What a form sells and the seller's EU threshold (ADR 027). Existing forms sell admission and existing shops are
+     * What a form sells and the seller's EU threshold. Existing forms sell admission and existing shops are
      * below the threshold; existing order lines keep no supply kind, because they were decided before it counted.
      *
      * @param 'fw_'|'hive_' $prefix
@@ -1190,7 +1190,7 @@ final class Version20261215120000 extends AbstractMigration
     }
 
     /**
-     * Moves the payment modes to how visitors pay (ADR 025): `none` becomes `offline`, every mode that collected money
+     * Moves the payment modes to how visitors pay: `none` becomes `offline`, every mode that collected money
      * (`required`, `afterward` and the 0.4 `fixed`) becomes `online`.
      *
      * @param 'fw_form_payment_settings'|'hive_form_payment_settings' $table

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
  * The VAT applied to one price: its category, the rate in basis points (2100 is 21%), the country whose rate applies,
- * the scheme and what was sold (ADR 027; null on a decision made before 0.6 knew it). It is decided once and stored
+ * the scheme and what was sold (null on a decision made before 0.6 knew it). It is decided once and stored
  * on the order line, so a later rate change never alters it.
  *
  * @api

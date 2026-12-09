@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * How a form stands (ADR 017): status, the blocks and warnings of every context and one summary per settings
+ * How a form stands: status, the blocks and warnings of every context and one summary per settings
  * section, all limited to what the current user may see.
  *
  * @internal

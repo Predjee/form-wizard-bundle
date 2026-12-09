@@ -8,7 +8,7 @@ use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * Keeps the receipt a submission was placed with, so what the customer paid never changes with the form (ADR 019).
+ * Keeps the receipt a submission was placed with, so what the customer paid never changes with the form.
  * Core stores nothing; Commerce stores an order.
  *
  * @internal

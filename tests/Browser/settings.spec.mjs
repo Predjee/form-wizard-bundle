@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createForm, expectAccessible, fetchForm, logInToAdmin } from './support.mjs';
 
-// The form *Settings* tab as one document with an index (ADR 024): keyboard walk, a refused and a successful save.
+// The form *Settings* tab as one document with an index: keyboard walk, a refused and a successful save.
 
 /** Presses Tab until the focused element matches, so every step is reachable without a mouse. */
 async function tabTo(page, matches, description) {

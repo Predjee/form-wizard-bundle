@@ -71,7 +71,7 @@ export async function fetchForm(page, id) {
 const STRICT_CSP = "default-src 'self'; script-src 'self' 'nonce-fw-browser-smoke'; style-src 'self'; img-src 'self' data:";
 
 /**
- * Serves the host smoke page under the strict CSP of ADR 020 and returns the violations the page reports.
+ * Serves the host smoke page under the strict content security policy and returns the violations the page reports.
  * Turbo frame responses render into that page, so its policy covers every step.
  */
 export async function withStrictCsp(page) {

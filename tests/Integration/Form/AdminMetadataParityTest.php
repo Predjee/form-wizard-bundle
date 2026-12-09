@@ -29,7 +29,7 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Metadata\SubmissionsList;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 
 /**
- * ADR 016: the admin lists and forms built in PHP match the metadata Sulu built from the former XML files
+ * The admin lists and forms built in PHP match the metadata Sulu built from the former XML files
  * (config/lists, config/forms), captured in the fixture before they were removed.
  */
 final class AdminMetadataParityTest extends TestCase

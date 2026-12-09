@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Metadata;
 
 /**
- * An admin form that is not a settings tab, such as a detail or add form (ADR 016). The bundle serves every form
+ * An admin form that is not a settings tab, such as a detail or add form. The bundle serves every form
  * it owns from these; replace or remove a bundle form by decorating its service. Services implementing it are
  * tagged automatically when autoconfigured.
  *

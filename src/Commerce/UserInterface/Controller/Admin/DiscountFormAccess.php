@@ -9,7 +9,7 @@ use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 
 /**
- * Per-form permissions on discount codes and series (ADR 006): one limited to forms needs the permission on every one
+ * Per-form permissions on discount codes and series: one limited to forms needs the permission on every one
  * of them; one valid for every form is governed by the payment security context alone.
  *
  * @internal

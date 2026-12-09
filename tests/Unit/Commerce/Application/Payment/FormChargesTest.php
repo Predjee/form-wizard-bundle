@@ -23,7 +23,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 
 /**
- * ADR 025: a form costs money through its prices, never through the *Payment* tab, and collects online only when it
+ * A form costs money through its prices, never through the *Payment* tab, and collects online only when it
  * costs money and visitors pay online.
  */
 final class FormChargesTest extends TestCase

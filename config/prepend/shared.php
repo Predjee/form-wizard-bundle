@@ -29,7 +29,7 @@ return static function (ContainerBuilder $builder): void {
         ],
     ]);
 
-    // Templates and host overrides under the names from before the rename keep working until 2.0 (ADR 023).
+    // Templates and host overrides under the names from before the rename keep working until 2.0.
     if ($builder->hasExtension('twig')) {
         // Overrides live under Twig's default_path, the last configured one wins as in TwigBundle.
         $defaultPath = '%kernel.project_dir%/templates';

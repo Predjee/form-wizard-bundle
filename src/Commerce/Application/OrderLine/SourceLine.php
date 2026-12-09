@@ -10,7 +10,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 /**
  * One line of a source. The unit price is in cents of the given currency, or of the form's when null; a line in
  * another currency than the form's is refused. A null tax category means the line carries no VAT; a null
- * supply kind means the form's (ADR 027). An item reference
+ * supply kind means the form's. An item reference
  * makes the line reserve its quantity of that item through the host's availability.
  *
  * Text is shown as plain text everywhere, never as HTML.

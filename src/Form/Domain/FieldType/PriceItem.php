@@ -10,7 +10,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 /**
  * One priced item of an answer: what the customer ordered, how many and at which unit price from the field's
  * settings. `optionValue` names the chosen option, null when the field has no options. A tax category, set for an
- * option from an option source, overrides the field's VAT setting; so does its supply kind the form's (ADR 027).
+ * option from an option source, overrides the field's VAT setting; so does its supply kind the form's.
  *
  * @api
  */

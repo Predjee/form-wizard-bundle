@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Infrastructure\Compat;
 
 /**
- * The class names from before the rename to Yiggle Hive (ADR 023), kept working until 2.0 as class_alias of the new
+ * The class names from before the rename to Yiggle Hive, kept working until 2.0 as class_alias of the new
  * names. This is the only place old names may appear.
  *
  * @internal
@@ -68,7 +68,7 @@ final class FormWizardNames
     ];
 
     /**
-     * Imported by released migrations, which are never edited (ADR 012); a deprecation there is noise the host
+     * Imported by released migrations, which are never edited; a deprecation there is noise the host
      * cannot fix.
      */
     private const array SILENT = [

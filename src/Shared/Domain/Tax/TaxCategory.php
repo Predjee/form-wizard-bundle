@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * The kind of VAT a price falls under; the rate follows from the country and the date (ADR 021).
+ * The kind of VAT a price falls under; the rate follows from the country and the date.
  *
  * @api
  */

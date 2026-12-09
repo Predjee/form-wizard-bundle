@@ -142,7 +142,7 @@ return static function (ContainerConfigurator $container): void {
         ->args([WorkshopOptionSource::ITEM_PREFIX])
         ->public();
 
-    // The settings sections a Sulu host gets (ADR 016); the test kernel runs without enable_sulu.
+    // The settings sections a Sulu host gets; the test kernel runs without enable_sulu.
     foreach ([
         FormGeneralSection::class, FormRegisteringSection::class, FormAfterSendingSection::class, FormPrivacySection::class,
         FormAdvancedSection::class, WebhooksSection::class, MailSenderSection::class, MailBrandingSection::class,
@@ -158,7 +158,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
     $services->set(FormSettingsSections::class)
         ->autowire();
-    // Sulu's, as the settings schema reads choices from a service with it (ADR 024).
+    // Sulu's, as the settings schema reads choices from a service with it.
     $services->set('sulu_admin.expression_language', ExpressionLanguage::class)
         ->args([null, [inline_service(ContainerExpressionLanguageProvider::class)->args([service('service_container')])]]);
     $services->set(SettingsSchema::class)
@@ -196,7 +196,7 @@ return static function (ContainerConfigurator $container): void {
         ->public();
     $services->alias(DomainEventCollectorInterface::class, RecordingDomainEventCollector::class);
 
-    // Sulu's own TrashManager over an in-memory trash item repository; the handler is what a Sulu host gets (ADR 004).
+    // Sulu's own TrashManager over an in-memory trash item repository; the handler is what a Sulu host gets.
     $services->set(InMemoryTrashItemRepository::class);
     $services->alias(TrashItemRepositoryInterface::class, InMemoryTrashItemRepository::class);
     $services->set(WizardFormTrashItemHandler::class);

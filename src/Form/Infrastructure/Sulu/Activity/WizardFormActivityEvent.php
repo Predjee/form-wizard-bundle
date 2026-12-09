@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 
 /**
- * An admin change to a form, written to Sulu's activity log (ADR 004). Not a bundle domain event (ADR 002): it is
+ * An admin change to a form, written to Sulu's activity log. Not a bundle domain event: it is
  * collected by the admin message handlers and dispatched by Sulu after the flush.
  *
  * Carries the uuid and title instead of the form, so a removed form can still be described.

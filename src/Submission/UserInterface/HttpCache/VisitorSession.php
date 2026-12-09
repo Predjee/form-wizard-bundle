@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Reading a session the visitor does not have yet starts one, and Symfony then sends the page private. A visitor's
- * first view of a form must stay session-free so a shared cache can keep it (ADR 018).
+ * first view of a form must stay session-free so a shared cache can keep it.
  *
  * @internal
  */

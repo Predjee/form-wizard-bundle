@@ -8,7 +8,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * One section on a form settings tab: its fields, when it exists and how its values are stored (ADR 016).
+ * One section on a form settings tab: its fields, when it exists and how its values are stored.
  * The bundle builds every settings tab from these; replace or remove a bundle section by decorating its service.
  * Services implementing it are tagged automatically when autoconfigured.
  *

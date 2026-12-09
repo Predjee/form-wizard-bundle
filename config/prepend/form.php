@@ -100,7 +100,7 @@ return static function (ContainerBuilder $builder): void {
                     'list' => 'hive_forms_list',
                     'detail' => 'hive_forms_detail',
                 ],
-                // Read by Sulu's permissions tab (ADR 006).
+                // Read by Sulu's permissions tab.
                 'security_context' => FormAdminPermissions::SECURITY_CONTEXT,
                 'security_class' => '%yiggle_hive.model.form.class%',
             ],

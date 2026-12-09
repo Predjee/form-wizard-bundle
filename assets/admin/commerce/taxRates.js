@@ -1,4 +1,4 @@
-// Pure logic behind the VAT rates of the shop settings (ADR 021), mirroring TaxRatePercentage and the date rule of
+// Pure logic behind the VAT rates of the shop settings, mirroring TaxRatePercentage and the date rule of
 // AddTaxRateMessageHandler so the admin refuses what the server refuses.
 
 const MAX_BASIS_POINTS = 10000;
@@ -58,7 +58,7 @@ export function ratesOf(data) {
   };
 }
 
-/** The rate a new entry of this type starts from (ADR 026): the one in force today, or empty for a type without one. */
+/** The rate a new entry of this type starts from: the one in force today, or empty for a type without one. */
 export function suggestedRate(types, category) {
   return types.find((type) => type.category === category)?.suggestion ?? '';
 }

@@ -39,7 +39,7 @@ final readonly class FormsList implements AdminListInterface
         $list->column('places', 'yiggle_hive.form.places')->visible()->notSortable()
             ->entityField('availabilitySettings.maxRegistrations');
         $list->column('status', 'yiggle_hive.form.status')->visible()->shrink()->entityField('published');
-        // Only for the filter on trashed forms (ADR 004).
+        // Only for the filter on trashed forms.
         $list->column('trashedAt')->neverVisible();
         // Only for the filter on the form kind.
         $list->column('kind')->neverVisible();

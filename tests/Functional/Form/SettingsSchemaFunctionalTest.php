@@ -17,7 +17,7 @@ use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Webhook\Application\Admin\WebhookAdminKeys;
 
 /**
- * The schema the settings document renders from (ADR 024): no setting the resource accepts may be missing, and
+ * The schema the settings document renders from: no setting the resource accepts may be missing, and
  * sections the user may not see are left out.
  */
 final class SettingsSchemaFunctionalTest extends FunctionalTestCase

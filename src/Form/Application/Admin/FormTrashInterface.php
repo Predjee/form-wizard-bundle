@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * Keeps a form that was moved to the trash restorable until the trash item is removed (ADR 004 §3).
+ * Keeps a form that was moved to the trash restorable until the trash item is removed.
  *
  * @internal
  */

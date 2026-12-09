@@ -326,7 +326,7 @@ final readonly class WizardRuntime
             return;
         }
 
-        // A first view writes nothing (ADR 018); posts fall back to their own page or the referring page anyway.
+        // A first view writes nothing; posts fall back to their own page or the referring page anyway.
         if ($request->isMethod('GET') && VisitorSession::exists($request) && ! $session->has($key)) {
             $hostUrl = $request->getSchemeAndHttpHost() . $request->getPathInfo();
             if (! str_starts_with($request->getPathInfo(), '/_wizard/')) {

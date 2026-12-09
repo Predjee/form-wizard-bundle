@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
- * ADR 001 enforcement: a mail sent outside the frontend request uses the form's locale, not the default one.
+ * A mail sent outside the frontend request uses the form's locale, not the default one.
  */
 final class FormLocaleMailFunctionalTest extends FunctionalTestCase
 {

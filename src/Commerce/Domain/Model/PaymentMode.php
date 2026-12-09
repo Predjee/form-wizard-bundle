@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Commerce\Domain\Model;
 
 /**
- * How visitors pay a form that costs money (ADR 025). Whether it costs money follows from its prices, never from
+ * How visitors pay a form that costs money. Whether it costs money follows from its prices, never from
  * this answer.
  *
  * @api

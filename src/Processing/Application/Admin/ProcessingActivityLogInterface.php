@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Processing\Application\Admin;
 
 /**
- * Records admin actions on the background processing in the activity log (ADR 004).
+ * Records admin actions on the background processing in the activity log.
  *
  * @internal
  */

@@ -62,7 +62,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
     }
 
     /**
-     * The redirect switch (ADR 015) is derived from the stored link and never stored itself.
+     * The redirect switch is derived from the stored link and never stored itself.
      */
     #[\Override]
     public function read(WizardFormInterface $form): array

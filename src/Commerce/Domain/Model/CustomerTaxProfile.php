@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
- * Who bought, as far as VAT is concerned (ADR 019): the customer's country (ISO 3166 alpha-2, null for the seller's
+ * Who bought, as far as VAT is concerned: the customer's country (ISO 3166 alpha-2, null for the seller's
  * own country), whether they buy as a business, the company name and VAT number they gave, and how far that number was
  * checked.
  *

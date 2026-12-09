@@ -17,7 +17,7 @@ use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
 /**
- * Admin writes go over sulu_message_bus and are only written by Sulu's flush middleware (ADR 003): these requests
+ * Admin writes go over sulu_message_bus and are only written by Sulu's flush middleware: these requests
  * would leave the database untouched if a controller forgot the EnableFlushStamp.
  */
 final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase

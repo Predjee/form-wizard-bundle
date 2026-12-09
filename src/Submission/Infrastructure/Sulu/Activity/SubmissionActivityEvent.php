@@ -8,7 +8,7 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 
 /**
- * An admin change to a submission, written to Sulu's activity log (ADR 004). Not a bundle domain event (ADR 002):
+ * An admin change to a submission, written to Sulu's activity log. Not a bundle domain event:
  * it is collected by the admin message handlers and dispatched by Sulu after the flush.
  *
  * @internal

@@ -15,7 +15,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
 
 /**
- * A rate type the administrator adds is offered on price fields from its start date (ADR 026).
+ * A rate type the administrator adds is offered on price fields from its start date.
  */
 final class SellerTaxRatePercentagesTest extends TestCase
 {

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * One thing in the shop settings an administrator should look at (ADR 021): missing business details, a bundled
+ * One thing in the shop settings an administrator should look at: missing business details, a bundled
  * rate they override, a bundled rate change coming soon, or VAT numbers of EU businesses checked for their format only.
  *
  * @internal

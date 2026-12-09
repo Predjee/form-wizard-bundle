@@ -17,7 +17,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 final class SettingsMetadataFactoryFormTest extends TestCase
 {
     /**
-     * `collapsed()` is deprecated and does nothing (ADR 024): a host section calling it renders open.
+     * `collapsed()` is deprecated and does nothing: a host section calling it renders open.
      */
     #[IgnoreDeprecations]
     public function testACollapsedSectionOfAnAdminFormRendersOpen(): void

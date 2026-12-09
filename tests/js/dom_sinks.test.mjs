@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-// ADR 006 enforcement: HTML from strings and code from strings are XSS sinks.
+// HTML from strings and code from strings are XSS sinks.
 const ASSETS = new URL('../../assets/', import.meta.url);
 const SOURCE = /\.(?:m?js|jsx|ts|tsx)$/;
 const SINKS = /\.(?:innerHTML|outerHTML)\b|\.insertAdjacentHTML\s*\(|\bdocument\.write(?:ln)?\s*\(|(?<![\w.])eval\s*\(|\bnew\s+Function\s*\(/;

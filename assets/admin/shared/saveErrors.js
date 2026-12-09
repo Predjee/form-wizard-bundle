@@ -1,6 +1,6 @@
 // Sulu's form view turns a rejected save into a toolbar message only; the builder also needs the response body to
 // point to the step or field it is about. Wrapping the form store's `save` once per store hands every outcome to
-// the listeners and passes the result on unchanged, so Sulu's own handling stays as it is (ADR 014).
+// the listeners and passes the result on unchanged, so Sulu's own handling stays as it is.
 const listenersByStore = new WeakMap();
 
 /**

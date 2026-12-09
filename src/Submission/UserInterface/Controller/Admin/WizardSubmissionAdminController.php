@@ -36,7 +36,7 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
 
 /**
  * Lists, shows, updates and deletes the submissions of a form; other contexts add list columns and detail
- * fields through tagged hooks. Writes go as messages over `sulu_message_bus` (ADR 003).
+ * fields through tagged hooks. Writes go as messages over `sulu_message_bus`.
  *
  * @internal
  */

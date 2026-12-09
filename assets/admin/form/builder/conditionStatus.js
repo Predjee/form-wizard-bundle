@@ -1,5 +1,5 @@
 // Condition badges of the visual form builder. Uses the condition builder's own helpers, so the builder judges a
-// rule exactly like the settings panel does (ADR 011: no second condition format or evaluator).
+// rule exactly like the settings panel does: no second condition format or evaluator.
 import { ruleIssue, walkConditionOwners } from '../conditionSources.js';
 
 const BROKEN_ISSUES = ['missing_field', 'missing_option'];

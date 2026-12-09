@@ -335,7 +335,7 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * Paid online, the total is what was paid; paid in cash or by transfer, it is what is owed (ADR 025).
+     * Paid online, the total is what was paid; paid in cash or by transfer, it is what is owed.
      */
     private function totalHeader(WizardFormInterface $wizard): string
     {

@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Application\Validation\WizardDefinitionCheckInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * A fixed amount is a valid price, and a form paid online needs an installed, enabled provider (ADR 025).
+ * A fixed amount is a valid price, and a form paid online needs an installed, enabled provider.
  *
  * @internal
  */

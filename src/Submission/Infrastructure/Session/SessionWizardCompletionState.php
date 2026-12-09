@@ -109,7 +109,7 @@ final readonly class SessionWizardCompletionState implements WizardCompletionSta
     }
 
     /**
-     * Reading a session the visitor does not have yet would start one and make their first view uncacheable (ADR 018).
+     * Reading a session the visitor does not have yet would start one and make their first view uncacheable.
      */
     private function existingSession(): ?SessionInterface
     {

@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * Adds warnings of one context to the form overview (ADR 017). Returns only what the current user may see.
+ * Adds warnings of one context to the form overview. Returns only what the current user may see.
  *
  * @internal
  */

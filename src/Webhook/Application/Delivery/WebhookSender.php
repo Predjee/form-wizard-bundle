@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Domain\Webhook\WebhookUrlPolicy;
 
 /**
  * Posts a signed payload to a webhook. Real deliveries and test messages both go through here, so they share the
- * signing and the address rules (ADR 006).
+ * signing and the address rules.
  *
  * @internal
  */
