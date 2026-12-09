@@ -7,6 +7,8 @@ namespace Yiggle\Hive\Commerce\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
@@ -27,6 +29,20 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     public function settingsFor(WizardFormInterface $form): PaymentSettings
     {
         return $this->entry($form)?->getSettings() ?? new PaymentSettings();
+    }
+
+    #[\Override]
+    public function anySendsInvoices(): bool
+    {
+        return $this->createQueryBuilder('entry')
+            ->select('1')
+            ->where('entry.settings.invoiceMode = :invoices')
+            ->andWhere('entry.settings.paymentMode != :none')
+            ->setParameter('invoices', InvoiceMode::OnPayment)
+            ->setParameter('none', PaymentMode::None)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult() !== null;
     }
 
     #[\Override]

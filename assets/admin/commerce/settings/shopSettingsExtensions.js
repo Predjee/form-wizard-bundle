@@ -1,6 +1,7 @@
 // The shop settings in the browser (ADR 024): the sentences of ShopSettingsSummaries recomputed while typing,
-// *Needs attention* while an invoice still lacks business details, and a note on every setting whose change is
-// reported to the invoice address (ModifyShopSettingsMessageHandler). Free of React and Sulu so node tests cover it.
+// *Needs attention* while a form sends invoices that still lack business details, and a note on every setting whose
+// change is reported to the invoice address (ModifyShopSettingsMessageHandler). Free of React and Sulu so node tests
+// cover it.
 import { invoiceNumber } from '../invoiceNumber.js';
 
 const KEY = 'yiggle_hive.commerce.shop_settings.';
@@ -68,7 +69,7 @@ const notes = (data, now, section, saved) => {
 };
 
 export const SHOP_SETTINGS_EXTENSIONS = {
-  business: { summary: businessSummary, attention: (data) => missingDetails(data).length > 0, notes },
+  business: { summary: businessSummary, attention: (data) => data.invoicesInUse === true && missingDetails(data).length > 0, notes },
   vat: { summary: vatSummary, notes },
   invoices: { summary: invoicesSummary },
 };

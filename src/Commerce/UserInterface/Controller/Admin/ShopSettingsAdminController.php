@@ -30,6 +30,7 @@ use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\TaxRateNotFound;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
+use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
@@ -46,6 +47,7 @@ final class ShopSettingsAdminController extends AbstractController
 
     public function __construct(
         private readonly ShopSettingsRepositoryInterface $settings,
+        private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
         private readonly ShopSettingsDataMapper $mapper,
         private readonly ShopSettingsSummaries $summaries,
         private readonly SellerTaxRateSchedule $taxRates,
@@ -174,6 +176,7 @@ final class ShopSettingsAdminController extends AbstractController
         return [
             'id' => CommerceActivity::SHOP_SETTINGS_ID,
             ...$this->mapper->read($settings),
+            'invoicesInUse' => $this->paymentSettings->anySendsInvoices(),
             FormSettingsSections::SUMMARIES_KEY => array_map(
                 static fn (SettingsSummary $summary): array => [
                     'key' => $summary->key,

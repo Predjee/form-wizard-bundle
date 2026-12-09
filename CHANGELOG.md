@@ -133,6 +133,9 @@ from 1.0 on it only breaks in a major release.
 ### Fixed
 - The overview of a form that takes payment but sends no invoices no longer warns about missing business details in
   the shop settings; those are only needed for invoices.
+- The overview only announces VAT rate changes and overrides for the kinds of VAT the form's prices carry, so a paying
+  form without VAT on its prices shows no VAT warnings. *Business details* in the shop settings is only marked
+  *Needs attention* while a paying form sends invoices.
 - The nightly retention purge of the `yiggle_hive` schedule no longer gets skipped when the scheduler worker runs
   from cron: the schedule keeps its last run in the app cache and catches up once, under a lock.
 - An inbox row shows the first e-mail answer when the form sends no confirmation, instead of *Without e-mail*, and

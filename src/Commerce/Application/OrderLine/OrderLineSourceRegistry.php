@@ -43,6 +43,20 @@ final class OrderLineSourceRegistry implements ResetInterface
     }
 
     /**
+     * Whether a source adds lines to the orders of forms of this kind.
+     */
+    public function servesKind(string $kind): bool
+    {
+        foreach ($this->kinds as $key => $sourceKind) {
+            if ($sourceKind === $kind && $this->sources->has($key)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Lines by source key, for a form whose order is in the currency.
      *
      * @return array<string, list<SourceLine>>

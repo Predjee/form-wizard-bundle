@@ -19,7 +19,8 @@ test('missing details follow ShopSettingsSummaries, the VAT number only while VA
   assert.deepEqual(missingDetails({ ...complete, vatNumber: '', city: ' ' }), ['city', 'vatNumber']);
   assert.deepEqual(missingDetails({ ...complete, vatNumber: null, vatStatus: 'not_charged' }), []);
   assert.deepEqual(businessSummary(complete).parameters, { missing: 0, company: 'Yiggle', city: 'Amsterdam' });
-  assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '' }), true);
+  assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '', invoicesInUse: true }), true);
+  assert.equal(SHOP_SETTINGS_EXTENSIONS.business.attention({ ...complete, iban: '', invoicesInUse: false }), false);
 });
 
 test('the VAT sentence keeps the country name from the server', () => {

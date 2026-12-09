@@ -10,8 +10,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
+use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
@@ -36,6 +41,25 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertSame('yiggle_hive.commerce.shop_settings.invoices.summary', $data['_summaries']['invoices']['key']);
         self::assertSame(date('Y') . '-00001', $data['_summaries']['invoices']['parameters']['number']);
         self::assertSame(7, $data['_summaries']['business']['parameters']['missing']);
+        self::assertFalse($data['invoicesInUse']);
+    }
+
+    public function testTheDocumentSaysWhetherAPayingFormSendsInvoices(): void
+    {
+        $form = new WizardForm('invoicing');
+        $form->setTitle('Invoicing');
+        $this->em->persist($form);
+        $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::None, invoiceMode: InvoiceMode::OnPayment));
+        $this->em->persist($settings);
+        $this->em->flush();
+
+        $this->send('GET', self::URI);
+        self::assertFalse($this->json()['invoicesInUse'], 'A form that takes no payment sends no invoices.');
+
+        $settings->change($settings->getSettings()->withPaymentMode(PaymentMode::Required));
+        $this->em->flush();
+        $this->send('GET', self::URI);
+        self::assertTrue($this->json()['invoicesInUse']);
     }
 
     public function testSavingStoresTheSettingsAndTheSellerFollows(): void

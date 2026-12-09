@@ -18,8 +18,9 @@ use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * What the shop settings still need or an administrator should know (ADR 021): business details an invoice lacks
- * (only for a form that sends invoices), a bundled rate the administrator overrides, a bundled rate change within {@see self::NOTICE_DAYS} days, and for a form
- * that sells to businesses in other EU countries, VAT numbers that are not checked in the EU VAT register.
+ * (only for a form that sends invoices), and for a seller charging VAT on prices that carry it: a bundled rate the
+ * administrator overrides, a bundled rate change within {@see self::NOTICE_DAYS} days, and for a form that sells to
+ * businesses in other EU countries, VAT numbers that are not checked in the EU VAT register.
  *
  * @internal
  */
@@ -36,9 +37,10 @@ final readonly class ShopSetupCheck
 
     /**
      * @param PaymentSettings|null $form the Payment tab answers of the form the issues are shown for
+     * @param list<TaxCategory>|null $categories the kinds of VAT that form's prices use; null for every kind
      * @return list<ShopSetupIssue>
      */
-    public function issues(?PaymentSettings $form = null): array
+    public function issues(?PaymentSettings $form = null, ?array $categories = null): array
     {
         $settings = $this->settings->find() ?? new ShopSettings();
         $issues = [];
@@ -46,7 +48,7 @@ final readonly class ShopSetupCheck
         if ($missing !== [] && $form?->getInvoiceMode() !== InvoiceMode::Off) {
             $issues[] = ShopSetupIssue::missingDetails($missing);
         }
-        if (! $settings->chargesVat()) {
+        if (! $settings->chargesVat() || $categories === []) {
             return $issues;
         }
         if ($form !== null && self::sellsToEuBusinesses($form) && ! $settings->checksVatNumbers()) {
@@ -56,6 +58,9 @@ final readonly class ShopSetupCheck
         $this->rates->reset();
         $today = $this->clock->now()->setTime(0, 0);
         foreach (SellerTaxRateSchedule::CATEGORIES as $category) {
+            if ($categories !== null && ! \in_array($category, $categories, true)) {
+                continue;
+            }
             array_push($issues, ...$this->rateIssues($settings->getCountry(), $category, $today));
         }
 

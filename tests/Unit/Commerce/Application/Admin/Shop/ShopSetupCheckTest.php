@@ -81,6 +81,20 @@ final class ShopSetupCheckTest extends TestCase
         self::assertContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form->withInvoiceMode(InvoiceMode::OnPayment)), 'type'));
     }
 
+    public function testAFormWithoutVatOnItsPricesHasNoVatIssues(): void
+    {
+        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::EuropeanUnion);
+
+        self::assertSame([], $this->check([], $this->complete())->issues($form, []));
+    }
+
+    public function testOnlyTheKindsOfVatAFormUsesAnnounceRateChanges(): void
+    {
+        $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 800, new \DateTimeImmutable('2027-01-01'))], $this->complete())->issues(null, [TaxCategory::Reduced]);
+
+        self::assertEquals([ShopSetupIssue::rateOverridden(TaxCategory::Reduced, '8', '9')], $issues);
+    }
+
     public function testAnOwnRateInForceThatDiffersFromTheOfficialOneIsNamed(): void
     {
         $issues = $this->check([new TaxRateEntry('NL', TaxCategory::Reduced, 800, new \DateTimeImmutable('2027-01-01'))], $this->complete())->issues();

@@ -10,8 +10,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mime\Email;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
+use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
@@ -216,6 +223,9 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
             'validFrom' => $this->day('today'),
         ]);
 
+        self::assertSame([], $this->shopWarnings($paying), 'Without invoices or VAT on its prices a paying form needs no shop details.');
+        $this->sendInvoicesWithVat($paying);
+
         $warnings = $this->shopWarnings($paying);
         self::assertSame([self::WARNING . 'missing_details', self::WARNING . 'rate_overridden'], array_column($warnings, 'key'));
         self::assertSame('shop_settings', $warnings[0]['tab']);
@@ -245,6 +255,31 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         self::assertIsArray($warnings);
 
         return array_values(array_filter($warnings, static fn (array $warning): bool => str_starts_with($warning['key'], self::WARNING)));
+    }
+
+    private function sendInvoicesWithVat(string $formId): void
+    {
+        $form = $this->em->getRepository(WizardForm::class)->find($formId);
+        self::assertInstanceOf(WizardForm::class, $form);
+        $step = new WizardStep('tickets');
+        $step->setTitle('Tickets');
+        $form->addStep($step);
+        $field = new WizardField('ticket-field');
+        $field->setName('ticket');
+        $field->setLabel('Ticket');
+        $field->setType('number');
+        $field->setConfig([
+            'vatRate' => TaxCategory::Standard->value,
+        ]);
+        $step->addStepField(new WizardStepField($step, $field));
+        $this->em->persist($field);
+        $payment = $this->em->getRepository(FormPaymentSettings::class)->findOneBy([
+            'form' => $form,
+        ]);
+        self::assertInstanceOf(FormPaymentSettings::class, $payment);
+        $payment->change($payment->getSettings()->withInvoiceMode(InvoiceMode::OnPayment));
+        $this->em->flush();
+        $this->em->clear();
     }
 
     /**
