@@ -8,7 +8,7 @@ use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 #[AsOrderLineSource(self::KEY, kind: '<?= $kind ?>')]
 final class <?= $class_name ?> implements OrderLineSourceInterface

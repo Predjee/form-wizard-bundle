@@ -8,8 +8,8 @@ use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Commerce\Domain\Model\Invoice;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceType;
-use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
  * What an invoice template shows, with every amount and label already formatted for the locale, so templates and

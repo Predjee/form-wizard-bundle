@@ -6,9 +6,9 @@ namespace Yiggle\Hive\Commerce\Application\Tax;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
-use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
-use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
  * The default tax rules (ADR 019, ADR 021). In order: a seller without VAT or an exempt price is exempt; the seller's

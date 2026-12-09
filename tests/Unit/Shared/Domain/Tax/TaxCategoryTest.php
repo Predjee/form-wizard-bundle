@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Tests\Unit\Form\Domain\Vat;
+namespace Yiggle\Hive\Tests\Unit\Shared\Domain\Tax;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 final class TaxCategoryTest extends TestCase
 {

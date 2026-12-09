@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\OptionSource;
 
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * One option of a source. The unit price is in cents of the currency of the form that uses it; a null tax category

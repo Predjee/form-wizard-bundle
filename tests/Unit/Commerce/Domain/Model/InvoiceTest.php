@@ -12,7 +12,7 @@ use Yiggle\Hive\Commerce\Domain\Model\InvoiceType;
 use Yiggle\Hive\Commerce\Domain\Model\Refund;
 use Yiggle\Hive\Commerce\Domain\Model\VatNumberCheck;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Support\Commerce\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Commerce\RefundFixtures;

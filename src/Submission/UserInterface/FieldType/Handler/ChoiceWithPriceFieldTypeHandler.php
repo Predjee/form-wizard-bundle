@@ -16,8 +16,8 @@ use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PriceItem;
 use Yiggle\Hive\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * @internal Built-in field type handler.

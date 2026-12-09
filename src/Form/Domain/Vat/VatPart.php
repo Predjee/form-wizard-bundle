@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Domain\Vat;
 
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+
 /**
  * The part of a receipt line under one tax decision: the amount paid (gross) and the VAT in it, in cents.
  *

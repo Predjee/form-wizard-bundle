@@ -8,7 +8,7 @@ use Psr\Clock\ClockInterface;
 use Yiggle\Hive\Commerce\Application\Tax\ScheduledTaxRate;
 use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
 use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * The VAT rates of a country as the shop settings show them (ADR 021): per category the rate in force today and the

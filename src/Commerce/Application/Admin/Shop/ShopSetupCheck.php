@@ -15,7 +15,7 @@ use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * What the shop settings still need or an administrator should know (ADR 021): business details an invoice lacks

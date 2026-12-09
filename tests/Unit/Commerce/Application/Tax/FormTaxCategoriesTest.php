@@ -17,7 +17,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 final class FormTaxCategoriesTest extends TestCase
 {

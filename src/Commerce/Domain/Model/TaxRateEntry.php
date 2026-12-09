@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Commerce\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * A rate an administrator set for a country and category from a date on (ADR 021). It is never changed: a correction

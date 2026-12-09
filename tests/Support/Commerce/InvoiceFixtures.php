@@ -11,9 +11,9 @@ use Yiggle\Hive\Commerce\Domain\Model\OrderLineKind;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
 use Yiggle\Hive\Commerce\Domain\Shop\Iban;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
-use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
-use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**

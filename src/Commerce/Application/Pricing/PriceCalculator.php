@@ -30,9 +30,9 @@ use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Types;
 
 /**

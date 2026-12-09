@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Unit\Form\Domain\Vat;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
-use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
-use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 final class VatPartTest extends TestCase
 {

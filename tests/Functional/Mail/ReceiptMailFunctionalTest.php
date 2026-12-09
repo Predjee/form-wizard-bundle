@@ -8,10 +8,10 @@ use Twig\Environment;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
-use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
-use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ReceiptMailFunctionalTest extends FunctionalTestCase

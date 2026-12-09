@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Form\Domain\Vat;
+namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
  * Why a line carries the VAT it carries.

@@ -20,7 +20,7 @@ use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Shop\Iban;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
 
 /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * One thing in the shop settings an administrator should look at (ADR 021): missing business details, a bundled

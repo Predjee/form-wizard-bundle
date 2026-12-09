@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Domain\Receipt;
 
-use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 
 /**
  * @internal

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Commerce\Application\Tax;
 use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * The kinds of VAT a form's prices fall under: the rate chosen on a price field, also inside repeating groups, and the

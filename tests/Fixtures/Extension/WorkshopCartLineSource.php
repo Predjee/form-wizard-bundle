@@ -8,7 +8,7 @@ use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * A cart that adds workshop materials to the order of a workshop form, built on `@api` types only, as a host or shop

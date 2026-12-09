@@ -18,7 +18,7 @@ use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * Adds a rate for the seller's country (ADR 021). A start date in the past would rewrite what applied then, so the

@@ -13,7 +13,7 @@ change. Conditions, the export, mails and the order summary see them like option
 | `Form\Application\OptionSource\OptionSourceInterface` | Implement it for your source. |
 | `Form\Application\OptionSource\AsOptionSource` | Registers the class under a key: `#[AsOptionSource('workshops')]`. |
 | `Form\Application\OptionSource\SourceOption` | One option: value, label, unit price in cents, tax category, item reference. |
-| `Form\Domain\Vat\TaxCategory` | The option's VAT category; `null` uses the field's VAT setting. |
+| `Shared\Domain\Tax\TaxCategory` | The option's VAT category; `null` uses the field's VAT setting. |
 
 `bin/console make:wizard-option-source` writes a skeleton.
 
@@ -21,7 +21,7 @@ change. Conditions, the export, mails and the order summary see them like option
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceInterface;
 use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 #[AsOptionSource('workshops')]
 final class WorkshopOptionSource implements OptionSourceInterface

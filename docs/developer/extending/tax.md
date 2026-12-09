@@ -8,9 +8,9 @@
 | `Commerce\Application\Tax\TaxRateResolverInterface` | Decides the VAT on one price. Implement it to replace the rules. |
 | `Commerce\Application\Tax\TaxQuestion` | What the decision depends on: category, seller country and VAT status, customer country and type, date. |
 | `Commerce\Application\Tax\SellerTaxProfileInterface` | The seller's country and whether they charge VAT. |
-| `Form\Domain\Vat\TaxCategory` | `standard`, `reduced`, `reduced_2`, `zero`, `exempt`: what an editor picks on a price field. |
-| `Form\Domain\Vat\TaxDecision` | The outcome, stored on every order line: category, rate in basis points, country, scheme. |
-| `Form\Domain\Vat\TaxScheme` | `domestic`, `other_eu_country`, `reverse_charge`, `exempt`, `outside_eu`. |
+| `Shared\Domain\Tax\TaxCategory` | `standard`, `reduced`, `reduced_2`, `zero`, `exempt`: what an editor picks on a price field. |
+| `Shared\Domain\Tax\TaxDecision` | The outcome, stored on every order line: category, rate in basis points, country, scheme. |
+| `Shared\Domain\Tax\TaxScheme` | `domestic`, `other_eu_country`, `reverse_charge`, `exempt`, `outside_eu`. |
 
 ## How a price gets its VAT
 

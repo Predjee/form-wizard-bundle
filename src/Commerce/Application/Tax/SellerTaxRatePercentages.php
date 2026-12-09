@@ -7,9 +7,9 @@ namespace Yiggle\Hive\Commerce\Application\Tax;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
-use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
-use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
  * @internal

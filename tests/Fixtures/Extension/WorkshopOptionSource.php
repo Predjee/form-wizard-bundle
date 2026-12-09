@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Fixtures\Extension;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceInterface;
 use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * A catalogue of workshop sessions built on `@api` types only, as a host or the shop bridge would.

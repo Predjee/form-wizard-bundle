@@ -14,7 +14,7 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 | `Commerce\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
 | `Commerce\Application\OrderLine\SourceLine` | One line: label, quantity, unit price in cents, tax category, item reference, description, currency. |
 | `Form\Domain\Model\WizardFormInterface` | The form the order is for. |
-| `Form\Domain\Vat\TaxCategory` | The line's VAT category; `null` means the line carries no VAT. |
+| `Shared\Domain\Tax\TaxCategory` | The line's VAT category; `null` means the line carries no VAT. |
 
 `bin/console make:wizard-order-line-source` writes a skeleton.
 
@@ -23,7 +23,7 @@ use Yiggle\Hive\Commerce\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Commerce\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Commerce\Application\OrderLine\SourceLine;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 #[AsOrderLineSource('cart', kind: 'checkout')]
 final class CartLineSource implements OrderLineSourceInterface
