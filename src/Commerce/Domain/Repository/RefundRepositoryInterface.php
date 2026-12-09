@@ -9,8 +9,6 @@ use Yiggle\Hive\Commerce\Domain\Model\Refund;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * Refunds of orders.
- *
  * @internal
  */
 interface RefundRepositoryInterface

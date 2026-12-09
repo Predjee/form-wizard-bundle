@@ -155,7 +155,7 @@ final class FormAdmin extends Admin
      */
     private function configureListViews(ViewCollection $viewCollection): void
     {
-        // The list was a tab under this address until the discount codes got their own menu item.
+        // Saved links and bookmarks to /form-wizard open the list of forms.
         $viewCollection->add(
             $this->viewBuilderFactory
                 ->createViewBuilder(FormAdminKeys::ROOT_VIEW, '/form-wizard', 'yiggle_hive.redirect')

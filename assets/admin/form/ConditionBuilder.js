@@ -4,7 +4,7 @@ import { toJS } from 'mobx';
 import { Button, Icon, Input, MultiSelect, SingleSelect } from 'sulu-admin-bundle/components';
 import { Radio } from 'sulu-admin-bundle/components/Radio';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Card, SentenceRow, buttonAttributes } from '../shared/ui';
+import { Card, SentenceRow, buttonAttributes, color, fontSize, radius } from '../shared/ui';
 import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
 const h = React.createElement;
@@ -14,7 +14,6 @@ const t = (key) => translate(`yiggle_hive.form.condition.${key}`);
 const INDENT = '    ';
 const SELECT_HEIGHT = 30;
 
-// Sulu's admin palette: borders #e1e1e1, muted text #666, errors #cf3839, radius 3px.
 // Spacing rhythm: 8px inside a row, 12px inside a card and between rows, 16px between sections.
 const styles = {
   choice: { display: 'flex', flexWrap: 'wrap', gap: '8px 24px', marginBottom: 16 },
@@ -26,17 +25,17 @@ const styles = {
   ruleFull: { flex: '1 1 100%', minWidth: 0 },
   // A thin line links consecutive cards; the AND/OR label sits on it like a badge.
   joiner: { position: 'relative', display: 'flex', justifyContent: 'center', height: 32 },
-  joinerLine: { position: 'absolute', top: 0, bottom: 0, left: '50%', borderLeft: '1px solid #e1e1e1' },
+  joinerLine: { position: 'absolute', top: 0, bottom: 0, left: '50%', borderLeft: `1px solid ${color.border}` },
   joinerLabel: {
-    position: 'relative', alignSelf: 'center', padding: '0 8px', border: '1px solid #e1e1e1', borderRadius: 10,
-    background: '#fff', color: '#666', fontSize: 11, fontWeight: 700, lineHeight: '18px', letterSpacing: '0.04em',
+    position: 'relative', alignSelf: 'center', padding: '0 8px', border: `1px solid ${color.border}`, borderRadius: radius.pill,
+    background: color.surface, color: color.muted, fontSize: 11, fontWeight: 700, lineHeight: '18px', letterSpacing: '0.04em',
     textTransform: 'uppercase',
   },
   match: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 12 },
   matchPrefix: { lineHeight: `${SELECT_HEIGHT}px` },
   matchSelect: { flex: '0 1 260px', minWidth: 180 },
-  issue: { display: 'flex', gap: 6, alignItems: 'baseline', color: '#cf3839', fontSize: 12, margin: '8px 0 0' },
-  hint: { color: '#666', fontSize: 12, margin: '0 0 12px' },
+  issue: { display: 'flex', gap: 6, alignItems: 'baseline', color: color.error, fontSize: fontSize.small, margin: '8px 0 0' },
+  hint: { color: color.muted, fontSize: fontSize.small, margin: '0 0 12px' },
   footer: { marginTop: 12 },
 };
 

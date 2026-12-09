@@ -1,4 +1,4 @@
-// Pure helpers of the webhooks field: the stored row shape ({ id, url, events, secret }) stays exactly as before.
+// Pure helpers of the webhooks field. A row keeps the shape stored with the form: { id, url, events, secret }.
 export const EVENT_CREATED = 'submission.created';
 export const EVENT_COMPLETED = 'submission.completed';
 export const EVENT_REFUNDED = 'submission.refunded';

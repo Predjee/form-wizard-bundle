@@ -77,7 +77,7 @@ export function insertAt(value, insertion, start, end) {
 const SIMPLE_TOKEN = /\{\{\s*([A-Za-z0-9_.-]+(?:\|[^{}<>]*)?)\s*\}\}/g;
 const CHIP = /<span data-fw-variable="[^"]*">[^<]*<\/span>/g;
 
-// Stored texts from before the chips hold bare tokens; wrap them so the editor shows them as chips.
+// A stored text may hold bare tokens, saved without chips; wrap them so the editor shows them as chips.
 export function wrapTokens(html) {
   const value = String(html ?? '');
   const chips = [];

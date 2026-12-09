@@ -36,7 +36,6 @@ import { color, visuallyHidden } from '../../shared/ui/tokens';
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
 
-// Colours come from the shared tokens, aligned with Sulu's admin palette.
 const styles = {
   root: { fontSize: 14, lineHeight: 1.45, color: color.text, overflowWrap: 'break-word' },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '0 8px 0 16px', borderBottom: `1px solid ${color.border}`, minHeight: 48 },
@@ -155,9 +154,6 @@ const fieldKeyAt = (steps, step, field) => itemKey(fieldsOf(steps[step])[field],
 const rowKeyAt = (steps, step, field, row) => `${fieldKeyAt(steps, step, field)}/${itemKey(rowFieldsOf(fieldsOf(steps[step])[field])[row], row)}`;
 const fieldLabelAt = (step, field) => fieldRows(step, [])[field]?.label || t('untitled_field');
 const rowLabelAt = (group, row) => rowFieldRows(group, [])[row]?.label || t('untitled_field');
-
-// Marks a Sulu component, which does not pass data attributes through, as a focus target.
-const focusable = (id, child) => h('span', { 'data-fw-focus': id }, child);
 
 // FormInspector has no way to remove a save handler, so each form registers one that calls its current builder.
 const savedListeners = new WeakMap();
@@ -918,17 +914,18 @@ class StepsBuilder extends React.Component {
           selected && !this.readOnly
             ? h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), style: styles.rowToolbar },
               h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleRowDuplicate(fieldIndex, rowIndex) }, t('duplicate_field')),
-              focusable(focusId('row-delete', key), h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteRow: { field: fieldIndex, row: rowIndex } }) }, t('delete_field'))))
+              h(Button, { skin: 'link', icon: 'su-trash-alt', buttonRef: buttonAttributes({ 'data-fw-focus': focusId('row-delete', key) }), onClick: () => this.setState({ deleteRow: { field: fieldIndex, row: rowIndex } }) }, t('delete_field')))
             : null,
         );
       })),
-      this.readOnly ? null : focusable(focusId('add-row', groupKey), h(Button, {
+      this.readOnly ? null : h(Button, {
         skin: 'link',
         icon: 'su-plus-circle',
         active: paletteOpen,
         showDropdownIcon: true,
+        buttonRef: buttonAttributes({ 'data-fw-focus': focusId('add-row', groupKey) }),
         onClick: () => this.setState({ rowPalette: paletteOpen ? null : fieldIndex }),
-      }, t('add_row_field'))),
+      }, t('add_row_field')),
       paletteOpen && !this.readOnly
         ? h(FieldPalette, {
           id: `fw-palette-row-${fieldIndex}`,
@@ -962,7 +959,7 @@ class StepsBuilder extends React.Component {
           }))
         : null,
       h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleFieldDuplicate(index) }, t('duplicate_field')),
-      focusable(focusId('field-delete', key), h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteField: index }) }, t('delete_field'))),
+      h(Button, { skin: 'link', icon: 'su-trash-alt', buttonRef: buttonAttributes({ 'data-fw-focus': focusId('field-delete', key) }), onClick: () => this.setState({ deleteField: index }) }, t('delete_field')),
     );
   }
 
@@ -1267,13 +1264,14 @@ class StepsBuilder extends React.Component {
               h('section', { 'aria-labelledby': 'fw-builder-fields' },
                 h('div', { style: styles.header },
                   h('h4', { id: 'fw-builder-fields', style: styles.heading }, t('fields')),
-                  this.readOnly ? null : focusable('add-field', h(Button, {
+                  this.readOnly ? null : h(Button, {
                     skin: 'link',
                     icon: 'su-plus-circle',
                     active: this.state.paletteOpen,
                     showDropdownIcon: true,
+                    buttonRef: buttonAttributes({ 'data-fw-focus': 'add-field' }),
                     onClick: this.handlePaletteToggle,
-                  }, t('add_field')))),
+                  }, t('add_field'))),
                 this.state.paletteOpen && !this.readOnly
                   ? h(FieldPalette, { id: 'fw-palette', catalog: this.analysisOf(builder.steps).catalog, onSelect: this.handleFieldTypeSelect, onClose: this.handlePaletteClose })
                   : null,
