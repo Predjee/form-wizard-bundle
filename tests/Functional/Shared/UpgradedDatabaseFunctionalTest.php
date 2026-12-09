@@ -39,7 +39,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
 
     public function testEveryFormSavesUnchangedInTheAdmin(): void
     {
-        $untouched = MigrationDatabase::rows($this->connection(), self::UNTOUCHED_BY_SAVING);
+        $untouched = self::jsonByContent(MigrationDatabase::rows($this->connection(), self::UNTOUCHED_BY_SAVING));
 
         foreach ($this->formIds(trashed: false) as $id) {
             $before = $this->adminForm($id);
@@ -51,10 +51,10 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
             $after = $this->adminForm($id);
             self::assertSame($before['revision'] + 1, $after['revision']);
             unset($before['revision'], $after['revision']);
-            self::assertSame($before, $after, 'The admin shows form ' . $id . ' differently after saving it unchanged.');
+            self::assertSame(self::sortedKeys($before), self::sortedKeys($after), 'The admin shows form ' . $id . ' differently after saving it unchanged.');
         }
 
-        self::assertSame($untouched, MigrationDatabase::rows($this->connection(), self::UNTOUCHED_BY_SAVING));
+        self::assertSame($untouched, self::jsonByContent(MigrationDatabase::rows($this->connection(), self::UNTOUCHED_BY_SAVING)));
     }
 
     public function testATrashedFormStaysOutOfTheAdminAndTheWebsite(): void
@@ -135,6 +135,44 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
 
         /** @var array<string, mixed>&array{revision: int} $form */
         return $form;
+    }
+
+    /**
+     * MariaDB stores JSON as the text it was written as, MySQL normalises it; a JSON column is compared by content.
+     *
+     * @param array<string, list<array<string, mixed>>> $tables
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function jsonByContent(array $tables): array
+    {
+        foreach ($tables as $table => $rows) {
+            foreach ($rows as $index => $row) {
+                foreach ($row as $column => $value) {
+                    if (\is_string($value) && json_validate($value) && \in_array($value[0] ?? '', ['{', '['], true)) {
+                        $tables[$table][$index][$column] = self::sortedKeys(json_decode($value, true));
+                    }
+                }
+            }
+        }
+
+        return $tables;
+    }
+
+    /**
+     * The key order of a JSON object means nothing; lists keep their order.
+     */
+    private static function sortedKeys(mixed $value): mixed
+    {
+        if (! \is_array($value)) {
+            return $value;
+        }
+        $value = array_map(self::sortedKeys(...), $value);
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return $value;
     }
 
     private function connection(): Connection
