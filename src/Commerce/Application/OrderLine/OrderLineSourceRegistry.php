@@ -47,13 +47,7 @@ final class OrderLineSourceRegistry implements ResetInterface
      */
     public function servesKind(string $kind): bool
     {
-        foreach ($this->kinds as $key => $sourceKind) {
-            if ($sourceKind === $kind && $this->sources->has($key)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->kinds, fn (string $sourceKind, $key): bool => $sourceKind === $kind && $this->sources->has($key));
     }
 
     /**

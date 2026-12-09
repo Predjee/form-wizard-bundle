@@ -100,7 +100,10 @@ final class CommentReferencesTest extends TestCase
      */
     private static function trackedFiles(): ?array
     {
-        $git = proc_open(['git', 'ls-files', '-z'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, self::ROOT);
+        $git = proc_open(['git', 'ls-files', '-z'], [
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ], $pipes, self::ROOT);
         if (! \is_resource($git)) {
             return null;
         }
