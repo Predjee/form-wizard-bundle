@@ -135,6 +135,41 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
+     * A development database that ran the 0.6 migration before ADR 025 still holds the old payment modes; running
+     * the migration again (UPGRADE.md) moves only those.
+     */
+    public function testDatabaseOnAnEarlier06BuildOnlyGetsThePaymentModes(): void
+    {
+        MigrationDatabase::load($this->connection, MigrationDatabase::V050);
+        $oldModes = $this->keyValue('SELECT form_uuid, payment_mode FROM fw_form_payment_settings ORDER BY form_uuid');
+        $firstForm = array_key_first($oldModes);
+        self::assertNotNull($firstForm, 'The 0.5.0 dump must hold payment settings.');
+        $oldModes[$firstForm] = 'afterward';
+        MigrationDatabase::upgrade($this->connection);
+        foreach ($oldModes as $form => $mode) {
+            $this->connection->update('hive_form_payment_settings', [
+                'payment_mode' => $mode,
+            ], [
+                'form_uuid' => $form,
+            ]);
+        }
+        $tables = MigrationDatabase::bundleTables($this->connection);
+        $before = MigrationDatabase::rows($this->connection, $tables);
+
+        MigrationDatabase::rerunLatest($this->connection);
+        MigrationDatabase::rerunLatest($this->connection);
+
+        $newModes = array_map(static fn (string $mode): string => $mode === 'none' ? 'offline' : 'online', $oldModes);
+        self::assertSame($newModes, $this->keyValue('SELECT form_uuid, payment_mode FROM hive_form_payment_settings ORDER BY form_uuid'));
+        self::assertContains('offline', $newModes);
+        self::assertContains('online', $newModes);
+        $after = MigrationDatabase::rows($this->connection, $tables);
+        unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings']);
+        self::assertSame($before, $after);
+        self::assertSame([], $this->schemaDiff());
+    }
+
+    /**
      * The one value 0.6 changes on purpose: how visitors pay (ADR 025).
      *
      * @param array<string, list<array<string, mixed>>> $rows
