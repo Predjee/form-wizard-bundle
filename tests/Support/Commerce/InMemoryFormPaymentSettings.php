@@ -43,7 +43,7 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepository
     public function anySendsInvoices(): bool
     {
         foreach ($this->settings as $settings) {
-            if ($settings->getInvoiceMode() === InvoiceMode::OnPayment && $settings->getPaymentMode() !== PaymentMode::None) {
+            if ($settings->getInvoiceMode() === InvoiceMode::OnPayment && $settings->getPaymentMode() === PaymentMode::Online) {
                 return true;
             }
         }

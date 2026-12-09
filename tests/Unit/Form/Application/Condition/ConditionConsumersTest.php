@@ -10,7 +10,6 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\Hive\Commerce\Application\Pricing\PriceCalculator;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
@@ -38,6 +37,7 @@ use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionFactory;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\Hive\Tests\Support\Commerce\BuildsPaymentCompletionGate;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Mail\BuildsSubmissionMailer;
 
 final class ConditionConsumersTest extends TestCase
@@ -81,7 +81,7 @@ final class ConditionConsumersTest extends TestCase
         $submission->setForm($wizard);
         $submission->setData($this->answers());
         $submission->setStatus(SubmissionStatus::Completed);
-        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
+        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), commerce: new CommerceFeature(true, PaymentProfiles::of($this->paymentSettings, $this->fieldTypes())));
         $headers = $exporter->buildHeaders($wizard);
         $rows = $exporter->rowsForSubmission($wizard, $submission);
         self::assertContains('Extra', $headers);
@@ -150,9 +150,14 @@ final class ConditionConsumersTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([
+        return new PriceCalculator($this->fieldTypes(), new ConditionEvaluator(), paymentSettings: $this->paymentSettings);
+    }
+
+    private function fieldTypes(): WizardFieldTypeRegistry
+    {
+        return new WizardFieldTypeRegistry(new ServiceLocator([
             CheckboxWithPriceFieldTypeHandler::KEY => fn (): CheckboxWithPriceFieldTypeHandler => new CheckboxWithPriceFieldTypeHandler($this->translator()),
-        ])), new ConditionEvaluator(), paymentSettings: $this->paymentSettings);
+        ]));
     }
 
     private function translator(): TranslatorInterface
@@ -187,7 +192,7 @@ final class ConditionConsumersTest extends TestCase
     {
         $wizard = new WizardForm('wizard');
         $wizard->setTitle('Registration');
-        $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, fixedAmount: '10.00'));
+        $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, fixedAmount: '10.00'));
         $first = new WizardStep('first');
         $wizard->addStep($first);
         $this->field($first, 'gate', 'Gate', 'checkbox', 0);

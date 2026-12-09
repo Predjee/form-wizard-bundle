@@ -29,6 +29,10 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
    - rewrites the *VAT rate* of price fields from `21`/`9`/`0` to `standard`/`reduced`/`zero` (`exempt` stays).
      Totals do not change; imports and code that still use the old values keep working until 2.0 (see
      [PHP API](#05-to-06-php-api));
+   - moves the payment mode to how visitors pay (ADR 025): `none` becomes `offline`, `required`, `afterward` and the
+     0.4 `fixed` become `online`. Every form keeps what it did: a form without prices stays free, a form with prices
+     and no payment keeps showing them and now says visitors pay in cash or by transfer. A database that already ran
+     a 0.6 release candidate only gets this step;
    - renames every `fw_*` table to `hive_*` and moves role grants, per-form permissions, activities, trash and page
      references to the new names (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
@@ -46,8 +50,9 @@ only uses `@api` types needs no change unless it hooks into the admin screens; s
 
 ### 0.5 to 0.6: breaking changes
 
-Only code that changes the admin screens, sites that load the bundle stylesheet and code that reads the bundle tables
-or names its security contexts are affected; stored values and the admin API payload do not change. The tables,
+Only code that changes the admin screens, sites that load the bundle stylesheet, code that compares payment modes and
+code that reads the bundle tables or names its security contexts are affected; apart from the payment mode, stored
+values and the admin API payload do not change. The tables,
 security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-yiggle-hive)).
 
 - The security contexts are listed under *Yiggle Hive* in *Settings > User roles* (was *Form Wizard*). A host admin
@@ -80,6 +85,12 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
   the order summary ([order summary](docs/developer/extending/templates.md#order-summary)). Overrides of
   `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream should pass `wizard` on to `_receipt.html.twig`,
   so amounts follow the form's language.
+- `PaymentMode` has the cases `Offline` and `Online` (ADR 025); `None`, `Required` and `Afterward` are gone, and the
+  admin API takes `paymentMode: offline|online`. Whether a form costs money follows from its prices: ask
+  `CommerceFeature::costsMoney()` instead of comparing with `PaymentMode::None`, and `collectsPayment()` for online
+  payment. A form paid online cannot go online, or stay online after a save, without a payment provider that is
+  ready. The CSV export shows the amounts of every form with prices; the payment status column stays for forms
+  paid online.
 - `capacity.reservation_minutes` accepts at most `1440` (one day); a higher value stops the container from building.
 - A place held for an open payment is given back as soon as that payment fails, expires or is cancelled, instead of
   after `capacity.reservation_minutes`. Starting the payment again checks for a free place first

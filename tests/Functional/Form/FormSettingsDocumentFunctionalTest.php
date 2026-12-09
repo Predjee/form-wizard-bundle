@@ -117,7 +117,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
     {
         $this->assertRoundTrip(FormSettingsTab::PAYMENT, [
             'title' => 'Every payment setting',
-            'paymentMode' => 'required',
+            'paymentMode' => 'online',
             'paymentProvider' => 'test',
             'currency' => 'EUR',
             'showReceipt' => true,

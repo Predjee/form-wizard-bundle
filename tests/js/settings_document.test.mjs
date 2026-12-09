@@ -120,12 +120,12 @@ test('visibility uses the evaluator and shows the field when the condition canno
       throw new Error('parse error');
     }
 
-    return data.paymentMode !== 'none';
+    return data.paymentMode !== 'offline';
   };
 
   assert.equal(isVisible({ name: 'a' }, {}, evaluate), true);
-  assert.equal(isVisible({ visibleCondition: 'paymentMode != "none"' }, { paymentMode: 'none' }, evaluate), false);
-  assert.equal(isVisible({ visibleCondition: 'paymentMode != "none"' }, { paymentMode: 'required' }, evaluate), true);
+  assert.equal(isVisible({ visibleCondition: 'paymentMode != "offline"' }, { paymentMode: 'offline' }, evaluate), false);
+  assert.equal(isVisible({ visibleCondition: 'paymentMode != "offline"' }, { paymentMode: 'online' }, evaluate), true);
   assert.equal(isVisible({ visibleCondition: 'broken' }, {}, evaluate), true);
 });
 

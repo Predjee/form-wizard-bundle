@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Commerce\Domain\Model;
 
 /**
+ * How visitors pay a form that costs money (ADR 025). Whether it costs money follows from its prices, never from
+ * this answer.
+ *
  * @api
  */
 enum PaymentMode: string
 {
-    case None = 'none';
-    case Afterward = 'afterward';
-    case Required = 'required';
+    /** In cash or by bank transfer, outside the site: the submission completes at once. */
+    case Offline = 'offline';
+
+    /** Through a payment provider when the visitor sends the form. */
+    case Online = 'online';
 }

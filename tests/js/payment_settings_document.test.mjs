@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import {
   PAYMENT_SETTINGS_EXTENSIONS,
   choiceValues,
+  costsMoney,
+  paysOnline,
   lacksProvider,
   missingRoles,
   paymentMailsSummary,
@@ -16,14 +18,26 @@ test('the provider choices come from the schema', () => {
   assert.deepEqual(choiceValues(payment, 'currency'), []);
 });
 
-test('paying without a ready provider needs attention, a free form never does', () => {
-  assert.equal(lacksProvider({ paymentMode: 'required', paymentProvider: 'mollie' }, payment), false);
-  assert.equal(lacksProvider({ paymentMode: 'required', paymentProvider: 'stripe' }, payment), true);
-  assert.equal(lacksProvider({ paymentMode: 'required', paymentProvider: null }, payment), true);
-  assert.equal(lacksProvider({ paymentMode: 'none', paymentProvider: null }, payment), false);
+test('a form costs money through its questions or the fixed amount being typed', () => {
+  assert.equal(costsMoney({ pricedFields: true }), true);
+  assert.equal(costsMoney({ pricedFields: false, fixedAmount: '12.50' }), true);
+  assert.equal(costsMoney({ pricedFields: false, fixedAmount: '0' }), false);
+  assert.equal(costsMoney({ pricedFields: false, fixedAmount: null }), false);
+  assert.equal(paysOnline({ pricedFields: true, paymentMode: 'online' }), true);
+  assert.equal(paysOnline({ pricedFields: true, paymentMode: 'offline' }), false);
+  assert.equal(paysOnline({ pricedFields: false, paymentMode: 'online' }), false);
+});
+
+test('paying online without a ready provider needs attention, offline and free forms never do', () => {
+  const online = { pricedFields: true, paymentMode: 'online' };
+  assert.equal(lacksProvider({ ...online, paymentProvider: 'mollie' }, payment), false);
+  assert.equal(lacksProvider({ ...online, paymentProvider: 'stripe' }, payment), true);
+  assert.equal(lacksProvider({ ...online, paymentProvider: null }, payment), true);
+  assert.equal(lacksProvider({ pricedFields: true, paymentMode: 'offline', paymentProvider: null }, payment), false);
+  assert.equal(lacksProvider({ pricedFields: false, paymentMode: 'online', paymentProvider: null }, payment), false);
 
   const { notes } = PAYMENT_SETTINGS_EXTENSIONS['commerce.payment'];
-  assert.equal(notes({ paymentMode: 'required' }, new Date(), payment).paymentProvider.tone, 'attention');
+  assert.equal(notes(online, new Date(), payment).paymentProvider.tone, 'attention');
 });
 
 test('selling to businesses or in the EU needs fields with those roles, as PaymentWarnings says', () => {
@@ -34,8 +48,8 @@ test('selling to businesses or in the EU needs fields with those roles, as Payme
   assert.deepEqual(missingRoles({ buyers: 'consumers_and_businesses', salesRegion: 'home_country', steps: [] }), ['vat_number']);
 
   const { attention } = PAYMENT_SETTINGS_EXTENSIONS['commerce.customers'];
-  assert.equal(attention({ paymentMode: 'none', buyers: 'businesses', steps: [] }), false);
-  assert.equal(attention({ paymentMode: 'required', buyers: 'businesses', steps: [] }), true);
+  assert.equal(attention({ pricedFields: false, buyers: 'businesses', steps: [] }), false);
+  assert.equal(attention({ pricedFields: true, paymentMode: 'offline', buyers: 'businesses', steps: [] }), true);
 });
 
 test('the summaries mirror the sections in PHP', () => {

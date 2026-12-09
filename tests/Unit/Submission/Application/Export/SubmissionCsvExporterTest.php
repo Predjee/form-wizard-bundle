@@ -8,7 +8,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Commerce\Application\Export\PaymentStatusExportColumns;
-use Yiggle\Hive\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
@@ -26,6 +25,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
 
 final class SubmissionCsvExporterTest extends TestCase
 {
@@ -180,7 +180,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [$step],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, PaymentProfiles::of(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,
@@ -239,7 +239,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, PaymentProfiles::of(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::AwaitingPayment,
@@ -264,7 +264,7 @@ final class SubmissionCsvExporterTest extends TestCase
             'getSteps' => [],
         ]);
 
-        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, new FormPaymentProfile(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Afterward)))));
+        $exporter = self::commerceExporter($priceCalculator, $fieldValueMapper, $translator, new CommerceFeature(true, PaymentProfiles::of(InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00')))));
 
         $submission = $this->createConfiguredStub(WizardSubmissionInterface::class, [
             'getStatus' => SubmissionStatus::Completed,

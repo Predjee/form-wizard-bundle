@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings;
 
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Commerce\Domain\Model\Buyers;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
@@ -69,11 +68,10 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $paying = 'paymentMode != "' . PaymentMode::None->value . '"';
         $section->title(self::PREFIX . 'title')
             ->help(self::PREFIX . 'info');
         $section->singleSelect('buyers', self::PREFIX . 'buyers')->required()->colspan(6)
-            ->visibleIf($paying)
+            ->visibleIf(PaymentConditions::COSTS_MONEY)
             ->defaultValue(Buyers::Consumers->value)
             ->choices([
                 Buyers::Consumers->value => self::PREFIX . 'buyers_consumers',
@@ -81,7 +79,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
                 Buyers::Businesses->value => self::PREFIX . 'buyers_businesses',
             ]);
         $section->singleSelect('salesRegion', self::PREFIX . 'region')->required()->colspan(6)
-            ->visibleIf($paying)
+            ->visibleIf(PaymentConditions::COSTS_MONEY)
             ->defaultValue(SalesRegion::HomeCountry->value)
             ->help(self::PREFIX . 'region_info')
             ->choices([

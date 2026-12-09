@@ -190,7 +190,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
     public function testFinishingThroughASkippedStepStillTakesTheFixedAmount(): void
     {
         $wizard = $this->wizard();
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: FakePaymentProvider::ALIAS, fixedAmount: '12.50')));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS, fixedAmount: '12.50')));
         $this->remarkGatedSteps($wizard);
 
         $this->next($this->client->request('GET', '/_wizard/skipping'), [

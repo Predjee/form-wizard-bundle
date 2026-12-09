@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Commerce\Application\Validation;
 
+use Yiggle\Hive\Commerce\Application\Payment\FormCharges;
 use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -12,7 +13,7 @@ use Yiggle\Hive\Form\Application\Validation\WizardDefinitionCheckInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * A form that collects payment needs an installed, enabled provider and something to charge.
+ * A fixed amount is a valid price, and a form paid online needs an installed, enabled provider (ADR 025).
  *
  * @internal
  */
@@ -21,6 +22,7 @@ final readonly class PaymentDefinitionCheck implements WizardDefinitionCheckInte
     public function __construct(
         private PaymentProviderRegistryInterface $paymentProviders,
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
+        private FormCharges $charges,
     ) {
     }
 
@@ -28,11 +30,11 @@ final readonly class PaymentDefinitionCheck implements WizardDefinitionCheckInte
     public function problems(WizardFormInterface $form, bool $hasPrices): array
     {
         $settings = $this->paymentSettings->settingsFor($form);
-        if ($settings->getPaymentMode() === PaymentMode::None) {
-            return [];
+        $problems = PriceValueProblems::of($settings->getFixedAmount(), 'the fixed amount');
+        if ($settings->getPaymentMode() !== PaymentMode::Online || ! $this->charges->costsMoney($form)) {
+            return $problems;
         }
 
-        $problems = PriceValueProblems::of($settings->getFixedAmount(), 'the fixed amount');
         $provider = $settings->getPaymentProvider();
         if ($provider === null || $provider === '') {
             $problems[] = 'Payment is enabled, but no payment provider is chosen.';
@@ -40,10 +42,6 @@ final readonly class PaymentDefinitionCheck implements WizardDefinitionCheckInte
             $problems[] = \sprintf('The payment provider "%s" is not installed.', $provider);
         } elseif (! \array_key_exists($provider, $this->paymentProviders->enabled())) {
             $problems[] = \sprintf('The payment provider "%s" is not enabled.', $provider);
-        }
-
-        if (! $hasPrices && ($settings->getFixedAmount() ?? '') === '') {
-            $problems[] = 'Payment is enabled, but the form has no prices or fixed amount.';
         }
 
         return $problems;

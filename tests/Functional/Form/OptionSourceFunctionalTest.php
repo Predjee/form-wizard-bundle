@@ -156,7 +156,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
         $this->em->persist(new ShopSettings());
         $wizard = new WizardForm('workshops');
         $wizard->setTitle('Workshops');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: FakePaymentProvider::ALIAS)));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new WizardStep('only');
         $step->setTitle('Only');

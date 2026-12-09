@@ -54,7 +54,7 @@ yiggle_hive:
         no_customer_address: 'De bevestiging gaat nergens heen: kies de vraag naar het e-mailadres.'
         closed: 'De sluitingsdatum is voorbij: niemand kan zich nog inschrijven.'
         full: 'Alle {max} plaatsen zijn bezet: niemand kan zich nog inschrijven.'
-        no_provider: 'Betalen staat aan, maar er is nog geen betaalmanier klaar.'
+        no_provider: 'Bezoekers betalen online, maar er is nog geen betaalmanier klaar.'
         missing_role:
           vat_number: 'Je verkoopt aan bedrijven, maar het formulier heeft geen veld voor het btw-nummer.'
           billing_country: 'Je verkoopt aan andere EU-landen, maar het formulier heeft geen veld voor het land.'
@@ -475,6 +475,7 @@ yiggle_hive:
     status: Status
     status_info: 'Online: bezoekers kunnen dit formulier bekijken en invullen. Concept: alleen te zien als voorbeeld. Het formulier kan pas online als het een vraag heeft.'
     status_needs_questions: 'Het formulier kan pas online als het een vraag heeft.'
+    status_needs_payment: 'Bezoekers betalen online, dus het formulier kan pas online als er een betaalmanier klaar is. Kies er een onder Betaling.'
     status_draft: Concept
     status_online: Online
     captcha: 'Vraag om een captcha'
@@ -769,10 +770,12 @@ yiggle_hive:
       payment: 'Betaling'
     payment:
       title: 'Betaling'
-      info: 'Laat bezoekers betalen wanneer ze het formulier versturen.'
-      visitors: 'Betalen bezoekers?'
-      pay: 'Ja, bezoekers betalen'
-      do_not_pay: 'Nee, het formulier is gratis'
+      info: 'Een formulier kost geld zodra een vraag een prijs heeft of je een vast bedrag invult.'
+      costs_nothing: 'Dit formulier kost niets. Geef een vraag een prijs of vul een vast bedrag in om bezoekers te laten betalen.'
+      how: 'Hoe betalen bezoekers?'
+      offline: 'Zelf, contant of met een overboeking'
+      online: 'Online, bij het versturen'
+      online_needs_provider: 'Het formulier staat online: kies eerst een betaalmanier die klaar is voordat bezoekers online betalen.'
       amount: 'Vast bedrag'
       amount_info: 'Komt bovenop de prijzen van de velden. Leeg laten als alleen de velden een prijs hebben.'
       provider: 'Betalen via'

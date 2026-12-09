@@ -11,14 +11,15 @@ final class PaymentModeTest extends TestCase
 {
     public function testItHasExpectedBackedValues(): void
     {
-        self::assertSame('none', PaymentMode::None->value);
-        self::assertSame('afterward', PaymentMode::Afterward->value);
-        self::assertSame('required', PaymentMode::Required->value);
+        self::assertSame('offline', PaymentMode::Offline->value);
+        self::assertSame('online', PaymentMode::Online->value);
+        self::assertCount(2, PaymentMode::cases());
     }
 
     public function testTryFrom(): void
     {
-        self::assertSame(PaymentMode::None, PaymentMode::tryFrom('none'));
+        self::assertSame(PaymentMode::Offline, PaymentMode::tryFrom('offline'));
+        self::assertNull(PaymentMode::tryFrom('none'), 'The 0.6 migration moves the old modes (ADR 025).');
         self::assertNull(PaymentMode::tryFrom('unknown'));
     }
 }

@@ -83,7 +83,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist($payment);
-        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Required, 'test', invoiceMode: $mode)));
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Online, 'test', invoiceMode: $mode)));
         $this->em->persist(InvoiceFixtures::order($submission));
         $this->em->persist(InvoiceFixtures::completeShop());
         $this->em->flush();

@@ -18,7 +18,7 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
     {
         $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Paid',
-            'paymentMode' => 'required',
+            'paymentMode' => 'online',
             'paymentProvider' => 'test',
             'currency' => 'USD',
             'fixedAmount' => '12,5',
@@ -31,7 +31,7 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
 
         $this->client->request('GET', '/admin/api/hive/forms/' . $id);
         $form = $this->json();
-        self::assertSame('required', $form['paymentMode']);
+        self::assertSame('online', $form['paymentMode']);
         self::assertSame('test', $form['paymentProvider']);
         self::assertSame('USD', $form['currency']);
         self::assertIsString($form['fixedAmount']);
@@ -44,14 +44,14 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
             'form' => $id,
         ]);
         self::assertInstanceOf(FormPaymentSettings::class, $stored);
-        self::assertSame(PaymentMode::Required, $stored->getSettings()->getPaymentMode());
+        self::assertSame(PaymentMode::Online, $stored->getSettings()->getPaymentMode());
     }
 
     public function testAPartialSaveKeepsModeCurrencyAndFlags(): void
     {
         $this->send('POST', '/admin/api/hive/forms', [
             'title' => 'Paid',
-            'paymentMode' => 'afterward',
+            'paymentMode' => 'online',
             'currency' => 'GBP',
             'discountCodesEnabled' => true,
         ]);
@@ -67,7 +67,7 @@ final class AdminPaymentSettingsFunctionalTest extends FunctionalTestCase
         $form = $this->json();
 
         self::assertSame('Renamed', $form['title']);
-        self::assertSame('afterward', $form['paymentMode']);
+        self::assertSame('online', $form['paymentMode']);
         self::assertSame('GBP', $form['currency']);
         self::assertTrue($form['discountCodesEnabled']);
     }

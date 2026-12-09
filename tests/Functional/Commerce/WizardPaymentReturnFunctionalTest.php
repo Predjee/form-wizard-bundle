@@ -231,7 +231,7 @@ final class WizardPaymentReturnFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('payment-wizard');
         $wizard->setTitle('Payment wizard');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: 'test', fixedAmount: '10.00')));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test', fixedAmount: '10.00')));
         $step = new WizardStep('contact');
         $step->setTitle('Contact');
         $wizard->addStep($step);

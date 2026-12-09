@@ -82,7 +82,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('priced');
         $wizard->setTitle('Priced');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required)));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online)));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         $step = new WizardStep('only');

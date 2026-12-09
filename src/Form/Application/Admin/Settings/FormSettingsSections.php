@@ -6,6 +6,8 @@ namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
+use Yiggle\Hive\Form\Application\Publishing\PublishBlockerInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
@@ -45,11 +47,14 @@ final readonly class FormSettingsSections
 
     /**
      * @param iterable<FormSettingsSectionInterface> $sections
+     * @param iterable<PublishBlockerInterface> $publishBlockers
      */
     public function __construct(
         private FormSettingsAccessInterface $access,
         #[AutowireIterator(FormSettingsSectionInterface::TAG)]
         private iterable $sections = [],
+        #[AutowireIterator(PublishBlockerInterface::TAG)]
+        private iterable $publishBlockers = [],
     ) {
     }
 
@@ -128,8 +133,17 @@ final readonly class FormSettingsSections
             }
         }
 
+        $wasOnline = $form->isPublished();
+        $blockedBefore = $wasOnline && $this->publishBlock($form, false) !== null;
         foreach ($editable as $section) {
             $section->write($form, $payload);
+        }
+
+        // On the saved state, so settings of several tabs in one save count together. A form that was already
+        // blocked keeps its other settings saveable.
+        $block = $form->isPublished() && ! $blockedBefore ? $this->publishBlock($form, ! $wasOnline) : null;
+        if ($block !== null) {
+            throw $block;
         }
     }
 
@@ -204,6 +218,18 @@ final readonly class FormSettingsSections
         }
 
         return $summaries;
+    }
+
+    private function publishBlock(WizardFormInterface $form, bool $goingOnline): ?InvalidWizardDefinition
+    {
+        foreach ($this->publishBlockers as $blocker) {
+            $block = $blocker->blocks($form, $goingOnline);
+            if ($block !== null) {
+                return $block;
+            }
+        }
+
+        return null;
     }
 
     /**

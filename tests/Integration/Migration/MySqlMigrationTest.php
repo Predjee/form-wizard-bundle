@@ -79,7 +79,7 @@ final class MySqlMigrationTest extends TestCase
         ], $this->keyValue('SELECT submission_uuid, status FROM hive_submission_payment ORDER BY submission_uuid'));
         self::assertEquals([
             'form_uuid' => 'form',
-            'payment_mode' => 'fixed',
+            'payment_mode' => 'online',
             'payment_provider' => 'mollie',
             'currency' => 'EUR',
             'fixed_amount' => '12.50',
@@ -93,7 +93,7 @@ final class MySqlMigrationTest extends TestCase
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
-        $before = MigrationDatabase::rows($this->connection, $tables);
+        $before = self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables));
         $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
         $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
 
@@ -132,6 +132,24 @@ final class MySqlMigrationTest extends TestCase
         ksort($grantsAfter);
         self::assertSame($this->expectedGrants($grants), $grantsAfter);
         self::assertSame(array_map(static fn (string $key): string => str_replace('fw_forms', 'hive_forms', $key), $references), $this->keyValue('SELECT id, resourceKey FROM re_references'));
+    }
+
+    /**
+     * The one value 0.6 changes on purpose: how visitors pay (ADR 025).
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function withPaymentModesOf025(array $rows): array
+    {
+        $settings = array_map(static fn (array $row): array => [
+            ...$row,
+            'payment_mode' => $row['payment_mode'] === 'none' ? 'offline' : 'online',
+        ], $rows['fw_form_payment_settings'] ?? []);
+        usort($settings, static fn (array $a, array $b): int => serialize($a) <=> serialize($b));
+        $rows['fw_form_payment_settings'] = $settings;
+
+        return $rows;
     }
 
     /**

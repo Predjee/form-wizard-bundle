@@ -61,7 +61,7 @@ final class PaymentTabFunctionalTest extends FunctionalTestCase
     public function testSavingThePaymentTabStoresTheSameValuesAsBefore(): void
     {
         $payment = [
-            'paymentMode' => 'required',
+            'paymentMode' => 'online',
             'paymentProvider' => 'test',
             'currency' => 'EUR',
             'fixedAmount' => '15',

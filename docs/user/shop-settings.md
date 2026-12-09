@@ -12,7 +12,8 @@ from the *Payment* permission on purpose: someone who handles the payments of on
 the bank account on every invoice. The shop setup check on a form's overview also shows only with *View*.
 
 The settings are one page with a list of its parts on the left; each part says how it stands, *Business details* is
-marked *Needs attention* while a form that takes payments sends invoices and they still lack details, and a click jumps to a part. Save with the button in
+marked *Needs attention* while a form paid online sends invoices and they still lack details, and a click jumps to a
+part. Save with the button in
 the toolbar; *Undo changes* goes back to what was saved. With *View* only, the page reads and offers no button.
 
 ## Business details
@@ -84,16 +85,16 @@ invoice number while you type, for example *Your next invoice: 2027-00001*.
 
 ## The setup check on a form's overview
 
-The *Overview* tab of every form that takes payments shows, to whoever may see the shop settings, one sentence for each
+The *Overview* tab of every form with prices shows, to whoever may see the shop settings, one sentence for each
 of these, with a link to the part of the shop settings where you deal with it:
 
-- business details an invoice still lacks, when the form sends invoices;
+- business details an invoice still lacks, when the form is paid online and sends invoices;
 - a rate you set that differs from the official rate in force, or that replaces an official change still to come;
 - an official rate change that starts within 60 days. It needs nothing from you; it tells you prices change;
 - a form that sells to businesses in other EU countries while VAT numbers are only checked for their format.
 
 The last three only show while you charge VAT, and the rate sentences only for the kinds of VAT the form's prices
-carry. A form without invoices and without VAT on its prices, such as a paid sign-up of a volunteer organisation,
+carry. A form paid in cash or by transfer without VAT on its prices, such as the sign-up of a volunteer organisation,
 needs nothing from the shop settings and shows none of these.
 
 ## Who is told about a change

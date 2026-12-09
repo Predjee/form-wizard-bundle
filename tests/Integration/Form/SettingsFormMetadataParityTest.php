@@ -36,6 +36,7 @@ use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\CustomerMailSection;
 use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Mail\Infrastructure\Sulu\Settings\MailSenderSection;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Form\FixedSettingsAccess;
 use Yiggle\Hive\Tests\Support\Form\FormMetadataSnapshot;
 use Yiggle\Hive\Tests\Support\Webhook\InMemoryWebhookAttempts;
@@ -64,6 +65,10 @@ final class SettingsFormMetadataParityTest extends TestCase
     #[DataProvider('tabs')]
     public function testTabMatchesTheXmlItReplaced(string $formKey, string $fixture): void
     {
+        $actual = $this->withoutReadOnly($this->snapshot($this->loader(commerce: true)->getMetadata($formKey, 'en')));
+        if (getenv('UPDATE_SNAPSHOTS') === '1') {
+            file_put_contents(self::FIXTURES . '/' . $fixture, json_encode($actual, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR) . "\n");
+        }
         $expected = json_decode((string) file_get_contents(self::FIXTURES . '/' . $fixture), true, flags: \JSON_THROW_ON_ERROR);
 
         self::assertSame($expected, $this->withoutReadOnly($this->snapshot($this->loader(commerce: true)->getMetadata($formKey, 'en'))));
@@ -205,7 +210,7 @@ final class SettingsFormMetadataParityTest extends TestCase
             new PaymentMailsSection(),
             new DiscountCodesSection($payment),
             new PaymentTextsSection(),
-            new PaymentSection($payment),
+            new PaymentSection($payment, PaymentProfiles::charges($payment)),
         ];
     }
 }

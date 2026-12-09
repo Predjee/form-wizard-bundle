@@ -109,7 +109,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
     public function testPaymentWithoutAProviderWarnsOnlyWhoMaySeePayment(): void
     {
         $id = $this->createForm([
-            'paymentMode' => 'required',
+            'paymentMode' => 'online',
             'paymentProvider' => null,
             'currency' => 'EUR',
             'fixedAmount' => '15',
@@ -130,7 +130,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
     public function testSellingToBusinessesInTheEuWarnsAboutMissingFields(): void
     {
         $id = $this->createForm([
-            'paymentMode' => 'required',
+            'paymentMode' => 'online',
             'paymentProvider' => 'test',
             'currency' => 'EUR',
             'fixedAmount' => '15',

@@ -212,7 +212,7 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
     public function testThePaymentFormOverviewNamesTheShopSetupIssues(): void
     {
         $paying = $this->createForm([
-            'paymentMode' => 'required',
+            'paymentMode' => 'online',
             'currency' => 'EUR',
             'fixedAmount' => '15',
         ]);

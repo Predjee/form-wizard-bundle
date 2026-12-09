@@ -165,7 +165,7 @@ final class Version20261125120000Test extends TestCase
         self::assertSame($this->mappedColumns(), $this->databaseColumnsAfterLaterMigrations());
         self::assertSame('tr_open', $this->connection->fetchOne('SELECT provider_reference FROM hive_submission_payment'));
         self::assertSame('https://example.test/form', $this->connection->fetchOne('SELECT return_url FROM hive_submission'));
-        self::assertSame('fixed', $this->connection->fetchOne('SELECT payment_mode FROM hive_form_payment_settings'));
+        self::assertSame('online', $this->connection->fetchOne('SELECT payment_mode FROM hive_form_payment_settings'), 'The 0.6 migration moves the 0.4 mode (ADR 025).');
     }
 
     public function testRunningOnTheUpgradedSchemaIsSkipped(): void

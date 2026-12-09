@@ -1,12 +1,13 @@
 # Invoices and credit notes
 
-> **Who is this for:** organisers and editors of forms that take payments.
+> **Who is this for:** organisers and editors of forms paid online.
 > **What you will know:** how to turn invoices on, when an invoice and a credit note are made and how they are
 > numbered.
 
 ## Turning invoices on
 
-On a paying form, the *Payment* tab asks **Send an invoice?**:
+On a form paid online, the *Payment* tab asks **Send an invoice?** (forms paid in cash or by transfer have no
+invoices, see [ADR 025](../adr/025-what-a-form-costs-follows-from-its-prices.md)):
 
 - **Off** (default): the customer gets the receipt in the confirmation mail, as before.
 - **When the payment comes in**: the moment the payment is completed, the order gets an invoice.

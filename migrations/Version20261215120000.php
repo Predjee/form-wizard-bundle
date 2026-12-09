@@ -739,13 +739,18 @@ final class Version20261215120000 extends AbstractMigration
     #[\Override]
     public function getDescription(): string
     {
-        return 'Yiggle Hive 0.6: permissions per task, mail log, commerce, form kinds and the rename to hive_* tables';
+        return 'Yiggle Hive 0.6: permissions per task, mail log, commerce, form kinds, payment modes and the rename to hive_* tables';
     }
 
     #[\Override]
     public function up(Schema $schema): void
     {
-        $this->skipIf($schema->hasTable('hive_forms'), 'The database is already on 0.6.');
+        if ($schema->hasTable('hive_forms')) {
+            // A database that ran an earlier 0.6 build only needs the payment modes of ADR 025.
+            $this->skipIf(! $this->paymentModes('hive_form_payment_settings'), 'The database is already on 0.6.');
+
+            return;
+        }
         $this->abortIf(! $schema->hasTable('fw_forms'), 'fw_forms does not exist: earlier migrations have not run.');
 
         $this->grantPermissionsPerTask();
@@ -765,6 +770,7 @@ final class Version20261215120000 extends AbstractMigration
         ] as $step) {
             $schema = $step($schema);
         }
+        $this->paymentModes('fw_form_payment_settings');
         $this->renameTables($schema);
         $this->moveSuluRows();
     }
@@ -1133,6 +1139,25 @@ final class Version20261215120000 extends AbstractMigration
         if ($this->hasTable($table)) {
             $this->addSql(\sprintf('UPDATE %1$s SET %2$s = ? WHERE %2$s = ?', $table, $column), [$new, $old]);
         }
+    }
+
+    /**
+     * Moves the payment modes to how visitors pay (ADR 025): `none` becomes `offline`, every mode that collected money
+     * (`required`, `afterward` and the 0.4 `fixed`) becomes `online`.
+     *
+     * @param 'fw_form_payment_settings'|'hive_form_payment_settings' $table
+     * @return bool whether any row still had an old mode
+     */
+    private function paymentModes(string $table): bool
+    {
+        if (! $this->hasTable($table)) {
+            return false;
+        }
+        $old = (int) $this->connection->fetchOne(\sprintf("SELECT COUNT(*) FROM %s WHERE payment_mode NOT IN ('offline', 'online')", $table));
+        $this->addSql(\sprintf("UPDATE %s SET payment_mode = 'offline' WHERE payment_mode = 'none'", $table));
+        $this->addSql(\sprintf("UPDATE %s SET payment_mode = 'online' WHERE payment_mode NOT IN ('offline', 'online')", $table));
+
+        return $old > 0;
     }
 
     private function hasTable(string $table): bool

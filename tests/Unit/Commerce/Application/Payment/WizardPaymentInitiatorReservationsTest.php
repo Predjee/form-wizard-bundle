@@ -84,7 +84,7 @@ final class WizardPaymentInitiatorReservationsTest extends TestCase
             $this->createStub(WizardSubmissionRepositoryInterface::class),
             new EventDispatcher(),
             $bus,
-            InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Required, 'test')),
+            InMemoryFormPaymentSettings::with($form, new PaymentSettings(PaymentMode::Online, 'test')),
             new InMemorySubmissionPayments(),
             $capacity,
             reservations: new SubmissionReservations($capacity, new InMemoryReservations(), [$availability]),

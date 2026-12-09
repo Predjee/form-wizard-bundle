@@ -21,7 +21,7 @@ interface FormPaymentSettingsRepositoryInterface
     public function settingsFor(WizardFormInterface $form): PaymentSettings;
 
     /**
-     * Whether a form that takes payment sends invoices.
+     * Whether a form paid online sends invoices.
      */
     public function anySendsInvoices(): bool;
 

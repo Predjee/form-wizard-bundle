@@ -25,6 +25,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
 
 final class WizardDefinitionValidatorTest extends TestCase
 {
@@ -79,21 +80,23 @@ final class WizardDefinitionValidatorTest extends TestCase
         self::assertSame([], $this->validator()->validate($form));
     }
 
-    public function testPaymentWithoutProviderOrPricesIsReported(): void
+    public function testOnlinePaymentWithoutProviderIsReportedOnlyWhenTheFormCostsMoney(): void
     {
         $form = $this->validForm();
-        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Online));
+        self::assertSame([], $this->validator()->validate($form), 'A form without prices costs nothing, however it is paid.');
 
-        self::assertSame([
-            'Payment is enabled, but no payment provider is chosen.',
-            'Payment is enabled, but the form has no prices or fixed amount.',
-        ], $this->validator()->validate($form));
+        $this->addField($form, 'tickets', 'priced');
+        self::assertSame(['Payment is enabled, but no payment provider is chosen.'], $this->validator()->validate($form));
+
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Offline));
+        self::assertSame([], $this->validator()->validate($form), 'Paying in cash or by transfer needs no provider.');
     }
 
     public function testPaymentProviderMustBeInstalledAndEnabled(): void
     {
         $form = $this->validForm();
-        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Online));
         $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withFixedAmount('10,00'));
 
         $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('unknown'));
@@ -109,7 +112,7 @@ final class WizardDefinitionValidatorTest extends TestCase
     public function testAPriceAwareFieldCountsAsPrice(): void
     {
         $form = $this->validForm();
-        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Required));
+        $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentMode(PaymentMode::Online));
         $this->paymentSettings->save($form, $this->paymentSettings->settingsFor($form)->withPaymentProvider('enabled'));
         $this->addField($form, 'tickets', 'priced');
 
@@ -368,7 +371,7 @@ final class WizardDefinitionValidatorTest extends TestCase
             ],
         ]);
 
-        return new WizardDefinitionValidator($fieldTypes, [new PaymentDefinitionCheck($providers, $this->paymentSettings)]);
+        return new WizardDefinitionValidator($fieldTypes, [new PaymentDefinitionCheck($providers, $this->paymentSettings, PaymentProfiles::charges($this->paymentSettings, $fieldTypes))]);
     }
 
     private function pricedHandler(): WizardFieldTypeHandlerInterface

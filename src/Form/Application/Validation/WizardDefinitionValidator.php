@@ -6,13 +6,13 @@ namespace Yiggle\Hive\Form\Application\Validation;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
+use Yiggle\Hive\Form\Application\Pricing\FormPrices;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
@@ -90,7 +90,6 @@ final readonly class WizardDefinitionValidator
     private function scanSteps(WizardFormInterface $form, array $fields): array
     {
         $problems = [];
-        $hasPrices = false;
         $roles = [];
 
         foreach ($form->getOrderedSteps() as $step) {
@@ -161,15 +160,10 @@ final readonly class WizardDefinitionValidator
                 $problems = [...$problems, ...PriceValueProblems::of($config['price'] ?? null, $label)];
                 $problems = [...$problems, ...PriceValueProblems::of($stepField->getBasePrice(), $label)];
 
-                $handler = $this->fieldTypes->get($field->getType());
-                $hasPrices = $hasPrices || $handler instanceof PriceAwareFieldTypeHandlerInterface || array_any(
-                    $rowNames,
-                    fn (array $row): bool => \is_string($row['type'] ?? null) && $this->fieldTypes->has($row['type']) && $this->fieldTypes->get($row['type']) instanceof PriceAwareFieldTypeHandlerInterface,
-                );
             }
         }
 
-        return [$problems, $hasPrices];
+        return [$problems, new FormPrices($this->fieldTypes)->onFields($form)];
     }
 
     /**

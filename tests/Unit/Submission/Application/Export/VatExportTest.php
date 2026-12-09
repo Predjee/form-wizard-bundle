@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Export;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
@@ -17,6 +16,7 @@ use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Commerce\VatFormFixture;
 
 final class VatExportTest extends TestCase
@@ -61,18 +61,32 @@ final class VatExportTest extends TestCase
         self::assertSame([], $this->exporter()->rowsForSubmission($form, $this->submission($form, SubmissionStatus::AwaitingPayment)));
     }
 
-    public function testFormWithoutPaymentHasNoAmountColumns(): void
+    public function testAFreeFormHasNoAmountColumns(): void
     {
-        $headers = $this->exporter()->buildHeaders($this->form());
+        $headers = $this->exporter()->buildHeaders(new WizardForm('free'));
 
         self::assertNotContains(self::EXCL_VAT, $headers);
         self::assertNotContains(self::VAT, $headers);
     }
 
+    public function testAFormPaidOfflineExportsWhatIsOwedWithoutAPaymentStatus(): void
+    {
+        $form = $this->form();
+        $exporter = $this->exporter();
+
+        $headers = $exporter->buildHeaders($form);
+        self::assertContains('yiggle_hive.submission.csv.total', $headers);
+        self::assertNotContains(self::TOTAL, $headers);
+        self::assertNotContains('yiggle_hive.submission.csv.status', $headers);
+
+        $row = $exporter->rowsForSubmission($form, $this->submission($form, SubmissionStatus::Completed))[0];
+        self::assertSame('20,55', $row['yiggle_hive.submission.csv.total']);
+    }
+
     private function paidForm(): WizardForm
     {
         $form = $this->form();
-        $this->paymentSettings->save($form, new PaymentSettings(PaymentMode::Required));
+        $this->paymentSettings->save($form, new PaymentSettings(PaymentMode::Online));
 
         return $form;
     }
@@ -92,6 +106,6 @@ final class VatExportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn (string $id): string => $id);
 
-        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $translator, new ConditionEvaluator(), commerce: new CommerceFeature(true, new FormPaymentProfile($this->paymentSettings)));
+        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $translator, new ConditionEvaluator(), commerce: new CommerceFeature(true, PaymentProfiles::of($this->paymentSettings)));
     }
 }

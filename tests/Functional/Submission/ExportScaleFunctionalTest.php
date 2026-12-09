@@ -88,7 +88,7 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
 
         $this->em->persist($name);
         $this->em->persist($form);
-        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: FakePaymentProvider::ALIAS)));
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS, fixedAmount: '10.00')));
         $this->em->flush();
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Settings;
 
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Payment\FormCharges;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
@@ -15,7 +16,7 @@ use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 
 /**
- * Whether visitors pay, how much, in which currency and through which provider.
+ * How much a form costs, how visitors pay it, in which currency and through which provider (ADR 025).
  *
  * @internal
  */
@@ -27,6 +28,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
 
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
+        private FormCharges $charges,
     ) {
     }
 
@@ -69,28 +71,31 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $paying = 'paymentMode != "' . PaymentMode::None->value . '"';
-
         $section->title('yiggle_hive.commerce.payment.title')
             ->help('yiggle_hive.commerce.payment.info');
-        $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.visitors')->required()
+        // Only a help text: the sentence a free form shows instead of the payment questions.
+        $section->field('costsNothing', 'fw_view_link')
+            ->visibleIf(PaymentConditions::FREE)
+            ->help('yiggle_hive.commerce.payment.costs_nothing');
+        $section->singleSelect('paymentMode', 'yiggle_hive.commerce.payment.how')->required()
+            ->visibleIf(PaymentConditions::COSTS_MONEY)
             ->param('display', 'cards')
-            ->defaultValue(PaymentMode::None->value)
+            ->defaultValue(PaymentMode::Offline->value)
             ->choices([
-                PaymentMode::None->value => 'yiggle_hive.commerce.payment.do_not_pay',
-                PaymentMode::Required->value => 'yiggle_hive.commerce.payment.pay',
+                PaymentMode::Offline->value => 'yiggle_hive.commerce.payment.offline',
+                PaymentMode::Online->value => 'yiggle_hive.commerce.payment.online',
             ]);
         $section->number('fixedAmount', 'yiggle_hive.commerce.payment.amount')->colspan(4)
-            ->visibleIf($paying)
             ->help('yiggle_hive.commerce.payment.amount_info');
         $section->singleSelect('paymentProvider', 'yiggle_hive.commerce.payment.provider')->colspan(4)
-            ->visibleIf($paying)
+            ->visibleIf(PaymentConditions::ONLINE)
             ->choicesFrom(PaymentProviderValuesProvider::class);
         $section->singleSelect('currency', 'yiggle_hive.commerce.currency')->colspan(4)
-            ->visibleIf($paying)
+            ->visibleIf(PaymentConditions::COSTS_MONEY)
             ->defaultValue(self::CURRENCIES[0])
             ->choices(array_combine(self::CURRENCIES, self::CURRENCIES));
-        $section->checkbox('showReceipt', 'yiggle_hive.commerce.show_receipt')->colspan(8);
+        $section->checkbox('showReceipt', 'yiggle_hive.commerce.show_receipt')->colspan(8)
+            ->visibleIf(PaymentConditions::COSTS_MONEY);
     }
 
     #[\Override]
@@ -99,6 +104,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
         $settings = $this->settings->settingsFor($form);
 
         return [
+            'pricedFields' => $this->charges->pricedBesidesFixedAmount($form),
             'paymentMode' => $settings->getPaymentMode()->value,
             'paymentProvider' => $settings->getPaymentProvider(),
             'currency' => $settings->getCurrency(),

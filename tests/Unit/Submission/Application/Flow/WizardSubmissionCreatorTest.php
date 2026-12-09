@@ -104,7 +104,7 @@ final class WizardSubmissionCreatorTest extends TestCase
 
         $wizard = $this->createStub(WizardFormInterface::class);
         $wizard->method('getUuid')->willReturn('w-2');
-        $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required, 'mollie'));
+        $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, 'mollie'));
 
         $data = new WizardFlowData();
         $data->steps = [

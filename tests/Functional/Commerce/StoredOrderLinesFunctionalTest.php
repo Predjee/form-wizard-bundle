@@ -174,7 +174,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('meals');
         $wizard->setTitle('Meals');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: FakePaymentProvider::ALIAS)));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
         $step = new WizardStep('only');
         $step->setTitle('Only');

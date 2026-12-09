@@ -62,15 +62,15 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         $section->title('yiggle_hive.form.email.section_payment')
             ->help('yiggle_hive.form.email.section_payment_info');
 
-        $section->checkbox('failedMailEnabled', 'yiggle_hive.form.email.payment_failed_mail');
+        $section->checkbox('failedMailEnabled', 'yiggle_hive.form.email.payment_failed_mail')->visibleIf(PaymentConditions::ONLINE);
         self::mailFields($section, 'failedMail');
 
-        $section->checkbox('reminderMailEnabled', 'yiggle_hive.form.email.payment_reminder_mail')->colspan(6);
+        $section->checkbox('reminderMailEnabled', 'yiggle_hive.form.email.payment_reminder_mail')->colspan(6)->visibleIf(PaymentConditions::ONLINE);
         $section->number('reminderMailAfterHours', 'yiggle_hive.form.email.payment_reminder_after')->colspan(6)
-            ->visibleWhen('reminderMailEnabled');
+            ->visibleIf(self::enabled('reminderMail'));
         self::mailFields($section, 'reminderMail');
 
-        $section->checkbox('refundedMailEnabled', 'yiggle_hive.form.email.payment_refunded_mail');
+        $section->checkbox('refundedMailEnabled', 'yiggle_hive.form.email.payment_refunded_mail')->visibleIf(PaymentConditions::ONLINE);
         self::mailFields($section, 'refundedMail', 'yiggle_hive.form.email.refund_text_info');
     }
 
@@ -161,13 +161,18 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
         );
     }
 
+    private static function enabled(string $prefix): string
+    {
+        return PaymentConditions::ONLINE . ' && ' . $prefix . 'Enabled == true';
+    }
+
     private static function mailFields(SettingsSectionBuilder $section, string $prefix, string $textHelp = 'yiggle_hive.form.email.status_text_info'): void
     {
         $section->field($prefix . 'Subject', 'fw_mail_subject', 'yiggle_hive.form.email.status_subject')
-            ->visibleWhen($prefix . 'Enabled')
+            ->visibleIf(self::enabled($prefix))
             ->help('yiggle_hive.form.email.status_subject_info');
         $section->field($prefix . 'Text', 'fw_mail_text', 'yiggle_hive.form.email.status_text')
-            ->visibleWhen($prefix . 'Enabled')
+            ->visibleIf(self::enabled($prefix))
             ->help($textHelp);
     }
 }

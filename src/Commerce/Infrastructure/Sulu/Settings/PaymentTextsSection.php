@@ -61,10 +61,10 @@ final readonly class PaymentTextsSection implements SecuredFormSettingsSectionIn
     {
         $section->title('yiggle_hive.commerce.payment_texts.title')
             ->help('yiggle_hive.commerce.payment_texts.info');
-        $section->text('paymentPendingTitle', 'yiggle_hive.commerce.payment_pending_title');
-        $section->textArea('paymentPendingText', 'yiggle_hive.commerce.payment_pending_text');
-        $section->text('paymentFailedTitle', 'yiggle_hive.commerce.payment_failed_title');
-        $section->textArea('paymentFailedText', 'yiggle_hive.commerce.payment_failed_text');
+        $section->text('paymentPendingTitle', 'yiggle_hive.commerce.payment_pending_title')->visibleIf(PaymentConditions::ONLINE);
+        $section->textArea('paymentPendingText', 'yiggle_hive.commerce.payment_pending_text')->visibleIf(PaymentConditions::ONLINE);
+        $section->text('paymentFailedTitle', 'yiggle_hive.commerce.payment_failed_title')->visibleIf(PaymentConditions::ONLINE);
+        $section->textArea('paymentFailedText', 'yiggle_hive.commerce.payment_failed_text')->visibleIf(PaymentConditions::ONLINE);
     }
 
     #[\Override]

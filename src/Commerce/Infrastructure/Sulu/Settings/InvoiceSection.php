@@ -9,7 +9,6 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
@@ -76,7 +75,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     #[\Override]
     public function build(SettingsSectionBuilder $section): void
     {
-        $paying = 'paymentMode != "' . PaymentMode::None->value . '"';
+        $paying = PaymentConditions::ONLINE;
         $section->title(self::PREFIX . 'title')
             ->help(self::PREFIX . 'info');
         $section->singleSelect('invoiceMode', self::PREFIX . 'send')->required()->colspan(6)

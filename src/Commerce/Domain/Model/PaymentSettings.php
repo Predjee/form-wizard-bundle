@@ -27,7 +27,7 @@ final class PaymentSettings
 
     public function __construct(
         #[ORM\Column(name: 'payment_mode', length: 50, enumType: PaymentMode::class)]
-        private PaymentMode $paymentMode = PaymentMode::None,
+        private PaymentMode $paymentMode = PaymentMode::Offline,
         #[ORM\Column(name: 'payment_provider', type: 'string', length: 255, nullable: true)]
         private ?string $paymentProvider = null,
         string $currency = 'EUR',

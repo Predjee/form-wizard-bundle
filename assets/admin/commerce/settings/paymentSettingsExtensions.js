@@ -1,8 +1,12 @@
 // The *Payment* tab in the browser (ADR 024): summary formulas that say the same sentences as the commerce sections'
-// summary() in PHP, and *Needs attention* where PaymentWarnings warns: payment on without a way of paying that is
+// summary() in PHP, and *Needs attention* where PaymentWarnings warns: online payment without a way of paying that is
 // ready, or customers whose VAT needs a field the form does not have. Free of React and Sulu so node tests cover it.
 
-const PAYING = (data) => typeof data.paymentMode === 'string' && data.paymentMode !== 'none';
+/** FormCharges::costsMoney() while typing: prices on the questions, or the fixed amount as it is typed (ADR 025). */
+export const costsMoney = (data) => data.pricedFields === true || Number(data.fixedAmount) > 0;
+
+/** FormCharges::collectsOnline(). */
+export const paysOnline = (data) => costsMoney(data) && data.paymentMode === 'online';
 const BUSINESSES = ['businesses', 'consumers_and_businesses'];
 
 /** The values a single select offers, from the field's choices in the settings schema. */
@@ -15,7 +19,7 @@ export function choiceValues(section, fieldName) {
 
 /** Payment is on, but the chosen provider is missing or not among the ones that are ready. */
 export function lacksProvider(data, section) {
-  if (!PAYING(data)) {
+  if (!paysOnline(data)) {
     return false;
   }
   const provider = typeof data.paymentProvider === 'string' ? data.paymentProvider : '';
@@ -84,7 +88,7 @@ export const PAYMENT_SETTINGS_EXTENSIONS = {
   },
   'commerce.customers': {
     summary: customersSummary,
-    attention: (data) => PAYING(data) && missingRoles(data).length > 0,
+    attention: (data) => costsMoney(data) && missingRoles(data).length > 0,
   },
   'commerce.invoices': { summary: invoicesSummary },
   'commerce.payment_texts': { summary: paymentTextsSummary },

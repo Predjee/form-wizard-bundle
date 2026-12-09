@@ -12,6 +12,7 @@ use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupIssue;
 use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
 use Yiggle\Hive\Commerce\Domain\Model\Buyers;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
@@ -78,7 +79,8 @@ final class ShopSetupCheckTest extends TestCase
         $form = new PaymentSettings();
 
         self::assertNotContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form), 'type'));
-        self::assertContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form->withInvoiceMode(InvoiceMode::OnPayment)), 'type'));
+        self::assertNotContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form->withInvoiceMode(InvoiceMode::OnPayment)), 'type'), 'Invoices only go out on an online payment.');
+        self::assertContains(ShopSetupIssue::MISSING_DETAILS, array_column($this->check([], new ShopSettings())->issues($form->withPaymentMode(PaymentMode::Online)->withInvoiceMode(InvoiceMode::OnPayment)), 'type'));
     }
 
     public function testAFormWithoutVatOnItsPricesHasNoVatIssues(): void

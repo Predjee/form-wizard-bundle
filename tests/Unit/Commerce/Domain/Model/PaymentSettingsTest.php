@@ -15,7 +15,7 @@ final class PaymentSettingsTest extends TestCase
     {
         $settings = new PaymentSettings();
 
-        self::assertSame(PaymentMode::None, $settings->getPaymentMode());
+        self::assertSame(PaymentMode::Offline, $settings->getPaymentMode());
         self::assertNull($settings->getPaymentProvider());
         self::assertSame('EUR', $settings->getCurrency());
         self::assertNull($settings->getFixedAmount());
@@ -28,7 +28,7 @@ final class PaymentSettingsTest extends TestCase
         $original = new PaymentSettings();
 
         $changed = $original
-            ->withPaymentMode(PaymentMode::Required)
+            ->withPaymentMode(PaymentMode::Online)
             ->withPaymentProvider('mollie')
             ->withCurrency('USD')
             ->withFixedAmount('12')
@@ -37,7 +37,7 @@ final class PaymentSettingsTest extends TestCase
 
         self::assertNotSame($original, $changed);
         self::assertEquals(new PaymentSettings(), $original);
-        self::assertSame(PaymentMode::Required, $changed->getPaymentMode());
+        self::assertSame(PaymentMode::Online, $changed->getPaymentMode());
         self::assertSame('mollie', $changed->getPaymentProvider());
         self::assertSame('USD', $changed->getCurrency());
         self::assertSame('12.00', $changed->getFixedAmount());

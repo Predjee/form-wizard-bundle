@@ -29,7 +29,7 @@ final readonly class PaymentCompletionGate implements CompletionGateInterface
 
     public function holds(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool
     {
-        return $this->paymentSettings->settingsFor($wizard)->getPaymentMode() !== PaymentMode::None
+        return $this->paymentSettings->settingsFor($wizard)->getPaymentMode() === PaymentMode::Online
             && ($submission->getTotalAmountCents() ?? 0) > 0;
     }
 

@@ -49,14 +49,14 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $form = new WizardForm('invoicing');
         $form->setTitle('Invoicing');
         $this->em->persist($form);
-        $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::None, invoiceMode: InvoiceMode::OnPayment));
+        $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Offline, invoiceMode: InvoiceMode::OnPayment));
         $this->em->persist($settings);
         $this->em->flush();
 
         $this->send('GET', self::URI);
         self::assertFalse($this->json()['invoicesInUse'], 'A form that takes no payment sends no invoices.');
 
-        $settings->change($settings->getSettings()->withPaymentMode(PaymentMode::Required));
+        $settings->change($settings->getSettings()->withPaymentMode(PaymentMode::Online));
         $this->em->flush();
         $this->send('GET', self::URI);
         self::assertTrue($this->json()['invoicesInUse']);

@@ -37,9 +37,9 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
         return $this->createQueryBuilder('entry')
             ->select('1')
             ->where('entry.settings.invoiceMode = :invoices')
-            ->andWhere('entry.settings.paymentMode != :none')
+            ->andWhere('entry.settings.paymentMode = :online')
             ->setParameter('invoices', InvoiceMode::OnPayment)
-            ->setParameter('none', PaymentMode::None)
+            ->setParameter('online', PaymentMode::Online)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;

@@ -30,7 +30,15 @@ final readonly class CommerceFeature
     }
 
     /**
-     * True when the form collects a payment. A payment mode stored while commerce was enabled is ignored
+     * True when the form has prices (ADR 025). Without commerce no form costs money.
+     */
+    public function costsMoney(WizardFormInterface $form): bool
+    {
+        return $this->profile()?->costsMoney($form) ?? false;
+    }
+
+    /**
+     * True when the form collects a payment online. A payment mode stored while commerce was enabled is ignored
      * once it is disabled.
      */
     public function collectsPayment(WizardFormInterface $form): bool

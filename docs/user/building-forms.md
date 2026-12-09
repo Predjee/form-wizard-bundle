@@ -243,17 +243,27 @@ saved settings.
 
 ## Payments
 
-A form takes a payment when its total is above zero. The total is the form's fixed price plus the prices of the visible
-fields. Payment settings have their own **Payment** tab on the form, next to *Emails*; it is only there when
-payments are installed and you may edit forms. It is one page with a list on the left, like *Settings*. Parts that
-only matter when visitors pay (customers, invoices) appear once you choose that visitors pay. *Payment* is marked
-*Needs attention* while no way of paying is ready, *Customers* while the form lacks the VAT number or country field
-your answers need.
+A form costs money as soon as it has a price: a question with a price, or a fixed amount on the **Payment** tab. There
+is no switch to turn this on or off; remove the prices and the form is free again. The total is the fixed amount plus
+the prices of the visible questions. Payment settings have their own **Payment** tab on the form, next to *Emails*; it
+is only there when payments are installed and you may edit forms. It is one page with a list on the left, like
+*Settings*. A form without prices shows only the fixed amount and the sentence *This form costs nothing*.
 
-- **Payment:** *Do visitors pay?* as two cards, *No, the form is free* or *Yes, visitors pay*; then the fixed amount
-  on top of the field prices (leave it empty when only the fields have a price) and *Pay through* (Mollie, or *Test
-  payment* in debug mode). Below it the currency and *Show an overview of the costs*, the running receipt visitors see while filling in
-  the form.
+With prices the tab asks **How do visitors pay?**:
+
+- **Themselves, in cash or by bank transfer** (the default). Visitors see the prices and the total, the submission
+  completes at once and the inbox, export and mails show the amount. Nothing else needs setting up: no way of paying,
+  no shop settings, no invoices. Put `{{total}}` and your bank account in the confirmation mail to tell visitors what
+  to transfer.
+- **Online, when they send the form.** Visitors pay through a payment provider before the submission completes.
+  *Pay through*, *Texts while paying*, *Payment mails* and *Invoices* appear. The form can only go online once the
+  chosen way of paying is ready; *Payment* is marked *Needs attention* until then.
+
+*Customers* is marked *Needs attention* while the form lacks the VAT number or country field your answers need.
+
+- **Payment:** the fixed amount on top of the question prices (leave it empty when only the questions have a price),
+  *How do visitors pay?*, and with online payment *Pay through* (Mollie, or *Test payment* in debug mode). Below it
+  the currency and *Show an overview of the costs*, the running receipt visitors see while filling in the form.
 - **Texts while paying:** the title and message shown while a payment is processed and after it failed. Empty texts
   use standard texts.
 - **Customers:** *Who buys?* and *Where are your customers?*, see [Who buys and where](#who-buys-and-where).

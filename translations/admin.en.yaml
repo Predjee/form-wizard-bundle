@@ -54,7 +54,7 @@ yiggle_hive:
         no_customer_address: 'The confirmation goes nowhere: choose the question that asks for the email address.'
         closed: 'The closing date has passed: nobody can register any more.'
         full: 'All {max} places are taken: nobody can register any more.'
-        no_provider: 'Payment is on, but no way of paying is ready.'
+        no_provider: 'Visitors pay online, but no way of paying is ready.'
         missing_role:
           vat_number: 'You sell to businesses, but the form has no VAT number field.'
           billing_country: 'You sell to other EU countries, but the form has no country field.'
@@ -475,6 +475,7 @@ yiggle_hive:
     status: Status
     status_info: 'Online: visitors can view and submit this form. Draft: only shown as a preview. The form can only go online once it has a question.'
     status_needs_questions: 'The form can only go online once it has a question.'
+    status_needs_payment: 'Visitors pay online, so the form can only go online once a way of paying is ready. Choose one under Payment.'
     status_draft: Draft
     status_online: Online
     captcha: 'Ask for a captcha'
@@ -769,10 +770,12 @@ yiggle_hive:
       payment: 'Payment'
     payment:
       title: 'Payment'
-      info: 'Ask visitors to pay when they send the form.'
-      visitors: 'Do visitors pay?'
-      pay: 'Yes, visitors pay'
-      do_not_pay: 'No, the form is free'
+      info: 'A form costs money as soon as a question has a price or you fill in a fixed amount.'
+      costs_nothing: 'This form costs nothing. Give a question a price or fill in a fixed amount to let visitors pay.'
+      how: 'How do visitors pay?'
+      offline: 'Themselves, in cash or by bank transfer'
+      online: 'Online, when they send the form'
+      online_needs_provider: 'The form is online: choose a way of paying that is ready before visitors pay online.'
       amount: 'Fixed amount'
       amount_info: 'Added to the prices of the fields. Leave empty when only the fields have a price.'
       provider: 'Pay through'

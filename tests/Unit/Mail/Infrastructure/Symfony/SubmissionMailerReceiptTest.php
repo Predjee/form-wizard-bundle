@@ -11,7 +11,6 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\RawMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Commerce\Application\Mail\PaymentMailContextProvider;
-use Yiggle\Hive\Commerce\Application\Payment\FormPaymentProfile;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
@@ -30,6 +29,7 @@ use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Commerce\InMemorySubmissionPayments;
+use Yiggle\Hive\Tests\Support\Commerce\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Mail\BuildsSubmissionMailer;
 
 final class SubmissionMailerReceiptTest extends TestCase
@@ -50,7 +50,7 @@ final class SubmissionMailerReceiptTest extends TestCase
 
         $wizard = new WizardForm('form');
         $wizard->setTitle('Registration');
-        $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Required));
+        $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00'));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withIncludeReceiptInAdminMail($enabled));
         $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
@@ -66,7 +66,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->transitionTo(PaymentStatus::Completed);
 
-        $commerce = new CommerceFeature(true, new FormPaymentProfile($paymentSettings));
+        $commerce = new CommerceFeature(true, PaymentProfiles::of($paymentSettings));
         $translator = $this->createStub(TranslatorInterface::class);
         self::submissionMailer($mailer, new FieldValueMapper(), $translator, 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator, commerce: $commerce, contextProviders: [
             new PaymentMailContextProvider(InMemorySubmissionPayments::with($payment), $commerce, $translator),

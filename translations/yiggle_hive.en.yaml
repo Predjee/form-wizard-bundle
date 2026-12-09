@@ -83,6 +83,7 @@ yiggle_hive:
       status: Status
       date: 'Submission Date'
       reference_id: 'Reference ID'
+      total: 'Total'
       total_paid: 'Total Paid'
       total_excl_vat: 'Total excl. VAT'
       vat: VAT

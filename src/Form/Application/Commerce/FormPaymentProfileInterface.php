@@ -14,6 +14,14 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  */
 interface FormPaymentProfileInterface
 {
+    /**
+     * True when the form has prices: on its questions, a fixed amount or order lines (ADR 025).
+     */
+    public function costsMoney(WizardFormInterface $form): bool;
+
+    /**
+     * True when the form costs money and visitors pay it online.
+     */
     public function collectsPayment(WizardFormInterface $form): bool;
 
     /**

@@ -185,6 +185,43 @@ final class Version20261215120000Test extends TestCase
         self::assertTrue($schemaManager->introspectTableByUnquotedName('hive_orders')->hasColumn('refunded_at'));
     }
 
+    public function testPaymentModesBecomeHowVisitorsPay(): void
+    {
+        foreach ([
+            'free' => 'none',
+            'paid' => 'required',
+            'later' => 'afterward',
+        ] as $form => $mode) {
+            $this->connection->insert('fw_form_payment_settings', [
+                'form_uuid' => $form,
+                'payment_mode' => $mode,
+                'currency' => 'EUR',
+                'discount_codes_enabled' => 0,
+                'show_receipt' => 0,
+            ]);
+        }
+
+        $this->migrate();
+
+        self::assertSame(['free offline', 'later online', 'paid online'], $this->rows('SELECT form_uuid, payment_mode FROM hive_form_payment_settings ORDER BY form_uuid'));
+    }
+
+    public function testAnEarlier06DatabaseOnlyGetsThePaymentModes(): void
+    {
+        $this->migrate();
+        $this->connection->insert('hive_form_payment_settings', [
+            'form_uuid' => 'paid',
+            'payment_mode' => 'required',
+            'currency' => 'EUR',
+            'discount_codes_enabled' => 0,
+            'show_receipt' => 0,
+        ]);
+
+        $this->migrate();
+
+        self::assertSame(['paid online'], $this->rows('SELECT form_uuid, payment_mode FROM hive_form_payment_settings'));
+    }
+
     public function testRunningTwiceIsSkipped(): void
     {
         $this->migrate();

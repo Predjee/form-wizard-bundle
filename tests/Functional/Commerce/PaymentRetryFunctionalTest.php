@@ -212,7 +212,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new WizardForm('retry-wizard');
         $wizard->setTitle('Retry wizard');
-        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: 'test')));
+        $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test')));
         $submission = new WizardSubmission('retry-submission');
         $submission->setForm($wizard);
         $submission->setTotalAmountCents(1000);

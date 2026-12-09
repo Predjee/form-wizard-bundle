@@ -62,7 +62,7 @@ trait PaidRefundSubmission
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist($payment);
-        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Required, FakePaymentProvider::ALIAS, invoiceMode: InvoiceMode::OnPayment)));
+        $this->em->persist(new FormPaymentSettings($form, new PaymentSettings(PaymentMode::Online, FakePaymentProvider::ALIAS, invoiceMode: InvoiceMode::OnPayment)));
         $this->em->persist(InvoiceFixtures::order($submission));
         $this->em->persist(InvoiceFixtures::completeShop());
         $this->em->flush();

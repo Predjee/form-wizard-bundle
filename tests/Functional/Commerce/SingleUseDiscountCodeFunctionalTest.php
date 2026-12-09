@@ -119,7 +119,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
         $wizard = new WizardForm('priced');
         $wizard->setTitle('Priced');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(
-            paymentMode: PaymentMode::Required,
+            paymentMode: PaymentMode::Online,
             paymentProvider: FakePaymentProvider::ALIAS,
             discountCodesEnabled: true,
         )));

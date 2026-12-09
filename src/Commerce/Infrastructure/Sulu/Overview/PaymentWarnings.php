@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
+use Yiggle\Hive\Commerce\Application\Payment\FormCharges;
 use Yiggle\Hive\Commerce\Application\Payment\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
@@ -33,6 +34,7 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private PaymentProviderRegistryInterface $paymentProviders,
         private SecurityCheckerInterface $securityChecker,
+        private FormCharges $charges,
     ) {
     }
 
@@ -43,14 +45,14 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
             return [];
         }
 
-        $settings = $this->paymentSettings->settingsFor($form);
-        if ($settings->getPaymentMode() === PaymentMode::None) {
+        if (! $this->charges->costsMoney($form)) {
             return [];
         }
 
+        $settings = $this->paymentSettings->settingsFor($form);
         $warnings = [];
         $provider = $settings->getPaymentProvider();
-        if ($provider === null || ! \array_key_exists($provider, $this->paymentProviders->enabled())) {
+        if ($settings->getPaymentMode() === PaymentMode::Online && ($provider === null || ! \array_key_exists($provider, $this->paymentProviders->enabled()))) {
             $warnings[] = new OverviewWarning(self::PREFIX . 'no_provider', FormSettingsTab::PAYMENT, 'commerce.payment');
         }
 

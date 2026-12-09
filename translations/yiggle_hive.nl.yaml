@@ -83,6 +83,7 @@ yiggle_hive:
       status: Status
       date: Indiendatum
       reference_id: 'Referentie ID'
+      total: 'Totaal'
       total_paid: 'Totaal Betaald'
       total_excl_vat: 'Totaal excl. btw'
       vat: Btw

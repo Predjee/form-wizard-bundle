@@ -9,6 +9,7 @@ use Yiggle\Hive\Commerce\Application\Tax\ScheduledTaxRate;
 use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
 use Yiggle\Hive\Commerce\Domain\Model\Buyers;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
+use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
@@ -18,7 +19,7 @@ use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
 
 /**
  * What the shop settings still need or an administrator should know (ADR 021): business details an invoice lacks
- * (only for a form that sends invoices), and for a seller charging VAT on prices that carry it: a bundled rate the
+ * (only for a form paid online that sends invoices), and for a seller charging VAT on prices that carry it: a bundled rate the
  * administrator overrides, a bundled rate change within {@see self::NOTICE_DAYS} days, and for a form that sells to
  * businesses in other EU countries, VAT numbers that are not checked in the EU VAT register.
  *
@@ -45,7 +46,7 @@ final readonly class ShopSetupCheck
         $settings = $this->settings->find() ?? new ShopSettings();
         $issues = [];
         $missing = ShopSettingsSummaries::missingDetails($settings);
-        if ($missing !== [] && $form?->getInvoiceMode() !== InvoiceMode::Off) {
+        if ($missing !== [] && ($form === null || ($form->getPaymentMode() === PaymentMode::Online && $form->getInvoiceMode() !== InvoiceMode::Off))) {
             $issues[] = ShopSetupIssue::missingDetails($missing);
         }
         if (! $settings->chargesVat() || $categories === []) {

@@ -11,8 +11,8 @@ use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupCheck;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSetupIssue;
+use Yiggle\Hive\Commerce\Application\Payment\FormCharges;
 use Yiggle\Hive\Commerce\Application\Tax\FormTaxCategories;
-use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
@@ -31,6 +31,7 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
     public function __construct(
         private ShopSetupCheck $check,
         private FormTaxCategories $taxCategories,
+        private FormCharges $charges,
         private FormPaymentSettingsRepositoryInterface $paymentSettings,
         private SecurityCheckerInterface $securityChecker,
         private RequestStack $requestStack,
@@ -43,10 +44,10 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
         if (! $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return [];
         }
-        $settings = $this->paymentSettings->settingsFor($form);
-        if ($settings->getPaymentMode() === PaymentMode::None) {
+        if (! $this->charges->costsMoney($form)) {
             return [];
         }
+        $settings = $this->paymentSettings->settingsFor($form);
 
         return array_map($this->warning(...), $this->check->issues($settings, $this->taxCategories->of($form)));
     }

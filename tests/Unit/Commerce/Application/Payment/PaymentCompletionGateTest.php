@@ -52,16 +52,16 @@ final class PaymentCompletionGateTest extends TestCase
      */
     public static function holdCases(): iterable
     {
-        yield 'required with total' => [PaymentMode::Required, 500, true];
-        yield 'afterward with total' => [PaymentMode::Afterward, 500, true];
-        yield 'required, free' => [PaymentMode::Required, 0, false];
-        yield 'required, no total' => [PaymentMode::Required, null, false];
-        yield 'no payments' => [PaymentMode::None, 500, false];
+        yield 'required with total' => [PaymentMode::Online, 500, true];
+        yield 'afterward with total' => [PaymentMode::Online, 500, true];
+        yield 'required, free' => [PaymentMode::Online, 0, false];
+        yield 'required, no total' => [PaymentMode::Online, null, false];
+        yield 'no payments' => [PaymentMode::Offline, 500, false];
     }
 
     public function testStartReturnsTheCheckoutUrl(): void
     {
-        [$wizard, $submission] = $this->submission(PaymentMode::Required, 500);
+        [$wizard, $submission] = $this->submission(PaymentMode::Online, 500);
         $initiator = $this->createMock(WizardPaymentInitiatorInterface::class);
         $initiator->expects(self::once())->method('startPayment')->with($wizard, $submission)->willReturn('https://pay.example');
 
@@ -70,7 +70,7 @@ final class PaymentCompletionGateTest extends TestCase
 
     public function testStartFailureIsWrappedWithTheSubmissionReference(): void
     {
-        [$wizard, $submission] = $this->submission(PaymentMode::Required, 500);
+        [$wizard, $submission] = $this->submission(PaymentMode::Online, 500);
         $failure = new \RuntimeException('Provider unavailable.');
         $initiator = $this->createStub(WizardPaymentInitiatorInterface::class);
         $initiator->method('startPayment')->willThrowException($failure);
@@ -87,7 +87,7 @@ final class PaymentCompletionGateTest extends TestCase
     #[DataProvider('statusCases')]
     public function testStatusMapsTheLatestPaymentToANeutralStatus(?PaymentStatus $payment, CompletionStatus $expected): void
     {
-        [, $submission] = $this->submission(PaymentMode::Required, 500);
+        [, $submission] = $this->submission(PaymentMode::Online, 500);
         $payments = new InMemorySubmissionPayments();
         if ($payment !== null) {
             $attempt = new SubmissionPayment($submission, 500, 'EUR', 'fake');

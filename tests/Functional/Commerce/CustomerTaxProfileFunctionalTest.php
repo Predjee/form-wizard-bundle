@@ -214,7 +214,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         $this->em->persist($shop);
         $wizard = new WizardForm('tickets');
         $wizard->setTitle('Tickets');
-        $settings = new PaymentSettings(paymentMode: PaymentMode::Required, paymentProvider: FakePaymentProvider::ALIAS)
+        $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
             ->withBuyers($buyers)
             ->withSalesRegion(SalesRegion::EuropeanUnion);
         $this->em->persist(new FormPaymentSettings($wizard, $settings));
