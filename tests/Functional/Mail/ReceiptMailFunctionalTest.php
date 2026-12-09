@@ -8,6 +8,10 @@ use Twig\Environment;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Form\Domain\Vat\TaxCategory;
+use Yiggle\Hive\Form\Domain\Vat\TaxDecision;
+use Yiggle\Hive\Form\Domain\Vat\TaxScheme;
+use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ReceiptMailFunctionalTest extends FunctionalTestCase
@@ -63,5 +67,34 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
 
         self::assertStringNotContainsString('Cost overview', $html);
         self::assertStringNotContainsString('ref-123', $html);
+    }
+
+    public function testVatRowsAreNamedAsOnTheOrderSummary(): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $reverse = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 0, 'BE', TaxScheme::ReverseCharge), 1000, false);
+        $belgian = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 2100, 'BE', TaxScheme::OtherEuCountry), 1210, true);
+        $receipt = new WizardReceipt([
+            new ReceiptLine('Course', 1000, vatParts: [$reverse]),
+            new ReceiptLine('Book', 1210, vatParts: [$belgian]),
+        ], 2210);
+
+        foreach (['html', 'txt'] as $format) {
+            $mail = html_entity_decode($twig->render('@YiggleHive/mail/emails/wizard_mail.' . $format . '.twig', [
+                'wizard' => new WizardForm('vat-mail'),
+                'fields' => [],
+                'introText' => null,
+                'showData' => false,
+                'receipt' => $receipt,
+                'currency' => 'EUR',
+                'reference' => 'ref-123',
+                'paymentStatus' => null,
+            ]), \ENT_QUOTES);
+
+            self::assertStringContainsString('VAT reverse-charged', $mail, $format);
+            self::assertStringContainsString('you account for the VAT in your own country', $mail, $format);
+            self::assertStringContainsString('VAT 21% (Belgium)', $mail, $format);
+        }
     }
 }
