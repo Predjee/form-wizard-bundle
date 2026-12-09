@@ -4,7 +4,7 @@ import { toJS } from 'mobx';
 import { Button, Icon, Input, MultiSelect, SingleSelect } from 'sulu-admin-bundle/components';
 import { Radio } from 'sulu-admin-bundle/components/Radio';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Card, SentenceRow } from '../shared/ui';
+import { Card, SentenceRow, buttonAttributes } from '../shared/ui';
 import { VALUE_INPUT, canNeverMatch, earlierSources, emptyRule, locate, optionsOf, ruleIssue, sourceKey } from './conditionSources';
 
 const h = React.createElement;
@@ -198,11 +198,6 @@ class ConditionBuilder extends React.Component {
     const source = sourcesByKey.get(sourceKey(rule.field));
     const hasValue = Boolean(source && VALUE_INPUT[rule.operator]);
     const removeLabel = t('remove_rule');
-    // Sulu's Button does not forward ARIA props, so the accessible name is set on the element itself.
-    const labelButton = (element) => {
-      element?.setAttribute('aria-label', removeLabel);
-      element?.setAttribute('title', removeLabel);
-    };
 
     return h(
       Card,
@@ -211,7 +206,7 @@ class ConditionBuilder extends React.Component {
         SentenceRow,
         null,
         h('div', { style: styles.ruleSource }, this.renderSourceSelect(index, rule, groups, sourcesByKey)),
-        h('div', { style: styles.ruleRemove }, h(Button, { buttonRef: labelButton, icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' })),
+        h('div', { style: styles.ruleRemove }, h(Button, { buttonRef: buttonAttributes({ 'aria-label': removeLabel, title: removeLabel }), icon: 'su-trash-alt', onClick: () => this.handleRemoveRule(index), skin: 'icon' })),
         h('div', { style: hasValue ? styles.rulePart : styles.ruleFull }, this.renderOperatorSelect(index, rule, source)),
         hasValue && h('div', { style: styles.rulePart }, this.renderValueInput(index, rule, source)),
       ),

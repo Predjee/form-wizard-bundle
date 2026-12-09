@@ -6,7 +6,7 @@ import { withToolbar } from 'sulu-admin-bundle/containers';
 import { routeRegistry } from 'sulu-admin-bundle/services/Router';
 import { translate } from 'sulu-admin-bundle/utils';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Badge, Card, SectionHeader, SpokenLabel, color, fontSize, radius, space } from '../../shared/ui';
+import { Badge, Card, SectionHeader, buttonAttributes, color, fontSize, radius, space } from '../../shared/ui';
 import {
   SUBMISSIONS_VIEW,
   TAB_VIEWS,
@@ -66,7 +66,7 @@ const formatDate = (value) => {
 const reachable = (view) => view !== null && Object.prototype.hasOwnProperty.call(routeRegistry.getAll(), view);
 
 const LinkButton = ({ label, description, onClick }) => h('span', { style: styles.link },
-  h(Button, { skin: 'link', onClick }, description ? h(SpokenLabel, { visible: label, spoken: `${label}: ${description}` }) : label));
+  h(Button, { skin: 'link', buttonRef: buttonAttributes({ 'aria-label': description ? `${label}: ${description}` : null }), onClick }, label));
 
 /**
  * First tab of an existing form: how the form stands, what needs attention and one line per settings

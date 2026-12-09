@@ -30,7 +30,7 @@ import { memoizeLast } from './memoizeLast';
 import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
-import { Badge, SectionHeader } from '../../shared/ui';
+import { Badge, SectionHeader, buttonAttributes } from '../../shared/ui';
 import { color } from '../../shared/ui/tokens';
 
 const h = React.createElement;
@@ -66,10 +66,6 @@ const styles = {
   badges: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 4 },
   settingsGroup: { margin: '16px 0 0', padding: '16px 0 0', borderTop: `1px solid ${color.border}` },
   stepActions: { display: 'flex', flex: '0 0 auto', alignItems: 'center' },
-  iconButton: (disabled) => ({
-    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, padding: 0, border: 0,
-    borderRadius: 3, background: 'transparent', color: disabled ? color.borderStrong : color.muted, cursor: disabled ? 'default' : 'pointer',
-  }),
   dragHandle: { flex: '0 0 auto', padding: '0 4px', color: color.muted, cursor: 'grab' },
   fieldItem: (selected, dropTarget) => ({
     borderLeft: `3px solid ${selected ? color.accent : 'transparent'}`, borderRadius: 3, background: selected ? color.accentWash : undefined,
@@ -148,9 +144,13 @@ const empty = (text, iconName) =>
 // Sulu's Icon labels itself with its icon name, so decorative icons are wrapped and hidden from screen readers.
 const icon = (name, style) => h('span', { 'aria-hidden': true, style }, h(Icon, { name }));
 
-// Native button: Sulu's Button does not pass an accessible label through.
-const iconButton = (name, label, onClick, disabled = false, focus = undefined) =>
-  h('button', { type: 'button', onClick, disabled, 'aria-label': label, title: label, 'data-fw-focus': focus, style: styles.iconButton(disabled) }, icon(name));
+const iconButton = (name, label, onClick, disabled = false, focus = undefined) => h(Button, {
+  skin: 'icon',
+  icon: name,
+  disabled,
+  buttonRef: buttonAttributes({ 'aria-label': label, title: label, 'data-fw-focus': focus }),
+  onClick,
+});
 
 const fieldKeyAt = (steps, step, field) => itemKey(fieldsOf(steps[step])[field], field);
 const rowKeyAt = (steps, step, field, row) => `${fieldKeyAt(steps, step, field)}/${itemKey(rowFieldsOf(fieldsOf(steps[step])[field])[row], row)}`;

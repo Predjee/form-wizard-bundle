@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react';
 import { Button, DatePicker, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, ConsequenceDialog, SpokenLabel, color, fontSize, radius, space } from '../shared/ui';
+import { Badge, ConsequenceDialog, buttonAttributes, color, fontSize, radius, space } from '../shared/ui';
 import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toBasisPoints } from './taxRates';
 
 const h = React.createElement;
@@ -210,8 +210,12 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     h('ul', { style: styles.findings }, data.findings.map((finding) => h('li', { key: `${finding.country}-${finding.category}-${finding.kind}-${finding.appliesOn}`, style: styles.finding },
       h('span', { style: styles.findingText }, findingText(finding)),
       editable && finding.canBeAdded
-        ? h(Button, { skin: 'secondary', disabled: adding, onClick: () => takeOver(finding) },
-          h(SpokenLabel, { visible: t('finding_add'), spoken: t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] }) }))
+        ? h(Button, {
+          skin: 'secondary',
+          disabled: adding,
+          buttonRef: buttonAttributes({ 'aria-label': t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] }) }),
+          onClick: () => takeOver(finding),
+        }, t('finding_add'))
         : null))));
 
   const remove = () => request('DELETE', `${URL}/${encodeURIComponent(removing.rate.id)}`).then((saved) => {
@@ -252,8 +256,11 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       rate.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null,
       editable && rate.removable
         ? h('span', { style: styles.push },
-          h(Button, { skin: 'secondary', onClick: () => setRemoving({ category, rate }) },
-            h(SpokenLabel, { visible: t('remove'), spoken: t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }) })))
+          h(Button, {
+            skin: 'secondary',
+            buttonRef: buttonAttributes({ 'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }) }),
+            onClick: () => setRemoving({ category, rate }),
+          }, t('remove')))
         : null))));
 
   const form = h('fieldset', { style: styles.fieldset, onKeyDown },
