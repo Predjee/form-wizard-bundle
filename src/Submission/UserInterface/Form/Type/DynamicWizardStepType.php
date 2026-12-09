@@ -13,14 +13,10 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Context\ExecutionContextInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
 use Yiggle\Hive\Submission\UserInterface\Flow\WizardPrefill;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionalFieldOptions;
@@ -42,8 +38,7 @@ final class DynamicWizardStepType extends AbstractType
         private readonly ConditionRowAttributes $conditionRowAttributes,
         private readonly ConditionalFieldOptions $conditionalFieldOptions,
         private readonly WizardPrefill $prefill,
-        private readonly ?CapacityService $capacity = null,
-        private readonly ?TranslatorInterface $translator = null,
+        private readonly FullOptionChoices $fullOptions = new FullOptionChoices(),
     ) {
     }
 
@@ -60,7 +55,7 @@ final class DynamicWizardStepType extends AbstractType
         $visibleAnswers = $visibility->filter($savedAnswers);
         $context = new ConditionContext($visibleAnswers);
         [$suggested, $enforced] = $this->prefilledValues($step);
-        $fullOptions = $this->capacity?->fullOptions($step->getForm())[$step->getUuid()] ?? [];
+        $fullOptions = $this->fullOptions->of($step);
 
         foreach ($stepFields as $stepField) {
             $wizardField = $stepField->getField();
@@ -89,16 +84,14 @@ final class DynamicWizardStepType extends AbstractType
                 $fieldOptions['data'] = $suggested[$name];
             }
 
-            if (($fullOptions[$name] ?? []) !== []) {
-                $fieldOptions = $this->withFullOptions($fieldOptions, $fullOptions[$name]);
-            }
+            $fieldOptions = $this->fullOptions->labelAndRefuse($fieldOptions, $fullOptions[$name] ?? []);
 
             /** @var class-string<FormTypeInterface<mixed>> $type */
             $type = $handler->getSymfonyType();
             $definitions[$name] = [$type, $fieldOptions, $stepField];
 
             $hidden = ! $visibility->isVisible($step->getUuid(), $name);
-            $builder->add($name, $type, $this->disableFull($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden), $fullOptions[$name] ?? []));
+            $builder->add($name, $type, $this->fullOptions->disable($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden), $fullOptions[$name] ?? []));
         }
 
         $hiddenOnSubmit = [];
@@ -124,7 +117,7 @@ final class DynamicWizardStepType extends AbstractType
                 }
 
                 $form->remove($name);
-                $form->add($name, $type, $this->disableFull($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden), $fullOptions[$name] ?? []));
+                $form->add($name, $type, $this->fullOptions->disable($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden), $fullOptions[$name] ?? []));
             }
 
             $event->setData($data);
@@ -177,54 +170,6 @@ final class DynamicWizardStepType extends AbstractType
             $context->answers,
             static fn (): array => $context->answers,
         );
-    }
-
-    /**
-     * Full options stay visible but cannot be chosen, and the server refuses them whatever is posted.
-     *
-     * @param array<string, mixed> $fieldOptions
-     * @param list<string> $full
-     * @return array<string, mixed>
-     */
-    private function withFullOptions(array $fieldOptions, array $full): array
-    {
-        $suffix = $this->translator?->trans('yiggle_hive.submission.capacity.option_full_label', [], 'yiggle_hive') ?? 'Full';
-        $fieldOptions['choice_label'] = static fn (mixed $choice, string $label, string $value): string => \in_array($value, $full, true) ? $label . ' – ' . $suffix : $label;
-        $fieldOptions['constraints'][] = new Assert\Callback(function (mixed $value, ExecutionContextInterface $context) use ($full): void {
-            foreach (\is_array($value) ? $value : [$value] as $chosen) {
-                if (\is_scalar($chosen) && \in_array((string) $chosen, $full, true)) {
-                    $context->addViolation($this->translator?->trans('yiggle_hive.submission.capacity.option_full', [], 'yiggle_hive') ?? 'This option is full.');
-
-                    return;
-                }
-            }
-        });
-
-        return $fieldOptions;
-    }
-
-    /**
-     * @param array<string, mixed> $options
-     * @param list<string> $full
-     * @return array<string, mixed>
-     */
-    private function disableFull(array $options, array $full): array
-    {
-        if ($full === []) {
-            return $options;
-        }
-
-        $attributes = $options['choice_attr'] ?? [];
-        $options['choice_attr'] = static function (mixed $choice, string $label, string $value) use ($attributes, $full): array {
-            $attr = \is_callable($attributes) ? $attributes($choice, $label, $value) : ($attributes[$label] ?? []);
-            if (\in_array($value, $full, true)) {
-                $attr['disabled'] = 'disabled';
-            }
-
-            return \is_array($attr) ? $attr : [];
-        };
-
-        return $options;
     }
 
     /**
