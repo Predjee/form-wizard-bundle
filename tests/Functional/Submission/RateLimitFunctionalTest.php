@@ -17,6 +17,8 @@ use Yiggle\Hive\Tests\Kernel\RateLimitTestKernel;
 
 final class RateLimitFunctionalTest extends FunctionalTestCase
 {
+    private const string RATE_LIMITED = 'Too many submissions were sent from this connection';
+
     #[\Override]
     protected function setUp(): void
     {
@@ -49,6 +51,7 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
         $this->finish($lastStep, 'wizard-second');
 
         self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS);
+        self::assertSelectorTextContains('[data-yw-error-summary]', self::RATE_LIMITED);
         self::assertSame(RateLimitTestKernel::MAX_COMPLETIONS, $this->submissions());
     }
 
@@ -59,6 +62,7 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
         $crawler = $this->next($this->open('wizard-second'), 'wizard-second');
 
         self::assertResponseStatusCodeSame(Response::HTTP_TOO_MANY_REQUESTS);
+        self::assertSelectorTextContains('[data-yw-error-summary]', self::RATE_LIMITED);
         self::assertCount(1, $crawler->filter('input[name="' . self::fieldName('wizard-second', 'contact', 'name') . '"]'));
         self::assertCount(0, $crawler->filter('[name="' . self::fieldName('wizard-second', 'details', 'comment') . '"]'));
     }

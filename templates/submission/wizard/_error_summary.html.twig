@@ -21,7 +21,8 @@
     {%- endfor -%}
 {% endmacro %}
 
-{%- if not form.vars.valid -%}
+{#- A request refused before the flow handles it is not submitted, so it counts as valid but still carries an error. -#}
+{%- if not form.vars.valid or form.vars.errors|length > 0 -%}
     {%- set items -%}{{ _self.items(form) }}{%- endset -%}
     {%- if items|trim is not empty -%}
         <div class="{{ yw_class('error_summary') }}" tabindex="-1" aria-labelledby="{{ form.vars.id }}_error_summary" data-yw-error-summary>
