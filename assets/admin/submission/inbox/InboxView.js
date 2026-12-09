@@ -1,7 +1,7 @@
 import React from 'react';
 import { action, extendObservable } from 'mobx';
 import { observer } from 'mobx-react';
-import { Loader } from 'sulu-admin-bundle/components';
+import { Button, Input, Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
@@ -40,7 +40,6 @@ const styles = {
   narrowPage: { display: 'block' },
   column: { border: `1px solid ${color.border}`, borderRadius: radius.control, background: color.surface, minWidth: 0 },
   head: { display: 'grid', gap: space.s, padding: space.m, borderBottom: `1px solid ${color.border}` },
-  search: { width: '100%', boxSizing: 'border-box', padding: `${space.s}px ${space.m}px`, border: `1px solid ${color.border}`, borderRadius: radius.control, fontSize: fontSize.body },
   chips: { display: 'flex', flexWrap: 'wrap', gap: space.xs },
   chip: { display: 'inline-flex', alignItems: 'center', gap: space.xs, padding: `${space.xs}px ${space.s}px`, border: `1px solid ${color.border}`, borderRadius: radius.pill, background: color.surface, color: color.text, fontSize: fontSize.small, cursor: 'pointer' },
   chipActive: { borderColor: color.accentStrong, background: color.accentStrong, color: color.surface },
@@ -54,8 +53,7 @@ const styles = {
   more: { padding: space.m, textAlign: 'center' },
   pane: { padding: space.l, outlineOffset: -2 },
   empty: { padding: space.l, display: 'grid', gap: space.m, justifyItems: 'start', color: color.muted },
-  link: { padding: 0, border: 0, background: 'none', color: color.accentStrong, fontSize: fontSize.body, fontWeight: 700, cursor: 'pointer' },
-  button: { padding: `${space.s}px ${space.l}px`, border: 0, borderRadius: radius.control, background: color.accent, color: color.surface, fontSize: fontSize.body, fontWeight: 700, cursor: 'pointer' },
+  back: { marginBottom: space.l },
   error: { padding: space.l, color: color.error },
   visuallyHidden: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
 };
@@ -175,8 +173,8 @@ class InboxView extends React.Component {
     this.load(1);
   }
 
-  handleSearch = (event) => {
-    this.set({ search: event.target.value });
+  handleSearch = (search) => {
+    this.set({ search: search ?? '' });
     this.searchLater();
   };
 
@@ -307,7 +305,7 @@ class InboxView extends React.Component {
       return h('div', { style: styles.empty },
         h('p', { style: { margin: 0, color: color.text } }, t('empty.nobody')),
         h('p', { style: { margin: 0 } }, this.nextStep()),
-        this.published ? null : h('button', { type: 'button', style: styles.button, onClick: this.putOnline }, t('empty.put_online')));
+        this.published ? null : h(Button, { skin: 'primary', onClick: this.putOnline }, t('empty.put_online')));
     }
 
     const message = this.search.trim() !== ''
@@ -316,9 +314,8 @@ class InboxView extends React.Component {
 
     return h('div', { style: styles.empty },
       h('p', { style: { margin: 0 } }, message),
-      h('button', {
-        type: 'button',
-        style: styles.link,
+      h(Button, {
+        skin: 'link',
         onClick: () => {
           this.set({ search: '' });
           this.chooseChip(ALL_CHIP);
@@ -343,7 +340,14 @@ class InboxView extends React.Component {
     return h('section', { 'aria-label': t('list'), style: styles.column },
       h('div', { style: styles.head },
         h('label', { htmlFor: 'fw-inbox-search', style: styles.visuallyHidden }, t('search')),
-        h('input', { id: 'fw-inbox-search', type: 'search', value: this.search, placeholder: t('search'), style: styles.search, onChange: this.handleSearch }),
+        h(Input, {
+          id: 'fw-inbox-search',
+          icon: 'su-search',
+          value: this.search,
+          placeholder: t('search'),
+          onChange: this.handleSearch,
+          onClearClick: () => this.handleSearch(''),
+        }),
         this.renderChips()),
       this.failed
         ? h('p', { role: 'alert', style: styles.error }, t('load_error'))
@@ -362,7 +366,7 @@ class InboxView extends React.Component {
           }, this.rows.map((row) => this.renderRow(row, now, locale))),
       this.loading && this.rows.length === 0 ? h(Loader) : null,
       hasMore(this.rows, this.total) && !this.failed
-        ? h('div', { style: styles.more }, h('button', { type: 'button', style: styles.link, disabled: this.loading, onClick: () => this.load(this.page + 1) }, t('load_more')))
+        ? h('div', { style: styles.more }, h(Button, { skin: 'link', disabled: this.loading, onClick: () => this.load(this.page + 1) }, t('load_more')))
         : null);
   }
 
@@ -378,7 +382,9 @@ class InboxView extends React.Component {
       style: { ...styles.column, ...styles.pane },
       onKeyDown: this.handlePaneKeyDown,
     },
-    this.narrow ? h('button', { type: 'button', style: { ...styles.link, marginBottom: space.l }, onClick: () => this.select(null) }, `← ${t('back_to_list')}`) : null,
+    this.narrow
+      ? h('div', { style: styles.back }, h(Button, { skin: 'link', icon: 'su-angle-left', onClick: () => this.select(null) }, t('back_to_list')))
+      : null,
     id
       ? h(SubmissionDetail, {
         key: id,

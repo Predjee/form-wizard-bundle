@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react';
 import { Button, DatePicker, Input, SingleSelect } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
-import { Badge, ConsequenceDialog, color, fontSize, radius, space } from '../shared/ui';
+import { Badge, ConsequenceDialog, SpokenLabel, color, fontSize, radius, space } from '../shared/ui';
 import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toBasisPoints } from './taxRates';
 
 const h = React.createElement;
@@ -36,7 +36,6 @@ const styles = {
   date: { width: 180 },
   error: { margin: `${space.s}px 0 0`, color: color.error, fontSize: fontSize.small },
   status: { margin: 0, color: color.successText, fontSize: fontSize.small },
-  srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
   findings: { margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: space.s },
   finding: { display: 'flex', alignItems: 'center', gap: space.m, padding: space.m, border: `1px solid ${color.warningBorder}`, borderRadius: radius.control, background: color.warningSurface, color: color.warningText, fontSize: fontSize.small },
   findingText: { flex: 1 },
@@ -54,12 +53,6 @@ function dateOf(iso) {
 function formatDate(iso) {
   return dateOf(iso).toLocaleDateString(undefined, { dateStyle: 'medium' });
 }
-
-// Sulu's Button takes no aria-label, so the full name is spoken from hidden text instead of the short visible one.
-const spokenLabel = (visible, spoken) => [
-  h('span', { key: 'visible', 'aria-hidden': 'true' }, visible),
-  h('span', { key: 'spoken', style: styles.srOnly }, spoken),
-];
 
 function request(method, url, body) {
   return fetch(url, {
@@ -218,7 +211,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       h('span', { style: styles.findingText }, findingText(finding)),
       editable && finding.canBeAdded
         ? h(Button, { skin: 'secondary', disabled: adding, onClick: () => takeOver(finding) },
-          spokenLabel(t('finding_add'), t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] })))
+          h(SpokenLabel, { visible: t('finding_add'), spoken: t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] }) }))
         : null))));
 
   const remove = () => request('DELETE', `${URL}/${encodeURIComponent(removing.rate.id)}`).then((saved) => {
@@ -260,7 +253,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       editable && rate.removable
         ? h('span', { style: styles.push },
           h(Button, { skin: 'secondary', onClick: () => setRemoving({ category, rate }) },
-            spokenLabel(t('remove'), t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }))))
+            h(SpokenLabel, { visible: t('remove'), spoken: t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }) })))
         : null))));
 
   const form = h('fieldset', { style: styles.fieldset, onKeyDown },

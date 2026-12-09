@@ -1,12 +1,12 @@
 import React from 'react';
 import { action, extendObservable, observable } from 'mobx';
 import { observer } from 'mobx-react';
-import { Loader } from 'sulu-admin-bundle/components';
+import { Button, Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { routeRegistry } from 'sulu-admin-bundle/services/Router';
 import { translate } from 'sulu-admin-bundle/utils';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Badge, Card, SectionHeader, color, fontSize, radius, space } from '../../shared/ui';
+import { Badge, Card, SectionHeader, SpokenLabel, color, fontSize, radius, space } from '../../shared/ui';
 import {
   SUBMISSIONS_VIEW,
   TAB_VIEWS,
@@ -51,28 +51,8 @@ const styles = {
     fontSize: fontSize.body,
   },
   groupTitle: { margin: `${space.s}px 0 ${space.xs}px`, color: color.muted, fontSize: fontSize.small, fontWeight: 700 },
-  link: {
-    flex: '0 0 auto',
-    padding: `${space.xs}px ${space.s}px`,
-    border: 0,
-    borderRadius: radius.control,
-    background: 'transparent',
-    color: color.accent,
-    fontSize: fontSize.body,
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
-  primary: {
-    alignSelf: 'flex-start',
-    padding: `${space.s}px ${space.l}px`,
-    border: 0,
-    borderRadius: radius.control,
-    background: color.accent,
-    color: color.surface,
-    fontSize: fontSize.body,
-    fontWeight: 700,
-    cursor: 'pointer',
-  },
+  link: { flex: '0 0 auto' },
+  primary: { alignSelf: 'flex-start' },
   error: { color: color.error, fontSize: fontSize.body },
 };
 
@@ -85,8 +65,8 @@ const formatDate = (value) => {
 // A tab the user may not open (e.g. *Payment* without payment rights) has no view, so it gets no link.
 const reachable = (view) => view !== null && Object.prototype.hasOwnProperty.call(routeRegistry.getAll(), view);
 
-const LinkButton = ({ label, description, onClick }) =>
-  h('button', { type: 'button', style: styles.link, onClick, 'aria-label': description ? `${label}: ${description}` : undefined }, label);
+const LinkButton = ({ label, description, onClick }) => h('span', { style: styles.link },
+  h(Button, { skin: 'link', onClick }, description ? h(SpokenLabel, { visible: label, spoken: `${label}: ${description}` }) : label));
 
 /**
  * First tab of an existing form: how the form stands, what needs attention and one line per settings
@@ -216,7 +196,8 @@ class FormOverview extends React.Component {
       h(Card, null,
         h('div', { style: styles.stack },
           h(SectionHeader, { title: t('empty_title'), help: t('empty_text') }),
-          h('button', { type: 'button', style: styles.primary, onClick: () => this.open(TAB_VIEWS.steps) }, t('add_first')))));
+          h('div', { style: styles.primary },
+            h(Button, { skin: 'primary', icon: 'su-plus', onClick: () => this.open(TAB_VIEWS.steps) }, t('add_first'))))));
   }
 
   render() {
