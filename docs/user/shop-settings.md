@@ -40,15 +40,18 @@ Until the shop settings are saved for the first time, the bundle sells as a Dutc
 
 ### VAT rates
 
-While you charge VAT, the section lists the VAT rates of your country: per kind of VAT (standard, reduced and, where
-your country has one, a second reduced rate) the rate in force and any change still to come, with its start date.
+While you charge VAT, the section lists the VAT rates of your country: per rate type (*Standard rate*, *Reduced rate*
+and *Second reduced rate*, each only once it has a rate) the rate in force and any change still to come, with its start
+date.
 *Official rate* means the rate ships with the bundle; bundle updates keep those current, so a change in the law usually
 applies without you doing anything. *Set by you* marks a rate an administrator added.
 
-Add a rate yourself only to follow a change before a bundle update, or to correct a rate. Under **New rate from a
-date** choose the kind of VAT, type the rate (0 to 100%, up to two decimals, for example `9` or `5.5`) and the first
-day it applies, from today on, then choose **Add rate**. Your rate applies from that day; on a day where an official
-rate and yours start together, yours wins.
+Add a rate yourself to follow a change before a bundle update, to correct a rate, or to use a rate type your
+business charges that the list does not show, such as a second reduced rate. Under **New rate** choose the **Rate
+type**; the rate in force for that type is filled in, or the field stays empty for a type without one. Type the rate
+(0 to 100%, up to two decimals, for example `9` or `5.5`) and the first day it applies, from today on, then choose
+**Add rate**. Your rate applies from that day; on a day where an official rate and yours start together, yours wins. A
+rate type you add is offered on price fields from its start date. *Zero rate* needs no rate and is always offered.
 
 A rate that is in force cannot be changed or removed, so what applied on any past day stays known; to correct it, add a
 new rate from today. A rate of your own that has not started yet can be removed with **Remove**. Orders keep the VAT
@@ -93,7 +96,7 @@ of these, with a link to the part of the shop settings where you deal with it:
 - an official rate change that starts within 60 days. It needs nothing from you; it tells you prices change;
 - a form that sells to businesses in other EU countries while VAT numbers are only checked for their format.
 
-The last three only show while you charge VAT, and the rate sentences only for the kinds of VAT the form's prices
+The last three only show while you charge VAT, and the rate sentences only for the rate types the form's prices
 carry. A form paid in cash or by transfer without VAT on its prices, such as the sign-up of a volunteer organisation,
 needs nothing from the shop settings and shows none of these.
 
@@ -102,7 +105,7 @@ needs nothing from the shop settings and shows none of these.
 Every save that changes something is listed on the *Activity* tab of the shop settings, with who saved it and when.
 The old and new value of each setting are kept with it.
 
-Adding or removing a VAT rate is listed there too, with the kind of VAT, the rate and its start date.
+Adding or removing a VAT rate is listed there too, with the rate type, the rate and its start date.
 
 When the **bank account**, the **VAT number**, the **VAT status**, the **VAT number check**, a **VAT rate** or the
 **e-mail address for invoices** changes, the e-mail address for invoices gets a short message naming what changed, without the new values. When that address itself

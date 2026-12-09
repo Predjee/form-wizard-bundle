@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isValidStartDate, isoDate, ratesOf, toBasisPoints } from '../../assets/admin/commerce/taxRates.js';
+import { isValidStartDate, isoDate, ratesOf, suggestedRate, toBasisPoints } from '../../assets/admin/commerce/taxRates.js';
 
 // Same cases as TaxRatePercentageTest, so the admin refuses what the server refuses.
 test('a percentage becomes basis points without floats', () => {
@@ -41,6 +41,7 @@ test('the rates payload is read defensively', () => {
       },
       { current: null },
     ],
+    types: [{ category: 'standard', suggestion: '21' }, { category: 'reduced_2', suggestion: null }, { suggestion: '9' }],
   }), {
     country: 'NL',
     canEdit: true,
@@ -49,6 +50,14 @@ test('the rates payload is read defensively', () => {
       current: { id: null, rate: '21', since: '2012-10-01', setByYou: false, removable: false },
       upcoming: [{ id: 4, rate: '22', since: '2027-07-01', setByYou: true, removable: true }],
     }],
+    types: [{ category: 'standard', suggestion: '21' }, { category: 'reduced_2', suggestion: null }],
   });
-  assert.deepEqual(ratesOf(null), { country: '', canEdit: false, categories: [] });
+  assert.deepEqual(ratesOf(null), { country: '', canEdit: false, categories: [], types: [] });
+});
+
+test('a new rate starts from the rate in force, or empty for a type the country has none of', () => {
+  const types = [{ category: 'standard', suggestion: '21' }, { category: 'reduced_2', suggestion: null }];
+  assert.equal(suggestedRate(types, 'standard'), '21');
+  assert.equal(suggestedRate(types, 'reduced_2'), '');
+  assert.equal(suggestedRate(types, 'unknown'), '');
 });

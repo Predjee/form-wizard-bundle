@@ -161,6 +161,7 @@ final class ShopSettingsAdminController extends AbstractController
             'chargesVat' => $settings->chargesVat(),
             'canEdit' => $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT),
             'categories' => $this->taxRates->of($settings->getCountry()),
+            'types' => $this->taxRates->types($settings->getCountry()),
         ];
     }
 

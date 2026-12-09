@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-09). Amends [ADR 021](021-shop-settings-and-tax-rates.md), points 2 and 4.
+Accepted (2026-12-09). Amends [ADR 021](021-shop-settings-and-tax-rates.md), points 2 and 4.
 
 ## Context
 
@@ -16,7 +16,7 @@ the shop keeps (`TaxRates`, *Shop settings*). Two things in the code do not fit 
 - **The seller's categories are fixed by the bundled data.** *Shop settings* lists one row per category the bundled
   rates know for the seller's country (`SellerTaxRateSchedule`), and `AddTaxRateMessageHandler` refuses a category
   the country has no bundled rate for. A Dutch seller always sees *standard* and *reduced* and can never use a second
-  reduced rate or a zero rate of their own. The price field offers the same fixed list (`SellerTaxRatePercentages`).
+  reduced rate of their own, so the price field never offers one (`SellerTaxRatePercentages`).
 
 `TaxCategory`, `TaxDecision` and `TaxScheme` are new in 0.6, which is not released, so they can still move without a
 break.
@@ -36,14 +36,16 @@ break.
 2. **The administrator chooses which categories the shop uses.**
    - *Shop settings > VAT rates* is one list of the seller's rates with an *Add rate* button. A rate is a category
      (*Hoog tarief*, *Laag tarief*, *Tweede laag tarief*), a percentage and a start date.
-   - Every category in `SellerTaxRateSchedule::CATEGORIES` can be chosen. The bundled rate of the seller's country,
-     when there is one, is filled in as a suggestion; the administrator may change it. *Zero* needs no rate and stays
-     offered on every price field; *exempt* stays the seller's VAT status (ADR 021, point 3).
+   - Every category in `SellerTaxRateSchedule::CATEGORIES` can be chosen. `SellerTaxRateSchedule::types()` gives each
+     with the rate in force today, bundled or added, as the suggestion the admin fills in; a category without one
+     starts empty. *Zero* needs no rate and stays offered on every price field; *exempt* stays the seller's VAT
+     status (ADR 021, point 3).
    - `AddTaxRateMessageHandler` accepts a category the country has no bundled rate for. The start date rules of
      ADR 021 stay: no date in the past, an entry that took effect is never edited or deleted.
-   - A category is *in use* when it has a rate on today or later, bundled or added. The price field offers exactly
-     the categories in use plus *Zero* (`SellerTaxRatePercentages`), so a category the administrator adds appears
-     there and a category without a rate never does.
+   - The price field offers *Standard*, *Reduced*, *Zero* and *No VAT* as before, and *Second reduced* once it has a
+     rate in force today, bundled or added (`SellerTaxRatePercentages`, `FieldMetadataFactory`). A second reduced
+     rate the administrator adds is therefore offered from its start date, not before. *Standard* and *Reduced* stay
+     offered without a rate so a price field still saves with commerce off.
    - The category names in the admin follow what the tax authority calls them and show the rate, never the enum
      values: NL *Hoog tarief (21%)*, *Laag tarief (9%)*, *Tweede laag tarief*, *Nultarief*; EN *Standard rate*,
      *Reduced rate*, *Second reduced rate*, *Zero rate*. The setup check and the price field use the same names.

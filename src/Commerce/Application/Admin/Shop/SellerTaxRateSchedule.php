@@ -18,6 +18,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
  *
  * @phpstan-type TaxRateRow array{id: int|null, rate: string, since: string, setByYou: bool, removable: bool}
  * @phpstan-type CategoryRates array{category: string, current: TaxRateRow|null, upcoming: list<TaxRateRow>}
+ * @phpstan-type RateType array{category: string, suggestion: string|null}
  */
 final readonly class SellerTaxRateSchedule
 {
@@ -27,6 +28,24 @@ final readonly class SellerTaxRateSchedule
         private TaxRates $rates,
         private ClockInterface $clock,
     ) {
+    }
+
+    /**
+     * Every category an administrator can add a rate for (ADR 026), with the rate that applies today as the
+     * suggestion: the bundled one, or the administrator's own once it took effect.
+     *
+     * @return list<RateType>
+     */
+    public function types(string $country): array
+    {
+        $today = $this->clock->now();
+
+        return array_map(fn (TaxCategory $category): array => [
+            'category' => $category->value,
+            'suggestion' => ($rate = $this->rates->rateFor($country, $category, $today)) === null
+                ? null
+                : TaxRatePercentage::fromBasisPoints($rate->rateBasisPoints),
+        ], self::CATEGORIES);
     }
 
     /**

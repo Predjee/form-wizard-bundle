@@ -40,6 +40,7 @@ export function ratesOf(data) {
     ? { id: Number.isInteger(rate.id) ? rate.id : null, rate: rate.rate, since: rate.since, setByYou: rate.setByYou === true, removable: rate.removable === true }
     : null);
   const categories = Array.isArray(data?.categories) ? data.categories : [];
+  const types = Array.isArray(data?.types) ? data.types : [];
 
   return {
     country: typeof data?.country === 'string' ? data.country : '',
@@ -51,5 +52,13 @@ export function ratesOf(data) {
         current: row(entry.current),
         upcoming: (Array.isArray(entry.upcoming) ? entry.upcoming : []).map(row).filter((rate) => rate !== null),
       })),
+    types: types
+      .filter((type) => typeof type?.category === 'string')
+      .map((type) => ({ category: type.category, suggestion: typeof type.suggestion === 'string' ? type.suggestion : null })),
   };
+}
+
+/** The rate a new entry of this type starts from (ADR 026): the one in force today, or empty for a type without one. */
+export function suggestedRate(types, category) {
+  return types.find((type) => type.category === category)?.suggestion ?? '';
 }

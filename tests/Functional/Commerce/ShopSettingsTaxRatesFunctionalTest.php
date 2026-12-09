@@ -53,6 +53,39 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         ], $data['categories'][0]['current']);
     }
 
+    public function testARateTypeTheCountryHasNoRateForCanBeAdded(): void
+    {
+        $this->send('GET', self::URI);
+        self::assertSame([
+            [
+                'category' => 'standard',
+                'suggestion' => '21',
+            ],
+            [
+                'category' => 'reduced',
+                'suggestion' => '9',
+            ],
+            [
+                'category' => 'reduced_2',
+                'suggestion' => null,
+            ],
+        ], $this->json()['types']);
+
+        $this->send('POST', self::URI, [
+            'category' => 'reduced_2',
+            'rate' => '5',
+            'validFrom' => $this->day('today'),
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $data = $this->json();
+        self::assertSame(['standard', 'reduced', 'reduced_2'], array_column($data['categories'], 'category'));
+        self::assertSame('5', $data['categories'][2]['current']['rate']);
+        self::assertTrue($data['categories'][2]['current']['setByYou']);
+        self::assertSame('5', $data['types'][2]['suggestion']);
+        self::assertSame(TaxCategory::SecondReduced, $this->entries()[0]->getCategory());
+    }
+
     public function testANewRateFromADateIsStoredLoggedAndAlerted(): void
     {
         $this->send('PUT', self::SETTINGS, [
@@ -132,8 +165,8 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         yield 'a category without a rate' => [[
             'category' => 'zero',
         ], 'category'];
-        yield 'a category the country does not have' => [[
-            'category' => 'reduced_2',
+        yield 'an unknown category' => [[
+            'category' => 'luxury',
         ], 'category'];
         yield 'a start date in the past' => [[
             'validFrom' => '2020-01-01',

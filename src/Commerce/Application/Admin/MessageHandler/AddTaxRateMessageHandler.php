@@ -13,7 +13,6 @@ use Yiggle\Hive\Commerce\Application\Admin\Shop\InvalidShopSettings;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\SellerTaxRateSchedule;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsAlertInterface;
 use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
-use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
 use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
@@ -22,7 +21,8 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * Adds a rate for the seller's country (ADR 021). A start date in the past would rewrite what applied then, so the
- * earliest start is today; a category the country has no rate for cannot get one.
+ * earliest start is today. Any category with a rate can be added, also one the bundled data does not know for the
+ * country (ADR 026).
  *
  * @internal
  */
@@ -33,7 +33,6 @@ final readonly class AddTaxRateMessageHandler
 
     public function __construct(
         private TaxRateEntryRepositoryInterface $entries,
-        private TaxRates $rates,
         private SellerTaxProfileInterface $seller,
         private ShopSettingsRepositoryInterface $settings,
         private CommerceActivityLogInterface $activityLog,
@@ -48,7 +47,7 @@ final readonly class AddTaxRateMessageHandler
     public function __invoke(AddTaxRateMessage $message): TaxRateEntry
     {
         $country = $this->seller->getCountry();
-        $category = $this->category($message->data['category'] ?? null, $country);
+        $category = $this->category($message->data['category'] ?? null);
         $rate = TaxRatePercentage::toBasisPoints($message->data['rate'] ?? null)
             ?? throw InvalidShopSettings::for('rate', self::ERROR . 'tax_rate');
         $validFrom = $this->validFrom($message->data['validFrom'] ?? null);
@@ -64,12 +63,10 @@ final readonly class AddTaxRateMessageHandler
         return $entry;
     }
 
-    private function category(mixed $value, string $country): TaxCategory
+    private function category(mixed $value): TaxCategory
     {
         $category = \is_string($value) ? TaxCategory::tryFrom($value) : null;
-        if ($category === null
-            || ! \in_array($category, SellerTaxRateSchedule::CATEGORIES, true)
-            || $this->rates->schedule($country, $category) === []) {
+        if ($category === null || ! \in_array($category, SellerTaxRateSchedule::CATEGORIES, true)) {
             throw InvalidShopSettings::for('category', self::ERROR . 'tax_category');
         }
 

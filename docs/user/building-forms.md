@@ -272,9 +272,9 @@ With prices the tab asks **How do visitors pay?**:
 
 ### Prices, VAT and currency
 
-Every price field has a **VAT rate**: *Standard VAT (21%)*, *Reduced VAT (9%)*, *Zero VAT (0%)* or *No VAT*, and
-*Prices are entered excluding VAT*. Countries with a second reduced rate also offer *Second reduced VAT*. You pick the
-kind of VAT, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
+Every price field has a **VAT rate**: *Standard rate (21%)*, *Reduced rate (9%)*, *Zero rate (0%)* or *No VAT*, and
+*Prices are entered excluding VAT*. *Second reduced rate* is offered once your country or your shop settings give it a
+rate (see [Shop settings](shop-settings.md#vat-rates)). You pick the rate type, not the percentage: the percentages shown are the current rates of the seller's country, and the bundle
 applies the rate in force on the day of the order. When a rate changes by law, existing price fields follow it on that
 date without editing them; orders placed earlier keep the VAT they were placed with.
 

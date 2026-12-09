@@ -60,9 +60,9 @@ yiggle_hive:
           billing_country: 'You sell to other EU countries, but the form has no country field.'
         shop:
           missing_details: '{count, plural, one {The shop settings still lack one business detail for invoices.} other {The shop settings still lack # business details for invoices.}}'
-          rate_overridden: 'You charge {category, select, standard {standard VAT} reduced {reduced VAT} other {second reduced VAT}} at {rate}%, where the official rate is {other}%.'
-          rate_change_overridden: 'The official {category, select, standard {standard VAT} reduced {reduced VAT} other {second reduced VAT}} changes to {other}% on {date}, but you set {rate}% from then on.'
-          rate_change_coming: 'On {date} the {category, select, standard {standard VAT} reduced {reduced VAT} other {second reduced VAT}} changes from {other}% to {rate}%. This happens by itself.'
+          rate_overridden: 'You charge {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} at {rate}%, where the official rate is {other}%.'
+          rate_change_overridden: 'The official {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes to {other}% on {date}, but you set {rate}% from then on.'
+          rate_change_coming: 'On {date} the {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes from {other}% to {rate}%. This happens by itself.'
           vat_numbers_unchecked: 'You sell to businesses in other EU countries, but their VAT numbers are only checked for their format. Turn on the check in the EU VAT register in the shop settings.'
     settings:
       add:
@@ -465,10 +465,10 @@ yiggle_hive:
       vat:
         rate: 'VAT rate'
         none: 'No VAT on the receipt'
-        standard: 'Standard VAT'
-        reduced: 'Reduced VAT'
-        reduced_2: 'Second reduced VAT'
-        zero: 'Zero VAT'
+        standard: 'Standard rate'
+        reduced: 'Reduced rate'
+        reduced_2: 'Second reduced rate'
+        zero: 'Zero rate'
         exempt: 'No VAT'
         with_rate: '%label% (%rate%%)'
         excludes: 'Prices are entered excluding VAT'
@@ -713,8 +713,9 @@ yiggle_hive:
         preview_invalid: 'Choose 3 to 8 digits and a text in front of up to 12 letters, digits, - _ / or . to see your next invoice number.'
       tax_rates:
         title: 'VAT rates in {country}'
-        info: 'The bundle keeps the official rates up to date. Add a rate yourself only to follow a change before an update, or to correct a rate. A rate in force cannot be changed: add a new one instead.'
-        kind: 'Kind of VAT'
+        info: 'The bundle keeps the official rates up to date. Add a rate to follow a change before an update, to correct a rate, or to use a rate type your business charges but the list does not show yet. Price fields offer a new rate type from its start date. A rate in force cannot be changed: add a new one instead.'
+        type: 'Rate type'
+        empty: 'No VAT rates yet. Add the rates your business charges.'
         rate: 'Rate'
         applies: 'Applies'
         set_by: 'Set by'
@@ -724,7 +725,7 @@ yiggle_hive:
         from: 'From {date}'
         set_by_you: 'Set by you'
         set_by_law: 'Official rate'
-        new_title: 'New rate from a date'
+        add_title: 'New rate'
         start: 'From'
         add: 'Add rate'
         added: '{category} becomes {rate}% from {date}.'

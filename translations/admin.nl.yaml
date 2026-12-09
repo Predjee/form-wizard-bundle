@@ -60,9 +60,9 @@ yiggle_hive:
           billing_country: 'Je verkoopt aan andere EU-landen, maar het formulier heeft geen veld voor het land.'
         shop:
           missing_details: '{count, plural, one {In de winkelinstellingen ontbreekt nog een bedrijfsgegeven voor facturen.} other {In de winkelinstellingen ontbreken nog # bedrijfsgegevens voor facturen.}}'
-          rate_overridden: 'Je rekent {category, select, standard {standaard btw} reduced {verlaagde btw} other {tweede verlaagde btw}} tegen {rate}%, terwijl het officiële tarief {other}% is.'
-          rate_change_overridden: 'Het officiële tarief voor {category, select, standard {standaard btw} reduced {verlaagde btw} other {tweede verlaagde btw}} wordt {other}% op {date}, maar jij hebt vanaf dan {rate}% ingesteld.'
-          rate_change_coming: 'Op {date} gaat {category, select, standard {standaard btw} reduced {verlaagde btw} other {tweede verlaagde btw}} van {other}% naar {rate}%. Dat gebeurt vanzelf.'
+          rate_overridden: 'Je rekent voor {category, select, standard {het hoge tarief} reduced {het lage tarief} other {het tweede lage tarief}} {rate}%, terwijl het officiële tarief {other}% is.'
+          rate_change_overridden: 'Het officiële {category, select, standard {hoge tarief} reduced {lage tarief} other {tweede lage tarief}} wordt {other}% op {date}, maar jij hebt vanaf dan {rate}% ingesteld.'
+          rate_change_coming: 'Op {date} gaat {category, select, standard {het hoge tarief} reduced {het lage tarief} other {het tweede lage tarief}} van {other}% naar {rate}%. Dat gebeurt vanzelf.'
           vat_numbers_unchecked: 'Je verkoopt aan bedrijven in andere EU-landen, maar hun btw-nummers worden alleen op vorm gecontroleerd. Zet in de winkelinstellingen de controle in het EU-btw-register aan.'
     settings:
       add:
@@ -465,9 +465,9 @@ yiggle_hive:
       vat:
         rate: Btw-tarief
         none: 'Geen btw op de bon'
-        standard: 'Standaard btw'
-        reduced: 'Verlaagde btw'
-        reduced_2: 'Tweede verlaagde btw'
+        standard: 'Hoog tarief'
+        reduced: 'Laag tarief'
+        reduced_2: 'Tweede laag tarief'
         zero: Nultarief
         exempt: 'Geen btw (vrijgesteld)'
         with_rate: '%label% (%rate%%)'
@@ -713,8 +713,9 @@ yiggle_hive:
         preview_invalid: 'Kies 3 tot 8 cijfers en een tekst ervoor van hoogstens 12 letters, cijfers, - _ / of . om je volgende factuurnummer te zien.'
       tax_rates:
         title: 'Btw-tarieven in {country}'
-        info: 'De bundel houdt de officiële tarieven bij. Voeg alleen zelf een tarief toe om een wijziging voor te zijn of een tarief te corrigeren. Een tarief dat geldt kun je niet wijzigen: voeg dan een nieuw tarief toe.'
-        kind: 'Soort btw'
+        info: 'De bundel houdt de officiële tarieven bij. Voeg een tarief toe om een wijziging voor te zijn, een tarief te corrigeren of een tarieftype te gebruiken dat je bedrijf rekent maar dat nog niet in de lijst staat. Prijsvelden bieden een nieuw tarieftype aan vanaf de startdatum. Een tarief dat geldt kun je niet wijzigen: voeg dan een nieuw tarief toe.'
+        type: 'Tarieftype'
+        empty: 'Nog geen btw-tarieven. Voeg de tarieven toe die je bedrijf rekent.'
         rate: 'Tarief'
         applies: 'Geldt'
         set_by: 'Ingesteld door'
@@ -724,7 +725,7 @@ yiggle_hive:
         from: 'Vanaf {date}'
         set_by_you: 'Door jou ingesteld'
         set_by_law: 'Officieel tarief'
-        new_title: 'Nieuw tarief vanaf een datum'
+        add_title: 'Nieuw tarief'
         start: 'Vanaf'
         add: 'Tarief toevoegen'
         added: '{category} wordt {rate}% vanaf {date}.'

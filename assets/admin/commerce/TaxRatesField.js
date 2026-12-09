@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, ConsequenceDialog, color, fontSize, radius, space } from '../shared/ui';
-import { isoDate, isValidStartDate, ratesOf, toBasisPoints } from './taxRates';
+import { isoDate, isValidStartDate, ratesOf, suggestedRate, toBasisPoints } from './taxRates';
 
 const h = React.createElement;
 const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
@@ -85,10 +85,21 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
   const mounted = useRef(true);
   const rateInput = useRef(null);
 
+  // A new entry starts from the rate in force for its type, so the administrator only types what changes.
+  const show = useCallback((loaded, category) => {
+    const rates = ratesOf(loaded);
+    setData(rates);
+    setDraft((current) => {
+      const chosen = category ?? current.category;
+
+      return { category: chosen, rate: suggestedRate(rates.types, chosen), validFrom: category === undefined ? current.validFrom : '' };
+    });
+  }, []);
+
   const load = useCallback(() => request('GET', URL)
     .then((loaded) => {
       if (mounted.current) {
-        setData(ratesOf(loaded));
+        show(loaded);
         setFailed(false);
       }
     })
@@ -96,7 +107,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       if (mounted.current) {
         setFailed(true);
       }
-    }), []);
+    }), [show]);
 
   useEffect(() => {
     mounted.current = true;
@@ -151,9 +162,8 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
         if (!mounted.current) {
           return;
         }
-        setData(ratesOf(saved));
+        show(saved, draft.category);
         setStatus(t('added', { category: categoryLabel(draft.category), rate: draft.rate, date: formatDate(draft.validFrom) }));
-        setDraft({ ...draft, rate: '', validFrom: '' });
       })
       .catch((exception) => mounted.current && setError({ property: exception.property ?? null, message: exception.message }))
       .finally(() => mounted.current && setAdding(false));
@@ -211,23 +221,25 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       : null,
     h('table', { style: styles.table },
       h('thead', null, h('tr', null,
-        h('th', { scope: 'col', style: styles.th }, t('kind')),
+        h('th', { scope: 'col', style: styles.th }, t('type')),
         h('th', { scope: 'col', style: styles.th }, t('rate')),
         h('th', { scope: 'col', style: styles.th }, t('applies')),
         h('th', { scope: 'col', style: styles.th }, t('set_by')),
         h('th', { scope: 'col', style: styles.th }, h('span', { style: styles.srOnly }, t('actions'))))),
-      h('tbody', null, rows)),
+      h('tbody', null, rows.length > 0
+        ? rows
+        : h('tr', null, h('td', { colSpan: 5, style: { ...styles.td, ...styles.muted } }, t('empty'))))),
     editable
       ? h('fieldset', { style: styles.fieldset },
-        h('legend', { style: styles.legend }, t('new_title')),
+        h('legend', { style: styles.legend }, t('add_title')),
         h('div', { style: styles.row },
-          h('label', { style: styles.label }, t('kind'),
+          h('label', { style: styles.label }, t('type'),
             h('select', {
               value: draft.category,
               style: control,
-              onChange: (event) => setDraft({ ...draft, category: event.target.value }),
+              onChange: (event) => setDraft({ ...draft, category: event.target.value, rate: suggestedRate(data.types, event.target.value) }),
               ...invalid('category'),
-            }, data.categories.map(({ category }) => h('option', { key: category, value: category }, categoryLabel(category))))),
+            }, data.types.map(({ category }) => h('option', { key: category, value: category }, categoryLabel(category))))),
           h('label', { style: styles.label }, t('rate'),
             h('span', { style: styles.percent },
               h('input', {

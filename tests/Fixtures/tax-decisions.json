@@ -508,6 +508,21 @@
       }
     },
     {
+      "case": "DE consumer, a second reduced rate the administrator added falls back to it (ADR 026)",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "DE",
+      "business": false,
+      "validVatNumber": false,
+      "category": "reduced_2",
+      "date": "2027-01-01",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 500,
+        "country": "NL"
+      }
+    },
+    {
       "case": "Administrator rate for a BE consumer",
       "seller": "NL",
       "sellerChargesVat": true,
