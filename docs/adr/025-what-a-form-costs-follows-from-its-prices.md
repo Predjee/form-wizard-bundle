@@ -18,8 +18,7 @@ A form with prices and `None` is therefore "free" on the *Payment* tab, yet it s
 the organiser. That is a common case, not an edge case: a volunteer organisation that charges € 3 per walker,
 paid in cash at the start, has exactly this setup. Because "costs money" and "collects online" are one switch,
 every rule that hangs off the switch has to guess which of the two it means. During the 0.6 release check this
-produced warnings about business details, VAT rates and invoices on forms that never send an invoice
-(fixed in FW-998).
+produced warnings about business details, VAT rates and invoices on forms that never send an invoice.
 
 There are also two facts in the code:
 
