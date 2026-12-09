@@ -56,11 +56,27 @@ export const customersSummary = (data) => ({
   },
 });
 
-/** Selling to businesses where their VAT number cannot change the VAT: say it only goes on the invoice. */
+/** What sold leaves VAT out for customers outside the EU (TaxScheme::OutsideEu), whose own country may tax it. */
+const UNTAXED_OUTSIDE_EU = ['goods_sent', 'digital', 'virtual_event'];
+
+/**
+ * Selling to businesses where their VAT number cannot change the VAT: say it only goes on the invoice.
+ * Selling abroad what carries no VAT outside the EU: say their country may tax it and the bundle does not.
+ */
 export function customersNotes(data) {
-  return costsMoney(data) && BUSINESSES.includes(data.buyers) && !vatNumberChangesVat(data)
-    ? { buyers: { tone: 'info', key: 'yiggle_hive.commerce.customers.vat_number_invoice_only' } }
-    : {};
+  if (!costsMoney(data)) {
+    return {};
+  }
+
+  const notes = {};
+  if (BUSINESSES.includes(data.buyers) && !vatNumberChangesVat(data)) {
+    notes.buyers = { tone: 'info', key: 'yiggle_hive.commerce.customers.vat_number_invoice_only' };
+  }
+  if (data.salesRegion === 'eu' && UNTAXED_OUTSIDE_EU.includes(data.supplyKind)) {
+    notes.salesRegion = { tone: 'info', key: 'yiggle_hive.commerce.customers.outside_eu_untaxed' };
+  }
+
+  return notes;
 }
 
 export const invoicesSummary = (data) => ({

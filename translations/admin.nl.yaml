@@ -805,6 +805,7 @@ yiggle_hive:
       supply_kind_virtual_event: 'Een evenement of activiteit die online wordt gevolgd, via een livestream'
       supply_kind_invalid: 'Kies waar bezoekers voor betalen.'
       vat_number_invoice_only: 'Voor waar bezoekers hier voor betalen, verandert een btw-nummer de btw niet. Vraag het alleen als bedrijven het op hun factuur willen.'
+      outside_eu_untaxed: 'Klanten buiten de EU betalen hier geen btw over. Hun eigen land kan het wel belasten, bijvoorbeeld het Verenigd Koninkrijk, Noorwegen of Zwitserland, en misschien moet je je daar registreren. Yiggle Hive rekent die belasting niet.'
       buyers: 'Wie koopt er?'
       buyers_consumers: 'Alleen consumenten'
       buyers_consumers_and_businesses: 'Consumenten en bedrijven'

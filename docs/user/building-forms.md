@@ -311,7 +311,8 @@ the VAT.
   it only when businesses want it on their invoice. With *Consumers and businesses*, a customer who fills in a company
   name or a VAT number buys as a business.
 - **Where are your customers?** *Only in my own country* (the default) or *Also in other EU countries*. With the second,
-  add a *Country* field *Used for* the *Billing country*; the table above shows what it changes.
+  add a *Country* field *Used for* the *Billing country*; the table above shows what it changes. For products you send,
+  something digital or an online event, a note reminds you that a customer's country outside the EU may tax the sale.
 
 **What stays yours to do.** 0% for products sent to a business in another EU country or outside the EU needs proof
 that they left the country, and sales to EU businesses go in your recapitulative statement (ICP); the bundle keeps no

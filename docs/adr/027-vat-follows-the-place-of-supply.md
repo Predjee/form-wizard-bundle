@@ -113,6 +113,11 @@ The resolver decides the rate on the receipt. The conditions around it stay the 
   with the supply kind.
 - **The threshold from 2027** counts only goods sent from the seller's own member state; the question's wording covers
   the usual case of one establishment.
+- **Tax outside the EU.** `OutsideEu` is 0% as the EU sees it. The United Kingdom, Norway, Switzerland and others tax
+  digital services and some goods to their own consumers, and may require the seller to register. The bundle tells
+  instead of taxes: the *Payment* tab shows a note beside *Where are your customers?* when the form sells products sent,
+  something digital or an online event abroad. Charging those taxes needs rates and a registration question per
+  country; that waits for a host that needs it.
 
 
 ## Consequences

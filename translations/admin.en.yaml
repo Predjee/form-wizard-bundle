@@ -805,6 +805,7 @@ yiggle_hive:
       supply_kind_virtual_event: 'An event or activity attended online, live-streamed'
       supply_kind_invalid: 'Choose what visitors pay for.'
       vat_number_invoice_only: 'For what visitors pay for here, a VAT number does not change the VAT. Ask for it only if businesses want it on their invoice.'
+      outside_eu_untaxed: 'Customers outside the EU pay no VAT on this. Their own country may tax it, for example the United Kingdom, Norway or Switzerland, and you may have to register there. Yiggle Hive does not charge that VAT.'
       buyers: 'Who buys?'
       buyers_consumers: 'Consumers only'
       buyers_consumers_and_businesses: 'Consumers and businesses'
