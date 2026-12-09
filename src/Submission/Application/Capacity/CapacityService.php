@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Submission\Application\Capacity;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
 /**
@@ -40,7 +40,9 @@ final readonly class CapacityService
 
     public function limitsPlaces(WizardFormInterface $form): bool
     {
-        return $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $this->optionCapacities($form) !== [] || $this->hasSourcedItems($form);
+        $capacities = FormCapacities::of($form);
+
+        return $form->getAvailabilitySettings()->getMaxRegistrations() !== null || $capacities->hasOptionPlaces() || $capacities->hasSourcedItems();
     }
 
     /**
@@ -49,7 +51,7 @@ final readonly class CapacityService
     public function unavailability(WizardFormInterface $form, ?string $excludeSubmission = null): ?string
     {
         $openUntil = $form->getAvailabilitySettings()->getOpenUntil();
-        if ($openUntil !== null && $openUntil < $this->now()) {
+        if ($openUntil !== null && $openUntil < $this->clock->now()) {
             return self::CLOSED;
         }
 
@@ -79,20 +81,16 @@ final readonly class CapacityService
      */
     public function fullOptions(WizardFormInterface $form, ?string $excludeSubmission = null): array
     {
-        $capacities = $this->optionCapacities($form);
-        if ($capacities === []) {
+        $capacities = FormCapacities::of($form);
+        if (! $capacities->hasOptionPlaces()) {
             return [];
         }
 
-        $taken = $this->countOptions($capacities, $this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
+        $taken = $this->taken($form, $capacities, $excludeSubmission);
         $full = [];
-        foreach ($capacities as $stepUuid => $fields) {
-            foreach ($fields as $name => $options) {
-                foreach ($options as $value => $capacity) {
-                    if (($taken[$stepUuid][$name][$value] ?? 0) >= $capacity) {
-                        $full[$stepUuid][$name][] = (string) $value;
-                    }
-                }
+        foreach ($capacities->optionItems() as [$stepUuid, $name, $value]) {
+            if (($taken[$stepUuid][$name][$value] ?? 0) >= $capacities->placesOf($stepUuid, $name, $value)) {
+                $full[$stepUuid][$name][] = $value;
             }
         }
 
@@ -112,18 +110,17 @@ final readonly class CapacityService
             throw new CapacityExceeded($reason);
         }
 
-        $capacities = $this->optionCapacities($form);
-        if ($capacities === []) {
+        $capacities = FormCapacities::of($form);
+        if (! $capacities->hasOptionPlaces()) {
             return;
         }
 
-        $taken = $this->countOptions($capacities, $this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
-        $mine = $this->countOptions($capacities, [$answers]);
-        foreach ($mine as $stepUuid => $fields) {
+        $taken = $this->taken($form, $capacities, $excludeSubmission);
+        foreach ($capacities->count([$answers]) as $stepUuid => $fields) {
             foreach ($fields as $name => $values) {
                 foreach ($values as $value => $count) {
-                    if (($taken[$stepUuid][$name][$value] ?? 0) + $count > $capacities[$stepUuid][$name][$value]) {
-                        throw new CapacityExceeded(self::OPTION_FULL, (string) $stepUuid);
+                    if (($taken[$stepUuid][$name][$value] ?? 0) + $count > $capacities->placesOf($stepUuid, $name, (string) $value)) {
+                        throw new CapacityExceeded(self::OPTION_FULL, $stepUuid);
                     }
                 }
             }
@@ -144,16 +141,16 @@ final readonly class CapacityService
             $items[] = ItemReference::form($form->getUuid());
         }
 
-        $capacities = $this->optionCapacities($form);
-        foreach ($this->countOptions($capacities, [$answers]) as $stepUuid => $fields) {
+        $capacities = FormCapacities::of($form);
+        foreach ($capacities->count([$answers]) as $stepUuid => $fields) {
             foreach ($fields as $name => $values) {
                 foreach (array_keys($values) as $value) {
-                    $items[] = ItemReference::option($form->getUuid(), (string) $stepUuid, (string) $name, (string) $value);
+                    $items[] = ItemReference::option($form->getUuid(), $stepUuid, $name, (string) $value);
                 }
             }
         }
 
-        return [...$items, ...$this->sourcedItems($form, $answers)];
+        return [...$items, ...$capacities->sourcedItems($answers)];
     }
 
     /**
@@ -167,12 +164,12 @@ final readonly class CapacityService
             return $max === null ? null : max(0, $max - $this->counter->countTaken($form->getUuid(), $this->reservedSince(), $excludeSubmission));
         }
 
-        $capacities = $this->optionCapacities($form);
-        foreach ($this->optionReferences($form, $capacities) as [$stepUuid, $name, $value, $reference]) {
+        $capacities = FormCapacities::of($form);
+        foreach ($capacities->optionItems() as [$stepUuid, $name, $value, $reference]) {
             if ($reference->equals($item)) {
-                $taken = $this->countOptions($capacities, $this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
+                $taken = $this->taken($form, $capacities, $excludeSubmission);
 
-                return max(0, $capacities[$stepUuid][$name][$value] - ($taken[$stepUuid][$name][$value] ?? 0));
+                return max(0, $capacities->placesOf($stepUuid, $name, $value) - ($taken[$stepUuid][$name][$value] ?? 0));
             }
         }
 
@@ -186,17 +183,17 @@ final readonly class CapacityService
      */
     public function optionPlaces(WizardFormInterface $form): array
     {
-        $capacities = $this->optionCapacities($form);
-        if ($capacities === []) {
+        $capacities = FormCapacities::of($form);
+        if (! $capacities->hasOptionPlaces()) {
             return [];
         }
 
-        $taken = $this->countOptions($capacities, $this->counter->takenAnswers($form->getUuid(), $this->reservedSince()));
+        $taken = $this->taken($form, $capacities);
         $places = [];
-        foreach ($this->optionReferences($form, $capacities) as [$stepUuid, $name, $value, $reference]) {
+        foreach ($capacities->optionItems() as [$stepUuid, $name, $value, $reference]) {
             $places[$reference->value] = [
                 'item' => $reference,
-                'capacity' => $capacities[$stepUuid][$name][$value],
+                'capacity' => $capacities->placesOf($stepUuid, $name, $value),
                 'taken' => $taken[$stepUuid][$name][$value] ?? 0,
             ];
         }
@@ -233,121 +230,17 @@ final readonly class CapacityService
     }
 
     /**
-     * Places per option value, for choice fields with a capacity on at least one option.
+     * The option places other submissions take: completed ones and those held for a payment.
      *
      * @return array<string, array<string, array<string, int>>>
      */
-    private function optionCapacities(WizardFormInterface $form): array
+    private function taken(WizardFormInterface $form, FormCapacities $capacities, ?string $excludeSubmission = null): array
     {
-        $capacities = [];
-        foreach ($form->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $config = $stepField->getField()->getConfig();
-                foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
-                    if (\is_array($option) && \is_scalar($option['value'] ?? null) && is_numeric($option['capacity'] ?? null) && (int) $option['capacity'] >= 0) {
-                        $capacities[$step->getUuid()][$stepField->getField()->getName()][(string) $option['value']] = (int) $option['capacity'];
-                    }
-                }
-            }
-        }
-
-        return $capacities;
-    }
-
-    private function hasSourcedItems(WizardFormInterface $form): bool
-    {
-        foreach ($form->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($field->getOptionSource() !== null && array_any(FieldConfig::of($field->getConfig())->options(), static fn (array $option): bool => $option['itemReference'] !== null)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * @param array<string, mixed> $answers
-     * @return list<ItemReference>
-     */
-    private function sourcedItems(WizardFormInterface $form, array $answers): array
-    {
-        $items = [];
-        foreach ($form->getSteps() as $step) {
-            $stepAnswers = $answers[$step->getUuid()] ?? null;
-            if (! \is_array($stepAnswers)) {
-                continue;
-            }
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($field->getOptionSource() === null) {
-                    continue;
-                }
-                $chosen = $stepAnswers[$field->getName()] ?? null;
-                $chosen = array_map(strval(...), array_filter(\is_array($chosen) ? $chosen : [$chosen], \is_scalar(...)));
-                foreach (FieldConfig::of($field->getConfig())->options() as $option) {
-                    if ($option['itemReference'] !== null && \in_array($option['value'], $chosen, true)) {
-                        $items[] = new ItemReference($option['itemReference']);
-                    }
-                }
-            }
-        }
-
-        return $items;
-    }
-
-    /**
-     * @param array<string, array<string, array<string, int>>> $capacities
-     * @return \Generator<int, array{string, string, string, ItemReference}>
-     */
-    private function optionReferences(WizardFormInterface $form, array $capacities): \Generator
-    {
-        foreach ($capacities as $stepUuid => $fields) {
-            foreach ($fields as $name => $options) {
-                foreach (array_keys($options) as $value) {
-                    yield [(string) $stepUuid, (string) $name, (string) $value, ItemReference::option($form->getUuid(), (string) $stepUuid, (string) $name, (string) $value)];
-                }
-            }
-        }
-    }
-
-    /**
-     * @param array<string, array<string, array<string, int>>> $capacities
-     * @param iterable<array<string, mixed>> $submissions
-     * @return array<string, array<string, array<string, int>>>
-     */
-    private function countOptions(array $capacities, iterable $submissions): array
-    {
-        $counts = [];
-        foreach ($submissions as $answers) {
-            foreach ($capacities as $stepUuid => $fields) {
-                $stepAnswers = $answers[$stepUuid] ?? null;
-                if (! \is_array($stepAnswers)) {
-                    continue;
-                }
-                foreach (array_keys($fields) as $name) {
-                    $chosen = $stepAnswers[$name] ?? null;
-                    foreach (\is_array($chosen) ? $chosen : [$chosen] as $value) {
-                        if (\is_scalar($value) && isset($fields[$name][(string) $value])) {
-                            $counts[$stepUuid][$name][(string) $value] = ($counts[$stepUuid][$name][(string) $value] ?? 0) + 1;
-                        }
-                    }
-                }
-            }
-        }
-
-        return $counts;
+        return $capacities->count($this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
     }
 
     private function reservedSince(): \DateTimeImmutable
     {
-        return $this->now()->modify(\sprintf('-%d minutes', $this->reservationMinutes));
-    }
-
-    private function now(): \DateTimeImmutable
-    {
-        return $this->clock->now();
+        return $this->clock->now()->modify(\sprintf('-%d minutes', $this->reservationMinutes));
     }
 }
