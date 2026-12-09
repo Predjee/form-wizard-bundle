@@ -59,6 +59,24 @@ you enter.
 
 The rates follow the country as it is saved: after choosing another country, save the shop settings to see its rates.
 
+### Checking against the official rates
+
+With `commerce.tax_rate_check.enabled` on (see [Configuration](configuration.md)), the bundle compares your rates
+every week with the official rates the European Commission publishes. A difference shows above the VAT rates as one
+sentence, and on the overview of a form that charges VAT. Nothing changes until you act:
+
+- **Standard rate differs.** "Standard rate in Belgium: officially 22% from 1 January 2028, you charge 21%." Choose
+  **Add this rate** to add it from that date, as if you had typed it in.
+- **Several standard rates.** The official data lists more than one rate for a day. Check which one applies and add it
+  yourself.
+- **Reduced rate not official.** The official data lists reduced rates per kind of product. When yours is none of
+  them, the sentence names them; check which one fits what you sell and add it yourself.
+
+The official data is not a legal reference and has contained mistakes, so check a difference against the law before
+you change a rate. Rates of other member states are shown only once you charge consumers there their own VAT (the EU
+threshold question). A week in which the Commission's service cannot be reached changes nothing; the *Processing*
+dashboard shows it.
+
 ### Checking customers' VAT numbers
 
 A business customer in another EU country who gives a valid VAT number pays no VAT: the VAT is reverse-charged (see

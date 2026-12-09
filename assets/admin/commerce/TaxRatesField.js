@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react';
 import { translate } from 'sulu-admin-bundle/utils';
 import { Badge, ConsequenceDialog, color, fontSize, radius, space } from '../shared/ui';
-import { isoDate, isValidStartDate, ratesOf, suggestedRate, toBasisPoints } from './taxRates';
+import { isoDate, isValidStartDate, rateFromFinding, ratesOf, suggestedRate, toBasisPoints } from './taxRates';
 
 const h = React.createElement;
 const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
@@ -46,6 +46,9 @@ const styles = {
   error: { margin: `${space.s}px 0 0`, color: color.error, fontSize: fontSize.small },
   status: { margin: 0, color: color.successText, fontSize: fontSize.small },
   srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
+  findings: { margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: space.s },
+  finding: { display: 'flex', alignItems: 'center', gap: space.m, padding: space.m, border: `1px solid ${color.warningBorder}`, borderRadius: radius.control, background: color.warningSurface, color: color.warningText, fontSize: fontSize.small },
+  findingText: { flex: 1 },
   notice: { margin: 0, padding: space.m, border: `1px solid ${color.warningBorder}`, borderRadius: radius.control, background: color.warningSurface, color: color.warningText },
 };
 
@@ -181,6 +184,47 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       .finally(() => mounted.current && setAdding(false));
   };
 
+  const takeOver = (finding) => {
+    if (adding) {
+      return;
+    }
+    const rate = rateFromFinding(finding);
+    setAdding(true);
+    setError(null);
+    request('POST', URL, rate)
+      .then((saved) => {
+        if (!mounted.current) {
+          return;
+        }
+        setData(ratesOf(saved));
+        setStatus(t('added', { category: categoryLabel(rate.category), rate: rate.rate, date: formatDate(rate.validFrom) }));
+      })
+      .catch((exception) => mounted.current && setError({ property: null, message: exception.message }))
+      .finally(() => mounted.current && setAdding(false));
+  };
+
+  const findingText = (finding) => t(`finding.${finding.kind}`, {
+    country: countryName(finding.country),
+    category: categoryLabel(finding.category),
+    official: finding.official.map((rate) => `${rate}%`).join(', '),
+    yours: finding.yours === null ? t('finding_none') : `${finding.yours}%`,
+    date: formatDate(finding.appliesOn),
+  });
+
+  const findings = data.findings.length === 0 ? null : h('div', { role: 'region', 'aria-label': t('findings_title') },
+    h('p', { style: styles.help }, t('findings_info')),
+    h('ul', { style: styles.findings }, data.findings.map((finding) => h('li', { key: `${finding.country}-${finding.category}-${finding.kind}-${finding.appliesOn}`, style: styles.finding },
+      h('span', { style: styles.findingText }, findingText(finding)),
+      editable && finding.canBeAdded
+        ? h('button', {
+          type: 'button',
+          style: styles.button,
+          disabled: adding,
+          'aria-label': t('finding_add_label', { category: categoryLabel(finding.category), country: countryName(finding.country), rate: finding.official[0] }),
+          onClick: () => takeOver(finding),
+        }, t('finding_add'))
+        : null))));
+
   const remove = () => request('DELETE', `${URL}/${encodeURIComponent(removing.rate.id)}`).then((saved) => {
     if (!mounted.current) {
       return;
@@ -271,6 +315,8 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     typeof typedCountry === 'string' && typedCountry !== '' && typedCountry !== data.country
       ? h('p', { role: 'status', style: styles.notice }, t('country_changed', { country: countryName(typedCountry) }))
       : null,
+    findings,
+    !open && error ? h('p', { role: 'alert', style: styles.error }, error.message) : null,
     items.length > 0 ? h('ul', { style: styles.list }, items) : h('p', { style: styles.empty }, t('empty')),
     editable && open ? form : null,
     editable && !open

@@ -27,6 +27,7 @@ use Yiggle\Hive\Commerce\Application\Payment\PaymentRetryUrlGeneratorInterface;
 use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiator;
 use Yiggle\Hive\Commerce\Application\Payment\WizardPaymentInitiatorInterface;
 use Yiggle\Hive\Commerce\Application\Pricing\PriceCalculator;
+use Yiggle\Hive\Commerce\Application\Tax\Official\OfficialTaxRateSourceInterface;
 use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
 use Yiggle\Hive\Commerce\Application\Tax\SellerTaxRatePercentages;
 use Yiggle\Hive\Commerce\Application\Tax\StoredSellerTaxProfile;
@@ -44,6 +45,7 @@ use Yiggle\Hive\Commerce\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
+use Yiggle\Hive\Commerce\Domain\Repository\TaxRateFindingRepositoryInterface;
 use Yiggle\Hive\Commerce\Infrastructure\Doctrine\DiscountCodeRepository;
 use Yiggle\Hive\Commerce\Infrastructure\Doctrine\DiscountCodeSeriesRepository;
 use Yiggle\Hive\Commerce\Infrastructure\Doctrine\DiscountListQuery;
@@ -54,6 +56,7 @@ use Yiggle\Hive\Commerce\Infrastructure\Doctrine\RefundRepository;
 use Yiggle\Hive\Commerce\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\Hive\Commerce\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\Hive\Commerce\Infrastructure\Doctrine\TaxRateEntryRepository;
+use Yiggle\Hive\Commerce\Infrastructure\Doctrine\TaxRateFindingRepository;
 use Yiggle\Hive\Commerce\Infrastructure\Dompdf\PdfInvoiceRenderer;
 use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentController;
 use Yiggle\Hive\Commerce\Infrastructure\Fake\FakePaymentProvider;
@@ -61,6 +64,7 @@ use Yiggle\Hive\Commerce\Infrastructure\Maker\MakeWizardOrderLineSource;
 use Yiggle\Hive\Commerce\Infrastructure\Maker\MakeWizardPaymentProvider;
 use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieProvider;
+use Yiggle\Hive\Commerce\Infrastructure\Scheduler\TaxRateCheckTasks;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
@@ -69,6 +73,7 @@ use Yiggle\Hive\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\Hive\Commerce\Infrastructure\Symfony\InvoiceLinkGenerator;
 use Yiggle\Hive\Commerce\Infrastructure\Symfony\PaymentRetryUrlGenerator;
 use Yiggle\Hive\Commerce\Infrastructure\Symfony\ShopSettingsAlertMailer;
+use Yiggle\Hive\Commerce\Infrastructure\Tedb\TedbTaxRateSource;
 use Yiggle\Hive\Commerce\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Commerce\Infrastructure\Vies\ViesVatNumberRegistry;
 use Yiggle\Hive\Commerce\UserInterface\Controller\Admin\DiscountFormAccess;
@@ -93,6 +98,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
      *         payment: array{mollie: array{enabled: ?bool, api_key: ?string, webhook_url_base: ?string}, fake: array{enabled: ?bool}},
      *         discount_codes: array{max_codes_per_run: int},
      *         invoices: array{keep_years: int},
+     *         tax_rate_check: array{enabled: bool},
      *     },
      * } $config
      */
@@ -101,6 +107,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.commerce.enabled', $commerce['enabled']);
     $builder->setParameter('yiggle_hive.commerce.discount_codes.max_codes_per_run', $commerce['discount_codes']['max_codes_per_run']);
     $builder->setParameter('yiggle_hive.commerce.invoices.keep_years', $commerce['invoices']['keep_years']);
+    $builder->setParameter('yiggle_hive.commerce.tax_rate_check.enabled', $commerce['enabled'] && $commerce['tax_rate_check']['enabled']);
     $payment = $commerce['payment'];
     $fakeEnabled = $commerce['enabled'] && ($payment['fake']['enabled'] ?? (bool) $builder->getParameter('kernel.debug'));
 
@@ -159,6 +166,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Commerce/Domain/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Fake/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Mollie/',
+            __DIR__ . '/../../src/Commerce/Infrastructure/Scheduler/TaxRateCheckTasks.php',
             __DIR__ . '/../../src/Commerce/Infrastructure/Maker/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Commerce/Infrastructure/Symfony/AsPaymentProvider.php',
@@ -190,6 +198,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(OrdersOfSubmissionsInterface::class, OrderRepository::class);
     $services->alias(StoredReceiptsInterface::class, OrderBook::class);
     $services->alias(TaxRateEntryRepositoryInterface::class, TaxRateEntryRepository::class);
+    $services->alias(TaxRateFindingRepositoryInterface::class, TaxRateFindingRepository::class);
+    $services->alias(OfficialTaxRateSourceInterface::class, TedbTaxRateSource::class);
+
+    if ($commerce['tax_rate_check']['enabled'] && interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
+        $services->set(TaxRateCheckTasks::class);
+    }
     $services->alias(TaxRateResolverInterface::class, TaxRateResolver::class);
     $services->alias(ShopSettingsRepositoryInterface::class, ShopSettingsRepository::class);
     $services->alias(SellerTaxProfileInterface::class, StoredSellerTaxProfile::class);

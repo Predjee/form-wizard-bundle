@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (2026-12-04). Amends [ADR 019](019-order-in-core-shop-in-bridge-product-in-pim.md) on tax rates, tax
-categories and business details.
+categories and business details. Amended (2026-12-09): a weekly check against the official rates, see
+[Amendment](#amendment-checking-the-official-rates).
 
 ## Context
 
@@ -94,3 +95,56 @@ admin labels through a port with a neutral default).
 - A functional test refuses to edit or delete a rate entry that has taken effect.
 - `deptrac.php` keeps rates and the resolver in `Commerce`; `Form` reads labels through its port.
 - Code review keeps administrator decisions out of `config/definition.php`; no tool can tell who decides a setting.
+
+## Amendment: checking the official rates
+
+*Accepted (2026-12-09).*
+
+**Context.** Bundled rates reach a site only through an update, so a host that does not update keeps charging an old
+rate without knowing it. The European Commission publishes the rates of every member state in the *Taxes in Europe
+Database* (TEDB) and offers them as a SOAP service, `VatRetrievalService`, operation `RetrieveVatRates`
+(service specification v1.10, 2023): no authentication, member states and a date range in, per rate its member
+state, `type` (`STANDARD` or `REDUCED`), rate type (`DEFAULT`, `REDUCED_RATE`, `SUPER_REDUCED_RATE`, `PARKING_RATE`,
+`NOT_APPLICABLE`, `OUT_OF_SCOPE`, `EXEMPTED`), value, the date it applies from, and optionally a category such as
+`BOOKS`, `REGION` or `TEMPORARY` out. A range reaching into the future returns announced changes.
+
+Its limits decide how the bundle may use it:
+
+- The Commission states the database is not a legal reference. Independent checks found historical errors (Greece's
+  standard rate before June 2016, duplicate German standard entries for 2020 with an import rate next to the real
+  one, reduced rates for e-books with placeholder dates) and missing entries.
+- Reduced rates are listed per product category, not as "the country's first and second reduced rate" that
+  `reduced` and `reduced_2` mean here. Mapping them is a judgement.
+- No terms of use or rate limits are published for the service.
+
+**Decision.**
+
+1. **A finding, never a rate.** `hive:tax-rates:check` reads the official rates and stores what differs from the
+   bundled rates and administrators' entries as findings (`hive_tax_rate_findings`). Nothing it reads is charged
+   until an administrator adds it as a rate in *Shop settings*, logged and alerted as any rate change.
+2. **Standard rates are compared exactly.** For every member state the `STANDARD`/`DEFAULT` rate applying today and
+   every announced change are compared with the schedule of `standard`. Several standard entries on one date are a
+   finding of their own ("the official data is ambiguous"), never a guess.
+3. **Reduced rates are compared as a set.** The `REDUCED_RATE` values of a member state, without the categories
+   `REGION`, `TEMPORARY`, `PARKING` and `SUPER_TEMPORARY`, are the official reduced rates. A `reduced` or `reduced_2`
+   rate in force or announced that is not among them is a finding that names the official values; the administrator
+   decides which one applies. *Add this rate* is offered only for standard rates.
+4. **Off by default, and one source behind a port.** The check runs weekly through Symfony Scheduler when
+   `yiggle_hive.commerce.tax_rate_check.enabled` is true, and works from cron without the Scheduler. The source is
+   `OfficialTaxRateSourceInterface` (`@api`); the default implementation posts the SOAP envelope with Symfony
+   HttpClient and reads the answer with DOM, so `ext-soap` is not required. Timeout five seconds, at most one request
+   per member state per run.
+5. **A failed check changes nothing.** A source that is down, slow or answers something unexpected is logged and shown
+   on the *Processing* dashboard; existing findings stay as they were.
+
+**Consequences.** A host that does not update still learns of a rate change in time, and nothing reaches an invoice
+without an administrator. Reduced rates stay a judgement the administrator makes, with the official values in front of
+them. The check depends on a service without published terms; if it changes or disappears, the port lets a host plug
+in another source and the bundled rates keep working.
+
+**Alternatives considered.**
+
+- *Apply official rates automatically:* known errors in the source would reach invoices that cannot be undone.
+- *A commercial rate API:* adds a contract and costs for every host for data the Commission publishes for free.
+- *Map reduced rates by product category:* needs a category per price, which ADR 021 rejected for editors.
+

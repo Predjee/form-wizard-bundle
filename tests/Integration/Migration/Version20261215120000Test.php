@@ -55,7 +55,7 @@ final class Version20261215120000Test extends TestCase
 
         self::assertSame([], $this->tables('fw_'));
         $after = MigrationDatabase::rows($this->connection, $this->tables('hive_'));
-        self::assertCount(19, $after);
+        self::assertCount(20, $after);
         foreach ($before as $table => $rows) {
             $renamed = $after['hive_' . substr($table, 3)];
             if ($table === 'fw_fields') {

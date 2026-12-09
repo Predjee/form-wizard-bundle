@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Yiggle\Hive\Shared\Infrastructure\Compat\DeprecatedCommandName;
 use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationsCheck;
+use Yiggle\Hive\Shared\Infrastructure\Scheduler\YiggleHiveScheduleProvider;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\Routing\FormWizardRouteLoader;
 
 /*
@@ -25,7 +26,12 @@ return static function (ContainerConfigurator $container): void {
         ->exclude([
             __DIR__ . '/../../src/Shared/Infrastructure/Symfony/DependencyInjection/',
             __DIR__ . '/../../src/Shared/Infrastructure/Compat/DeprecatedCommandName.php',
+            __DIR__ . '/../../src/Shared/Infrastructure/Scheduler/',
         ]);
+
+    if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
+        $services->set(YiggleHiveScheduleProvider::class);
+    }
 
     // The leading "|" registers each old name as a hidden, lazy command.
     foreach (FormWizardNames::OLD_COMMANDS as $oldName => $newName) {

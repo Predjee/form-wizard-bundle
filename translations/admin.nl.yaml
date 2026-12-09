@@ -64,6 +64,7 @@ yiggle_hive:
           rate_change_overridden: 'Het officiële {category, select, standard {hoge tarief} reduced {lage tarief} other {tweede lage tarief}} wordt {other}% op {date}, maar jij hebt vanaf dan {rate}% ingesteld.'
           rate_change_coming: 'Op {date} gaat {category, select, standard {het hoge tarief} reduced {het lage tarief} other {het tweede lage tarief}} van {other}% naar {rate}%. Dat gebeurt vanzelf.'
           vat_numbers_unchecked: 'Je verkoopt aan bedrijven in andere EU-landen, maar hun btw-nummers worden alleen op vorm gecontroleerd. Zet in de winkelinstellingen de controle in het EU-btw-register aan.'
+          official_rates_differ: '{count, plural, one {Eén btw-tarief wijkt} other {# btw-tarieven wijken}} af van de officiële tarieven van de Europese Commissie. Bekijk ze in de winkelinstellingen.'
     settings:
       add:
         title: 'Nieuw formulier'
@@ -737,6 +738,15 @@ yiggle_hive:
         invalid_date: 'Kies een startdatum vanaf vandaag.'
         load_error: 'De btw-tarieven konden niet worden geladen. Laad de pagina opnieuw.'
         country_changed: 'Sla de winkelinstellingen op om de btw-tarieven van {country} te zien.'
+        findings_title: 'Verschillen met de officiële tarieven'
+        findings_info: 'De wekelijkse controle heeft je tarieven vergeleken met de officiële tarieven van de Europese Commissie. Controleer een verschil aan de wet voordat je iets wijzigt.'
+        finding_add: 'Dit tarief toevoegen'
+        finding_add_label: '{category} van {rate}% in {country} toevoegen'
+        finding_none: 'geen tarief'
+        finding:
+          standard_differs: '{category} in {country}: officieel {official} vanaf {date}, jij rekent {yours}.'
+          standard_ambiguous: '{category} in {country}: de officiële gegevens noemen vanaf {date} meerdere tarieven ({official}). Controleer welk tarief geldt.'
+          reduced_not_official: '{category} in {country}: jij rekent vanaf {date} {yours}, en dat is geen van de officiële verlaagde tarieven ({official}).'
       errors:
         text: 'Deze tekst is te lang of bevat tekens die niet zijn toegestaan.'
         country: 'Kies een land van de Europese Unie.'
@@ -993,6 +1003,9 @@ yiggle_hive:
       open_payments:
         label: 'Openstaande betalingen'
         hint: 'Betalingen van de afgelopen {days} dagen die na {minutes} minuten nog open staan. Meestal is de webhook van de betaalprovider niet aangekomen.'
+      tax_rate_check:
+        label: 'Controle officiële btw-tarieven'
+        hint: 'Wekelijkse vergelijking met de tarieven van de Europese Commissie. Het aantal is het aantal verschillen dat deze winkel raakt; je ziet ze in de winkelinstellingen. Een fout betekent dat de laatste controle de officiële tarieven niet kon lezen; het log zegt waarom.'
     throughput:
       title: Doorvoer
       day: 'Afgelopen 24 uur'

@@ -29,6 +29,7 @@ use Yiggle\Hive\Commerce\Application\Admin\Shop\SellerTaxRateSchedule;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\TaxRateNotFound;
+use Yiggle\Hive\Commerce\Application\Tax\Official\ShopTaxRateFindings;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
@@ -51,6 +52,7 @@ final class ShopSettingsAdminController extends AbstractController
         private readonly ShopSettingsDataMapper $mapper,
         private readonly ShopSettingsSummaries $summaries,
         private readonly SellerTaxRateSchedule $taxRates,
+        private readonly ShopTaxRateFindings $findings,
         private readonly SecurityCheckerInterface $securityChecker,
         private readonly TranslatorInterface $translator,
         #[Autowire(service: 'sulu_message_bus')]
@@ -162,6 +164,7 @@ final class ShopSettingsAdminController extends AbstractController
             'canEdit' => $this->securityChecker->hasPermission(CommerceAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::EDIT),
             'categories' => $this->taxRates->of($settings->getCountry()),
             'types' => $this->taxRates->types($settings->getCountry()),
+            'findings' => $this->findings->rows(),
         ];
     }
 

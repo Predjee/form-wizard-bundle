@@ -104,7 +104,7 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame([], $this->schemaDiff());
         self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
         $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
-        $added = ['hive_discount_code_series', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rates'];
+        $added = ['hive_discount_code_series', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
         $expectedTables = [...$renamed, ...$added];
         sort($expectedTables);
         self::assertSame($expectedTables, MigrationDatabase::bundleTables($this->connection));
@@ -136,8 +136,9 @@ final class MySqlMigrationTest extends TestCase
     }
 
     /**
-     * A development database that ran the 0.6 migration before payment modes and supply kinds still holds the old payment modes
-     * and lacks the supply kind columns; running the migration again (UPGRADE.md) adds only those.
+     * A development database that ran the 0.6 migration before payment modes, supply kinds and the official rate check
+     * still holds the old payment modes and lacks the new columns and table; running the migration again (UPGRADE.md)
+     * adds only those.
      */
     public function testDatabaseOnAnEarlier06BuildOnlyGetsTheLaterSteps(): void
     {
@@ -161,6 +162,7 @@ final class MySqlMigrationTest extends TestCase
         ] as $table => $column) {
             $this->connection->executeStatement(\sprintf('ALTER TABLE %s DROP COLUMN %s', $table, $column));
         }
+        $this->connection->executeStatement('DROP TABLE hive_tax_rate_findings');
         $tables = MigrationDatabase::bundleTables($this->connection);
         $before = MigrationDatabase::rows($this->connection, $tables);
 

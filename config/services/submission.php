@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
 use Yiggle\Hive\Submission\Infrastructure\Export\XlsxExportWriter;
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
-use Yiggle\Hive\Submission\Infrastructure\Scheduler\RetentionScheduleProvider;
+use Yiggle\Hive\Submission\Infrastructure\Scheduler\RetentionTasks;
 use Yiggle\Hive\Submission\Infrastructure\Security\ReturnUrlService;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
 use Yiggle\Hive\Submission\UserInterface\Controller\Website\WizardContentController;
@@ -137,7 +137,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {
-        $container->services()->set(RetentionScheduleProvider::class)->autowire()->autoconfigure();
+        $container->services()->set(RetentionTasks::class)->autoconfigure();
         $container->services()->set(PurgeExpiredSubmissionsHandler::class)->autowire()->autoconfigure();
     }
 

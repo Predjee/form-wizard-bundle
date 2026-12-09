@@ -100,6 +100,9 @@ class MinimalTestKernel extends Kernel
                         'enabled' => true,
                     ],
                 ],
+                'tax_rate_check' => [
+                    'enabled' => true,
+                ],
             ],
         ]);
 

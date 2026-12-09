@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 
 use Psr\Clock\ClockInterface;
+use Yiggle\Hive\Commerce\Application\Tax\Official\ShopTaxRateFindings;
 use Yiggle\Hive\Commerce\Application\Tax\ScheduledTaxRate;
 use Yiggle\Hive\Commerce\Application\Tax\TaxRates;
 use Yiggle\Hive\Commerce\Domain\Model\Buyers;
@@ -33,6 +34,7 @@ final readonly class ShopSetupCheck
         private ShopSettingsRepositoryInterface $settings,
         private TaxRates $rates,
         private ClockInterface $clock,
+        private ?ShopTaxRateFindings $officialRates = null,
     ) {
     }
 
@@ -63,6 +65,10 @@ final readonly class ShopSetupCheck
                 continue;
             }
             array_push($issues, ...$this->rateIssues($settings->getCountry(), $category, $today));
+        }
+        $differences = \count($this->officialRates?->open() ?? []);
+        if ($differences > 0) {
+            $issues[] = ShopSetupIssue::officialRatesDiffer($differences);
         }
 
         return $issues;

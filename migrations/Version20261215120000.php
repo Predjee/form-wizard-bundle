@@ -408,6 +408,40 @@ final class Version20261215120000 extends AbstractMigration
     ];
 
     /**
+     * What the weekly check of the official rates found, without the table prefix.
+     *
+     * @var TableSpec
+     */
+    private const array TAX_RATE_FINDINGS_TABLE = [
+        'columns' => [
+            'id' => [
+                Types::INTEGER, [
+                    'autoincrement' => true,
+                ]],
+            'country' => [
+                Types::STRING, [
+                    'length' => 2,
+                ]],
+            'category' => [
+                Types::STRING, [
+                    'length' => 20,
+                ]],
+            'kind' => [
+                Types::STRING, [
+                    'length' => 30,
+                ]],
+            'applies_on' => [Types::DATE_IMMUTABLE, []],
+            'official_rates' => [Types::JSON, []],
+            'shop_rate_basis_points' => [
+                Types::INTEGER, [
+                    'notnull' => false,
+                ]],
+            'found_at' => [Types::DATETIME_IMMUTABLE, []],
+        ],
+        'primary' => ['id'],
+    ];
+
+    /**
      * @var array<string, array<non-empty-string, ColumnSpec>>
      */
     private const array SUPPLY_KIND_COLUMNS = [
@@ -713,6 +747,7 @@ final class Version20261215120000 extends AbstractMigration
         'fw_discount_codes' => 'hive_discount_codes',
         'fw_shop_settings' => 'hive_shop_settings',
         'fw_tax_rates' => 'hive_tax_rates',
+        'fw_tax_rate_findings' => 'hive_tax_rate_findings',
         'fw_orders' => 'hive_orders',
         'fw_order_lines' => 'hive_order_lines',
         'fw_refunds' => 'hive_refunds',
@@ -772,10 +807,12 @@ final class Version20261215120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         if ($schema->hasTable('hive_forms')) {
-            // A database that ran an earlier 0.6 build only needs the steps added since: payment modes and supply kinds.
+            // A database that ran an earlier 0.6 build only needs the steps added since: payment modes, supply kinds and
+            // the findings of the official rate check.
             $movedModes = $this->paymentModes('hive_form_payment_settings');
-            $addedSupplyKinds = $this->supplyKinds($schema, 'hive_') !== $schema;
-            $this->skipIf(! $movedModes && ! $addedSupplyKinds, 'The database is already on 0.6.');
+            $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
+            $complete = $this->taxRateFindings($withSupplyKinds, 'hive_');
+            $this->skipIf(! $movedModes && $complete === $schema, 'The database is already on 0.6.');
 
             return;
         }
@@ -796,6 +833,7 @@ final class Version20261215120000 extends AbstractMigration
             $this->formKinds(...),
             $this->orderLineItems(...),
             fn (Schema $schema): Schema => $this->supplyKinds($schema, 'fw_'),
+            fn (Schema $schema): Schema => $this->taxRateFindings($schema, 'fw_'),
         ] as $step) {
             $schema = $step($schema);
         }
@@ -1013,6 +1051,26 @@ final class Version20261215120000 extends AbstractMigration
         }
 
         return $to === $schema ? $schema : $this->migrateTo($schema, $to);
+    }
+
+    /**
+     * The findings of the weekly check of the official rates; empty until the check runs.
+     *
+     * @param 'fw_'|'hive_' $prefix
+     */
+    private function taxRateFindings(Schema $schema, string $prefix): Schema
+    {
+        if ($schema->hasTable($prefix . 'tax_rate_findings')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withTables(
+            $schema,
+            [
+                $prefix . 'tax_rate_findings' => self::TAX_RATE_FINDINGS_TABLE,
+            ],
+            $this->tableOptions($schema->getTable($prefix . 'tax_rates')),
+        ));
     }
 
     /**

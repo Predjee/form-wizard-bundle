@@ -64,6 +64,7 @@ yiggle_hive:
           rate_change_overridden: 'The official {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes to {other}% on {date}, but you set {rate}% from then on.'
           rate_change_coming: 'On {date} the {category, select, standard {standard rate} reduced {reduced rate} other {second reduced rate}} changes from {other}% to {rate}%. This happens by itself.'
           vat_numbers_unchecked: 'You sell to businesses in other EU countries, but their VAT numbers are only checked for their format. Turn on the check in the EU VAT register in the shop settings.'
+          official_rates_differ: '{count, plural, one {One VAT rate differs} other {# VAT rates differ}} from the official rates of the European Commission. Check them in the shop settings.'
     settings:
       add:
         title: 'New form'
@@ -737,6 +738,15 @@ yiggle_hive:
         invalid_date: 'Choose a start date from today on.'
         load_error: 'The VAT rates could not be loaded. Reload the page.'
         country_changed: 'Save the shop settings to see the VAT rates of {country}.'
+        findings_title: 'Differences with the official rates'
+        findings_info: 'The weekly check compared your rates with the official rates of the European Commission. Check a difference against the law before you change anything.'
+        finding_add: 'Add this rate'
+        finding_add_label: 'Add {category} of {rate}% in {country}'
+        finding_none: 'no rate'
+        finding:
+          standard_differs: '{category} in {country}: officially {official} from {date}, you charge {yours}.'
+          standard_ambiguous: '{category} in {country}: the official data lists several rates from {date} ({official}). Check which one applies.'
+          reduced_not_official: '{category} in {country}: you charge {yours} from {date}, which is not one of the official reduced rates ({official}).'
       errors:
         text: 'This text is too long or contains characters that are not allowed.'
         country: 'Choose a country of the European Union.'
@@ -993,6 +1003,9 @@ yiggle_hive:
       open_payments:
         label: 'Open payments'
         hint: "Payments of the last {days} days still open after {minutes} minutes. Usually the payment provider's webhook did not arrive."
+      tax_rate_check:
+        label: 'Official VAT rate check'
+        hint: 'Weekly comparison with the rates of the European Commission. The count is the differences that concern this shop, shown in the shop settings. An error means the last check could not read the official rates; the log says why.'
     throughput:
       title: Throughput
       day: 'Last 24 hours'

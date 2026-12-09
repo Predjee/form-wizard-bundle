@@ -8,7 +8,8 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * One thing in the shop settings an administrator should look at: missing business details, a bundled
- * rate they override, a bundled rate change coming soon, or VAT numbers of EU businesses checked for their format only.
+ * rate they override, a bundled rate change coming soon, VAT numbers of EU businesses checked for their format only,
+ * or differences with the official rates.
  *
  * @internal
  */
@@ -24,6 +25,8 @@ final readonly class ShopSetupIssue
 
     public const string VAT_NUMBERS_UNCHECKED = 'vat_numbers_unchecked';
 
+    public const string OFFICIAL_RATES_DIFFER = 'official_rates_differ';
+
     /**
      * @param list<string> $settings names of missing settings
      */
@@ -34,6 +37,7 @@ final readonly class ShopSetupIssue
         public ?string $rate = null,
         public ?string $otherRate = null,
         public ?\DateTimeImmutable $date = null,
+        public ?int $count = null,
     ) {
     }
 
@@ -69,5 +73,13 @@ final readonly class ShopSetupIssue
     public static function vatNumbersUnchecked(): self
     {
         return new self(self::VAT_NUMBERS_UNCHECKED);
+    }
+
+    /**
+     * The weekly check found differences with the official rates; the shop settings list them.
+     */
+    public static function officialRatesDiffer(int $count): self
+    {
+        return new self(self::OFFICIAL_RATES_DIFFER, count: $count);
     }
 }

@@ -41,6 +41,7 @@ export function ratesOf(data) {
     : null);
   const categories = Array.isArray(data?.categories) ? data.categories : [];
   const types = Array.isArray(data?.types) ? data.types : [];
+  const findings = Array.isArray(data?.findings) ? data.findings : [];
 
   return {
     country: typeof data?.country === 'string' ? data.country : '',
@@ -55,7 +56,36 @@ export function ratesOf(data) {
     types: types
       .filter((type) => typeof type?.category === 'string')
       .map((type) => ({ category: type.category, suggestion: typeof type.suggestion === 'string' ? type.suggestion : null })),
+    findings: findings.map(findingOf).filter((finding) => finding !== null),
   };
+}
+
+const FINDING_KINDS = ['standard_differs', 'standard_ambiguous', 'reduced_not_official'];
+
+/** A difference with the official rates, as the server sends it; anything malformed is left out. */
+function findingOf(finding) {
+  const text = (value) => typeof value === 'string' && value !== '';
+  if (!text(finding?.country) || !text(finding.category) || !FINDING_KINDS.includes(finding.kind)
+    || !text(finding.appliesOn) || !text(finding.startsOn) || !Array.isArray(finding.official) || !finding.official.every(text)) {
+    return null;
+  }
+
+  return {
+    id: Number.isInteger(finding.id) ? finding.id : null,
+    country: finding.country,
+    category: finding.category,
+    kind: finding.kind,
+    appliesOn: finding.appliesOn,
+    startsOn: finding.startsOn,
+    official: finding.official,
+    yours: text(finding.yours) ? finding.yours : null,
+    canBeAdded: finding.canBeAdded === true && finding.official.length === 1,
+  };
+}
+
+/** The rate a finding takes over when the administrator adds it: the official one, from the day it can start. */
+export function rateFromFinding(finding) {
+  return { country: finding.country, category: finding.category, rate: finding.official[0], validFrom: finding.startsOn };
 }
 
 /** The rate a new entry of this type starts from: the one in force today, or empty for a type without one. */

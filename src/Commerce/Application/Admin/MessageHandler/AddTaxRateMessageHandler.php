@@ -17,12 +17,13 @@ use Yiggle\Hive\Commerce\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Commerce\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\TaxRateEntryRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Shop\TaxRatePercentage;
+use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
- * Adds a rate for the seller's country. A start date in the past would rewrite what applied then, so the
- * earliest start is today. Any category with a rate can be added, also one the bundled data does not know for the
- * country.
+ * Adds a rate for the seller's country, or for another member state. A start date in the past would rewrite what
+ * applied then, so the earliest start is today. Any category with a rate can be added, also one the bundled data does
+ * not know for the country.
  *
  * @internal
  */
@@ -46,7 +47,7 @@ final readonly class AddTaxRateMessageHandler
      */
     public function __invoke(AddTaxRateMessage $message): TaxRateEntry
     {
-        $country = $this->seller->getCountry();
+        $country = $this->country($message->data['country'] ?? null);
         $category = $this->category($message->data['category'] ?? null);
         $rate = TaxRatePercentage::toBasisPoints($message->data['rate'] ?? null)
             ?? throw InvalidShopSettings::for('rate', self::ERROR . 'tax_rate');
@@ -61,6 +62,21 @@ final readonly class AddTaxRateMessageHandler
         $this->alert->sensitiveSettingsChanged([CommerceActivity::TAX_RATE], $invoiceEmail === null || $invoiceEmail === '' ? [] : [$invoiceEmail]);
 
         return $entry;
+    }
+
+    /**
+     * The seller's country, or another member state when a rate there is taken over from the official rate check.
+     */
+    private function country(mixed $value): string
+    {
+        if ($value === null || $value === '') {
+            return $this->seller->getCountry();
+        }
+        if (! \is_string($value) || ! EuMemberStates::contains($value)) {
+            throw InvalidShopSettings::for('country', self::ERROR . 'country');
+        }
+
+        return $value;
     }
 
     private function category(mixed $value): TaxCategory

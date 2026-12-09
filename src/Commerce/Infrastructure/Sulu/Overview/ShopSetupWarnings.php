@@ -55,16 +55,20 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
     private function warning(ShopSetupIssue $issue): OverviewWarning
     {
         $section = $issue->type === ShopSetupIssue::MISSING_DETAILS ? ShopSettingsSummaries::BUSINESS : ShopSettingsSummaries::VAT;
-        $parameters = $issue->type === ShopSetupIssue::MISSING_DETAILS
-            ? [
+        $parameters = match ($issue->type) {
+            ShopSetupIssue::MISSING_DETAILS => [
                 'count' => \count($issue->settings),
-            ]
-            : array_filter([
+            ],
+            ShopSetupIssue::OFFICIAL_RATES_DIFFER => [
+                'count' => $issue->count ?? 0,
+            ],
+            default => array_filter([
                 'category' => $issue->category?->value,
                 'rate' => $issue->rate,
                 'other' => $issue->otherRate,
                 'date' => $issue->date === null ? null : $this->date($issue->date),
-            ], static fn (?string $value): bool => $value !== null);
+            ], static fn (?string $value): bool => $value !== null),
+        };
 
         return new OverviewWarning(self::PREFIX . $issue->type, CommerceAdminKeys::OVERVIEW_TAB_SHOP_SETTINGS, $section, $parameters);
     }

@@ -54,6 +54,14 @@ For a country, category and date the rate with the latest start date on or befor
 date the administrator's wins. There is no configuration key for rates: administrators keep them current, and a
 developer who needs other rates or rules replaces the resolver.
 
+## Another source for the official rates
+
+The weekly check (`commerce.tax_rate_check.enabled`) reads the official rates through
+`Commerce\Application\Tax\Official\OfficialTaxRateSourceInterface`. The bundle's implementation asks the European
+Commission's Taxes in Europe Database. Alias the interface to your own service to read another source; return every
+standard and reduced rate of the asked member states as `OfficialTaxRate`s, and throw `OfficialTaxRatesUnavailable`
+when the source cannot be read. What a source returns is only compared and shown; it is never charged.
+
 ## Replacing the rules
 
 Implement `TaxRateResolverInterface` and alias the interface to your service to replace the rules completely, or
