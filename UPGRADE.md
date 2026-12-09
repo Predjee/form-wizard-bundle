@@ -88,9 +88,9 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
   `_sidebar.html.twig`, `_receipt_mobile.html.twig` or the receipt stream should pass `wizard` on to `_receipt.html.twig`,
   so amounts follow the form's language.
 - `PaymentMode` has the cases `Offline` and `Online` (ADR 025); `None`, `Required` and `Afterward` are gone, and the
-  admin API takes `paymentMode: offline|online`. Whether a form costs money follows from its prices: ask
-  `CommerceFeature::costsMoney()` instead of comparing with `PaymentMode::None`, and `collectsPayment()` for online
-  payment. A form paid online cannot go online, or stay online after a save, without a payment provider that is
+  admin API takes `paymentMode: offline|online`. Whether a form costs money follows from its prices, not from the
+  mode: code that compared with `PaymentMode::None` checks the form's prices instead, and code that compared with
+  `PaymentMode::Required` compares with `PaymentMode::Online`. A form paid online cannot go online, or stay online after a save, without a payment provider that is
   ready. The CSV export shows the amounts of every form with prices; the payment status column stays for forms
   paid online.
 - `capacity.reservation_minutes` accepts at most `1440` (one day); a higher value stops the container from building.
