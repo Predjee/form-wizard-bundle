@@ -92,7 +92,6 @@ yiggle_hive:
         summary: '{variant, select, inline {Getoond in de pagina} other {Getoond als kaart}} · {button, select, own {knop zegt “{label}”} other {standaard knoptekst}}'
     choices:
       none: Geen
-      afterward: Achteraf
       required: Verplicht
       to: Aan
       cc: CC
@@ -116,10 +115,7 @@ yiggle_hive:
       send_only_if: 'Alleen sturen als…'
       send_match_prefix: 'Stuur als'
       send_never_visible: 'Deze voorwaarden kunnen nooit kloppen, dus deze ontvanger krijgt de mail nooit.'
-      row_title: 'Wanneer tonen in deze rij?'
-      option_title: 'Wanneer deze optie tonen?'
       this_row: 'In deze rij'
-      field_title: 'Wanneer dit veld tonen?'
       step_title: 'Wanneer deze stap tonen?'
       always: 'Altijd tonen'
       only_if: 'Alleen tonen als…'
@@ -128,7 +124,6 @@ yiggle_hive:
       match_any: 'een van de voorwaarden klopt'
       joiner_all: en
       joiner_any: of
-      choose_field: 'Kies een veld'
       choose_value: 'Kies een waarde'
       choose_values: 'Kies een of meer waarden'
       add_rule: 'Nog een voorwaarde'
@@ -299,8 +294,6 @@ yiggle_hive:
       from_name: 'Afzender naam'
       customer_email_field: 'Veld met het e-mailadres van de klant'
       include_copy: 'Ingevulde gegevens tonen'
-      include_receipt_admin: 'Overzicht van kosten tonen in mail naar ons'
-      include_receipt_customer: 'Overzicht van kosten tonen in mail naar de klant'
       brand_color: Huisstijlkleur
       logo: Logo
       footer_text: 'Tekst onderaan'
@@ -507,11 +500,9 @@ yiggle_hive:
     load_error: 'Deze instellingen konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
   submission:
     export:
-      button_label: Exporteren
       preparing: 'Export wordt voorbereid, de download start zodra hij klaar is.'
       success: 'Export is klaar en wordt gedownload.'
       error: 'Er is iets misgegaan bij de export. Probeer het opnieuw.'
-      error_no_id: 'Geen record geselecteerd om te exporteren.'
       dialog_title: 'Inzendingen exporteren'
       download: Downloaden
       format: Bestandstype

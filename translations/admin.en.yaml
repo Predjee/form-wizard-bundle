@@ -92,7 +92,6 @@ yiggle_hive:
         summary: '{variant, select, inline {Shown within the page} other {Shown as a card}} · {button, select, own {button says “{label}”} other {standard button text}}'
     choices:
       none: None
-      afterward: Afterwards
       required: Required
       to: To
       cc: CC
@@ -116,10 +115,7 @@ yiggle_hive:
       send_only_if: 'Only send if…'
       send_match_prefix: 'Send if'
       send_never_visible: 'These conditions can never be met, so this receiver never gets the mail.'
-      row_title: 'When to show in this row?'
-      option_title: 'When to show this option?'
       this_row: 'In this row'
-      field_title: 'When to show this field?'
       step_title: 'When to show this step?'
       always: 'Always show'
       only_if: 'Only show if…'
@@ -128,7 +124,6 @@ yiggle_hive:
       match_any: 'any condition is met'
       joiner_all: and
       joiner_any: or
-      choose_field: 'Choose a field'
       choose_value: 'Choose a value'
       choose_values: 'Choose one or more values'
       add_rule: 'Add condition'
@@ -299,8 +294,6 @@ yiggle_hive:
       from_name: 'Sender name'
       customer_email_field: "Field with the customer's email address"
       include_copy: 'Show submitted data'
-      include_receipt_admin: 'Show cost overview in mail to us'
-      include_receipt_customer: 'Show cost overview in mail to the customer'
       brand_color: 'Brand color'
       logo: Logo
       footer_text: 'Footer text'
@@ -507,11 +500,9 @@ yiggle_hive:
     load_error: 'These settings could not be loaded. Reload the page to try again.'
   submission:
     export:
-      button_label: Export
       preparing: "Export is being prepared, the download will start once it's ready."
       success: 'Export is finished and is being downloaded.'
       error: 'Something went wrong during export. Please try again.'
-      error_no_id: 'No record selected for export.'
       dialog_title: 'Export submissions'
       download: Download
       format: 'File type'
