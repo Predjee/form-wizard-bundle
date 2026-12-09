@@ -8,8 +8,6 @@ const h = React.createElement;
 const KEY = 'yiggle_hive.commerce.shop_settings.tax_rates.';
 const t = (key, parameters) => translate(KEY + key, parameters);
 const URL = '/admin/api/hive/shop-settings/shop/tax-rates';
-// The bundled data dates a rate in force before the bundle tracked it at this day.
-const TRACKED_SINCE = '2000-01-01';
 
 const control = {
   minHeight: 32,
@@ -25,10 +23,17 @@ const styles = {
   root: { display: 'grid', gap: space.l },
   heading: { margin: 0, color: color.text, fontSize: fontSize.body, fontWeight: 700 },
   help: { margin: `${space.xs}px 0 0`, color: color.muted, fontSize: fontSize.small },
-  table: { width: '100%', borderCollapse: 'collapse', fontSize: fontSize.body },
-  th: { padding: `${space.s}px ${space.s}px ${space.s}px 0`, borderBottom: `1px solid ${color.border}`, color: color.muted, fontSize: fontSize.small, fontWeight: 700, textAlign: 'left' },
-  td: { padding: `${space.s}px ${space.s}px ${space.s}px 0`, borderBottom: `1px solid ${color.border}`, verticalAlign: 'middle' },
+  list: { margin: 0, padding: 0, listStyle: 'none', borderTop: `1px solid ${color.border}` },
+  item: { padding: `${space.s}px 0`, borderBottom: `1px solid ${color.border}` },
+  line: { display: 'flex', alignItems: 'center', gap: space.m, minHeight: 32 },
+  name: { flex: '0 0 12em', color: color.text },
   rate: { fontVariantNumeric: 'tabular-nums', fontWeight: 600 },
+  change: { display: 'flex', alignItems: 'center', gap: space.m, minHeight: 32, paddingLeft: '12em', fontSize: fontSize.small, color: color.muted },
+  push: { marginLeft: 'auto' },
+  empty: { margin: 0, color: color.muted },
+  link: { alignSelf: 'start', padding: 0, border: 0, background: 'none', color: color.accentStrong, fontSize: fontSize.body, fontWeight: 600, cursor: 'pointer' },
+  note: { margin: `0 0 ${space.m}px`, color: color.muted, fontSize: fontSize.small },
+  actions: { display: 'flex', gap: space.s },
   muted: { color: color.muted },
   fieldset: { margin: 0, padding: space.l, border: `1px solid ${color.border}`, borderRadius: radius.control, background: color.surfaceSubtle },
   legend: { padding: `0 ${space.xs}px`, fontWeight: 700, fontSize: fontSize.body },
@@ -70,8 +75,9 @@ function request(method, url, body) {
 }
 
 /**
- * The VAT rates of the seller's country in the shop settings (ADR 021): per category the rate in force and the
- * changes to come, *New rate from a date*, and removing an own change before it takes effect. Stores no form value:
+ * The VAT rates of the seller's country in the shop settings (ADR 021, ADR 026): per rate type the rate in force
+ * and the changes to come, removing an own change before it takes effect, and *Add rate* on request with the rate in
+ * force as its suggestion. Stores no form value:
  * every change is its own request, logged and alerted by the server.
  */
 function TaxRatesField({ disabled, saving, typedCountry }) {
@@ -82,24 +88,15 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
   const [status, setStatus] = useState('');
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState(null);
+  const [open, setOpen] = useState(false);
   const mounted = useRef(true);
+  const opener = useRef(null);
   const rateInput = useRef(null);
-
-  // A new entry starts from the rate in force for its type, so the administrator only types what changes.
-  const show = useCallback((loaded, category) => {
-    const rates = ratesOf(loaded);
-    setData(rates);
-    setDraft((current) => {
-      const chosen = category ?? current.category;
-
-      return { category: chosen, rate: suggestedRate(rates.types, chosen), validFrom: category === undefined ? current.validFrom : '' };
-    });
-  }, []);
 
   const load = useCallback(() => request('GET', URL)
     .then((loaded) => {
       if (mounted.current) {
-        show(loaded);
+        setData(ratesOf(loaded));
         setFailed(false);
       }
     })
@@ -107,7 +104,7 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
       if (mounted.current) {
         setFailed(true);
       }
-    }), [show]);
+    }), []);
 
   useEffect(() => {
     mounted.current = true;
@@ -141,6 +138,20 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     }
   };
 
+  const openForm = () => {
+    setDraft({ category: draft.category, rate: suggestedRate(data.types, draft.category), validFrom: isoDate(today) });
+    setError(null);
+    setStatus('');
+    setOpen(true);
+  };
+
+  // Focus goes back to the button that opened the form, so keyboard users keep their place.
+  const closeForm = () => {
+    setOpen(false);
+    setError(null);
+    window.setTimeout(() => opener.current?.focus(), 0);
+  };
+
   const add = () => {
     if (adding) {
       return;
@@ -162,8 +173,9 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
         if (!mounted.current) {
           return;
         }
-        show(saved, draft.category);
+        setData(ratesOf(saved));
         setStatus(t('added', { category: categoryLabel(draft.category), rate: draft.rate, date: formatDate(draft.validFrom) }));
+        closeForm();
       })
       .catch((exception) => mounted.current && setError({ property: exception.property ?? null, message: exception.message }))
       .finally(() => mounted.current && setAdding(false));
@@ -178,39 +190,79 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     setRemoving(null);
   });
 
-  // Enter in a field adds the rate instead of saving the surrounding shop settings form.
-  const submitOnEnter = (event) => {
+  // Enter in a field adds the rate instead of saving the surrounding shop settings form; Escape closes the form.
+  const onKeyDown = (event) => {
     if (event.key === 'Enter') {
       event.preventDefault();
       add();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      closeForm();
     }
   };
 
   const errorId = 'fw-tax-rate-error';
   const invalid = (property) => (error?.property === property ? { 'aria-invalid': 'true', 'aria-describedby': errorId } : {});
 
-  const rows = data.categories.flatMap(({ category, current, upcoming }) => [current, ...upcoming]
-    .filter((rate) => rate !== null)
-    .map((rate) => {
-      const coming = rate !== current;
-      return h('tr', { key: `${category}-${rate.since}-${rate.id ?? 'bundled'}` },
-        h('th', { scope: 'row', style: { ...styles.td, fontWeight: 400 } }, categoryLabel(category)),
-        h('td', { style: styles.td }, h('span', { style: styles.rate }, `${rate.rate}%`)),
-        h('td', { style: styles.td },
-          coming
-            ? h(Badge, { tone: 'warning' }, t('from', { date: formatDate(rate.since) }))
-            : h('span', { style: styles.muted }, rate.since === TRACKED_SINCE ? t('in_force') : t('since', { date: formatDate(rate.since) }))),
-        h('td', { style: styles.td }, rate.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : h('span', { style: styles.muted }, t('set_by_law'))),
-        h('td', { style: { ...styles.td, textAlign: 'right' } },
-          editable && rate.removable
-            ? h('button', {
-              type: 'button',
-              style: styles.button,
-              'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }),
-              onClick: () => setRemoving({ category, rate }),
-            }, t('remove'))
-            : null));
-    }));
+  const items = data.categories.map(({ category, current, upcoming }) => h('li', { key: category, style: styles.item },
+    h('div', { style: styles.line },
+      h('span', { style: styles.name }, categoryLabel(category)),
+      current === null
+        ? h('span', { style: styles.muted }, t('none_yet'))
+        : h('span', { style: styles.rate }, `${current.rate}%`),
+      current?.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null),
+    upcoming.map((rate) => h('div', { key: `${rate.since}-${rate.id ?? 'bundled'}`, style: styles.change },
+      h('span', null, t('becomes', { rate: rate.rate, date: formatDate(rate.since) })),
+      rate.setByYou ? h(Badge, { tone: 'neutral' }, t('set_by_you')) : null,
+      editable && rate.removable
+        ? h('button', {
+          type: 'button',
+          style: { ...styles.button, ...styles.push },
+          'aria-label': t('remove_label', { category: categoryLabel(category), rate: rate.rate, date: formatDate(rate.since) }),
+          onClick: () => setRemoving({ category, rate }),
+        }, t('remove'))
+        : null))));
+
+  const form = h('fieldset', { style: styles.fieldset },
+    h('legend', { style: styles.legend }, t('add_title')),
+    h('p', { style: styles.note }, t('add_note')),
+    h('div', { style: styles.row },
+      h('label', { style: styles.label }, t('type'),
+        h('select', {
+          value: draft.category,
+          style: control,
+          onChange: (event) => setDraft({ ...draft, category: event.target.value, rate: suggestedRate(data.types, event.target.value) }),
+          onKeyDown,
+          ...invalid('category'),
+        }, data.types.map(({ category }) => h('option', { key: category, value: category }, categoryLabel(category))))),
+      h('label', { style: styles.label }, t('rate'),
+        h('span', { style: styles.percent },
+          h('input', {
+            ref: rateInput,
+            type: 'text',
+            inputMode: 'decimal',
+            autoComplete: 'off',
+            value: draft.rate,
+            style: styles.rateInput,
+            onChange: (event) => setDraft({ ...draft, rate: event.target.value }),
+            onKeyDown,
+            ...invalid('rate'),
+          }),
+          h('span', { 'aria-hidden': 'true' }, '%'))),
+      h('label', { style: styles.label }, t('start'),
+        h('input', {
+          type: 'date',
+          min: isoDate(today),
+          value: draft.validFrom,
+          style: control,
+          onChange: (event) => setDraft({ ...draft, validFrom: event.target.value }),
+          onKeyDown,
+          ...invalid('validFrom'),
+        })),
+      h('div', { style: styles.actions },
+        h('button', { type: 'button', style: styles.primary, disabled: adding, onClick: add }, t('add')),
+        h('button', { type: 'button', style: styles.button, onClick: closeForm }, t('cancel')))),
+    error ? h('p', { id: errorId, role: 'alert', style: styles.error }, error.message) : null);
 
   return h('div', { role: 'group', 'aria-labelledby': 'fw-tax-rates-title', style: styles.root },
     h('div', null,
@@ -219,53 +271,10 @@ function TaxRatesField({ disabled, saving, typedCountry }) {
     typeof typedCountry === 'string' && typedCountry !== '' && typedCountry !== data.country
       ? h('p', { role: 'status', style: styles.notice }, t('country_changed', { country: countryName(typedCountry) }))
       : null,
-    h('table', { style: styles.table },
-      h('thead', null, h('tr', null,
-        h('th', { scope: 'col', style: styles.th }, t('type')),
-        h('th', { scope: 'col', style: styles.th }, t('rate')),
-        h('th', { scope: 'col', style: styles.th }, t('applies')),
-        h('th', { scope: 'col', style: styles.th }, t('set_by')),
-        h('th', { scope: 'col', style: styles.th }, h('span', { style: styles.srOnly }, t('actions'))))),
-      h('tbody', null, rows.length > 0
-        ? rows
-        : h('tr', null, h('td', { colSpan: 5, style: { ...styles.td, ...styles.muted } }, t('empty'))))),
-    editable
-      ? h('fieldset', { style: styles.fieldset },
-        h('legend', { style: styles.legend }, t('add_title')),
-        h('div', { style: styles.row },
-          h('label', { style: styles.label }, t('type'),
-            h('select', {
-              value: draft.category,
-              style: control,
-              onChange: (event) => setDraft({ ...draft, category: event.target.value, rate: suggestedRate(data.types, event.target.value) }),
-              ...invalid('category'),
-            }, data.types.map(({ category }) => h('option', { key: category, value: category }, categoryLabel(category))))),
-          h('label', { style: styles.label }, t('rate'),
-            h('span', { style: styles.percent },
-              h('input', {
-                ref: rateInput,
-                type: 'text',
-                inputMode: 'decimal',
-                autoComplete: 'off',
-                value: draft.rate,
-                style: styles.rateInput,
-                onChange: (event) => setDraft({ ...draft, rate: event.target.value }),
-                onKeyDown: submitOnEnter,
-                ...invalid('rate'),
-              }),
-              h('span', { 'aria-hidden': 'true' }, '%'))),
-          h('label', { style: styles.label }, t('start'),
-            h('input', {
-              type: 'date',
-              min: isoDate(today),
-              value: draft.validFrom,
-              style: control,
-              onChange: (event) => setDraft({ ...draft, validFrom: event.target.value }),
-              onKeyDown: submitOnEnter,
-              ...invalid('validFrom'),
-            })),
-          h('button', { type: 'button', style: styles.primary, disabled: adding, onClick: add }, t('add'))),
-        error ? h('p', { id: errorId, role: 'alert', style: styles.error }, error.message) : null)
+    items.length > 0 ? h('ul', { style: styles.list }, items) : h('p', { style: styles.empty }, t('empty')),
+    editable && open ? form : null,
+    editable && !open
+      ? h('button', { ref: opener, type: 'button', style: styles.link, onClick: openForm }, `+ ${t('add')}`)
       : null,
     h('p', { role: 'status', 'aria-live': 'polite', style: styles.status }, status),
     h(ConsequenceDialog, {

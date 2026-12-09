@@ -41,16 +41,15 @@ Until the shop settings are saved for the first time, the bundle sells as a Dutc
 ### VAT rates
 
 While you charge VAT, the section lists the VAT rates of your country: per rate type (*Standard rate*, *Reduced rate*
-and *Second reduced rate*, each only once it has a rate) the rate in force and any change still to come, with its start
-date.
-*Official rate* means the rate ships with the bundle; bundle updates keep those current, so a change in the law usually
-applies without you doing anything. *Set by you* marks a rate an administrator added.
+and *Second reduced rate*, each only once it has a rate) the rate in force, and under it any change still to come
+(*Becomes 22% on 1 Jul 2027*). Official changes arrive with Yiggle Hive updates, so a change in the law usually applies
+without you doing anything. *Set by you* marks a rate an administrator added.
 
-Add a rate yourself to follow a change before a bundle update, to correct a rate, or to use a rate type your
-business charges that the list does not show, such as a second reduced rate. Under **New rate** choose the **Rate
-type**; the rate in force for that type is filled in, or the field stays empty for a type without one. Type the rate
-(0 to 100%, up to two decimals, for example `9` or `5.5`) and the first day it applies, from today on, then choose
-**Add rate**. Your rate applies from that day; on a day where an official rate and yours start together, yours wins. A
+Add a rate yourself to follow a change before an update, to correct a rate, or to use a rate type your business
+charges that the list does not show, such as a second reduced rate. Choose **+ Add rate**, then the **Rate type**; the
+rate in force for that type is filled in, or the field stays empty for a type without one. Type the rate (0 to 100%,
+up to two decimals, for example `9` or `5.5`) and the first day it applies (today unless you change it), then choose
+**Add rate**; **Cancel** closes the form. Your rate applies from that day; on a day where an official rate and yours start together, yours wins. A
 rate type you add is offered on price fields from its start date. *Zero rate* needs no rate and is always offered.
 
 A rate that is in force cannot be changed or removed, so what applied on any past day stays known; to correct it, add a
