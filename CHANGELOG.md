@@ -131,6 +131,8 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- The overview of a form that takes payment but sends no invoices no longer warns about missing business details in
+  the shop settings; those are only needed for invoices.
 - The nightly retention purge of the `yiggle_hive` schedule no longer gets skipped when the scheduler worker runs
   from cron: the schedule keeps its last run in the app cache and catches up once, under a lock.
 - An inbox row shows the first e-mail answer when the form sends no confirmation, instead of *Without e-mail*, and
