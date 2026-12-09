@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Mail\Application\Composition;
 
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
@@ -47,6 +49,7 @@ final readonly class SubmissionMailComposer
         private ?FileDownloadUrlGeneratorInterface $downloads = null,
         #[AutowireIterator(MailContextProviderInterface::TAG)]
         private iterable $contextProviders = [],
+        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -59,6 +62,10 @@ final readonly class SubmissionMailComposer
         $settings = $wizard->getMailSettings();
         $fromEmail = $settings->getFromEmail() ?: $this->defaultFromEmail;
         if (! filter_var($fromEmail, \FILTER_VALIDATE_EMAIL)) {
+            $this->logger->warning('A mail of form "{form}" is not sent: neither the form nor the bundle has a valid sender address.', [
+                'form' => $wizard->getUuid(),
+            ]);
+
             return null;
         }
 

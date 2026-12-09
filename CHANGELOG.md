@@ -133,6 +133,8 @@ from 1.0 on it only breaks in a major release.
 ### Fixed
 - The overview of a form that takes payment but sends no invoices no longer warns about missing business details in
   the shop settings; those are only needed for invoices.
+- A mail that is skipped because neither the form nor the bundle has a valid sender address is logged as a warning
+  instead of disappearing without a trace.
 - Confirmation and admin mails name VAT rows as the order summary does: *VAT reverse-charged* with its note, and the
   country of another EU country's rate, instead of *VAT 0%* or a rate without its country.
 - The overview only announces VAT rate changes and overrides for the kinds of VAT the form's prices carry, so a paying
