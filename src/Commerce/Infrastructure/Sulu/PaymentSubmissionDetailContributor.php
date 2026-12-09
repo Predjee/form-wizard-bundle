@@ -4,42 +4,29 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Commerce\Infrastructure\Sulu;
 
-use Sulu\Component\Security\Authorization\PermissionTypes;
-use Symfony\Component\Intl\Countries;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
-use Yiggle\Hive\Commerce\Application\Order\OrderReceipt;
 use Yiggle\Hive\Commerce\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Commerce\Application\Refund\RefundableLines;
 use Yiggle\Hive\Commerce\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Commerce\Domain\Model\Invoice;
 use Yiggle\Hive\Commerce\Domain\Model\Order;
-use Yiggle\Hive\Commerce\Domain\Model\OrderLine;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Commerce\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Commerce\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
-use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
-use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
-use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
-use Yiggle\Hive\Submission\Application\Admin\SectionAction;
-use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
- * The payment in the inbox pane: a money section built from the stored order lines, so a later price change never
- * alters it, the order's invoices and credit notes, notices for an unfinished or failed payment, an unchecked VAT
- * number and money on its way back, what is refunded per line, the *Refund money…* action for an editor who may refund
- * an order its provider can refund, and every payment's start, payment and refund in the history.
- *
- * @phpstan-import-type RefundRow from RefundableLines
+ * The payment in the inbox pane: notices for an unfinished or failed payment, an unchecked VAT number and money on its
+ * way back, the money section, the order's invoices and credit notes, and every payment's start, payment and refund
+ * in the history.
  *
  * @internal
  */
@@ -51,7 +38,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
 
     private const string DOMAIN = 'admin';
 
-    private const string WEBSITE_DOMAIN = 'yiggle_hive';
+    private PaymentMoneySection $moneySection;
 
     public function __construct(
         private SubmissionPaymentRepositoryInterface $payments,
@@ -60,10 +47,11 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         private TranslatorInterface $translator,
         private ?InvoiceRepositoryInterface $invoices = null,
         private ?UrlGeneratorInterface $urls = null,
-        private ?OrderRefunds $orderRefunds = null,
+        ?OrderRefunds $orderRefunds = null,
         private ?RefundableLines $refundableLines = null,
-        private ?FormAccessInterface $formAccess = null,
+        ?FormAccessInterface $formAccess = null,
     ) {
+        $this->moneySection = new PaymentMoneySection($money, $translator, $orderRefunds, $refundableLines, $formAccess);
     }
 
     #[\Override]
@@ -87,7 +75,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
             ], $locale));
         }
         if ($order !== null) {
-            $sections[] = $this->moneySection($order, $payment, $refunds['refunded'] ?? 0, $locale);
+            $sections[] = $this->moneySection->of($order, $payment, $refunds['refunded'] ?? 0, $locale);
             $documents = $this->invoices?->forOrder($order) ?? [];
             if ($documents !== []) {
                 $sections[] = SubmissionDetailSection::documents(array_map(fn (Invoice $invoice): array => [
@@ -151,148 +139,6 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         return SubmissionDetailSection::notice(NoticeTone::Pending, $this->trans('notice.awaiting_payment', [
             '%hours%' => $reminder->afterHours,
         ], $locale));
-    }
-
-    private function moneySection(Order $order, ?SubmissionPayment $payment, int $refundedCents, string $locale): SubmissionDetailSection
-    {
-        $receipt = OrderReceipt::of($order);
-        $currency = $order->getCurrency();
-        $format = fn (int $cents): string => $this->money->format($cents, $currency, $locale);
-        $rows = [];
-        foreach ($this->refundableLines?->rows($order) ?? [] as $row) {
-            $rows[$row['position']] = $row;
-        }
-        // OrderReceipt builds one receipt line per position, in position order.
-        $positions = array_values(array_unique(array_map(static fn (OrderLine $line): int => $line->getPosition(), $order->getLines())));
-        sort($positions);
-
-        $lines = [];
-        $discounts = [];
-        foreach ($receipt->getLines() as $index => $line) {
-            if ($line->isDiscount()) {
-                $discounts[] = [
-                    'label' => $this->lineLabel($line),
-                    'amount' => $format($line->amountCents),
-                ];
-                continue;
-            }
-            $lines[] = [
-                'label' => $this->lineLabel($line),
-                'quantity' => $line->quantity,
-                'unitPrice' => $line->quantity > 1 ? $format($line->unitPriceCents()) : null,
-                'amount' => $format($line->amountCents),
-                'refunded' => $this->refundedText($rows[$positions[$index] ?? -1] ?? null, $locale),
-            ];
-        }
-
-        $vat = [];
-        $reverseCharged = false;
-        foreach ($receipt->getVatBreakdown() as $row) {
-            $reverseCharged = $reverseCharged || $row['rate']->scheme === TaxScheme::ReverseCharge;
-            $vat[] = [
-                'label' => $this->vatLabel($row['rate'], $locale),
-                'amount' => $format($row['vat']),
-            ];
-        }
-
-        $section = SubmissionDetailSection::money([
-            'status' => $payment?->getStatus()->value,
-            'lines' => $lines,
-            'discounts' => $discounts,
-            'subtotal' => $vat === [] ? null : $format($receipt->getSubtotalCents()),
-            'vat' => $vat,
-            'total' => $format($receipt->getTotalCents()),
-            'note' => $reverseCharged ? $this->translator->trans('yiggle_hive.form.order_summary.reverse_charge_note', [], self::WEBSITE_DOMAIN, $locale) : null,
-            'method' => $payment === null ? null : $this->trans('paid_via', [
-                '%provider%' => $this->providerName($payment->getProvider(), $locale),
-            ], $locale),
-            'refunded' => $refundedCents > 0 ? $format($refundedCents) : null,
-            'refundHint' => $this->hasMoneyLeft($order, $rows) && ! $this->canRefund($order) ? $this->trans('refund_elsewhere', [], $locale) : null,
-        ]);
-
-        return $this->mayRefund($order) ? $section->withActions(new SectionAction(
-            'refund',
-            $this->trans('refund_action', [], $locale),
-            self::REFUND_ROUTE,
-            [
-                'uuid' => $order->getSubmission()->getUuid(),
-            ],
-            dialog: self::REFUND_DIALOG,
-        )) : $section;
-    }
-
-    /**
-     * @param RefundRow|null $row
-     */
-    private function refundedText(?array $row, string $locale): ?string
-    {
-        if ($row === null || $row['refunded'] === 0) {
-            return null;
-        }
-
-        return $row['refunded'] === $row['quantity'] && $row['quantity'] === 1
-            ? $this->trans('line_refunded', [], $locale)
-            : $this->trans('line_refunded_count', [
-                '%refunded%' => $row['refunded'],
-                '%quantity%' => $row['quantity'],
-            ], $locale);
-    }
-
-    /**
-     * @param array<int, RefundRow> $rows
-     */
-    private function hasMoneyLeft(Order $order, array $rows): bool
-    {
-        return $order->getState()->hasRefundableMoney() && array_any($rows, static fn (array $row): bool => $row['left'] > 0);
-    }
-
-    private function canRefund(Order $order): bool
-    {
-        return $this->orderRefunds?->canRefund($order) ?? false;
-    }
-
-    /**
-     * The same checks as the refund endpoints, so the action is only offered to an editor it would work for.
-     */
-    private function mayRefund(Order $order): bool
-    {
-        $formUuid = $order->getSubmission()->getForm()->getUuid();
-
-        return $this->formAccess !== null
-            && $this->canRefund($order)
-            && $this->formAccess->isGranted($formUuid, SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
-            && $this->formAccess->isGranted($formUuid, CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)
-            && $this->formAccess->isGranted($formUuid, CommerceAdminKeys::SECURITY_CONTEXT, PermissionTypes::EDIT);
-    }
-
-    private function lineLabel(ReceiptLine $line): string
-    {
-        return trim(($line->itemTitle !== null ? $line->itemTitle . ' – ' : '') . $line->label . ($line->description !== null ? ': ' . $line->description : ''));
-    }
-
-    private function vatLabel(TaxDecision $rate, string $locale): string
-    {
-        [$key, $parameters] = match (true) {
-            $rate->scheme === TaxScheme::ReverseCharge => ['form.order_summary.vat_reverse_charge', []],
-            $rate->isExempt() => ['form.receipt.vat_exempt', []],
-            $rate->scheme === TaxScheme::OtherEuCountry => ['form.order_summary.vat_rate_country', [
-                '%rate%' => $rate->getPercentage(),
-                '%country%' => Countries::exists($rate->country) ? Countries::getName($rate->country, $locale) : $rate->country,
-            ]],
-            default => ['form.receipt.vat_rate', [
-                '%rate%' => $rate->getPercentage(),
-            ]],
-        };
-
-        return $this->translator->trans('yiggle_hive.' . $key, $parameters, self::WEBSITE_DOMAIN, $locale);
-    }
-
-    private function providerName(string $alias, string $locale): string
-    {
-        $key = 'yiggle_hive.commerce.payment_provider.' . $alias;
-        $name = $this->translator->trans($key, [], self::DOMAIN, $locale);
-
-        return $name === $key ? ucfirst($alias) : $name;
     }
 
     /**
