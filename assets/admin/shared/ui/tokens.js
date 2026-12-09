@@ -32,3 +32,8 @@ export const space = { xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 };
 export const fontSize = { small: 12, body: 14, title: 16 };
 
 export const radius = { control: 3, panel: 8, pill: 10 };
+
+/** Read by screen readers, not shown: a heading or label the layout already makes clear to the eye. */
+export const visuallyHidden = {
+  position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0,
+};

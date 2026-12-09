@@ -7,7 +7,7 @@ import snackbarStore from 'sulu-admin-bundle/stores/snackbarStore';
 import { translate } from 'sulu-admin-bundle/utils';
 import { triggerBrowserDownload } from '../../shared/download';
 import { requestOpen } from '../../shared/sectionRequest';
-import { Badge, ConsequenceDialog, MoneyText, StatusBadge, color, fontSize, radius, space } from '../../shared/ui';
+import { Badge, ConsequenceDialog, MoneyText, StatusBadge, color, fontSize, radius, space, visuallyHidden } from '../../shared/ui';
 import ExportDialog from '../ExportDialog';
 import SubmissionDetail from '../SubmissionDetail';
 import { downloadExport, loadList, removeSubmission } from './inboxRequests';
@@ -55,7 +55,6 @@ const styles = {
   empty: { padding: space.l, display: 'grid', gap: space.m, justifyItems: 'start', color: color.muted },
   back: { marginBottom: space.l },
   error: { padding: space.l, color: color.error },
-  visuallyHidden: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
 };
 
 const notify = (type, text) => snackbarStore.add({ type, text }, 6000);
@@ -339,7 +338,7 @@ class InboxView extends React.Component {
 
     return h('section', { 'aria-label': t('list'), style: styles.column },
       h('div', { style: styles.head },
-        h('label', { htmlFor: 'fw-inbox-search', style: styles.visuallyHidden }, t('search')),
+        h('label', { htmlFor: 'fw-inbox-search', style: visuallyHidden }, t('search')),
         h(Input, {
           id: 'fw-inbox-search',
           icon: 'su-search',

@@ -5,7 +5,7 @@ import { Icon, Loader } from 'sulu-admin-bundle/components';
 import { withToolbar } from 'sulu-admin-bundle/containers';
 import { userStore } from 'sulu-admin-bundle/stores';
 import { translate } from 'sulu-admin-bundle/utils';
-import { color } from '../shared/ui/tokens';
+import { color, visuallyHidden } from '../shared/ui/tokens';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.processing.${key}`, parameters);
@@ -71,7 +71,6 @@ const styles = {
   thNumber: { textAlign: 'right' },
   td: { padding: '10px 16px', borderBottom: `1px solid ${color.surfaceSubtle}`, fontSize: 14, color: color.text },
   tdNumber: { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
-  visuallyHidden: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' },
   error: { padding: 16, borderRadius: 6, background: TONES.error.background, color: TONES.error.color },
 };
 
@@ -147,7 +146,7 @@ function ThroughputTable({ throughput }) {
       h(
         'tr',
         null,
-        h('th', { style: styles.th, scope: 'col' }, h('span', { style: styles.visuallyHidden }, t('throughput.title'))),
+        h('th', { style: styles.th, scope: 'col' }, h('span', { style: visuallyHidden }, t('throughput.title'))),
         h('th', { style: { ...styles.th, ...styles.thNumber }, scope: 'col' }, t('throughput.day')),
         h('th', { style: { ...styles.th, ...styles.thNumber }, scope: 'col' }, t('throughput.week'))
       )

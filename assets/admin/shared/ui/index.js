@@ -10,4 +10,4 @@ export { default as StatusBadge } from './StatusBadge';
 export { default as Switch } from './Switch';
 export { buttonAttributes } from './buttonAttributes';
 export { formatMoney } from './money';
-export { color, fontSize, radius, space } from './tokens';
+export { color, fontSize, radius, space, visuallyHidden } from './tokens';

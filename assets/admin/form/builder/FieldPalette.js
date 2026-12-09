@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Icon, Input } from 'sulu-admin-bundle/components';
 import { translate } from 'sulu-admin-bundle/utils';
 import { paletteGroups } from './builderState';
-import { color } from '../../shared/ui/tokens';
+import { color, visuallyHidden } from '../../shared/ui/tokens';
 
 /**
  * Grouped, searchable list of the field types an editor can add. Choosing a type calls `onSelect` with
@@ -21,7 +21,7 @@ export default function FieldPalette({ id, catalog, onSelect, onClose }) {
 
   return h('div', { role: 'group', 'aria-label': t('add_field'), onKeyDown: handleKeyDown, style: styles.panel },
     // Sulu's Input has no aria-label prop, so the search box gets a hidden label.
-    h('label', { htmlFor: `${id}-search`, style: styles.visuallyHidden }, t('search_field_types')),
+    h('label', { htmlFor: `${id}-search`, style: visuallyHidden }, t('search_field_types')),
     h(Input, {
       id: `${id}-search`,
       autoFocus: true,
@@ -58,5 +58,4 @@ const styles = {
   typeIcon: { flex: '0 0 auto', color: color.accentInk },
   typeTitle: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   empty: { margin: 0, padding: '12px 0', color: color.muted, textAlign: 'center' },
-  visuallyHidden: { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 },
 };

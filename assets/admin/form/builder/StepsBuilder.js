@@ -31,7 +31,7 @@ import { onSaveResult } from '../../shared/saveErrors';
 import { fieldTypeSchema } from './settingsGroups';
 import { uuidV7 } from './uuid';
 import { Badge, SectionHeader, buttonAttributes } from '../../shared/ui';
-import { color } from '../../shared/ui/tokens';
+import { color, visuallyHidden } from '../../shared/ui/tokens';
 
 const h = React.createElement;
 const t = (key, parameters) => translate(`yiggle_hive.form.builder.${key}`, parameters);
@@ -104,7 +104,6 @@ const styles = {
   problemLink: { display: 'inline-block', padding: '4px 0', textAlign: 'left' },
   problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? color.error : color.text }),
   dialogList: { margin: '8px 0 0', paddingLeft: 20, textAlign: 'left' },
-  visuallyHidden: { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 },
 };
 
 // Inline styles cannot express focus, hover, sticky-in-grid or narrow-screen rules; the host admin may also reset
@@ -743,7 +742,7 @@ class StepsBuilder extends React.Component {
     const { statuses } = this.analysisOf(builder.steps);
 
     return h('div', { className: 'fw-builder-tabbar' },
-      h('h3', { id: 'fw-builder-steps', style: styles.visuallyHidden }, t('steps')),
+      h('h3', { id: 'fw-builder-steps', style: visuallyHidden }, t('steps')),
       h('ol', { role: 'tablist', 'aria-labelledby': 'fw-builder-steps', className: 'fw-builder-tabs', onKeyDown: this.handleTabKeyDown },
         builder.steps.map((step, index) => {
           const selected = index === builder.selectedStep;
@@ -1256,7 +1255,7 @@ class StepsBuilder extends React.Component {
 
     return h('div', { className: 'fw-steps-builder', 'data-hive-screen': 'builder', style: styles.root, ref: (root) => { this.root = root; } },
       h('style', null, builderCss),
-      h('div', { role: 'status', style: styles.visuallyHidden }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
+      h('div', { role: 'status', style: visuallyHidden }, announcement ? h('span', { key: announcement.id }, announcement.text) : null),
       this.renderLiveForm(),
       this.renderProblems(builder, problems),
       h('div', { className: 'fw-builder-card' },
