@@ -1,7 +1,7 @@
 import React from 'react';
 import { observer } from 'mobx-react';
 import { computed, toJS } from 'mobx';
-import { Button, Dialog, Form, Icon, Input } from 'sulu-admin-bundle/components';
+import { Button, Dialog, DropdownButton, Form, Icon, Input } from 'sulu-admin-bundle/components';
 import { Renderer } from 'sulu-admin-bundle/containers';
 // Sulu does not re-export TextArea from its components index.
 import TextArea from 'sulu-admin-bundle/components/TextArea';
@@ -82,8 +82,6 @@ const styles = {
   },
   fieldIcon: { flex: '0 0 auto', color: color.muted },
   fieldToolbar: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', padding: '0 12px 10px 36px' },
-  moveLabel: { display: 'inline-flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', minWidth: 0, maxWidth: '100%', color: color.muted, fontSize: 12 },
-  moveSelect: { minWidth: 0, maxWidth: 'min(240px, 100%)',height: 36, padding: '0 6px', border: `1px solid ${color.border}`, borderRadius: 3, background: color.surface, font: 'inherit', fontSize: 12 },
   warning: { display: 'flex', gap: 12, alignItems: 'flex-start', margin: 8, padding: '10px 12px', border: `1px solid ${color.warningBorder}`, borderRadius: 3, background: color.warningSurface },
   warningIcon: { flex: '0 0 auto', color: color.warningText, paddingTop: 2 },
   warningText: { flex: '1 1 auto', minWidth: 0 },
@@ -107,10 +105,7 @@ const styles = {
   },
   problemsHint: { flex: '1 1 auto', color: color.muted, fontSize: 12, fontWeight: 400 },
   problemList: { listStyle: 'none', margin: 0, padding: '0 12px 10px 38px' },
-  problemLink: (server) => ({
-    padding: '4px 0', border: 0, background: 'transparent', color: server ? color.error : color.text, font: 'inherit',
-    textAlign: 'left', textDecoration: 'underline', cursor: 'pointer',
-  }),
+  problemLink: { display: 'inline-block', padding: '4px 0', textAlign: 'left' },
   problemText: (server) => ({ display: 'inline-block', padding: '4px 0', color: server ? color.error : color.text }),
   dialogList: { margin: '8px 0 0', paddingLeft: 20, textAlign: 'left' },
   visuallyHidden: { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 },
@@ -403,7 +398,8 @@ class StepsBuilder extends React.Component {
         return h('li', { key: `${problem.kind}-${problem.step}-${problem.field}-${problem.row}-${problem.option}-${index}` },
           problem.step === null
             ? h('span', { style: styles.problemText(server) }, text)
-            : h('button', { type: 'button', onClick: () => this.showProblem(problem), style: styles.problemLink(server) }, text));
+            : h('span', { style: styles.problemLink },
+              h(Button, { skin: 'link', icon: server ? 'su-exclamation-triangle' : undefined, onClick: () => this.showProblem(problem) }, text)));
       })) : null);
   }
 
@@ -571,7 +567,7 @@ class StepsBuilder extends React.Component {
     this.finish(next);
   };
 
-  // `focus` is the move button used ('up' or 'down'), 'select' for *Move to step*, or null for dragging.
+  // `focus` is the move button used ('up' or 'down'), 'menu' for *Move to step*, or null for dragging.
   handleFieldMove(from, to, focus = null) {
     const builder = this.builder;
     const next = moveField(builder, from, to);
@@ -584,7 +580,7 @@ class StepsBuilder extends React.Component {
     const count = fieldsOf(next.steps[at.step]).length;
     const key = fieldKeyAt(next.steps, at.step, at.field);
     let target = null;
-    if (focus === 'select') {
+    if (focus === 'menu') {
       target = focusId('field', key);
     } else if (focus !== null) {
       target = focusId(`field-${moveButtonAfter(focus, at.field, count)}`, key);
@@ -599,10 +595,8 @@ class StepsBuilder extends React.Component {
     this.setState({ moveWarning: show ? { ...warnings, label } : null });
   }
 
-  handleFieldMoveToStep(index, value) {
-    if (value !== '') {
-      this.handleFieldMove({ step: this.builder.selectedStep, field: index }, { step: Number(value) }, 'select');
-    }
+  handleFieldMoveToStep(index, step) {
+    this.handleFieldMove({ step: this.builder.selectedStep, field: index }, { step }, 'menu');
   }
 
   handleFieldDuplicate(index) {
@@ -949,22 +943,24 @@ class StepsBuilder extends React.Component {
 
   renderFieldActions(builder, index, label, key) {
     const from = { step: builder.selectedStep, field: index };
-    const selectId = `fw-builder-move-${index}`;
 
     return h('div', { role: 'toolbar', 'aria-label': t('field_actions', { label }), style: styles.fieldToolbar },
       builder.steps.length > 1
-        ? h('label', { htmlFor: selectId, style: styles.moveLabel }, t('move_to_step'),
-          h('select', { id: selectId, value: '', onChange: (event) => this.handleFieldMoveToStep(index, event.target.value), style: styles.moveSelect },
-            h('option', { value: '' }, t('choose_step')),
-            builder.steps.map((step, stepIndex) => {
-              if (stepIndex === builder.selectedStep) {
-                return null;
-              }
-              const allowed = canMoveField(builder.steps, from, stepIndex);
-              const title = `${stepIndex + 1}. ${stepTitle(step) || t('untitled_step')}`;
+        ? h(DropdownButton, { skin: 'link', icon: 'su-arrow-right', label: t('move_to_step') },
+          builder.steps.map((step, stepIndex) => {
+            if (stepIndex === builder.selectedStep) {
+              return false;
+            }
+            const allowed = canMoveField(builder.steps, from, stepIndex);
+            const title = `${stepIndex + 1}. ${stepTitle(step) || t('untitled_step')}`;
 
-              return h('option', { key: step?.id || stepIndex, value: stepIndex, disabled: !allowed }, allowed ? title : t('step_has_field_name', { title }));
-            })))
+            return h(DropdownButton.Item, {
+              key: step?.id || stepIndex,
+              value: stepIndex,
+              disabled: !allowed,
+              onClick: (target) => this.handleFieldMoveToStep(index, target),
+            }, allowed ? title : t('step_has_field_name', { title }));
+          }))
         : null,
       h(Button, { skin: 'link', icon: 'su-copy', onClick: () => this.handleFieldDuplicate(index) }, t('duplicate_field')),
       focusable(focusId('field-delete', key), h(Button, { skin: 'link', icon: 'su-trash-alt', onClick: () => this.setState({ deleteField: index }) }, t('delete_field'))),

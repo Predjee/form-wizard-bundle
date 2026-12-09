@@ -214,7 +214,6 @@ yiggle_hive:
       no_field_types_found: 'No field type matches your search.'
       field_actions: 'Actions for "{label}"'
       move_to_step: 'Move to step'
-      choose_step: 'Choose a step…'
       step_has_field_name: '{title} (already has a field with this name)'
       duplicate_field: Duplicate
       delete_field: Delete

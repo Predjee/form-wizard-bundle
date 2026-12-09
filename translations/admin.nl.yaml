@@ -214,7 +214,6 @@ yiggle_hive:
       no_field_types_found: 'Geen veldtype gevonden voor je zoekopdracht.'
       field_actions: 'Acties voor "{label}"'
       move_to_step: 'Verplaatsen naar stap'
-      choose_step: 'Kies een stap…'
       step_has_field_name: '{title} (heeft al een veld met deze naam)'
       duplicate_field: Dupliceren
       delete_field: Verwijderen
