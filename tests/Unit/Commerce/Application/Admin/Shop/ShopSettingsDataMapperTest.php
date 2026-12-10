@@ -31,6 +31,7 @@ final class ShopSettingsDataMapperTest extends TestCase
             'vatStatus' => ShopSettingsDataMapper::VAT_CHARGED,
             'checkVatNumbers' => true,
             'euThreshold' => ShopSettingsDataMapper::ABOVE_THRESHOLD,
+            'vatRegistrations' => ['GB', 'CH', 'GB'],
         ]);
 
         $read = $mapper->read($settings);
@@ -42,6 +43,23 @@ final class ShopSettingsDataMapperTest extends TestCase
         self::assertSame(ShopSettingsDataMapper::VAT_CHARGED, $read['vatStatus']);
         self::assertTrue($settings->checksVatNumbers());
         self::assertTrue($settings->isAboveEuThreshold());
+        self::assertSame(['CH', 'GB'], $read['vatRegistrations']);
+    }
+
+    public function testNoVatRegistrationsOutsideTheEuIsAnEmptyList(): void
+    {
+        $settings = new ShopSettings();
+        $mapper = new ShopSettingsDataMapper();
+        $mapper->apply($settings, [
+            'vatRegistrations' => ['NO'],
+        ]);
+
+        $mapper->apply($settings, [
+            'vatRegistrations' => null,
+        ]);
+
+        self::assertSame([], $mapper->read($settings)['vatRegistrations']);
+        self::assertNull($settings->values()['vatRegistrationsOutsideEu']);
     }
 
     public function testAMissingKeyKeepsWhatIsStored(): void
@@ -95,6 +113,15 @@ final class ShopSettingsDataMapperTest extends TestCase
         yield 'a threshold answer that is no choice' => [[
             'euThreshold' => 'maybe',
         ], 'euThreshold'];
+        yield 'a VAT registration in a country without bundled rates' => [[
+            'vatRegistrations' => ['US'],
+        ], 'vatRegistrations'];
+        yield 'a VAT registration in an EU country' => [[
+            'vatRegistrations' => ['DE'],
+        ], 'vatRegistrations'];
+        yield 'VAT registrations that are no list' => [[
+            'vatRegistrations' => 'GB',
+        ], 'vatRegistrations'];
     }
 
     /**

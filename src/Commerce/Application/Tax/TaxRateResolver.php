@@ -20,7 +20,8 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  *   reverse charged, a business outside the EU pays none;
  * - goods sent and digital services: a customer outside the EU pays none, an EU business with a valid VAT number is
  *   reverse charged, an EU consumer abroad pays their country's rate when the seller is above the EU threshold and
- *   the seller's below it;
+ *   the seller's below it; a consumer outside the EU buying something digital pays their country's rate when the
+ *   seller is registered there, a business too;
  * - an event attended online: the same, but an EU consumer abroad always pays their country's rate, as no threshold
  *   applies to it.
  *
@@ -58,7 +59,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
                 default => $this->atRateOf($seller, $question, TaxScheme::Domestic),
             },
             SupplyKind::GoodsSent, SupplyKind::Digital, SupplyKind::VirtualEvent => match (true) {
-                ! $customerInEu => $this->decision($question, 0, $customer, TaxScheme::OutsideEu),
+                ! $customerInEu => $this->outsideEu($customer, $question),
                 $validBusiness => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
                 $question->supplyKind !== SupplyKind::VirtualEvent && ! $question->sellerAboveEuThreshold => $this->atRateOf($seller, $question, TaxScheme::Domestic),
                 default => $this->atRateOf($customer, $question, TaxScheme::OtherEuCountry)
@@ -109,6 +110,33 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
         ]);
 
         return $this->decision($question, 0, $country, $scheme);
+    }
+
+    /**
+     * No VAT, unless the seller is registered for VAT in the customer's country and it taxes what is sold. VAT numbers
+     * outside the EU cannot be checked, so a business there pays it as a consumer does.
+     */
+    private function outsideEu(string $customer, TaxQuestion $question): TaxDecision
+    {
+        $registered = \in_array($question->supplyKind, SupplyKind::taxedWhereRegisteredOutsideEu(), true)
+            && \in_array($customer, $question->sellerRegisteredOutsideEu, true);
+        if (! $registered) {
+            return $this->decision($question, 0, $customer, TaxScheme::OutsideEu);
+        }
+
+        $decision = $this->atRateOf($customer, $question, TaxScheme::RegisteredOutsideEu);
+        if ($decision !== null) {
+            return $decision;
+        }
+
+        // An error: the seller owes this country's VAT, so every such sale is undercharged.
+        $this->logger->error('No {category} VAT rate for {country} on {date}, where the seller is registered; 0% applies.', [
+            'category' => $question->category->value,
+            'country' => $customer,
+            'date' => $question->date->format('Y-m-d'),
+        ]);
+
+        return $this->decision($question, 0, $customer, TaxScheme::OutsideEu);
     }
 
     private function fallBackToSeller(string $customer, TaxQuestion $question): TaxDecision

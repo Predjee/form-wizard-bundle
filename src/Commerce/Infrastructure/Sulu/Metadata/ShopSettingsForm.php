@@ -8,6 +8,7 @@ use Yiggle\Hive\Commerce\Application\Admin\CommerceAdminKeys;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsDataMapper;
 use Yiggle\Hive\Commerce\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
@@ -76,6 +77,10 @@ final readonly class ShopSettingsForm implements AdminFormInterface
                 ShopSettingsDataMapper::BELOW_THRESHOLD => self::LABEL . 'vat.eu_threshold_below',
                 ShopSettingsDataMapper::ABOVE_THRESHOLD => self::LABEL . 'vat.eu_threshold_above',
             ]);
+        $vat->select('vatRegistrations', self::LABEL . 'vat.registrations_outside_eu')
+            ->help(self::LABEL . 'vat.registrations_outside_eu_info')
+            ->visibleIf(\sprintf('vatStatus == "%s" && sellsWhereRegisteredOutsideEu == true', ShopSettingsDataMapper::VAT_CHARGED))
+            ->choicesFrom(NonEuVatCountryValuesProvider::class);
         $vat->checkbox('checkVatNumbers', self::LABEL . 'vat.check_vat_numbers')
             ->help(self::LABEL . 'vat.check_vat_numbers_info')
             ->visibleIf(\sprintf('vatStatus == "%s"', ShopSettingsDataMapper::VAT_CHARGED));

@@ -70,6 +70,17 @@ pays the VAT of their own country. The bundle does not count your sales, which m
 never use the threshold: a consumer abroad always pays their own country's VAT. Until you answer, you count as below the threshold, and the overview of
 such a form reminds you. A change is listed on the *Activity* tab and reported to the invoice address.
 
+### Selling something digital outside the EU
+
+Once a form sells something digital to customers in other countries, the VAT section also asks *Countries outside the
+EU where you are registered for VAT*: the United Kingdom, Norway or Switzerland. These countries tax digital services
+to their consumers themselves: the United Kingdom from your first sale, Norway from NOK 50,000 a year, Switzerland from
+CHF 100,000 a year of turnover worldwide. Choose a country only once you are registered there. A customer who gives
+that country as their billing country then pays its VAT, for example "VAT 20% (United Kingdom)"; a business too, as the
+bundle cannot check VAT numbers outside the EU. Leave it empty and customers there pay no VAT. Products you send and
+online events are not taxed there by the bundle. A change is listed on the *Activity* tab and reported to the invoice
+address.
+
 ### Checking against the official rates
 
 With `commerce.tax_rate_check.enabled` on (see [Configuration](configuration.md)), the bundle compares your rates

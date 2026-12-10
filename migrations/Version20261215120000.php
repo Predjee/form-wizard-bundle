@@ -19,9 +19,9 @@ use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
  *
  * - Roles get the permissions per task they had through the forms and submissions permissions.
  * - The sent-mail log claims a notification before sending, and logs the admin mail on its own.
- * - Commerce: discount code series, orders with stored lines and a tax decision per line, tax rates, shop settings,
- *   who buys and where, the VAT number check, invoices, refunds and reservations; existing price fields get tax
- *   categories instead of Dutch rates.
+ * - Commerce: discount code series, orders with stored lines and a tax decision per line, tax rates, shop settings
+ *   with VAT registrations outside the EU, who buys and where, the VAT number check, invoices, refunds and
+ *   reservations; existing price fields get tax categories instead of Dutch rates.
  * - Form kinds and the items order lines reserve.
  * - Every `fw_*` table becomes `hive_*` with its keys, and the Sulu rows that name the bundle follow.
  *
@@ -480,6 +480,16 @@ final class Version20261215120000 extends AbstractMigration
     /**
      * @var array<non-empty-string, ColumnSpec>
      */
+    private const array VAT_REGISTRATION_SHOP_COLUMNS = [
+        'vat_registrations_outside_eu' => [
+            Types::JSON, [
+                'notnull' => false,
+            ]],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
     private const array VAT_CHECK_ORDER_COLUMNS = [
         'customer_vat_number_check' => [
             Types::STRING, [
@@ -807,11 +817,11 @@ final class Version20261215120000 extends AbstractMigration
     public function up(Schema $schema): void
     {
         if ($schema->hasTable('hive_forms')) {
-            // A database that ran an earlier 0.6 build only needs the steps added since: payment modes, supply kinds and
-            // the findings of the official rate check.
+            // A database that ran an earlier 0.6 build only needs the steps added since: payment modes, supply kinds,
+            // the findings of the official rate check and VAT registrations outside the EU.
             $movedModes = $this->paymentModes('hive_form_payment_settings');
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
-            $complete = $this->taxRateFindings($withSupplyKinds, 'hive_');
+            $complete = $this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_');
             $this->skipIf(! $movedModes && $complete === $schema, 'The database is already on 0.6.');
 
             return;
@@ -834,6 +844,7 @@ final class Version20261215120000 extends AbstractMigration
             $this->orderLineItems(...),
             fn (Schema $schema): Schema => $this->supplyKinds($schema, 'fw_'),
             fn (Schema $schema): Schema => $this->taxRateFindings($schema, 'fw_'),
+            fn (Schema $schema): Schema => $this->vatRegistrationsOutsideEu($schema, 'fw_'),
         ] as $step) {
             $schema = $step($schema);
         }
@@ -1081,6 +1092,20 @@ final class Version20261215120000 extends AbstractMigration
             ],
             $this->tableOptions($schema->getTable($prefix . 'tax_rates')),
         ));
+    }
+
+    /**
+     * Existing shops are registered nowhere outside the EU.
+     *
+     * @param 'fw_'|'hive_' $prefix
+     */
+    private function vatRegistrationsOutsideEu(Schema $schema, string $prefix): Schema
+    {
+        if ($schema->getTable($prefix . 'shop_settings')->hasColumn('vat_registrations_outside_eu')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withColumns($schema, $prefix . 'shop_settings', self::VAT_REGISTRATION_SHOP_COLUMNS));
     }
 
     /**

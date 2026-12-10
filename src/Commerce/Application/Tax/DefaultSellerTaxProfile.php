@@ -28,4 +28,10 @@ final readonly class DefaultSellerTaxProfile implements SellerTaxProfileInterfac
     {
         return false;
     }
+
+    #[\Override]
+    public function registeredOutsideEu(): array
+    {
+        return [];
+    }
 }

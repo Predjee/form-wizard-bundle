@@ -9,6 +9,7 @@ use Yiggle\Hive\Commerce\Application\Payment\AsPaymentProvider;
 use Yiggle\Hive\Commerce\Application\Tax\VatNumberRegistryInterface;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Metadata\ShopSettingsForm;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview\PaymentWarnings;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Overview\ShopSetupWarnings;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
@@ -96,6 +97,9 @@ return static function (ContainerConfigurator $container): void {
     $services->set(ShopSettingsForm::class)
         ->tag(AdminFormInterface::TAG);
     $services->set(SellerCountryValuesProvider::class)
+        ->autowire()
+        ->public();
+    $services->set(NonEuVatCountryValuesProvider::class)
         ->autowire()
         ->public();
     $services->set(PaymentProviderValuesProvider::class)

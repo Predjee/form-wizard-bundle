@@ -13,6 +13,7 @@ use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 
 /**
  * Reads the customer's tax profile from the answers of the fields with a role, within what the form's
@@ -28,6 +29,7 @@ final readonly class CustomerTaxProfileReader
 
     public function __construct(
         private ?VatNumberVerifier $verifier = null,
+        private SellerTaxProfileInterface $seller = new DefaultSellerTaxProfile(),
     ) {
     }
 
@@ -46,7 +48,7 @@ final readonly class CustomerTaxProfileReader
             Buyers::ConsumersAndBusinesses => $companyName !== null || $vatNumber !== null,
         };
 
-        $country = $this->country($settings->getSalesRegion(), $answers[FieldRole::BillingCountry->value] ?? null);
+        $country = $this->country($settings, $answers[FieldRole::BillingCountry->value] ?? null);
         $check = VatNumberCheck::FormatOnly;
         // Where a VAT number cannot change the VAT it only goes on the invoice, so the register is not asked.
         $changesVat = $settings->getSupplyKind()->dependsOnVatNumber();
@@ -93,16 +95,22 @@ final readonly class CustomerTaxProfileReader
     }
 
     /**
-     * Only an EU country counts when the form sells in the EU: any other answer falls back to the seller's country,
-     * so picking a far-away country never removes the VAT.
+     * Only an EU country counts when the form sells in the EU, or one outside it where the seller charges VAT on what
+     * the form sells: any other answer falls back to the seller's country, so picking a far-away country never removes
+     * the VAT.
      */
-    private function country(SalesRegion $region, mixed $answer): ?string
+    private function country(PaymentSettings $settings, mixed $answer): ?string
     {
-        if ($region !== SalesRegion::EuropeanUnion || ! \is_string($answer)) {
+        if ($settings->getSalesRegion() !== SalesRegion::EuropeanUnion || ! \is_string($answer)) {
             return null;
         }
+        if (EuMemberStates::contains($answer)) {
+            return $answer;
+        }
 
-        return EuMemberStates::contains($answer) ? $answer : null;
+        $taxedWhereRegistered = \in_array($settings->getSupplyKind(), SupplyKind::taxedWhereRegisteredOutsideEu(), true);
+
+        return $taxedWhereRegistered && \in_array($answer, $this->seller->registeredOutsideEu(), true) ? $answer : null;
     }
 
     private function companyName(mixed $answer): ?string

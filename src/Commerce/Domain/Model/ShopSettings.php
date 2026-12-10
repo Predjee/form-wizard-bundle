@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Commerce\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Yiggle\Hive\Commerce\Domain\Shop\Iban;
 use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Commerce\Domain\Shop\NonEuVatCountry;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
@@ -66,6 +67,12 @@ class ShopSettings
 
     #[ORM\Column(name: 'above_eu_threshold', type: 'boolean', nullable: true)]
     private ?bool $aboveEuThreshold = null;
+
+    /**
+     * @var list<string>|null
+     */
+    #[ORM\Column(name: 'vat_registrations_outside_eu', type: 'json', nullable: true)]
+    private ?array $vatRegistrationsOutsideEu = null;
 
     #[ORM\Column(name: 'invoice_prefix', type: 'string', length: 12)]
     private string $invoicePrefix = '';
@@ -229,6 +236,27 @@ class ShopSettings
         $this->aboveEuThreshold = $aboveEuThreshold;
     }
 
+    /**
+     * The countries outside the EU where the seller is registered for VAT and charges it to their consumers.
+     *
+     * @return list<string>
+     */
+    public function getVatRegistrationsOutsideEu(): array
+    {
+        return $this->vatRegistrationsOutsideEu ?? [];
+    }
+
+    /**
+     * @param list<NonEuVatCountry> $countries
+     */
+    public function changeVatRegistrationsOutsideEu(array $countries): void
+    {
+        $codes = array_values(array_unique(array_map(static fn (NonEuVatCountry $country): string => $country->value, $countries)));
+        sort($codes);
+
+        $this->vatRegistrationsOutsideEu = $codes === [] ? null : $codes;
+    }
+
     public function getInvoiceNumberFormat(): InvoiceNumberFormat
     {
         return new InvoiceNumberFormat($this->invoicePrefix, $this->invoiceNumberWithYear, $this->invoiceNumberDigits);
@@ -272,6 +300,7 @@ class ShopSettings
             'chargesVat' => $this->chargesVat,
             'checkVatNumbers' => $this->checkVatNumbers,
             'aboveEuThreshold' => $this->aboveEuThreshold,
+            'vatRegistrationsOutsideEu' => $this->vatRegistrationsOutsideEu === null ? null : implode(', ', $this->vatRegistrationsOutsideEu),
             'invoicePrefix' => $this->invoicePrefix,
             'invoiceNumberWithYear' => $this->invoiceNumberWithYear,
             'invoiceNumberDigits' => $this->invoiceNumberDigits,

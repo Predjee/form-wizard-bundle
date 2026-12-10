@@ -51,6 +51,7 @@ final readonly class LineVat
             validVatNumber: $buyer->customer->hasValidVatNumber(),
             supplyKind: $itemSupplyKind ?? $buyer->supplyKind,
             sellerAboveEuThreshold: $this->seller->isAboveEuThreshold(),
+            sellerRegisteredOutsideEu: $this->seller->registeredOutsideEu(),
         ));
         $part = VatPart::forLine($decision, $cents, $includesVat);
 

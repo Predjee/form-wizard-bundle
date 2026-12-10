@@ -8,10 +8,14 @@ use Yiggle\Hive\Commerce\Application\Tax\SellerTaxProfileInterface;
 
 final readonly class FixedSellerTaxProfile implements SellerTaxProfileInterface
 {
+    /**
+     * @param list<string> $registeredOutsideEu
+     */
     public function __construct(
         private string $country = 'NL',
         private bool $chargesVat = true,
         private bool $aboveEuThreshold = false,
+        private array $registeredOutsideEu = [],
     ) {
     }
 
@@ -31,5 +35,11 @@ final readonly class FixedSellerTaxProfile implements SellerTaxProfileInterface
     public function isAboveEuThreshold(): bool
     {
         return $this->aboveEuThreshold;
+    }
+
+    #[\Override]
+    public function registeredOutsideEu(): array
+    {
+        return $this->registeredOutsideEu;
     }
 }

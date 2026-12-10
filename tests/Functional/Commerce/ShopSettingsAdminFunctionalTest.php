@@ -16,6 +16,7 @@ use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
 use Yiggle\Hive\Form\Domain\Model\WizardForm;
@@ -90,6 +91,31 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         self::assertSame('above', $this->json()['euThreshold']);
         self::assertTrue($this->seller()->isAboveEuThreshold());
         self::assertSame([], $this->thresholdIssues($settings->getSettings()));
+    }
+
+    public function testVatRegistrationsOutsideTheEuAreAskedOnceAFormSellsSomethingDigitalAbroad(): void
+    {
+        $form = new WizardForm('downloads');
+        $form->setTitle('Downloads');
+        $this->em->persist($form);
+        $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00')->withSupplyKind(SupplyKind::Digital));
+        $this->em->persist($settings);
+        $this->em->flush();
+
+        $this->send('GET', self::URI);
+        self::assertSame([false, []], [$this->json()['sellsWhereRegisteredOutsideEu'], $this->json()['vatRegistrations']]);
+
+        $settings->change($settings->getSettings()->withSalesRegion(SalesRegion::EuropeanUnion));
+        $this->em->flush();
+        $this->send('GET', self::URI);
+        self::assertTrue($this->json()['sellsWhereRegisteredOutsideEu']);
+
+        $this->send('PUT', self::URI, [
+            'vatRegistrations' => ['NO', 'GB'],
+        ]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(['GB', 'NO'], $this->json()['vatRegistrations']);
+        self::assertSame(['GB', 'NO'], $this->seller()->registeredOutsideEu());
     }
 
     public function testSavingStoresTheSettingsAndTheSellerFollows(): void

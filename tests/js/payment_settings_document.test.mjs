@@ -65,9 +65,10 @@ test('a VAT number is only needed where what is sold lets it change the VAT', ()
   assert.equal(customersNotes({ pricedFields: true, supplyKind: 'admission', buyers: 'businesses' }).buyers.key, 'yiggle_hive.commerce.customers.vat_number_invoice_only');
   assert.deepEqual(customersNotes({ pricedFields: true, supplyKind: 'service', buyers: 'businesses' }), {});
   assert.deepEqual(customersNotes({ pricedFields: true, supplyKind: 'admission', buyers: 'consumers' }), {});
-  for (const supplyKind of ['goods_sent', 'digital', 'virtual_event']) {
+  for (const supplyKind of ['goods_sent', 'virtual_event']) {
     assert.equal(customersNotes({ pricedFields: true, supplyKind, buyers: 'consumers', salesRegion: 'eu' }).salesRegion.key, 'yiggle_hive.commerce.customers.outside_eu_untaxed', supplyKind);
   }
+  assert.equal(customersNotes({ pricedFields: true, supplyKind: 'digital', buyers: 'consumers', salesRegion: 'eu' }).salesRegion.key, 'yiggle_hive.commerce.customers.outside_eu_registration');
   for (const supplyKind of ['admission', 'service', 'goods_collected']) {
     assert.equal(customersNotes({ pricedFields: true, supplyKind, buyers: 'consumers', salesRegion: 'eu' }).salesRegion, undefined, supplyKind);
   }

@@ -98,7 +98,7 @@
                                 {{ 'yiggle_hive.form.order_summary.vat_reverse_charge'|trans }}
                             {%- elseif vat.rate.exempt -%}
                                 {{ 'yiggle_hive.form.receipt.vat_exempt'|trans }}
-                            {%- elseif scheme == 'other_eu_country' -%}
+                            {%- elseif vat.rate.scheme.namesCountry -%}
                                 {{ 'yiggle_hive.form.order_summary.vat_rate_country'|trans({'%rate%': vat.rate.percentage, '%country%': vat.rate.country|country_name(locale)}) }}
                             {%- else -%}
                                 {{ 'yiggle_hive.form.receipt.vat_rate'|trans({'%rate%': vat.rate.percentage}) }}

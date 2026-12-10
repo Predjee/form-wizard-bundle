@@ -163,6 +163,7 @@ final class MySqlMigrationTest extends TestCase
         }
         // The build before the threshold question stored "below" for every shop.
         $this->connection->executeStatement('ALTER TABLE hive_shop_settings MODIFY above_eu_threshold TINYINT(1) DEFAULT 0 NOT NULL');
+        $this->connection->executeStatement('ALTER TABLE hive_shop_settings DROP COLUMN vat_registrations_outside_eu');
         $this->connection->insert('hive_shop_settings', [
             'id' => 1,
             'country' => 'NL',
@@ -187,6 +188,7 @@ final class MySqlMigrationTest extends TestCase
         $after = MigrationDatabase::rows($this->connection, $tables);
         self::assertSame(['admission'], array_values(array_unique(array_column($after['hive_form_payment_settings'], 'supply_kind'))));
         self::assertSame([null], array_column($after['hive_shop_settings'], 'above_eu_threshold'), 'An unanswered threshold is asked again.');
+        self::assertSame([null], array_column($after['hive_shop_settings'], 'vat_registrations_outside_eu'), 'An existing shop is registered nowhere outside the EU.');
         unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings'], $before['hive_shop_settings'], $after['hive_shop_settings']);
         self::assertSame($before, $after);
         self::assertSame([], $this->schemaDiff());

@@ -25,4 +25,15 @@ enum TaxScheme: string
 
     /** A customer outside the EU. */
     case OutsideEu = 'outside_eu';
+
+    /** A consumer outside the EU in a country where the seller is registered for VAT, at that country's rate. */
+    case RegisteredOutsideEu = 'registered_non_eu';
+
+    /**
+     * Whether the rate is another country's than the seller's, so a VAT line names that country.
+     */
+    public function namesCountry(): bool
+    {
+        return $this === self::OtherEuCountry || $this === self::RegisteredOutsideEu;
+    }
 }

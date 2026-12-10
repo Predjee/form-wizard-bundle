@@ -24,14 +24,6 @@ final readonly class SellerCountryValuesProvider
      */
     public function getValues(): array
     {
-        $locale = $this->translator->getLocale();
-        $values = array_map(static fn (string $country): array => [
-            'name' => $country,
-            'title' => \Locale::getDisplayRegion('-' . $country, $locale),
-        ], VatNumber::countries());
-        $collator = new \Collator($locale);
-        usort($values, static fn (array $a, array $b): int => (int) $collator->compare($a['title'], $b['title']));
-
-        return $values;
+        return CountryChoices::byName(VatNumber::countries(), $this->translator->getLocale());
     }
 }

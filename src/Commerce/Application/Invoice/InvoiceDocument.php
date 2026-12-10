@@ -80,10 +80,12 @@ final readonly class InvoiceDocument
      */
     private function vatLabel(array $row, string $locale): string
     {
-        return match (TaxScheme::tryFrom($row['scheme'])) {
-            TaxScheme::ReverseCharge => $this->translator->trans('yiggle_hive.form.order_summary.vat_reverse_charge', [], self::DOMAIN, $locale),
-            TaxScheme::Exempt => $this->translator->trans('yiggle_hive.form.receipt.vat_exempt', [], self::DOMAIN, $locale),
-            TaxScheme::OtherEuCountry => $this->translator->trans('yiggle_hive.form.order_summary.vat_rate_country', [
+        $scheme = TaxScheme::tryFrom($row['scheme']);
+
+        return match (true) {
+            $scheme === TaxScheme::ReverseCharge => $this->translator->trans('yiggle_hive.form.order_summary.vat_reverse_charge', [], self::DOMAIN, $locale),
+            $scheme === TaxScheme::Exempt => $this->translator->trans('yiggle_hive.form.receipt.vat_exempt', [], self::DOMAIN, $locale),
+            $scheme?->namesCountry() === true => $this->translator->trans('yiggle_hive.form.order_summary.vat_rate_country', [
                 '%rate%' => $this->percentage($row['rateBasisPoints']),
                 '%country%' => $this->country($row['country'], $locale),
             ], self::DOMAIN, $locale),

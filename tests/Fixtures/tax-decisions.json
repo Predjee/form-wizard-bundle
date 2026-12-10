@@ -1590,6 +1590,268 @@
         "rate": 0,
         "country": "US"
       }
+    },
+    {
+      "case": "Registered in GB: GB consumer of something digital pays GB VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "registered_non_eu",
+        "rate": 2000,
+        "country": "GB"
+      }
+    },
+    {
+      "case": "Registered in NO: NO consumer pays the Norwegian reduced rate",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "NO",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "reduced",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "registered_non_eu",
+        "rate": 1500,
+        "country": "NO"
+      }
+    },
+    {
+      "case": "Registered in CH: CH consumer pays the Swiss rate of 2026",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "CH",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "registered_non_eu",
+        "rate": 810,
+        "country": "CH"
+      }
+    },
+    {
+      "case": "Registered in CH: CH consumer pays the Swiss rate of 2023",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "CH",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2023-12-31",
+      "expect": {
+        "scheme": "registered_non_eu",
+        "rate": 770,
+        "country": "CH"
+      }
+    },
+    {
+      "case": "Registered in GB: a GB business without a checkable number pays GB VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": true,
+      "validVatNumber": true,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "registered_non_eu",
+        "rate": 2000,
+        "country": "GB"
+      }
+    },
+    {
+      "case": "Registered in GB: zero rate stays zero",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "zero",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "registered_non_eu",
+        "rate": 0,
+        "country": "GB"
+      }
+    },
+    {
+      "case": "Registered in GB: an exempt price stays exempt",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "exempt",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "exempt",
+        "rate": 0,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Registered in NO only: GB consumer pays no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "NO"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "GB"
+      }
+    },
+    {
+      "case": "Registered in GB: US consumer pays no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "US",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "US"
+      }
+    },
+    {
+      "case": "Registered in GB: goods sent to a GB consumer carry no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "GB"
+      }
+    },
+    {
+      "case": "Registered in GB: an online event for a GB consumer carries no VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "virtual_event",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "outside_eu",
+        "rate": 0,
+        "country": "GB"
+      }
+    },
+    {
+      "case": "Registered in GB: a service to a GB consumer carries NL VAT",
+      "seller": "NL",
+      "sellerChargesVat": true,
+      "customer": "GB",
+      "business": false,
+      "validVatNumber": false,
+      "supplyKind": "service",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB",
+        "NO",
+        "CH"
+      ],
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
     }
   ],
   "profileCases": [
@@ -1918,6 +2180,92 @@
         "scheme": "reverse_charge",
         "rate": 0,
         "country": "GR"
+      }
+    },
+    {
+      "case": "Digital, registered in GB: a GB customer pays GB VAT",
+      "buyers": "consumers",
+      "salesRegion": "eu",
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB"
+      ],
+      "answers": {
+        "country": "GB",
+        "companyName": null,
+        "vatNumber": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "registered_non_eu",
+        "rate": 2000,
+        "country": "GB"
+      }
+    },
+    {
+      "case": "Digital, not registered in GB: a GB customer falls back to the own country",
+      "buyers": "consumers",
+      "salesRegion": "eu",
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [],
+      "answers": {
+        "country": "GB",
+        "companyName": null,
+        "vatNumber": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Goods sent, registered in GB: a GB customer falls back to the own country",
+      "buyers": "consumers",
+      "salesRegion": "eu",
+      "supplyKind": "goods_sent",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB"
+      ],
+      "answers": {
+        "country": "GB",
+        "companyName": null,
+        "vatNumber": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
+      }
+    },
+    {
+      "case": "Digital for the own country only, registered in GB: the country answer is ignored",
+      "buyers": "consumers",
+      "salesRegion": "home_country",
+      "supplyKind": "digital",
+      "sellerAboveEuThreshold": false,
+      "sellerRegisteredOutsideEu": [
+        "GB"
+      ],
+      "answers": {
+        "country": "GB",
+        "companyName": null,
+        "vatNumber": null
+      },
+      "category": "standard",
+      "date": "2026-12-04",
+      "expect": {
+        "scheme": "domestic",
+        "rate": 2100,
+        "country": "NL"
       }
     }
   ]

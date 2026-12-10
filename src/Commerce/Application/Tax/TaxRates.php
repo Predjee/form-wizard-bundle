@@ -20,9 +20,13 @@ final class TaxRates implements ResetInterface
 {
     public const string BUNDLED_SOURCE = 'European Commission, Taxes in Europe Database';
 
+    public const string OUTSIDE_EU_SOURCE = 'HM Revenue & Customs, Norwegian Tax Administration, Swiss Federal Tax Administration';
+
     public const string ADMINISTRATOR_SOURCE = 'administrator';
 
     private const string BUNDLED_FILE = __DIR__ . '/../../../../config/tax/rates.php';
+
+    private const string OUTSIDE_EU_FILE = __DIR__ . '/../../../../config/tax/rates-outside-eu.php';
 
     /**
      * @var array<string, list<ScheduledTaxRate>>|null
@@ -30,7 +34,7 @@ final class TaxRates implements ResetInterface
     private ?array $schedules = null;
 
     /**
-     * @param BundledRates|null $bundled null reads the data shipped with the bundle
+     * @param BundledRates|null $bundled null reads the data shipped with the bundle, for the EU and outside it
      */
     public function __construct(
         private readonly ?TaxRateEntryRepositoryInterface $entries = null,
@@ -80,10 +84,20 @@ final class TaxRates implements ResetInterface
         }
 
         $schedules = [];
-        foreach ($this->bundled ?? self::bundledRates() as $country => $categories) {
-            foreach ($categories as $category => $rates) {
-                foreach ($rates as $rate) {
-                    $schedules[$country . '|' . $category][] = new ScheduledTaxRate($rate['rate'], new \DateTimeImmutable($rate['since']), self::BUNDLED_SOURCE);
+        $bundled = $this->bundled === null
+            ? [
+                self::BUNDLED_SOURCE => self::read(self::BUNDLED_FILE),
+                self::OUTSIDE_EU_SOURCE => self::read(self::OUTSIDE_EU_FILE),
+            ]
+            : [
+                self::BUNDLED_SOURCE => $this->bundled,
+            ];
+        foreach ($bundled as $source => $countries) {
+            foreach ($countries as $country => $categories) {
+                foreach ($categories as $category => $rates) {
+                    foreach ($rates as $rate) {
+                        $schedules[$country . '|' . $category][] = new ScheduledTaxRate($rate['rate'], new \DateTimeImmutable($rate['since']), $source);
+                    }
                 }
             }
         }
@@ -106,8 +120,8 @@ final class TaxRates implements ResetInterface
     /**
      * @return BundledRates
      */
-    private static function bundledRates(): array
+    private static function read(string $file): array
     {
-        return require self::BUNDLED_FILE;
+        return require $file;
     }
 }

@@ -29,12 +29,15 @@ While the price is calculated, the resolver turns the category into a decision:
 |---|---|---|---|
 | `admission`, `goods_collected` | `domestic`, seller's rate | `domestic`, seller's rate | `domestic`, seller's rate |
 | `service` | `domestic`, seller's rate | `reverse_charge`, 0% | consumer `domestic`, business `outside_eu` 0% |
-| `goods_sent`, `digital` | above the EU threshold `other_eu_country`, their rate; below it `domestic` | `reverse_charge`, 0% | `outside_eu`, 0% |
+| `goods_sent` | above the EU threshold `other_eu_country`, their rate; below it `domestic` | `reverse_charge`, 0% | `outside_eu`, 0% |
+| `digital` | above the EU threshold `other_eu_country`, their rate; below it `domestic` | `reverse_charge`, 0% | where the seller is registered `registered_non_eu`, their rate; elsewhere `outside_eu`, 0% |
 | `virtual_event` | `other_eu_country`, their rate, no threshold | `reverse_charge`, 0% | `outside_eu`, 0% |
 
 The EU threshold is the seller's answer in the shop settings (`SellerTaxProfileInterface::isAboveEuThreshold()`): more
 than EUR 10,000 a year in goods sent and digital services to consumers in other EU countries, or registered for OSS.
-The bundle does not count it. Admission to an event abroad, catering, passenger transport, services related to land
+The bundle does not count it. The countries outside the EU where the seller is registered for VAT come from
+`SellerTaxProfileInterface::registeredOutsideEu()` (ADR 028); a consumer or business there buying something digital
+pays that country's rate, and a registered country without a rate logs an error and charges 0%. Admission to an event abroad, catering, passenger transport, services related to land
 and margin schemes are not covered; replace the resolver for those.
 
 A customer country that is not a two-letter code, or an EU country without a rate for the category, falls back to the
@@ -47,6 +50,7 @@ The rounding is the same for every decision: per line, half up to whole cents.
 
 - **Bundled rates** in `config/tax/rates.php`: every EU member state, each category with the date it applies from, kept
   current by bundle releases. `reduced` is a country's higher reduced rate, `reduced_2` its lower one.
+  `config/tax/rates-outside-eu.php` holds the United Kingdom, Norway and Switzerland in the same shape.
 - **Administrator rates** in `hive_tax_rates`: a rate with a start date from today on, added in the shop settings. They
   are never changed, and once in force never deleted; a correction is a new entry. An entry that has not started yet
   may be removed.

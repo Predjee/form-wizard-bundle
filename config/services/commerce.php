@@ -66,6 +66,7 @@ use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\Hive\Commerce\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Commerce\Infrastructure\Scheduler\TaxRateCheckTasks;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Activity\SuluCommerceActivityLog;
+use Yiggle\Hive\Commerce\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\PaymentProviderValuesProvider;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
 use Yiggle\Hive\Commerce\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
@@ -252,6 +253,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
         $services->get(PaymentProviderValuesProvider::class)->public();
         $services->get(SellerCountryValuesProvider::class)->public();
+        $services->get(NonEuVatCountryValuesProvider::class)->public();
     }
 
     $providers = $container->services();

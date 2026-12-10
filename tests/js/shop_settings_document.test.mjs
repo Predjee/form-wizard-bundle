@@ -49,6 +49,14 @@ test('a changed sensitive setting says who is told', () => {
   assert.equal(nobody.vatStatus.tone, 'attention');
 });
 
+test('VAT registrations outside the EU change by their countries, not their order', () => {
+  const saved = { ...complete, vatRegistrations: ['CH', 'GB'] };
+
+  assert.deepEqual(changeNotes({ ...saved, vatRegistrations: ['GB', 'CH'] }, saved), {});
+  assert.deepEqual(changeNotes({ ...complete, vatRegistrations: [] }, complete), {});
+  assert.deepEqual(Object.keys(changeNotes({ ...saved, vatRegistrations: ['GB'] }, saved)), ['vatRegistrations']);
+});
+
 test('notes stay in the section that holds the setting', () => {
   const business = { fields: [{ name: 'iban' }] };
   const notes = SHOP_SETTINGS_EXTENSIONS.business.notes({ ...complete, iban: 'X', vatStatus: 'not_charged' }, new Date(), business, complete);

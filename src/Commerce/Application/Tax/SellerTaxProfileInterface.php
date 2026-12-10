@@ -24,4 +24,12 @@ interface SellerTaxProfileInterface
      * countries, or registered for OSS: those consumers then pay their own country's VAT.
      */
     public function isAboveEuThreshold(): bool;
+
+    /**
+     * The countries outside the EU where the seller is registered for VAT, as ISO 3166 alpha-2 codes: their consumers
+     * of digital services pay that country's VAT.
+     *
+     * @return list<string>
+     */
+    public function registeredOutsideEu(): array;
 }

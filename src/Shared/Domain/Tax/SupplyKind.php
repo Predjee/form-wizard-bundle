@@ -43,6 +43,16 @@ enum SupplyKind: string
     }
 
     /**
+     * What is sold where a consumer outside the EU pays their own country's VAT once the seller is registered there.
+     *
+     * @return list<self>
+     */
+    public static function taxedWhereRegisteredOutsideEu(): array
+    {
+        return [self::Digital];
+    }
+
+    /**
      * Whether a business customer's VAT number can change the VAT: for admission and goods collected it never does.
      */
     public function dependsOnVatNumber(): bool

@@ -10,6 +10,7 @@ use Yiggle\Hive\Commerce\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentMode;
 use Yiggle\Hive\Commerce\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Commerce\Domain\Model\SalesRegion;
 use Yiggle\Hive\Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
@@ -53,6 +54,20 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
             ->select('1')
             ->where('entry.settings.supplyKind IN (:kinds)')
             ->setParameter('kinds', SupplyKind::followingTheThreshold())
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult() !== null;
+    }
+
+    #[\Override]
+    public function anySellsWhereRegisteredOutsideEu(): bool
+    {
+        return $this->createQueryBuilder('entry')
+            ->select('1')
+            ->where('entry.settings.supplyKind IN (:kinds)')
+            ->andWhere('entry.settings.salesRegion = :region')
+            ->setParameter('kinds', SupplyKind::taxedWhereRegisteredOutsideEu())
+            ->setParameter('region', SalesRegion::EuropeanUnion)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;

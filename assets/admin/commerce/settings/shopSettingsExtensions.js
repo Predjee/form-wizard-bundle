@@ -48,11 +48,20 @@ export function invoicesSummary(data, server, year = new Date().getFullYear()) {
 }
 
 // Settings whose change is mailed to the old and the new invoice address; the field that holds each one.
-const SENSITIVE = ['iban', 'vatNumber', 'vatStatus', 'checkVatNumbers', 'euThreshold', 'invoiceEmail'];
+const SENSITIVE = ['iban', 'vatNumber', 'vatStatus', 'checkVatNumbers', 'euThreshold', 'vatRegistrations', 'invoiceEmail'];
+
+/** A list compares by its sorted entries, an empty one as no value. */
+const comparable = (value) => {
+  if (!Array.isArray(value)) {
+    return value ?? null;
+  }
+
+  return value.length === 0 ? null : [...value].sort().join(',');
+};
 
 /** A note on each changed sensitive setting saying who will be told about the change. */
 export function changeNotes(data, saved) {
-  const changed = SENSITIVE.filter((name) => (data[name] ?? null) !== (saved?.[name] ?? null));
+  const changed = SENSITIVE.filter((name) => comparable(data[name]) !== comparable(saved?.[name]));
   if (changed.length === 0) {
     return {};
   }

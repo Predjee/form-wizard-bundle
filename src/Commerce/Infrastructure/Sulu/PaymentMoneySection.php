@@ -184,7 +184,7 @@ final readonly class PaymentMoneySection
         [$key, $parameters] = match (true) {
             $rate->scheme === TaxScheme::ReverseCharge => ['form.order_summary.vat_reverse_charge', []],
             $rate->isExempt() => ['form.receipt.vat_exempt', []],
-            $rate->scheme === TaxScheme::OtherEuCountry => ['form.order_summary.vat_rate_country', [
+            $rate->scheme->namesCountry() => ['form.order_summary.vat_rate_country', [
                 '%rate%' => $rate->getPercentage(),
                 '%country%' => Countries::exists($rate->country) ? Countries::getName($rate->country, $locale) : $rate->country,
             ]],

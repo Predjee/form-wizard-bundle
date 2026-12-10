@@ -312,7 +312,9 @@ the VAT.
   name or a VAT number buys as a business.
 - **Where are your customers?** *Only in my own country* (the default) or *Also in other EU countries*. With the second,
   add a *Country* field *Used for* the *Billing country*; the table above shows what it changes. For products you send,
-  something digital or an online event, a note reminds you that a customer's country outside the EU may tax the sale.
+  something digital or an online event, a note reminds you that a customer's country outside the EU may tax the sale;
+  for something digital the shop settings can charge it where you are registered (see
+  [Shop settings](shop-settings.md#selling-something-digital-outside-the-eu)).
 
 **What stays yours to do.** 0% for products sent to a business in another EU country or outside the EU needs proof
 that they left the country, and sales to EU businesses go in your recapitulative statement (ICP); the bundle keeps no
@@ -325,7 +327,8 @@ reviewed them, and you stay responsible for the VAT you charge. Each rule and it
 These rules cover what most forms sell. Admission to an event abroad, catering, passenger transport, services
 related to land and margin schemes follow other rules; ask your accountant, and a developer can replace the rules
 (see [Tax](../developer/extending/tax.md)). Sales outside the EU can owe VAT there, for example digital services to
-consumers in the United Kingdom, Norway or Switzerland; the bundle does not register or charge it.
+consumers in the United Kingdom, Norway or Switzerland; the bundle charges it for something digital once you say you
+are registered there, and never registers you.
 
 The *Overview* tab warns when an answer needs a field the form does not have, for example "You sell to businesses, but
 the form has no VAT number field." The receipt shows the effect while the visitor fills in the form, but the server

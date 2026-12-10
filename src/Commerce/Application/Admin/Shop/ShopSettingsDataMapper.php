@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Commerce\Application\Admin\Shop;
 use Yiggle\Hive\Commerce\Domain\Model\ShopSettings;
 use Yiggle\Hive\Commerce\Domain\Shop\Iban;
 use Yiggle\Hive\Commerce\Domain\Shop\InvoiceNumberFormat;
+use Yiggle\Hive\Commerce\Domain\Shop\NonEuVatCountry;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 
 /**
@@ -65,6 +66,7 @@ final readonly class ShopSettingsDataMapper
                 $settings->isAboveEuThreshold() => self::ABOVE_THRESHOLD,
                 default => self::BELOW_THRESHOLD,
             },
+            'vatRegistrations' => $settings->getVatRegistrationsOutsideEu(),
             'invoicePrefix' => $format->prefix,
             'invoiceNumberWithYear' => $format->withYear,
             'invoiceNumberDigits' => $format->digits,
@@ -139,6 +141,26 @@ final readonly class ShopSettingsDataMapper
                 default => throw InvalidShopSettings::for('euThreshold', self::ERROR . 'eu_threshold'),
             });
         }
+
+        if (\array_key_exists('vatRegistrations', $data)) {
+            $settings->changeVatRegistrationsOutsideEu(self::vatRegistrations($data['vatRegistrations']));
+        }
+    }
+
+    /**
+     * @return list<NonEuVatCountry>
+     */
+    private static function vatRegistrations(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+        if (! \is_array($value) || ! array_is_list($value)) {
+            throw InvalidShopSettings::for('vatRegistrations', self::ERROR . 'vat_registrations');
+        }
+
+        return array_map(static fn (mixed $code): NonEuVatCountry => (\is_string($code) ? NonEuVatCountry::tryFrom($code) : null)
+            ?? throw InvalidShopSettings::for('vatRegistrations', self::ERROR . 'vat_registrations'), $value);
     }
 
     /**

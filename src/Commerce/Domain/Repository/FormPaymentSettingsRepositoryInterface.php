@@ -31,6 +31,12 @@ interface FormPaymentSettingsRepositoryInterface
     public function anySellsAcrossBorders(): bool;
 
     /**
+     * Whether a form sells to customers abroad what a country outside the EU taxes once the seller is registered
+     * there: digital services.
+     */
+    public function anySellsWhereRegisteredOutsideEu(): bool;
+
+    /**
      * Persists the settings; the caller flushes.
      */
     public function save(WizardFormInterface $form, PaymentSettings $settings): void;

@@ -29,6 +29,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStep;
 use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tests\Support\Commerce\FakeVatNumberRegistry;
 use Yiggle\Hive\Tests\Support\Commerce\FixedSellerTaxProfile;
 use Yiggle\Hive\Tests\Support\Commerce\InMemoryFormPaymentSettings;
@@ -41,8 +42,8 @@ use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
  * earlier, from the Payment tab answers and the answers to the role fields, through the price calculator, with a
  * faked EU VAT register when the case sets `vies`.
  *
- * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, supplyKind: string, sellerAboveEuThreshold: bool, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
- * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, supplyKind: string, sellerAboveEuThreshold: bool, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
+ * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
+ * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
  * @phpstan-type Matrix array{administratorRates: list<array{country: string, category: string, rate: int, validFrom: string}>, cases: list<TaxCase>, profileCases: list<ProfileCase>}
  */
 final class TaxDecisionMatrixTest extends TestCase
@@ -75,6 +76,7 @@ final class TaxDecisionMatrixTest extends TestCase
             validVatNumber: $case['validVatNumber'],
             supplyKind: SupplyKind::from($case['supplyKind']),
             sellerAboveEuThreshold: $case['sellerAboveEuThreshold'],
+            sellerRegisteredOutsideEu: $case['sellerRegisteredOutsideEu'] ?? [],
         ));
 
         self::assertSame(
@@ -129,14 +131,15 @@ final class TaxDecisionMatrixTest extends TestCase
             ->withBuyers(Buyers::from($case['buyers']))
             ->withSalesRegion(SalesRegion::from($case['salesRegion']))
             ->withSupplyKind(SupplyKind::from($case['supplyKind']));
+        $seller = new FixedSellerTaxProfile('NL', aboveEuThreshold: $case['sellerAboveEuThreshold'], registeredOutsideEu: $case['sellerRegisteredOutsideEu'] ?? []);
         $calculator = new PriceCalculator(
             new WizardFieldTypeRegistry(new ServiceLocator([])),
             new ConditionEvaluator(),
             paymentSettings: InMemoryFormPaymentSettings::with($form, $settings),
             taxRates: self::resolver(),
-            seller: new FixedSellerTaxProfile('NL', aboveEuThreshold: $case['sellerAboveEuThreshold']),
+            seller: $seller,
             clock: new MockClock($case['date'] . ' 14:30'),
-            customers: self::customers($case['vies'] ?? null, $case['answers']['vatNumber']),
+            customers: self::customers($case['vies'] ?? null, $case['answers']['vatNumber'], $seller),
         );
 
         $lines = $calculator->getReceipt($form, [
@@ -173,6 +176,15 @@ final class TaxDecisionMatrixTest extends TestCase
         self::assertSame(['warning'], $logger->levels);
     }
 
+    public function testMissingRateWhereTheSellerIsRegisteredChargesNoneWithAnError(): void
+    {
+        $logger = self::logger();
+        $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::Standard, 'NL', new \DateTimeImmutable('2026-12-04'), customerCountry: 'US', supplyKind: SupplyKind::Digital, sellerRegisteredOutsideEu: ['US']));
+
+        self::assertSame([0, 'US', TaxScheme::OutsideEu], [$decision->rateBasisPoints, $decision->country, $decision->scheme]);
+        self::assertSame(['error'], $logger->levels);
+    }
+
     public function testBundledDataCoversEveryMemberStateFromBeforeTracking(): void
     {
         $rates = new TaxRates();
@@ -196,15 +208,15 @@ final class TaxDecisionMatrixTest extends TestCase
         return $stepField;
     }
 
-    private static function customers(?string $vies, ?string $vatNumber): CustomerTaxProfileReader
+    private static function customers(?string $vies, ?string $vatNumber, FixedSellerTaxProfile $seller): CustomerTaxProfileReader
     {
         if ($vies === null) {
-            return new CustomerTaxProfileReader();
+            return new CustomerTaxProfileReader(seller: $seller);
         }
         $registry = new FakeVatNumberRegistry($vies === 'registered' && $vatNumber !== null ? [$vatNumber] : []);
         $registry->down = $vies === 'down';
 
-        return new CustomerTaxProfileReader(new VatNumberVerifier(InMemoryShopSettings::checkingVatNumbers(), $registry));
+        return new CustomerTaxProfileReader(new VatNumberVerifier(InMemoryShopSettings::checkingVatNumbers(), $registry), $seller);
     }
 
     private static function resolver(): TaxRateResolver
