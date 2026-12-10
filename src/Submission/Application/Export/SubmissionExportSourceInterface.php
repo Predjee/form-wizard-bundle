@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Export;
 
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -18,4 +19,11 @@ interface SubmissionExportSourceInterface
      * @return iterable<list<SubmissionInterface>> non-empty batches
      */
     public function batchesForExport(string $formUuid, SubmissionExportFilter $filter): iterable;
+
+    /**
+     * The definitions the matching submissions were answered against, newest first.
+     *
+     * @return list<FormDefinition>
+     */
+    public function definitionsForExport(string $formUuid, SubmissionExportFilter $filter): array;
 }

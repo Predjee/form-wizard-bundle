@@ -36,8 +36,10 @@ kept as order lines (ADR 025); the questions were not.
 *Positive.* What a person answered stays readable under the questions they saw, also after the form changes.
 
 *Negative.* A reconstructed definition shows today's questions for submissions placed before 0.6;
-`SubmissionInterface::isDefinitionReconstructed()` tells them apart, and the admin does not show it yet. The export still lists the live form's columns, as one file has one set of columns; reading each
-submission's snapshot there is a step of its own.
+`SubmissionInterface::isDefinitionReconstructed()` tells them apart, and the admin does not show it yet. The export has one set of columns for
+all its submissions: the questions of the live form and of the definitions the exported submissions were answered
+against, joined by step field uuid, labelled and ordered by the newest definition, with questions only older
+definitions have at the end. Each row is read through its own snapshot.
 
 ## Alternatives considered
 

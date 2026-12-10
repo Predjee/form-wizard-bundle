@@ -59,10 +59,11 @@ final class SubmissionExportController extends AbstractController implements Sec
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $headers = $this->exporter->buildHeaders($form);
-        $rows = (function () use ($form, $filter, $headers): \Generator {
+        $questions = $this->exporter->questions($form, $this->submissions->definitionsForExport($form->getUuid(), $filter));
+        $headers = $this->exporter->buildHeaders($form, $questions);
+        $rows = (function () use ($form, $filter, $headers, $questions): \Generator {
             foreach ($this->submissions->batchesForExport($form->getUuid(), $filter) as $batch) {
-                foreach ($this->exporter->exportBatch($form, $batch, $filter) as $row) {
+                foreach ($this->exporter->exportBatch($form, $batch, $filter, $questions) as $row) {
                     yield array_map(static fn (string $header): mixed => $row[$header] ?? '', $headers);
                 }
             }

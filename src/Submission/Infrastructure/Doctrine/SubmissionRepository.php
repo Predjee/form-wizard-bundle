@@ -10,11 +10,13 @@ use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Query\Expr\Comparison;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAnswerSourceInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListFilter;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportFilter;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
+use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -177,6 +179,36 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
         return $qb->getQuery()->toIterable();
     }
 
+    /**
+     * @return list<FormDefinition>
+     *
+     * @internal port of the CSV export, not part of the repository's public API
+     */
+    public function definitionsForExport(string $formUuid, SubmissionExportFilter $filter): array
+    {
+        $hashes = $this->exportQuery($formUuid, $filter)
+            ->select('DISTINCT IDENTITY(s.definition)')
+            ->andWhere('s.definition IS NOT NULL')
+            ->getQuery()
+            ->getSingleColumnResult();
+        if ($hashes === []) {
+            return [];
+        }
+
+        /** @var list<FormDefinitionRecord> $records */
+        $records = $this->getEntityManager()->createQueryBuilder()
+            ->select('d')
+            ->from(FormDefinitionRecord::class, 'd')
+            ->where('d.hash IN (:hashes)')
+            ->setParameter('hashes', $hashes)
+            ->orderBy('d.createdAt', 'DESC')
+            ->addOrderBy('d.hash', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return array_map(static fn (FormDefinitionRecord $record): FormDefinition => $record->definition(), $records);
+    }
+
     private static function like(string $value): string
     {
         return '%' . addcslashes($value, '%_\\') . '%';
@@ -235,9 +267,7 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
      */
     private function exportBatchAfter(string $formUuid, SubmissionExportFilter $filter, ?array $after): array
     {
-        $qb = $this->createQueryBuilder('s')
-            ->andWhere('IDENTITY(s.form) = :formUuid')
-            ->setParameter('formUuid', $formUuid)
+        $qb = $this->exportQuery($formUuid, $filter)
             ->orderBy('s.createdAt', 'ASC')
             ->addOrderBy('s.uuid', 'ASC')
             ->setMaxResults(self::EXPORT_BATCH);
@@ -247,6 +277,17 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
                 ->setParameter('afterCreated', $after[0], Types::DATETIME_IMMUTABLE)
                 ->setParameter('afterUuid', $after[1]);
         }
+
+        /** @var list<SubmissionInterface> */
+        return $qb->getQuery()->getResult();
+    }
+
+    private function exportQuery(string $formUuid, SubmissionExportFilter $filter): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('s')
+            ->andWhere('IDENTITY(s.form) = :formUuid')
+            ->setParameter('formUuid', $formUuid);
+
         if ($filter->from !== null) {
             $qb->andWhere('s.createdAt >= :from')->setParameter('from', $filter->from);
         }
@@ -264,7 +305,6 @@ final class SubmissionRepository extends ServiceEntityRepository implements Subm
             $qb->andWhere('COALESCE(s.totalAmountCents, 0) <= :maxTotal')->setParameter('maxTotal', $filter->maxTotalCents);
         }
 
-        /** @var list<SubmissionInterface> */
-        return $qb->getQuery()->getResult();
+        return $qb;
     }
 }

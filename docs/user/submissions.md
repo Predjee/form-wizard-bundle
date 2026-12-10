@@ -70,7 +70,9 @@ dialog:
 | Period, total range | From/until and a minimum and maximum total. |
 | Answer filters | Any field of the form, with the same operators as the rule builder. A filter on a field inside a repeatable group keeps only the matching rows. |
 
-Every configured field is a column, also when it was hidden for a submission (the cell is then empty). A repeatable
+Every configured field is a column, also when it was hidden for a submission (the cell is then empty). Each submission
+is exported against the questions it was answered: a question you renamed stays one column under its current name, and
+a question you removed keeps its column, after the others, as long as an exported submission answered it. A repeatable
 group adds one row per group row. With VAT rates set, the export adds *Total excl. VAT* and *VAT*. Values that look
 like a spreadsheet formula are neutralized, so opening an export is safe.
 

@@ -10,12 +10,14 @@ use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoPaymentProfile;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
+use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
@@ -51,9 +53,19 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
+     * The questions of the form now and of the definitions the exported submissions were answered against.
+     *
+     * @param list<FormDefinition> $answeredAgainst newest first
+     */
+    public function questions(FormInterface $wizard, array $answeredAgainst): ExportQuestions
+    {
+        return ExportQuestions::of([FormDefinition::of($wizard), ...$answeredAgainst], $this->fieldTypes->takesAnswers(...));
+    }
+
+    /**
      * @return list<string>
      */
-    public function buildHeaders(FormInterface $wizard): array
+    public function buildHeaders(FormInterface $wizard, ?ExportQuestions $questions = null): array
     {
         $headers = [
             $this->trans('submission.csv.date'),
@@ -72,13 +84,8 @@ final readonly class SubmissionCsvExporter
             array_push($headers, ...$columns->headers($wizard));
         }
 
-        foreach ($wizard->getSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($this->fieldTypes->takesAnswers($field->getType())) {
-                    array_push($headers, ...$this->fieldCells->columns($field, $this->payments->costsMoney($wizard)));
-                }
-            }
+        foreach (($questions ?? $this->questions($wizard, []))->all() as [, $field]) {
+            array_push($headers, ...$this->fieldCells->columns($field, $this->payments->costsMoney($wizard)));
         }
 
         return $headers;
@@ -109,7 +116,7 @@ final readonly class SubmissionCsvExporter
      */
     public function exportRows(FormInterface $wizard, SubmissionInterface $submission, SubmissionExportFilter $filter): array
     {
-        return iterator_to_array($this->exportBatch($wizard, [$submission], $filter), false);
+        return iterator_to_array($this->exportBatch($wizard, [$submission], $filter, $this->questions($wizard, [$submission->getDefinition()])), false);
     }
 
     /**
@@ -119,7 +126,7 @@ final readonly class SubmissionCsvExporter
      *
      * @return \Generator<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    public function exportBatch(FormInterface $wizard, array $submissions, SubmissionExportFilter $filter): \Generator
+    public function exportBatch(FormInterface $wizard, array $submissions, SubmissionExportFilter $filter, ExportQuestions $questions): \Generator
     {
         $extraCells = [];
         foreach ($this->columns as $columns) {
@@ -131,7 +138,7 @@ final readonly class SubmissionCsvExporter
         $storedReceipts = $this->payments->costsMoney($wizard) ? $this->receipts->storedOf($submissions) : [];
 
         foreach ($submissions as $submission) {
-            yield from $this->rowsOf($wizard, $submission, $filter, $extraCells[$submission->getUuid()] ?? [], $storedReceipts);
+            yield from $this->rowsOf($wizard, $submission, $filter, $questions, $extraCells[$submission->getUuid()] ?? [], $storedReceipts);
         }
     }
 
@@ -153,10 +160,10 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    private function rowsOf(FormInterface $wizard, SubmissionInterface $submission, SubmissionExportFilter $filter, array $extraCells, array $storedReceipts): array
+    private function rowsOf(FormInterface $wizard, SubmissionInterface $submission, SubmissionExportFilter $filter, ExportQuestions $questions, array $extraCells, array $storedReceipts): array
     {
         $costsMoney = $this->payments->costsMoney($wizard);
-        $visibility = $this->conditionEvaluator->visibleFields($wizard, $submission->getData());
+        $visibility = $this->conditionEvaluator->visibleFields($submission->answeredForm($wizard), $submission->getData());
         $data = $visibility->filter($submission->getData());
 
         $allowedRows = $filter->matchingRows($this->conditionEvaluator, $data);
@@ -165,7 +172,7 @@ final readonly class SubmissionCsvExporter
         }
 
         $receipt = $costsMoney ? $this->receipts->of($submission, $data, $storedReceipts) : null;
-        [$answers, $groupRows] = $this->answerCells($wizard, $submission, $visibility, $data, $receipt, $costsMoney);
+        [$answers, $groupRows] = $this->answerCells($questions, $submission, $visibility, $data, $receipt, $costsMoney);
         $row = [...$this->summaryCells($wizard, $submission, $receipt), ...$extraCells, ...$answers];
 
         if ($allowedRows !== null) {
@@ -181,35 +188,35 @@ final readonly class SubmissionCsvExporter
     }
 
     /**
-     * The answer cells of one submission, and the cells of each repeated row apart.
+     * The answer cells of one submission under the export's columns, and the cells of each repeated row apart. A
+     * question the submission's definition lacks, or one the person never saw, stays empty.
      *
      * @param array<string, mixed> $data the visible answers by step
      *
      * @return array{array<string, string|\DateTimeImmutable|ExportAmount>, array<int, array<string, string|ExportAmount>>}
      */
-    private function answerCells(FormInterface $wizard, SubmissionInterface $submission, VisibilityMap $visibility, array $data, ?ReceiptInterface $receipt, bool $costsMoney): array
+    private function answerCells(ExportQuestions $questions, SubmissionInterface $submission, VisibilityMap $visibility, array $data, ?ReceiptInterface $receipt, bool $costsMoney): array
     {
+        $answers = [];
+        foreach (Answers::of($submission->getDefinition(), $data, $this->fieldTypes->takesAnswers(...)) as $answer) {
+            $answers[$answer->field->uuid] = $answer;
+        }
+
         $cells = [];
         $groupRows = [];
-        foreach ($wizard->getSteps() as $step) {
-            $stepData = $data[$step->getUuid()] ?? [];
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if (! $this->fieldTypes->takesAnswers($field->getType())) {
-                    continue;
-                }
-                if (! $visibility->isVisible($step->getUuid(), $field->getName())) {
-                    $cells = [...$cells, ...$this->fieldCells->hidden($field, $costsMoney)];
-                    continue;
-                }
+        foreach ($questions->all() as [, $column]) {
+            $answer = $answers[$column->uuid] ?? null;
+            if ($answer === null || ! $visibility->isVisible($answer->stepUuid, $answer->field->name)) {
+                $cells = [...$cells, ...$this->fieldCells->hidden($column, $costsMoney)];
+                continue;
+            }
 
-                $value = \is_array($stepData) ? $stepData[$field->getName()] ?? null : null;
-                if (ExportFieldCells::isGroupAnswer($field, $value)) {
-                    /** @var array<mixed> $value */
-                    $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($field, $value, $receipt === null ? null : self::group($receipt, $field->getName())));
-                } else {
-                    $cells = [...$cells, ...$this->fieldCells->answer($field, $value, $submission)];
-                }
+            if (ExportFieldCells::isGroupAnswer($answer)) {
+                /** @var array<mixed> $rows */
+                $rows = $answer->value;
+                $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($column, $answer->field, $rows, $receipt === null ? null : self::group($receipt, $answer->field->name)));
+            } else {
+                $cells = [...$cells, ...$this->fieldCells->answer($column, $answer, $submission)];
             }
         }
 

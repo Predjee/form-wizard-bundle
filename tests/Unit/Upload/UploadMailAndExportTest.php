@@ -12,6 +12,7 @@ use Symfony\Component\Mime\RawMessage;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -65,7 +66,8 @@ final class UploadMailAndExportTest extends TestCase
     public function testCsvShowsNameAndAdminLink(): void
     {
         $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->prices()), new FieldValueMapper(), new IdentityTranslator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), downloads: $this->downloads());
-        $rows = $exporter->rowsForSubmission($this->wizard('link'), $this->submission());
+        $wizard = $this->wizard('link');
+        $rows = $exporter->rowsForSubmission($wizard, $this->submission($wizard));
 
         self::assertSame('medical.pdf https://example.test/admin/file/' . $this->file->id, $rows[0]['Document']);
     }
@@ -122,10 +124,11 @@ final class UploadMailAndExportTest extends TestCase
         return $wizard;
     }
 
-    private function submission(): SubmissionInterface
+    private function submission(?Form $answered = null): SubmissionInterface
     {
         $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('answeredForm')->willReturnArgument(0);
+        $submission->method('getDefinition')->willReturn(FormDefinition::of($answered ?? $this->wizard('link')));
         $submission->method('getData')->willReturn([
             'step' => [
                 'doc' => [$this->file->toArray()],
