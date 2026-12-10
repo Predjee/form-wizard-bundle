@@ -19,6 +19,10 @@ use Yiggle\Hive\Submission\UserInterface\WizardMount\HybridWizardMountResolver;
  * Sulu page controller for pages that mount a wizard.
  *
  * @api class name and `indexAction` are referenced from host page templates (`<controller>`); the rest is internal
+ *
+ * @template T of DimensionContentInterface
+ *
+ * @extends ContentController<T>
  */
 final class WizardContentController extends ContentController
 {
@@ -33,6 +37,9 @@ final class WizardContentController extends ContentController
     ) {
     }
 
+    /**
+     * @param T $object
+     */
     #[\Override]
     public function indexAction(
         Request $request,
@@ -68,6 +75,8 @@ final class WizardContentController extends ContentController
     }
 
     /**
+     * @param T $object
+     *
      * @return array<string, mixed>
      */
     #[\Override]

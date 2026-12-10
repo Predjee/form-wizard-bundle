@@ -211,6 +211,14 @@ that name the bundle; nothing to do unless your own code depends on the old name
 Per-form permissions stored for the bundle's own form entity move to its new class name; those of a host's own form
 entity stay as they are.
 
+**Names that stay.** These keep their old name, because something outside your code depends on it:
+
+- the website route names `fw_wizard*` and the URL and session parameters `fw_*`: links in mails already sent;
+- the webhook headers `X-Form-Wizard-Signature`, `-Event`, `-Delivery` and `-Test` and the user agent
+  `yiggle-form-wizard-webhook/1`: the systems that receive your webhooks;
+- the default upload directory `var/form_wizard_uploads`: the files already stored there;
+- the stylesheet file `form_wizard.css` and the Sulu field types `fw_*`: your templates and stored form metadata.
+
 **What keeps working until 2.0.** Old class and interface names are aliases of the new ones: as a parent, interface,
 attribute (`#[AsWizardFieldType]`, `#[AsPaymentProvider]`, `#[AsFormKind]`, `#[AsOptionSource]`,
 `#[AsOrderLineSource]`), type declaration, event listener argument, autowired argument, service id, Messenger routing

@@ -14,10 +14,6 @@ parameters:
         - vendor/mollie/mollie-api-php/src
 
     ignoreErrors:
-        # Generics voor controllers zijn vaak overkill, deze mag blijven
-        -
-            identifier: missingType.generics
-            path: src/Submission/UserInterface/Controller/Website/WizardContentController.php
         # Migration tests replay generated migration SQL and database dumps; no visitor input reaches them.
         -
             identifier: yiggle.sqlLiteralString
@@ -25,7 +21,6 @@ parameters:
                 - tests/Integration/Migration/*
                 - tests/Support/Migration/*
 
-    # Symfony specifieke instellingen
     symfony:
         constantHassers: false
 
