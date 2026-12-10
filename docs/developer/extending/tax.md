@@ -1,13 +1,16 @@
 # Tax rates and decisions
 
 > **Who is this for:** developers whose shop needs other VAT rules than the bundle's.
-> **What you will know:** how the bundle decides VAT on a price, where the rates come from, and how to replace the rules.
+> **What you will know:** how the bundle decides tax on a sale, where the rates come from, and how to add a tax regime.
 
 | `@api` type | Role |
 |-------------|------|
-| `Tax\Application\TaxRateResolverInterface` | Decides the VAT on one price. Implement it to replace the rules. |
-| `Tax\Application\TaxQuestion` | What the decision depends on: category, what is sold, seller country, VAT status and EU threshold, customer country and type, date. |
-| `Tax\Application\SellerTaxProfileInterface` | The seller's country, whether they charge VAT, and whether they are above the EU threshold. |
+| `Tax\Application\Regime\TaxRegimeInterface` | The tax rules of the countries it supports: decides every line of one sale in one quote. |
+| `Tax\Application\Regime\AsTaxRegime` | Registers a regime under an alias, with an optional priority. |
+| `Tax\Application\Regime\TaxTransaction` | One sale: the seller's jurisdiction and registrations, the customer, the date and the `TaxLine`s. |
+| `Tax\Application\Regime\TaxLine` | One price: key, category, what is sold, amount in cents, with or without tax. |
+| `Tax\Application\Regime\TaxQuote` | The regime's answer: a `TaxDecision` per line key. |
+| `Tax\Application\SellerTaxProfileInterface` | The seller's country, whether they charge tax, and where else they are registered for tax. |
 | `Shared\Domain\Tax\TaxCategory` | `standard`, `reduced`, `reduced_2`, `zero`, `exempt`: what an editor picks on a price field. |
 | `Shared\Domain\Tax\SupplyKind` | `admission`, `virtual_event`, `service`, `goods_sent`, `goods_collected`, `digital`: what is sold, which decides whose VAT applies abroad. |
 | `Shared\Domain\Tax\TaxDecision` | The outcome, stored on every order line: category, rate in parts per million (`ratePpm`, 210000 is 21%), jurisdiction, scheme, what was sold. |
@@ -20,11 +23,13 @@ An editor picks a category on the price field, never a rate ([ADR 019](../../adr
 [ADR 021](../../adr/021-shop-settings-and-tax-rates.md)). What is sold, the *supply kind*, decides whose VAT applies
 to a customer abroad ([ADR 027](../../adr/027-vat-follows-the-place-of-supply.md)): a form has one
 (`PaymentSettings::getSupplyKind()`, `admission` by default), and a source line or source option may give its own.
-While the price is calculated, the resolver turns the category into a decision:
+While the receipt is calculated, every taxed price becomes a `TaxLine` and the whole sale one `TaxTransaction`:
 
-1. A seller who does not charge VAT, or an `exempt` price: `exempt`, 0%.
-2. A customer in the seller's country, or no customer country: `origin`, the seller's rate.
-3. Otherwise by supply kind:
+1. A seller who does not charge tax, or an `exempt` price: `exempt`, 0%, in every country.
+2. The other lines go to the regime of the seller's country, in one call. The bundle ships the EU VAT regime
+   (`eu_vat`), which supports sellers in an EU member state and decides each line as follows.
+3. A customer in the seller's country, or no customer country: `origin`, the seller's rate.
+4. Otherwise by supply kind:
 
 | Supply kind | Consumer abroad | Business with a valid EU VAT number | Customer outside the EU |
 |---|---|---|---|
@@ -34,12 +39,12 @@ While the price is calculated, the resolver turns the category into a decision:
 | `digital` | above the EU threshold `destination`, their rate; below it `origin` | `reverse_charge`, 0% | where the seller is registered `destination`, their rate; elsewhere `zero_rated`, 0% |
 | `virtual_event` | `destination`, their rate, no threshold | `reverse_charge`, 0% | `zero_rated`, 0% |
 
-The EU threshold is the seller's answer in the shop settings (`SellerTaxProfileInterface::isAboveEuThreshold()`): more
+The EU threshold is the seller's answer in the shop settings, read by the EU regime only: more
 than EUR 10,000 a year in goods sent and digital services to consumers in other EU countries, or registered for OSS.
 The bundle does not count it. The countries outside the EU where the seller is registered for VAT come from
-`SellerTaxProfileInterface::registeredOutsideEu()` (ADR 028); a consumer or business there buying something digital
+`SellerTaxProfileInterface::registrations()` (ADR 028); a consumer or business there buying something digital
 pays that country's rate, and a registered country without a rate logs an error and charges 0%. Admission to an event abroad, catering, passenger transport, services related to land
-and margin schemes are not covered; replace the resolver for those.
+and margin schemes are not covered; a regime of your own with a higher priority can take them over.
 
 A customer country that is not a two-letter code, or an EU country without a rate for the category, falls back to the
 seller's rate and logs a warning. Order lines placed before 0.6 have no supply kind (`TaxDecision::$supplyKind` is null). A seller country without a rate logs an error and charges 0%.
@@ -58,7 +63,7 @@ The rounding is the same for every decision: per line, half up to whole cents.
 
 For a country, category and date the rate with the latest start date on or before that date applies; on the same
 date the administrator's wins. There is no configuration key for rates: administrators keep them current, and a
-developer who needs other rates or rules replaces the resolver.
+developer who needs other rates or rules adds a regime.
 
 ## Another source for the official rates
 
@@ -68,20 +73,36 @@ Commission's Taxes in Europe Database. Alias the interface to your own service t
 standard and reduced rate of the asked member states as `OfficialTaxRate`s, and throw `OfficialTaxRatesUnavailable`
 when the source cannot be read. What a source returns is only compared and shown; it is never charged.
 
-## Replacing the rules
+## Adding a tax regime
 
-Implement `TaxRateResolverInterface` and alias the interface to your service to replace the rules completely, or
-decorate it to change one case and ask the inner resolver for the rest:
+Implement `TaxRegimeInterface` and mark the class with `#[AsTaxRegime('alias')]`. The bundle asks the regimes, highest
+priority first, whether they support the seller's jurisdiction; the first that does quotes every sale. Return a
+decision for every line key of the transaction: a missing one stops the calculation with an error, never a price
+without tax.
 
-```yaml
-# config/services.yaml
-App\Tax\MyTaxRateResolver:
-    decorates: Yiggle\Hive\Tax\Application\TaxRateResolverInterface
-    arguments: ['@.inner']
+```php
+#[AsTaxRegime('ch_vat', priority: 10)]
+final readonly class SwissVat implements TaxRegimeInterface
+{
+    public function supports(TaxJurisdiction $seller): bool
+    {
+        return $seller->country === 'CH';
+    }
+
+    public function quote(TaxTransaction $transaction): TaxQuote
+    {
+        $decisions = [];
+        foreach ($transaction->lines as $line) {
+            $decisions[$line->key] = new TaxDecision($line->category, 81000, $transaction->seller, TaxScheme::Origin, $line->supplyKind);
+        }
+
+        return new TaxQuote($decisions);
+    }
+}
 ```
 
-The resolver runs on the server only. Never pass it a country or customer type the browser posted without validating
-it first.
+A regime runs on the server only, with answers that passed validation. Exempt lines and a seller who charges no tax
+never reach it.
 
 ## Who buys
 

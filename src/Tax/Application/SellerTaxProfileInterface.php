@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tax\Application;
 
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
+
 /**
- * Who sells: the country whose rates apply at home, and whether the seller charges VAT at all (a small-business
- * scheme or an exempt organisation does not).
+ * Who sells: the country whose rates apply at home, whether the seller charges tax at all (a small-business scheme or
+ * an exempt organisation does not) and where else they are registered for tax.
  *
  * @api
  */
@@ -17,19 +19,13 @@ interface SellerTaxProfileInterface
      */
     public function getCountry(): string;
 
-    public function chargesVat(): bool;
+    public function chargesTax(): bool;
 
     /**
-     * Above the EU threshold of EUR 10,000 a year in goods sent and digital services to consumers in other EU
-     * countries, or registered for OSS: those consumers then pay their own country's VAT.
-     */
-    public function isAboveEuThreshold(): bool;
-
-    /**
-     * The countries outside the EU where the seller is registered for VAT, as ISO 3166 alpha-2 codes: their consumers
-     * of digital services pay that country's VAT.
+     * The jurisdictions outside the home country where the seller is registered for tax; the regime decides which
+     * sales they change.
      *
-     * @return list<string>
+     * @return list<TaxJurisdiction>
      */
-    public function registeredOutsideEu(): array;
+    public function registrations(): array;
 }

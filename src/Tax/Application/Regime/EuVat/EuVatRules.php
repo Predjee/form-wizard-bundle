@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Tax\Application;
+namespace Yiggle\Hive\Tax\Application\Regime\EuVat;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -12,10 +12,11 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Tax\Application\TaxRates;
 
 /**
- * The default tax rules. A seller without VAT or an exempt price is exempt. Otherwise
- * what is sold decides the place of supply:
+ * The EU VAT rules for one price; the regime has already taken out what is exempt everywhere. What is sold decides
+ * the place of supply:
  * - admission and goods collected: the seller's country for everyone, never reverse charged;
  * - another service: the seller's country for consumers; a business abroad with a valid VAT number in the EU is
  *   reverse charged, a business outside the EU pays none;
@@ -28,7 +29,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  *
  * @internal
  */
-final readonly class TaxRateResolver implements TaxRateResolverInterface
+final readonly class EuVatRules
 {
     public function __construct(
         private TaxRates $rates = new TaxRates(),
@@ -36,11 +37,10 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
     ) {
     }
 
-    #[\Override]
-    public function decide(TaxQuestion $question): TaxDecision
+    public function decide(EuVatQuestion $question): TaxDecision
     {
         $seller = $question->sellerCountry;
-        if (! $question->sellerChargesVat || $question->category === TaxCategory::Exempt) {
+        if ($question->category === TaxCategory::Exempt) {
             return $this->decision($question, 0, $seller, TaxScheme::Exempt);
         }
 
@@ -69,7 +69,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
         };
     }
 
-    private function customerCountry(TaxQuestion $question): string
+    private function customerCountry(EuVatQuestion $question): string
     {
         $country = $question->customerCountry;
         if ($country === null) {
@@ -89,7 +89,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
     /**
      * @return ($scheme is TaxScheme::Origin ? TaxDecision : TaxDecision|null)
      */
-    private function atRateOf(string $country, TaxQuestion $question, TaxScheme $scheme): ?TaxDecision
+    private function atRateOf(string $country, EuVatQuestion $question, TaxScheme $scheme): ?TaxDecision
     {
         if ($question->category === TaxCategory::Zero) {
             return $this->decision($question, 0, $country, $scheme);
@@ -117,7 +117,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
      * No VAT, unless the seller is registered for VAT in the customer's country and it taxes what is sold. VAT numbers
      * outside the EU cannot be checked, so a business there pays it as a consumer does.
      */
-    private function outsideEu(string $customer, TaxQuestion $question): TaxDecision
+    private function outsideEu(string $customer, EuVatQuestion $question): TaxDecision
     {
         $registered = \in_array($question->supplyKind, SupplyKind::taxedWhereRegisteredOutsideEu(), true)
             && \in_array($customer, $question->sellerRegisteredOutsideEu, true);
@@ -140,7 +140,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
         return $this->decision($question, 0, $customer, TaxScheme::ZeroRated);
     }
 
-    private function fallBackToSeller(string $customer, TaxQuestion $question): TaxDecision
+    private function fallBackToSeller(string $customer, EuVatQuestion $question): TaxDecision
     {
         $this->logger->warning('No {category} VAT rate for {country} on {date}; the seller\'s VAT rate applies.', [
             'category' => $question->category->value,
@@ -151,7 +151,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
         return $this->atRateOf($question->sellerCountry, $question, TaxScheme::Origin);
     }
 
-    private function decision(TaxQuestion $question, int $ratePpm, string $country, TaxScheme $scheme): TaxDecision
+    private function decision(EuVatQuestion $question, int $ratePpm, string $country, TaxScheme $scheme): TaxDecision
     {
         return new TaxDecision($question->category, $ratePpm, TaxJurisdiction::country($country), $scheme, $question->supplyKind);
     }

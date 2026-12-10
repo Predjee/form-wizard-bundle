@@ -88,6 +88,14 @@ return static function (DeptracConfig $config): void {
         }
     }
 
+    // The EU VAT regime sits in Tax's application layer, but nothing outside it reaches in: EU rules stay out of the
+    // neutral core and every other regime.
+    $euVatPattern = $ns . 'Tax\Application\Regime\EuVat\\';
+    $layers['Tax']['Application'] = Layer::withName('TaxApplication')->collectors(
+        BoolConfig::create(must: [$regex($ns . 'Tax\Application\\')], mustNot: [$regex($euVatPattern)]),
+    );
+    $euVat = Layer::withName('TaxEuVat')->collectors($regex($euVatPattern));
+
     // The bundle class is the composition root: it only wires and may use everything, including the money contexts.
     $bundle = Layer::withName('Bundle')->collectors($regex($ns . 'YiggleHiveBundle$'));
 
@@ -131,16 +139,19 @@ return static function (DeptracConfig $config): void {
                 $accesses[] = $layers[$other][$target];
             }
             $rulesets[] = Ruleset::forLayer($definition)->accesses(...$accesses);
+            if ($context === 'Tax' && $layer === 'Application') {
+                $rulesets[] = Ruleset::forLayer($euVat)->accesses($definition, ...$accesses);
+            }
         }
     }
 
     $contextLayers = array_merge(...array_map(array_values(...), array_values($layers)));
-    $rulesets[] = Ruleset::forLayer($bundle)->accesses(...$contextLayers, ...$vendorLayers);
+    $rulesets[] = Ruleset::forLayer($bundle)->accesses(...[...$contextLayers, $euVat, ...$vendorLayers]);
 
     $config
         ->paths('./src')
         ->cacheFile('./var/.deptrac.cache')
         ->baseline('./deptrac.baseline.yaml')
-        ->layers(...$contextLayers, ...[$bundle, ...$vendorLayers])
+        ->layers(...$contextLayers, ...[$euVat, $bundle, ...$vendorLayers])
         ->rulesets(...$rulesets);
 };

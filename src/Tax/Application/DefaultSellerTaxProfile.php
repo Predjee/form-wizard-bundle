@@ -18,19 +18,13 @@ final readonly class DefaultSellerTaxProfile implements SellerTaxProfileInterfac
     }
 
     #[\Override]
-    public function chargesVat(): bool
+    public function chargesTax(): bool
     {
         return true;
     }
 
     #[\Override]
-    public function isAboveEuThreshold(): bool
-    {
-        return false;
-    }
-
-    #[\Override]
-    public function registeredOutsideEu(): array
+    public function registrations(): array
     {
         return [];
     }

@@ -18,6 +18,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
 final class DiscountReceiptTest extends TestCase
 {
@@ -71,7 +72,7 @@ final class DiscountReceiptTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), new DiscountResolver(paymentSettings: $this->paymentSettings));
+        return new PriceCalculator(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), new DiscountResolver(paymentSettings: $this->paymentSettings), taxes: EuVatTaxes::quoter());
     }
 
     // € 12,10 at 21% and € 10,90 at 9% VAT, both prices including VAT.

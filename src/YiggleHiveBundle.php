@@ -23,6 +23,7 @@ use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
+use Yiggle\Hive\Tax\Application\Regime\AsTaxRegime;
 
 /**
  * Composition root: only wires. The configuration tree lives in config/definition.php, services and prepended
@@ -58,6 +59,7 @@ final class YiggleHiveBundle extends AbstractBundle
             AsFormKind::TAG => 'key',
             AsOptionSource::TAG => 'key',
             AsOrderLineSource::TAG => 'key',
+            AsTaxRegime::TAG => 'alias',
         ]));
     }
 

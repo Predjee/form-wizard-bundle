@@ -22,6 +22,14 @@ final class InMemoryShopSettings implements ShopSettingsRepositoryInterface
         return new self($settings);
     }
 
+    public static function aboveEuThreshold(bool $above): self
+    {
+        $settings = new ShopSettings();
+        $settings->changeEuThreshold($above);
+
+        return new self($settings);
+    }
+
     #[\Override]
     public function find(): ?ShopSettings
     {

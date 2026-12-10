@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application\Official;
 
 use Psr\Clock\ClockInterface;
+use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateFinding;
@@ -28,6 +29,7 @@ final readonly class ShopTaxRateFindings
         private SellerTaxProfileInterface $seller,
         private TaxRates $rates,
         private ClockInterface $clock,
+        private ShopSettingsRepositoryInterface $shop,
     ) {
     }
 
@@ -36,11 +38,11 @@ final readonly class ShopTaxRateFindings
      */
     public function open(): array
     {
-        if (! $this->seller->chargesVat()) {
+        if (! $this->seller->chargesTax()) {
             return [];
         }
         $country = $this->seller->getCountry();
-        $abroad = $this->seller->isAboveEuThreshold();
+        $abroad = $this->shop->find()?->isAboveEuThreshold() ?? false;
         $this->rates->reset();
         $today = $this->clock->now()->setTime(0, 0);
 

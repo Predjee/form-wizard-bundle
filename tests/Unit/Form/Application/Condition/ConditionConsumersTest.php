@@ -34,6 +34,7 @@ use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
+use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
 final class ConditionConsumersTest extends TestCase
 {
@@ -143,7 +144,7 @@ final class ConditionConsumersTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(FieldPrices::registry(), new ConditionEvaluator(), paymentSettings: $this->paymentSettings);
+        return new PriceCalculator(FieldPrices::registry(), new ConditionEvaluator(), paymentSettings: $this->paymentSettings, taxes: EuVatTaxes::quoter());
     }
 
     private function translator(): TranslatorInterface

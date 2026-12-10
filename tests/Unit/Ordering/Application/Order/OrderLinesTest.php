@@ -32,6 +32,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
+use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
 /**
  * Order lines are the receipt, stored: rebuilding the receipt from them gives the same lines, VAT and total.
@@ -281,6 +282,7 @@ final class OrderLinesTest extends TestCase
             new ConditionEvaluator(),
             new DiscountResolver(paymentSettings: $this->paymentSettings),
             paymentSettings: $this->paymentSettings,
+            taxes: EuVatTaxes::quoter(),
         );
     }
 }

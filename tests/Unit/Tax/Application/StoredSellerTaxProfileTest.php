@@ -16,7 +16,7 @@ final class StoredSellerTaxProfileTest extends TestCase
         $seller = new StoredSellerTaxProfile($this->repository(null));
 
         self::assertSame('NL', $seller->getCountry());
-        self::assertTrue($seller->chargesVat());
+        self::assertTrue($seller->chargesTax());
     }
 
     public function testTheSavedSettingsDecide(): void
@@ -28,7 +28,7 @@ final class StoredSellerTaxProfileTest extends TestCase
         $seller = new StoredSellerTaxProfile($this->repository($settings));
 
         self::assertSame('FR', $seller->getCountry());
-        self::assertFalse($seller->chargesVat());
+        self::assertFalse($seller->chargesTax());
     }
 
     private function repository(?ShopSettings $settings): ShopSettingsRepositoryInterface

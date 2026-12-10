@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Tax\Application\Regime;
+
+use Psr\Clock\ClockInterface;
+use Symfony\Component\Clock\NativeClock;
+use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
+use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Tax\Application\DefaultSellerTaxProfile;
+use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
+use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
+
+/**
+ * Decides the tax of one sale. What holds in every country is decided here: a seller who charges no tax and an
+ * exempt price are exempt. The regime of the seller's country decides the other lines, in one quote.
+ *
+ * @internal
+ */
+final readonly class TaxQuoter
+{
+    public function __construct(
+        private TaxRegimeRegistry $regimes = new TaxRegimeRegistry(),
+        private SellerTaxProfileInterface $seller = new DefaultSellerTaxProfile(),
+        private ClockInterface $clock = new NativeClock(),
+    ) {
+    }
+
+    /**
+     * @param list<TaxLine> $lines
+     */
+    public function quote(CustomerTaxProfile $customer, array $lines): TaxQuote
+    {
+        $seller = TaxJurisdiction::country($this->seller->getCountry());
+        $exempt = [];
+        $taxable = [];
+        foreach ($lines as $line) {
+            if (! $this->seller->chargesTax() || $line->category === TaxCategory::Exempt) {
+                $exempt[$line->key] = new TaxDecision($line->category, 0, $seller, TaxScheme::Exempt, $line->supplyKind);
+            } else {
+                $taxable[] = $line;
+            }
+        }
+
+        $quote = new TaxQuote($exempt);
+        if ($taxable === []) {
+            return $quote;
+        }
+
+        $transaction = new TaxTransaction($seller, $this->seller->registrations(), $customer, $this->clock->now(), $taxable);
+
+        return $quote->with($this->regimes->regimeFor($seller)->quote($transaction));
+    }
+}

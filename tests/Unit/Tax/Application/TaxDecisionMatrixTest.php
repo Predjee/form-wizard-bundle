@@ -24,10 +24,15 @@ use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
-use Yiggle\Hive\Tax\Application\TaxQuestion;
-use Yiggle\Hive\Tax\Application\TaxRateResolver;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatQuestion;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRegime;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\EuVatRules;
+use Yiggle\Hive\Tax\Application\Regime\TaxLine;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
+use Yiggle\Hive\Tax\Application\Regime\TaxRegimeRegistry;
 use Yiggle\Hive\Tax\Application\TaxRates;
 use Yiggle\Hive\Tax\Application\VatNumberVerifier;
+use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\TaxRateEntry;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
@@ -37,8 +42,9 @@ use Yiggle\Hive\Tests\Support\Tax\FixedSellerTaxProfile;
 use Yiggle\Hive\Tests\Support\Tax\InMemoryTaxRateEntries;
 
 /**
- * Runs `tests/Fixtures/tax-decisions.json`: country × business × VAT number × category → scheme and rate,
- * on the bundled rates plus the administrator entries the fixture lists. The profile cases start one step
+ * Runs `tests/Fixtures/tax-decisions.json` against the EU VAT regime: country × business × VAT number × category →
+ * scheme and rate, on the bundled rates plus the administrator entries the fixture lists; a seller who charges no VAT
+ * is decided before any regime. The profile cases start one step
  * earlier, from the Payment tab answers and the answers to the role fields, through the price calculator, with a
  * faked EU VAT register when the case sets `vies`.
  *
@@ -66,18 +72,21 @@ final class TaxDecisionMatrixTest extends TestCase
     #[DataProvider('cases')]
     public function testDecision(array $case): void
     {
-        $decision = self::resolver()->decide(new TaxQuestion(
+        $date = new \DateTimeImmutable($case['date'] . ' 14:30');
+        $decision = $case['sellerChargesVat'] ? self::rules()->decide(new EuVatQuestion(
             category: TaxCategory::from($case['category']),
             sellerCountry: $case['seller'],
-            date: new \DateTimeImmutable($case['date'] . ' 14:30'),
-            sellerChargesVat: $case['sellerChargesVat'],
+            date: $date,
             customerCountry: $case['customer'],
             business: $case['business'],
             validVatNumber: $case['validVatNumber'],
             supplyKind: SupplyKind::from($case['supplyKind']),
             sellerAboveEuThreshold: $case['sellerAboveEuThreshold'],
             sellerRegisteredOutsideEu: $case['sellerRegisteredOutsideEu'] ?? [],
-        ));
+        )) : new TaxQuoter(self::regimes(), new FixedSellerTaxProfile($case['seller'], false), new MockClock($date))
+            ->quote(new CustomerTaxProfile($case['customer'], $case['business']), [
+                new TaxLine('line', TaxCategory::from($case['category']), SupplyKind::from($case['supplyKind']), 10000, true),
+            ])->decisionFor('line');
 
         self::assertSame(
             $case['expect'],
@@ -131,14 +140,13 @@ final class TaxDecisionMatrixTest extends TestCase
             ->withBuyers(Buyers::from($case['buyers']))
             ->withSalesRegion(SalesRegion::from($case['salesRegion']))
             ->withSupplyKind(SupplyKind::from($case['supplyKind']));
-        $seller = new FixedSellerTaxProfile('NL', aboveEuThreshold: $case['sellerAboveEuThreshold'], registeredOutsideEu: $case['sellerRegisteredOutsideEu'] ?? []);
+        $seller = new FixedSellerTaxProfile('NL', registeredIn: $case['sellerRegisteredOutsideEu'] ?? []);
+        $shop = InMemoryShopSettings::aboveEuThreshold($case['sellerAboveEuThreshold']);
         $calculator = new PriceCalculator(
             new FieldPriceRegistry(new ServiceLocator([])),
             new ConditionEvaluator(),
             paymentSettings: InMemoryFormPaymentSettings::with($form, $settings),
-            taxRates: self::resolver(),
-            seller: $seller,
-            clock: new MockClock($case['date'] . ' 14:30'),
+            taxes: new TaxQuoter(self::regimes($shop), $seller, new MockClock($case['date'] . ' 14:30')),
             customers: self::customers($case['vies'] ?? null, $case['answers']['vatNumber'], $seller),
         );
 
@@ -161,7 +169,7 @@ final class TaxDecisionMatrixTest extends TestCase
     public function testUnknownCountryFallsBackWithAWarning(): void
     {
         $logger = self::logger();
-        $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::Standard, 'NL', new \DateTimeImmutable('2026-12-04'), customerCountry: 'Nederland'));
+        $decision = new EuVatRules(new TaxRates(), $logger)->decide(new EuVatQuestion(TaxCategory::Standard, 'NL', new \DateTimeImmutable('2026-12-04'), customerCountry: 'Nederland'));
 
         self::assertSame([210000, 'NL'], [$decision->ratePpm, $decision->jurisdiction->code()]);
         self::assertSame(['warning'], $logger->levels);
@@ -170,7 +178,7 @@ final class TaxDecisionMatrixTest extends TestCase
     public function testMissingDestinationRateFallsBackWithAWarning(): void
     {
         $logger = self::logger();
-        $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::SecondReduced, 'BE', new \DateTimeImmutable('2026-12-04'), customerCountry: 'DE', supplyKind: SupplyKind::GoodsSent, sellerAboveEuThreshold: true));
+        $decision = new EuVatRules(new TaxRates(), $logger)->decide(new EuVatQuestion(TaxCategory::SecondReduced, 'BE', new \DateTimeImmutable('2026-12-04'), customerCountry: 'DE', supplyKind: SupplyKind::GoodsSent, sellerAboveEuThreshold: true));
 
         self::assertSame([60000, 'BE'], [$decision->ratePpm, $decision->jurisdiction->code()]);
         self::assertSame(['warning'], $logger->levels);
@@ -179,7 +187,7 @@ final class TaxDecisionMatrixTest extends TestCase
     public function testMissingRateWhereTheSellerIsRegisteredChargesNoneWithAnError(): void
     {
         $logger = self::logger();
-        $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::Standard, 'NL', new \DateTimeImmutable('2026-12-04'), customerCountry: 'US', supplyKind: SupplyKind::Digital, sellerRegisteredOutsideEu: ['US']));
+        $decision = new EuVatRules(new TaxRates(), $logger)->decide(new EuVatQuestion(TaxCategory::Standard, 'NL', new \DateTimeImmutable('2026-12-04'), customerCountry: 'US', supplyKind: SupplyKind::Digital, sellerRegisteredOutsideEu: ['US']));
 
         self::assertSame([0, 'US', TaxScheme::ZeroRated], [$decision->ratePpm, $decision->jurisdiction->code(), $decision->scheme]);
         self::assertSame(['error'], $logger->levels);
@@ -219,14 +227,19 @@ final class TaxDecisionMatrixTest extends TestCase
         return new CustomerTaxProfileReader(new VatNumberVerifier(InMemoryShopSettings::checkingVatNumbers(), $registry), $seller);
     }
 
-    private static function resolver(): TaxRateResolver
+    private static function regimes(?InMemoryShopSettings $shop = null): TaxRegimeRegistry
+    {
+        return new TaxRegimeRegistry([new EuVatRegime(self::rules(), $shop)]);
+    }
+
+    private static function rules(): EuVatRules
     {
         $entries = array_map(
             static fn (array $rate): TaxRateEntry => new TaxRateEntry($rate['country'], TaxCategory::from($rate['category']), $rate['rate'], new \DateTimeImmutable($rate['validFrom'])),
             self::matrix()['administratorRates'],
         );
 
-        return new TaxRateResolver(new TaxRates(new InMemoryTaxRateEntries($entries)));
+        return new EuVatRules(new TaxRates(new InMemoryTaxRateEntries($entries)));
     }
 
     /**

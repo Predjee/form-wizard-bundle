@@ -22,7 +22,7 @@ trait VatFormFixture
 {
     private function calculator(?FormPaymentSettingsRepositoryInterface $paymentSettings = null): PriceCalculator
     {
-        return new PriceCalculator(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings);
+        return new PriceCalculator(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings, taxes: EuVatTaxes::quoter());
     }
 
     private function form(): Form

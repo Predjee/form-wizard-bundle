@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application;
 
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 
 /**
  * The seller of the shop settings; until they are saved, the Dutch seller charging VAT that prices were
@@ -29,20 +30,16 @@ final readonly class StoredSellerTaxProfile implements SellerTaxProfileInterface
     }
 
     #[\Override]
-    public function chargesVat(): bool
+    public function chargesTax(): bool
     {
-        return $this->settings->find()?->chargesVat() ?? $this->fallback->chargesVat();
+        return $this->settings->find()?->chargesVat() ?? $this->fallback->chargesTax();
     }
 
     #[\Override]
-    public function isAboveEuThreshold(): bool
+    public function registrations(): array
     {
-        return $this->settings->find()?->isAboveEuThreshold() ?? $this->fallback->isAboveEuThreshold();
-    }
+        $countries = $this->settings->find()?->getVatRegistrationsOutsideEu() ?? [];
 
-    #[\Override]
-    public function registeredOutsideEu(): array
-    {
-        return $this->settings->find()?->getVatRegistrationsOutsideEu() ?? $this->fallback->registeredOutsideEu();
+        return array_map(TaxJurisdiction::country(...), $countries);
     }
 }

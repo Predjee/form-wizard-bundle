@@ -110,7 +110,12 @@ final readonly class CustomerTaxProfileReader
 
         $taxedWhereRegistered = \in_array($settings->getSupplyKind(), SupplyKind::taxedWhereRegisteredOutsideEu(), true);
 
-        return $taxedWhereRegistered && \in_array($answer, $this->seller->registeredOutsideEu(), true) ? $answer : null;
+        return $taxedWhereRegistered && $this->sellerRegisteredIn($answer) ? $answer : null;
+    }
+
+    private function sellerRegisteredIn(string $country): bool
+    {
+        return array_any($this->seller->registrations(), fn (\Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction $registration): bool => $registration->country === $country);
     }
 
     private function companyName(mixed $answer): ?string

@@ -26,11 +26,10 @@ final readonly class FieldPriceLines
 
     public function __construct(
         private FieldPriceRegistry $prices,
-        private LineVat $vat,
     ) {
     }
 
-    public function add(StepField $stepField, mixed $value, ReceiptLines $receipt, TaxBuyer $buyer): void
+    public function add(StepField $stepField, mixed $value, PendingReceipt $receipt): void
     {
         $field = $stepField->getField();
         $name = $field->getName();
@@ -39,29 +38,29 @@ final readonly class FieldPriceLines
         $type = $field->getType();
 
         if (self::isEmpty($value)) {
-            $this->addBasePrice($stepField, $config, $fallback, $receipt, $buyer);
+            $this->addBasePrice($stepField, $config, $fallback, $receipt);
 
             return;
         }
 
         if ($type === self::REPEATABLE_GROUP) {
             $group = new PriceGroup($name, (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback));
-            $this->addGroup($group, $config, $value, $receipt, $buyer, $field->getUuid());
-            $this->addBasePrice($stepField, $config, $fallback, $receipt, $buyer, $group);
+            $this->addGroup($group, $config, $value, $receipt, $field->getUuid());
+            $this->addBasePrice($stepField, $config, $fallback, $receipt, $group);
 
             return;
         }
 
         if ($this->prices->prices($type)) {
-            $this->addAnswer($config, $type, $value, $fallback, $receipt, $buyer, $field->getUuid());
+            $this->addAnswer($config, $type, $value, $fallback, $receipt, $field->getUuid());
         }
-        $this->addBasePrice($stepField, $config, $fallback, $receipt, $buyer);
+        $this->addBasePrice($stepField, $config, $fallback, $receipt);
     }
 
     /**
      * @param Config $groupConfig
      */
-    private function addGroup(PriceGroup $group, array $groupConfig, mixed $groupValue, ReceiptLines $receipt, TaxBuyer $buyer, string $sourceField): void
+    private function addGroup(PriceGroup $group, array $groupConfig, mixed $groupValue, PendingReceipt $receipt, string $sourceField): void
     {
         $rowFields = $groupConfig['rowFields'] ?? [];
         if (! \is_array($groupValue) || ! \is_array($rowFields) || $rowFields === []) {
@@ -84,7 +83,7 @@ final readonly class FieldPriceLines
 
                 if ($type === self::REPEATABLE_GROUP) {
                     $nested = new PriceGroup($group->key . '.' . $name, (string) ($rowField['receiptLabel'] ?? $rowField['label'] ?? $name));
-                    $this->addGroup($nested, $rowField, $value, $receipt, $buyer, $sourceField);
+                    $this->addGroup($nested, $rowField, $value, $receipt, $sourceField);
                     continue;
                 }
                 if (! $this->prices->prices($type)) {
@@ -97,7 +96,6 @@ final readonly class FieldPriceLines
                     value: $value,
                     fallbackLabel: (string) ($rowField['receiptLabel'] ?? $rowField['label'] ?? $name),
                     receipt: $receipt,
-                    buyer: $buyer,
                     sourceField: $sourceField,
                     group: $group,
                     itemTitle: $itemTitle,
@@ -115,8 +113,7 @@ final readonly class FieldPriceLines
         string $type,
         mixed $value,
         string $fallbackLabel,
-        ReceiptLines $receipt,
-        TaxBuyer $buyer,
+        PendingReceipt $receipt,
         string $sourceField,
         ?PriceGroup $group = null,
         ?string $itemTitle = null,
@@ -135,9 +132,7 @@ final readonly class FieldPriceLines
             if ($cents <= 0) {
                 continue;
             }
-            $amount = $this->vat->apply($cents, $config, $buyer, $item->taxCategory, $item->supplyKind);
-
-            $receipt->add(new ReceiptLine(
+            $receipt->addTaxed($cents, $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
                 label: $label,
                 amountCents: $amount->grossCents,
                 description: self::description($item->description, $label),
@@ -151,22 +146,22 @@ final readonly class FieldPriceLines
                 sourceField: $sourceField,
                 sourceKey: $sourceKey,
                 sourceOption: $item->optionValue,
-            ));
+            ), $item->taxCategory, $item->supplyKind);
         }
     }
 
     /**
      * @param Config $config
      */
-    private function addBasePrice(StepField $stepField, array $config, string $fallback, ReceiptLines $receipt, TaxBuyer $buyer, ?PriceGroup $group = null): void
+    private function addBasePrice(StepField $stepField, array $config, string $fallback, PendingReceipt $receipt, ?PriceGroup $group = null): void
     {
         $baseCents = $this->eurosToCents($stepField->getBasePrice());
         if ($baseCents <= 0) {
             return;
         }
 
-        $amount = $this->vat->apply($baseCents, $config, $buyer);
-        $receipt->add(new ReceiptLine(
+        $sourceField = $stepField->getField()->getUuid();
+        $receipt->addTaxed($baseCents, $config, static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
             label: (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback),
             amountCents: $amount->grossCents,
             groupKey: $group?->key,
@@ -174,7 +169,7 @@ final readonly class FieldPriceLines
             vatParts: $amount->vatParts,
             unitCents: $baseCents,
             unitIncludesVat: $amount->includesVat,
-            sourceField: $stepField->getField()->getUuid(),
+            sourceField: $sourceField,
         ));
     }
 

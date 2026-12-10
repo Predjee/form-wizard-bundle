@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application;
 
-use Psr\Clock\ClockInterface;
-use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
@@ -21,10 +19,7 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
-use Yiggle\Hive\Tax\Application\DefaultSellerTaxProfile;
-use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
-use Yiggle\Hive\Tax\Application\TaxRateResolver;
-use Yiggle\Hive\Tax\Application\TaxRateResolverInterface;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 
 /**
  * The receipt of a form for the given answers, always worked out on the server: the fixed amount, the price of every
@@ -38,8 +33,6 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
 
     public const string LINE_SOURCE_PREFIX = 'line-source:';
 
-    private LineVat $vat;
-
     private FieldPriceLines $fieldLines;
 
     public function __construct(
@@ -48,14 +41,11 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         private DiscountResolver $discounts = new DiscountResolver(),
         private ?TranslatorInterface $translator = null,
         private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
-        TaxRateResolverInterface $taxRates = new TaxRateResolver(),
-        SellerTaxProfileInterface $seller = new DefaultSellerTaxProfile(),
-        ClockInterface $clock = new NativeClock(),
+        private TaxQuoter $taxes = new TaxQuoter(),
         private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
         private OrderLineSourceRegistry $lineSources = new OrderLineSourceRegistry(),
     ) {
-        $this->vat = new LineVat($taxRates, $seller, $clock);
-        $this->fieldLines = new FieldPriceLines($prices, $this->vat);
+        $this->fieldLines = new FieldPriceLines($prices);
     }
 
     #[\Override]
@@ -71,11 +61,11 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $submittedData = $visibility->filter($submittedData);
         $settings = $this->paymentSettings?->settingsFor($form) ?? new PaymentSettings();
         $buyer = new TaxBuyer($this->customers->read($form, $settings, $submittedData), $settings->getSupplyKind());
-        $receipt = new ReceiptLines();
+        $pending = new PendingReceipt();
 
         $fixedCents = $this->eurosToCents($settings->getFixedAmount());
         if ($fixedCents > 0) {
-            $receipt->add(new ReceiptLine($form->getTitle(), $fixedCents));
+            $pending->add(new ReceiptLine($form->getTitle(), $fixedCents));
         }
 
         foreach ($form->getSteps() as $step) {
@@ -86,27 +76,27 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             foreach ($step->getStepFields() as $stepField) {
                 $name = $stepField->getField()->getName();
                 if ($visibility->isVisible($step->getUuid(), $name)) {
-                    $this->fieldLines->add($stepField, $stepData[$name] ?? null, $receipt, $buyer);
+                    $this->fieldLines->add($stepField, $stepData[$name] ?? null, $pending);
                 }
             }
         }
 
-        $this->addSourceLines($form, $settings->getCurrency(), $receipt, $buyer);
+        $this->addSourceLines($form, $settings->getCurrency(), $pending);
+        $receipt = $pending->price($this->taxes, $buyer);
         $this->addDiscount($form, $submittedData, $receipt);
 
         return new Receipt($receipt->lines(), $receipt->totalCents(), $settings->getCurrency());
     }
 
     /**
-     * Lines from the order line sources of the form's kind, priced like an option: the unit price as entered, VAT
+     * Lines from the order line sources of the form's kind, priced like an option: the unit price as entered, tax
      * from the line's own tax category.
      */
-    private function addSourceLines(FormInterface $form, string $currency, ReceiptLines $receipt, TaxBuyer $buyer): void
+    private function addSourceLines(FormInterface $form, string $currency, PendingReceipt $receipt): void
     {
         foreach ($this->lineSources->linesFor($form, $currency) as $key => $sourceLines) {
             foreach ($sourceLines as $line) {
-                $amount = $this->vat->apply($line->totalCents(), [], $buyer, $line->taxCategory, $line->supplyKind);
-                $receipt->add(new ReceiptLine(
+                $receipt->addTaxed($line->totalCents(), [], static fn (PricedAmount $amount): ReceiptLine => new ReceiptLine(
                     label: $line->label,
                     amountCents: $amount->grossCents,
                     description: $line->description,
@@ -116,7 +106,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
                     unitIncludesVat: $amount->includesVat,
                     sourceKey: self::LINE_SOURCE_PREFIX . $key,
                     itemReference: $line->itemReference,
-                ));
+                ), $line->taxCategory, $line->supplyKind);
             }
         }
     }

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
+use Symfony\Component\DependencyInjection\ChildDefinition;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Tax\Application\Official\OfficialTaxRateSourceInterface;
+use Yiggle\Hive\Tax\Application\Regime\AsTaxRegime;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 use Yiggle\Hive\Tax\Application\SellerTaxRatePercentages;
 use Yiggle\Hive\Tax\Application\StoredSellerTaxProfile;
-use Yiggle\Hive\Tax\Application\TaxRateResolver;
-use Yiggle\Hive\Tax\Application\TaxRateResolverInterface;
 use Yiggle\Hive\Tax\Application\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateEntryRepositoryInterface;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateFindingRepositoryInterface;
@@ -24,7 +24,7 @@ use Yiggle\Hive\Tax\Infrastructure\Tedb\TedbTaxRateSource;
 use Yiggle\Hive\Tax\Infrastructure\Vies\ViesVatNumberRegistry;
 
 /*
- * Tax context: tax rates, the official rate check, VAT numbers and the tax decisions around the neutral core in
+ * Tax context: tax rates, the official rate check, VAT numbers and the tax regimes around the neutral core in
  * Shared. Registers nothing while yiggle_hive.commerce.enabled is false.
  */
 return static function (ContainerConfigurator $container, ContainerBuilder $builder): void {
@@ -40,6 +40,16 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     if (! $commerce['enabled']) {
         return;
     }
+
+    $builder->registerAttributeForAutoconfiguration(
+        AsTaxRegime::class,
+        static function (ChildDefinition $definition, AsTaxRegime $attribute): void {
+            $definition->addTag(AsTaxRegime::TAG, [
+                'alias' => $attribute->alias,
+                'priority' => $attribute->priority,
+            ]);
+        }
+    );
 
     $services = $container->services();
 
@@ -59,7 +69,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(TaxRateEntryRepositoryInterface::class, TaxRateEntryRepository::class);
     $services->alias(TaxRateFindingRepositoryInterface::class, TaxRateFindingRepository::class);
     $services->alias(OfficialTaxRateSourceInterface::class, TedbTaxRateSource::class);
-    $services->alias(TaxRateResolverInterface::class, TaxRateResolver::class);
     $services->alias(SellerTaxProfileInterface::class, StoredSellerTaxProfile::class);
     $services->alias(TaxRatePercentagesInterface::class, SellerTaxRatePercentages::class);
     $services->alias(VatNumberRegistryInterface::class, ViesVatNumberRegistry::class);

@@ -19,6 +19,7 @@ use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -89,7 +90,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame('above', $this->json()['euThreshold']);
-        self::assertTrue($this->seller()->isAboveEuThreshold());
+        self::assertTrue($this->stored()?->isAboveEuThreshold());
         self::assertSame([], $this->thresholdIssues($settings->getSettings()));
     }
 
@@ -115,7 +116,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseIsSuccessful();
         self::assertSame(['GB', 'NO'], $this->json()['vatRegistrations']);
-        self::assertSame(['GB', 'NO'], $this->seller()->registeredOutsideEu());
+        self::assertSame(['GB', 'NO'], array_map(static fn (TaxJurisdiction $registration): string => $registration->code(), $this->seller()->registrations()));
     }
 
     public function testSavingStoresTheSettingsAndTheSellerFollows(): void
@@ -135,7 +136,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $seller = self::getContainer()->get(SellerTaxProfileInterface::class);
         self::assertInstanceOf(SellerTaxProfileInterface::class, $seller);
         self::assertSame('BE', $seller->getCountry());
-        self::assertFalse($seller->chargesVat());
+        self::assertFalse($seller->chargesTax());
     }
 
     public function testTheInvoiceNumberPreviewFollowsTheFormat(): void

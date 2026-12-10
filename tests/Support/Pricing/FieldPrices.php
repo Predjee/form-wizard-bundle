@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Pricing;
 
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
+use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Pricing\Application\FieldType\CheckboxPrice;
@@ -15,7 +16,7 @@ use Yiggle\Hive\Pricing\Application\FieldType\QuantityPrice;
 use Yiggle\Hive\Pricing\Application\FieldType\RadioPrice;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
-use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
+use Yiggle\Hive\Tests\Support\Tax\EuVatTaxes;
 
 /**
  * The price parts of field types, wired as the container does.
@@ -47,6 +48,6 @@ final class FieldPrices
      */
     public static function calculator(array $extra = [], ?ConditionEvaluatorInterface $conditions = null): PriceCalculator
     {
-        return new PriceCalculator(self::registry($extra), $conditions ?? new ConditionEvaluator());
+        return new PriceCalculator(self::registry($extra), $conditions ?? new ConditionEvaluator(), taxes: EuVatTaxes::quoter());
     }
 }

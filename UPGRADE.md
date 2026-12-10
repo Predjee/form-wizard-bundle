@@ -705,9 +705,11 @@ every refund, also a partial one, and has a third property `refund`; a listener 
 from the seller's country and the order date (ADR 021). `Form\Domain\Vat\VatRate` is removed (it was `@internal`);
 the VAT breakdown of a receipt holds a `TaxDecision` under `rate`. Templates that override the receipt or the mails and
 used `vat.rate.value` now use `vat.rate.percentage` and `vat.rate.exempt`. Webhook payloads keep `rate` (`"21"`,
-`"exempt"`) and add `category`, `jurisdiction` and `scheme` to each `vat` row. `TaxRateResolverInterface`,
-`SellerTaxProfileInterface`, `TaxQuestion`, `TaxCategory`, `TaxDecision`, `TaxJurisdiction` and `TaxScheme` are new
-`@api` types (a decision holds its rate in parts per million and a jurisdiction, ADR 029), and
+`"exempt"`) and add `category`, `jurisdiction` and `scheme` to each `vat` row. `TaxRegimeInterface`
+with `#[AsTaxRegime]`, `TaxTransaction`, `TaxLine`, `TaxQuote`, `SellerTaxProfileInterface`, `TaxCategory`,
+`TaxDecision`, `TaxJurisdiction` and `TaxScheme` are new `@api` types: tax rules of your own are a regime for the
+seller's country, which decides a whole sale at once (ADR 029). A seller profile of your own implements
+`chargesTax()` and `registrations()` (a decision holds its rate in parts per million and a jurisdiction, ADR 029), and
 `OrderLineInterface::getTaxDecision()` reads what an order line stores; see
 [Tax rates and decisions](docs/developer/extending/tax.md).
 

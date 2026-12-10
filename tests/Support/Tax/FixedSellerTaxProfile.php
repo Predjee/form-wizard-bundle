@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Tax;
 
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 
 final readonly class FixedSellerTaxProfile implements SellerTaxProfileInterface
 {
     /**
-     * @param list<string> $registeredOutsideEu
+     * @param list<string> $registeredIn
      */
     public function __construct(
         private string $country = 'NL',
-        private bool $chargesVat = true,
-        private bool $aboveEuThreshold = false,
-        private array $registeredOutsideEu = [],
+        private bool $chargesTax = true,
+        private array $registeredIn = [],
     ) {
     }
 
@@ -26,20 +26,14 @@ final readonly class FixedSellerTaxProfile implements SellerTaxProfileInterface
     }
 
     #[\Override]
-    public function chargesVat(): bool
+    public function chargesTax(): bool
     {
-        return $this->chargesVat;
+        return $this->chargesTax;
     }
 
     #[\Override]
-    public function isAboveEuThreshold(): bool
+    public function registrations(): array
     {
-        return $this->aboveEuThreshold;
-    }
-
-    #[\Override]
-    public function registeredOutsideEu(): array
-    {
-        return $this->registeredOutsideEu;
+        return array_map(TaxJurisdiction::country(...), $this->registeredIn);
     }
 }
