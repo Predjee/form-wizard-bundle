@@ -11,6 +11,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
@@ -49,6 +50,28 @@ final readonly class SubmissionDetailBuilder
         $data = $submission->getData();
         $visible = $this->conditions->visibleFields($form, $data)->filter($data);
 
+        return [
+            'id' => $submission->getUuid(),
+            'reference' => $submission->getUuid(),
+            'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
+            'handled' => $submission->getHandledAt() !== null,
+            'internalNote' => $submission->getInternalNote(),
+            'sections' => array_map(
+                fn (SubmissionDetailSection $section): array => $section->toArray($this->endpoint(...)),
+                $this->sections($submission, $locale, $this->steps($form, $visible, $locale)),
+            ),
+        ];
+    }
+
+    /**
+     * The answers per step, without display-only fields and steps without answers.
+     *
+     * @param array<string, array<string, mixed>> $visible
+     *
+     * @return list<array{title: string, answers: list<array{label: string, value: string, rows?: list<list<array{label: string, value: string}>>}>}>
+     */
+    private function steps(WizardFormInterface $form, array $visible, string $locale): array
+    {
         $steps = [];
         foreach ($form->getOrderedSteps() as $step) {
             $answers = [];
@@ -77,17 +100,7 @@ final readonly class SubmissionDetailBuilder
             }
         }
 
-        return [
-            'id' => $submission->getUuid(),
-            'reference' => $submission->getUuid(),
-            'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
-            'handled' => $submission->getHandledAt() !== null,
-            'internalNote' => $submission->getInternalNote(),
-            'sections' => array_map(
-                fn (SubmissionDetailSection $section): array => $section->toArray($this->endpoint(...)),
-                $this->sections($submission, $locale, $steps),
-            ),
-        ];
+        return $steps;
     }
 
     /**
