@@ -5,10 +5,6 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\UserInterface\Controller\Admin;
 
 use Sulu\Component\Rest\Exception\ReferencingResourcesFoundExceptionInterface;
-use Sulu\Component\Rest\ListBuilder\Doctrine\DoctrineListBuilderFactoryInterface;
-use Sulu\Component\Rest\ListBuilder\Metadata\FieldDescriptorFactoryInterface;
-use Sulu\Component\Rest\ListBuilder\PaginatedRepresentation;
-use Sulu\Component\Rest\RestHelperInterface;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\SecuredControllerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
@@ -32,7 +28,6 @@ use Yiggle\Hive\Form\Application\Admin\Message\RemoveWizardFormMessage;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
 use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateInput;
-use Yiggle\Hive\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\Hive\Form\Application\Admin\WizardFormNotFound;
 use Yiggle\Hive\Form\Application\Admin\WizardFormRevisionConflict;
 use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
@@ -40,9 +35,9 @@ use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Admin\Resource\WizardFormResource;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
-use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 
 /**
  * Writes go as messages over `sulu_message_bus`, like Sulu's own admin controllers.
@@ -54,21 +49,12 @@ final class WizardFormAdminController extends AbstractController implements Secu
 {
     use HandlesSynchronously;
 
-    /**
-     * @param class-string<WizardFormInterface> $formClass
-     */
     public function __construct(
         private readonly WizardFormRepositoryInterface $forms,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
-        #[Autowire(service: 'yiggle_hive.admin.lists')]
-        private readonly FieldDescriptorFactoryInterface $fieldDescriptorFactory,
-        private readonly DoctrineListBuilderFactoryInterface $listBuilderFactory,
-        private readonly RestHelperInterface $restHelper,
         private readonly FormSettingsSections $sections,
-        private readonly WizardFormListColumns $columns,
-        #[Autowire(param: 'yiggle_hive.model.form.class')]
-        private readonly string $formClass,
+        private readonly FormList $list,
         private readonly FormReferencesInterface $references,
         private readonly TranslatorInterface $translator,
         private readonly FormAccessInterface $formAccess,
@@ -91,33 +77,7 @@ final class WizardFormAdminController extends AbstractController implements Secu
             ], 400);
         }
 
-        $fieldDescriptors = $this->fieldDescriptorFactory->getFieldDescriptors(FormAdminKeys::LIST_KEY)
-            ?? throw Misconfiguration::missingListMetadata(FormAdminKeys::LIST_KEY);
-        $listBuilder = $this->listBuilderFactory->create($this->formClass);
-        /** @phpstan-ignore-next-line */
-        $listBuilder->setIdField($fieldDescriptors['id']);
-        // Trashed forms stay in the table until the trash item is removed.
-        $listBuilder->where($fieldDescriptors['trashedAt'], null);
-        $listBuilder->where($fieldDescriptors['kind'], $kind);
-        $denied = $this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::VIEW);
-        if ($request->query->getBoolean('editable')) {
-            $denied = array_values(array_unique([...$denied, ...$this->formAccess->deniedFormUuids(FormAdminPermissions::SECURITY_CONTEXT, PermissionTypes::EDIT)]));
-        }
-        if ($denied !== []) {
-            $listBuilder->notIn($fieldDescriptors['id'], $denied);
-        }
-
-        $this->restHelper->initializeListBuilder($listBuilder, $fieldDescriptors);
-
-        $representation = new PaginatedRepresentation(
-            array_map($this->withColumns(...), $listBuilder->execute()),
-            'hive_forms',
-            (int) $listBuilder->getCurrentPage(),
-            (int) $listBuilder->getLimit(),
-            $listBuilder->count(),
-        );
-
-        return $this->json($representation->toArray());
+        return $this->json($this->list->page($kind, $request->query->getBoolean('editable')));
     }
 
     /**
@@ -259,16 +219,5 @@ final class WizardFormAdminController extends AbstractController implements Secu
             'message' => $message,
             'detail' => $message,
         ], 409);
-    }
-
-    /**
-     * @param array<string, mixed> $row
-     * @return array<string, mixed>
-     */
-    private function withColumns(array $row): array
-    {
-        $form = \is_string($row['id'] ?? null) ? $this->forms->findByUuid($row['id']) : null;
-
-        return $form === null ? $row : [...$row, ...$this->columns->for($form)];
     }
 }

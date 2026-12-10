@@ -46,6 +46,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler;
+use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\SettingsSchemaAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\WizardFormAdminController;
@@ -221,11 +222,14 @@ return static function (ContainerConfigurator $container): void {
         '../../src/Form/Application/Admin/MessageHandler/'
     );
 
-    $services->set(WizardFormAdminController::class)
+    $services->set(FormList::class)
         ->autowire()
         ->arg('$fieldDescriptorFactory', service(UnavailableListServices::class))
         ->arg('$listBuilderFactory', service(UnavailableListServices::class))
-        ->arg('$restHelper', service(UnavailableListServices::class))
+        ->arg('$restHelper', service(UnavailableListServices::class));
+
+    $services->set(WizardFormAdminController::class)
+        ->autowire()
         ->public()
         ->tag('controller.service_arguments');
 

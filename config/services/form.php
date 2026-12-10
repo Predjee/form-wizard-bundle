@@ -60,6 +60,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Security\FormAccessControlProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Security\SuluFormAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
+use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
 use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
 
 /*
@@ -134,6 +135,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Form/Infrastructure/Maker/',
             __DIR__ . '/../../src/Form/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Form/Infrastructure/Symfony/DependencyInjection/',
+            __DIR__ . '/../../src/Form/UserInterface/Admin/List/',
             __DIR__ . '/../../src/Form/UserInterface/Admin/Resource/',
             __DIR__ . '/../../src/Form/UserInterface/Controller/Admin/',
         ]);
@@ -175,6 +177,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(FormOverview::class);
         $services->set(FormWarnings::class);
         $services->set(WizardFormListColumns::class);
+        $services->set(FormList::class);
         $services->set(FormStatusListColumn::class);
         $services->set(AdminConditionParser::class);
         $services->set(FormStructureSynchronizer::class);
