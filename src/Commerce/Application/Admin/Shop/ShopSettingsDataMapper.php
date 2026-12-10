@@ -34,6 +34,50 @@ final readonly class ShopSettingsDataMapper
      */
     public function apply(ShopSettings $settings, array $data): void
     {
+        self::applyBusiness($settings, $data);
+        self::applyInvoicing($settings, $data);
+        self::applyVat($settings, $data);
+        $settings->changeInvoiceNumberFormat(self::invoiceNumberFormat($settings->getInvoiceNumberFormat(), $data));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function read(ShopSettings $settings): array
+    {
+        $format = $settings->getInvoiceNumberFormat();
+
+        return [
+            'companyName' => $settings->getCompanyName(),
+            'address' => $settings->getAddress(),
+            'postalCode' => $settings->getPostalCode(),
+            'city' => $settings->getCity(),
+            'country' => $settings->getCountry(),
+            'vatNumber' => $settings->getVatNumber(),
+            'chamberOfCommerceNumber' => $settings->getChamberOfCommerceNumber(),
+            'iban' => $settings->getIban()?->formatted(),
+            'invoiceEmail' => $settings->getInvoiceEmail(),
+            'paymentTermDays' => $settings->getPaymentTermDays(),
+            'vatStatus' => $settings->chargesVat() ? self::VAT_CHARGED : self::VAT_NOT_CHARGED,
+            'checkVatNumbers' => $settings->checksVatNumbers(),
+            'euThreshold' => match (true) {
+                ! $settings->hasAnsweredEuThreshold() => null,
+                $settings->isAboveEuThreshold() => self::ABOVE_THRESHOLD,
+                default => self::BELOW_THRESHOLD,
+            },
+            'invoicePrefix' => $format->prefix,
+            'invoiceNumberWithYear' => $format->withYear,
+            'invoiceNumberDigits' => $format->digits,
+        ];
+    }
+
+    /**
+     * Who sells: address, country with VAT number, chamber of commerce number and IBAN.
+     *
+     * @param array<string, mixed> $data
+     */
+    private static function applyBusiness(ShopSettings $settings, array $data): void
+    {
         $settings->changeAddress(
             self::textOr($data, 'companyName', 120, $settings->getCompanyName()),
             self::textOr($data, 'address', 160, $settings->getAddress()),
@@ -68,23 +112,13 @@ final readonly class ShopSettingsDataMapper
             }
             $settings->changeIban($validIban);
         }
+    }
 
-        if (\array_key_exists('invoiceEmail', $data)) {
-            $email = self::text($data, 'invoiceEmail', 180);
-            if ($email !== null && filter_var($email, \FILTER_VALIDATE_EMAIL) === false) {
-                throw InvalidShopSettings::for('invoiceEmail', self::ERROR . 'invoice_email');
-            }
-            $settings->changeInvoiceEmail($email);
-        }
-
-        if (\array_key_exists('paymentTermDays', $data)) {
-            $days = self::integer($data, 'paymentTermDays');
-            if ($days === null || $days < 0 || $days > 365) {
-                throw InvalidShopSettings::for('paymentTermDays', self::ERROR . 'payment_term');
-            }
-            $settings->changePaymentTerm($days);
-        }
-
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function applyVat(ShopSettings $settings, array $data): void
+    {
         if (\array_key_exists('vatStatus', $data)) {
             $settings->changeVatStatus(match ($data['vatStatus']) {
                 self::VAT_CHARGED => true,
@@ -105,39 +139,31 @@ final readonly class ShopSettingsDataMapper
                 default => throw InvalidShopSettings::for('euThreshold', self::ERROR . 'eu_threshold'),
             });
         }
-
-        $settings->changeInvoiceNumberFormat(self::invoiceNumberFormat($settings->getInvoiceNumberFormat(), $data));
     }
 
     /**
-     * @return array<string, mixed>
+     * Where invoices go and when they are due.
+     *
+     * @param array<string, mixed> $data
      */
-    public function read(ShopSettings $settings): array
+    private static function applyInvoicing(ShopSettings $settings, array $data): void
     {
-        $format = $settings->getInvoiceNumberFormat();
+        if (\array_key_exists('invoiceEmail', $data)) {
+            $email = self::text($data, 'invoiceEmail', 180);
+            if ($email !== null && filter_var($email, \FILTER_VALIDATE_EMAIL) === false) {
+                throw InvalidShopSettings::for('invoiceEmail', self::ERROR . 'invoice_email');
+            }
+            $settings->changeInvoiceEmail($email);
+        }
 
-        return [
-            'companyName' => $settings->getCompanyName(),
-            'address' => $settings->getAddress(),
-            'postalCode' => $settings->getPostalCode(),
-            'city' => $settings->getCity(),
-            'country' => $settings->getCountry(),
-            'vatNumber' => $settings->getVatNumber(),
-            'chamberOfCommerceNumber' => $settings->getChamberOfCommerceNumber(),
-            'iban' => $settings->getIban()?->formatted(),
-            'invoiceEmail' => $settings->getInvoiceEmail(),
-            'paymentTermDays' => $settings->getPaymentTermDays(),
-            'vatStatus' => $settings->chargesVat() ? self::VAT_CHARGED : self::VAT_NOT_CHARGED,
-            'checkVatNumbers' => $settings->checksVatNumbers(),
-            'euThreshold' => match (true) {
-                ! $settings->hasAnsweredEuThreshold() => null,
-                $settings->isAboveEuThreshold() => self::ABOVE_THRESHOLD,
-                default => self::BELOW_THRESHOLD,
-            },
-            'invoicePrefix' => $format->prefix,
-            'invoiceNumberWithYear' => $format->withYear,
-            'invoiceNumberDigits' => $format->digits,
-        ];
+        if (\array_key_exists('paymentTermDays', $data)) {
+            $days = self::integer($data, 'paymentTermDays');
+            if ($days === null || $days < 0 || $days > 365) {
+                throw InvalidShopSettings::for('paymentTermDays', self::ERROR . 'payment_term');
+            }
+            $settings->changePaymentTerm($days);
+        }
+
     }
 
     /**
