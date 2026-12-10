@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Commerce\Application\Tax;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
@@ -27,11 +28,6 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  */
 final readonly class TaxRateResolver implements TaxRateResolverInterface
 {
-    private const array EU = [
-        'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
-        'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
-    ];
-
     public function __construct(
         private TaxRates $rates = new TaxRates(),
         private LoggerInterface $logger = new NullLogger(),
@@ -50,7 +46,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
         if ($customer === $seller) {
             return $this->atRateOf($seller, $question, TaxScheme::Domestic);
         }
-        $customerInEu = \in_array($customer, self::EU, true) && \in_array($seller, self::EU, true);
+        $customerInEu = EuMemberStates::contains($customer) && EuMemberStates::contains($seller);
         $validBusiness = $question->business && $question->validVatNumber;
 
         return match ($question->supplyKind) {
