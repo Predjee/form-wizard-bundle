@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 
 /**
  * Finds configuration problems the public form silently tolerates: empty steps, fields without a label, rules
@@ -98,72 +99,105 @@ final readonly class WizardDefinitionValidator
             if ($step->getStepFields() === []) {
                 $problems[] = \sprintf('%s has no fields.', ucfirst($stepLabel));
             }
-
             foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                $label = \sprintf('field "%s" in %s', $field->getLabel() ?: $field->getName(), $stepLabel);
-                $config = $field->getConfig();
-
-                if (! $this->fieldTypes->has($field->getType())) {
-                    $problems[] = \sprintf('%s has the unknown type "%s".', ucfirst($label), $field->getType());
-                    continue;
-                }
-
-                if (trim($field->getLabel() ?? '') === '') {
-                    $problems[] = \sprintf('%s has no label.', ucfirst($label));
-                }
-                $problems = [...$problems, ...$this->roleProblems($config['role'] ?? null, $field->getType(), $label, $roles)];
-                $source = $field->getOptionSource();
-                if ($source !== null && ! $this->optionSources->has($source)) {
-                    $problems[] = \sprintf('%s takes its options from a list that no longer exists, so it offers no options.', ucfirst($label));
-                }
-                $conditionProblems = $this->conditionProblems($stepField->getConditions(), $fields, $label);
-                $problems = [...$problems, ...$conditionProblems];
-                if ($conditionProblems === [] && $stepField->isRequired() && ContradictoryConditions::contradict($stepField->getConditions())) {
-                    $problems[] = \sprintf('%s is required, but its visibility rules contradict each other, so it is never shown.', ucfirst($label));
-                }
-
-                foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
-                    if (\is_array($option)) {
-                        $optionLabel = \sprintf('option "%s" of %s', \is_scalar($option['label'] ?? null) ? $option['label'] : '?', $label);
-                        $problems = [...$problems, ...$this->conditionProblems($this->conditions($option['conditions'] ?? null), $fields, $optionLabel)];
-                        $problems = [...$problems, ...PriceValueProblems::of($option['price'] ?? null, $optionLabel)];
-                    }
-                }
-
-                $rowNames = [];
-                foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $row) {
-                    if (\is_array($row) && \is_string($row['name'] ?? null)) {
-                        $rowNames[$row['name']] = $row;
-                    }
-                }
-                if ($field->getType() === CoreFieldType::REPEATABLE_GROUP && $rowNames === []) {
-                    $problems[] = \sprintf('%s has no fields to repeat.', ucfirst($label));
-                }
-                foreach ($rowNames as $rowName => $row) {
-                    $rowLabel = \sprintf('row field "%s" of %s', $rowName, $label);
-                    if (($row['role'] ?? '') !== '') {
-                        $problems[] = \sprintf('%s is used for business or tax details, which a field inside a group cannot be.', ucfirst($rowLabel));
-                    }
-                    if (! \is_string($row['label'] ?? null) || trim($row['label']) === '') {
-                        $problems[] = \sprintf('%s has no label.', ucfirst($rowLabel));
-                    }
-                    $rowConditions = $this->conditions($row['conditions'] ?? null);
-                    $conditionProblems = $this->conditionProblems($rowConditions, $fields, $rowLabel, array_keys($rowNames));
-                    $problems = [...$problems, ...$conditionProblems];
-                    if ($conditionProblems === [] && ($row['required'] ?? false) === true && ContradictoryConditions::contradict($rowConditions)) {
-                        $problems[] = \sprintf('%s is required, but its visibility rules contradict each other, so it is never shown.', ucfirst($rowLabel));
-                    }
-                    $problems = [...$problems, ...PriceValueProblems::of($row['price'] ?? null, $rowLabel)];
-                }
-
-                $problems = [...$problems, ...PriceValueProblems::of($config['price'] ?? null, $label)];
-                $problems = [...$problems, ...PriceValueProblems::of($stepField->getBasePrice(), $label)];
-
+                $problems = [...$problems, ...$this->fieldProblems($stepField, $stepLabel, $fields, $roles)];
             }
         }
 
         return [$problems, new FormPrices($this->fieldTypes)->onFields($form)];
+    }
+
+    /**
+     * @param array<string, array<string, array{options: list<string>|null}>> $fields
+     * @param array<string, string> $roles labels of the fields that already hold a role, by role
+     *
+     * @return list<string>
+     */
+    private function fieldProblems(WizardStepField $stepField, string $stepLabel, array $fields, array &$roles): array
+    {
+        $field = $stepField->getField();
+        $label = \sprintf('field "%s" in %s', $field->getLabel() ?: $field->getName(), $stepLabel);
+        if (! $this->fieldTypes->has($field->getType())) {
+            return [\sprintf('%s has the unknown type "%s".', ucfirst($label), $field->getType())];
+        }
+
+        $config = $field->getConfig();
+        $problems = trim($field->getLabel() ?? '') === '' ? [\sprintf('%s has no label.', ucfirst($label))] : [];
+        $problems = [...$problems, ...$this->roleProblems($config['role'] ?? null, $field->getType(), $label, $roles)];
+        $source = $field->getOptionSource();
+        if ($source !== null && ! $this->optionSources->has($source)) {
+            $problems[] = \sprintf('%s takes its options from a list that no longer exists, so it offers no options.', ucfirst($label));
+        }
+        $problems = [...$problems, ...$this->visibilityProblems($stepField->getConditions(), $stepField->isRequired(), $fields, $label)];
+
+        foreach (\is_array($config['options'] ?? null) ? $config['options'] : [] as $option) {
+            if (\is_array($option)) {
+                $optionLabel = \sprintf('option "%s" of %s', \is_scalar($option['label'] ?? null) ? $option['label'] : '?', $label);
+                $problems = [...$problems, ...$this->conditionProblems($this->conditions($option['conditions'] ?? null), $fields, $optionLabel)];
+                $problems = [...$problems, ...PriceValueProblems::of($option['price'] ?? null, $optionLabel)];
+            }
+        }
+
+        return [
+            ...$problems,
+            ...$this->rowProblems($field->getType(), $config, $fields, $label),
+            ...PriceValueProblems::of($config['price'] ?? null, $label),
+            ...PriceValueProblems::of($stepField->getBasePrice(), $label),
+        ];
+    }
+
+    /**
+     * The fields inside a repeatable group.
+     *
+     * @param array<string, mixed> $config
+     * @param array<string, array<string, array{options: list<string>|null}>> $fields
+     *
+     * @return list<string>
+     */
+    private function rowProblems(string $type, array $config, array $fields, string $label): array
+    {
+        $rowNames = [];
+        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $row) {
+            if (\is_array($row) && \is_string($row['name'] ?? null)) {
+                $rowNames[$row['name']] = $row;
+            }
+        }
+        $problems = $type === CoreFieldType::REPEATABLE_GROUP && $rowNames === [] ? [\sprintf('%s has no fields to repeat.', ucfirst($label))] : [];
+
+        foreach ($rowNames as $rowName => $row) {
+            $rowLabel = \sprintf('row field "%s" of %s', $rowName, $label);
+            if (($row['role'] ?? '') !== '') {
+                $problems[] = \sprintf('%s is used for business or tax details, which a field inside a group cannot be.', ucfirst($rowLabel));
+            }
+            if (! \is_string($row['label'] ?? null) || trim($row['label']) === '') {
+                $problems[] = \sprintf('%s has no label.', ucfirst($rowLabel));
+            }
+            $problems = [
+                ...$problems,
+                ...$this->visibilityProblems($this->conditions($row['conditions'] ?? null), ($row['required'] ?? false) === true, $fields, $rowLabel, array_keys($rowNames)),
+                ...PriceValueProblems::of($row['price'] ?? null, $rowLabel),
+            ];
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Rules that point nowhere, or a required field whose rules can never all hold.
+     *
+     * @param array<string, array<string, array{options: list<string>|null}>> $fields
+     * @param list<string> $rowFields
+     *
+     * @return list<string>
+     */
+    private function visibilityProblems(?ConditionSet $conditions, bool $required, array $fields, string $label, array $rowFields = []): array
+    {
+        $problems = $this->conditionProblems($conditions, $fields, $label, $rowFields);
+        if ($problems === [] && $required && ContradictoryConditions::contradict($conditions)) {
+            $problems[] = \sprintf('%s is required, but its visibility rules contradict each other, so it is never shown.', ucfirst($label));
+        }
+
+        return $problems;
     }
 
     /**
