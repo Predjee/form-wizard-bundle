@@ -173,6 +173,11 @@ Mails, exports, webhook payloads, the submission detail and the receipt page rea
 through `SubmissionReceipts`: the stored lines, or a recalculation from the current form for submissions placed
 before orders existed. `total_amount_cents` stays on the submission and equals the order total.
 
+The questions are kept the same way ([ADR 036](../adr/036-submissions-keep-what-they-answered.md)): a placed
+submission refers to a `FormDefinitionRecord` in `hive_form_definitions`, stored once per content by its hash.
+Mails, webhook payloads and the submission detail read `SubmissionInterface::answeredForm()`, the live form with the
+answered steps and questions; the export still lists the live form's columns.
+
 The builder's field usage (`GET /admin/api/hive/forms/{id}/field-usage`) counts a form's orders through
 `StoredReceiptsInterface::countForForm()`, 0 in core. Field types with a price part
 (`PriceCalculatorInterface::pricesFieldType()`, [ADR 034](../adr/034-field-type-parts.md)) carry `priced="true"` on

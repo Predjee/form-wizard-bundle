@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Submission\Application\FieldValue;
 use Symfony\Component\Translation\TranslatableMessage;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Submission\Domain\Answer\Answer;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
@@ -30,6 +31,27 @@ final readonly class FieldValueMapper
         $rowFields = $config['rowFields'] ?? [];
 
         return $this->resolve($value, $config, $options, $rowFields);
+    }
+
+    /**
+     * The readable value of an answer, against the question as the person saw it.
+     */
+    public function mapAnswer(Answer $answer): mixed
+    {
+        $config = $answer->field->config;
+        $options = \is_array($config['options'] ?? null) ? array_values($config['options']) : [];
+        $rowFields = [];
+        foreach (\is_array($config['rowFields'] ?? null) ? $config['rowFields'] : [] as $rowField) {
+            if (\is_array($rowField)) {
+                /** @var array<string, mixed> $rowField */
+                $rowFields[] = $rowField;
+            }
+        }
+
+        return $this->mapFromConfig($answer->value, [
+            ...$config,
+            'type' => $answer->field->type,
+        ], $options, $rowFields);
     }
 
     /**

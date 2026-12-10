@@ -46,7 +46,7 @@ final readonly class SubmissionDetailBuilder
      */
     public function build(SubmissionInterface $submission, string $locale): array
     {
-        $form = $submission->getForm();
+        $form = $submission->answeredForm();
         $data = $submission->getData();
         $visible = $this->conditions->visibleFields($form, $data)->filter($data);
 

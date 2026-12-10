@@ -51,6 +51,8 @@ final class SubmissionMailerCustomerMailTest extends TestCase
         $wizard->method('getTitle')->willReturn('Test Wizard');
 
         $submission = $this->createStub(SubmissionInterface::class);
+
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'email' => 'customer@example.com',
@@ -92,6 +94,8 @@ final class SubmissionMailerCustomerMailTest extends TestCase
         $wizard->method('getTitle')->willReturn('Test Wizard');
 
         $submission = $this->createStub(SubmissionInterface::class);
+
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'email' => 'customer@example.com',

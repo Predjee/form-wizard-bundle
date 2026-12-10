@@ -114,6 +114,8 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         }
 
         $submission = $this->createStub(SubmissionInterface::class);
+
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([
             'route' => [
                 'name' => 'Ann',

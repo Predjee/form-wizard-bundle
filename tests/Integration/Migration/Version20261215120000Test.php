@@ -12,6 +12,8 @@ use Doctrine\Migrations\Exception\IrreversibleMigration;
 use Doctrine\Migrations\Exception\SkipMigration;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
+use Yiggle\Hive\Form\Domain\Definition\StepDefinition;
 use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
 
@@ -47,6 +49,24 @@ final class Version20261215120000Test extends TestCase
         $this->seed();
     }
 
+    public function testEverySubmissionKeepsAReconstructedDefinitionOfItsForm(): void
+    {
+        $this->migrate();
+
+        $hash = $this->connection->fetchOne("SELECT definition_hash FROM hive_submission WHERE uuid = 'submission'");
+        self::assertIsString($hash);
+        $record = $this->connection->fetchAssociative('SELECT form_uuid, definition, reconstructed FROM hive_form_definitions WHERE hash = ?', [$hash]);
+        self::assertIsArray($record);
+        self::assertSame(self::FORM, $record['form_uuid']);
+        self::assertSame(1, (int) $record['reconstructed']);
+
+        $definition = FormDefinition::fromArray(json_decode((string) $record['definition'], true, flags: \JSON_THROW_ON_ERROR));
+        self::assertSame($hash, $definition->hash());
+        self::assertSame(['step'], array_map(static fn (StepDefinition $step): string => $step->uuid, $definition->steps));
+        self::assertSame('Field', $definition->fields()[0]->label);
+        self::assertTrue($definition->fields()[0]->required);
+    }
+
     public function testEveryTableKeepsItsRowsUnderItsNewName(): void
     {
         $before = MigrationDatabase::rows($this->connection, $this->tables('fw_'));
@@ -55,7 +75,7 @@ final class Version20261215120000Test extends TestCase
 
         self::assertSame([], $this->tables('fw_'));
         $after = MigrationDatabase::rows($this->connection, $this->tables('hive_'));
-        self::assertCount(20, $after);
+        self::assertCount(21, $after);
         foreach ($before as $table => $rows) {
             $renamed = $after['hive_' . substr($table, 3)];
             if ($table === 'fw_fields') {

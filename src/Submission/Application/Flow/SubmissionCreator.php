@@ -18,6 +18,7 @@ use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\FormDefinitionRecordsInterface;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Upload\Application\Storage\UploadFinalizer;
 
@@ -42,6 +43,7 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
         private iterable $dataProcessors = [],
         private StoredReceiptsInterface $receipts = new NoStoredReceipts(),
         private ?SubmissionReservations $reservations = null,
+        private ?FormDefinitionRecordsInterface $definitions = null,
     ) {
     }
 
@@ -57,6 +59,9 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
         }
 
         $submission = new Submission($wizard);
+        if ($this->definitions !== null) {
+            $submission->answeredAgainst($this->definitions->current($wizard));
+        }
         $submission->recordAnswers(DateAnswer::storable($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData));
         $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
         $submission->price($receipt->getTotalCents(), $currency);

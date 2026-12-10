@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Submission\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -28,6 +29,10 @@ final class Submission implements SubmissionInterface
      */
     #[ORM\Column(name: 'data', type: 'json')]
     private array $data = [];
+
+    #[ORM\ManyToOne(targetEntity: FormDefinitionRecord::class)]
+    #[ORM\JoinColumn(name: 'definition_hash', referencedColumnName: 'hash', nullable: true, onDelete: 'RESTRICT')]
+    private ?FormDefinitionRecord $definition = null;
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
@@ -93,6 +98,40 @@ final class Submission implements SubmissionInterface
     {
         $this->assertOpen();
         $this->data = $data;
+    }
+
+    /**
+     * The steps and questions the answers belong to; kept when the form changes later.
+     */
+    public function answeredAgainst(FormDefinitionRecord $definition): void
+    {
+        $this->assertOpen();
+        if ($definition->getFormUuid() !== $this->form->getUuid()) {
+            throw new \DomainException('A submission is answered against a definition of its own form.');
+        }
+
+        $this->definition = $definition;
+    }
+
+    public function getDefinition(): FormDefinition
+    {
+        return $this->definition?->definition() ?? FormDefinition::of($this->form);
+    }
+
+    public function isDefinitionReconstructed(): bool
+    {
+        return $this->definition?->isReconstructed() ?? false;
+    }
+
+    /**
+     * The form with the steps and questions the person answered, for readers that walk a form; its settings are those
+     * of the live form.
+     */
+    public function answeredForm(?FormInterface $live = null): FormInterface
+    {
+        $live ??= $this->form;
+
+        return $this->definition?->definition()->asForm($live) ?? $live;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

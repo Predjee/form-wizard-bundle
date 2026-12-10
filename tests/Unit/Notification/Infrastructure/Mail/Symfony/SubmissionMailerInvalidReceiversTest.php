@@ -56,6 +56,8 @@ final class SubmissionMailerInvalidReceiversTest extends TestCase
         $wizard->method('getTitle')->willReturn('Test Wizard');
 
         $submission = $this->createStub(SubmissionInterface::class);
+
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([]);
 
         $notifier->sendSubmissionMails($wizard, $submission);

@@ -58,6 +58,8 @@ final class SubmissionMailerReceiptTest extends TestCase
         ]]));
 
         $submission = $this->createStub(SubmissionInterface::class);
+
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([]);
         $submission->method('getUuid')->willReturn('ref-1');
         $submission->method('getCurrency')->willReturn('EUR');
@@ -105,6 +107,8 @@ final class SubmissionMailerReceiptTest extends TestCase
         $step->addStepField(new StepField($step, $field));
 
         $submission = $this->createStub(SubmissionInterface::class);
+
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'first_name' => '<b>Ann</b>',
@@ -151,6 +155,8 @@ final class SubmissionMailerReceiptTest extends TestCase
         $step->addStepField(new StepField($step, $field));
 
         $submission = $this->createStub(SubmissionInterface::class);
+
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'email' => 'ann@example.test',

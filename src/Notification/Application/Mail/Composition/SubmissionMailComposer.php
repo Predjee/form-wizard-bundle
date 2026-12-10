@@ -48,6 +48,8 @@ final readonly class SubmissionMailComposer
      */
     public function compose(FormInterface $wizard, SubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?ComposedMail
     {
+        // The questions the person answered, also when the form changed since; settings stay the form's own.
+        $wizard = $submission->answeredForm($wizard);
         $sender = $this->sender->of($wizard);
         if ($sender === null) {
             return null;

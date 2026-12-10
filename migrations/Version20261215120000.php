@@ -12,6 +12,8 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\TableEditor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
+use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
@@ -452,6 +454,26 @@ final class Version20261215120000 extends AbstractMigration
         'primary' => ['id'],
     ];
 
+    private const array FORM_DEFINITIONS_TABLE = [
+        'columns' => [
+            'hash' => [
+                Types::STRING, [
+                    'length' => 64,
+                ]],
+            'form_uuid' => [
+                Types::STRING, [
+                    'length' => 36,
+                ]],
+            'definition' => [Types::JSON, []],
+            'reconstructed' => [Types::BOOLEAN, []],
+            'created_at' => [Types::DATETIME_IMMUTABLE, []],
+        ],
+        'primary' => ['hash'],
+        'indexes' => [
+            'idx_hive_form_definitions_form' => ['form_uuid'],
+        ],
+    ];
+
     /**
      * @var array<string, array<non-empty-string, ColumnSpec>>
      */
@@ -835,7 +857,7 @@ final class Version20261215120000 extends AbstractMigration
             $movedModes = $this->paymentModes('hive_form_payment_settings');
             $movedFormClass = $this->moveFormClasses();
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
-            $complete = $this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_');
+            $complete = $this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_');
             $this->skipIf(! $movedModes && ! $movedFormClass && $complete === $schema, 'The database is already on 0.6.');
 
             return;
@@ -859,6 +881,7 @@ final class Version20261215120000 extends AbstractMigration
             fn (Schema $schema): Schema => $this->supplyKinds($schema, 'fw_'),
             fn (Schema $schema): Schema => $this->taxRateFindings($schema, 'fw_'),
             fn (Schema $schema): Schema => $this->vatRegistrationsOutsideEu($schema, 'fw_'),
+            fn (Schema $schema): Schema => $this->formDefinitions($schema, 'fw_'),
         ] as $step) {
             $schema = $step($schema);
         }
@@ -1284,6 +1307,116 @@ final class Version20261215120000 extends AbstractMigration
      * the foreign keys under their new names. Doctrine matches foreign keys by definition, not name, so one diff would
      * not rename them.
      */
+    /**
+     * Every submission refers to the steps and questions it was answered against. Those of submissions placed before
+     * are rebuilt from the form as it is now and marked as reconstructed.
+     *
+     * @param 'fw_'|'hive_' $prefix
+     */
+    private function formDefinitions(Schema $schema, string $prefix): Schema
+    {
+        if ($schema->hasTable('hive_form_definitions')) {
+            return $schema;
+        }
+
+        $to = MigrationSchema::withTables($schema, [
+            'hive_form_definitions' => self::FORM_DEFINITIONS_TABLE,
+        ], $this->tableOptions($schema->getTable($prefix . 'submission')));
+        $to = MigrationSchema::withColumns($to, $prefix . 'submission', [
+            'definition_hash' => [
+                Types::STRING, [
+                    'length' => 64,
+                    'notnull' => false,
+                ]],
+        ]);
+        $to = MigrationSchema::withKeys($to, $prefix . 'submission', [
+            'IDX_1C659CC44069D6C' => ['definition_hash'],
+        ], [
+            'FK_1C659CC44069D6C' => ['definition_hash', 'hive_form_definitions', 'hash', 'RESTRICT'],
+        ]);
+        $to = $this->migrateTo($schema, $to);
+
+        $now = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+        foreach ($this->connection->fetchFirstColumn(\sprintf('SELECT DISTINCT form_uuid FROM %ssubmission', $prefix)) as $formUuid) {
+            $definition = FormDefinition::fromArray([
+                'formUuid' => (string) $formUuid,
+                'steps' => $this->stepDefinitions($prefix, (string) $formUuid),
+            ]);
+            $this->addSql('INSERT INTO hive_form_definitions (hash, form_uuid, definition, reconstructed, created_at) VALUES (?, ?, ?, 1, ?)', [
+                $definition->hash(),
+                $definition->formUuid,
+                json_encode($definition->toArray(), \JSON_PRESERVE_ZERO_FRACTION | \JSON_THROW_ON_ERROR),
+                $now,
+            ]);
+            $this->addSql(\sprintf('UPDATE %ssubmission SET definition_hash = ? WHERE form_uuid = ?', $prefix), [$definition->hash(), $definition->formUuid]);
+        }
+
+        return $to;
+    }
+
+    /**
+     * The steps of a form with their questions, in the format of FormDefinition::toArray(), from the tables as they are
+     * before this migration's own changes run.
+     *
+     * @param 'fw_'|'hive_' $prefix
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function stepDefinitions(string $prefix, string $formUuid): array
+    {
+        // Columns an earlier step of this migration adds are missing still on a 0.5 database, so the step reads all.
+        $steps = $this->connection->fetchAllAssociative(\sprintf('SELECT * FROM %ssteps WHERE form_uuid = ? ORDER BY position, uuid', $prefix), [$formUuid]);
+
+        $definitions = [];
+        foreach ($steps as $step) {
+            $fields = [];
+            foreach ($this->connection->fetchAllAssociative(\sprintf(
+                'SELECT sf.uuid, sf.required, sf.width, sf.include_in_admin_mail, sf.include_in_customer_mail, sf.base_price, sf.conditions, f.name, f.label, f.type, f.config FROM %1$sstep_fields sf JOIN %1$sfields f ON f.uuid = sf.field_uuid WHERE sf.step_uuid = ? ORDER BY sf.position, sf.uuid',
+                $prefix,
+            ), [$step['uuid']]) as $field) {
+                $config = json_decode((string) ($field['config'] ?? '[]'), true, flags: \JSON_THROW_ON_ERROR);
+                $fields[] = [
+                    'uuid' => $field['uuid'],
+                    'name' => $field['name'],
+                    'label' => $field['label'],
+                    'type' => $field['type'],
+                    'config' => \is_array($config) ? self::rewriteVatRates($config, self::VAT_CATEGORIES) : [],
+                    'required' => (bool) $field['required'],
+                    'width' => (int) $field['width'],
+                    'includeInAdminMail' => (bool) $field['include_in_admin_mail'],
+                    'includeInCustomerMail' => (bool) $field['include_in_customer_mail'],
+                    'basePrice' => $field['base_price'] === null ? null : (string) $field['base_price'],
+                    'conditions' => self::conditions($field['conditions']),
+                ];
+            }
+            $definitions[] = [
+                'uuid' => $step['uuid'],
+                'title' => $step['title'],
+                'position' => (int) $step['position'],
+                'instruction' => (string) ($step['step_instruction'] ?? ''),
+                'kindStep' => $step['kind_step'] ?? null,
+                'conditions' => self::conditions($step['conditions'] ?? null),
+                'fields' => $fields,
+            ];
+        }
+
+        return $definitions;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private static function conditions(mixed $stored): ?array
+    {
+        $conditions = \is_string($stored) ? json_decode($stored, true, flags: \JSON_THROW_ON_ERROR) : null;
+        if (! \is_array($conditions)) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $conditions */
+        return ConditionSet::fromArray($conditions)->toArray();
+    }
+
     private function renameTables(Schema $schema): void
     {
         $tables = array_filter(self::TABLES, $schema->hasTable(...), \ARRAY_FILTER_USE_KEY);

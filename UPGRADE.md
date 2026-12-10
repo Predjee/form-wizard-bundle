@@ -397,6 +397,14 @@ submission by its uuid, and remove the `objects` configuration:
 3. Read and write it where you used the subclass: a settings section's `read()` and `write()` get the form, so
    look up your entity by `$form->getUuid()` (see [Own data](docs/developer/extending/own-data.md)).
 
+## 0.5 to 0.6: submissions keep their questions
+
+The migration adds the table `hive_form_definitions` and the column `hive_submission.definition_hash`, and links every
+existing submission to a definition rebuilt from its form as it is at the upgrade
+([ADR 036](docs/adr/036-submissions-keep-what-they-answered.md)). Nothing else to do. Read the questions of a
+submission with `SubmissionInterface::getDefinition()` instead of the live form; `isDefinitionReconstructed()` is true
+for submissions placed before 0.6.
+
 ## 0.5 to 0.6: stylesheet
 
 Only sites that load `assets/styles/form_wizard.css` are affected. Its rules now sit in the cascade layers

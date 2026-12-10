@@ -10,6 +10,7 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -22,6 +23,7 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\FormDefinitionRecord;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
@@ -189,6 +191,31 @@ final class SubmissionDetailBuilderTest extends TestCase
                 ]],
             ],
         ], $builder->build($submission, 'en')['sections'][0]['steps'][0]['answers'][0]);
+    }
+
+    public function testAnEarlierSubmissionKeepsTheQuestionItAnswered(): void
+    {
+        $form = new Form('form');
+        $step = new Step('step');
+        $step->retitle('You');
+        $form->addStep($step);
+        $field = new Field();
+        $field->rename('name')->relabel('First name')->changeType('text');
+        $step->addStepField(new StepField($step, $field));
+        $submission = new Submission($form, 'submission');
+        $submission->answeredAgainst(new FormDefinitionRecord(FormDefinition::of($form), new \DateTimeImmutable()));
+        $submission->recordAnswers([
+            'step' => [
+                'name' => 'Ann',
+            ],
+        ]);
+        $field->relabel('Given name');
+
+        $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
+        $fieldTypes->method('takesAnswers')->willReturn(true);
+        $builder = new SubmissionDetailBuilder(new FieldValueMapper(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
+
+        self::assertSame('First name', $builder->build($submission, 'en')['sections'][0]['steps'][0]['answers'][0]['label']);
     }
 
     /**

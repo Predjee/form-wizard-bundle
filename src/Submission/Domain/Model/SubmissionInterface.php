@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Domain\Model;
 
+use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -50,6 +51,23 @@ interface SubmissionInterface
     public function getHandledAt(): ?\DateTimeImmutable;
 
     public function getInternalNote(): ?string;
+
+    /**
+     * The steps and questions the answers belong to, also after the form changed.
+     */
+    public function getDefinition(): FormDefinition;
+
+    /**
+     * True when the definition was rebuilt from the form at the upgrade to 0.6, for a submission placed before.
+     */
+    public function isDefinitionReconstructed(): bool;
+
+    /**
+     * The form with the steps and questions the person answered.
+     *
+     * @internal
+     */
+    public function answeredForm(?FormInterface $live = null): FormInterface;
 
     /**
      * @internal

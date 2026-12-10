@@ -125,6 +125,7 @@ final class UploadMailAndExportTest extends TestCase
     private function submission(): SubmissionInterface
     {
         $submission = $this->createStub(SubmissionInterface::class);
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getData')->willReturn([
             'step' => [
                 'doc' => [$this->file->toArray()],

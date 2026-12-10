@@ -98,6 +98,8 @@ final class SubmissionMailerStatusMailTest extends TestCase
         }
 
         $submission = $this->createStub(SubmissionInterface::class);
+
+        $submission->method('answeredForm')->willReturnArgument(0);
         $submission->method('getForm')->willReturn($wizard);
         $submission->method('getData')->willReturn([
             'contact' => [

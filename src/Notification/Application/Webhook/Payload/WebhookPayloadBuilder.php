@@ -11,9 +11,9 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Answer\Answers;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -44,7 +44,7 @@ final readonly class WebhookPayloadBuilder
      */
     public function build(SubmissionInterface $submission, WebhookEvent $event, string $deliveryId): array
     {
-        $form = $submission->getForm();
+        $form = $submission->answeredForm();
         $data = $submission->getData();
         $visible = $this->conditions->visibleFields($form, $data)->filter($data);
 
@@ -63,7 +63,7 @@ final readonly class WebhookPayloadBuilder
                 'status' => $submission->getStatus()->value,
                 ...$this->submissionFields($submission),
             ],
-            'answers' => $this->answers($form, $visible),
+            'answers' => $this->answers($submission, $visible),
             ...$this->sections($submission),
         ];
     }
@@ -75,25 +75,18 @@ final readonly class WebhookPayloadBuilder
      *
      * @return list<array<string, mixed>>
      */
-    private function answers(FormInterface $form, array $visible): array
+    private function answers(SubmissionInterface $submission, array $visible): array
     {
         $answers = [];
-        foreach ($form->getOrderedSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if (! $this->fieldTypes->takesAnswers($field->getType())) {
-                    continue;
-                }
-                $value = $visible[$step->getUuid()][$field->getName()] ?? null;
-                $answers[] = [
-                    'step' => $step->getUuid(),
-                    'name' => $field->getName(),
-                    'label' => $field->getLabel() ?: $field->getName(),
-                    'type' => $field->getType(),
-                    'value' => $this->scalarize($value),
-                    'display' => $this->scalarize($this->values->map($field, $value)),
-                ];
-            }
+        foreach (Answers::of($submission->getDefinition(), $visible, $this->fieldTypes->takesAnswers(...)) as $answer) {
+            $answers[] = [
+                'step' => $answer->stepUuid,
+                'name' => $answer->field->name,
+                'label' => $answer->field->label ?: $answer->field->name,
+                'type' => $answer->field->type,
+                'value' => $this->scalarize($answer->value),
+                'display' => $this->scalarize($this->values->mapAnswer($answer)),
+            ];
         }
 
         return $answers;
