@@ -7,10 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Payment\Application;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Pricing\FormPrices;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -20,7 +17,9 @@ use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
 
 /**
  * A form costs money through its prices, never through the *Payment* tab, and collects online only when it
@@ -111,14 +110,9 @@ final class FormChargesTest extends TestCase
 
     private static function fieldPrices(): FormPrices
     {
-        $priced = self::createStubForIntersectionOfInterfaces([FieldTypeHandlerInterface::class, PriceAwareFieldTypeHandlerInterface::class]);
-        $plain = self::createStub(FieldTypeHandlerInterface::class);
-
-        return new FormPrices(new FieldTypeRegistry(new ServiceLocator([
-            'priced' => static fn (): object => $priced,
-            'text' => static fn (): object => $plain,
-            'group' => static fn (): object => $plain,
-        ])));
+        return new FormPrices(FieldPrices::calculator([
+            'priced' => self::createStub(FieldPriceInterface::class),
+        ]));
     }
 
     /**

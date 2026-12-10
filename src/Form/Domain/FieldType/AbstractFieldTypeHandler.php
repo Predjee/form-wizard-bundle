@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 /**
- * Base implementation for wizard field type handlers; extend it for own field types.
+ * Base implementation of a field type with the defaults of every part; extend it for own field types.
  *
  * @api
  */
@@ -42,6 +42,24 @@ abstract class AbstractFieldTypeHandler implements FieldTypeHandlerInterface
     public function isAllowedInsideRepeatableGroup(): bool
     {
         return true;
+    }
+
+    #[\Override]
+    public function takesAnswers(): bool
+    {
+        return true;
+    }
+
+    #[\Override]
+    public function getAdminIcon(): string
+    {
+        return 'su-pen';
+    }
+
+    #[\Override]
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_ADVANCED;
     }
 
     /**

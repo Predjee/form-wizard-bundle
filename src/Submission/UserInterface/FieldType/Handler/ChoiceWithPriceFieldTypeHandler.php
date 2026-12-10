@@ -10,24 +10,15 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
-use Yiggle\Hive\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceItem;
-use Yiggle\Hive\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
-use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
-use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements ItemizedPriceFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
+final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    use ConvertsMoney;
-
     public const string KEY = CoreFieldType::CHOICE_WITH_PRICE;
 
     public function __construct(
@@ -182,57 +173,6 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
             ),
             'empty_data' => null,
         ];
-    }
-
-    #[\Override]
-    public function calculatePriceInCents(array $config, mixed $value): int
-    {
-        return array_sum(array_map(static fn (PriceItem $item): int => $item->totalCents(), $this->priceItems($config, $value)));
-    }
-
-    #[\Override]
-    public function priceItems(array $config, mixed $value): array
-    {
-        if ($value === null || $value === '') {
-            return [];
-        }
-
-        $selected = array_map(strval(...), is_array($value) ? $value : [$value]);
-
-        $items = [];
-        foreach (FieldConfig::of($config)->options() as $option) {
-            $cents = $option['priceCents'] ?? $this->eurosToCents($option['price'] ?? 0);
-            if ($cents > 0 && in_array($option['value'], $selected, true)) {
-                $items[] = new PriceItem(1, $cents, $option['value'], $option['label'], TaxCategory::fromConfig($option['taxCategory']), SupplyKind::tryFrom($option['supplyKind'] ?? ''));
-            }
-        }
-
-        return $items;
-    }
-
-    #[\Override]
-    public function getReceiptDescription(array $config, mixed $value): ?string
-    {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        $selected = is_array($value) ? array_map(strval(...), $value) : [(string) $value];
-
-        $labels = [];
-        foreach (FieldConfig::of($config)->options() as $option) {
-            if (in_array((string) $option['value'], $selected, true)) {
-                $labels[] = (string) $option['label'];
-            }
-        }
-
-        return $labels ? implode(', ', $labels) : null;
-    }
-
-    #[\Override]
-    public function shouldTriggerReceiptUpdate(array $config): bool
-    {
-        return array_any(FieldConfig::of($config)->options(), fn (array $option): bool => ($option['priceCents'] ?? $this->eurosToCents($option['price'] ?? 0)) > 0);
     }
 
     #[\Override]

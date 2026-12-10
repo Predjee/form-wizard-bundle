@@ -6,12 +6,12 @@ namespace Yiggle\Hive\Tests\Support\Tax;
 
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 
 /**
@@ -22,7 +22,7 @@ trait VatFormFixture
 {
     private function calculator(?FormPaymentSettingsRepositoryInterface $paymentSettings = null): PriceCalculator
     {
-        return new PriceCalculator(new FieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings);
+        return new PriceCalculator(new FieldPriceRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings);
     }
 
     private function form(): Form

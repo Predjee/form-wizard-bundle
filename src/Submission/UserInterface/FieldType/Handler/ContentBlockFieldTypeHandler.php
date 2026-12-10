@@ -9,8 +9,6 @@ use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\ContentBlockType;
 
@@ -18,7 +16,7 @@ use Yiggle\Hive\Submission\UserInterface\Form\Type\ContentBlockType;
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler implements DisplayOnlyFieldTypeInterface, FieldTypePresentationInterface
+final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler
 {
     public const string KEY = CoreFieldType::CONTENT_BLOCK;
 
@@ -26,6 +24,12 @@ final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler implem
         private readonly LocaleSwitcher $locales,
         private readonly ?MediaUrlResolverInterface $media = null,
     ) {
+    }
+
+    #[\Override]
+    public function takesAnswers(): bool
+    {
+        return false;
     }
 
     #[\Override]

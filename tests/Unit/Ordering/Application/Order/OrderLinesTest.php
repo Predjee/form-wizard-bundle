@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Ordering\Application\Order;
 
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ServiceLocator;
-use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
@@ -33,10 +30,8 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
-use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
-use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
+use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
 
 /**
  * Order lines are the receipt, stored: rebuilding the receipt from them gives the same lines, VAT and total.
@@ -281,15 +276,8 @@ final class OrderLinesTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        $translator = new IdentityTranslator();
-        $handlers = [
-            CoreFieldType::QUANTITY_WITH_PRICE => static fn (): QuantityWithPriceFieldTypeHandler => new QuantityWithPriceFieldTypeHandler($translator),
-            CoreFieldType::CHOICE_WITH_PRICE => static fn (): ChoiceWithPriceFieldTypeHandler => new ChoiceWithPriceFieldTypeHandler($translator),
-            CoreFieldType::CHECKBOX_WITH_PRICE => static fn (): CheckboxWithPriceFieldTypeHandler => new CheckboxWithPriceFieldTypeHandler($translator),
-        ];
-
         return new PriceCalculator(
-            new FieldTypeRegistry(new ServiceLocator($handlers)),
+            FieldPrices::registry(),
             new ConditionEvaluator(),
             new DiscountResolver(paymentSettings: $this->paymentSettings),
             paymentSettings: $this->paymentSettings,

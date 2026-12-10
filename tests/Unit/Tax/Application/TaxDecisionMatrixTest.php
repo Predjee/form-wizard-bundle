@@ -10,7 +10,6 @@ use Psr\Log\AbstractLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\Field;
@@ -19,6 +18,7 @@ use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
+use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
@@ -133,7 +133,7 @@ final class TaxDecisionMatrixTest extends TestCase
             ->withSupplyKind(SupplyKind::from($case['supplyKind']));
         $seller = new FixedSellerTaxProfile('NL', aboveEuThreshold: $case['sellerAboveEuThreshold'], registeredOutsideEu: $case['sellerRegisteredOutsideEu'] ?? []);
         $calculator = new PriceCalculator(
-            new FieldTypeRegistry(new ServiceLocator([])),
+            new FieldPriceRegistry(new ServiceLocator([])),
             new ConditionEvaluator(),
             paymentSettings: InMemoryFormPaymentSettings::with($form, $settings),
             taxRates: self::resolver(),

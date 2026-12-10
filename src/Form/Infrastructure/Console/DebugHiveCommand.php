@@ -13,10 +13,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\Yaml\Yaml;
 use Yiggle\Hive\Form\Application\Debug\DebugSectionInterface;
-use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
+use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 
 /**
  * @internal
@@ -34,6 +34,7 @@ final class DebugHiveCommand extends Command
         private readonly array $config,
         #[AutowireIterator(DebugSectionInterface::TAG)]
         private readonly iterable $sections = [],
+        private readonly PriceCalculatorInterface $prices = new NullPriceCalculator(),
     ) {
         parent::__construct();
     }
@@ -50,10 +51,10 @@ final class DebugHiveCommand extends Command
             $rows[] = [
                 $key,
                 $handler::class,
-                $yes($handler instanceof PriceAwareFieldTypeHandlerInterface),
+                $yes($this->prices->pricesFieldType($key)),
                 $yes($handler instanceof PrefillableFieldTypeInterface),
                 $yes($handler->isAllowedInsideRepeatableGroup()),
-                $yes($handler instanceof DisplayOnlyFieldTypeInterface),
+                $yes(! $handler->takesAnswers()),
             ];
         }
         $io->table(['Key', 'Handler', 'Price', 'Prefill', 'In group', 'Display only'], $rows);

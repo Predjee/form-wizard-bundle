@@ -10,14 +10,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class DateFieldTypeHandler extends AbstractFieldTypeHandler implements FieldTypePresentationInterface
+final class DateFieldTypeHandler extends AbstractFieldTypeHandler
 {
     public const string KEY = CoreFieldType::DATE;
 

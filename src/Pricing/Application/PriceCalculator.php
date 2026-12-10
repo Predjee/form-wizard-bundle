@@ -10,7 +10,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
@@ -19,6 +18,7 @@ use Yiggle\Hive\Form\Domain\Vat\DiscountVat;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 use Yiggle\Hive\Tax\Application\DefaultSellerTaxProfile;
@@ -43,7 +43,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
     private FieldPriceLines $fieldLines;
 
     public function __construct(
-        FieldTypeRegistryInterface $registry,
+        private FieldPriceRegistry $prices,
         private ConditionEvaluatorInterface $conditionEvaluator,
         private DiscountResolver $discounts = new DiscountResolver(),
         private ?TranslatorInterface $translator = null,
@@ -55,9 +55,16 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         private OrderLineSourceRegistry $lineSources = new OrderLineSourceRegistry(),
     ) {
         $this->vat = new LineVat($taxRates, $seller, $clock);
-        $this->fieldLines = new FieldPriceLines($registry, $this->vat);
+        $this->fieldLines = new FieldPriceLines($prices, $this->vat);
     }
 
+    #[\Override]
+    public function pricesFieldType(string $fieldType): bool
+    {
+        return $this->prices->prices($fieldType);
+    }
+
+    #[\Override]
     public function getReceipt(FormInterface $form, array $submittedData): ReceiptInterface
     {
         $visibility = $this->conditionEvaluator->visibleFields($form, $submittedData);

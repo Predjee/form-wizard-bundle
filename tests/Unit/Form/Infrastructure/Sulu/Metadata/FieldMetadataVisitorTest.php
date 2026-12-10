@@ -19,6 +19,7 @@ use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FieldMetadataVisitor;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\EmailFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
 use Yiggle\Hive\Tests\Fixtures\Extension\RatingFieldTypeHandler;
+use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
 
 final class FieldMetadataVisitorTest extends TestCase
 {
@@ -136,6 +137,9 @@ final class FieldMetadataVisitorTest extends TestCase
             $translator,
             $conditionFields,
             $editor,
+            prices: FieldPrices::calculator([
+                RatingFieldTypeHandler::KEY => new RatingFieldTypeHandler(),
+            ]),
         );
     }
 }

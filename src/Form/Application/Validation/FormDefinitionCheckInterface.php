@@ -18,8 +18,7 @@ interface FormDefinitionCheckInterface
     public const string TAG = 'yiggle_hive.definition_check';
 
     /**
-     * @param bool $hasPrices whether any field of the form can add to the price
      * @return list<string>
      */
-    public function problems(FormInterface $form, bool $hasPrices): array;
+    public function problems(FormInterface $form): array;
 }

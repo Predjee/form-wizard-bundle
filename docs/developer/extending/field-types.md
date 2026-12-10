@@ -3,15 +3,21 @@
 > **Who is this for:** developers adding an input type editors can pick in the form builder.
 > **What you will know:** how to write, register, translate and test a field type handler.
 
-A field type is a handler service with a key. The handler tells the bundle which Symfony form type renders the
-field, which settings editors fill in, and which constraints validate the answer.
+A field type is a handler service with a key. The handler is made of three parts: its definition (the rules its
+answers follow), its website field (the Symfony form type that renders it) and its admin form (the settings editors
+fill in and its place in the builder's palette). A price is an optional part of its own, see
+[A price](#a-price).
 
 | `@api` type | Role |
 |-------------|------|
-| `Form\Domain\FieldType\AsFieldType` | Attribute that registers the handler under its key (tag `AsFieldType::TAG`). |
-| `Form\Domain\FieldType\FieldTypeHandlerInterface` | The contract every handler implements. |
-| `Form\Domain\FieldType\AbstractFieldTypeHandler` | Base class with defaults for operators, `required` and repeatable groups. |
+| `Form\Domain\FieldType\AsFieldType` | Attribute that registers the handler, or another part, under its key. |
+| `Form\Domain\FieldType\FieldTypeHandlerInterface` | The contract every handler implements: the three parts below. |
+| `Form\Domain\FieldType\FieldTypeDefinitionInterface` | Condition operators, constraints, use inside a repeating group, whether it takes answers. |
+| `Form\Domain\FieldType\WebsiteFieldTypeInterface` | The Symfony form type and its options. |
+| `Form\Domain\FieldType\AdminFieldTypeInterface` | The settings properties, the palette icon and category. |
+| `Form\Domain\FieldType\AbstractFieldTypeHandler` | Base class with the defaults of every part. |
 | `Form\Domain\Condition\ConditionOperator` | The operators conditions on this field may use. |
+| `Pricing\Domain\FieldType\FieldPriceInterface` | Optional: what an answer costs. |
 
 ## 1. Generate the handler
 
@@ -133,26 +139,21 @@ Implement these interfaces next to the handler when the field needs them. All li
 |-----------|-------------------|
 | `PrefillableFieldTypeInterface` | A page link may fill in the answer (`prefillValue()`). The link is untrusted: return only values the field itself could produce, else `null`. |
 | `FixedValueFieldTypeInterface` | The server always sets the value (`fixedValue()`); a posted value is ignored. |
-| `DisplayOnlyFieldTypeInterface` | The field only shows something and leaves no data in submissions, mails or exports. |
-| `ReceiptAwareFieldTypeHandlerInterface` | The answer appears on the receipt (`getReceiptDescription()`). |
-| `PriceAwareFieldTypeHandlerInterface` | The answer adds a price in cents (`calculatePriceInCents()`). Commerce only; without Commerce prices are zero. |
-| `ItemizedPriceFieldTypeHandlerInterface` | The answer consists of items with a quantity, a unit price and a chosen option (`priceItems()` returns `PriceItem`s). Each item becomes its own receipt and order line. Build the items from the field's settings only, so a posted value the settings do not offer yields nothing. Without it, a priced answer is one line. |
-| `ReceiptTriggeringFieldTypeHandlerInterface` | Changing the answer refreshes the receipt in the browser. |
-| `FieldTypePresentationInterface` | You want to choose the icon and group of the field type in the visual form builder palette. |
 
-`isAllowedInsideRepeatableGroup()` (from `AdminComplexityAwareInterface`) returns `true` in the base class;
-return `false` when the field cannot repeat, such as a file upload.
+Override these defaults of `AbstractFieldTypeHandler` where they do not fit:
+
+- `takesAnswers()` returns `true`; return `false` when the field only shows something, such as text or an image,
+  and leaves no data in submissions, mails, webhooks or exports.
+- `isAllowedInsideRepeatableGroup()` returns `true`; return `false` when the field cannot repeat, such as a file
+  upload.
 
 ### Palette icon and group
 
 The visual form builder (`yiggle_hive.admin.form_editor: builder`) lists field types by their translated
-name in groups. Without `FieldTypePresentationInterface` a field type appears under *Advanced* with a pen icon, so
-nothing is required. To place it elsewhere:
+name in groups. By default a field type appears under *Advanced* with a pen icon. To place it elsewhere:
 
 ```php
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
-
-final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements FieldTypePresentationInterface
+final class RatingFieldTypeHandler extends AbstractFieldTypeHandler
 {
     public function getAdminIcon(): string
     {
@@ -168,11 +169,47 @@ final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements F
 
 An empty icon falls back to the pen icon and an unknown category to *Advanced*.
 
+### A price
+
+With payments switched on, a field type can cost money. Implement `Pricing\Domain\FieldType\FieldPriceInterface`
+in the handler or in a class of its own, registered with `#[AsFieldType]` under the same key. Without payments the
+field is an ordinary input that costs nothing.
+
+- `priceItems()` returns the `PriceItem`s of an answer: a quantity, a unit price in cents and the chosen option.
+  Each item becomes its own receipt and order line. Build the items from the field's settings only, so a posted
+  value the settings do not offer yields nothing.
+- `receiptDescription()` is the text under the field's label on the receipt.
+- `triggersReceiptUpdate()` returns `true` when a change of the answer can change the price, so the receipt in the
+  browser refreshes.
+
+```php
+// src/HiveForm/RatingPrice.php
+#[AsFieldType(RatingFieldTypeHandler::KEY)]
+final readonly class RatingPrice implements FieldPriceInterface
+{
+    public function priceItems(array $config, mixed $value): array
+    {
+        return is_numeric($value) ? [new PriceItem((int) $value, 250)] : [];
+    }
+
+    public function receiptDescription(array $config, mixed $value): ?string
+    {
+        return is_numeric($value) ? $value . ' stars' : null;
+    }
+
+    public function triggersReceiptUpdate(array $config): bool
+    {
+        return true;
+    }
+}
+```
+
 ### Settings panel
 
 The builder's settings panel renders the same properties as the block editor, from `getSuluProperties()`, with
 Sulu's own form fields: no JavaScript is needed. The properties are grouped as *General* (label, required,
-width), *Options* (every property of your type, plus VAT and price), *Mail* and *Advanced* (name, prefill). Keys
+width), *Options* (every property of your type, plus VAT when the type has a price), *Mail* and *Advanced* (name,
+prefill). Keys
 in a field's configuration that your properties do not declare are saved back unchanged.
 
 ## Rendering

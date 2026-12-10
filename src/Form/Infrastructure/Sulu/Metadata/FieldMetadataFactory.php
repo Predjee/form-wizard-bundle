@@ -11,14 +11,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Application\Pricing\FormPaymentProfileInterface;
 use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
+use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 
 /**
  * @phpstan-type SuluParam array{name: string, type?: string, value?: mixed}
@@ -39,7 +39,7 @@ use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 final readonly class FieldMetadataFactory
 {
     /**
-     * Price inputs of the *_with_price field types; hidden where forms carry no prices.
+     * Price inputs of the price field types; left out where the field type carries no price.
      */
     private const array PRICE_PROPERTIES = ['price', 'receiptLabel'];
 
@@ -51,6 +51,7 @@ final readonly class FieldMetadataFactory
         private ConditionFieldMetadataFactory $conditionFields,
         private FormPaymentProfileInterface $payments,
         TaxRatePercentagesInterface $taxRates = new NoTaxRatePercentages(),
+        private PriceCalculatorInterface $prices = new NullPriceCalculator(),
         private OptionSourceRegistry $optionSources = new OptionSourceRegistry(),
     ) {
         $this->settings = new FieldSettingsMetadata($translator, $taxRates);
@@ -66,11 +67,12 @@ final readonly class FieldMetadataFactory
             $locale
         );
 
-        $this->settings->addCommon($fieldType, $locale, ! $handler instanceof DisplayOnlyFieldTypeInterface);
+        $this->settings->addCommon($fieldType, $locale, $handler->takesAnswers());
 
         // Row fields are stored inside their group, not as fields of their own, so only a form's fields take sources.
         $sources = $prefillable && $key === CoreFieldType::CHOICE_WITH_PRICE ? $this->optionSources->labels() : [];
-        foreach ($handler->getSuluProperties() as $propertyConfig) {
+        $priced = $this->prices->pricesFieldType($key);
+        foreach ($priced ? $handler->getSuluProperties() : self::withoutPrices($handler->getSuluProperties()) as $propertyConfig) {
             if ($sources !== [] && ($propertyConfig['name'] ?? null) === 'options') {
                 $this->settings->addOptionSource($fieldType, $sources, $locale);
                 $propertyConfig['disabledCondition'] = 'optionSource != null && optionSource != ""';
@@ -78,7 +80,7 @@ final readonly class FieldMetadataFactory
             $this->mapPropertyToMetadata($fieldType, $propertyConfig, $locale);
         }
 
-        if ($handler instanceof PriceAwareFieldTypeHandlerInterface && $this->payments->offersPrices()) {
+        if ($priced) {
             $this->settings->addVat($fieldType, $locale);
         }
 
@@ -103,7 +105,7 @@ final readonly class FieldMetadataFactory
     public function mapPropertyToMetadata(FormMetadata $parent, array $config, string $locale): void
     {
         $name = $config['name'] ?? null;
-        if (! $name || (! $this->payments->offersPrices() && \in_array($name, self::PRICE_PROPERTIES, true))) {
+        if (! $name) {
             return;
         }
 
@@ -151,6 +153,32 @@ final readonly class FieldMetadataFactory
         }
 
         $parent->addItem($field);
+    }
+
+    /**
+     * The property configurations without the price inputs, also those inside blocks.
+     *
+     * @param array<int, array<string, mixed>> $properties
+     * @return array<int, array<string, mixed>>
+     */
+    private static function withoutPrices(array $properties): array
+    {
+        $kept = [];
+        foreach ($properties as $property) {
+            if (\in_array($property['name'] ?? null, self::PRICE_PROPERTIES, true)) {
+                continue;
+            }
+            foreach (\is_array($property['types'] ?? null) ? $property['types'] : [] as $typeName => $type) {
+                if (\is_array($type) && \is_array($type['properties'] ?? null)) {
+                    /** @var array<int, array<string, mixed>> $typeProperties */
+                    $typeProperties = $type['properties'];
+                    $property['types'][$typeName]['properties'] = self::withoutPrices($typeProperties);
+                }
+            }
+            $kept[] = $property;
+        }
+
+        return $kept;
     }
 
     /**

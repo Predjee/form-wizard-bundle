@@ -7,20 +7,18 @@ namespace Yiggle\Hive\Pricing\UserInterface\Form;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\RepeatableRowType;
 
 /**
- * Lets price-aware fields of a step or repeatable row refresh the live receipt when they change.
+ * Lets priced fields of a step or repeatable row refresh the live receipt when they change.
  *
  * @internal
  */
 final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
 {
     public function __construct(
-        private readonly FieldTypeRegistryInterface $registry,
         private readonly ReceiptTriggerDecider $decider,
     ) {
     }
@@ -36,11 +34,11 @@ final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
     {
         foreach ($this->fieldConfigs($options) as $name => [$type, $config]) {
             $child = $view->children[$name] ?? null;
-            if ($child === null || ! $this->registry->has($type)) {
+            if ($child === null) {
                 continue;
             }
 
-            if ($this->decider->shouldAttach($this->registry->get($type), $config)) {
+            if ($this->decider->shouldAttach($type, $config)) {
                 /** @var array<string, mixed> $attr */
                 $attr = $child->vars['attr'] ?? [];
                 $child->vars['attr'] = $this->decider->withReceiptTriggerAttr($attr);

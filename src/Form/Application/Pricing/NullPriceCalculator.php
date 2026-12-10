@@ -18,4 +18,10 @@ final readonly class NullPriceCalculator implements PriceCalculatorInterface
     {
         return new Receipt([], 0);
     }
+
+    #[\Override]
+    public function pricesFieldType(string $fieldType): bool
+    {
+        return false;
+    }
 }

@@ -24,6 +24,7 @@ use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\Setting
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Infrastructure\Symfony\OrderLineSourceKindsPass;
 use Yiggle\Hive\Payment\Application\AsPaymentProvider;
+use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\ReplacedModelMetadataListener;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\RegisterIntlExtensionPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\ResolveTargetEntitiesPass;
@@ -87,6 +88,7 @@ final class YiggleHiveBundle extends AbstractBundle
         $container->addCompilerPass(new AdminMetadataKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
         $container->addCompilerPass(new UniqueTaggedKeysPass([
             AsFieldType::TAG => 'key',
+            FieldPriceInterface::FIELD_PRICE_TAG => 'key',
             AsPaymentProvider::TAG => 'alias',
             AsFormKind::TAG => 'key',
             AsOptionSource::TAG => 'key',

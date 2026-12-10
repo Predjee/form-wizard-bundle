@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Form\Domain\FieldType;
+namespace Yiggle\Hive\Pricing\Domain\FieldType;
 
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;

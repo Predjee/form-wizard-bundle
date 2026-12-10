@@ -14,7 +14,6 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Model\Step;
@@ -23,9 +22,11 @@ use Yiggle\Hive\Payment\Application\PaymentProviderInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\Validation\PaymentDefinitionCheck;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
+use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CountryFieldTypeHandler;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
+use Yiggle\Hive\Tests\Support\Pricing\FieldPrices;
 
 final class FormDefinitionValidatorTest extends TestCase
 {
@@ -346,7 +347,7 @@ final class FormDefinitionValidatorTest extends TestCase
     private function validator(): FormDefinitionValidator
     {
         $plain = $this->createStub(FieldTypeHandlerInterface::class);
-        $priced = $this->pricedHandler();
+        $priced = $this->createStub(FieldTypeHandlerInterface::class);
         $handlers = [
             'text' => $plain,
             'email' => $plain,
@@ -371,15 +372,9 @@ final class FormDefinitionValidatorTest extends TestCase
             ],
         ]);
 
-        return new FormDefinitionValidator($fieldTypes, [new PaymentDefinitionCheck($providers, $this->paymentSettings, PaymentProfiles::charges($this->paymentSettings, $fieldTypes))]);
-    }
-
-    private function pricedHandler(): FieldTypeHandlerInterface
-    {
-        $handler = $this->createStubForIntersectionOfInterfaces([FieldTypeHandlerInterface::class, PriceAwareFieldTypeHandlerInterface::class]);
-        self::assertInstanceOf(FieldTypeHandlerInterface::class, $handler);
-
-        return $handler;
+        return new FormDefinitionValidator($fieldTypes, [new PaymentDefinitionCheck($providers, $this->paymentSettings, PaymentProfiles::charges($this->paymentSettings, FieldPrices::calculator([
+            'priced' => $this->createStub(FieldPriceInterface::class),
+        ])))]);
     }
 
     private function validForm(): Form

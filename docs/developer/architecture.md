@@ -174,8 +174,9 @@ through `SubmissionReceipts`: the stored lines, or a recalculation from the curr
 before orders existed. `total_amount_cents` stays on the submission and equals the order total.
 
 The builder's field usage (`GET /admin/api/hive/forms/{id}/field-usage`) counts a form's orders through
-`StoredReceiptsInterface::countForForm()`, 0 in core. Field types implementing `PriceAwareFieldTypeHandlerInterface`
-carry `priced="true"` on their `fw_builder` tag, and their settings panel notes that earlier orders keep their price.
+`StoredReceiptsInterface::countForForm()`, 0 in core. Field types with a price part
+(`PriceCalculatorInterface::pricesFieldType()`, [ADR 034](../adr/034-field-type-parts.md)) carry `priced="true"` on
+their `fw_builder` tag, and their settings panel notes that earlier orders keep their price.
 
 | Payment event | Order |
 |---------------|-------|

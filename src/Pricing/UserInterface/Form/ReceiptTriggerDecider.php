@@ -4,28 +4,24 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\UserInterface\Form;
 
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
+use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 
 /**
  * @internal
  */
 final readonly class ReceiptTriggerDecider
 {
+    public function __construct(
+        private FieldPriceRegistry $prices,
+    ) {
+    }
+
     /**
      * @param array<string,mixed> $config
      */
-    public function shouldAttach(mixed $handler, array $config): bool
+    public function shouldAttach(string $fieldType, array $config): bool
     {
-        if (! $handler instanceof PriceAwareFieldTypeHandlerInterface) {
-            return false;
-        }
-
-        if ($handler instanceof ReceiptTriggeringFieldTypeHandlerInterface) {
-            return $handler->shouldTriggerReceiptUpdate($config);
-        }
-
-        return true;
+        return $this->prices->of($fieldType)?->triggersReceiptUpdate($config) ?? false;
     }
 
     /**

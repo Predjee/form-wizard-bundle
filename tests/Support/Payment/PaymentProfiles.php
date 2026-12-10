@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Payment;
 
-use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Pricing\FormPrices;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -17,13 +16,16 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
  */
 final class PaymentProfiles
 {
-    public static function of(FormPaymentSettingsRepositoryInterface $settings, ?FieldTypeRegistryInterface $fieldTypes = null): FormPaymentProfile
+    /**
+     * @param PriceCalculatorInterface $prices which field types carry a price; none by default
+     */
+    public static function of(FormPaymentSettingsRepositoryInterface $settings, PriceCalculatorInterface $prices = new NullPriceCalculator()): FormPaymentProfile
     {
-        return new FormPaymentProfile($settings, self::charges($settings, $fieldTypes));
+        return new FormPaymentProfile($settings, self::charges($settings, $prices));
     }
 
-    public static function charges(FormPaymentSettingsRepositoryInterface $settings, ?FieldTypeRegistryInterface $fieldTypes = null): FormCharges
+    public static function charges(FormPaymentSettingsRepositoryInterface $settings, PriceCalculatorInterface $prices = new NullPriceCalculator()): FormCharges
     {
-        return new FormCharges(new FormPrices($fieldTypes ?? new FieldTypeRegistry(new ServiceLocator([]))), $settings);
+        return new FormCharges(new FormPrices($prices), $settings);
     }
 }

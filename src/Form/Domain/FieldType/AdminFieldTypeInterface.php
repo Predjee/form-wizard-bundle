@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Domain\FieldType;
 
 /**
- * Optional presentation of a field type in the visual form builder palette. A handler without it is listed under
- * "Advanced" with a default icon.
+ * How editors set up a field type: its settings and its place in the form builder's palette.
  *
  * @api
  */
-interface FieldTypePresentationInterface
+interface AdminFieldTypeInterface
 {
     public const string CATEGORY_BASIC = 'basic';
 
@@ -31,12 +30,17 @@ interface FieldTypePresentationInterface
     ];
 
     /**
-     * A Sulu admin icon name, such as `su-envelope`.
+     * @return array<int, array<string, mixed>> Sulu property configurations of the field's settings
+     */
+    public function getSuluProperties(): array;
+
+    /**
+     * Sulu admin icon name, such as `su-envelope`.
      */
     public function getAdminIcon(): string;
 
     /**
-     * One of the `CATEGORY_*` constants; any other value is listed under "Advanced".
+     * One of the `CATEGORY_*` constants; any other value is listed under *Advanced*.
      */
     public function getAdminCategory(): string;
 }

@@ -41,6 +41,7 @@ use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypePart;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFieldType;
 use Yiggle\Hive\Form\Infrastructure\Maker\MakeFormKind;
@@ -74,12 +75,20 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.limits.max_repeatable_rows', $config['limits']['max_repeatable_rows']);
     $builder->setParameter('yiggle_hive.admin.form_editor', $config['admin']['form_editor']);
 
+    // One tag per part the class implements, so other contexts add parts under a key without the core knowing them.
     $builder->registerAttributeForAutoconfiguration(
         AsFieldType::class,
-        static function (ChildDefinition $definition, AsFieldType $attribute): void {
-            $definition->addTag(AsFieldType::TAG, [
-                'key' => $attribute->key,
-            ]);
+        static function (ChildDefinition $definition, AsFieldType $attribute, \ReflectionClass $class): void {
+            foreach ($class->getInterfaces() as $interface) {
+                foreach ($interface->getAttributes(FieldTypePart::class) as $part) {
+                    $tag = $part->newInstance()->tag;
+                    if (! $definition->hasTag($tag)) {
+                        $definition->addTag($tag, [
+                            'key' => $attribute->key,
+                        ]);
+                    }
+                }
+            }
         }
     );
 

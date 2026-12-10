@@ -7,7 +7,6 @@ namespace Yiggle\Hive\Form\Application\FieldType;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 
@@ -42,14 +41,14 @@ final readonly class FieldTypeRegistry implements FieldTypeRegistryInterface
     #[\Override]
     public function takesAnswers(string $key): bool
     {
-        return ! ($this->has($key) && $this->get($key) instanceof DisplayOnlyFieldTypeInterface);
+        return ! $this->has($key) || $this->get($key)->takesAnswers();
     }
 
     #[\Override]
     public function get(string $key): FieldTypeHandlerInterface
     {
         if (! $this->handlers->has($key)) {
-            throw new \InvalidArgumentException(\sprintf('Unknown wizard field type key "%s"', $key));
+            throw new \InvalidArgumentException(\sprintf('Unknown field type key "%s"', $key));
         }
 
         return $this->handlers->get($key);

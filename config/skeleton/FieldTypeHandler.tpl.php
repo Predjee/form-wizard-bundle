@@ -66,4 +66,19 @@ final class <?= $class_name ?> implements FieldTypeHandlerInterface
     {
         return true;
     }
+
+    public function takesAnswers(): bool
+    {
+        return true;
+    }
+
+    public function getAdminIcon(): string
+    {
+        return 'su-pen';
+    }
+
+    public function getAdminCategory(): string
+    {
+        return self::CATEGORY_BASIC;
+    }
 }

@@ -44,6 +44,7 @@ reopen settled questions without new arguments.
 | [031](031-contexts-after-the-commerce-split.md) | Split Commerce into Pricing, Discount, Tax, Payment and Ordering, and merge Mail and Webhook into Notification | Accepted | `Pricing`, `Discount`, `Tax`, `Payment`, `Ordering`, `Notification`, `Shared` |
 | [032](032-names-in-the-domain-language.md) | Name types, Twig functions and makers in the domain language | Accepted | all |
 | [033](033-money-questions-through-a-port-and-contributors.md) | Ask money questions through one port and let the money contexts contribute | Accepted | `Form`, `Submission`, `Notification`, `Processing`, `Pricing`, `Payment`, `Ordering` |
+| [034](034-field-type-parts.md) | Build a field type from parts and let Pricing price it | Accepted | `Form`, `Submission`, `Pricing`, `Payment` |
 
 ## Status legend
 

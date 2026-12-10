@@ -12,10 +12,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
+use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
+use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SettingsMetadataFactory;
 
@@ -52,6 +53,7 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         private string $formEditor = self::EDITOR_BUILDER,
         private ?FormRepositoryInterface $forms = null,
         private FormKindRegistry $kinds = new FormKindRegistry(),
+        private PriceCalculatorInterface $prices = new NullPriceCalculator(),
     ) {
     }
 
@@ -87,7 +89,7 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         foreach ($handlers as $key => $handler) {
             $fieldType = $this->fieldFactory->createFromHandler($key, $handler, $locale);
             $fieldType->addItem($this->conditionFields->createConditionField('field', $locale));
-            $fieldType->addTag($this->presentationTag($handler));
+            $fieldType->addTag($this->presentationTag($key, $handler));
             $fieldsBlock->addType($fieldType);
         }
 
@@ -129,23 +131,19 @@ final readonly class FieldMetadataVisitor implements FormMetadataVisitorInterfac
         $stepType->addItem($this->conditionFields->createIdField());
     }
 
-    private function presentationTag(FieldTypeHandlerInterface $handler): TagMetadata
+    private function presentationTag(string $key, AdminFieldTypeInterface $handler): TagMetadata
     {
-        $icon = self::DEFAULT_ICON;
-        $category = FieldTypePresentationInterface::CATEGORY_ADVANCED;
-        if ($handler instanceof FieldTypePresentationInterface) {
-            $icon = $handler->getAdminIcon() !== '' ? $handler->getAdminIcon() : $icon;
-            $category = \in_array($handler->getAdminCategory(), FieldTypePresentationInterface::CATEGORIES, true)
-                ? $handler->getAdminCategory()
-                : $category;
-        }
+        $icon = $handler->getAdminIcon() !== '' ? $handler->getAdminIcon() : self::DEFAULT_ICON;
+        $category = \in_array($handler->getAdminCategory(), AdminFieldTypeInterface::CATEGORIES, true)
+            ? $handler->getAdminCategory()
+            : AdminFieldTypeInterface::CATEGORY_ADVANCED;
 
         $tag = new TagMetadata();
         $tag->setName(self::PRESENTATION_TAG);
         $tag->setAttributes([
             'icon' => $icon,
             'category' => $category,
-            'priced' => $handler instanceof PriceAwareFieldTypeHandlerInterface ? 'true' : 'false',
+            'priced' => $this->prices->pricesFieldType($key) ? 'true' : 'false',
         ]);
 
         return $tag;

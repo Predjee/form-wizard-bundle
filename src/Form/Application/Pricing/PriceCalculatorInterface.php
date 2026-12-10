@@ -20,4 +20,9 @@ interface PriceCalculatorInterface
      * @param SubmittedData $submittedData
      */
     public function getReceipt(FormInterface $form, array $submittedData): ReceiptInterface;
+
+    /**
+     * True when an answer to the field type can carry a price.
+     */
+    public function pricesFieldType(string $fieldType): bool;
 }

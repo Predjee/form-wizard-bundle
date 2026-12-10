@@ -6,7 +6,6 @@ namespace Yiggle\Hive\Form\Application\Validation;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\Hive\Form\Application\Pricing\FormPrices;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
@@ -43,7 +42,7 @@ final readonly class FormDefinitionValidator
     public function validate(FormInterface $form): array
     {
         $fields = $this->fieldIndex($form);
-        [$problems, $hasPrices] = $this->scanSteps($form, $fields);
+        $problems = $this->scanSteps($form, $fields);
 
         foreach ($form->getMailSettings()->getReceivers() as $index => $receiver) {
             $receiverLabel = \sprintf('receiver %d (%s)', $index + 1, $receiver['email']);
@@ -66,7 +65,7 @@ final readonly class FormDefinitionValidator
         }
 
         foreach ($this->checks as $check) {
-            $problems = [...$problems, ...$check->problems($form, $hasPrices)];
+            $problems = [...$problems, ...$check->problems($form)];
         }
 
         return $problems;
@@ -80,13 +79,13 @@ final readonly class FormDefinitionValidator
      */
     public function stepProblems(FormInterface $form): array
     {
-        return $this->scanSteps($form, $this->fieldIndex($form))[0];
+        return $this->scanSteps($form, $this->fieldIndex($form));
     }
 
     /**
      * @param array<string, array<string, array{options: list<string>|null}>> $fields
      *
-     * @return array{0: list<string>, 1: bool} the problems and whether the form has prices
+     * @return list<string>
      */
     private function scanSteps(FormInterface $form, array $fields): array
     {
@@ -104,7 +103,7 @@ final readonly class FormDefinitionValidator
             }
         }
 
-        return [$problems, new FormPrices($this->fieldTypes)->onFields($form)];
+        return $problems;
     }
 
     /**

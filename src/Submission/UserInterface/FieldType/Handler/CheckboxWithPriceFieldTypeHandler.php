@@ -6,32 +6,20 @@ namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
+final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    use ConvertsMoney;
-
     public const string KEY = CoreFieldType::CHECKBOX_WITH_PRICE;
-
-    public function __construct(
-        private readonly TranslatorInterface $translator
-    ) {
-    }
 
     #[\Override]
     public function getSupportedConditionOperators(): array
@@ -100,29 +88,6 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
             'required' => false,
             'data' => FieldConfig::of($config)->bool('defaultChecked'),
         ];
-    }
-
-    #[\Override]
-    public function calculatePriceInCents(array $config, mixed $value): int
-    {
-        $checked = (bool) $value;
-        if (! $checked) {
-            return 0;
-        }
-
-        return $this->eurosToCents(FieldConfig::of($config)->get('price'));
-    }
-
-    #[\Override]
-    public function getReceiptDescription(array $config, mixed $value): ?string
-    {
-        return $value ? FieldConfig::of($config)->nullableString('receiptLabel') ?? $this->translator->trans('yiggle_hive.form.receipt.checkbox_label', [], 'yiggle_hive') : null;
-    }
-
-    #[\Override]
-    public function shouldTriggerReceiptUpdate(array $config): bool
-    {
-        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
     }
 
     #[\Override]

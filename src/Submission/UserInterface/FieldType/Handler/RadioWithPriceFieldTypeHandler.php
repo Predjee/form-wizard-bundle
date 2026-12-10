@@ -10,21 +10,15 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 
 /**
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class RadioWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
+final class RadioWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    use ConvertsMoney;
-
     public const string KEY = CoreFieldType::RADIO_WITH_PRICE;
 
     public function __construct(
@@ -119,33 +113,9 @@ final class RadioWithPriceFieldTypeHandler extends AbstractFieldTypeHandler impl
     }
 
     #[\Override]
-    public function calculatePriceInCents(array $config, mixed $value): int
-    {
-        return (string) $value === '1' ? $this->eurosToCents(FieldConfig::of($config)->get('price')) : 0;
-    }
-
-    #[\Override]
     public function isAllowedInsideRepeatableGroup(): bool
     {
         return true;
-    }
-
-    #[\Override]
-    public function getReceiptDescription(array $config, mixed $value): ?string
-    {
-        if ((string) $value === '1') {
-            return FieldConfig::of($config)->nullableString('receiptLabelYes') ?? $this->translator->trans('yiggle_hive.form.receipt.radio_yes', [], 'yiggle_hive');
-        }
-        if ((string) $value === '0') {
-            return FieldConfig::of($config)->nullableString('receiptLabelNo') ?? $this->translator->trans('yiggle_hive.form.receipt.radio_no', [], 'yiggle_hive');
-        }
-        return null;
-    }
-
-    #[\Override]
-    public function shouldTriggerReceiptUpdate(array $config): bool
-    {
-        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
     }
 
     #[\Override]

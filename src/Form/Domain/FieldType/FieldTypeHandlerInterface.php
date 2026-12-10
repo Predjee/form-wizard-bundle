@@ -4,40 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Domain\FieldType;
 
-use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Shared\Domain\Types;
-
 /**
- * @phpstan-import-type Config from Types
+ * A field type of the core: its definition, its website field and its admin settings. Register it with
+ * `#[AsFieldType('key')]`; other contexts add optional parts under the same key.
  *
  * @api
  */
-interface FieldTypeHandlerInterface extends AdminComplexityAwareInterface
+#[FieldTypePart(AsFieldType::TAG)]
+interface FieldTypeHandlerInterface extends FieldTypeDefinitionInterface, WebsiteFieldTypeInterface, AdminFieldTypeInterface
 {
-    /**
-     * @return list<ConditionOperator>
-     */
-    public function getSupportedConditionOperators(): array;
-
-    /**
-     * @return class-string
-     */
-    public function getSymfonyType(): string;
-
-    /**
-     * @return array<int, array<string, mixed>>
-     */
-    public function getSuluProperties(): array;
-
-    /**
-     * @param Config $config
-     * @return array<string, mixed>
-     */
-    public function buildSymfonyOptions(array $config): array;
-
-    /**
-     * @param Config $config
-     * @return list<object>
-     */
-    public function getConstraints(array $config): array;
 }

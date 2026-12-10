@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application;
 
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceItem;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
 use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 use Yiggle\Hive\Shared\Domain\Types;
 
@@ -28,7 +25,7 @@ final readonly class FieldPriceLines
     private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
 
     public function __construct(
-        private FieldTypeRegistryInterface $registry,
+        private FieldPriceRegistry $prices,
         private LineVat $vat,
     ) {
     }
@@ -55,7 +52,7 @@ final readonly class FieldPriceLines
             return;
         }
 
-        if ($this->registry->has($type)) {
+        if ($this->prices->prices($type)) {
             $this->addAnswer($config, $type, $value, $fallback, $receipt, $buyer, $field->getUuid());
         }
         $this->addBasePrice($stepField, $config, $fallback, $receipt, $buyer);
@@ -90,7 +87,7 @@ final readonly class FieldPriceLines
                     $this->addGroup($nested, $rowField, $value, $receipt, $buyer, $sourceField);
                     continue;
                 }
-                if (! $this->registry->has($type)) {
+                if (! $this->prices->prices($type)) {
                     continue;
                 }
 
@@ -125,15 +122,13 @@ final readonly class FieldPriceLines
         ?string $itemTitle = null,
         ?string $sourceKey = null,
     ): void {
-        $handler = $this->registry->get($type);
-        if (! $handler instanceof PriceAwareFieldTypeHandlerInterface) {
+        $price = $this->prices->of($type);
+        if ($price === null) {
             return;
         }
 
         $label = (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallbackLabel);
-        $items = $handler instanceof ItemizedPriceFieldTypeHandlerInterface
-            ? $handler->priceItems($config, $value)
-            : [new PriceItem(1, max(0, $handler->calculatePriceInCents($config, $value)), description: $handler->getReceiptDescription($config, $value))];
+        $items = $price->priceItems($config, $value);
 
         foreach ($items as $item) {
             $cents = $item->totalCents();

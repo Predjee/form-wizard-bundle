@@ -27,7 +27,7 @@ final readonly class PaymentDefinitionCheck implements FormDefinitionCheckInterf
     }
 
     #[\Override]
-    public function problems(FormInterface $form, bool $hasPrices): array
+    public function problems(FormInterface $form): array
     {
         $settings = $this->paymentSettings->settingsFor($form);
         $problems = PriceValueProblems::of($settings->getFixedAmount(), 'the fixed amount');

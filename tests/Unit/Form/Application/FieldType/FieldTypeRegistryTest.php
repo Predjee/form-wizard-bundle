@@ -7,15 +7,18 @@ namespace Yiggle\Hive\Tests\Unit\Form\Application\FieldType;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
-use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 
 final class FieldTypeRegistryTest extends TestCase
 {
     public function testADisplayOnlyTypeTakesNoAnswers(): void
     {
-        $notice = $this->createStubForIntersectionOfInterfaces([FieldTypeHandlerInterface::class, DisplayOnlyFieldTypeInterface::class]);
-        $text = $this->createStub(FieldTypeHandlerInterface::class);
+        $notice = $this->createConfiguredStub(FieldTypeHandlerInterface::class, [
+            'takesAnswers' => false,
+        ]);
+        $text = $this->createConfiguredStub(FieldTypeHandlerInterface::class, [
+            'takesAnswers' => true,
+        ]);
         $registry = new FieldTypeRegistry(new ServiceLocator([
             'host_notice' => static fn (): object => $notice,
             'text' => static fn (): object => $text,

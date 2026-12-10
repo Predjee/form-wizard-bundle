@@ -7,13 +7,15 @@ namespace Yiggle\Hive\Tests\Fixtures\Extension;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
+use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
+use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
 
 /**
- * A host's own field type whose config keys (`acme`, `stars`) the bundle and its admin do not know.
+ * A host's own field type whose config keys (`acme`, `stars`) the bundle and its admin do not know, priced by the
+ * same class.
  */
 #[AsFieldType(self::KEY)]
-final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface
+final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements FieldPriceInterface
 {
     public const string KEY = 'acme_rating';
 
@@ -42,17 +44,24 @@ final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements P
     }
 
     #[\Override]
-    public function calculatePriceInCents(array $config, mixed $value): int
+    public function priceItems(array $config, mixed $value): array
     {
         $acme = $config['acme'] ?? null;
         $centsPerStar = \is_array($acme) && \is_int($acme['centsPerStar'] ?? null) ? $acme['centsPerStar'] : 0;
+        $stars = \is_numeric($value) ? (int) $value : 0;
 
-        return \is_numeric($value) ? (int) $value * $centsPerStar : 0;
+        return $stars > 0 && $centsPerStar > 0 ? [new PriceItem($stars, $centsPerStar, description: $this->receiptDescription($config, $value))] : [];
     }
 
     #[\Override]
-    public function getReceiptDescription(array $config, mixed $value): ?string
+    public function receiptDescription(array $config, mixed $value): ?string
     {
         return \is_numeric($value) ? $value . ' stars' : null;
+    }
+
+    #[\Override]
+    public function triggersReceiptUpdate(array $config): bool
+    {
+        return true;
     }
 }

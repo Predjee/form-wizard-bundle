@@ -9,7 +9,6 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedValueFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 
@@ -20,7 +19,7 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
  * @internal
  */
 #[AsFieldType(self::KEY)]
-final class HiddenFieldTypeHandler extends AbstractFieldTypeHandler implements FixedValueFieldTypeInterface, FieldTypePresentationInterface
+final class HiddenFieldTypeHandler extends AbstractFieldTypeHandler implements FixedValueFieldTypeInterface
 {
     public const string KEY = CoreFieldType::HIDDEN;
 

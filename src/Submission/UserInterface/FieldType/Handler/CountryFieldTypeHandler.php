@@ -11,7 +11,6 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
@@ -24,7 +23,7 @@ use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
  * @internal Built-in field type handler.
  */
 #[AsFieldType(self::KEY)]
-final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements FixedOptionsFieldTypeInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
+final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements FixedOptionsFieldTypeInterface, PrefillableFieldTypeInterface
 {
     public const string KEY = CoreFieldType::COUNTRY;
 

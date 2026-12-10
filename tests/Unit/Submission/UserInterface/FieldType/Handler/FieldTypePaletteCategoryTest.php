@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\FieldType\Handler;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
@@ -28,31 +28,31 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
 final class FieldTypePaletteCategoryTest extends TestCase
 {
     /**
-     * @return iterable<string, array{class-string<FieldTypePresentationInterface>, string}>
+     * @return iterable<string, array{class-string<AdminFieldTypeInterface>, string}>
      */
     public static function bundleFieldTypes(): iterable
     {
-        yield 'text' => [TextFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_BASIC];
-        yield 'email' => [EmailFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_BASIC];
-        yield 'textarea' => [TextareaFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_BASIC];
-        yield 'tel' => [TelFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_BASIC];
-        yield 'date' => [DateFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_BASIC];
-        yield 'number' => [NumberFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_BASIC];
-        yield 'integer' => [IntegerFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_BASIC];
-        yield 'checkbox' => [CheckboxFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_CHOICE];
-        yield 'consent' => [ConsentFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_CHOICE];
-        yield 'choice with price' => [ChoiceWithPriceFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_CHOICE];
-        yield 'radio with price' => [RadioWithPriceFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_CHOICE];
-        yield 'checkbox with price' => [CheckboxWithPriceFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_PRICE];
-        yield 'quantity with price' => [QuantityWithPriceFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_PRICE];
-        yield 'content block' => [ContentBlockFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_CONTENT];
-        yield 'file upload' => [FileUploadFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_ADVANCED];
-        yield 'hidden' => [HiddenFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_ADVANCED];
-        yield 'repeatable group' => [RepeatableGroupFieldTypeHandler::class, FieldTypePresentationInterface::CATEGORY_ADVANCED];
+        yield 'text' => [TextFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_BASIC];
+        yield 'email' => [EmailFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_BASIC];
+        yield 'textarea' => [TextareaFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_BASIC];
+        yield 'tel' => [TelFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_BASIC];
+        yield 'date' => [DateFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_BASIC];
+        yield 'number' => [NumberFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_BASIC];
+        yield 'integer' => [IntegerFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_BASIC];
+        yield 'checkbox' => [CheckboxFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
+        yield 'consent' => [ConsentFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
+        yield 'choice with price' => [ChoiceWithPriceFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
+        yield 'radio with price' => [RadioWithPriceFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CHOICE];
+        yield 'checkbox with price' => [CheckboxWithPriceFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_PRICE];
+        yield 'quantity with price' => [QuantityWithPriceFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_PRICE];
+        yield 'content block' => [ContentBlockFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_CONTENT];
+        yield 'file upload' => [FileUploadFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_ADVANCED];
+        yield 'hidden' => [HiddenFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_ADVANCED];
+        yield 'repeatable group' => [RepeatableGroupFieldTypeHandler::class, AdminFieldTypeInterface::CATEGORY_ADVANCED];
     }
 
     /**
-     * @param class-string<FieldTypePresentationInterface> $handlerClass
+     * @param class-string<AdminFieldTypeInterface> $handlerClass
      */
     #[DataProvider('bundleFieldTypes')]
     public function testBundleFieldTypeLandsInItsPaletteGroup(string $handlerClass, string $expectedCategory): void

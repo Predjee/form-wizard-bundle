@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Pricing;
 
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
@@ -17,7 +15,7 @@ use Yiggle\Hive\Form\Domain\Model\FormInterface;
 final readonly class FormPrices
 {
     public function __construct(
-        private FieldTypeRegistryInterface $fieldTypes,
+        private PriceCalculatorInterface $prices,
     ) {
     }
 
@@ -42,7 +40,7 @@ final readonly class FormPrices
 
     private function priced(string $type): bool
     {
-        return $this->fieldTypes->has($type) && $this->fieldTypes->get($type) instanceof PriceAwareFieldTypeHandlerInterface;
+        return $this->prices->pricesFieldType($type);
     }
 
     private static function positive(?string $amount): bool

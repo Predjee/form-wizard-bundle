@@ -340,6 +340,25 @@ visitors.
 - **Admin JavaScript.** The config key `yiggle_hive` with `commerceEnabled` is gone. Mail and webhook fields read
   `yiggle_hive_notification` (`generalMailVariables`, `refundsAvailable`).
 
+## 0.5 to 0.6: field types
+
+A field type is built from parts ([ADR 034](docs/adr/034-field-type-parts.md),
+[Field types](docs/developer/extending/field-types.md)). Own field types that extend `AbstractFieldTypeHandler`
+change only where they used a removed interface:
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `implements DisplayOnlyFieldTypeInterface` | `takesAnswers(): bool` returning `false` |
+| `implements FieldTypePresentationInterface` | drop it; `getAdminIcon()` and `getAdminCategory()` are part of every handler (`AdminFieldTypeInterface`), with defaults in the base class |
+| `AdminComplexityAwareInterface` | part of `FieldTypeDefinitionInterface` |
+| `PriceAwareFieldTypeHandlerInterface::calculatePriceInCents()`, `ItemizedPriceFieldTypeHandlerInterface::priceItems()` | `Pricing\Domain\FieldType\FieldPriceInterface::priceItems()`; return one `PriceItem` for a single price |
+| `ReceiptAwareFieldTypeHandlerInterface::getReceiptDescription()` | `FieldPriceInterface::receiptDescription()` |
+| `ReceiptTriggeringFieldTypeHandlerInterface::shouldTriggerReceiptUpdate()` | `FieldPriceInterface::triggersReceiptUpdate()` |
+| `Form\Domain\FieldType\PriceItem` | `Pricing\Domain\FieldType\PriceItem` |
+
+A handler that implements `FieldTypeHandlerInterface` directly also adds `takesAnswers()`, `getAdminIcon()` and
+`getAdminCategory()`.
+
 ## 0.5 to 0.6: stylesheet
 
 Only sites that load `assets/styles/form_wizard.css` are affected. Its rules now sit in the cascade layers

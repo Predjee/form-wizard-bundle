@@ -11,13 +11,9 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
-use Yiggle\Hive\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\PriceItem;
-use Yiggle\Hive\Form\Domain\FieldType\ReceiptTriggeringFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\QuantityRange;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
 
 /**
@@ -27,16 +23,9 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\NumberRangeConstraint;
  * @internal
  */
 #[AsFieldType(self::KEY)]
-final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements ItemizedPriceFieldTypeHandlerInterface, ReceiptTriggeringFieldTypeHandlerInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
+final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler implements PrefillableFieldTypeInterface
 {
-    use ConvertsMoney;
-
     public const string KEY = CoreFieldType::QUANTITY_WITH_PRICE;
-
-    /**
-     * Upper bound when the editor sets no maximum, so a typo can never order thousands of items.
-     */
-    private const int DEFAULT_MAX = 100;
 
     public function __construct(
         private readonly TranslatorInterface $translator,
@@ -98,12 +87,12 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
     public function getConstraints(array $config): array
     {
         $constraints = parent::getConstraints($config);
-        [$min, $max, $step] = $this->bounds($config);
+        $range = QuantityRange::of($config);
 
-        $constraints[] = NumberRangeConstraint::create($this->translator, $min, $max);
-        if ($step > 1) {
-            $constraints[] = new Assert\Callback(static function (mixed $value, $context) use ($min, $step): void {
-                if (\is_int($value) && ($value - $min) % $step !== 0) {
+        $constraints[] = NumberRangeConstraint::create($this->translator, $range->min, $range->max);
+        if ($range->step > 1) {
+            $constraints[] = new Assert\Callback(static function (mixed $value, $context) use ($range): void {
+                if (\is_int($value) && ($value - $range->min) % $range->step !== 0) {
                     $context->buildViolation('This value is not valid.')->addViolation();
                 }
             });
@@ -115,57 +104,20 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
     #[\Override]
     public function buildSymfonyOptions(array $config): array
     {
-        [$min, $max, $step] = $this->bounds($config);
+        $range = QuantityRange::of($config);
         $default = FieldConfig::of($config)->nullableInt('defaultQuantity');
 
         return [
             'required' => FieldConfig::of($config)->bool('required'),
-            'data' => $default !== null ? max($min, min($max, $default)) : null,
+            'data' => $default !== null ? max($range->min, min($range->max, $default)) : null,
             'attr' => [
                 'inputmode' => 'numeric',
-                'min' => $min,
-                'max' => $max,
-                'step' => $step,
+                'min' => $range->min,
+                'max' => $range->max,
+                'step' => $range->step,
             ],
             'help' => FieldConfig::of($config)->nullableString('help'),
         ];
-    }
-
-    #[\Override]
-    public function calculatePriceInCents(array $config, mixed $value): int
-    {
-        return array_sum(array_map(static fn (PriceItem $item): int => $item->totalCents(), $this->priceItems($config, $value)));
-    }
-
-    #[\Override]
-    public function priceItems(array $config, mixed $value): array
-    {
-        $quantity = $this->quantity($value);
-        [, $max] = $this->bounds($config);
-        $unitCents = max(0, $this->eurosToCents(FieldConfig::of($config)->get('price')));
-        if ($quantity <= 0 || $quantity > $max || $unitCents === 0) {
-            return [];
-        }
-
-        return [new PriceItem($quantity, $unitCents, description: $this->getReceiptDescription($config, $value))];
-    }
-
-    #[\Override]
-    public function getReceiptDescription(array $config, mixed $value): ?string
-    {
-        $quantity = $this->quantity($value);
-        if ($quantity <= 0) {
-            return null;
-        }
-
-        // The receipt shows the label and the amount in the form's currency; the description adds "3 × 15,00".
-        return \sprintf('%d × %s', $quantity, number_format(max(0, $this->eurosToCents(FieldConfig::of($config)->get('price'))) / 100, 2, ',', '.'));
-    }
-
-    #[\Override]
-    public function shouldTriggerReceiptUpdate(array $config): bool
-    {
-        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
     }
 
     #[\Override]
@@ -175,13 +127,9 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
         if (preg_match('/^\d{1,6}$/D', $raw) !== 1) {
             return null;
         }
-        [$min, $max, $step] = $this->bounds($config);
         $value = (int) $raw;
-        if ($value < $min || $value > $max || ($step > 1 && ($value - $min) % $step !== 0)) {
-            return null;
-        }
 
-        return $value;
+        return QuantityRange::of($config)->accepts($value) ? $value : null;
     }
 
     #[\Override]
@@ -194,24 +142,5 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
     public function getAdminCategory(): string
     {
         return self::CATEGORY_PRICE;
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     * @return array{int, int, int}
-     */
-    private function bounds(array $config): array
-    {
-        $settings = FieldConfig::of($config);
-        $min = max(0, $settings->int('minQuantity'));
-        $max = max(1, $settings->int('maxQuantity', self::DEFAULT_MAX));
-        $step = max(1, $settings->int('step', 1));
-
-        return [$min, max($min, $max), $step];
-    }
-
-    private function quantity(mixed $value): int
-    {
-        return \is_int($value) || (\is_string($value) && ctype_digit($value)) ? (int) $value : 0;
     }
 }
