@@ -27,6 +27,8 @@ final readonly class SubmissionDetailBuilder
 
     private const string ADMIN_API = '/admin/api/hive/';
 
+    private const string CURRENT_QUESTIONS = 'yiggle_hive.submission.inbox.detail.current_questions';
+
     /**
      * @param iterable<SubmissionDetailContributorInterface> $contributors
      */
@@ -148,6 +150,9 @@ final readonly class SubmissionDetailBuilder
     private function sections(SubmissionInterface $submission, string $locale, array $steps): array
     {
         $sections = $steps === [] ? [] : [SubmissionDetailSection::answers($steps)];
+        if ($steps !== [] && $submission->isDefinitionReconstructed()) {
+            $sections[] = SubmissionDetailSection::notice(NoticeTone::Info, $this->translator->trans(self::CURRENT_QUESTIONS, [], self::DOMAIN, $locale));
+        }
         foreach ($this->contributors as $contributor) {
             $contributed = $contributor->sections($submission, $locale);
             $this->assertAllowedActions($contributor, $contributed);

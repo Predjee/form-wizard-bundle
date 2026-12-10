@@ -97,6 +97,7 @@ from 1.0 on it only breaks in a major release.
 - Security guardrails that fail the build (ADR 006 *Enforcement*): PHPStan requires literal query text for Doctrine query builders, connections and `createQuery`; tests fail on a new `|raw` in a template or an `innerHTML`-style sink in the JavaScript; CI runs `composer audit`, `npm audit` on the admin build and a nightly OWASP ZAP baseline scan; Dependabot and a `SECURITY.md` with the private reporting channel.
 
 ### Changed
+- A submission placed before 0.6 says in its details that it shows the current questions, as its own were not kept then.
 - The export reads each submission against the questions it was answered (ADR 036): a renamed question stays one column under its current label, and a removed question keeps its column, at the end, for the submissions that answered it.
 - Prices that cannot be charged are checked by the money part (ADR 037): `yiggle:hive:validate` still lists them, but the form overview no longer counts them among the problems in the steps.
 - Commerce is split into the contexts it was made of, `Pricing`, `Discount`, `Tax`, `Payment` and `Ordering`, and the mail and webhook contexts are one context `Notification` (ADR 031). PHP namespaces, the bundle's template paths (`pricing/…`, `payment/…`, `ordering/…`, `notification/mail/…`) and the admin package folders change; the `yiggle_hive.commerce` switch, configuration, permissions, translation keys, tables and routes keep their names. Template overrides at an old path must move; see UPGRADE.md.

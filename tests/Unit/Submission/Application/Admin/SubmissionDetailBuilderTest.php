@@ -34,6 +34,23 @@ final class SubmissionDetailBuilderTest extends TestCase
         self::assertSame(['answers', 'history'], $this->types([]));
     }
 
+    public function testASubmissionWithItsOwnQuestionsGetsNoNotice(): void
+    {
+        self::assertSame(['answers', 'history'], array_column($this->build([], reconstructed: false), 'type'));
+    }
+
+    public function testAReconstructedSubmissionSaysItShowsTheCurrentQuestions(): void
+    {
+        $sections = $this->build([], reconstructed: true);
+
+        self::assertSame(['notice', 'answers', 'history'], array_column($sections, 'type'));
+        self::assertSame([
+            'type' => 'notice',
+            'tone' => 'info',
+            'text' => 'yiggle_hive.submission.inbox.detail.current_questions',
+        ], array_intersect_key($sections[0], array_flip(['type', 'tone', 'text'])));
+    }
+
     public function testContributedSectionsAreOrderedByTypeAndKeepTheirOrderWithinAType(): void
     {
         $first = $this->contributor([
@@ -233,7 +250,7 @@ final class SubmissionDetailBuilderTest extends TestCase
      *
      * @return list<array<string, mixed>>
      */
-    private function build(array $contributors): array
+    private function build(array $contributors, ?bool $reconstructed = null): array
     {
         $form = new Form('form');
         $step = new Step('contact');
@@ -246,6 +263,9 @@ final class SubmissionDetailBuilderTest extends TestCase
         $step->addStepField(new StepField($step, $field));
 
         $submission = new Submission($form, 'submission');
+        if ($reconstructed !== null) {
+            $submission->answeredAgainst(new FormDefinitionRecord(FormDefinition::of($form), new \DateTimeImmutable(), $reconstructed));
+        }
         $submission->recordAnswers([
             'contact' => [
                 'email' => 'person@example.test',

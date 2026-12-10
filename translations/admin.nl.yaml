@@ -586,6 +586,7 @@ yiggle_hive:
         not_finished: 'Alleen betaalde of gratis inzendingen krijgen een bevestiging.'
         error: 'De bevestiging kon niet worden verstuurd. Probeer het later opnieuw.'
       detail:
+        current_questions: 'Deze inzending is geplaatst voordat de vragen erbij bewaard werden. Daarom staan hier de huidige vragen; vragen die sindsdien zijn veranderd, kunnen anders luiden dan wat de persoon zag.'
         reference: Referentie
         status: Status
         vat_number_pending: 'Het btw-nummer moet nog worden gecontroleerd in het Europese btw-register.'

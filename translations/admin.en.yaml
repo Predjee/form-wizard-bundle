@@ -586,6 +586,7 @@ yiggle_hive:
         not_finished: 'Only paid or free submissions get a confirmation.'
         error: 'The confirmation could not be sent. Please try again later.'
       detail:
+        current_questions: 'This submission was placed before questions were kept with it, so it shows the current questions. Questions changed since then may read differently from what the person saw.'
         reference: Reference
         status: Status
         vat_number_pending: 'The VAT number still has to be checked in the EU VAT register.'
