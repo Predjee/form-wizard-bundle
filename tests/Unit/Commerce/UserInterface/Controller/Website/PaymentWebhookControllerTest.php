@@ -47,4 +47,24 @@ final class PaymentWebhookControllerTest extends TestCase
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('', $response->getContent());
     }
+
+    public function testAJsonBodyThatIsNoObjectIsAMissingId(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning')->with('Payment webhook: Missing transaction ID');
+        $processor = new PaymentStatusProcessor(
+            $this->createStub(WizardSubmissionRepositoryInterface::class),
+            $this->createStub(PaymentProviderRegistryInterface::class),
+            $this->createStub(EventDispatcherInterface::class),
+            $this->createStub(MessageBusInterface::class),
+            $payments = new InMemorySubmissionPayments(),
+            new PaymentMailTypes($payments),
+        );
+
+        $response = new PaymentWebhookController($processor, $logger)(Request::create('/wizard/webhook/test', 'POST', server: [
+            'CONTENT_TYPE' => 'application/json',
+        ], content: '"tr_123"'), 'test');
+
+        self::assertSame(400, $response->getStatusCode());
+    }
 }
