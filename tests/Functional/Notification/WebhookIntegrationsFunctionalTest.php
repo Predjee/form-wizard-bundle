@@ -357,15 +357,15 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
     private function persistForm(string $url): void
     {
         $form = new Form('form');
-        $form->setTitle('Webhook form');
-        $form->setWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
+        $form->rename('Webhook form');
+        $form->connectWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
         $step = new Step('0193a1b2-0000-7000-8000-000000000001');
-        $step->setTitle('Step');
+        $step->retitle('Step');
         $form->addStep($step);
         $field = new Field('0193a1b2-0000-7000-8000-000000000002');
-        $field->setName('name');
-        $field->setLabel('Your name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Your name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, '0193a1b2-0000-7000-8000-000000000003'));
 
         $this->em->persist($field);

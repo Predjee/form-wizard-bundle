@@ -204,7 +204,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
     private function storeSubmissionWithFile(): void
     {
         $form = new Form('walk');
-        $form->setTitle('Walk');
+        $form->rename('Walk');
         $submission = new Submission($form, 'sub');
         $this->em->persist($form);
         $this->em->persist($submission);

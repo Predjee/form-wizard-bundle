@@ -377,6 +377,9 @@ The bundle now needs `doctrine/orm` 3.4 and, on DoctrineBundle 2, version 2.19; 
 or in data of your own; tests that built submissions create them with `new Submission($form)` and the `@internal`
 methods, at your own risk of change.
 
+`FormInterface` is for reading in the same way: its setters (`setTitle()`, `setPublished()`, `setEnabled()`,
+`setKind()`, …) are gone; the form editor and the settings sections change a form.
+
 **A host model with own columns.** Move the extra data to an entity of your own that refers to the form or
 submission by its uuid, and remove the `objects` configuration:
 

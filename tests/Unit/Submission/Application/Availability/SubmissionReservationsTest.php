@@ -33,12 +33,12 @@ final class SubmissionReservationsTest extends TestCase
     protected function setUp(): void
     {
         $this->form = new Form('form');
-        $this->form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));
+        $this->form->changeAvailability(new AvailabilitySettings(maxRegistrations: 10));
         $step = new Step('step');
         $field = new Field('size');
-        $field->setName('size');
-        $field->setType('choice_with_price');
-        $field->setConfig([
+        $field->rename('size');
+        $field->changeType('choice_with_price');
+        $field->configure([
             'options' => [[
                 'label' => 'Large',
                 'value' => 'L',

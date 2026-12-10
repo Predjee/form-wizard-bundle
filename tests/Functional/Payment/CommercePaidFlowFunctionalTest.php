@@ -76,12 +76,12 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('priced');
-        $wizard->setTitle('Priced');
+        $wizard->rename('Priced');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
-        $step->setTitle('Only');
+        $step->retitle('Only');
         $wizard->addStep($step);
 
         $position = 0;
@@ -92,12 +92,12 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
             ]],
         ] as $name => [$type, $config]) {
             $field = new Field($name . '-field');
-            $field->setName($name);
-            $field->setLabel(ucfirst($name));
-            $field->setType($type);
-            $field->setConfig($config);
+            $field->rename($name);
+            $field->relabel(ucfirst($name));
+            $field->changeType($type);
+            $field->configure($config);
             $link = new StepField($step, $field);
-            $link->setPosition($position++);
+            $link->placeAt($position++);
             $step->addStepField($link);
             $this->em->persist($field);
         }

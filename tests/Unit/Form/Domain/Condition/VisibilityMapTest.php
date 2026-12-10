@@ -22,8 +22,8 @@ final class VisibilityMapTest extends TestCase
         $wizard = new Form('wizard');
         $step = $this->step($wizard, 'step', 0);
         $this->field($step, 'source', 0);
-        $this->field($step, 'middle', 1)->setConditions($this->conditions('step', 'source', 'yes'));
-        $this->field($step, 'last', 2)->setConditions($this->conditions('step', 'middle', 'forged'));
+        $this->field($step, 'middle', 1)->showWhen($this->conditions('step', 'source', 'yes'));
+        $this->field($step, 'last', 2)->showWhen($this->conditions('step', 'middle', 'forged'));
         $map = new ConditionEvaluator()->visibleFields($wizard, [
             'step' => [
                 'source' => 'no',
@@ -42,9 +42,9 @@ final class VisibilityMapTest extends TestCase
         $wizard = new Form('wizard');
         $first = $this->step($wizard, 'first', 0);
         $second = $this->step($wizard, 'second', 1);
-        $this->field($first, 'source', 0)->getField()->setLabel('Renamed label');
-        $this->field($second, 'source', 0)->setConditions($this->conditions('first', 'source', 'yes'));
-        $this->field($second, 'dependent', 1)->setConditions($this->conditions('second', 'source', 'other'));
+        $this->field($first, 'source', 0)->getField()->relabel('Renamed label');
+        $this->field($second, 'source', 0)->showWhen($this->conditions('first', 'source', 'yes'));
+        $this->field($second, 'dependent', 1)->showWhen($this->conditions('second', 'source', 'other'));
         $answers = [
             'first' => [
                 'source' => 'yes',
@@ -63,11 +63,11 @@ final class VisibilityMapTest extends TestCase
     {
         $wizard = new Form('wizard');
         $step = $this->step($wizard, 'step', 0);
-        $this->field($step, 'missing-field', 0)->setConditions($this->conditions('step', 'deleted', 'yes'));
-        $this->field($step, 'missing-step', 1)->setConditions($this->conditions('deleted', 'source', 'yes'));
-        $this->field($step, 'cycle-a', 2)->setConditions($this->conditions('step', 'cycle-b', 'yes'));
-        $this->field($step, 'cycle-b', 3)->setConditions($this->conditions('step', 'cycle-a', 'yes'));
-        $this->field($step, 'self', 4)->setConditions($this->conditions('step', 'self', 'yes'));
+        $this->field($step, 'missing-field', 0)->showWhen($this->conditions('step', 'deleted', 'yes'));
+        $this->field($step, 'missing-step', 1)->showWhen($this->conditions('deleted', 'source', 'yes'));
+        $this->field($step, 'cycle-a', 2)->showWhen($this->conditions('step', 'cycle-b', 'yes'));
+        $this->field($step, 'cycle-b', 3)->showWhen($this->conditions('step', 'cycle-a', 'yes'));
+        $this->field($step, 'self', 4)->showWhen($this->conditions('step', 'self', 'yes'));
         $map = new ConditionEvaluator()->visibleFields($wizard, [
             'step' => [
                 'deleted' => 'yes',
@@ -89,7 +89,7 @@ final class VisibilityMapTest extends TestCase
         $wizard = new Form('wizard');
         $step = $this->step($wizard, 'step', 0);
         $this->field($step, 'source', 0);
-        $this->field($step, 'dependent', 1)->setConditions(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('step', 'source'), Operator::IsEmpty)]));
+        $this->field($step, 'dependent', 1)->showWhen(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('step', 'source'), Operator::IsEmpty)]));
         self::assertTrue(new ConditionEvaluator()->visibleFields($wizard, [])->isVisible('step', 'dependent'));
     }
 
@@ -99,10 +99,10 @@ final class VisibilityMapTest extends TestCase
         $first = $this->step($wizard, 'first', 0);
         $this->field($first, 'source', 0);
         $second = $this->step($wizard, 'second', 1);
-        $second->setConditions($this->conditions('first', 'source', 'yes'));
+        $second->showWhen($this->conditions('first', 'source', 'yes'));
         $this->field($second, 'source', 0);
         $third = $this->step($wizard, 'third', 2);
-        $this->field($third, 'dependent', 0)->setConditions($this->conditions('second', 'source', 'forged'));
+        $this->field($third, 'dependent', 0)->showWhen($this->conditions('second', 'source', 'forged'));
         $map = new ConditionEvaluator()->visibleFields($wizard, [
             'first' => [
                 'source' => 'no',
@@ -120,9 +120,9 @@ final class VisibilityMapTest extends TestCase
         $wizard = new Form('wizard');
         $second = $this->step($wizard, 'second', 1);
         $dependent = $this->field($second, 'dependent', 1);
-        $dependent->setConditions($this->conditions('second', 'source', 'yes'));
+        $dependent->showWhen($this->conditions('second', 'source', 'yes'));
         $this->field($second, 'source', 0);
-        $second->setConditions($this->conditions('first', 'source', 'yes'));
+        $second->showWhen($this->conditions('first', 'source', 'yes'));
         $first = $this->step($wizard, 'first', 0);
         $this->field($first, 'source', 0);
         $map = new ConditionEvaluator()->visibleFields($wizard, [
@@ -141,7 +141,7 @@ final class VisibilityMapTest extends TestCase
     private function step(Form $wizard, string $uuid, int $position): Step
     {
         $step = new Step($uuid);
-        $step->setPosition($position);
+        $step->placeAt($position);
         $wizard->addStep($step);
 
         return $step;
@@ -150,10 +150,10 @@ final class VisibilityMapTest extends TestCase
     private function field(Step $step, string $name, int $position): StepField
     {
         $field = new Field($step->getUuid() . '-' . $name);
-        $field->setName($name);
-        $field->setType('text');
+        $field->rename($name);
+        $field->changeType('text');
         $stepField = new StepField($step, $field);
-        $stepField->setPosition($position);
+        $stepField->placeAt($position);
         $step->addStepField($stepField);
 
         return $stepField;

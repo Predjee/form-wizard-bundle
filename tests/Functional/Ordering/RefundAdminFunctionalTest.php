@@ -260,7 +260,7 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
         $submission = $this->em->find(Submission::class, 'refund-submission');
         self::assertNotNull($form);
         self::assertNotNull($submission);
-        $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));
+        $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 10));
         $now = new \DateTimeImmutable();
         $reservation = new Reservation($submission, ItemReference::form('refund-wizard'), 1, $now->modify('+30 minutes'), $now);
         $reservation->confirm();

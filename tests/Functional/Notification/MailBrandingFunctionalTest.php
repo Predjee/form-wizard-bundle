@@ -52,16 +52,16 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form('test-mail-form');
-        $form->setTitle('Walk');
-        $form->setMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
-        $form->setMailSettings($form->getMailSettings()->withSubject('Registration of {{name}}'));
-        $form->setMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ff6600')));
+        $form->rename('Walk');
+        $form->changeMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
+        $form->changeMailSettings($form->getMailSettings()->withSubject('Registration of {{name}}'));
+        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ff6600')));
         $step = new Step('contact');
         $form->addStep($step);
         $field = new Field('name-field');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
         $this->em->persist($form);
@@ -83,7 +83,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form('test-mail-form');
-        $form->setTitle('Walk');
+        $form->rename('Walk');
         $this->em->persist($form);
         $this->em->flush();
         $recipient = self::getContainer()->get(TestAdminMailRecipient::class);
@@ -101,7 +101,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
         $wizard = new Form('branded');
-        $wizard->setTitle('Registration');
+        $wizard->rename('Registration');
 
         return $twig->render('@YiggleHive/notification/mail/wizard_mail.' . $format . '.twig', [
             'wizard' => $wizard,

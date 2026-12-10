@@ -242,15 +242,15 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         $shop->changeEuThreshold(true);
         $this->em->persist($shop);
         $wizard = new Form('tickets');
-        $wizard->setTitle('Tickets');
+        $wizard->rename('Tickets');
         $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
             ->withBuyers($buyers)
             ->withSalesRegion(SalesRegion::EuropeanUnion)
             ->withSupplyKind($supplyKind);
         $this->em->persist(new FormPaymentSettings($wizard, $settings));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
-        $step->setTitle('Only');
+        $step->retitle('Only');
         $wizard->addStep($step);
 
         $position = 0;
@@ -268,12 +268,12 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             ]],
         ] as $name => [$type, $config]) {
             $field = new Field($name . '-field');
-            $field->setName($name);
-            $field->setLabel(ucfirst($name));
-            $field->setType($type);
-            $field->setConfig($config);
+            $field->rename($name);
+            $field->relabel(ucfirst($name));
+            $field->changeType($type);
+            $field->configure($config);
             $link = new StepField($step, $field);
-            $link->setPosition($position++);
+            $link->placeAt($position++);
             $step->addStepField($link);
             $this->em->persist($field);
         }

@@ -90,11 +90,11 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
         $values = new SettingsPayload($payload);
         $variant = $values->string('renderVariant');
         if ($variant !== null) {
-            $form->setRenderVariant(RenderVariant::tryFrom($variant)
+            $form->renderAs(RenderVariant::tryFrom($variant)
                 ?? throw new InvalidFormDefinition(\sprintf('"%s" is not a form layout.', $variant), property: 'renderVariant'));
         }
         if ($values->has('submitLabel')) {
-            $form->setCompletionMessages($form->getCompletionMessages()->withSubmitLabel($values->string('submitLabel')));
+            $form->changeCompletionMessages($form->getCompletionMessages()->withSubmitLabel($values->string('submitLabel')));
         }
     }
 }

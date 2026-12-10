@@ -38,7 +38,7 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
         $id = $this->create();
         $form = $this->em->getRepository(Form::class)->find($id);
         self::assertInstanceOf(Form::class, $form);
-        $form->setWebhooks([new Webhook('hook', 'https://example.test/hook', WebhookEvent::cases(), 'secret')]);
+        $form->connectWebhooks([new Webhook('hook', 'https://example.test/hook', WebhookEvent::cases(), 'secret')]);
         $this->submission($form, self::ANSWERS);
         $this->submission($form, [
             self::STEP => [

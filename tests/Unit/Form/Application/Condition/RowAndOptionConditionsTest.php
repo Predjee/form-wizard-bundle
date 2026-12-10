@@ -103,9 +103,9 @@ final class RowAndOptionConditionsTest extends TestCase
         $step = new Step('step');
         $wizard->addStep($step);
         $field = new Field('participants-field');
-        $field->setName('participants');
-        $field->setType('wizard_repeatable_group');
-        $field->setConfig($this->participantsConfig());
+        $field->rename('participants');
+        $field->changeType('wizard_repeatable_group');
+        $field->configure($this->participantsConfig());
         $step->addStepField(new StepField($step, $field));
 
         return $wizard;

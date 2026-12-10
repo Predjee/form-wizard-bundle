@@ -21,7 +21,7 @@ final class FormWarningsTest extends TestCase
     public function testAnOnlineFormWithReceiversOnlyWarnsAboutItsEmptyStep(): void
     {
         $form = $this->form();
-        $form->setMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'to',
             'email' => 'office@example.com',
         ]]));
@@ -33,8 +33,8 @@ final class FormWarningsTest extends TestCase
     public function testEveryProblemLinksToWhereItIsFixed(): void
     {
         $form = $this->form();
-        $form->setPublished(false);
-        $form->setAvailabilitySettings(new AvailabilitySettings(openUntil: new \DateTimeImmutable('2026-05-31 23:59:59')));
+        $form->unpublish();
+        $form->changeAvailability(new AvailabilitySettings(openUntil: new \DateTimeImmutable('2026-05-31 23:59:59')));
 
         $warnings = $this->warnings($form);
 
@@ -51,7 +51,7 @@ final class FormWarningsTest extends TestCase
     public function testProblemsInTheStepsAreCounted(): void
     {
         $form = $this->form();
-        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
         $form->addStep(new Step('one'));
         $form->addStep(new Step('two'));
 
@@ -66,8 +66,8 @@ final class FormWarningsTest extends TestCase
     public function testAClosingDateStillAheadIsNoWarning(): void
     {
         $form = $this->form();
-        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
-        $form->setAvailabilitySettings(new AvailabilitySettings(openUntil: new \DateTimeImmutable('2026-06-02')));
+        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeAvailability(new AvailabilitySettings(openUntil: new \DateTimeImmutable('2026-06-02')));
 
         self::assertNotContains(self::PREFIX . 'closed', $this->keys($form));
     }
@@ -75,7 +75,7 @@ final class FormWarningsTest extends TestCase
     private function form(): Form
     {
         $form = new Form('Overview');
-        $form->setPublished(true);
+        $form->publish();
 
         return $form;
     }

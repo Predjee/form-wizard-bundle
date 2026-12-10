@@ -43,8 +43,8 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ->withMailTextCustomer(null)
             ->withIncludeFormCopyInCustomerMail(false));
         $field = new \Yiggle\Hive\Form\Domain\Model\Field('email-field');
-        $field->setName('email');
-        $field->setType('email');
+        $field->rename('email');
+        $field->changeType('email');
         $step = new \Yiggle\Hive\Form\Domain\Model\Step('contact');
         $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\StepField($step, $field));
         $wizard->method('getSteps')->willReturn([$step]);
@@ -84,8 +84,8 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ->withMailTextCustomer(null)
             ->withIncludeFormCopyInCustomerMail(false));
         $field = new \Yiggle\Hive\Form\Domain\Model\Field('email-field');
-        $field->setName('email');
-        $field->setType('email');
+        $field->rename('email');
+        $field->changeType('email');
         $step = new \Yiggle\Hive\Form\Domain\Model\Step('contact');
         $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\StepField($step, $field));
         $wizard->method('getSteps')->willReturn([$step]);

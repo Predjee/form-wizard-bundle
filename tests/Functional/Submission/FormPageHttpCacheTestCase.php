@@ -45,18 +45,18 @@ abstract class FormPageHttpCacheTestCase extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('wizard-cache');
-        $wizard->setTitle('Cached wizard');
+        $wizard->rename('Cached wizard');
         foreach ([
             'contact' => 'name',
             'extra' => 'note',
         ] as $stepKey => $name) {
             $step = new Step('step-' . $stepKey);
-            $step->setTitle(ucfirst($stepKey));
+            $step->retitle(ucfirst($stepKey));
             $wizard->addStep($step);
             $field = new Field('field-' . $name);
-            $field->setName($name);
-            $field->setLabel(ucfirst($name));
-            $field->setType('text');
+            $field->rename($name);
+            $field->relabel(ucfirst($name));
+            $field->changeType('text');
             $step->addStepField(new StepField($step, $field, 'step-field-' . $name));
             $this->em->persist($field);
         }

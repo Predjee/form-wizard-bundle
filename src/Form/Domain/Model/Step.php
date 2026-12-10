@@ -55,9 +55,13 @@ final class Step
     #[ORM\Column(name: 'kind_step', type: 'string', length: 64, nullable: true)]
     private ?string $kindStep = null;
 
-    public function __construct(?string $uuid = null)
+    /**
+     * @param string|null $kindStep the step a form kind requires, which editors cannot remove
+     */
+    public function __construct(?string $uuid = null, ?string $kindStep = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
+        $this->kindStep = $kindStep;
         $this->stepFields = new ArrayCollection();
     }
 
@@ -66,7 +70,7 @@ final class Step
         return $this->conditions !== null ? ConditionSet::fromArray($this->conditions) : null;
     }
 
-    public function setConditions(?ConditionSet $conditions): self
+    public function showWhen(?ConditionSet $conditions): self
     {
         $this->conditions = $conditions?->toArray();
 
@@ -76,13 +80,6 @@ final class Step
     public function getKindStep(): ?string
     {
         return $this->kindStep;
-    }
-
-    public function setKindStep(?string $kindStep): self
-    {
-        $this->kindStep = $kindStep;
-
-        return $this;
     }
 
     public function getUuid(): string
@@ -95,7 +92,7 @@ final class Step
         return $this->form;
     }
 
-    public function setForm(FormInterface $form): self
+    public function attachTo(FormInterface $form): self
     {
         $this->form = $form;
 
@@ -107,7 +104,7 @@ final class Step
         return $this->title;
     }
 
-    public function setTitle(string $title): self
+    public function retitle(string $title): self
     {
         $this->title = $title;
 
@@ -119,7 +116,7 @@ final class Step
         return $this->position;
     }
 
-    public function setPosition(int $position): self
+    public function placeAt(int $position): self
     {
         $this->position = $position;
 
@@ -163,7 +160,7 @@ final class Step
         return $this->stepInstruction;
     }
 
-    public function setStepInstruction(string $instruction): self
+    public function instruct(string $instruction): self
     {
         $this->stepInstruction = $instruction;
 

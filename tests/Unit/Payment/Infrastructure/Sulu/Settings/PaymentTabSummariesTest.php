@@ -36,7 +36,7 @@ final class PaymentTabSummariesTest extends TestCase
     public function testPaymentTexts(array $texts, string $en, string $nl): void
     {
         $form = new Form('form');
-        $form->setCompletionMessages($form->getCompletionMessages()
+        $form->changeCompletionMessages($form->getCompletionMessages()
             ->withPaymentPendingTitle($texts[0])
             ->withPaymentPendingText($texts[1])
             ->withPaymentFailedTitle($texts[2])
@@ -78,7 +78,7 @@ final class PaymentTabSummariesTest extends TestCase
     public function testPaymentMails(bool $failed, bool $reminder, int $hours, string $en, string $nl, bool $refunded = false): void
     {
         $form = new Form('form');
-        $form->setMailSettings($form->getMailSettings()
+        $form->changeMailSettings($form->getMailSettings()
             ->withStatusMail(StatusMailType::PaymentFailed, new StatusMail($failed))
             ->withStatusMail(StatusMailType::PaymentReminder, new StatusMail($reminder, afterHours: $hours))
             ->withStatusMail(StatusMailType::PaymentRefunded, new StatusMail($refunded)));

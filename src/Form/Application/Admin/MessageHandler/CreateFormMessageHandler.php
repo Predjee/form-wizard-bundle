@@ -42,14 +42,13 @@ final readonly class CreateFormMessageHandler
         }
 
         // Registered first: sections of other contexts store entities that take the form's identity.
-        $form = new Form();
-        $form->setKind($message->kind);
+        $form = new Form(kind: $message->kind);
         foreach ($kind->requiredSteps() as $position => $required) {
-            $form->addStep(new Step()->setTitle($required->title)->setPosition($position)->setKindStep($required->key));
+            $form->addStep(new Step(kindStep: $required->key)->retitle($required->title)->placeAt($position));
         }
         $this->forms->add($form);
         // A new form has no questions yet, so it cannot be online.
-        $form->setPublished(false);
+        $form->unpublish();
         $this->updater->apply($form, $message->input, $message->payload);
         $this->activity->record(FormActivity::created($form->getUuid(), $form->getTitle(), $message->payload));
 

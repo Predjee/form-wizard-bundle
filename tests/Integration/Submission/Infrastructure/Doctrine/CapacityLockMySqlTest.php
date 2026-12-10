@@ -21,7 +21,7 @@ final class CapacityLockMySqlTest extends MySqlConcurrencyTestCase
     {
         parent::setUp();
 
-        $this->em->persist(new Form('form')->setTitle('Last place'));
+        $this->em->persist(new Form('form')->rename('Last place'));
         $this->em->flush();
     }
 

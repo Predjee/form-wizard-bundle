@@ -20,26 +20,26 @@ final class ConditionPersistenceFunctionalTest extends FunctionalTestCase
     public function testStepAndFieldConditionsSurviveDoctrineHydrationAndCanBeCleared(): void
     {
         $wizard = new Form('wizard');
-        $wizard->setTitle('Conditions');
+        $wizard->rename('Conditions');
         $first = new Step('first');
         $wizard->addStep($first);
         $source = new Field('source');
-        $source->setName('source');
-        $source->setType('text');
+        $source->rename('source');
+        $source->changeType('text');
         $first->addStepField(new StepField($first, $source, 'source-link'));
         $second = new Step('second');
-        $second->setPosition(1);
+        $second->placeAt(1);
         $wizard->addStep($second);
         $field = new Field('target');
-        $field->setName('target');
-        $field->setType('text');
+        $field->rename('target');
+        $field->changeType('text');
         $link = new StepField($second, $field, 'target-link');
         $second->addStepField($link);
         self::assertNull($second->getConditions());
         self::assertNull($link->getConditions());
         $conditions = new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('first', 'source'), ConditionOperator::Is, 'yes')]);
-        $second->setConditions($conditions);
-        $link->setConditions($conditions);
+        $second->showWhen($conditions);
+        $link->showWhen($conditions);
         $this->em->persist($source);
         $this->em->persist($field);
         $this->em->persist($wizard);
@@ -63,8 +63,8 @@ final class ConditionPersistenceFunctionalTest extends FunctionalTestCase
                 'source' => 'no',
             ],
         ])->isVisible('second', 'target'));
-        $loadedStep->setConditions(null);
-        $loadedLink->setConditions(null);
+        $loadedStep->showWhen(null);
+        $loadedLink->showWhen(null);
         $this->em->flush();
         $this->em->refresh($loadedStep);
         $this->em->refresh($loadedLink);

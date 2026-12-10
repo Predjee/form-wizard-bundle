@@ -38,7 +38,7 @@ final readonly class RotateWebhookSecretMessageHandler
             throw WebhookNotFound::on($message->formUuid, $message->webhookId);
         }
 
-        $form->setWebhooks($webhooks);
+        $form->connectWebhooks($webhooks);
 
         return $secret;
     }

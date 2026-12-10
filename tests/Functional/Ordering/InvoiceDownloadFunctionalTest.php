@@ -115,7 +115,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form('form-' . $name);
-        $form->setTitle('Invoice form');
+        $form->rename('Invoice form');
         $submission = new Submission($form, 'submission-' . $name);
         $submission->returnTo('http://localhost/form');
         $submission->complete();

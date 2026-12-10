@@ -56,7 +56,7 @@ final class Field
         return $this->name;
     }
 
-    public function setName(string $name): static
+    public function rename(string $name): static
     {
         $name = trim($name);
         if ($name === '') {
@@ -73,7 +73,7 @@ final class Field
         return $this->label;
     }
 
-    public function setLabel(?string $label): static
+    public function relabel(?string $label): static
     {
         $label = $label === null ? null : trim($label);
 
@@ -91,7 +91,7 @@ final class Field
         return $this->type;
     }
 
-    public function setType(string $type): static
+    public function changeType(string $type): static
     {
         $this->type = $type;
 
@@ -120,7 +120,7 @@ final class Field
      *
      * @param array<string, mixed> $config
      */
-    public function setConfig(array $config): static
+    public function configure(array $config): static
     {
         $this->sourcedOptions = null;
         $this->config = $config;

@@ -123,7 +123,7 @@ final class FormAdminSearchFunctionalTest extends FunctionalTestCase
     private function persistForm(string $uuid, string $title): Form
     {
         $form = new Form($uuid);
-        $form->setTitle($title);
+        $form->rename($title);
         $this->em->persist($form);
         $this->em->flush();
 

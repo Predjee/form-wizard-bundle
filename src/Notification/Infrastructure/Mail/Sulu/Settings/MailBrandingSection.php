@@ -120,7 +120,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
         $logo = $values->has('mailLogo') ? $values->object('mailLogo')['id'] ?? null : $current->logoMediaId;
         $template = $values->stringOr('mailTemplate', $current->template);
 
-        $form->setMailSettings($mail->withMailBranding(new MailBranding(
+        $form->changeMailSettings($mail->withMailBranding(new MailBranding(
             $values->stringOr('mailBrandColor', $current->brandColor),
             \is_int($logo) ? $logo : null,
             $values->stringOr('mailFooterText', $current->footerText),

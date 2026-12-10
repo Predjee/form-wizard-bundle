@@ -91,8 +91,8 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
-        $form->setRetentionMonths($this->retentionMonths($values->intOrString('retentionMonths'), $form->getRetentionMonths()));
-        $form->setCaptchaEnabled($values->bool('captchaEnabled') ?? $form->isCaptchaEnabled());
+        $form->keepSubmissionsFor($this->retentionMonths($values->intOrString('retentionMonths'), $form->getRetentionMonths()));
+        $form->requireCaptcha($values->bool('captchaEnabled') ?? $form->isCaptchaEnabled());
     }
 
     #[\Override]

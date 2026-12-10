@@ -171,9 +171,9 @@ final class FlowPrefillTest extends TestCase
     private function addField(Step $step, string $name, string $type, array $config): void
     {
         $field = new Field($name);
-        $field->setName($name);
-        $field->setType($type);
-        $field->setConfig($config);
+        $field->rename($name);
+        $field->changeType($type);
+        $field->configure($config);
         $step->addStepField(new StepField($step, $field, 'order-' . $name));
     }
 }

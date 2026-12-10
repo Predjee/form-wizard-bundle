@@ -91,12 +91,12 @@ final class RepeatableGroupExportTest extends TestCase
     private static function field(Step $step, string $name, string $label, string $type, array $config, int $position): void
     {
         $field = new Field($name);
-        $field->setName($name);
-        $field->setLabel($label);
-        $field->setType($type);
-        $field->setConfig($config);
+        $field->rename($name);
+        $field->relabel($label);
+        $field->changeType($type);
+        $field->configure($config);
         $link = new StepField($step, $field);
-        $link->setPosition($position);
+        $link->placeAt($position);
         $step->addStepField($link);
     }
 }

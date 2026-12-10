@@ -97,7 +97,7 @@ final class DiscountListFunctionalTest extends FunctionalTestCase
 
         foreach (['a', 'b'] as $key) {
             $form = new Form('form-' . $key);
-            $form->setTitle('Form ' . $key);
+            $form->rename('Form ' . $key);
             $this->em->persist($form);
             $this->em->persist(new DiscountCode('code-' . $key)->setCode('FORM-' . $key)->setValue(500)->setForms(['form-' . $key]));
             $series = new DiscountCodeSeries('series-' . $key)->setName('Series ' . strtoupper($key))->setValue(500)->setForms(['form-' . $key]);

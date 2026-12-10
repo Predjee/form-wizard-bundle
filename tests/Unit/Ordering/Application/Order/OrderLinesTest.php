@@ -257,10 +257,10 @@ final class OrderLinesTest extends TestCase
             ]],
         ] as $name => [$type, $config]) {
             $field = new Field($name . '-field');
-            $field->setName($name);
-            $field->setLabel(ucfirst($name));
-            $field->setType($type);
-            $field->setConfig($config);
+            $field->rename($name);
+            $field->relabel(ucfirst($name));
+            $field->changeType($type);
+            $field->configure($config);
             $step->addStepField(new StepField($step, $field));
         }
 

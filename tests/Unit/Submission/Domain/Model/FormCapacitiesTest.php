@@ -84,7 +84,7 @@ final class FormCapacitiesTest extends TestCase
     public function testSourcedOptionsNameTheItemsTheyReserve(): void
     {
         $field = $this->field([]);
-        $field->setConfig([
+        $field->configure([
             'optionSource' => 'workshops',
         ]);
         $field->useSourcedOptions([
@@ -123,9 +123,9 @@ final class FormCapacitiesTest extends TestCase
     private function field(array $options): Field
     {
         $field = new Field('workshop');
-        $field->setName('workshop');
-        $field->setType('choice_with_price');
-        $field->setConfig([
+        $field->rename('workshop');
+        $field->changeType('choice_with_price');
+        $field->configure([
             'options' => $options,
         ]);
 

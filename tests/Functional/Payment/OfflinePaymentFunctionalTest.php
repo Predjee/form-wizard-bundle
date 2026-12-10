@@ -142,12 +142,12 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form(self::ID);
-        $wizard->setTitle('Evening walk');
-        $wizard->setPublished($published);
+        $wizard->rename('Evening walk');
+        $published ? $wizard->publish() : $wizard->unpublish();
         $this->em->persist(new FormPaymentSettings($wizard, $payment));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true));
         $step = new Step('0193a1b2-0000-7000-8000-0000000000a2');
-        $step->setTitle('Only');
+        $step->retitle('Only');
         $wizard->addStep($step);
 
         $position = 0;
@@ -158,12 +158,12 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
             ]],
         ] as $name => [$uuid, $type, $config]) {
             $field = new Field($uuid);
-            $field->setName($name);
-            $field->setLabel(ucfirst($name));
-            $field->setType($type);
-            $field->setConfig($config);
+            $field->rename($name);
+            $field->relabel(ucfirst($name));
+            $field->changeType($type);
+            $field->configure($config);
             $link = new StepField($step, $field, $uuid);
-            $link->setPosition($position++);
+            $link->placeAt($position++);
             $step->addStepField($link);
             $this->em->persist($field);
         }

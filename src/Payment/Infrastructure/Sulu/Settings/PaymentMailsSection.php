@@ -140,7 +140,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
             throw new InvalidFormDefinition($exception->getMessage(), 0, $exception);
         }
 
-        $form->setMailSettings($settings);
+        $form->changeMailSettings($settings);
     }
 
     /**

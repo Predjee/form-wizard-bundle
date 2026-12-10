@@ -74,11 +74,11 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         });
 
         $wizard = new Form('form');
-        $wizard->setTitle('Walk');
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Welcome</p>'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Welcome</p>'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([
+        $wizard->rename('Walk');
+        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Welcome</p>'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Welcome</p>'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([
             [
                 'type' => 'receiver',
                 'email' => 'office@example.test',
@@ -89,7 +89,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
                 'conditions' => $routeRule ?? self::distanceIs('10'),
             ],
         ]));
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerTextBlocks([
+        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerTextBlocks([
             [
                 'text' => '<p>Long route for {{name}}</p>',
                 'conditions' => self::distanceIs('10'),
@@ -108,8 +108,8 @@ final class SubmissionMailerConditionalMailTest extends TestCase
             'distance' => 'text',
         ] as $name => $type) {
             $field = new Field($name . '-field');
-            $field->setName($name);
-            $field->setType($type);
+            $field->rename($name);
+            $field->changeType($type);
             $step->addStepField(new StepField($step, $field));
         }
 

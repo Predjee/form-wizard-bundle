@@ -76,10 +76,10 @@ final readonly class FormStructureSynchronizer
 
         try {
             $step = $existingByUuid[$stepUuid] ?? $this->createStep($stepUuid);
-            $step->setTitle($stepInput->title);
-            $step->setPosition($index);
-            $step->setStepInstruction($stepInput->stepInstruction);
-            $step->setConditions($this->conditions->parse($stepInput->conditions, $stepInput->title));
+            $step->retitle($stepInput->title);
+            $step->placeAt($index);
+            $step->instruct($stepInput->stepInstruction);
+            $step->showWhen($this->conditions->parse($stepInput->conditions, $stepInput->title));
             $this->syncFields($step, array_values($stepInput->fields), $existingFields, $keptFields);
         } catch (InvalidFormDefinition $exception) {
             throw $exception->at($stepUuid);
@@ -160,16 +160,16 @@ final readonly class FormStructureSynchronizer
 
             try {
                 $this->applyField($field, $fieldInput);
-                $sf->setConditions($this->conditions->parse($fieldInput->conditions, $fieldInput->label ?: $fieldInput->name));
+                $sf->showWhen($this->conditions->parse($fieldInput->conditions, $fieldInput->label ?: $fieldInput->name));
             } catch (InvalidFormDefinition $exception) {
                 throw $exception->at($step->getUuid(), $fieldInput->id);
             }
 
-            $sf->setPosition($index);
-            $sf->setWidth($fieldInput->width);
-            $sf->setRequired($fieldInput->required);
-            $sf->setIncludeInAdminMail($fieldInput->includeInAdminMail ?? false);
-            $sf->setIncludeInCustomerMail($fieldInput->includeInCustomerMail ?? false);
+            $sf->placeAt($index);
+            $sf->resize($fieldInput->width);
+            $sf->makeRequired($fieldInput->required);
+            $sf->includeInAdminMail($fieldInput->includeInAdminMail ?? false);
+            $sf->includeInCustomerMail($fieldInput->includeInCustomerMail ?? false);
 
             $keptFields[$sfUuid] = true;
         }
@@ -177,10 +177,10 @@ final readonly class FormStructureSynchronizer
 
     private function applyField(Field $field, StepFieldInput $input): void
     {
-        $field->setName($input->name);
-        $field->setLabel($input->label);
-        $field->setType($input->type);
-        $field->setConfig($this->conditions->configWithConditions($input->getExtraData(), $input->label ?: $input->name));
+        $field->rename($input->name);
+        $field->relabel($input->label);
+        $field->changeType($input->type);
+        $field->configure($this->conditions->configWithConditions($input->getExtraData(), $input->label ?: $input->name));
 
         $this->optionSources->applyTo($field);
     }

@@ -141,7 +141,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     {
         $submission = $this->createSubmission(PaymentStatus::Failed);
         $wizard = $submission->getForm();
-        $wizard->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 1));
+        $wizard->changeAvailability(new AvailabilitySettings(maxRegistrations: 1));
         $this->em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($wizard, 'other-visitor', data: [], status: SubmissionStatus::Completed));
         $this->em->flush();
 
@@ -158,7 +158,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     public function testRestartingThePaymentQueuesNoEarlyReminder(): void
     {
         $submission = $this->createSubmission(PaymentStatus::Failed);
-        $submission->getForm()->setMailSettings($submission->getForm()->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, new StatusMail(true, afterHours: 2)));
+        $submission->getForm()->changeMailSettings($submission->getForm()->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, new StatusMail(true, afterHours: 2)));
         $this->em->flush();
 
         $this->client->request('POST', $this->url($submission), server: [
@@ -212,7 +212,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('retry-wizard');
-        $wizard->setTitle('Retry wizard');
+        $wizard->rename('Retry wizard');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test')));
         $submission = new Submission($wizard, 'retry-submission');
         $submission->price(1000, 'EUR');

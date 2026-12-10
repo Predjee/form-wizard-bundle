@@ -18,16 +18,16 @@ final class FlowReturnUrlFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
 
         $wizard = new Form('wizard-return-url');
-        $wizard->setTitle('Test wizard');
+        $wizard->rename('Test wizard');
 
         $step = new Step('step-contact');
-        $step->setTitle('Contact');
+        $step->retitle('Contact');
         $wizard->addStep($step);
 
         $field = new Field('field-name');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
 
         $stepField = new StepField($step, $field, 'step-field-name');
         $step->addStepField($stepField);

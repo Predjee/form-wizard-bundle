@@ -67,7 +67,7 @@ final class FormPageCacheLifetimeTest extends TestCase
     private function form(?int $maxRegistrations = null, ?string $openUntil = null): Form
     {
         $form = new Form('form');
-        $form->setAvailabilitySettings(new AvailabilitySettings(
+        $form->changeAvailability(new AvailabilitySettings(
             $maxRegistrations,
             $openUntil !== null ? new \DateTimeImmutable($openUntil) : null,
         ));

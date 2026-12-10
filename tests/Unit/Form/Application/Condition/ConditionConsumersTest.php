@@ -92,8 +92,8 @@ final class ConditionConsumersTest extends TestCase
     public function testEmailOmitsHiddenFieldsAndDoesNotUseHiddenRecipient(): void
     {
         $wizard = $this->wizard();
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
+        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
             'email' => 'admin@example.test',
             'name' => 'Admin',
             'receiverType' => 'to',
@@ -177,27 +177,27 @@ final class ConditionConsumersTest extends TestCase
     private function wizard(): Form
     {
         $wizard = new Form('wizard');
-        $wizard->setTitle('Registration');
+        $wizard->rename('Registration');
         $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, fixedAmount: '10.00'));
         $first = new Step('first');
         $wizard->addStep($first);
         $this->field($first, 'gate', 'Gate', 'checkbox', 0);
         $second = new Step('second');
-        $second->setPosition(1);
+        $second->placeAt(1);
         $wizard->addStep($second);
         $conditions = new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('first', 'gate'), ConditionOperator::IsChecked)]);
         $price = $this->field($second, 'paid', 'Extra', 'checkbox_with_price', 0);
-        $price->setBasePrice('7.00');
-        $price->getField()->setConfig([
+        $price->chargeBasePrice('7.00');
+        $price->getField()->configure([
             'price' => '50.00',
             'receiptLabel' => 'Extra',
         ]);
-        $price->setConditions($conditions);
-        $this->field($second, 'details', 'Details', 'text', 1)->setConditions($conditions);
-        $this->field($second, 'email', 'Email', 'email', 2)->setConditions($conditions);
+        $price->showWhen($conditions);
+        $this->field($second, 'details', 'Details', 'text', 1)->showWhen($conditions);
+        $this->field($second, 'email', 'Email', 'email', 2)->showWhen($conditions);
         $group = $this->field($second, 'people', 'People', 'wizard_repeatable_group', 3);
-        $group->setConditions($conditions);
-        $group->getField()->setConfig([
+        $group->showWhen($conditions);
+        $group->getField()->configure([
             'rowFields' => [[
                 'name' => 'name',
                 'label' => 'Name',
@@ -211,11 +211,11 @@ final class ConditionConsumersTest extends TestCase
     private function field(Step $step, string $name, string $label, string $type, int $position): StepField
     {
         $field = new Field($name);
-        $field->setName($name);
-        $field->setLabel($label);
-        $field->setType($type);
+        $field->rename($name);
+        $field->relabel($label);
+        $field->changeType($type);
         $link = new StepField($step, $field);
-        $link->setPosition($position);
+        $link->placeAt($position);
         $step->addStepField($link);
 
         return $link;

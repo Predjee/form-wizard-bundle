@@ -49,7 +49,7 @@ final class VatReceiptTest extends TestCase
         $step = $form->getSteps()[0];
         self::assertNotNull($step);
         foreach ($step->getStepFields() as $stepField) {
-            $stepField->getField()->setConfig([]);
+            $stepField->getField()->configure([]);
         }
 
         $receipt = $this->calculator()->getReceipt($form, $this->data());

@@ -74,7 +74,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form('invoice-wizard');
-        $form->setTitle('Invoice wizard');
+        $form->rename('Invoice wizard');
         $submission = new Submission($form, 'invoice-submission');
         $submission->awaitPayment();
         $payment = new SubmissionPayment($submission, 2800, 'EUR', 'test')->setProviderReference('tr_invoice');

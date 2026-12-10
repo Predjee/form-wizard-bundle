@@ -113,7 +113,7 @@ final class TaxDecisionMatrixTest extends TestCase
             'vatRate' => $case['category'],
             'pricesExcludeVat' => true,
         ]);
-        $ticket->setBasePrice('100.00');
+        $ticket->chargeBasePrice('100.00');
         $data = [
             'ticket' => '',
         ];
@@ -199,9 +199,9 @@ final class TaxDecisionMatrixTest extends TestCase
     private static function field(Step $step, string $name, string $type, array $config): StepField
     {
         $field = new Field($name);
-        $field->setName($name);
-        $field->setType($type);
-        $field->setConfig($config);
+        $field->rename($name);
+        $field->changeType($type);
+        $field->configure($config);
         $stepField = new StepField($step, $field);
         $step->addStepField($stepField);
 

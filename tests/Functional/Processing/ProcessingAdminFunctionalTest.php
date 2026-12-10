@@ -60,7 +60,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
     private function createSubmissions(): void
     {
         $form = new Form('processing-form');
-        $form->setTitle('Walk');
+        $form->rename('Walk');
         $this->em->persist($form);
 
         $confirmed = $this->submission($form, 'confirmed', SubmissionStatus::Completed, '-1 hour');

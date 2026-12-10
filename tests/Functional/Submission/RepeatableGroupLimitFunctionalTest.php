@@ -18,17 +18,17 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
 
         $wizard = new Form('wizard-repeatable-limit');
-        $wizard->setTitle('Registration');
+        $wizard->rename('Registration');
 
         $step = new Step('step-participants');
-        $step->setTitle('Participants');
+        $step->retitle('Participants');
         $wizard->addStep($step);
 
         $field = new Field('field-participants');
-        $field->setName('participants');
-        $field->setLabel('Participants');
-        $field->setType('wizard_repeatable_group');
-        $field->setConfig([
+        $field->rename('participants');
+        $field->relabel('Participants');
+        $field->changeType('wizard_repeatable_group');
+        $field->configure([
             'maxRows' => 2,
             'rowFields' => [
                 [

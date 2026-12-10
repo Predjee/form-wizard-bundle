@@ -43,7 +43,7 @@ final class FormRemovalFunctionalTest extends FunctionalTestCase
     private function persistForm(string $uuid): Form
     {
         $form = new Form($uuid);
-        $form->setTitle('Form ' . $uuid);
+        $form->rename('Form ' . $uuid);
         $this->em->persist($form);
         $this->em->flush();
 

@@ -105,11 +105,11 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $wizard->addStep($first);
         $this->field($first, 'gate', 'checkbox', 0);
         $second = new Step('second');
-        $second->setPosition(1);
+        $second->placeAt(1);
         $wizard->addStep($second);
         $this->conditionalFields($second, 'first');
         $third = new Step('third');
-        $third->setPosition(2);
+        $third->placeAt(2);
         $wizard->addStep($third);
         $this->field($third, 'notes', 'text', 0);
         $this->save($wizard);
@@ -147,8 +147,8 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $wizard->addStep($step);
         $this->field($step, 'source', 'text', 0);
         $details = $this->field($step, 'details', 'text', 1);
-        $details->setRequired(true);
-        $details->setConditions(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('contact', 'source'), ConditionOperator::Is, 'yes')]));
+        $details->makeRequired(true);
+        $details->showWhen(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('contact', 'source'), ConditionOperator::Is, 'yes')]));
         $this->save($wizard);
         $crawler = $this->client->request('GET', '/_wizard/conditional');
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
@@ -198,7 +198,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $wizard->addStep($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
-        $this->field($step, 'email', 'text', 3)->setRequired(true);
+        $this->field($step, 'email', 'text', 3)->makeRequired(true);
         $this->save($wizard);
 
         $crawler = $this->client->request('GET', '/_wizard/conditional');
@@ -219,7 +219,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $wizard->addStep($first);
         $this->field($first, 'gate', 'checkbox', 0);
         $second = new Step('second');
-        $second->setPosition(1);
+        $second->placeAt(1);
         $wizard->addStep($second);
         $this->conditionalFields($second, 'first');
         $this->save($wizard);
@@ -244,7 +244,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('conditional');
-        $wizard->setTitle('Registration');
+        $wizard->rename('Registration');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test', fixedAmount: '10.00')));
 
         return $wizard;
@@ -254,26 +254,26 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     {
         $conditions = new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference($sourceStep, 'gate'), ConditionOperator::IsChecked)]);
         $price = $this->field($step, 'paid', 'checkbox_with_price', 1);
-        $price->getField()->setConfig([
+        $price->getField()->configure([
             'price' => '50.00',
             'receiptLabel' => 'Hidden extra',
         ]);
-        $price->setBasePrice('7.00');
-        $price->setRequired(true);
-        $price->setConditions($conditions);
+        $price->chargeBasePrice('7.00');
+        $price->makeRequired(true);
+        $price->showWhen($conditions);
         $required = $this->field($step, 'details', 'text', 2);
-        $required->setRequired(true);
-        $required->setConditions($conditions);
+        $required->makeRequired(true);
+        $required->showWhen($conditions);
     }
 
     private function field(Step $step, string $name, string $type, int $position): StepField
     {
         $field = new Field($step->getUuid() . '-' . $name);
-        $field->setName($name);
-        $field->setLabel($name);
-        $field->setType($type);
+        $field->rename($name);
+        $field->relabel($name);
+        $field->changeType($type);
         $link = new StepField($step, $field);
-        $link->setPosition($position);
+        $link->placeAt($position);
         $step->addStepField($link);
         $this->em->persist($field);
 

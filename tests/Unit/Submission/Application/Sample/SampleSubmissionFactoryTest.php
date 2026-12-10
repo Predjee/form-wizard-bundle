@@ -44,10 +44,10 @@ final class SampleSubmissionFactoryTest extends TestCase
         ];
         foreach ($fields as $name => [$type, $config, $label]) {
             $field = new Field($name . '-id');
-            $field->setName($name);
-            $field->setType($type);
-            $field->setLabel($label);
-            $field->setConfig($config);
+            $field->rename($name);
+            $field->changeType($type);
+            $field->relabel($label);
+            $field->configure($config);
             $step->addStepField(new StepField($step, $field));
         }
 

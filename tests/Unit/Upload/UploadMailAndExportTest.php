@@ -95,9 +95,9 @@ final class UploadMailAndExportTest extends TestCase
     private function wizard(string $delivery): Form
     {
         $wizard = new Form('form');
-        $wizard->setTitle('Uploads');
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
+        $wizard->rename('Uploads');
+        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
@@ -108,14 +108,14 @@ final class UploadMailAndExportTest extends TestCase
             'email' => 'email',
         ] as $name => $type) {
             $field = new Field($name . '-field');
-            $field->setName($name);
-            $field->setLabel($name === 'doc' ? 'Document' : 'Email');
-            $field->setType($type);
-            $field->setConfig($name === 'doc' ? [
+            $field->rename($name);
+            $field->relabel($name === 'doc' ? 'Document' : 'Email');
+            $field->changeType($type);
+            $field->configure($name === 'doc' ? [
                 'adminMail' => $delivery,
             ] : []);
             $link = new StepField($step, $field);
-            $link->setIncludeInCustomerMail(true);
+            $link->includeInCustomerMail(true);
             $step->addStepField($link);
         }
 

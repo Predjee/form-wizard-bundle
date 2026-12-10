@@ -32,7 +32,7 @@ final class MailSectionsTest extends TestCase
     public function testMailSwitchesAreTheInverseOfTheStoredDisableFlags(bool $stored, ?bool $disable, ?bool $send, bool $expectedDisabled): void
     {
         $wizard = new Form('wizard');
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails($stored)->withDisableCustomerMails($stored));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails($stored)->withDisableCustomerMails($stored));
 
         $this->adminMail()->write($wizard, [
             'disableAdminMails' => $disable,
@@ -131,7 +131,7 @@ final class MailSectionsTest extends TestCase
     public function testMissingTextsKeepWhatIsStoredAndNullClearsThem(): void
     {
         $wizard = new Form('wizard');
-        $wizard->setMailSettings($wizard->getMailSettings()->withSubject('Stored')->withCustomerSubject('Stored'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withSubject('Stored')->withCustomerSubject('Stored'));
 
         $this->adminMail()->write($wizard, []);
         $this->customerMail()->write($wizard, [

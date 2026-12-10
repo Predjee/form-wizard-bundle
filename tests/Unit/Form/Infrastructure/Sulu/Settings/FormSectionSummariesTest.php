@@ -31,7 +31,7 @@ final class FormSectionSummariesTest extends TestCase
     #[DataProvider('privacyStates')]
     public function testPrivacy(?int $months, ?int $siteMonths, bool $captcha, string $en, string $nl): void
     {
-        $form = new Form('form')->setRetentionMonths($months)->setCaptchaEnabled($captcha);
+        $form = new Form('form')->keepSubmissionsFor($months)->requireCaptcha($captcha);
 
         $this->assertSentences(new FormPrivacySection($siteMonths)->summary($form), $en, $nl);
     }
@@ -56,8 +56,8 @@ final class FormSectionSummariesTest extends TestCase
     #[DataProvider('afterSendingStates')]
     public function testAfterSending(?array $link, bool $overview, string $en, string $nl): void
     {
-        $form = new Form('form')->setShowSummary($overview);
-        $form->setCompletionMessages($form->getCompletionMessages()->withSuccessLink($link));
+        $form = new Form('form')->showSummaryAfterSending($overview);
+        $form->changeCompletionMessages($form->getCompletionMessages()->withSuccessLink($link));
 
         $this->assertSentences(new FormAfterSendingSection()->summary($form), $en, $nl);
     }
@@ -76,8 +76,8 @@ final class FormSectionSummariesTest extends TestCase
     public function testAdvanced(RenderVariant $variant, ?string $label, string $en, string $nl): void
     {
         $form = new Form('form');
-        $form->setRenderVariant($variant);
-        $form->setCompletionMessages($form->getCompletionMessages()->withSubmitLabel($label));
+        $form->renderAs($variant);
+        $form->changeCompletionMessages($form->getCompletionMessages()->withSubmitLabel($label));
 
         $this->assertSentences(new FormAdvancedSection()->summary($form), $en, $nl);
     }

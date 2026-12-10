@@ -35,15 +35,15 @@ trait PaidRefundSubmission
     private function paidSubmission(): void
     {
         $form = new Form('refund-wizard');
-        $form->setTitle('Workshop');
+        $form->rename('Workshop');
         $step = new Step('contact');
         $form->addStep($step);
         $field = new Field('email-field');
-        $field->setName('email');
-        $field->setLabel('E-mail');
-        $field->setType('email');
+        $field->rename('email');
+        $field->relabel('E-mail');
+        $field->changeType('email');
         $step->addStepField(new StepField($step, $field));
-        $form->setMailSettings($form->getMailSettings()
+        $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('shop@example.test')
             ->withCustomerEmailToField('email')
             ->withDisableAdminMails(true)

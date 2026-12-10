@@ -19,7 +19,7 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
         $em = $this->em;
 
         $form = new Form();
-        $form->setTitle('Test form');
+        $form->rename('Test form');
         $em->persist($form);
         $em->flush();
 
@@ -42,16 +42,16 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
     public function testExportSanitizesFormulaPrefixesInHeadersAndValues(): void
     {
         $form = new Form('formula-export-form');
-        $form->setTitle('Formula export');
+        $form->rename('Formula export');
 
         $step = new Step('formula-step');
-        $step->setTitle('Formula step');
+        $step->retitle('Formula step');
         $form->addStep($step);
 
         $field = new Field('formula-field');
-        $field->setName('formula');
-        $field->setLabel('=Dangerous header');
-        $field->setType('text');
+        $field->rename('formula');
+        $field->relabel('=Dangerous header');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'formula-step-field'));
 
         $submission = new Submission($form, 'formula-submission');

@@ -88,7 +88,7 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface, 
         $values = new SettingsPayload($payload);
         $mail = $form->getMailSettings();
 
-        $form->setMailSettings($mail
+        $form->changeMailSettings($mail
             ->withFromEmail($values->stringOr('fromEmail', $mail->getFromEmail()))
             ->withFromName($values->stringOr('fromName', $mail->getFromName())));
     }

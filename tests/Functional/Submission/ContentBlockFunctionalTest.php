@@ -62,33 +62,33 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('content');
-        $wizard->setTitle('Content');
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $wizard->rename('Content');
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step('only');
-        $step->setTitle('Only');
+        $step->retitle('Only');
         $wizard->addStep($step);
 
         $name = new Field('name-field');
-        $name->setName('name');
-        $name->setLabel('Name');
-        $name->setType('text');
+        $name->rename('name');
+        $name->relabel('Name');
+        $name->changeType('text');
         $nameLink = new StepField($step, $name);
-        $nameLink->setPosition(0);
+        $nameLink->placeAt(0);
         $step->addStepField($nameLink);
 
         $block = new Field('terms-field');
-        $block->setName('terms');
-        $block->setLabel('Terms');
-        $block->setType('content_block');
-        $block->setConfig([
+        $block->rename('terms');
+        $block->relabel('Terms');
+        $block->changeType('content_block');
+        $block->configure([
             'content' => '<p><strong>Please read this</strong></p><script>alert(1)</script>',
             'showLabel' => true,
         ]);
         $blockLink = new StepField($step, $block);
-        $blockLink->setPosition(1);
-        $blockLink->setRequired(true);
-        $blockLink->setConditions($blockRule);
+        $blockLink->placeAt(1);
+        $blockLink->makeRequired(true);
+        $blockLink->showWhen($blockRule);
         $step->addStepField($blockLink);
 
         $this->em->persist($name);

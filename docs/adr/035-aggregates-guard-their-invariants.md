@@ -21,9 +21,19 @@ entities.
    its rule. `Submission` is created for its form (`new Submission($form)`) and offers `recordAnswers()`, `price()`
    and `returnTo()` only while it is open, `awaitPayment()` and `complete()` through the transitions
    `SubmissionStatus::canTransitionTo()` allows, plus `markHandled()`, `markUnhandled()`, `writeNote()` and
-   `anonymize()`. A broken rule throws a `\DomainException`.
+   `anonymize()`. A broken rule throws a `\DomainException`. `Form` keeps its kind from creation
+   (`new Form($uuid, $kind)`) and changes through `rename()`, `publish()`, `unpublish()`, `requireCaptcha()`,
+   `keepSubmissionsFor()`, `changeLocale()`, `connectWebhooks()`, `showSummaryAfterSending()`,
+   `changeMailSettings()`, `changeAvailability()`, `changeCompletionMessages()`, `renderAs()`, `addStep()` and
+   `removeStep()`; `Step` through `retitle()`, `placeAt()`, `instruct()` and `showWhen()`, with its kind step fixed at
+   creation; `StepField` through `placeAt()`, `makeRequired()`, `resize()`, `includeInAdminMail()`,
+   `includeInCustomerMail()`, `chargeBasePrice()`, `showWhen()` and `moveTo()`; `Field` through `rename()`,
+   `relabel()`, `changeType()` and `configure()`. The no-op `setEnabled()` is gone; its column stays until a
+   release removes it with a migration.
 3. **Read interfaces.** `FormInterface` and `SubmissionInterface` stay `@api` for reading; the intention methods on
    them are `@internal`.
+4. **The definition check stays a service for now.** `FormDefinitionValidator` still checks conditions, receivers
+   and prices across the whole form after a save; moving those rules into the aggregate's methods is the next step.
 
 ## Consequences
 

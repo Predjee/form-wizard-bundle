@@ -29,9 +29,9 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
         $this->since = new \DateTimeImmutable('-30 minutes');
 
         $this->form = new Form('form');
-        $this->form->setTitle('Form');
+        $this->form->rename('Form');
         $other = new Form('other');
-        $other->setTitle('Other');
+        $other->rename('Other');
         $this->em->persist($this->form);
         $this->em->persist($other);
 

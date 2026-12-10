@@ -98,10 +98,10 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
     private function createForm(): void
     {
         $form = new Form('walk');
-        $form->setTitle('Walk');
-        $form->setMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
-        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
-        $form->setMailSettings($form->getMailSettings()->withReceivers([[
+        $form->rename('Walk');
+        $form->changeMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'team@example.test',
         ]]));
@@ -109,9 +109,9 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $step = new Step('contact');
         $form->addStep($step);
         $field = new Field('email-field');
-        $field->setName('email');
-        $field->setLabel('Email');
-        $field->setType('email');
+        $field->rename('email');
+        $field->relabel('Email');
+        $field->changeType('email');
         $step->addStepField(new StepField($step, $field));
 
         $this->em->persist($field);

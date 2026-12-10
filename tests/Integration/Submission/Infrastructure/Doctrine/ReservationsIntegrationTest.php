@@ -39,8 +39,8 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
         parent::setUp();
 
         $form = new Form('form');
-        $form->setTitle('Two places');
-        $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 2));
+        $form->rename('Two places');
+        $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 2));
         $this->em->persist($form);
         foreach (['paid', 'unpaid'] as $uuid) {
             $this->em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($form, $uuid, data: [], status: $uuid === 'paid' ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment));

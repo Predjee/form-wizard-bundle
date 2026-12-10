@@ -82,7 +82,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('fake-wizard');
-        $wizard->setTitle('Fake wizard');
+        $wizard->rename('Fake wizard');
         $submission = new Submission($wizard, 'fake-submission');
         $submission->price(1000, 'EUR');
         $submission->returnTo('http://localhost/test-wizard/fake-wizard');

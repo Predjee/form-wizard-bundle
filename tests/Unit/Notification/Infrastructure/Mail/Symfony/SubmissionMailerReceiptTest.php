@@ -48,11 +48,11 @@ final class SubmissionMailerReceiptTest extends TestCase
         $calculator->method('getReceipt')->willReturn(new Receipt([new ReceiptLine('Fee', 1000)], 1000));
 
         $wizard = new Form('form');
-        $wizard->setTitle('Registration');
+        $wizard->rename('Registration');
         $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
-        $wizard->setMailSettings($wizard->getMailSettings()->withIncludeReceiptInAdminMail($enabled));
-        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withIncludeReceiptInAdminMail($enabled));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
@@ -89,19 +89,19 @@ final class SubmissionMailerReceiptTest extends TestCase
         });
 
         $wizard = new Form('form');
-        $wizard->setTitle('Registration');
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
-        $wizard->setMailSettings($wizard->getMailSettings()->withSubject('Thanks {{first_name}} ({{referentie}})'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Hello {{first_name}}, {{nickname|friend}}</p>'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
+        $wizard->rename('Registration');
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withSubject('Thanks {{first_name}} ({{referentie}})'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Hello {{first_name}}, {{nickname|friend}}</p>'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
         $step = new Step('contact');
         $wizard->addStep($step);
         $field = new Field('first-name');
-        $field->setName('first_name');
-        $field->setType('text');
+        $field->rename('first_name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field));
 
         $submission = $this->createStub(SubmissionInterface::class);
@@ -135,19 +135,19 @@ final class SubmissionMailerReceiptTest extends TestCase
         });
 
         $wizard = new Form('form');
-        $wizard->setTitle('Registration');
-        $wizard->setMailSettings($wizard->getMailSettings()->withSubject('New registration'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerSubject($customerSubject));
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withReceivers([[
+        $wizard->rename('Registration');
+        $wizard->changeMailSettings($wizard->getMailSettings()->withSubject('New registration'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerSubject($customerSubject));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withReceivers([[
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
         $step = new Step('contact');
         $wizard->addStep($step);
         $field = new Field('email-field');
-        $field->setName('email');
-        $field->setType('email');
+        $field->rename('email');
+        $field->changeType('email');
         $step->addStepField(new StepField($step, $field));
 
         $submission = $this->createStub(SubmissionInterface::class);

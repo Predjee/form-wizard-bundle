@@ -23,7 +23,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(Environment::class, $twig);
 
         $wizard = new Form('receipt-mail');
-        $wizard->setTitle('Registration');
+        $wizard->rename('Registration');
 
         $html = $twig->render('@YiggleHive/notification/mail/wizard_mail.html.twig', [
             'wizard' => $wizard,
@@ -53,7 +53,7 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
         self::assertInstanceOf(Environment::class, $twig);
 
         $wizard = new Form('plain-mail');
-        $wizard->setTitle('Contact');
+        $wizard->rename('Contact');
 
         $html = $twig->render('@YiggleHive/notification/mail/wizard_mail.html.twig', [
             'wizard' => $wizard,

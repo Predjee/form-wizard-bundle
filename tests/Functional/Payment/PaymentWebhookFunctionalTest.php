@@ -95,7 +95,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('webhook-wizard');
-        $wizard->setTitle('Webhook wizard');
+        $wizard->rename('Webhook wizard');
         $submission = new Submission($wizard, 'webhook-submission');
         $submission->complete();
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('tr_123');

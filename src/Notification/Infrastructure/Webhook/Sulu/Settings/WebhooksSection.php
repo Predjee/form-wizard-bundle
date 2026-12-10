@@ -104,7 +104,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     {
         $rows = new SettingsPayload($payload)->rows('webhooks');
         if ($rows !== null) {
-            $form->setWebhooks($this->webhooks($rows, $form->getWebhooks()));
+            $form->connectWebhooks($this->webhooks($rows, $form->getWebhooks()));
         }
     }
 

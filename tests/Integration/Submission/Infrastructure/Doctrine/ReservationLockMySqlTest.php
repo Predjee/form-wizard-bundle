@@ -22,7 +22,7 @@ final class ReservationLockMySqlTest extends MySqlConcurrencyTestCase
     {
         parent::setUp();
 
-        $this->em->persist(new Form('form')->setTitle('Last place')->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 1)));
+        $this->em->persist(new Form('form')->rename('Last place')->changeAvailability(new AvailabilitySettings(maxRegistrations: 1)));
         $this->em->flush();
     }
 

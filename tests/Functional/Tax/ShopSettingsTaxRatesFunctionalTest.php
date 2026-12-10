@@ -295,13 +295,13 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
         $form = $this->em->getRepository(Form::class)->find($formId);
         self::assertInstanceOf(Form::class, $form);
         $step = new Step('tickets');
-        $step->setTitle('Tickets');
+        $step->retitle('Tickets');
         $form->addStep($step);
         $field = new Field('ticket-field');
-        $field->setName('ticket');
-        $field->setLabel('Ticket');
-        $field->setType('number');
-        $field->setConfig([
+        $field->rename('ticket');
+        $field->relabel('Ticket');
+        $field->changeType('number');
+        $field->configure([
             'vatRate' => TaxCategory::Standard->value,
         ]);
         $step->addStepField(new StepField($step, $field));

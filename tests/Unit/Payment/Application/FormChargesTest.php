@@ -124,11 +124,11 @@ final class FormChargesTest extends TestCase
         $step = new Step('step');
         $form->addStep($step);
         $field = new Field('field');
-        $field->setName('field');
-        $field->setType($definition['type']);
-        $field->setConfig($definition['config'] ?? []);
+        $field->rename('field');
+        $field->changeType($definition['type']);
+        $field->configure($definition['config'] ?? []);
         $stepField = new StepField($step, $field);
-        $stepField->setBasePrice($definition['basePrice'] ?? null);
+        $stepField->chargeBasePrice($definition['basePrice'] ?? null);
         $step->addStepField($stepField);
 
         return $form;

@@ -70,16 +70,16 @@ final class ReservationFunctionalTest extends FunctionalTestCase
     private function persistForm(): void
     {
         $form = new Form('places-form');
-        $form->setTitle('Workshop');
-        $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));
+        $form->rename('Workshop');
+        $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 10));
         $step = new Step('step');
-        $step->setTitle('Size');
+        $step->retitle('Size');
         $form->addStep($step);
         $field = new Field('size');
-        $field->setName('size');
-        $field->setLabel('Size');
-        $field->setType('choice_with_price');
-        $field->setConfig([
+        $field->rename('size');
+        $field->relabel('Size');
+        $field->changeType('choice_with_price');
+        $field->configure([
             'presentation' => 'radio',
             'options' => [[
                 'label' => 'Large',

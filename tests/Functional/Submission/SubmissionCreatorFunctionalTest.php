@@ -19,7 +19,7 @@ final class SubmissionCreatorFunctionalTest extends FunctionalTestCase
     public function testItCreatesAndPersistsSubmission(): void
     {
         $wizard = new Form('wizard-1');
-        $wizard->setTitle('Test');
+        $wizard->rename('Test');
 
         $this->em->persist($wizard);
         $this->em->flush();
@@ -55,7 +55,7 @@ final class SubmissionCreatorFunctionalTest extends FunctionalTestCase
     public function testItStoresTheGivenReturnUrl(): void
     {
         $wizard = new Form('wizard-return');
-        $wizard->setTitle('Test');
+        $wizard->rename('Test');
         $this->em->persist($wizard);
         $this->em->flush();
 

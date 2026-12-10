@@ -95,16 +95,16 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('participants');
-        $wizard->setTitle('Participants');
+        $wizard->rename('Participants');
         $step = new Step('step');
-        $step->setTitle('Step');
+        $step->retitle('Step');
         $wizard->addStep($step);
 
         $field = new Field('participants-field');
-        $field->setName('participants');
-        $field->setLabel('Participants');
-        $field->setType('wizard_repeatable_group');
-        $field->setConfig([
+        $field->rename('participants');
+        $field->relabel('Participants');
+        $field->changeType('wizard_repeatable_group');
+        $field->configure([
             'rowFields' => [
                 [
                     'type' => 'choice_with_price',

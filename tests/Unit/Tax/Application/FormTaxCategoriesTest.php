@@ -53,8 +53,8 @@ final class FormTaxCategoriesTest extends TestCase
         $step = new Step('step');
         $form->addStep($step);
         $field = new Field('menu');
-        $field->setType(CoreFieldType::CHOICE_WITH_PRICE);
-        $field->setConfig([
+        $field->changeType(CoreFieldType::CHOICE_WITH_PRICE);
+        $field->configure([
             'optionSource' => 'menu',
         ]);
         $step->addStepField(new StepField($step, $field));
@@ -98,8 +98,8 @@ final class FormTaxCategoriesTest extends TestCase
         $form->addStep($step);
         foreach ($configs as $index => $config) {
             $field = new Field('field-' . $index);
-            $field->setType('number');
-            $field->setConfig($config);
+            $field->changeType('number');
+            $field->configure($config);
             $step->addStepField(new StepField($step, $field));
         }
 

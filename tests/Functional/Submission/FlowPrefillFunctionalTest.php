@@ -50,9 +50,9 @@ final class FlowPrefillFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('prefill');
-        $wizard->setTitle('Prefill wizard');
+        $wizard->rename('Prefill wizard');
         $step = new Step('order');
-        $step->setTitle('Order');
+        $step->retitle('Order');
         $wizard->addStep($step);
 
         $this->addField($step, 'package', 'choice_with_price', [
@@ -83,10 +83,10 @@ final class FlowPrefillFunctionalTest extends FunctionalTestCase
     private function addField(Step $step, string $name, string $type, array $config): void
     {
         $field = new Field($name);
-        $field->setName($name);
-        $field->setLabel(ucfirst($name));
-        $field->setType($type);
-        $field->setConfig($config);
+        $field->rename($name);
+        $field->relabel(ucfirst($name));
+        $field->changeType($type);
+        $field->configure($config);
         $step->addStepField(new StepField($step, $field, 'order-' . $name));
         $this->em->persist($field);
     }

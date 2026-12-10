@@ -372,8 +372,8 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     private function persistForm(string $uuid, ?int $retentionMonths): Form
     {
         $form = new Form($uuid);
-        $form->setTitle('Form ' . $uuid);
-        $form->setRetentionMonths($retentionMonths);
+        $form->rename('Form ' . $uuid);
+        $form->keepSubmissionsFor($retentionMonths);
         $this->em->persist($form);
         $this->em->flush();
 

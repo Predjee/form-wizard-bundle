@@ -88,7 +88,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form('empty');
-        $form->setTitle('Empty');
+        $form->rename('Empty');
         $this->em->persist($form);
         $this->em->flush();
 
@@ -103,16 +103,16 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form('named');
-        $form->setTitle('Named');
+        $form->rename('Named');
         $step = new Step('contact');
         foreach ([
             'first' => 'first_name',
             'last' => 'last_name',
         ] as $name => $role) {
             $field = new Field($name);
-            $field->setName($name);
-            $field->setType(CoreFieldType::TEXT);
-            $field->setConfig([
+            $field->rename($name);
+            $field->changeType(CoreFieldType::TEXT);
+            $field->configure([
                 'role' => $role,
             ]);
             $step->addStepField(new StepField($step, $field));
@@ -140,8 +140,8 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
 
         $form = new Form('inbox');
-        $form->setTitle('Inbox');
-        $form->setPublished(false);
+        $form->rename('Inbox');
+        $form->unpublish();
         $this->em->persist($form);
 
         $handled = $this->submission($form, 'handled', SubmissionStatus::Completed, '-4 hours');

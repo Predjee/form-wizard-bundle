@@ -62,7 +62,7 @@ final class FormPageCacheInvalidationFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $form = new Form(self::ID);
-        $form->setTitle('Cached form');
+        $form->rename('Cached form');
         $this->em->persist($form);
         $this->em->flush();
     }

@@ -63,7 +63,7 @@ final class PaymentInitiatorReservationsTest extends TestCase
     private function placed(): array
     {
         $form = new Form('form');
-        $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));
+        $form->changeAvailability(new AvailabilitySettings(maxRegistrations: 10));
         $submission = new Submission($form, 'sub');
         $submission->recordAnswers([]);
         $submission->price(1000, 'EUR');

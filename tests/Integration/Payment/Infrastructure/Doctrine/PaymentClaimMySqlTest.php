@@ -25,7 +25,7 @@ final class PaymentClaimMySqlTest extends MySqlConcurrencyTestCase
     {
         parent::setUp();
 
-        $form = new Form('form')->setTitle('Paid form');
+        $form = new Form('form')->rename('Paid form');
         $submission = new Submission($form, 'submission');
         $submission->recordAnswers([]);
         $submission->awaitPayment();

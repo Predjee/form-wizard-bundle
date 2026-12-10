@@ -63,16 +63,16 @@ final class HiveFormTwigFunctionTest extends IntegrationTestCase
     private function createWizard(string $uuid): void
     {
         $wizard = new Form($uuid);
-        $wizard->setTitle('Twig wizard');
+        $wizard->rename('Twig wizard');
 
         $step = new Step('step-contact');
-        $step->setTitle('Contact');
+        $step->retitle('Contact');
         $wizard->addStep($step);
 
         $field = new Field('field-name');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'step-field-name'));
 
         $this->em->persist($field);

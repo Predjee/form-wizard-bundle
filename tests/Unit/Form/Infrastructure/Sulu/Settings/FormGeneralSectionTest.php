@@ -19,7 +19,7 @@ final class FormGeneralSectionTest extends TestCase
     public function testLocaleUpdates(?string $initial, ?string $sent, ?string $expected, string $shown): void
     {
         $wizard = new Form('wizard');
-        $wizard->setLocale($initial);
+        $wizard->changeLocale($initial);
 
         new FormGeneralSection()->write($wizard, [
             'locale' => $sent,
@@ -58,7 +58,7 @@ final class FormGeneralSectionTest extends TestCase
     public function testStatusUpdates(bool $initial, array $payload, bool $expected): void
     {
         $wizard = self::withQuestion();
-        $wizard->setPublished($initial);
+        $initial ? $wizard->publish() : $wizard->unpublish();
 
         new FormGeneralSection()->write($wizard, $payload);
 
@@ -91,18 +91,6 @@ final class FormGeneralSectionTest extends TestCase
         yield 'retain draft' => [false, [], false];
     }
 
-    public function testTheOldEnabledKeyIsStillStored(): void
-    {
-        $wizard = new Form('wizard');
-
-        new FormGeneralSection()->write($wizard, [
-            'enabled' => false,
-        ]);
-
-        self::assertFalse($wizard->isEnabled());
-        self::assertArrayNotHasKey('enabled', new FormGeneralSection()->read($wizard));
-    }
-
     public function testAnUnknownStatusIsRejected(): void
     {
         try {
@@ -120,7 +108,7 @@ final class FormGeneralSectionTest extends TestCase
         $this->expectException(InvalidFormDefinition::class);
 
         new FormGeneralSection()->write(new Form('wizard'), [
-            'enabled' => 'yes',
+            'published' => 'yes',
         ]);
     }
 
@@ -132,7 +120,7 @@ final class FormGeneralSectionTest extends TestCase
     {
         $wizard = new Form('wizard');
         $wizard->addStep(new Step('step'));
-        $wizard->setPublished($initial);
+        $initial ? $wizard->publish() : $wizard->unpublish();
 
         try {
             new FormGeneralSection()->write($wizard, $payload);
@@ -189,9 +177,9 @@ final class FormGeneralSectionTest extends TestCase
         $step = new Step('step');
         $wizard->addStep($step);
         $field = new Field('field');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'step-field'));
 
         return $wizard;

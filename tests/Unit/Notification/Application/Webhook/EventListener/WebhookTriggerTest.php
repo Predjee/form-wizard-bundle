@@ -40,7 +40,7 @@ final class WebhookTriggerTest extends TestCase
         $this->trigger = new WebhookTrigger($bus);
 
         $this->form = new Form('form');
-        $this->form->setWebhooks([
+        $this->form->connectWebhooks([
             new Webhook('on-created', 'https://a.example.com', [WebhookEvent::Created], 'a'),
             new Webhook('on-both', 'https://b.example.com', [WebhookEvent::Created, WebhookEvent::Completed], 'b'),
             new Webhook('on-completed', 'https://c.example.com', [WebhookEvent::Completed], 'c'),

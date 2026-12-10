@@ -116,17 +116,17 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
     private function createWizard(string $uuid): void
     {
         $wizard = new Form($uuid);
-        $wizard->setTitle('Rate limit ' . $uuid);
+        $wizard->rename('Rate limit ' . $uuid);
 
         $contact = new Step($uuid . '-contact');
-        $contact->setTitle('Contact');
-        $contact->setPosition(0);
+        $contact->retitle('Contact');
+        $contact->placeAt(0);
         $wizard->addStep($contact);
         $this->addTextField($contact, $uuid . '-name', 'name', 'Name');
 
         $details = new Step($uuid . '-details');
-        $details->setTitle('Details');
-        $details->setPosition(1);
+        $details->retitle('Details');
+        $details->placeAt(1);
         $wizard->addStep($details);
         $this->addTextField($details, $uuid . '-comment', 'comment', 'Comment');
 
@@ -137,9 +137,9 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
     private function addTextField(Step $step, string $uuid, string $name, string $label): void
     {
         $field = new Field($uuid);
-        $field->setName($name);
-        $field->setLabel($label);
-        $field->setType('text');
+        $field->rename($name);
+        $field->relabel($label);
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, $uuid . '-step-field'));
         $this->em->persist($field);
     }

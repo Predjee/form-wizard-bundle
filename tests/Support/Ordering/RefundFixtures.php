@@ -26,7 +26,7 @@ final class RefundFixtures
     public static function paidOrder(string $provider = 'test'): array
     {
         $form = new Form('refund-form');
-        $form->setTitle('Workshop');
+        $form->rename('Workshop');
         $submission = new Submission($form, 'refund-submission');
         $submission->recordAnswers([]);
         $order = InvoiceFixtures::order($submission);

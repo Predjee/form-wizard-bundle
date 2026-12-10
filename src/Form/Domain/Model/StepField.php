@@ -66,7 +66,7 @@ final class StepField
         return $this->conditions !== null ? ConditionSet::fromArray($this->conditions) : null;
     }
 
-    public function setConditions(?ConditionSet $conditions): self
+    public function showWhen(?ConditionSet $conditions): self
     {
         $this->conditions = $conditions?->toArray();
 
@@ -109,7 +109,7 @@ final class StepField
         return $this->position;
     }
 
-    public function setPosition(int $position): self
+    public function placeAt(int $position): self
     {
         $this->position = $position;
 
@@ -121,7 +121,7 @@ final class StepField
         return $this->required;
     }
 
-    public function setRequired(bool $required): self
+    public function makeRequired(bool $required): self
     {
         $this->required = $required;
 
@@ -136,23 +136,12 @@ final class StepField
         return $this->overrides ?? [];
     }
 
-    /**
-     * @param array<string, mixed>|null $overrides
-     * @return $this
-     */
-    public function setOverrides(?array $overrides): self
-    {
-        $this->overrides = $overrides;
-
-        return $this;
-    }
-
     public function isIncludeInAdminMail(): bool
     {
         return $this->includeInAdminMail;
     }
 
-    public function setIncludeInAdminMail(bool $includeInAdminMail): self
+    public function includeInAdminMail(bool $includeInAdminMail): self
     {
         $this->includeInAdminMail = $includeInAdminMail;
         return $this;
@@ -163,7 +152,7 @@ final class StepField
         return $this->includeInCustomerMail;
     }
 
-    public function setIncludeInCustomerMail(bool $includeInCustomerMail): self
+    public function includeInCustomerMail(bool $includeInCustomerMail): self
     {
         $this->includeInCustomerMail = $includeInCustomerMail;
         return $this;
@@ -174,8 +163,11 @@ final class StepField
         return $this->width;
     }
 
-    public function setWidth(int $width): self
+    public function resize(int $width): self
     {
+        if ($width < 1 || $width > 100) {
+            throw new \InvalidArgumentException('A field takes between 1 and 100 percent of a row.');
+        }
         $this->width = $width;
         return $this;
     }
@@ -185,7 +177,7 @@ final class StepField
         return $this->basePrice;
     }
 
-    public function setBasePrice(?string $basePrice): self
+    public function chargeBasePrice(?string $basePrice): self
     {
         $this->basePrice = $basePrice;
         return $this;

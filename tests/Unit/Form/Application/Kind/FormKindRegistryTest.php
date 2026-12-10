@@ -27,7 +27,7 @@ final class FormKindRegistryTest extends TestCase
     public function testAKindLimitsTheFieldTypesOfItsForms(): void
     {
         $registry = $this->registry();
-        $form = new Form()->setKind(WorkshopFormKind::KEY);
+        $form = new Form(kind: WorkshopFormKind::KEY);
 
         self::assertSame([DefaultFormKind::KEY, WorkshopFormKind::KEY], array_keys($registry->all()));
         self::assertTrue($registry->allowsFieldType($form, 'email'));
@@ -36,7 +36,7 @@ final class FormKindRegistryTest extends TestCase
 
     public function testAFormOfAKindThatIsNoLongerInstalledKeepsItsFields(): void
     {
-        $form = new Form()->setKind('uninstalled');
+        $form = new Form(kind: 'uninstalled');
 
         self::assertNull($this->registry()->of($form));
         self::assertTrue($this->registry()->allowsFieldType($form, 'choice_with_price'));

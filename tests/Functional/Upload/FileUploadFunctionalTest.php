@@ -151,23 +151,23 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('uploads');
-        $wizard->setTitle('Uploads');
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
+        $wizard->rename('Uploads');
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         foreach ([['documents', 'doc', 'file_upload', [
             'kinds' => ['pdf'],
         ]], ['contact', 'name', 'text', []]] as $position => [$stepId, $name, $type, $config]) {
             $step = new Step($stepId);
-            $step->setTitle(ucfirst($stepId));
-            $step->setPosition($position);
+            $step->retitle(ucfirst($stepId));
+            $step->placeAt($position);
             $wizard->addStep($step);
             $field = new Field($stepId . '-' . $name);
-            $field->setName($name);
-            $field->setLabel($name);
-            $field->setType($type);
-            $field->setConfig($config);
+            $field->rename($name);
+            $field->relabel($name);
+            $field->changeType($type);
+            $field->configure($config);
             $link = new StepField($step, $field);
-            $link->setRequired(true);
+            $link->makeRequired(true);
             $step->addStepField($link);
             $this->em->persist($field);
         }

@@ -100,22 +100,22 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
 
         $form = new Form(self::FORM);
-        $form->setTitle('Export filter');
+        $form->rename('Export filter');
         $step = new Step(self::STEP);
-        $step->setTitle('Step');
+        $step->retitle('Step');
         $form->addStep($step);
 
         $email = new Field('export-filter-email');
-        $email->setName('email');
-        $email->setLabel('Email');
-        $email->setType('email');
+        $email->rename('email');
+        $email->relabel('Email');
+        $email->changeType('email');
         $step->addStepField(new StepField($step, $email, 'export-filter-email-sf'));
 
         $participants = new Field('export-filter-participants');
-        $participants->setName('participants');
-        $participants->setLabel('Participants');
-        $participants->setType('wizard_repeatable_group');
-        $participants->setConfig([
+        $participants->rename('participants');
+        $participants->relabel('Participants');
+        $participants->changeType('wizard_repeatable_group');
+        $participants->configure([
             'rowFields' => [
                 [
                     'type' => 'text',

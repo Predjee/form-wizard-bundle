@@ -64,16 +64,16 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
     private function createWizard(): void
     {
         $wizard = new Form('wizard-spam');
-        $wizard->setTitle('Spam wizard');
+        $wizard->rename('Spam wizard');
 
         $step = new Step('step-contact');
-        $step->setTitle('Contact');
+        $step->retitle('Contact');
         $wizard->addStep($step);
 
         $field = new Field('field-name');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'step-field-name'));
 
         $this->em->persist($field);

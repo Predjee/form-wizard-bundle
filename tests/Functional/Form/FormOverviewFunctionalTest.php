@@ -74,9 +74,9 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
             'achternaam' => 'Achternaam',
         ] as $name => $label) {
             $field = new Field($name . '-field');
-            $field->setName($name);
-            $field->setLabel($label);
-            $field->setType('text');
+            $field->rename($name);
+            $field->relabel($label);
+            $field->changeType('text');
             $step->addStepField(new StepField($step, $field));
             $this->em->persist($field);
         }

@@ -28,25 +28,25 @@ interface FormInterface
 
     public function getTitle(): string;
 
-    public function setTitle(string $title): self;
+    public function rename(string $title): self;
 
     public function isCaptchaEnabled(): bool;
 
-    public function setCaptchaEnabled(bool $captchaEnabled): self;
+    public function requireCaptcha(bool $captchaEnabled): self;
 
     /**
      * Months to keep submissions: null follows the bundle default, 0 keeps them forever.
      */
     public function getRetentionMonths(): ?int;
 
-    public function setRetentionMonths(?int $retentionMonths): self;
+    public function keepSubmissionsFor(?int $retentionMonths): self;
 
     /**
      * The form's language: null means the application's default locale.
      */
     public function getLocale(): ?string;
 
-    public function setLocale(?string $locale): self;
+    public function changeLocale(?string $locale): self;
 
     /**
      * @return list<Webhook>
@@ -56,25 +56,28 @@ interface FormInterface
     /**
      * @param list<Webhook> $webhooks
      */
-    public function setWebhooks(array $webhooks): self;
+    public function connectWebhooks(array $webhooks): self;
 
     public function isPublished(): bool;
 
-    public function setPublished(bool $published): self;
+    /**
+     * @internal
+     */
+    public function publish(): void;
+
+    /**
+     * @internal
+     */
+    public function unpublish(): void;
 
     /**
      * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
      */
     public function isEnabled(): bool;
 
-    /**
-     * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
-     */
-    public function setEnabled(bool $enabled): self;
-
     public function getShowSummary(): bool;
 
-    public function setShowSummary(bool $showSummary = false): self;
+    public function showSummaryAfterSending(bool $showSummary = false): self;
 
     /**
      * @internal
@@ -84,7 +87,7 @@ interface FormInterface
     /**
      * @internal
      */
-    public function setMailSettings(MailSettings $mailSettings): self;
+    public function changeMailSettings(MailSettings $mailSettings): self;
 
     /**
      * @internal
@@ -94,7 +97,7 @@ interface FormInterface
     /**
      * @internal
      */
-    public function setAvailabilitySettings(AvailabilitySettings $availabilitySettings): self;
+    public function changeAvailability(AvailabilitySettings $availabilitySettings): self;
 
     /**
      * @internal
@@ -104,7 +107,7 @@ interface FormInterface
     /**
      * @internal
      */
-    public function setCompletionMessages(CompletionMessages $completionMessages): self;
+    public function changeCompletionMessages(CompletionMessages $completionMessages): self;
 
     /**
      * @internal
@@ -118,16 +121,9 @@ interface FormInterface
      */
     public function getKind(): string;
 
-    /**
-     * Set once, when the form is created.
-     *
-     * @internal
-     */
-    public function setKind(string $kind): self;
-
     public function getRenderVariant(): RenderVariant;
 
-    public function setRenderVariant(RenderVariant $renderVariant): self;
+    public function renderAs(RenderVariant $renderVariant): self;
 
     /**
      * @internal

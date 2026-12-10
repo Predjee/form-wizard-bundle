@@ -51,7 +51,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     public function testTheDocumentSaysWhetherAPayingFormSendsInvoices(): void
     {
         $form = new Form('invoicing');
-        $form->setTitle('Invoicing');
+        $form->rename('Invoicing');
         $this->em->persist($form);
         $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Offline, invoiceMode: InvoiceMode::OnPayment));
         $this->em->persist($settings);
@@ -69,7 +69,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     public function testTheEuThresholdIsAskedOnceAFormSellsAcrossBorders(): void
     {
         $form = new Form('downloads');
-        $form->setTitle('Downloads');
+        $form->rename('Downloads');
         $this->em->persist($form);
         $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00'));
         $this->em->persist($settings);
@@ -96,7 +96,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
     public function testVatRegistrationsOutsideTheEuAreAskedOnceAFormSellsSomethingDigitalAbroad(): void
     {
         $form = new Form('downloads');
-        $form->setTitle('Downloads');
+        $form->rename('Downloads');
         $this->em->persist($form);
         $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00')->withSupplyKind(SupplyKind::Digital));
         $this->em->persist($settings);

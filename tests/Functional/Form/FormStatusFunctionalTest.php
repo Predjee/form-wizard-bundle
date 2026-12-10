@@ -111,14 +111,14 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form(self::ID);
-        $wizard->setTitle('Status form');
+        $wizard->rename('Status form');
         $step = new Step('5c2a7e41-0d3b-4f6a-8e19-7b4c2d9f1a03');
-        $step->setTitle('Contact');
+        $step->retitle('Contact');
         $wizard->addStep($step);
         $field = new Field('9e4f1b27-3a6c-4d8e-b250-6f1a3c7d2e84');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'c71d3e5a-8b2f-4a69-9d04-2e6b8f1c5a37'));
         $this->em->persist($field);
         $this->em->persist($wizard);

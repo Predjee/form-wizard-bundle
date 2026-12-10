@@ -27,7 +27,7 @@ final class MailBrandingResolverTest extends TestCase
     public function testFormOverridesWin(): void
     {
         $form = new Form('form');
-        $form->setMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ABCDEF', 7, 'Own footer', 'event')));
+        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ABCDEF', 7, 'Own footer', 'event')));
 
         $branding = $this->resolver()->resolve($form, 'https://example.test', 'nl');
 
@@ -41,7 +41,7 @@ final class MailBrandingResolverTest extends TestCase
     public function testUnsafeOrUnknownValuesFallBack(): void
     {
         $form = new Form('form');
-        $form->setMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('red;background:url(x)', template: 'removed')));
+        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('red;background:url(x)', template: 'removed')));
 
         $branding = $this->resolver()->resolve($form, null, 'en');
 
@@ -53,7 +53,7 @@ final class MailBrandingResolverTest extends TestCase
     public function testEmptyBrandingIsNotStored(): void
     {
         $form = new Form('form');
-        $form->setMailSettings($form->getMailSettings()->withMailBranding(new MailBranding(footerText: '  ')));
+        $form->changeMailSettings($form->getMailSettings()->withMailBranding(new MailBranding(footerText: '  ')));
 
         self::assertEquals(new MailBranding(), $form->getMailSettings()->getMailBranding());
     }

@@ -25,8 +25,8 @@ final class RefundNotifierTest extends TestCase
     {
         [$order, $payment] = RefundFixtures::paidOrder();
         $form = $order->getSubmission()->getForm();
-        $form->setMailSettings($form->getMailSettings()->withStatusMail(StatusMailType::PaymentRefunded, new StatusMail(true)));
-        $form->setWebhooks([
+        $form->changeMailSettings($form->getMailSettings()->withStatusMail(StatusMailType::PaymentRefunded, new StatusMail(true)));
+        $form->connectWebhooks([
             new Webhook('refunds', 'https://hooks.example/refunds', [WebhookEvent::Refunded], 'secret'),
             new Webhook('completed', 'https://hooks.example/completed', [WebhookEvent::Completed], 'secret'),
         ]);

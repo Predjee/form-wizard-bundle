@@ -116,16 +116,16 @@ final class HiveCommandsFunctionalTest extends FunctionalTestCase
     private function persistForm(string $uuid, string $title, string $fieldType): void
     {
         $form = new Form($uuid);
-        $form->setTitle($title);
-        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
-        $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->rename($title);
+        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
         $step = new Step($uuid . '-step');
-        $step->setTitle('Step');
+        $step->retitle('Step');
         $form->addStep($step);
         $field = new Field($uuid . '-field');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType($fieldType);
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType($fieldType);
         $step->addStepField(new StepField($step, $field, $uuid . '-link'));
 
         $this->em->persist($field);

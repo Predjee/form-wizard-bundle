@@ -114,13 +114,13 @@ final class SubmissionDetailBuilderTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('participants-step');
-        $step->setTitle('Participants');
+        $step->retitle('Participants');
         $form->addStep($step);
         $group = new Field('group');
-        $group->setName('participants');
-        $group->setLabel('Participants');
-        $group->setType('wizard_repeatable_group');
-        $group->setConfig([
+        $group->rename('participants');
+        $group->relabel('Participants');
+        $group->changeType('wizard_repeatable_group');
+        $group->configure([
             'rowFields' => [
                 [
                     'name' => 'firstname',
@@ -210,12 +210,12 @@ final class SubmissionDetailBuilderTest extends TestCase
     {
         $form = new Form('form');
         $step = new Step('contact');
-        $step->setTitle('Contact');
+        $step->retitle('Contact');
         $form->addStep($step);
         $field = new Field('email-field');
-        $field->setName('email');
-        $field->setLabel('E-mail');
-        $field->setType('email');
+        $field->rename('email');
+        $field->relabel('E-mail');
+        $field->changeType('email');
         $step->addStepField(new StepField($step, $field));
 
         $submission = new Submission($form, 'submission');

@@ -91,8 +91,8 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $first = $this->step($wizard, 'first', 'First', 0);
         $this->field($first, 'gate', 'checkbox', 0);
         $second = $this->step($wizard, 'second', 'Second', 1);
-        $second->setConditions($this->gateChecked());
-        $this->field($second, 'extra', 'text', 0)->setRequired(true);
+        $second->showWhen($this->gateChecked());
+        $this->field($second, 'extra', 'text', 0)->makeRequired(true);
         $this->save($wizard);
 
         $crawler = $this->client->request('GET', '/_wizard/skipping');
@@ -208,8 +208,8 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $first = $this->step($wizard, 'first', 'First', 0);
         $this->field($first, 'remark', 'text', 0);
         $second = $this->step($wizard, 'second', 'Second', 1);
-        $second->setConditions(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('first', 'remark'), ConditionOperator::IsFilled)]));
-        $this->field($second, 'extra', 'text', 0)->setRequired(true);
+        $second->showWhen(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('first', 'remark'), ConditionOperator::IsFilled)]));
+        $this->field($second, 'extra', 'text', 0)->makeRequired(true);
         $this->save($wizard);
     }
 
@@ -223,7 +223,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $third = $this->step($wizard, 'third', 'Third', 2);
         $this->field($third, 'notes', 'text', 0);
 
-        ($conditionalStep === 'second' ? $second : $third)->setConditions($this->gateChecked());
+        ($conditionalStep === 'second' ? $second : $third)->showWhen($this->gateChecked());
         $this->save($wizard);
     }
 
@@ -244,7 +244,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('skipping');
-        $wizard->setTitle('Skipping');
+        $wizard->rename('Skipping');
 
         return $wizard;
     }
@@ -252,8 +252,8 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
     private function step(Form $wizard, string $uuid, string $title, int $position): Step
     {
         $step = new Step($uuid);
-        $step->setTitle($title);
-        $step->setPosition($position);
+        $step->retitle($title);
+        $step->placeAt($position);
         $wizard->addStep($step);
 
         return $step;
@@ -262,11 +262,11 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
     private function field(Step $step, string $name, string $type, int $position): StepField
     {
         $field = new Field($step->getUuid() . '-' . $name);
-        $field->setName($name);
-        $field->setLabel($name);
-        $field->setType($type);
+        $field->rename($name);
+        $field->relabel($name);
+        $field->changeType($type);
         $link = new StepField($step, $field);
-        $link->setPosition($position);
+        $link->placeAt($position);
         $step->addStepField($link);
         $this->em->persist($field);
 

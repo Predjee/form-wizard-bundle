@@ -155,7 +155,7 @@ final class PaymentStatusProcessorTest extends TestCase
     {
         $payment = $this->payment($from);
         $submission = $payment->getSubmission();
-        $submission->getForm()->setMailSettings($submission->getForm()->getMailSettings()->withStatusMail(StatusMailType::PaymentFailed, new StatusMail($enabled)));
+        $submission->getForm()->changeMailSettings($submission->getForm()->getMailSettings()->withStatusMail(StatusMailType::PaymentFailed, new StatusMail($enabled)));
         $repo = $this->createStub(SubmissionRepositoryInterface::class);
         $provider = new TestPaymentProvider();
         $provider->status = $to;

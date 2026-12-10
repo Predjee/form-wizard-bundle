@@ -39,11 +39,11 @@ final class CapacityServiceTest extends TestCase
     {
         $service = $this->service(new InMemoryCapacityCounter());
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 11:59:59')));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 11:59:59')));
         self::assertTrue($service->hasLimits($this->form));
         self::assertSame(CapacityService::CLOSED, $service->unavailability($this->form));
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 12:00:01')));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withOpenUntil(new \DateTimeImmutable('2026-06-01 12:00:01')));
         self::assertNull($service->unavailability($this->form));
     }
 
@@ -51,16 +51,16 @@ final class CapacityServiceTest extends TestCase
     {
         $service = $this->service(new InMemoryCapacityCounter([[], []]));
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(3));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(3));
         self::assertNull($service->unavailability($this->form));
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(2));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(2));
         self::assertSame(CapacityService::FULL, $service->unavailability($this->form));
     }
 
     public function testOpenPaymentsAreReservedForTheConfiguredMinutes(): void
     {
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(10));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(10));
 
         $default = new InMemoryCapacityCounter();
         $this->service($default)->unavailability($this->form);
@@ -80,7 +80,7 @@ final class CapacityServiceTest extends TestCase
             'max' => null,
         ], $service->places($this->form));
 
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(20));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(20));
         self::assertSame([
             'taken' => 3,
             'max' => 20,
@@ -125,7 +125,7 @@ final class CapacityServiceTest extends TestCase
     public function testGuardChecksInsideTheLockAndSkipsTheOperationWhenFull(): void
     {
         $counter = new InMemoryCapacityCounter([[]]);
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(1));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(1));
         $ran = false;
 
         try {
@@ -144,7 +144,7 @@ final class CapacityServiceTest extends TestCase
     public function testExcludedSubmissionIsPassedToTheCounter(): void
     {
         $this->addWorkshops();
-        $this->form->setAvailabilitySettings($this->form->getAvailabilitySettings()->withMaxRegistrations(5));
+        $this->form->changeAvailability($this->form->getAvailabilitySettings()->withMaxRegistrations(5));
         $counter = new InMemoryCapacityCounter();
 
         self::assertSame('started', $this->service($counter)->guard(
@@ -199,9 +199,9 @@ final class CapacityServiceTest extends TestCase
     private function addChoice(Step $step, string $name, array $options): void
     {
         $field = new Field($name);
-        $field->setName($name);
-        $field->setType('choice_with_price');
-        $field->setConfig([
+        $field->rename($name);
+        $field->changeType('choice_with_price');
+        $field->configure([
             'options' => $options,
         ]);
         $step->addStepField(new StepField($step, $field));

@@ -64,8 +64,8 @@ final class FlysystemFileStorageTest extends TestCase
         $step = new Step('step');
         $form->addStep($step);
         $field = new Field('doc-field');
-        $field->setName('doc');
-        $field->setType('file_upload');
+        $field->rename('doc');
+        $field->changeType('file_upload');
         $step->addStepField(new StepField($step, $field));
         $kept = $this->store('kept');
         $gone = FileReference::create('gone.pdf', 1, 'application/pdf');

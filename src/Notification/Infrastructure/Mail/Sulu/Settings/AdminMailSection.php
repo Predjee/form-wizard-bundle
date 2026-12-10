@@ -145,7 +145,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
             $mail = $mail->withReceivers(array_map($this->receiver(...), $receivers));
         }
 
-        $form->setMailSettings($mail);
+        $form->changeMailSettings($mail);
     }
 
     /**

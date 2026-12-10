@@ -201,8 +201,8 @@ final class OptionSourceRegistryTest extends TestCase
     private function field(array $config, string $type = CoreFieldType::CHOICE_WITH_PRICE): Field
     {
         $field = new Field();
-        $field->setType($type);
-        $field->setConfig($config);
+        $field->changeType($type);
+        $field->configure($config);
 
         return $field;
     }

@@ -54,18 +54,18 @@ final class FormDefinitionValidatorTest extends TestCase
     public function testReceiverAndMailProblemsAreReported(): void
     {
         $form = $this->validForm();
-        $form->setMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'to',
             'email' => 'not-an-address',
         ]]));
-        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
 
         self::assertSame([
             'Receiver 1 (not-an-address) is not a valid e-mail address.',
             'The mail to the customer is enabled, but no e-mail field is chosen to send it to.',
         ], $this->validator()->validate($form));
 
-        $form->setMailSettings($form->getMailSettings()->withReceivers([]));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([]));
 
         self::assertContains('The mail to us is enabled, but there are no receivers.', $this->validator()->validate($form));
     }
@@ -73,10 +73,10 @@ final class FormDefinitionValidatorTest extends TestCase
     public function testDisabledMailsNeedNoReceivers(): void
     {
         $form = $this->validForm();
-        $form->setMailSettings($form->getMailSettings()->withReceivers([]));
-        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
-        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
-        $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([]));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
+        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
 
         self::assertSame([], $this->validator()->validate($form));
     }
@@ -165,9 +165,9 @@ final class FormDefinitionValidatorTest extends TestCase
         ]);
 
         $step = new Step('step-2');
-        $step->setTitle('Extra');
-        $step->setPosition(1);
-        $step->setConditions(new ConditionSet(rules: [
+        $step->retitle('Extra');
+        $step->placeAt(1);
+        $step->showWhen(new ConditionSet(rules: [
             new ConditionRule(new ConditionFieldReference('step-1', 'removed'), ConditionOperator::Is, 'x'),
             new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 'xl'),
             new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 's'),
@@ -192,10 +192,10 @@ final class FormDefinitionValidatorTest extends TestCase
                 'type' => 'text',
             ]],
         ]);
-        $this->stepFields($form)['email']->getField()->setLabel(null);
+        $this->stepFields($form)['email']->getField()->relabel(null);
         $step = new Step('step-2');
-        $step->setTitle('Extra');
-        $step->setPosition(1);
+        $step->retitle('Extra');
+        $step->placeAt(1);
         $form->addStep($step);
 
         self::assertSame([
@@ -236,9 +236,9 @@ final class FormDefinitionValidatorTest extends TestCase
             new ConditionRule(new ConditionFieldReference('step-1', 'size'), ConditionOperator::Is, 'l'),
         ]);
         $fields = $this->stepFields($form);
-        $fields['note']->setRequired(true)->setConditions($contradicting);
-        $fields['optional']->setConditions($contradicting);
-        $fields['size']->setRequired(true)->setConditions(new ConditionSet('any', $contradicting->rules));
+        $fields['note']->makeRequired(true)->showWhen($contradicting);
+        $fields['optional']->showWhen($contradicting);
+        $fields['size']->makeRequired(true)->showWhen(new ConditionSet('any', $contradicting->rules));
 
         self::assertSame([
             'Field "note" in step "Details" is required, but its visibility rules contradict each other, so it is never shown.',
@@ -249,7 +249,7 @@ final class FormDefinitionValidatorTest extends TestCase
     public function testReceiverConditionsAreChecked(): void
     {
         $form = $this->validForm();
-        $form->setMailSettings($form->getMailSettings()->withReceivers([
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([
             [
                 'type' => 'to',
                 'email' => 'office@example.com',
@@ -334,7 +334,7 @@ final class FormDefinitionValidatorTest extends TestCase
         $form = $this->validForm();
         $this->addField($form, 'country', CoreFieldType::COUNTRY);
         $this->addField($form, 'note', 'text');
-        $this->stepFields($form)['note']->setConditions(new ConditionSet(rules: [
+        $this->stepFields($form)['note']->showWhen(new ConditionSet(rules: [
             new ConditionRule(new ConditionFieldReference('step-1', 'country'), ConditionOperator::IsOneOf, ['BE', 'XX']),
         ]));
 
@@ -380,16 +380,16 @@ final class FormDefinitionValidatorTest extends TestCase
     private function validForm(): Form
     {
         $form = new Form('form-1');
-        $form->setTitle('Registration');
+        $form->rename('Registration');
         $step = new Step('step-1');
-        $step->setTitle('Details');
+        $step->retitle('Details');
         $form->addStep($step);
         $this->addField($form, 'email', 'email');
-        $form->setMailSettings($form->getMailSettings()->withReceivers([[
+        $form->changeMailSettings($form->getMailSettings()->withReceivers([[
             'type' => 'to',
             'email' => 'office@example.com',
         ]]));
-        $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
+        $form->changeMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
 
         return $form;
     }
@@ -402,10 +402,10 @@ final class FormDefinitionValidatorTest extends TestCase
         $step = $form->getOrderedSteps()[0];
         self::assertInstanceOf(Step::class, $step);
         $field = new Field($name);
-        $field->setName($name);
-        $field->setLabel($name);
-        $field->setType($type);
-        $field->setConfig($config);
+        $field->rename($name);
+        $field->relabel($name);
+        $field->changeType($type);
+        $field->configure($config);
         $step->addStepField(new StepField($step, $field, $name . '-link'));
     }
 

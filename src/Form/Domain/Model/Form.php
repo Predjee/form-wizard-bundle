@@ -86,9 +86,10 @@ final class Form implements FormInterface
     #[ORM\Column(name: 'trashed_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $trashedAt = null;
 
-    public function __construct(?string $uuid = null)
+    public function __construct(?string $uuid = null, ?string $kind = null)
     {
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
+        $this->kind = $kind ?? $this->kind;
         $this->steps = new ArrayCollection();
         $this->mailSettings = new MailSettings();
         $this->availabilitySettings = new AvailabilitySettings();
@@ -115,7 +116,7 @@ final class Form implements FormInterface
         return $this->title;
     }
 
-    public function setTitle(string $title): self
+    public function rename(string $title): self
     {
         $title = trim($title);
         if ($title === '') {
@@ -130,7 +131,7 @@ final class Form implements FormInterface
         return $this->captchaEnabled;
     }
 
-    public function setCaptchaEnabled(bool $captchaEnabled): self
+    public function requireCaptcha(bool $captchaEnabled): self
     {
         $this->captchaEnabled = $captchaEnabled;
 
@@ -142,9 +143,12 @@ final class Form implements FormInterface
         return $this->retentionMonths;
     }
 
-    public function setRetentionMonths(?int $retentionMonths): self
+    public function keepSubmissionsFor(?int $retentionMonths): self
     {
         $this->retentionMonths = $retentionMonths;
+        if ($retentionMonths !== null && $retentionMonths < 0) {
+            throw new \InvalidArgumentException('Submissions cannot be kept for less than no time.');
+        }
 
         return $this;
     }
@@ -154,7 +158,7 @@ final class Form implements FormInterface
         return $this->locale;
     }
 
-    public function setLocale(?string $locale): self
+    public function changeLocale(?string $locale): self
     {
         $this->locale = $locale;
 
@@ -172,7 +176,7 @@ final class Form implements FormInterface
     /**
      * @param list<Webhook> $webhooks
      */
-    public function setWebhooks(array $webhooks): self
+    public function connectWebhooks(array $webhooks): self
     {
         $this->webhooks = $webhooks === [] ? null : array_map(static fn (Webhook $webhook): array => $webhook->toArray(), $webhooks);
 
@@ -184,11 +188,14 @@ final class Form implements FormInterface
         return $this->published;
     }
 
-    public function setPublished(bool $published): self
+    public function publish(): void
     {
-        $this->published = $published;
+        $this->published = true;
+    }
 
-        return $this;
+    public function unpublish(): void
+    {
+        $this->published = false;
     }
 
     /**
@@ -199,21 +206,12 @@ final class Form implements FormInterface
         return $this->enabled;
     }
 
-    /**
-     * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
-     */
-    public function setEnabled(bool $enabled): self
-    {
-        $this->enabled = $enabled;
-        return $this;
-    }
-
     public function getShowSummary(): bool
     {
         return $this->showSummary;
     }
 
-    public function setShowSummary(bool $showSummary = false): self
+    public function showSummaryAfterSending(bool $showSummary = false): self
     {
         $this->showSummary = $showSummary;
         return $this;
@@ -230,7 +228,7 @@ final class Form implements FormInterface
     /**
      * @internal
      */
-    public function setMailSettings(MailSettings $mailSettings): self
+    public function changeMailSettings(MailSettings $mailSettings): self
     {
         $this->mailSettings = $mailSettings;
 
@@ -248,7 +246,7 @@ final class Form implements FormInterface
     /**
      * @internal
      */
-    public function setAvailabilitySettings(AvailabilitySettings $availabilitySettings): self
+    public function changeAvailability(AvailabilitySettings $availabilitySettings): self
     {
         $this->availabilitySettings = $availabilitySettings;
 
@@ -266,7 +264,7 @@ final class Form implements FormInterface
     /**
      * @internal
      */
-    public function setCompletionMessages(CompletionMessages $completionMessages): self
+    public function changeCompletionMessages(CompletionMessages $completionMessages): self
     {
         $this->completionMessages = $completionMessages;
 
@@ -288,19 +286,12 @@ final class Form implements FormInterface
         return $this->kind;
     }
 
-    public function setKind(string $kind): self
-    {
-        $this->kind = $kind;
-
-        return $this;
-    }
-
     public function getRenderVariant(): RenderVariant
     {
         return $this->renderVariant;
     }
 
-    public function setRenderVariant(RenderVariant $renderVariant): self
+    public function renderAs(RenderVariant $renderVariant): self
     {
         $this->renderVariant = $renderVariant;
         return $this;
@@ -313,7 +304,7 @@ final class Form implements FormInterface
     {
         if (! $this->steps->contains($step)) {
             $this->steps->add($step);
-            $step->setForm($this);
+            $step->attachTo($this);
         }
         return $this;
     }

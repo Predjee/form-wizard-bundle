@@ -143,10 +143,10 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
     {
         $submission = $this->createSubmission();
         $wizard = $submission->getForm();
-        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withPaymentPendingTitle('Checking payment'));
-        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withPaymentPendingText('<script>alert(1)</script>'));
-        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withPaymentFailedTitle('Please try again'));
-        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withPaymentFailedText('Your submission is saved.'));
+        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withPaymentPendingTitle('Checking payment'));
+        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withPaymentPendingText('<script>alert(1)</script>'));
+        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withPaymentFailedTitle('Please try again'));
+        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withPaymentFailedText('Your submission is saved.'));
         $this->em->flush();
         $this->em->refresh($wizard);
         self::assertSame('Please try again', $wizard->getCompletionMessages()->getPaymentFailedTitle());
@@ -205,7 +205,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
     public function testStartingPaymentDoesNotMarkWizardAsCompleted(): void
     {
         $submission = $this->createSubmission();
-        $submission->getForm()->setShowSummary(true);
+        $submission->getForm()->showSummaryAfterSending(true);
         $this->em->remove($submission);
         $this->em->flush();
         $crawler = $this->client->request('GET', '/test-wizard/payment-wizard');
@@ -230,15 +230,15 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('payment-wizard');
-        $wizard->setTitle('Payment wizard');
+        $wizard->rename('Payment wizard');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test', fixedAmount: '10.00')));
         $step = new Step('contact');
-        $step->setTitle('Contact');
+        $step->retitle('Contact');
         $wizard->addStep($step);
         $field = new Field('name');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'contact-name'));
         $submission = new Submission($wizard, 'payment-submission');
         $submission->price(1000, 'EUR');

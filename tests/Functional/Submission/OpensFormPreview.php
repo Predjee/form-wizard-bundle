@@ -35,19 +35,19 @@ trait OpensFormPreview
     {
         $this->client->disableReboot();
         $wizard = new Form('preview-form');
-        $wizard->setTitle('Preview wizard');
-        $wizard->setLocale($locale);
-        $wizard->setPublished(false);
-        $wizard->setMailSettings($wizard->getMailSettings()->withFromEmail('office@example.test'));
+        $wizard->rename('Preview wizard');
+        $wizard->changeLocale($locale);
+        $wizard->unpublish();
+        $wizard->changeMailSettings($wizard->getMailSettings()->withFromEmail('office@example.test'));
         $step = new Step('contact');
-        $step->setTitle('Contact');
+        $step->retitle('Contact');
         $wizard->addStep($step);
 
         $field = new Field('email-field');
-        $field->setName('email');
-        $field->setLabel('Email');
-        $field->setType('email');
-        $field->setConfig([
+        $field->rename('email');
+        $field->relabel('Email');
+        $field->changeType('email');
+        $field->configure([
             'required' => true,
         ]);
         $step->addStepField(new StepField($step, $field, 'contact-email'));

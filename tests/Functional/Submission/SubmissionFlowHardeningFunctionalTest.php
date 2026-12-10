@@ -24,7 +24,7 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
     public function testUnpublishedWizardIsNotAccessible(string $method, string $path): void
     {
         $wizard = $this->createWizard();
-        $wizard->setPublished(false);
+        $wizard->unpublish();
         $this->em->flush();
         $this->em->refresh($wizard);
         self::assertFalse($wizard->isPublished());
@@ -84,8 +84,8 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
     public function testEmailEditorHtmlIsSanitizedAndSubmissionValuesAreEscaped(bool $admin): void
     {
         $wizard = $this->createWizard();
-        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextAdmin(self::EDITOR_HTML));
-        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextCustomer(self::EDITOR_HTML));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextAdmin(self::EDITOR_HTML));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextCustomer(self::EDITOR_HTML));
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
         $html = $twig->render('@YiggleHive/notification/mail/wizard_mail.html.twig', [
@@ -139,16 +139,16 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('hardened');
-        $wizard->setTitle('Hardened wizard');
-        $wizard->setCompletionMessages($wizard->getCompletionMessages()->withSuccessText(self::EDITOR_HTML));
+        $wizard->rename('Hardened wizard');
+        $wizard->changeCompletionMessages($wizard->getCompletionMessages()->withSuccessText(self::EDITOR_HTML));
         $step = new Step('contact');
-        $step->setTitle('Contact');
-        $step->setStepInstruction(self::EDITOR_HTML);
+        $step->retitle('Contact');
+        $step->instruct(self::EDITOR_HTML);
         $wizard->addStep($step);
         $field = new Field('name');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'contact-name'));
         $this->em->persist($field);
         $this->em->persist($wizard);

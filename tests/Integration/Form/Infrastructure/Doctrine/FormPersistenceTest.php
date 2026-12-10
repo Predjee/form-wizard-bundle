@@ -12,7 +12,7 @@ final class FormPersistenceTest extends IntegrationTestCase
     public function testItPersistsAndFindsWizardForm(): void
     {
         $f = new Form('w1');
-        $f->setTitle('Persisted');
+        $f->rename('Persisted');
 
         $this->em->persist($f);
         $this->em->flush();

@@ -78,13 +78,13 @@ final class SubmissionMailerStatusMailTest extends TestCase
         });
 
         $wizard = new Form('form');
-        $wizard->setTitle('Walk');
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Confirmation</p>'));
-        $wizard->setMailSettings($wizard->getMailSettings()->withCustomerTextBlocks([[
+        $wizard->rename('Walk');
+        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Confirmation</p>'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withCustomerTextBlocks([[
             'text' => '<p>Extra</p>',
         ]]));
-        $wizard->setMailSettings($wizard->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, $settings));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, $settings));
         $step = new Step('contact');
         $wizard->addStep($step);
         foreach ([
@@ -92,8 +92,8 @@ final class SubmissionMailerStatusMailTest extends TestCase
             'email' => 'email',
         ] as $name => $type) {
             $field = new Field($name . '-field');
-            $field->setName($name);
-            $field->setType($type);
+            $field->rename($name);
+            $field->changeType($type);
             $step->addStepField(new StepField($step, $field));
         }
 

@@ -136,7 +136,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
             $mail = $mail->withCustomerTextBlocks($this->textBlocks($blocks));
         }
 
-        $form->setMailSettings($mail);
+        $form->changeMailSettings($mail);
     }
 
     /**

@@ -94,17 +94,17 @@ final class CaptchaFunctionalTest extends FunctionalTestCase
     private function createWizard(): void
     {
         $wizard = new Form('wizard-captcha');
-        $wizard->setTitle('Captcha wizard');
-        $wizard->setCaptchaEnabled(true);
+        $wizard->rename('Captcha wizard');
+        $wizard->requireCaptcha(true);
 
         $step = new Step('step-contact');
-        $step->setTitle('Contact');
+        $step->retitle('Contact');
         $wizard->addStep($step);
 
         $field = new Field('field-name');
-        $field->setName('name');
-        $field->setLabel('Name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'step-field-name'));
 
         $this->em->persist($field);

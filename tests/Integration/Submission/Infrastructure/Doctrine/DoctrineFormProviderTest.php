@@ -76,8 +76,8 @@ final class DoctrineFormProviderTest extends IntegrationTestCase
     private function form(string $uuid, string $title, bool $published = true): Form
     {
         $form = new Form($uuid);
-        $form->setTitle($title);
-        $form->setPublished($published);
+        $form->rename($title);
+        $published ? $form->publish() : $form->unpublish();
         $this->em->persist($form);
 
         return $form;

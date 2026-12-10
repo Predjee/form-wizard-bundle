@@ -140,7 +140,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
     {
         $field = $this->em->getRepository(Field::class)->find('meal-field');
         self::assertInstanceOf(Field::class, $field);
-        $field->setConfig([
+        $field->configure([
             'options' => [[
                 'value' => 'veg',
                 'label' => 'Vegetarian',
@@ -173,11 +173,11 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $wizard = new Form('meals');
-        $wizard->setTitle('Meals');
+        $wizard->rename('Meals');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
-        $step->setTitle('Only');
+        $step->retitle('Only');
         $wizard->addStep($step);
 
         $position = 0;
@@ -196,12 +196,12 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
             ]],
         ] as $name => [$type, $config]) {
             $field = new Field($name . '-field');
-            $field->setName($name);
-            $field->setLabel(ucfirst($name));
-            $field->setType($type);
-            $field->setConfig($config);
+            $field->rename($name);
+            $field->relabel(ucfirst($name));
+            $field->changeType($type);
+            $field->configure($config);
             $link = new StepField($step, $field);
-            $link->setPosition($position++);
+            $link->placeAt($position++);
             $step->addStepField($link);
             $this->em->persist($field);
         }

@@ -92,7 +92,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
         $max = $values->has('maxRegistrations') ? $values->int('maxRegistrations') : $current->getMaxRegistrations();
         $openUntil = $values->has('openUntil') ? $this->dateTime($values->string('openUntil')) : $current->getOpenUntil();
 
-        $form->setAvailabilitySettings(new AvailabilitySettings(
+        $form->changeAvailability(new AvailabilitySettings(
             $values->switched('limitRegistrations', $max !== null && $max > 0 ? $max : null, 'maxRegistrations'),
             $values->switched('closeOnDate', $openUntil, 'openUntil'),
             $this->closedMessage($values, $current->getClosedMessage()),

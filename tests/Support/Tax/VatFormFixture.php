@@ -43,11 +43,11 @@ trait VatFormFixture
             'parking' => ['3.00', []],
         ] as $name => [$price, $config]) {
             $field = new Field($name);
-            $field->setName($name);
-            $field->setType('text');
-            $field->setConfig($config);
+            $field->rename($name);
+            $field->changeType('text');
+            $field->configure($config);
             $stepField = new StepField($step, $field);
-            $stepField->setBasePrice($price);
+            $stepField->chargeBasePrice($price);
             $step->addStepField($stepField);
         }
 

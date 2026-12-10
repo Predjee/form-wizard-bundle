@@ -102,7 +102,7 @@ final readonly class PaymentTextsSection implements SecuredFormSettingsSectionIn
         $values = new SettingsPayload($payload);
         $messages = $form->getCompletionMessages();
 
-        $form->setCompletionMessages($messages
+        $form->changeCompletionMessages($messages
             ->withPaymentPendingTitle($values->stringOr('paymentPendingTitle', $messages->getPaymentPendingTitle()))
             ->withPaymentPendingText($values->stringOr('paymentPendingText', $messages->getPaymentPendingText()))
             ->withPaymentFailedTitle($values->stringOr('paymentFailedTitle', $messages->getPaymentFailedTitle()))

@@ -59,18 +59,18 @@ final class FormLocaleMailFunctionalTest extends FunctionalTestCase
     private function form(?string $locale): Form
     {
         $form = new Form('locale-form');
-        $form->setTitle('Inschrijving');
-        $form->setLocale($locale);
-        $form->setMailSettings($form->getMailSettings()
+        $form->rename('Inschrijving');
+        $form->changeLocale($locale);
+        $form->changeMailSettings($form->getMailSettings()
             ->withFromEmail('office@example.test')
             ->withCustomerEmailToField('email')
             ->withIncludeFormCopyInCustomerMail(true));
         $step = new Step('contact');
         $form->addStep($step);
         $field = new Field('email-field');
-        $field->setName('email');
-        $field->setLabel('E-mail');
-        $field->setType('email');
+        $field->rename('email');
+        $field->relabel('E-mail');
+        $field->changeType('email');
         $step->addStepField(new StepField($step, $field));
 
         return $form;

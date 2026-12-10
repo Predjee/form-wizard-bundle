@@ -13,7 +13,7 @@ final class SubmissionPersistenceTest extends IntegrationTestCase
     public function testItPersistsSubmissionAndLinksToForm(): void
     {
         $form = new Form('f1');
-        $form->setTitle('Form');
+        $form->rename('Form');
 
         $sub = new Submission($form, 's1');
         $sub->recordAnswers([

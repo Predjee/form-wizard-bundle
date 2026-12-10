@@ -126,9 +126,9 @@ final class PersonNameSubmissionListColumnTest extends TestCase
     private static function field(Step $step, string $name, string $type, ?string $role): void
     {
         $field = new Field($name);
-        $field->setName($name);
-        $field->setType($type);
-        $field->setConfig($role === null ? [] : [
+        $field->rename($name);
+        $field->changeType($type);
+        $field->configure($role === null ? [] : [
             'role' => $role,
         ]);
         $step->addStepField(new StepField($step, $field));

@@ -88,11 +88,11 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
             $link = null;
         }
 
-        $form->setCompletionMessages($messages
+        $form->changeCompletionMessages($messages
             ->withSuccessTitle($values->stringOr('successTitle', $messages->getSuccessTitle()))
             ->withSuccessText($values->stringOr('successText', $messages->getSuccessText()))
             ->withSuccessLink($values->switched('redirectAfterSending', $link, 'successLink')));
-        $form->setShowSummary($values->bool('showSummary') ?? $form->getShowSummary());
+        $form->showSummaryAfterSending($values->bool('showSummary') ?? $form->getShowSummary());
     }
 
     #[\Override]

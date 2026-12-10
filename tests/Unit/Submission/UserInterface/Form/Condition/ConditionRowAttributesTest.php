@@ -73,9 +73,9 @@ final class ConditionRowAttributesTest extends TestCase
     private function stepField(?ConditionSet $conditions): StepField
     {
         $field = new Field('target-field');
-        $field->setName('target');
+        $field->rename('target');
         $stepField = new StepField(new Step('current'), $field);
-        $stepField->setConditions($conditions);
+        $stepField->showWhen($conditions);
 
         return $stepField;
     }

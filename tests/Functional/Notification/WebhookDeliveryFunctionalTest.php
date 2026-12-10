@@ -127,7 +127,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
 
     public function testDisallowedUrlIsNotSentAndNotRetried(): void
     {
-        $this->em->getRepository(Form::class)->find('form')?->setWebhooks([
+        $this->em->getRepository(Form::class)->find('form')?->connectWebhooks([
             new Webhook('hook', 'https://192.168.1.10/hook', [WebhookEvent::Completed], self::SECRET),
         ]);
         $this->em->flush();
@@ -222,17 +222,17 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
     private function persistSubmission(string $url): void
     {
         $form = new Form('form');
-        $form->setTitle('Webhook form');
-        $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
-        $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
-        $form->setWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
+        $form->rename('Webhook form');
+        $form->changeMailSettings($form->getMailSettings()->withDisableAdminMails(true));
+        $form->changeMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
+        $form->connectWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
         $step = new Step('form-step');
-        $step->setTitle('Step');
+        $step->retitle('Step');
         $form->addStep($step);
         $field = new Field('form-field');
-        $field->setName('name');
-        $field->setLabel('Your name');
-        $field->setType('text');
+        $field->rename('name');
+        $field->relabel('Your name');
+        $field->changeType('text');
         $step->addStepField(new StepField($step, $field, 'form-link'));
 
         $submission = new Submission($form, 'submission');

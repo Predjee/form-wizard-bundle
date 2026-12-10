@@ -75,15 +75,15 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
     private function paidForm(): void
     {
         $form = new Form(self::FORM);
-        $form->setTitle('Export scale');
+        $form->rename('Export scale');
         $step = new Step(self::STEP);
-        $step->setTitle('Step');
+        $step->retitle('Step');
         $form->addStep($step);
 
         $name = new Field('export-scale-name');
-        $name->setName('name');
-        $name->setLabel('Name');
-        $name->setType('text');
+        $name->rename('name');
+        $name->relabel('Name');
+        $name->changeType('text');
         $step->addStepField(new StepField($step, $name, 'export-scale-name-sf'));
 
         $this->em->persist($name);

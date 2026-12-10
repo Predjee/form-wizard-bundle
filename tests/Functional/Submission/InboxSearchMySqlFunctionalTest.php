@@ -31,7 +31,7 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
         parent::setUp();
 
         $form = new Form(self::FORM);
-        $form->setTitle('Search');
+        $form->rename('Search');
         $this->em->persist($form);
         foreach ([
             'Daniëlle Jansen' => 'daniëlle@example.test',

@@ -26,7 +26,7 @@ final readonly class FormAggregateUpdater
      */
     public function apply(FormInterface $form, FormAggregateInput $input, array $payload = []): void
     {
-        $form->setTitle($input->title);
+        $form->rename($input->title);
 
         if ($input->steps !== null) {
             $this->structure->sync($form, array_values($input->steps));

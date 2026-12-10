@@ -30,7 +30,7 @@ final class MailSectionSummariesTest extends TestCase
     public function testSender(?string $email, ?string $name, string $en, string $nl): void
     {
         $form = new Form('form');
-        $form->setMailSettings($form->getMailSettings()->withFromEmail($email)->withFromName($name));
+        $form->changeMailSettings($form->getMailSettings()->withFromEmail($email)->withFromName($name));
 
         $this->assertSentences(new MailSenderSection()->summary($form), $en, $nl);
     }
@@ -49,7 +49,7 @@ final class MailSectionSummariesTest extends TestCase
     public function testBranding(MailBranding $branding, string $en, string $nl): void
     {
         $form = new Form('form');
-        $form->setMailSettings($form->getMailSettings()->withMailBranding($branding));
+        $form->changeMailSettings($form->getMailSettings()->withMailBranding($branding));
 
         $this->assertSentences(new MailBrandingSection(new MailTemplateRegistry())->summary($form), $en, $nl);
     }

@@ -82,10 +82,10 @@ final class SubmissionCsvExporterTest extends TestCase
         $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
 
         $field = new Field();
-        $field->setName('first_name');
-        $field->setLabel('First name');
-        $field->setType('text');
-        $field->setConfig([]);
+        $field->rename('first_name');
+        $field->relabel('First name');
+        $field->changeType('text');
+        $field->configure([]);
 
         $step = new Step('step-1');
         $step->addStepField(new StepField($step, $field));
@@ -147,10 +147,10 @@ final class SubmissionCsvExporterTest extends TestCase
         $fieldValueMapper = new FieldValueMapper();
 
         $field = new Field();
-        $field->setName('participants');
-        $field->setLabel('Participants');
-        $field->setType('wizard_repeatable_group');
-        $field->setConfig([
+        $field->rename('participants');
+        $field->relabel('Participants');
+        $field->changeType('wizard_repeatable_group');
+        $field->configure([
             'rowFields' => [
                 [
                     'name' => 'name',

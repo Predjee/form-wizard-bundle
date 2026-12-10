@@ -168,20 +168,19 @@ final class ShopExtensionsFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $this->em->persist(new ShopSettings());
-        $wizard = new Form('workshops');
-        $wizard->setTitle('Workshops');
-        $wizard->setKind($kind);
+        $wizard = new Form('workshops', $kind);
+        $wizard->rename('Workshops');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
-        $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
+        $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
         $step = new Step('only');
-        $step->setTitle('Only');
+        $step->retitle('Only');
         $wizard->addStep($step);
 
         $field = new Field('session-field');
-        $field->setName('session');
-        $field->setLabel('Session');
-        $field->setType(CoreFieldType::CHOICE_WITH_PRICE);
-        $field->setConfig([
+        $field->rename('session');
+        $field->relabel('Session');
+        $field->changeType(CoreFieldType::CHOICE_WITH_PRICE);
+        $field->configure([
             'optionSource' => WorkshopOptionSource::KEY,
             'vatRate' => TaxCategory::Standard->value,
         ]);
