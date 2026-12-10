@@ -386,6 +386,9 @@ methods, at your own risk of change.
 `FormInterface` is for reading in the same way: its setters (`setTitle()`, `setPublished()`, `setEnabled()`,
 `setKind()`, …) are gone; the form editor and the settings sections change a form.
 
+`FormInterface::isEnabled()` is gone and the migration drops the `enabled` column of `hive_forms`: the flag never had an
+effect. Read `isPublished()` instead, and remove `enabled` from own queries on the table.
+
 **A host model with own columns.** Move the extra data to an entity of your own that refers to the form or
 submission by its uuid, and remove the `objects` configuration:
 

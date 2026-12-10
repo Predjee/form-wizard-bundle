@@ -70,11 +70,6 @@ interface FormInterface
      */
     public function unpublish(): void;
 
-    /**
-     * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
-     */
-    public function isEnabled(): bool;
-
     public function getShowSummary(): bool;
 
     public function showSummaryAfterSending(bool $showSummary = false): self;

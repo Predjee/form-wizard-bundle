@@ -94,7 +94,7 @@ final class MySqlMigrationTest extends TestCase
     {
         MigrationDatabase::load($this->connection, MigrationDatabase::V050);
         $tables = MigrationDatabase::bundleTables($this->connection, 'fw_');
-        $before = self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables));
+        $before = self::withoutEnabledFlag(self::withPaymentModesOf025(MigrationDatabase::rows($this->connection, $tables)));
         $grants = $this->keyValue("SELECT CONCAT(idRoles, ' ', context), permissions FROM se_permissions WHERE context LIKE 'yiggle.%'");
         $references = $this->keyValue('SELECT id, resourceKey FROM re_references');
 
@@ -105,13 +105,18 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame([], $this->schemaDiff());
         self::assertSame([], MigrationDatabase::bundleTables($this->connection, 'fw_'));
         $renamed = array_map(static fn (string $table): string => 'hive_' . substr($table, 3), $tables);
-        $added = ['hive_discount_code_series', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
+        $added = ['hive_discount_code_series', 'hive_form_definitions', 'hive_invoice_sequences', 'hive_invoices', 'hive_order_lines', 'hive_orders', 'hive_refunds', 'hive_reservations', 'hive_shop_settings', 'hive_tax_rate_findings', 'hive_tax_rates'];
         $expectedTables = [...$renamed, ...$added];
         sort($expectedTables);
         self::assertSame($expectedTables, MigrationDatabase::bundleTables($this->connection));
 
         $after = MigrationDatabase::rows($this->connection, $renamed);
         $after['hive_sent_notifications'] = $this->withoutAdminMailEntries($after['hive_sent_notifications']);
+        self::assertFalse($this->connection->createSchemaManager()->introspectTableByUnquotedName('hive_forms')->hasColumn('enabled'));
+        foreach ($after['hive_submission'] as $index => $submission) {
+            self::assertIsString($submission['definition_hash'], 'Every submission keeps a definition.');
+            unset($after['hive_submission'][$index]['definition_hash']);
+        }
         $after = $this->withoutColumns($after, [
             'hive_discount_codes' => ['series_uuid', 'held_by', 'held_until', 'used_by'],
         ]);
@@ -210,6 +215,21 @@ final class MySqlMigrationTest extends TestCase
         unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings'], $before['hive_shop_settings'], $after['hive_shop_settings'], $before['hive_order_lines'], $after['hive_order_lines']);
         self::assertSame($before, $after);
         self::assertSame([], $this->schemaDiff());
+    }
+
+    /**
+     * The column 0.6 drops: the enabled flag that the published status replaced.
+     *
+     * @param array<string, list<array<string, mixed>>> $rows
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function withoutEnabledFlag(array $rows): array
+    {
+        $rows['fw_forms'] = array_map(static fn (array $row): array => array_diff_key($row, [
+            'enabled' => true,
+        ]), $rows['fw_forms'] ?? []);
+
+        return $rows;
     }
 
     /**

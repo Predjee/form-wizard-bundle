@@ -67,6 +67,25 @@ final class Version20261215120000Test extends TestCase
         self::assertTrue($definition->fields()[0]->required);
     }
 
+    public function testFormsLoseTheEnabledColumnAndKeepTheirRows(): void
+    {
+        $this->migrate();
+
+        self::assertFalse($this->connection->createSchemaManager()->introspectTableByUnquotedName('hive_forms')->hasColumn('enabled'));
+        self::assertSame(['Summer camp'], $this->rows('SELECT title FROM hive_forms'));
+    }
+
+    public function testAnEarlier06DatabaseLosesTheEnabledColumn(): void
+    {
+        $this->migrate();
+        $this->connection->executeStatement('ALTER TABLE hive_forms ADD COLUMN enabled BOOLEAN NOT NULL DEFAULT 1');
+
+        $this->migrate();
+
+        self::assertFalse($this->connection->createSchemaManager()->introspectTableByUnquotedName('hive_forms')->hasColumn('enabled'));
+        self::assertSame(['Summer camp'], $this->rows('SELECT title FROM hive_forms'));
+    }
+
     public function testEveryTableKeepsItsRowsUnderItsNewName(): void
     {
         $before = MigrationDatabase::rows($this->connection, $this->tables('fw_'));
@@ -82,6 +101,11 @@ final class Version20261215120000Test extends TestCase
                 // Price fields get tax categories; testPriceFieldsGetTaxCategoriesAlsoInsideAGroup covers the values.
                 $rows = array_map(static fn (array $row): array => array_diff_key($row, [
                     'config' => true,
+                ]), $rows);
+            }
+            if ($table === 'fw_forms') {
+                $rows = array_map(static fn (array $row): array => array_diff_key($row, [
+                    'enabled' => true,
                 ]), $rows);
             }
             if ($table === 'fw_sent_notifications') {

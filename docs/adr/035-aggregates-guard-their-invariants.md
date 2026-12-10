@@ -28,8 +28,7 @@ entities.
    `removeStep()`; `Step` through `retitle()`, `placeAt()`, `instruct()` and `showWhen()`, with its kind step fixed at
    creation; `StepField` through `placeAt()`, `makeRequired()`, `resize()`, `includeInAdminMail()`,
    `includeInCustomerMail()`, `chargeBasePrice()`, `showWhen()` and `moveTo()`; `Field` through `rename()`,
-   `relabel()`, `changeType()` and `configure()`. The no-op `setEnabled()` is gone; its column stays until a
-   release removes it with a migration.
+   `relabel()`, `changeType()` and `configure()`. The no-op `setEnabled()` is gone, and with it `isEnabled()` and the column.
 3. **Read interfaces.** `FormInterface` and `SubmissionInterface` stay `@api` for reading; the intention methods on
    them are `@internal`.
 4. **The definition check stays a service for now.** `FormDefinitionValidator` still checks conditions, receivers

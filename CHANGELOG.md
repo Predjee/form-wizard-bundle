@@ -97,6 +97,7 @@ from 1.0 on it only breaks in a major release.
 - Security guardrails that fail the build (ADR 006 *Enforcement*): PHPStan requires literal query text for Doctrine query builders, connections and `createQuery`; tests fail on a new `|raw` in a template or an `innerHTML`-style sink in the JavaScript; CI runs `composer audit`, `npm audit` on the admin build and a nightly OWASP ZAP baseline scan; Dependabot and a `SECURITY.md` with the private reporting channel.
 
 ### Changed
+- **BC break:** `FormInterface::isEnabled()` is removed and the migration drops the `enabled` column of `hive_forms`; the value never had an effect, read `isPublished()` instead. See [UPGRADE.md](UPGRADE.md#05-to-06-final-entities).
 - A submission placed before 0.6 says in its details that it shows the current questions, as its own were not kept then.
 - The export reads each submission against the questions it was answered (ADR 036): a renamed question stays one column under its current label, and a removed question keeps its column, at the end, for the submissions that answered it.
 - Prices that cannot be charged are checked by the money part (ADR 037): `yiggle:hive:validate` still lists them, but the form overview no longer counts them among the problems in the steps.
@@ -154,7 +155,6 @@ from 1.0 on it only breaks in a major release.
 
 ### Deprecated
 - The section toggle of ADR 017 is retired now that every settings screen is one open page (ADR 024): `SettingsSectionBuilder::collapsed()` does nothing and triggers a deprecation (call `technical()` for a section meant for administrators), `isCollapsed()` always returns `false`, the `fw_section_toggle` field type draws nothing, and `FormSettingsSections::TOGGLE_PREFIX`, `toggleName()` and `SettingsMetadataFactory::TOGGLE_TYPE` are deprecated. Payload keys starting with `_open_` are still ignored. All are removed in 2.0. The overview's *Settings at a glance* shows the two new sentences as well.
-- `FormInterface::isEnabled()` and `setEnabled()`: the value has no effect. They and the `enabled` column are removed in 2.0; see [UPGRADE.md](UPGRADE.md).
 - The block editor (`yiggle_form_wizard.admin.form_editor: blocks`) triggers a deprecation; it is removed in 2.0 at the earliest.
 
 ### Fixed

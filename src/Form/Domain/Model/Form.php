@@ -26,9 +26,6 @@ final class Form implements FormInterface
     #[ORM\Column(name: 'title', type: 'string', length: 255)]
     private string $title = '';
 
-    #[ORM\Column(name: 'enabled', type: 'boolean')]
-    private bool $enabled = true;
-
     #[ORM\Column(name: 'published', type: 'boolean', options: [
         'default' => true,
     ])]
@@ -196,14 +193,6 @@ final class Form implements FormInterface
     public function unpublish(): void
     {
         $this->published = false;
-    }
-
-    /**
-     * @deprecated since 1.0, has no effect; the status is isPublished(). Removed with its column after 1.0.
-     */
-    public function isEnabled(): bool
-    {
-        return $this->enabled;
     }
 
     public function getShowSummary(): bool

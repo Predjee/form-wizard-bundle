@@ -857,7 +857,7 @@ final class Version20261215120000 extends AbstractMigration
             $movedModes = $this->paymentModes('hive_form_payment_settings');
             $movedFormClass = $this->moveFormClasses();
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
-            $complete = $this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_');
+            $complete = $this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_');
             $this->skipIf(! $movedModes && ! $movedFormClass && $complete === $schema, 'The database is already on 0.6.');
 
             return;
@@ -882,6 +882,7 @@ final class Version20261215120000 extends AbstractMigration
             fn (Schema $schema): Schema => $this->taxRateFindings($schema, 'fw_'),
             fn (Schema $schema): Schema => $this->vatRegistrationsOutsideEu($schema, 'fw_'),
             fn (Schema $schema): Schema => $this->formDefinitions($schema, 'fw_'),
+            fn (Schema $schema): Schema => $this->withoutEnabledColumn($schema, 'fw_'),
         ] as $step) {
             $schema = $step($schema);
         }
@@ -1307,6 +1308,20 @@ final class Version20261215120000 extends AbstractMigration
      * the foreign keys under their new names. Doctrine matches foreign keys by definition, not name, so one diff would
      * not rename them.
      */
+    /**
+     * The form's enabled flag had no effect since the published status replaced it; nothing reads it.
+     *
+     * @param 'fw_'|'hive_' $prefix
+     */
+    private function withoutEnabledColumn(Schema $schema, string $prefix): Schema
+    {
+        if (! $schema->getTable($prefix . 'forms')->hasColumn('enabled')) {
+            return $schema;
+        }
+
+        return $this->migrateTo($schema, MigrationSchema::withoutColumns($schema, $prefix . 'forms', ['enabled']));
+    }
+
     /**
      * Every submission refers to the steps and questions it was answered against. Those of submissions placed before
      * are rebuilt from the form as it is now and marked as reconstructed.
