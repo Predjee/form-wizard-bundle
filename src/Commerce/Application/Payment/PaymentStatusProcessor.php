@@ -23,11 +23,14 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
+use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
 
 /**
- * @internal Handles synchronization of payment status updates and triggers follow-up
- *           processing. This service is internal to the bundle.
+ * Brings a payment up to date with its provider and applies what follows from the change: the submission completes,
+ * the order follows, holds are released and the failed-payment mail is sent.
+ *
+ * @internal
  */
 final readonly class PaymentStatusProcessor
 {
@@ -83,41 +86,7 @@ final readonly class PaymentStatusProcessor
             return $newStatus;
         }
         $payment->transitionTo($newStatus);
-
-        $submission = $payment->getSubmission();
-        // A cancelled submission stays cancelled, even when an old attempt is paid after all.
-        $completes = $newStatus === PaymentStatus::Completed && ! $submission->getStatus()->isFinal();
-        if ($completes) {
-            $submission->setStatus(SubmissionStatus::Completed);
-        }
-        $isLatest = $this->payments->latestOf($submission) === $payment;
-        $order = $this->orders?->findBySubmission($submission);
-        $orderChanged = $order?->followPayment($newStatus, $isLatest, $this->clock->now()) ?? false;
-        $this->submissions->save($submission);
-
-        if ($order !== null && $orderChanged && $order->getState() === OrderState::Paid) {
-            $this->events->dispatch(new OrderPaidEvent($order));
-        }
-        if ($order !== null && $newStatus === PaymentStatus::Refunded) {
-            $this->refunds?->recordProviderRefund($order, $payment);
-        }
-
-        if ($completes) {
-            $this->reservations?->confirm($submission);
-            $this->events->dispatch(new WizardSubmissionCompletedEvent($submission->getForm(), $submission));
-            $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
-        }
-
-        if ($isLatest && \in_array($newStatus, [PaymentStatus::Failed, PaymentStatus::Expired, PaymentStatus::Cancelled], true)) {
-            $this->discountHolds?->release($submission->getData());
-            $this->reservations?->release($submission);
-        }
-
-        $failed = StatusMailType::PaymentFailed;
-        if (! $failed->appliesTo($oldStatus) && $this->mailTypes->appliesToSubmission($failed, $submission) && $isLatest
-            && $submission->getForm()->getMailSettings()->getStatusMail($failed)->enabled) {
-            $this->bus->dispatch(new SendStatusMail($submission->getUuid(), $failed->value));
-        }
+        $this->apply($payment, $oldStatus, $newStatus);
 
         return $newStatus;
     }
@@ -139,6 +108,52 @@ final readonly class PaymentStatusProcessor
         }
 
         return $this->processByTransactionId($payment->getProvider(), $transactionId);
+    }
+
+    private function apply(SubmissionPayment $payment, PaymentStatus $oldStatus, PaymentStatus $newStatus): void
+    {
+        $submission = $payment->getSubmission();
+        // A cancelled submission stays cancelled, even when an old attempt is paid after all.
+        $completes = $newStatus === PaymentStatus::Completed && ! $submission->getStatus()->isFinal();
+        if ($completes) {
+            $submission->setStatus(SubmissionStatus::Completed);
+        }
+        $isLatest = $this->payments->latestOf($submission) === $payment;
+        // The order changes before the save, so the submission and its order are stored together.
+        $order = $this->orders?->findBySubmission($submission);
+        $orderPaid = $order !== null && $order->followPayment($newStatus, $isLatest, $this->clock->now()) && $order->getState() === OrderState::Paid;
+        $this->submissions->save($submission);
+
+        if ($orderPaid) {
+            $this->events->dispatch(new OrderPaidEvent($order));
+        }
+        if ($order !== null && $newStatus === PaymentStatus::Refunded) {
+            $this->refunds?->recordProviderRefund($order, $payment);
+        }
+        if ($completes) {
+            $this->complete($submission);
+        }
+        if ($isLatest && \in_array($newStatus, [PaymentStatus::Failed, PaymentStatus::Expired, PaymentStatus::Cancelled], true)) {
+            $this->discountHolds?->release($submission->getData());
+            $this->reservations?->release($submission);
+            $this->sendFailedMail($submission, $oldStatus);
+        }
+    }
+
+    private function complete(WizardSubmissionInterface $submission): void
+    {
+        $this->reservations?->confirm($submission);
+        $this->events->dispatch(new WizardSubmissionCompletedEvent($submission->getForm(), $submission));
+        $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
+    }
+
+    private function sendFailedMail(WizardSubmissionInterface $submission, PaymentStatus $oldStatus): void
+    {
+        $failed = StatusMailType::PaymentFailed;
+        if (! $failed->appliesTo($oldStatus) && $this->mailTypes->appliesToSubmission($failed, $submission)
+            && $submission->getForm()->getMailSettings()->getStatusMail($failed)->enabled) {
+            $this->bus->dispatch(new SendStatusMail($submission->getUuid(), $failed->value));
+        }
     }
 
     private function syncRefunds(SubmissionPayment $payment): void
