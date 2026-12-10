@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -93,9 +93,9 @@ final class FormObjectPermissionFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
 
         foreach (['a', 'b'] as $key) {
-            $form = new WizardForm('form-' . $key);
+            $form = new Form('form-' . $key);
             $form->setTitle('Form ' . $key);
-            $submission = new WizardSubmission('submission-' . $key);
+            $submission = new Submission('submission-' . $key);
             $submission->setForm($form);
             $submission->setData([]);
             $this->em->persist($form);

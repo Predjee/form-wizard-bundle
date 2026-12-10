@@ -6,9 +6,9 @@ declare(strict_types=1);
 // DoctrineCapacityCounter::exclusively when it is still free. Prints "taken" or "full".
 
 use Doctrine\ORM\EntityManagerInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 
@@ -21,8 +21,8 @@ $kernel->boot();
 $em = $kernel->getContainer()->get('doctrine.orm.entity_manager');
 assert($em instanceof EntityManagerInterface);
 $counter = new DoctrineCapacityCounter($em);
-$form = $em->find(WizardForm::class, $formUuid);
-assert($form instanceof WizardForm);
+$form = $em->find(Form::class, $formUuid);
+assert($form instanceof Form);
 
 time_sleep_until((float) $startAt);
 
@@ -32,7 +32,7 @@ echo $counter->exclusively($form, static function () use ($em, $counter, $form, 
     }
     // Gives the other visitor time to count as well, which only the lock prevents.
     usleep(500_000);
-    $em->persist(new WizardSubmission($submissionUuid)->setForm($form)->setData([])->setStatus(SubmissionStatus::Completed));
+    $em->persist(new Submission($submissionUuid)->setForm($form)->setData([])->setStatus(SubmissionStatus::Completed));
     $em->flush();
 
     return 'taken';

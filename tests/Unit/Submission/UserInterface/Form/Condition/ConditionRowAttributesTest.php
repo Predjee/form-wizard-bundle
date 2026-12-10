@@ -9,9 +9,9 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\UserInterface\Form\Condition\ConditionRowAttributes;
 
 final class ConditionRowAttributesTest extends TestCase
@@ -70,11 +70,11 @@ final class ConditionRowAttributesTest extends TestCase
         return new ConditionRule(new ConditionFieldReference($step, $name), $operator);
     }
 
-    private function stepField(?ConditionSet $conditions): WizardStepField
+    private function stepField(?ConditionSet $conditions): StepField
     {
-        $field = new WizardField('target-field');
+        $field = new Field('target-field');
         $field->setName('target');
-        $stepField = new WizardStepField(new WizardStep('current'), $field);
+        $stepField = new StepField(new Step('current'), $field);
         $stepField->setConditions($conditions);
 
         return $stepField;

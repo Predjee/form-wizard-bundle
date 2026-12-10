@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Fixtures\Extension;
 
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 
 /**
  * A host's own field type whose config keys (`acme`, `stars`) the bundle and its admin do not know.
  */
-#[AsWizardFieldType(self::KEY)]
-final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface
+#[AsFieldType(self::KEY)]
+final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements PriceAwareFieldTypeHandlerInterface
 {
     public const string KEY = 'acme_rating';
 

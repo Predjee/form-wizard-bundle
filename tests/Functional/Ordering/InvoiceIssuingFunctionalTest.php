@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
@@ -15,8 +15,8 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
@@ -52,7 +52,7 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
         self::assertSame(-2800, $invoices[1]->getTotalCents());
         self::assertSame($invoices[0]->getNumber(), $invoices[1]->getCreditedInvoiceNumber());
 
-        $submission = $this->em->find(WizardSubmission::class, 'invoice-submission');
+        $submission = $this->em->find(Submission::class, 'invoice-submission');
         self::assertNotNull($submission);
         $payloads = self::getContainer()->get(WebhookPayloadBuilder::class);
         self::assertInstanceOf(WebhookPayloadBuilder::class, $payloads);
@@ -74,9 +74,9 @@ final class InvoiceIssuingFunctionalTest extends FunctionalTestCase
     private function createOpenPayment(InvoiceMode $mode): void
     {
         $this->client->disableReboot();
-        $form = new WizardForm('invoice-wizard');
+        $form = new Form('invoice-wizard');
         $form->setTitle('Invoice wizard');
-        $submission = new WizardSubmission('invoice-submission');
+        $submission = new Submission('invoice-submission');
         $submission->setForm($form);
         $submission->setStatus(SubmissionStatus::AwaitingPayment);
         $payment = new SubmissionPayment($submission, 2800, 'EUR', 'test')->setProviderReference('tr_invoice');

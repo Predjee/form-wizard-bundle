@@ -15,8 +15,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
@@ -30,8 +30,8 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
 final class SubmissionFileDownloadController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardSubmissionRepositoryInterface $submissions,
-        private readonly WizardFileStorageInterface $storage,
+        private readonly SubmissionRepositoryInterface $submissions,
+        private readonly FileStorageInterface $storage,
         private readonly FormAccessInterface $formAccess,
     ) {
     }

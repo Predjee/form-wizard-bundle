@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Submission\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
@@ -39,7 +39,7 @@ final readonly class ExportFieldCells
     /**
      * @return list<string>
      */
-    public function columns(WizardField $field, bool $costsMoney): array
+    public function columns(Field $field, bool $costsMoney): array
     {
         $label = self::label($field);
         if ($field->getType() !== self::REPEATABLE_GROUP) {
@@ -62,7 +62,7 @@ final readonly class ExportFieldCells
      *
      * @return array<string, string>
      */
-    public function hidden(WizardField $field, bool $costsMoney): array
+    public function hidden(Field $field, bool $costsMoney): array
     {
         return array_fill_keys($this->columns($field, $costsMoney), '');
     }
@@ -72,7 +72,7 @@ final readonly class ExportFieldCells
      *
      * @return array<string, string>
      */
-    public function answer(WizardField $field, mixed $value, WizardSubmissionInterface $submission): array
+    public function answer(Field $field, mixed $value, SubmissionInterface $submission): array
     {
         if ($field->getType() === self::FILE_UPLOAD) {
             return [
@@ -88,7 +88,7 @@ final readonly class ExportFieldCells
         ];
     }
 
-    public static function isGroupAnswer(WizardField $field, mixed $value): bool
+    public static function isGroupAnswer(Field $field, mixed $value): bool
     {
         return $field->getType() === self::REPEATABLE_GROUP && \is_array($value);
     }
@@ -100,7 +100,7 @@ final readonly class ExportFieldCells
      *
      * @return array<int, array<string, string|ExportAmount>>
      */
-    public function groupRows(WizardField $field, array $rows, ?ReceiptGroup $prices): array
+    public function groupRows(Field $field, array $rows, ?ReceiptGroup $prices): array
     {
         $label = self::label($field);
         $cells = [];
@@ -142,7 +142,7 @@ final readonly class ExportFieldCells
     /**
      * @return list<array{name: string, label?: string, options?: array<int, mixed>}>
      */
-    private static function rowFields(WizardField $field): array
+    private static function rowFields(Field $field): array
     {
         /** @var array{rowFields?: array<int, array{name: string, label?: string, options?: array<int, mixed>}>} $config */
         $config = $field->getConfig();
@@ -150,7 +150,7 @@ final readonly class ExportFieldCells
         return array_values($config['rowFields'] ?? []);
     }
 
-    private static function label(WizardField $field): string
+    private static function label(Field $field): string
     {
         return $field->getLabel() ?: $field->getName();
     }

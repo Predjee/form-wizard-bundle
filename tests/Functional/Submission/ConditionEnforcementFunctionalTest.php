@@ -9,14 +9,14 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 
@@ -25,7 +25,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     public function testForgedHiddenPriceAndRequiredFieldsDoNotAffectReceiptOrPayment(): void
     {
         $wizard = $this->wizard();
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
@@ -62,7 +62,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     public function testVisibleRequiredFieldStillBlocksCompletion(): void
     {
         $wizard = $this->wizard();
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
@@ -72,13 +72,13 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
             'wizard_flow[contact][gate]' => '1',
         ]));
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(0, $this->em->getRepository(WizardSubmission::class)->count([]));
+        self::assertSame(0, $this->em->getRepository(Submission::class)->count([]));
     }
 
     public function testFailedStepRendersAnErrorSummaryLinkedToItsFields(): void
     {
         $wizard = $this->wizard();
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
@@ -101,14 +101,14 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     public function testChangingEarlierAnswerRemovesSavedValuesFromLaterSteps(): void
     {
         $wizard = $this->wizard();
-        $first = new WizardStep('first');
+        $first = new Step('first');
         $wizard->addStep($first);
         $this->field($first, 'gate', 'checkbox', 0);
-        $second = new WizardStep('second');
+        $second = new Step('second');
         $second->setPosition(1);
         $wizard->addStep($second);
         $this->conditionalFields($second, 'first');
-        $third = new WizardStep('third');
+        $third = new Step('third');
         $third->setPosition(2);
         $wizard->addStep($third);
         $this->field($third, 'notes', 'text', 0);
@@ -143,7 +143,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     public function testConditionsUseTransformedSourceAnswersBeforeRequiredValidation(): void
     {
         $wizard = $this->wizard();
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
         $this->field($step, 'source', 'text', 0);
         $details = $this->field($step, 'details', 'text', 1);
@@ -155,13 +155,13 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
             'wizard_flow[contact][source]' => ' yes ',
         ]));
         self::assertResponseStatusCodeSame(422);
-        self::assertSame(0, $this->em->getRepository(WizardSubmission::class)->count([]));
+        self::assertSame(0, $this->em->getRepository(Submission::class)->count([]));
     }
 
     public function testHiddenFieldsAreRenderedHiddenWithTheirConditions(): void
     {
         $wizard = $this->wizard();
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
@@ -194,7 +194,7 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     public function testHiddenFieldStaysRenderedAfterAValidationError(): void
     {
         $wizard = $this->wizard();
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
         $this->field($step, 'gate', 'checkbox', 0);
         $this->conditionalFields($step, 'contact');
@@ -215,10 +215,10 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
     public function testAnswersFromEarlierStepsAreEmbeddedForTheController(): void
     {
         $wizard = $this->wizard();
-        $first = new WizardStep('first');
+        $first = new Step('first');
         $wizard->addStep($first);
         $this->field($first, 'gate', 'checkbox', 0);
-        $second = new WizardStep('second');
+        $second = new Step('second');
         $second->setPosition(1);
         $wizard->addStep($second);
         $this->conditionalFields($second, 'first');
@@ -240,17 +240,17 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         ], $conditions['external']);
     }
 
-    private function wizard(): WizardForm
+    private function wizard(): Form
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('conditional');
+        $wizard = new Form('conditional');
         $wizard->setTitle('Registration');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test', fixedAmount: '10.00')));
 
         return $wizard;
     }
 
-    private function conditionalFields(WizardStep $step, string $sourceStep): void
+    private function conditionalFields(Step $step, string $sourceStep): void
     {
         $conditions = new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference($sourceStep, 'gate'), ConditionOperator::IsChecked)]);
         $price = $this->field($step, 'paid', 'checkbox_with_price', 1);
@@ -266,13 +266,13 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         $required->setConditions($conditions);
     }
 
-    private function field(WizardStep $step, string $name, string $type, int $position): WizardStepField
+    private function field(Step $step, string $name, string $type, int $position): StepField
     {
-        $field = new WizardField($step->getUuid() . '-' . $name);
+        $field = new Field($step->getUuid() . '-' . $name);
         $field->setName($name);
         $field->setLabel($name);
         $field->setType($type);
-        $link = new WizardStepField($step, $field);
+        $link = new StepField($step, $field);
         $link->setPosition($position);
         $step->addStepField($link);
         $this->em->persist($field);
@@ -280,15 +280,15 @@ final class ConditionEnforcementFunctionalTest extends FunctionalTestCase
         return $link;
     }
 
-    private function save(WizardForm $wizard): void
+    private function save(Form $wizard): void
     {
         $this->em->persist($wizard);
         $this->em->flush();
     }
 
-    private function submission(): WizardSubmission
+    private function submission(): Submission
     {
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
 
         return $submissions[0];

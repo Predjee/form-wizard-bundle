@@ -15,7 +15,7 @@ use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
 use Yiggle\Hive\Notification\Domain\Repository\WebhookAttemptRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Posts the payload through {@see WebhookSender}. A failed delivery throws, so Messenger retries it with the
@@ -28,7 +28,7 @@ final readonly class SendWebhookHandler
 {
     public function __construct(
         private WebhookSender $sender,
-        private WizardSubmissionRepositoryInterface $submissions,
+        private SubmissionRepositoryInterface $submissions,
         private WebhookPayloadBuilder $payloads,
         private WebhookAttemptRepositoryInterface $attempts,
         private FormLocale $locale,

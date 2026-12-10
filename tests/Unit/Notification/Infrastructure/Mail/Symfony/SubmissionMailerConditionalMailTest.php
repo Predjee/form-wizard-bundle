@@ -13,13 +13,13 @@ use Symfony\Component\Mime\RawMessage;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 
 final class SubmissionMailerConditionalMailTest extends TestCase
@@ -73,7 +73,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
             $sent[] = $message;
         });
 
-        $wizard = new WizardForm('form');
+        $wizard = new Form('form');
         $wizard->setTitle('Walk');
         $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
         $wizard->setMailSettings($wizard->getMailSettings()->withMailTextAdmin('<p>Welcome</p>'));
@@ -100,20 +100,20 @@ final class SubmissionMailerConditionalMailTest extends TestCase
             ],
         ]));
 
-        $step = new WizardStep('route');
+        $step = new Step('route');
         $wizard->addStep($step);
         foreach ([
             'name' => 'text',
             'email' => 'email',
             'distance' => 'text',
         ] as $name => $type) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setType($type);
-            $step->addStepField(new WizardStepField($step, $field));
+            $step->addStepField(new StepField($step, $field));
         }
 
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getData')->willReturn([
             'route' => [
                 'name' => 'Ann',
@@ -124,7 +124,7 @@ final class SubmissionMailerConditionalMailTest extends TestCase
         $submission->method('getCurrency')->willReturn('EUR');
 
         $calculator = $this->createStub(PriceCalculatorInterface::class);
-        $calculator->method('getReceipt')->willReturn(new WizardReceipt([], 0));
+        $calculator->method('getReceipt')->willReturn(new Receipt([], 0));
 
         self::submissionMailer($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
             ->sendSubmissionMails($wizard, $submission);

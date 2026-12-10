@@ -9,7 +9,7 @@ use Psr\Log\NullLogger;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
 
 /**
  * Counts a discount code once its submission is paid or completed without payment, never earlier.
@@ -25,7 +25,7 @@ final readonly class DiscountUsageRecorder
     }
 
     #[AsEventListener]
-    public function __invoke(WizardSubmissionCompletedEvent $event): void
+    public function __invoke(SubmissionCompletedEvent $event): void
     {
         foreach ($event->submission->getData() as $stepData) {
             $discount = \is_array($stepData) ? AppliedDiscount::fromArray($stepData[DiscountResolver::SNAPSHOT] ?? null) : null;

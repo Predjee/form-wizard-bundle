@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Pricing;
 
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Whether a form's questions carry a price: a price field, also inside a repeating group, or a base price on
@@ -17,11 +17,11 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 final readonly class FormPrices
 {
     public function __construct(
-        private WizardFieldTypeRegistryInterface $fieldTypes,
+        private FieldTypeRegistryInterface $fieldTypes,
     ) {
     }
 
-    public function onFields(WizardFormInterface $form): bool
+    public function onFields(FormInterface $form): bool
     {
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Infrastructure\Compat;
 
 /**
- * The class names from before the rename to Yiggle Hive, kept working until 2.0 as class_alias of the new
+ * The class names from before the rename to Yiggle Hive, kept working until 1.0 as class_alias of the new
  * names. This is the only place old names may appear.
  *
  * @internal
@@ -53,6 +53,25 @@ final class FormWizardNames
     ];
 
     /**
+     * Twig functions, old name => new name; host template overrides call them.
+     *
+     * @var array<string, string>
+     */
+    public const array OLD_TWIG_FUNCTIONS = [
+        'form_wizard' => 'hive_form',
+        'form_wizard_commerce_enabled' => 'hive_commerce_enabled',
+        'form_wizard_shows_receipt' => 'hive_shows_receipt',
+        'form_wizard_locale' => 'hive_form_locale',
+        'form_wizard_order_notices' => 'hive_order_notices',
+        'yw_captcha' => 'hive_captcha',
+        'yw_class' => 'hive_class',
+        'yw_width_class' => 'hive_width_class',
+        'yw_heading' => 'hive_heading',
+        'yw_page_template' => 'hive_page_template',
+        'yw_form_attributes' => 'hive_form_attributes',
+    ];
+
+    /**
      * Old names whose path changed too; every other old name keeps its path under the new prefix. Written as strings,
      * as Shared may not depend on other contexts; PublicApiTest checks that each one exists.
      *
@@ -62,11 +81,11 @@ final class FormWizardNames
         'Yiggle\\FormWizardBundle\\YiggleFormWizardBundle' => 'Yiggle\\Hive\\YiggleHiveBundle',
         // The 0.5 and v0.4.2 names of types that live in another context or namespace now.
         'Yiggle\\FormWizardBundle\\Message\\ProcessSubmission' => 'Yiggle\\Hive\\Submission\\Application\\Message\\ProcessSubmission',
-        'Yiggle\\FormWizardBundle\\Form\\Application\\FieldType\\AsWizardFieldType' => 'Yiggle\\Hive\\Form\\Domain\\FieldType\\AsWizardFieldType',
+        'Yiggle\\FormWizardBundle\\Form\\Application\\FieldType\\AsWizardFieldType' => 'Yiggle\\Hive\\Form\\Domain\\FieldType\\AsFieldType',
         'Yiggle\\FormWizardBundle\\Commerce\\Infrastructure\\Symfony\\AsPaymentProvider' => 'Yiggle\\Hive\\Payment\\Application\\AsPaymentProvider',
         'Yiggle\\FormWizardBundle\\Commerce\\Application\\Payment\\PaymentProviderInterface' => 'Yiggle\\Hive\\Payment\\Application\\PaymentProviderInterface',
-        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Event\\WizardPaymentFailedEvent' => 'Yiggle\\Hive\\Payment\\Domain\\Event\\WizardPaymentFailedEvent',
-        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Event\\WizardPaymentInitiatedEvent' => 'Yiggle\\Hive\\Payment\\Domain\\Event\\WizardPaymentInitiatedEvent',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Event\\WizardPaymentFailedEvent' => 'Yiggle\\Hive\\Payment\\Domain\\Event\\PaymentFailedEvent',
+        'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Event\\WizardPaymentInitiatedEvent' => 'Yiggle\\Hive\\Payment\\Domain\\Event\\PaymentInitiatedEvent',
         'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Model\\PaymentMode' => 'Yiggle\\Hive\\Payment\\Domain\\Model\\PaymentMode',
         'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Model\\PaymentSettings' => 'Yiggle\\Hive\\Payment\\Domain\\Model\\PaymentSettings',
         'Yiggle\\FormWizardBundle\\Commerce\\Domain\\Model\\PaymentStatus' => 'Yiggle\\Hive\\Payment\\Domain\\Model\\PaymentStatus',
@@ -77,7 +96,32 @@ final class FormWizardNames
         'Yiggle\\FormWizardBundle\\Mail\\Application\\Port\\SubmissionMailerInterface' => 'Yiggle\\Hive\\Notification\\Application\\Mail\\Port\\SubmissionMailerInterface',
         'Yiggle\\FormWizardBundle\\Mail\\Application\\Type\\LifecycleMailTypeProviderInterface' => 'Yiggle\\Hive\\Notification\\Application\\Mail\\Type\\LifecycleMailTypeProviderInterface',
         'Yiggle\\FormWizardBundle\\Webhook\\Application\\Message\\SendWebhook' => 'Yiggle\\Hive\\Notification\\Application\\Webhook\\Message\\SendWebhook',
-        'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\FieldType\\AbstractWizardFieldTypeHandler' => 'Yiggle\\Hive\\Form\\Domain\\FieldType\\AbstractWizardFieldTypeHandler',
+        'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\FieldType\\AbstractWizardFieldTypeHandler' => 'Yiggle\\Hive\\Form\\Domain\\FieldType\\AbstractFieldTypeHandler',
+        // The 0.5 names of types renamed to the domain language.
+        'Yiggle\\FormWizardBundle\\Form\\Application\\Admin\\WizardFormListColumnInterface' => 'Yiggle\\Hive\\Form\\Application\\Admin\\FormListColumnInterface',
+        'Yiggle\\FormWizardBundle\\Form\\Application\\Validation\\InvalidWizardDefinition' => 'Yiggle\\Hive\\Form\\Application\\Validation\\InvalidFormDefinition',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\FieldType\\WizardFieldTypeHandlerInterface' => 'Yiggle\\Hive\\Form\\Domain\\FieldType\\FieldTypeHandlerInterface',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\BaseWizardForm' => 'Yiggle\\Hive\\Form\\Domain\\Model\\BaseForm',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardField' => 'Yiggle\\Hive\\Form\\Domain\\Model\\Field',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardFormFactoryInterface' => 'Yiggle\\Hive\\Form\\Domain\\Model\\FormFactoryInterface',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardFormInterface' => 'Yiggle\\Hive\\Form\\Domain\\Model\\FormInterface',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardRenderVariant' => 'Yiggle\\Hive\\Form\\Domain\\Model\\RenderVariant',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardStep' => 'Yiggle\\Hive\\Form\\Domain\\Model\\Step',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardStepField' => 'Yiggle\\Hive\\Form\\Domain\\Model\\StepField',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Repository\\WizardFormRepositoryInterface' => 'Yiggle\\Hive\\Form\\Domain\\Repository\\FormRepositoryInterface',
+        'Yiggle\\FormWizardBundle\\Form\\Infrastructure\\Doctrine\\WizardFormRepository' => 'Yiggle\\Hive\\Form\\Infrastructure\\Doctrine\\FormRepository',
+        'Yiggle\\FormWizardBundle\\Submission\\Application\\Message\\CompleteWizard' => 'Yiggle\\Hive\\Submission\\Application\\Message\\CompleteSubmission',
+        'Yiggle\\FormWizardBundle\\Submission\\Application\\Provider\\WizardFormProviderInterface' => 'Yiggle\\Hive\\Submission\\Application\\Provider\\FormProviderInterface',
+        'Yiggle\\FormWizardBundle\\Submission\\Domain\\Event\\WizardSubmissionCompletedEvent' => 'Yiggle\\Hive\\Submission\\Domain\\Event\\SubmissionCompletedEvent',
+        'Yiggle\\FormWizardBundle\\Submission\\Domain\\Event\\WizardSubmissionCreatedEvent' => 'Yiggle\\Hive\\Submission\\Domain\\Event\\SubmissionCreatedEvent',
+        'Yiggle\\FormWizardBundle\\Submission\\Domain\\Model\\BaseWizardSubmission' => 'Yiggle\\Hive\\Submission\\Domain\\Model\\BaseSubmission',
+        'Yiggle\\FormWizardBundle\\Submission\\Domain\\Model\\WizardSubmissionFactoryInterface' => 'Yiggle\\Hive\\Submission\\Domain\\Model\\SubmissionFactoryInterface',
+        'Yiggle\\FormWizardBundle\\Submission\\Domain\\Model\\WizardSubmissionInterface' => 'Yiggle\\Hive\\Submission\\Domain\\Model\\SubmissionInterface',
+        'Yiggle\\FormWizardBundle\\Submission\\Domain\\Repository\\WizardSubmissionRepositoryInterface' => 'Yiggle\\Hive\\Submission\\Domain\\Repository\\SubmissionRepositoryInterface',
+        'Yiggle\\FormWizardBundle\\Submission\\Infrastructure\\Doctrine\\WizardSubmissionRepository' => 'Yiggle\\Hive\\Submission\\Infrastructure\\Doctrine\\SubmissionRepository',
+        'Yiggle\\FormWizardBundle\\Submission\\UserInterface\\Controller\\Website\\WizardContentController' => 'Yiggle\\Hive\\Submission\\UserInterface\\Controller\\Website\\FormContentController',
+        'Yiggle\\FormWizardBundle\\Form\\Domain\\Model\\WizardForm' => 'Yiggle\\Hive\\Form\\Domain\\Model\\Form',
+        'Yiggle\\FormWizardBundle\\Submission\\Domain\\Model\\WizardSubmission' => 'Yiggle\\Hive\\Submission\\Domain\\Model\\Submission',
     ];
 
     /**
@@ -141,7 +185,7 @@ final class FormWizardNames
         }
 
         if (! \in_array($name, self::SILENT, true)) {
-            trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" class is deprecated, use "%s" instead; it will be removed in 2.0.', $name, $newName);
+            trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" class is deprecated, use "%s" instead; it will be removed in 1.0.', $name, $newName);
         }
 
         if (! self::exists($name, false)) {

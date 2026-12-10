@@ -7,15 +7,15 @@ declare(strict_types=1);
 // "taken" or "full".
 
 use Doctrine\ORM\EntityManagerInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Availability\FormPlacesAvailability;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
@@ -30,15 +30,15 @@ $container = $kernel->getContainer()->get('test.service_container');
 assert($container instanceof Psr\Container\ContainerInterface);
 $em = $container->get('doctrine.orm.entity_manager');
 assert($em instanceof EntityManagerInterface);
-$forms = $container->get(WizardFormRepositoryInterface::class);
-$submissions = $container->get(WizardSubmissionRepositoryInterface::class);
-assert($forms instanceof WizardFormRepositoryInterface && $submissions instanceof WizardSubmissionRepositoryInterface);
+$forms = $container->get(FormRepositoryInterface::class);
+$submissions = $container->get(SubmissionRepositoryInterface::class);
+assert($forms instanceof FormRepositoryInterface && $submissions instanceof SubmissionRepositoryInterface);
 
 $capacity = new CapacityService(new DoctrineCapacityCounter($em));
 $repository = new ReservationRepository($em);
 $reservations = new SubmissionReservations($capacity, $repository, [new FormPlacesAvailability($capacity, $forms, $submissions, $repository)]);
-$form = $em->find(WizardForm::class, $formUuid);
-assert($form instanceof WizardForm);
+$form = $em->find(Form::class, $formUuid);
+assert($form instanceof Form);
 
 time_sleep_until((float) $startAt);
 
@@ -46,7 +46,7 @@ try {
     echo $capacity->guard($form, [], static function () use ($em, $form, $submissionUuid, $reservations): string {
         // Gives the other visitor time to count as well, which only the lock prevents.
         usleep(500_000);
-        $submission = new WizardSubmission($submissionUuid)->setForm($form)->setData([])->setStatus(SubmissionStatus::AwaitingPayment);
+        $submission = new Submission($submissionUuid)->setForm($form)->setData([])->setStatus(SubmissionStatus::AwaitingPayment);
         $em->persist($submission);
         $em->flush();
         $reservations->place($form, $submission, []);

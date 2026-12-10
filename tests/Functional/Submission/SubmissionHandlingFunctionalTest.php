@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
@@ -21,9 +21,9 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
-use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -77,8 +77,8 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     public function testWithoutAConfirmationFieldTheRowShowsTheFirstEmailAnswerAndNoConfirmation(): void
     {
         $this->createSubmissions();
-        $form = $this->em->find(WizardForm::class, 'handling');
-        self::assertInstanceOf(WizardForm::class, $form);
+        $form = $this->em->find(Form::class, 'handling');
+        self::assertInstanceOf(Form::class, $form);
         $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField(null));
         $this->em->flush();
 
@@ -194,17 +194,17 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
     private function createSubmissions(): void
     {
         $this->client->disableReboot();
-        $form = new WizardForm('handling');
+        $form = new Form('handling');
         $form->setTitle('Walk');
         $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $step->setTitle('Contact');
         $form->addStep($step);
-        $field = new WizardField('email-field');
+        $field = new Field('email-field');
         $field->setName('email');
         $field->setLabel('E-mail');
         $field->setType('email');
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
         $this->em->persist($form);
 
@@ -216,7 +216,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $payment = new SubmissionPayment($new, 1250, 'EUR', 'test')->markStarted(new \DateTimeImmutable('2026-02-10 10:01'));
         $payment->transitionTo(PaymentStatus::Completed, new \DateTimeImmutable('2026-02-10 10:02'));
         $this->em->persist($payment);
-        new \ReflectionProperty(BaseWizardSubmission::class, 'completedAt')->setValue($new, new \DateTimeImmutable('2026-02-10 10:02'));
+        new \ReflectionProperty(BaseSubmission::class, 'completedAt')->setValue($new, new \DateTimeImmutable('2026-02-10 10:02'));
         $notification = new SentMail($new, 'confirmation');
         new \ReflectionProperty(SentMail::class, 'sentAt')->setValue($notification, new \DateTimeImmutable('2026-02-10 10:03'));
         $this->em->persist($notification);
@@ -227,9 +227,9 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->em->clear();
     }
 
-    private function submission(WizardForm $form, string $uuid, SubmissionStatus $status, string $createdAt): WizardSubmission
+    private function submission(Form $form, string $uuid, SubmissionStatus $status, string $createdAt): Submission
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
         $submission->setData([
@@ -237,17 +237,17 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
                 'email' => $uuid . '@example.test',
             ],
         ]);
-        new \ReflectionProperty(BaseWizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
+        new \ReflectionProperty(BaseSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
         $this->em->persist($submission);
 
         return $submission;
     }
 
-    private function find(string $uuid): ?WizardSubmission
+    private function find(string $uuid): ?Submission
     {
         $this->em->clear();
 
-        return $this->em->find(WizardSubmission::class, $uuid);
+        return $this->em->find(Submission::class, $uuid);
     }
 
     /**

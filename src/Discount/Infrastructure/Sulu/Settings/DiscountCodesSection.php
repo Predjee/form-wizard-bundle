@@ -10,8 +10,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
@@ -78,7 +78,7 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
             'discountCodesEnabled' => $this->settings->settingsFor($form)->isDiscountCodesEnabled(),
@@ -86,7 +86,7 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         return new SettingsSummary('yiggle_hive.commerce.discount_codes.summary', [
             'enabled' => $this->settings->settingsFor($form)->isDiscountCodesEnabled() ? 'yes' : 'no',
@@ -97,7 +97,7 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
      * A missing flag keeps what is stored.
      */
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $enabled = $payload['discountCodesEnabled'] ?? null;
         if (! \is_bool($enabled)) {
@@ -107,7 +107,7 @@ final readonly class DiscountCodesSection implements SecuredFormSettingsSectionI
         try {
             $this->settings->save($form, $this->settings->settingsFor($form)->withDiscountCodesEnabled($enabled));
         } catch (\InvalidArgumentException $exception) {
-            throw new InvalidWizardDefinition($exception->getMessage(), 0, $exception);
+            throw new InvalidFormDefinition($exception->getMessage(), 0, $exception);
         }
     }
 }

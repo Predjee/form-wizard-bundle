@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
  * @internal
@@ -13,7 +13,7 @@ use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 final readonly class EmailFieldProvider
 {
     public function __construct(
-        private WizardFormRepositoryInterface $repository,
+        private FormRepositoryInterface $repository,
         private RequestStack $requestStack,
     ) {
     }

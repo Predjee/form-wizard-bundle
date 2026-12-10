@@ -10,8 +10,8 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Application\Export\ExportFilterFactory;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -20,7 +20,7 @@ final class ExportFilterFactoryTest extends TestCase
 {
     public function testThePeriodIncludesItsLastDay(): void
     {
-        $filter = $this->factory()->fromQuery(new WizardForm('form'), [
+        $filter = $this->factory()->fromQuery(new Form('form'), [
             'from' => '2027-01-01',
             'to' => '2027-01-31',
         ]);
@@ -31,7 +31,7 @@ final class ExportFilterFactoryTest extends TestCase
 
     public function testStatusesAndAmountsAreRead(): void
     {
-        $filter = $this->factory()->fromQuery(new WizardForm('form'), [
+        $filter = $this->factory()->fromQuery(new Form('form'), [
             'statuses' => ['completed', '', 'awaiting_payment'],
             'minTotal' => '12,50',
             'maxTotal' => 40,
@@ -81,13 +81,13 @@ final class ExportFilterFactoryTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage($message);
 
-        $this->factory()->fromQuery(new WizardForm('form'), $query);
+        $this->factory()->fromQuery(new Form('form'), $query);
     }
 
     private function factory(): ExportFilterFactory
     {
         return new ExportFilterFactory(
-            new ConditionFieldTypes(new WizardFieldTypeRegistry(new ServiceLocator([]))),
+            new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([]))),
             new IdentityTranslator(),
             new CommerceFeature(true),
             $this->createStub(SpreadsheetExportWriterInterface::class),

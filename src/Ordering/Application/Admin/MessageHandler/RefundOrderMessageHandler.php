@@ -13,7 +13,7 @@ use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Refunds from the admin. The caller has checked the payment permission and the access to the form; a repeated
@@ -25,7 +25,7 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
 final readonly class RefundOrderMessageHandler
 {
     public function __construct(
-        private WizardSubmissionRepositoryInterface $submissions,
+        private SubmissionRepositoryInterface $submissions,
         private OrderRepositoryInterface $orders,
         private RefundRepositoryInterface $refunds,
         private OrderRefunds $orderRefunds,

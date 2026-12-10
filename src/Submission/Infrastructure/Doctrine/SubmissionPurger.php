@@ -7,11 +7,11 @@ namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Retention\SubmissionRecordHoldInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
  * Deletes submissions after their retention period or on request, or keeps paid and held ones without answers and
@@ -24,9 +24,9 @@ final readonly class SubmissionPurger
     private const int BATCH = 100;
 
     public function __construct(
-        private WizardSubmissionRepository $submissions,
-        private WizardFormRepositoryInterface $forms,
-        private WizardFileStorageInterface $storage,
+        private SubmissionRepository $submissions,
+        private FormRepositoryInterface $forms,
+        private FileStorageInterface $storage,
         private EntityManagerInterface $em,
         #[Autowire(param: 'yiggle_hive.retention.months')]
         private ?int $defaultMonths = null,
@@ -110,7 +110,7 @@ final readonly class SubmissionPurger
      *
      * @return bool true when deleted, false when kept as a record
      */
-    public function erase(WizardSubmissionInterface $submission): bool
+    public function erase(SubmissionInterface $submission): bool
     {
         if ($this->isHeld($submission)) {
             $this->anonymize($submission);
@@ -122,7 +122,7 @@ final readonly class SubmissionPurger
         return true;
     }
 
-    private function anonymize(WizardSubmissionInterface $submission): void
+    private function anonymize(SubmissionInterface $submission): void
     {
         $this->storage->deleteSubmissionFiles($submission->getUuid());
         $submission->setData([]);
@@ -130,7 +130,7 @@ final readonly class SubmissionPurger
         $submission->setInternalNote(null);
     }
 
-    private function isHeld(WizardSubmissionInterface $submission): bool
+    private function isHeld(SubmissionInterface $submission): bool
     {
         foreach ($this->holds as $hold) {
             if ($hold->holds($submission)) {

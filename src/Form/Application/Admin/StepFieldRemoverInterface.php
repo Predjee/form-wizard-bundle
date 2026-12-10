@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Admin;
 
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
  * Deletes a step field the editor removed. Step fields are not orphan-removed because the builder may move them
@@ -14,5 +14,5 @@ use Yiggle\Hive\Form\Domain\Model\WizardStepField;
  */
 interface StepFieldRemoverInterface
 {
-    public function remove(WizardStepField $stepField): void;
+    public function remove(StepField $stepField): void;
 }

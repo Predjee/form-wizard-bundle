@@ -10,7 +10,7 @@ use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Tests\Support\Discount\InMemoryDiscountCodes;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
@@ -19,7 +19,7 @@ final class DiscountResolverTest extends TestCase
 {
     private DiscountResolver $resolver;
 
-    private WizardForm $form;
+    private Form $form;
 
     private InMemoryFormPaymentSettings $paymentSettings;
 
@@ -31,7 +31,7 @@ final class DiscountResolverTest extends TestCase
             new DiscountCode()->setCode('EXPIRED')->setValue(10)->setValidUntil(new \DateTimeImmutable('2026-05-31')),
         ), new MockClock('2026-06-01 12:00:00'), $this->paymentSettings);
 
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
         $this->paymentSettings->save($this->form, new PaymentSettings(discountCodesEnabled: true));
     }
 

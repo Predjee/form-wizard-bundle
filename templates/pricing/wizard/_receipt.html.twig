@@ -3,6 +3,6 @@
 {% include '@YiggleHive/pricing/order_summary/_order_summary.html.twig' with {
     receipt: receipt,
     compact: compact|default(false),
-    locale: wizard ? form_wizard_locale(wizard) : null,
-    notices: wizard ? form_wizard_order_notices(wizard, receipt) : [],
+    locale: wizard ? hive_form_locale(wizard) : null,
+    notices: wizard ? hive_order_notices(wizard, receipt) : [],
 } only %}

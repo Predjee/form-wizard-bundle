@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Submission;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityCounterInterface;
 
 final class InMemoryCapacityCounter implements CapacityCounterInterface
@@ -42,7 +42,7 @@ final class InMemoryCapacityCounter implements CapacityCounterInterface
     }
 
     #[\Override]
-    public function exclusively(WizardFormInterface $form, callable $operation): mixed
+    public function exclusively(FormInterface $form, callable $operation): mixed
     {
         ++$this->exclusiveRuns;
 

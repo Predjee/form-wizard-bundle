@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application;
 
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\ItemizedPriceFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PriceItem;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 use Yiggle\Hive\Shared\Domain\Types;
@@ -28,12 +28,12 @@ final readonly class FieldPriceLines
     private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
 
     public function __construct(
-        private WizardFieldTypeRegistryInterface $registry,
+        private FieldTypeRegistryInterface $registry,
         private LineVat $vat,
     ) {
     }
 
-    public function add(WizardStepField $stepField, mixed $value, ReceiptLines $receipt, TaxBuyer $buyer): void
+    public function add(StepField $stepField, mixed $value, ReceiptLines $receipt, TaxBuyer $buyer): void
     {
         $field = $stepField->getField();
         $name = $field->getName();
@@ -163,7 +163,7 @@ final readonly class FieldPriceLines
     /**
      * @param Config $config
      */
-    private function addBasePrice(WizardStepField $stepField, array $config, string $fallback, ReceiptLines $receipt, TaxBuyer $buyer, ?PriceGroup $group = null): void
+    private function addBasePrice(StepField $stepField, array $config, string $fallback, ReceiptLines $receipt, TaxBuyer $buyer, ?PriceGroup $group = null): void
     {
         $baseCents = $this->eurosToCents($stepField->getBasePrice());
         if ($baseCents <= 0) {

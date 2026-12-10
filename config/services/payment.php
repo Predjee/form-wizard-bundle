@@ -13,18 +13,18 @@ use Yiggle\Hive\Payment\Application\AsPaymentProvider;
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
+use Yiggle\Hive\Payment\Application\PaymentInitiator;
+use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistry;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
-use Yiggle\Hive\Payment\Application\WizardPaymentInitiator;
-use Yiggle\Hive\Payment\Application\WizardPaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Doctrine\FormPaymentSettingsRepository;
 use Yiggle\Hive\Payment\Infrastructure\Doctrine\SubmissionPaymentRepository;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentController;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\Hive\Payment\Infrastructure\Maker\MakeWizardPaymentProvider;
+use Yiggle\Hive\Payment\Infrastructure\Maker\MakePaymentProvider;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieClientFactory;
 use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentProviderValuesProvider;
@@ -97,7 +97,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
 
     $services->alias(PaymentProviderRegistryInterface::class, PaymentProviderRegistry::class);
     $services->alias(FormPaymentProfileInterface::class, FormPaymentProfile::class);
-    $services->alias(WizardPaymentInitiatorInterface::class, WizardPaymentInitiator::class);
+    $services->alias(PaymentInitiatorInterface::class, PaymentInitiator::class);
     $services->alias(PaymentRetryUrlGeneratorInterface::class, PaymentRetryUrlGenerator::class);
     $services->alias(FormPaymentSettingsRepositoryInterface::class, FormPaymentSettingsRepository::class);
     $services->alias(SubmissionPaymentRepositoryInterface::class, SubmissionPaymentRepository::class);
@@ -145,6 +145,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
-        $providers->set(MakeWizardPaymentProvider::class)->tag('maker.command');
+        $providers->set(MakePaymentProvider::class)->tag('maker.command');
     }
 };

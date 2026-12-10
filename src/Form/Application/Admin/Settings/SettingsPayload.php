@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 
 /**
  * Typed access to the raw admin payload a settings section writes from. A key that is missing or null reads as
@@ -123,14 +123,14 @@ final readonly class SettingsPayload
             return null;
         }
         if ($switch === true && $value === null) {
-            throw InvalidWizardDefinition::forSetting($property, \sprintf('yiggle_hive.form.switch_errors.%s', $property));
+            throw InvalidFormDefinition::forSetting($property, \sprintf('yiggle_hive.form.switch_errors.%s', $property));
         }
 
         return $value;
     }
 
-    private function invalid(string $key): InvalidWizardDefinition
+    private function invalid(string $key): InvalidFormDefinition
     {
-        return new InvalidWizardDefinition(\sprintf('The setting "%s" has a value of the wrong type.', $key));
+        return new InvalidFormDefinition(\sprintf('The setting "%s" has a value of the wrong type.', $key));
     }
 }

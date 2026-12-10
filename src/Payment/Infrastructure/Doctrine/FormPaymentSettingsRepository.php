@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Payment\Infrastructure\Doctrine;
 
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
@@ -28,7 +28,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     }
 
     #[\Override]
-    public function settingsFor(WizardFormInterface $form): PaymentSettings
+    public function settingsFor(FormInterface $form): PaymentSettings
     {
         return $this->entry($form)?->getSettings() ?? new PaymentSettings();
     }
@@ -74,7 +74,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     }
 
     #[\Override]
-    public function save(WizardFormInterface $form, PaymentSettings $settings): void
+    public function save(FormInterface $form, PaymentSettings $settings): void
     {
         $entry = $this->entry($form);
         if ($entry === null) {
@@ -89,7 +89,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
     /**
      * Looks in the unit of work first, so settings saved for a form that is not flushed yet are found.
      */
-    private function entry(WizardFormInterface $form): ?FormPaymentSettings
+    private function entry(FormInterface $form): ?FormPaymentSettings
     {
         $em = $this->getEntityManager();
         foreach ($em->getUnitOfWork()->getScheduledEntityInsertions() as $entity) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Admin;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Keeps a form that was moved to the trash restorable until the trash item is removed.
@@ -13,5 +13,5 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
  */
 interface FormTrashInterface
 {
-    public function store(WizardFormInterface $form): void;
+    public function store(FormInterface $form): void;
 }

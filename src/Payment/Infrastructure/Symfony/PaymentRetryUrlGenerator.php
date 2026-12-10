@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal Mails are sent from a worker without a request, so the host comes from the page the form was filled in on.
@@ -25,7 +25,7 @@ final readonly class PaymentRetryUrlGenerator implements PaymentRetryUrlGenerato
     ) {
     }
 
-    public function generate(WizardSubmissionInterface $submission): ?string
+    public function generate(SubmissionInterface $submission): ?string
     {
         $origin = UrlOrigin::of($submission->getReturnUrl());
         if ($origin === null) {

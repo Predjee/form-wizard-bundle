@@ -7,12 +7,12 @@ namespace Yiggle\Hive\Ordering\Application\Order;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 
 /**
@@ -34,7 +34,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
     }
 
     #[\Override]
-    public function store(WizardSubmissionInterface $submission, WizardReceiptInterface $receipt): void
+    public function store(SubmissionInterface $submission, ReceiptInterface $receipt): void
     {
         if ($receipt->isEmpty()) {
             return;
@@ -56,7 +56,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
     }
 
     #[\Override]
-    public function find(WizardSubmissionInterface $submission): ?WizardReceiptInterface
+    public function find(SubmissionInterface $submission): ?ReceiptInterface
     {
         $order = $this->orders->findBySubmission($submission);
 
@@ -67,7 +67,7 @@ final readonly class OrderBook implements StoredReceiptsInterface
     public function findAll(array $submissions): array
     {
         $orders = $this->ordersOfSubmissions->ordersOf(array_map(
-            static fn (WizardSubmissionInterface $submission): string => $submission->getUuid(),
+            static fn (SubmissionInterface $submission): string => $submission->getUuid(),
             $submissions,
         ));
 

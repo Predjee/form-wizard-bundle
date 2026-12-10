@@ -1,4 +1,4 @@
-{% set locale = form_wizard_locale(wizard) %}
+{% set locale = hive_form_locale(wizard) %}
 <turbo-stream action="update" target="wizard-receipt-container">
     <template>
         {% include '@YiggleHive/pricing/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard } only %}

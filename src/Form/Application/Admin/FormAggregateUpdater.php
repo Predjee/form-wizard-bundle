@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Application\Admin;
+
+use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+
+/**
+ * The admin form editor's save use case: title, structure, then every settings section.
+ * The caller only saves the form.
+ *
+ * @internal
+ */
+final readonly class FormAggregateUpdater
+{
+    public function __construct(
+        private FormStructureSynchronizer $structure,
+        private FormSettingsSections $sections,
+    ) {
+    }
+
+    /**
+     * @param array<string, mixed> $payload the raw request, for the settings sections
+     */
+    public function apply(FormInterface $form, FormAggregateInput $input, array $payload = []): void
+    {
+        $form->setTitle($input->title);
+
+        if ($input->steps !== null) {
+            $this->structure->sync($form, array_values($input->steps));
+        }
+
+        $this->sections->write($form, $payload);
+    }
+}

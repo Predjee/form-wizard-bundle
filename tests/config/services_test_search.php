@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Sulu\Bundle\ActivityBundle\Application\Collector\DomainEventCollectorInterface;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormCreatedActivityEvent;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormModifiedActivityEvent;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormCreatedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormModifiedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRemovedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRestoredActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
 use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
@@ -38,10 +38,10 @@ return static function (ContainerConfigurator $container): void {
     $listener = $services->set(AdminFormIndexListener::class)
         ->arg('$messageBus', service('sulu_message_bus'));
     foreach ([
-        WizardFormCreatedActivityEvent::class,
-        WizardFormModifiedActivityEvent::class,
-        WizardFormRemovedActivityEvent::class,
-        WizardFormRestoredActivityEvent::class,
+        FormCreatedActivityEvent::class,
+        FormModifiedActivityEvent::class,
+        FormRemovedActivityEvent::class,
+        FormRestoredActivityEvent::class,
     ] as $event) {
         $listener->tag('kernel.event_listener', [
             'event' => $event,

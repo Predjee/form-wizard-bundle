@@ -7,17 +7,17 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Availability;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
 use Yiggle\Hive\Tests\Support\Submission\InMemoryReservations;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
@@ -26,16 +26,16 @@ final class SubmissionReservationsTest extends TestCase
 {
     private const string NOW = '2026-06-01 12:00:00';
 
-    private WizardForm $form;
+    private Form $form;
 
     private InMemoryReservations $reservations;
 
     protected function setUp(): void
     {
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
         $this->form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));
-        $step = new WizardStep('step');
-        $field = new WizardField('size');
+        $step = new Step('step');
+        $field = new Field('size');
         $field->setName('size');
         $field->setType('choice_with_price');
         $field->setConfig([
@@ -49,7 +49,7 @@ final class SubmissionReservationsTest extends TestCase
             ]],
         ]);
         $this->form->addStep($step);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
         $this->reservations = new InMemoryReservations();
     }
 
@@ -128,8 +128,8 @@ final class SubmissionReservationsTest extends TestCase
         return new SubmissionReservations(new CapacityService(new InMemoryCapacityCounter(), 30, $clock), $this->reservations, $availabilities, $clock);
     }
 
-    private function submission(SubmissionStatus $status): WizardSubmission
+    private function submission(SubmissionStatus $status): Submission
     {
-        return new WizardSubmission('sub')->setForm($this->form)->setStatus($status);
+        return new Submission('sub')->setForm($this->form)->setStatus($status);
     }
 }

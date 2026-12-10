@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Ordering\Domain\Repository;
 
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal
@@ -18,7 +18,7 @@ interface RefundRepositoryInterface
      */
     public function forOrder(Order $order): array;
 
-    public function hasRefunded(WizardSubmissionInterface $submission): bool;
+    public function hasRefunded(SubmissionInterface $submission): bool;
 
     /**
      * Returns the order's refund with this idempotency key, or stores the one `$create` builds. Both run while the

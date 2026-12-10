@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Admin;
 
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Read queries behind the submissions views in the admin.
@@ -16,7 +16,7 @@ interface SubmissionAdminQueryInterface
     /**
      * Newest first. The search matches the reference or any answer, e.g. an email address or a name.
      *
-     * @return array{items: list<WizardSubmissionInterface>, total: int}
+     * @return array{items: list<SubmissionInterface>, total: int}
      */
     public function findPageForForm(string $formUuid, int $page, int $limit, ?string $search, SubmissionListFilter $filter = new SubmissionListFilter()): array;
 

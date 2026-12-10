@@ -10,9 +10,9 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /** @internal */
 final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
@@ -29,10 +29,10 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
         return $conditions->match === 'all' ? ! \in_array(false, $matches, true) : \in_array(true, $matches, true);
     }
 
-    public function visibleFields(WizardFormInterface $wizard, array $submittedData): VisibilityMap
+    public function visibleFields(FormInterface $wizard, array $submittedData): VisibilityMap
     {
         $steps = iterator_to_array($wizard->getSteps(), false);
-        usort($steps, static fn (WizardStep $a, WizardStep $b): int => $a->getPosition() <=> $b->getPosition());
+        usort($steps, static fn (Step $a, Step $b): int => $a->getPosition() <=> $b->getPosition());
         $visibility = [];
         $stepVisibility = [];
         $visibleAnswers = [];
@@ -41,7 +41,7 @@ final readonly class ConditionEvaluator implements ConditionEvaluatorInterface
             $stepVisible = $step->getConditions() === null || $this->isSatisfied($step->getConditions(), $visibleAnswers);
             $stepVisibility[$stepUuid] = $stepVisible;
             $fields = $step->getStepFields();
-            usort($fields, static fn (WizardStepField $a, WizardStepField $b): int => $a->getPosition() <=> $b->getPosition());
+            usort($fields, static fn (StepField $a, StepField $b): int => $a->getPosition() <=> $b->getPosition());
             foreach ($fields as $stepField) {
                 $name = $stepField->getField()->getName();
                 $conditions = $stepField->getConditions();

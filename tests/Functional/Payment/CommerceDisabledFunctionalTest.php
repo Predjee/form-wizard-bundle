@@ -7,13 +7,13 @@ namespace Yiggle\Hive\Tests\Functional\Payment;
 use Symfony\Component\Routing\RouterInterface;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistry;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
-use Yiggle\Hive\Payment\Application\WizardPaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -22,8 +22,8 @@ use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\CommerceDisabledTestKernel;
 
@@ -33,7 +33,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
     {
         $container = self::getContainer();
 
-        foreach ([PaymentProviderRegistry::class, PaymentStatusProcessor::class, PriceCalculator::class, WizardPaymentInitiatorInterface::class, FakePaymentProvider::class] as $id) {
+        foreach ([PaymentProviderRegistry::class, PaymentStatusProcessor::class, PriceCalculator::class, PaymentInitiatorInterface::class, FakePaymentProvider::class] as $id) {
             self::assertFalse($container->has($id), $id . ' should not be registered');
         }
         self::assertInstanceOf(NullPriceCalculator::class, $container->get(PriceCalculatorInterface::class));
@@ -64,7 +64,7 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
             'wizard_flow[only][tshirt]' => '1',
         ]));
 
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertSame(SubmissionStatus::Completed, $submissions[0]->getStatus());
         self::assertSame(0, $submissions[0]->getTotalAmountCents());
@@ -80,12 +80,12 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
     private function paidWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('priced');
+        $wizard = new Form('priced');
         $wizard->setTitle('Priced');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online)));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
-        $step = new WizardStep('only');
+        $step = new Step('only');
         $step->setTitle('Only');
         $wizard->addStep($step);
 
@@ -97,12 +97,12 @@ final class CommerceDisabledFunctionalTest extends FunctionalTestCase
                     'price' => '12.50',
                 ]],
         ] as $name => [$type, $config]) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setLabel(ucfirst($name));
             $field->setType($type);
             $field->setConfig($config);
-            $link = new WizardStepField($step, $field);
+            $link = new StepField($step, $field);
             $link->setPosition($position++);
             $step->addStepField($link);
             $this->em->persist($field);

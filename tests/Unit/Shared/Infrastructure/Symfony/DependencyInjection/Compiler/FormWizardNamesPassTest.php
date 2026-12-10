@@ -11,7 +11,7 @@ use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\FormWizardNamesPass;
 
 /**
- * Service ids, parameters and tags from before the rename to Yiggle Hive keep working until 2.0.
+ * Service ids, parameters and tags from before the rename to Yiggle Hive keep working until 1.0.
  */
 final class FormWizardNamesPassTest extends TestCase
 {
@@ -61,7 +61,7 @@ final class FormWizardNamesPassTest extends TestCase
             ]],
         ], $container->findTaggedServiceIds('yiggle_hive.field_type_handler'));
         self::assertSame([
-            'Since yiggle/hive-bundle 0.6: The "yiggle_form_wizard.field_type_handler" service tag is deprecated, use "yiggle_hive.field_type_handler" instead; it will be removed in 2.0.',
+            'Since yiggle/hive-bundle 0.6: The "yiggle_form_wizard.field_type_handler" service tag is deprecated, use "yiggle_hive.field_type_handler" instead; it will be removed in 1.0.',
         ], $deprecations);
         self::assertSame(['yiggle_form_wizard.field_type_handler'], $container->getParameter(SetupCheckParameters::DEPRECATED_NAMES));
     }

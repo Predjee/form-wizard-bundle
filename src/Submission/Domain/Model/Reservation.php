@@ -42,9 +42,9 @@ class Reservation
     private ?\DateTimeImmutable $releasedAt;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: WizardSubmissionInterface::class)]
+        #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private WizardSubmissionInterface $submission,
+        private SubmissionInterface $submission,
         ItemReference $item,
         int $quantity,
         \DateTimeImmutable $until,
@@ -61,7 +61,7 @@ class Reservation
         return $this->id;
     }
 
-    public function getSubmission(): WizardSubmissionInterface
+    public function getSubmission(): SubmissionInterface
     {
         return $this->submission;
     }

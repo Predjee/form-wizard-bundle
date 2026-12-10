@@ -5,27 +5,27 @@
 
 | `@api` type | Role |
 |-------------|------|
-| `Form\Domain\Model\BaseWizardForm`, `Submission\Domain\Model\BaseWizardSubmission` | Base classes your entities extend. |
-| `Form\Domain\Model\WizardFormFactoryInterface`, `Submission\Domain\Model\WizardSubmissionFactoryInterface` | Create instances of the configured class. |
+| `Form\Domain\Model\BaseForm`, `Submission\Domain\Model\BaseSubmission` | Base classes your entities extend. |
+| `Form\Domain\Model\FormFactoryInterface`, `Submission\Domain\Model\SubmissionFactoryInterface` | Create instances of the configured class. |
 | `Form\Application\Admin\Settings\FormSettingsSectionInterface` | A section of your own on a form settings tab: fields, availability and storage (autoconfigured). |
-| `Form\Application\Admin\WizardFormListColumnInterface`, `Submission\Application\Admin\SubmissionListColumnInterface` | Add values to the admin lists (autoconfigured). |
+| `Form\Application\Admin\FormListColumnInterface`, `Submission\Application\Admin\SubmissionListColumnInterface` | Add values to the admin lists (autoconfigured). |
 
 ## Replace the entity
 
-The bundle ships default form and submission entities. To store your own data, **extend `BaseWizardForm` or
-`BaseWizardSubmission`; do not implement `WizardFormInterface` or `WizardSubmissionInterface` yourself**. The base classes carry the
+The bundle ships default form and submission entities. To store your own data, **extend `BaseForm` or
+`BaseSubmission`; do not implement `FormInterface` or `SubmissionInterface` yourself**. The base classes carry the
 mapping, invariants and relations the bundle relies on.
 
 ```php
-// src/Entity/WizardForm.php
+// src/Entity/Form.php
 namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Form\Domain\Model\BaseWizardForm;
+use Yiggle\Hive\Form\Domain\Model\BaseForm;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'hive_forms')] // keep the bundle table, add your columns to it
-class WizardForm extends BaseWizardForm
+class Form extends BaseForm
 {
     #[ORM\Column(name: 'cost_center', length: 32, nullable: true)]
     private ?string $costCenter = null;
@@ -35,21 +35,21 @@ class WizardForm extends BaseWizardForm
 }
 ```
 
-Submissions work the same way with `Submission\Domain\Model\BaseWizardSubmission` and table `hive_submission`.
+Submissions work the same way with `Submission\Domain\Model\BaseSubmission` and table `hive_submission`.
 
 ```yaml
 # config/packages/yiggle_hive.yaml
 yiggle_hive:
     objects:
         form:
-            model: App\Entity\WizardForm
+            model: App\Entity\Form
         submission:
-            model: App\Entity\WizardSubmission
+            model: App\Entity\Submission
 ```
 
-- The bundle resolves `WizardFormInterface` / `WizardSubmissionInterface` to your class for Doctrine and unmaps
+- The bundle resolves `FormInterface` / `SubmissionInterface` to your class for Doctrine and unmaps
   its own default entity, so only your class maps the table. Generate a migration for your columns.
-- Create instances through `WizardFormFactoryInterface` / `WizardSubmissionFactoryInterface`, never with `new`
+- Create instances through `FormFactoryInterface` / `SubmissionFactoryInterface`, never with `new`
   on the bundle classes. Type-hint the interfaces; check `instanceof` your class where you need your fields.
 - `objects.{form,submission}.repository` takes a service id implementing the repository interface, if you need
   your own queries. Extend the bundle repository rather than rewriting it.
@@ -100,14 +100,14 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
         $section->text('costCenter', 'app.cost_center.code')->colspan(6);
     }
 
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
-        return ['costCenter' => $form instanceof WizardForm ? $form->getCostCenter() : null];
+        return ['costCenter' => $form instanceof Form ? $form->getCostCenter() : null];
     }
 
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
-        if ($form instanceof WizardForm && \array_key_exists('costCenter', $payload)) {
+        if ($form instanceof Form && \array_key_exists('costCenter', $payload)) {
             $form->setCostCenter(\is_string($payload['costCenter']) && $payload['costCenter'] !== '' ? $payload['costCenter'] : null);
         }
     }
@@ -131,7 +131,7 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
   Sulu field type. Each field takes `colspan()`, `required()`, `help()`, `visibleWhen('aSwitch')`,
   `visibleIf('jexl condition')`, `choices([...])`, `choicesFrom(ServiceWithGetValues::class)` and `param()`.
 - **`read()`** returns values merged into the form resource; **`write()`** takes them from the raw payload, keeps the
-  stored value for a missing key, and the caller flushes. Throw `InvalidWizardDefinition` for a readable 422. Pass
+  stored value for a missing key, and the caller flushes. Throw `InvalidFormDefinition` for a readable 422. Pass
   `stepId` and `fieldId` (and `row` for a field inside a repeatable group) when the problem belongs to one part of the
   form: the 422 then carries a `location` and the visual builder links the message to that step or field.
 
@@ -141,9 +141,9 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
 say. Write the message in ICU format in plain words, without technical terms:
 
 ```php
-public function summary(WizardFormInterface $form): ?SettingsSummary
+public function summary(FormInterface $form): ?SettingsSummary
 {
-    $code = $form instanceof WizardForm ? $form->getCostCenter() : null;
+    $code = $form instanceof Form ? $form->getCostCenter() : null;
 
     return new SettingsSummary('app.cost_center.summary', [
         'booked' => $code === null ? 'no' : 'yes',
@@ -186,7 +186,7 @@ answers those keys before Sulu's XML loader. The bundle tests run this setup in
 
 ## Own columns in the admin lists
 
-Add values to the forms list with a `Form\Application\Admin\WizardFormListColumnInterface` service and to the
+Add values to the forms list with a `Form\Application\Admin\FormListColumnInterface` service and to the
 submissions list response with a `Submission\Application\Admin\SubmissionListColumnInterface` service (both
 autoconfigured). The submissions hook gets a whole page at once, so it can load its data in one query; it returns the
 fields per submission uuid. The *Submissions* tab is an inbox, not a table, so those fields arrive in the response of
@@ -227,11 +227,11 @@ service implementing `AdminListInterface` or `AdminFormInterface` (`Form\Applica
 extend one the same way. Host list or form XML with a bundle key is not read: the bundle's loaders answer first.
 
 ```php
-final readonly class CostCenterListColumn implements WizardFormListColumnInterface
+final readonly class CostCenterListColumn implements FormListColumnInterface
 {
-    public function columns(WizardFormInterface $form): array
+    public function columns(FormInterface $form): array
     {
-        return ['costCenter' => $form instanceof WizardForm ? $form->getCostCenter() : null];
+        return ['costCenter' => $form instanceof Form ? $form->getCostCenter() : null];
     }
 }
 ```

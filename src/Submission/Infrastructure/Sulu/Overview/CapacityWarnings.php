@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Overview;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
@@ -23,7 +23,7 @@ final readonly class CapacityWarnings implements FormOverviewWarningsInterface
     }
 
     #[\Override]
-    public function warnings(WizardFormInterface $form): array
+    public function warnings(FormInterface $form): array
     {
         $places = $this->capacity->places($form);
         if ($places['max'] === null || $places['taken'] < $places['max']) {

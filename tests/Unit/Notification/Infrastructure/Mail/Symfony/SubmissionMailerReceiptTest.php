@@ -13,20 +13,20 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailContextProvider;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
@@ -46,9 +46,9 @@ final class SubmissionMailerReceiptTest extends TestCase
         });
 
         $calculator = $this->createStub(PriceCalculatorInterface::class);
-        $calculator->method('getReceipt')->willReturn(new WizardReceipt([new ReceiptLine('Fee', 1000)], 1000));
+        $calculator->method('getReceipt')->willReturn(new Receipt([new ReceiptLine('Fee', 1000)], 1000));
 
-        $wizard = new WizardForm('form');
+        $wizard = new Form('form');
         $wizard->setTitle('Registration');
         $paymentSettings = InMemoryFormPaymentSettings::with($wizard, new PaymentSettings(PaymentMode::Online, fixedAmount: '10.00'));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
@@ -58,7 +58,7 @@ final class SubmissionMailerReceiptTest extends TestCase
             'email' => 'office@example.test',
         ]]));
 
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getData')->willReturn([]);
         $submission->method('getUuid')->willReturn('ref-1');
         $submission->method('getCurrency')->willReturn('EUR');
@@ -89,7 +89,7 @@ final class SubmissionMailerReceiptTest extends TestCase
             $sent[] = $message;
         });
 
-        $wizard = new WizardForm('form');
+        $wizard = new Form('form');
         $wizard->setTitle('Registration');
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withSubject('Thanks {{first_name}} ({{referentie}})'));
@@ -98,14 +98,14 @@ final class SubmissionMailerReceiptTest extends TestCase
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
-        $field = new WizardField('first-name');
+        $field = new Field('first-name');
         $field->setName('first_name');
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
 
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'first_name' => '<b>Ann</b>',
@@ -116,7 +116,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $submission->method('getCreatedAt')->willReturn(new \DateTimeImmutable('2026-10-30'));
 
         $calculator = $this->createStub(PriceCalculatorInterface::class);
-        $calculator->method('getReceipt')->willReturn(new WizardReceipt([], 0));
+        $calculator->method('getReceipt')->willReturn(new Receipt([], 0));
 
         self::submissionMailer($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
             ->sendSubmissionMails($wizard, $submission);
@@ -135,7 +135,7 @@ final class SubmissionMailerReceiptTest extends TestCase
             $sent[] = $message;
         });
 
-        $wizard = new WizardForm('form');
+        $wizard = new Form('form');
         $wizard->setTitle('Registration');
         $wizard->setMailSettings($wizard->getMailSettings()->withSubject('New registration'));
         $wizard->setMailSettings($wizard->getMailSettings()->withCustomerSubject($customerSubject));
@@ -144,14 +144,14 @@ final class SubmissionMailerReceiptTest extends TestCase
             'type' => 'receiver',
             'email' => 'office@example.test',
         ]]));
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
-        $field = new WizardField('email-field');
+        $field = new Field('email-field');
         $field->setName('email');
         $field->setType('email');
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
 
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'email' => 'ann@example.test',
@@ -160,7 +160,7 @@ final class SubmissionMailerReceiptTest extends TestCase
         $submission->method('getCurrency')->willReturn('EUR');
 
         $calculator = $this->createStub(PriceCalculatorInterface::class);
-        $calculator->method('getReceipt')->willReturn(new WizardReceipt([], 0));
+        $calculator->method('getReceipt')->willReturn(new Receipt([], 0));
 
         self::submissionMailer($mailer, new FieldValueMapper(), $this->createStub(TranslatorInterface::class), 'noreply@example.test', 'Forms', new ConditionEvaluator(), $calculator)
             ->sendSubmissionMails($wizard, $submission);

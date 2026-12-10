@@ -9,7 +9,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
  * @internal
@@ -18,7 +18,7 @@ use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
 final class PurgeUploadsCommand extends Command
 {
     public function __construct(
-        private readonly WizardFileStorageInterface $storage,
+        private readonly FileStorageInterface $storage,
     ) {
         parent::__construct();
     }

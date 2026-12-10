@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Infrastructure\Security;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\Hive\Shared\Application\Url\WizardQuery;
+use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 
 /**
@@ -67,8 +67,8 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
         $url = $returnUrl
             . (str_contains($returnUrl, '?') ? '&' : '?')
             . http_build_query([
-                WizardQuery::SUBMISSION => $submissionUuid,
-                WizardQuery::WIZARD_ID => $wizardId,
+                SubmissionFlowQuery::SUBMISSION => $submissionUuid,
+                SubmissionFlowQuery::WIZARD_ID => $wizardId,
             ]);
 
         return $this->uriSigner->sign($url, new \DateInterval('PT24H'));
@@ -78,7 +78,7 @@ final readonly class ReturnUrlService implements ReturnUrlServiceInterface
     {
         parse_str((string) parse_url($uri, \PHP_URL_QUERY), $query);
 
-        return isset($query[WizardQuery::EXPIRATION])
+        return isset($query[SubmissionFlowQuery::EXPIRATION])
             && $this->isSameHostAbsoluteUrl($uri, $host)
             && $this->uriSigner->check($uri);
     }

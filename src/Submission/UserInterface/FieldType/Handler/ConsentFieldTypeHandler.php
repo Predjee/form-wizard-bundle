@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
@@ -19,8 +19,8 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
  *
  * @internal
  */
-#[AsWizardFieldType(self::KEY)]
-final class ConsentFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
+#[AsFieldType(self::KEY)]
+final class ConsentFieldTypeHandler extends AbstractFieldTypeHandler implements FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::CONSENT;
 

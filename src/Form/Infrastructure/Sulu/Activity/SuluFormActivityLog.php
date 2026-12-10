@@ -25,10 +25,10 @@ final readonly class SuluFormActivityLog implements FormActivityLogInterface
     public function record(FormActivity $activity): void
     {
         $this->events->collect(match ($activity->type) {
-            FormActivityType::Created => new WizardFormCreatedActivityEvent($activity->formUuid, $activity->formTitle, $activity->payload),
-            FormActivityType::Modified => new WizardFormModifiedActivityEvent($activity->formUuid, $activity->formTitle, $activity->payload),
-            FormActivityType::Removed => new WizardFormRemovedActivityEvent($activity->formUuid, $activity->formTitle),
-            FormActivityType::Restored => new WizardFormRestoredActivityEvent($activity->formUuid, $activity->formTitle),
+            FormActivityType::Created => new FormCreatedActivityEvent($activity->formUuid, $activity->formTitle, $activity->payload),
+            FormActivityType::Modified => new FormModifiedActivityEvent($activity->formUuid, $activity->formTitle, $activity->payload),
+            FormActivityType::Removed => new FormRemovedActivityEvent($activity->formUuid, $activity->formTitle),
+            FormActivityType::Restored => new FormRestoredActivityEvent($activity->formUuid, $activity->formTitle),
         });
     }
 }

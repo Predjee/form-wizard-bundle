@@ -11,9 +11,9 @@ use Yiggle\Hive\Discount\Application\DiscountUsageRecorder;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Discount\InMemoryDiscountCodes;
 
 final class DiscountUsageRecorderTest extends TestCase
@@ -80,12 +80,12 @@ final class DiscountUsageRecorderTest extends TestCase
     /**
      * @param array<string, mixed> $data
      */
-    private function event(array $data): WizardSubmissionCompletedEvent
+    private function event(array $data): SubmissionCompletedEvent
     {
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getData')->willReturn($data);
         $submission->method('getUuid')->willReturn('submission-1');
 
-        return new WizardSubmissionCompletedEvent(new WizardForm('form'), $submission);
+        return new SubmissionCompletedEvent(new Form('form'), $submission);
     }
 }

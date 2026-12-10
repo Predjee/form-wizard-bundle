@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Shared\Domain\Money\Money;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 
 /**
@@ -61,9 +61,9 @@ class Order
      * @internal orders are placed by the bundle together with their submission
      */
     public function __construct(
-        #[ORM\OneToOne(targetEntity: WizardSubmissionInterface::class)]
+        #[ORM\OneToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', unique: true, nullable: false, onDelete: 'CASCADE')]
-        private WizardSubmissionInterface $submission,
+        private SubmissionInterface $submission,
         string $currency,
         array $lines,
         #[ORM\Column(name: 'placed_at', type: 'datetime_immutable')]
@@ -91,7 +91,7 @@ class Order
         return $this->id;
     }
 
-    public function getSubmission(): WizardSubmissionInterface
+    public function getSubmission(): SubmissionInterface
     {
         return $this->submission;
     }

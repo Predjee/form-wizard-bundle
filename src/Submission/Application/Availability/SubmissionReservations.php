@@ -7,12 +7,12 @@ namespace Yiggle\Hive\Submission\Application\Availability;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 
 /**
@@ -45,7 +45,7 @@ final readonly class SubmissionReservations
      * @param array<string, mixed> $answers
      * @throws CapacityExceeded
      */
-    public function place(WizardFormInterface $form, WizardSubmissionInterface $submission, array $answers): void
+    public function place(FormInterface $form, SubmissionInterface $submission, array $answers): void
     {
         $this->hold($form, $submission, $answers);
         if ($submission->getStatus() === SubmissionStatus::Completed) {
@@ -59,7 +59,7 @@ final readonly class SubmissionReservations
      * @param array<string, mixed> $answers
      * @throws CapacityExceeded
      */
-    public function hold(WizardFormInterface $form, WizardSubmissionInterface $submission, array $answers): void
+    public function hold(FormInterface $form, SubmissionInterface $submission, array $answers): void
     {
         $until = \DateTimeImmutable::createFromInterface($this->clock->now())
             ->modify(\sprintf('+%d minutes', $this->capacity->reservationMinutes()));
@@ -73,14 +73,14 @@ final readonly class SubmissionReservations
         }
     }
 
-    public function confirm(WizardSubmissionInterface $submission): void
+    public function confirm(SubmissionInterface $submission): void
     {
         foreach ($this->availabilities as $availability) {
             $availability->confirm($submission->getUuid());
         }
     }
 
-    public function release(WizardSubmissionInterface $submission): void
+    public function release(SubmissionInterface $submission): void
     {
         foreach ($this->availabilities as $availability) {
             $availability->release($submission->getUuid());
@@ -91,7 +91,7 @@ final readonly class SubmissionReservations
      * How many places the submission holds and can give back: the largest quantity of one of its items, so a
      * registration that takes a place on the form and on an option counts once.
      */
-    public function heldPlaces(WizardSubmissionInterface $submission): int
+    public function heldPlaces(SubmissionInterface $submission): int
     {
         $now = \DateTimeImmutable::createFromInterface($this->clock->now());
         $places = 0;
@@ -110,7 +110,7 @@ final readonly class SubmissionReservations
      * @param array<string, mixed> $answers
      * @return array<string, int>
      */
-    private function quantities(WizardFormInterface $form, WizardSubmissionInterface $submission, array $answers): array
+    private function quantities(FormInterface $form, SubmissionInterface $submission, array $answers): array
     {
         $quantities = [];
         foreach ($this->capacity->items($form, $answers) as $item) {

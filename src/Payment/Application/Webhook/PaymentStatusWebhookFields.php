@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Payment\Application\Webhook;
 
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookSubmissionFieldsInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * `submission.paymentStatus`: status of the latest payment, null when none was started.
@@ -21,7 +21,7 @@ final readonly class PaymentStatusWebhookFields implements WebhookSubmissionFiel
     }
 
     #[\Override]
-    public function fields(WizardSubmissionInterface $submission): array
+    public function fields(SubmissionInterface $submission): array
     {
         return [
             'paymentStatus' => $this->payments->latestOf($submission)?->getStatus()->value,

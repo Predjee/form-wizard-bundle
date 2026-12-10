@@ -17,7 +17,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * @internal Sends a submission's confirmation again from the submissions list (EDIT on submissions).
@@ -25,7 +25,7 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
 final class ConfirmationResendAdminController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardSubmissionRepositoryInterface $submissions,
+        private readonly SubmissionRepositoryInterface $submissions,
         private readonly ConfirmationResender $resender,
         private readonly TranslatorInterface $translator,
         private readonly FormAccessInterface $formAccess,

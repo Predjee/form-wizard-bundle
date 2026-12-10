@@ -7,25 +7,25 @@ namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
-use Yiggle\Hive\Submission\UserInterface\Form\Type\WizardRepeatableGroupType;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\RepeatableGroupType;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
+#[AsFieldType(self::KEY)]
+final class RepeatableGroupFieldTypeHandler extends AbstractFieldTypeHandler implements FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::REPEATABLE_GROUP;
 
     public function __construct(
-        private readonly WizardFieldTypeRegistry $registry,
+        private readonly FieldTypeRegistry $registry,
         private readonly TranslatorInterface $translator,
         #[Autowire(param: 'yiggle_hive.limits.max_repeatable_rows')]
         private readonly int $maxRepeatableRows,
@@ -41,7 +41,7 @@ final class RepeatableGroupFieldTypeHandler extends AbstractWizardFieldTypeHandl
     #[\Override]
     public function getSymfonyType(): string
     {
-        return WizardRepeatableGroupType::class;
+        return RepeatableGroupType::class;
     }
 
     #[\Override]

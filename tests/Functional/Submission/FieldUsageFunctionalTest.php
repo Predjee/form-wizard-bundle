@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -36,8 +36,8 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
     public function testItReportsSubmissionCountsPerFieldAndTheWebhooks(): void
     {
         $id = $this->create();
-        $form = $this->em->getRepository(WizardForm::class)->find($id);
-        self::assertInstanceOf(WizardForm::class, $form);
+        $form = $this->em->getRepository(Form::class)->find($id);
+        self::assertInstanceOf(Form::class, $form);
         $form->setWebhooks([new Webhook('hook', 'https://example.test/hook', WebhookEvent::cases(), 'secret')]);
         $this->submission($form, self::ANSWERS);
         $this->submission($form, [
@@ -75,8 +75,8 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
     public function testItCountsTheOrdersThatKeepTheirPrices(): void
     {
         $id = $this->create();
-        $form = $this->em->getRepository(WizardForm::class)->find($id);
-        self::assertInstanceOf(WizardForm::class, $form);
+        $form = $this->em->getRepository(Form::class)->find($id);
+        self::assertInstanceOf(Form::class, $form);
         $this->submission($form, self::ANSWERS);
         $this->em->persist(new Order($this->submission($form, self::ANSWERS), 'EUR', [
             new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1500, true, 1500, 0, 1500),
@@ -102,8 +102,8 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
     public function testRenamingAFieldLeavesStoredAnswersUntouched(): void
     {
         $id = $this->create();
-        $form = $this->em->getRepository(WizardForm::class)->find($id);
-        self::assertInstanceOf(WizardForm::class, $form);
+        $form = $this->em->getRepository(Form::class)->find($id);
+        self::assertInstanceOf(Form::class, $form);
         $submission = $this->submission($form, self::ANSWERS);
         $this->em->flush();
         $submissionId = $submission->getUuid();
@@ -115,8 +115,8 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
 
         $this->em->clear();
-        $stored = $this->em->getRepository(WizardSubmission::class)->find($submissionId);
-        self::assertInstanceOf(WizardSubmission::class, $stored);
+        $stored = $this->em->getRepository(Submission::class)->find($submissionId);
+        self::assertInstanceOf(Submission::class, $stored);
         self::assertSame(self::ANSWERS, $stored->getData());
     }
 
@@ -165,9 +165,9 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
     /**
      * @param array<string, mixed> $answers
      */
-    private function submission(WizardForm $form, array $answers): WizardSubmission
+    private function submission(Form $form, array $answers): Submission
     {
-        $submission = new WizardSubmission();
+        $submission = new Submission();
         $submission->setForm($form);
         $submission->setData($answers);
         $this->em->persist($submission);

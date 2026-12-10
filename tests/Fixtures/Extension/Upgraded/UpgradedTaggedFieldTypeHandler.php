@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Fixtures\Extension\Upgraded;
 
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
 
 /**
  * A host field type registered by hand with the service tag from before the rename to Yiggle Hive.
  */
-final class UpgradedTaggedFieldTypeHandler extends AbstractWizardFieldTypeHandler
+final class UpgradedTaggedFieldTypeHandler extends AbstractFieldTypeHandler
 {
     public const string KEY = 'acme_upgraded_tagged';
 

@@ -16,7 +16,7 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 use Yiggle\Hive\Tests\Support\Discount\InMemoryDiscountCodes;
@@ -24,13 +24,13 @@ use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 
 final class DiscountCodeCheckTest extends TestCase
 {
-    private WizardForm $form;
+    private Form $form;
 
     private DiscountCodeCheck $check;
 
     protected function setUp(): void
     {
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
         $resolver = new DiscountResolver(
             new InMemoryDiscountCodes(new DiscountCode()->setCode('SPRING')->setValue(10)),
             new MockClock('2026-06-01 12:00:00'),

@@ -10,10 +10,10 @@ use Yiggle\Hive\Form\Application\OptionSource\OptionSourceInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
@@ -49,15 +49,15 @@ final class FormTaxCategoriesTest extends TestCase
 
     public function testSourcedOptionsBringTheirOwnCategory(): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('step');
+        $form = new Form('form');
+        $step = new Step('step');
         $form->addStep($step);
-        $field = new WizardField('menu');
+        $field = new Field('menu');
         $field->setType(CoreFieldType::CHOICE_WITH_PRICE);
         $field->setConfig([
             'optionSource' => 'menu',
         ]);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
 
         $source = new class() implements OptionSourceInterface {
             public function label(): string
@@ -91,16 +91,16 @@ final class FormTaxCategoriesTest extends TestCase
     /**
      * @param array<string, mixed> ...$configs
      */
-    private static function form(array ...$configs): WizardForm
+    private static function form(array ...$configs): Form
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('step');
+        $form = new Form('form');
+        $step = new Step('step');
         $form->addStep($step);
         foreach ($configs as $index => $config) {
-            $field = new WizardField('field-' . $index);
+            $field = new Field('field-' . $index);
             $field->setType('number');
             $field->setConfig($config);
-            $step->addStepField(new WizardStepField($step, $field));
+            $step->addStepField(new StepField($step, $field));
         }
 
         return $form;

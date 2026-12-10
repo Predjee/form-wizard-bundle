@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -95,7 +95,7 @@ final class FormRevisionConflictFunctionalTest extends FunctionalTestCase
     private function storedTitle(string $id): string
     {
         $this->em->clear();
-        $form = $this->em->find(WizardForm::class, $id);
+        $form = $this->em->find(Form::class, $id);
         self::assertNotNull($form);
 
         return $form->getTitle();

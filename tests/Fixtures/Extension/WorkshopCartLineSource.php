@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Fixtures\Extension;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
@@ -48,7 +48,7 @@ final class WorkshopCartLineSource implements OrderLineSourceInterface
     }
 
     #[\Override]
-    public function lines(WizardFormInterface $form): array
+    public function lines(FormInterface $form): array
     {
         if ($this->failing) {
             throw new \RuntimeException('The cart is unreachable.');

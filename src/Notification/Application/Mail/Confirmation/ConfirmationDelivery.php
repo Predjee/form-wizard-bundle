@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Confirmation;
 
 use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailLogInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Sends whatever is still missing of a finished submission's admin mail and customer confirmation. Each mail has its
@@ -34,7 +34,7 @@ final readonly class ConfirmationDelivery
     /**
      * @return bool whether the customer confirmation was handled now, false when it was sent or claimed before
      */
-    public function deliver(WizardSubmissionInterface $submission): bool
+    public function deliver(SubmissionInterface $submission): bool
     {
         $this->once($submission, self::ADMIN_TYPE, $this->mailer->sendAdminMail(...));
 
@@ -42,9 +42,9 @@ final readonly class ConfirmationDelivery
     }
 
     /**
-     * @param \Closure(WizardSubmissionInterface): void $send
+     * @param \Closure(SubmissionInterface): void $send
      */
-    private function once(WizardSubmissionInterface $submission, string $type, \Closure $send): bool
+    private function once(SubmissionInterface $submission, string $type, \Closure $send): bool
     {
         if (! $this->log->claim($submission, $type)) {
             return false;

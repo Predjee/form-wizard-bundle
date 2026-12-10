@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Form\Application\Admin\Overview;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
-use Yiggle\Hive\Form\Application\Validation\WizardDefinitionValidator;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * The form's own warnings: draft, nothing to fill in, problems in the steps and a closing date in the past. Mails
@@ -21,13 +21,13 @@ final readonly class FormWarnings implements FormOverviewWarningsInterface
     private const string PREFIX = 'yiggle_hive.form.overview.warnings.';
 
     public function __construct(
-        private WizardDefinitionValidator $validator,
+        private FormDefinitionValidator $validator,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
     #[\Override]
-    public function warnings(WizardFormInterface $form): array
+    public function warnings(FormInterface $form): array
     {
         $warnings = [];
         if (! $form->isPublished()) {

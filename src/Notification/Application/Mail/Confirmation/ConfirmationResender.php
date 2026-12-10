@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Mail\Confirmation;
 
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Sends the confirmation of a finished submission again on request of an admin, right away.
@@ -23,7 +23,7 @@ final readonly class ConfirmationResender
     ) {
     }
 
-    public function resend(WizardSubmissionInterface $submission): ConfirmationResult
+    public function resend(SubmissionInterface $submission): ConfirmationResult
     {
         if ($submission->getStatus() !== SubmissionStatus::Completed) {
             return ConfirmationResult::NotFinished;

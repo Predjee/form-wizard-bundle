@@ -7,10 +7,10 @@ namespace Yiggle\Hive\Notification\Application\Mail\Recipient;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
 use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The customer address is typed in by the visitor: read it from the configured field and
@@ -31,7 +31,7 @@ final readonly class CustomerRecipientResolver
     ) {
     }
 
-    public function address(WizardFormInterface $wizard, WizardSubmissionInterface $submission): ?string
+    public function address(FormInterface $wizard, SubmissionInterface $submission): ?string
     {
         $toFieldKey = $wizard->getMailSettings()->getCustomerEmailToField();
         if (! $toFieldKey) {
@@ -43,7 +43,7 @@ final readonly class CustomerRecipientResolver
         return \is_string($customerEmail) && filter_var($customerEmail, \FILTER_VALIDATE_EMAIL) ? $customerEmail : null;
     }
 
-    public function mayMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool
+    public function mayMail(FormInterface $wizard, SubmissionInterface $submission): bool
     {
         $address = $this->address($wizard, $submission);
         if ($address === null || $this->limiter === null || $this->limiter->attempt('customer_mail', mb_strtolower($address), $this->maxCustomerMails, $this->interval)) {

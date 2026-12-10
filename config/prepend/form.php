@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 return static function (ContainerBuilder $builder): void {
     $builder->prependExtensionConfig('doctrine', [
@@ -21,9 +21,9 @@ return static function (ContainerBuilder $builder): void {
                 ],
             ],
             'resolve_target_entities' => [
-                WizardStep::class => WizardStep::class,
-                WizardField::class => WizardField::class,
-                WizardStepField::class => WizardStepField::class,
+                Step::class => Step::class,
+                Field::class => Field::class,
+                StepField::class => StepField::class,
             ],
         ],
     ]);

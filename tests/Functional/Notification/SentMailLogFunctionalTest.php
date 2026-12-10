@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Notification;
 
 use Symfony\Component\Clock\MockClock;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Doctrine\DoctrineSentMailLog;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Doctrine\DoctrineSentMailQuery;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -21,14 +21,14 @@ final class SentMailLogFunctionalTest extends FunctionalTestCase
 
     private MockClock $clock;
 
-    private WizardSubmission $submission;
+    private Submission $submission;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->clock = new MockClock('2026-12-03 10:00:00');
-        $form = new WizardForm('log-form');
-        $this->submission = new WizardSubmission('log-submission');
+        $form = new Form('log-form');
+        $this->submission = new Submission('log-submission');
         $this->submission->setForm($form);
         $this->em->persist($form);
         $this->em->persist($this->submission);

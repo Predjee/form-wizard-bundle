@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * The person's name in the submissions list, from the answers to the fields used for the first and last name.
@@ -50,7 +50,7 @@ final readonly class PersonNameSubmissionListColumn implements SubmissionListCol
     /**
      * @return list<array{step: string, field: string}> first name before last name
      */
-    private static function nameFields(WizardFormInterface $form): array
+    private static function nameFields(FormInterface $form): array
     {
         $byRole = [];
         foreach ($form->getSteps() as $step) {
@@ -77,7 +77,7 @@ final readonly class PersonNameSubmissionListColumn implements SubmissionListCol
     /**
      * @return list<array{step: string, field: string}> first and last name, else a full name field
      */
-    private static function fieldsByName(WizardFormInterface $form): array
+    private static function fieldsByName(FormInterface $form): array
     {
         $byPart = [];
         foreach ($form->getOrderedSteps() as $step) {

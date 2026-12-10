@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Form\Type;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
@@ -27,7 +27,7 @@ final readonly class FullOptionChoices
     /**
      * @return array<string, list<string>> full option values per field name
      */
-    public function of(WizardStep $step): array
+    public function of(Step $step): array
     {
         return $this->capacity?->fullOptions($step->getForm())[$step->getUuid()] ?? [];
     }

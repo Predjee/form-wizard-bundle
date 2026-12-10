@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\PostRemoveEventArgs;
 use Doctrine\ORM\Events;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
  * Deletes the uploaded files of removed submissions only after the flush succeeded, so a failing delete leaves a
@@ -28,7 +28,7 @@ final class RemoveSubmissionFilesListener
     private array $removed = [];
 
     public function __construct(
-        private readonly WizardFileStorageInterface $files,
+        private readonly FileStorageInterface $files,
     ) {
     }
 
@@ -40,7 +40,7 @@ final class RemoveSubmissionFilesListener
     public function postRemove(PostRemoveEventArgs $args): void
     {
         $submission = $args->getObject();
-        if ($submission instanceof WizardSubmissionInterface) {
+        if ($submission instanceof SubmissionInterface) {
             $this->removed[$submission->getUuid()] = true;
         }
     }

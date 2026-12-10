@@ -10,8 +10,8 @@ use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendConfirmationMailsHandler;
 use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationMailerInterface;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Notification\InMemorySentMailLog;
 
 #[CoversClass(SendConfirmationMailsHandler::class)]
@@ -19,8 +19,8 @@ final class SendConfirmationMailsHandlerTest extends TestCase
 {
     public function testItSendsBothMailsOfTheSubmission(): void
     {
-        $submission = $this->createStub(WizardSubmissionInterface::class);
-        $repository = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
+        $repository = $this->createMock(SubmissionRepositoryInterface::class);
         $repository->expects(self::once())->method('findByUuid')->with('sub-123')->willReturn($submission);
         $mailer = $this->createMock(ConfirmationMailerInterface::class);
         $mailer->expects(self::once())->method('sendAdminMail')->with($submission);
@@ -31,7 +31,7 @@ final class SendConfirmationMailsHandlerTest extends TestCase
 
     public function testItDoesNothingWhenSubmissionIsMissing(): void
     {
-        $repository = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $repository = $this->createStub(SubmissionRepositoryInterface::class);
         $repository->method('findByUuid')->willReturn(null);
         $mailer = $this->createMock(ConfirmationMailerInterface::class);
         $mailer->expects(self::never())->method('sendAdminMail');
@@ -42,8 +42,8 @@ final class SendConfirmationMailsHandlerTest extends TestCase
 
     public function testARedeliveredMessageSendsNothingTwice(): void
     {
-        $repository = $this->createStub(WizardSubmissionRepositoryInterface::class);
-        $repository->method('findByUuid')->willReturn($this->createStub(WizardSubmissionInterface::class));
+        $repository = $this->createStub(SubmissionRepositoryInterface::class);
+        $repository->method('findByUuid')->willReturn($this->createStub(SubmissionInterface::class));
         $mailer = $this->createMock(ConfirmationMailerInterface::class);
         $mailer->expects(self::once())->method('sendAdminMail');
         $mailer->expects(self::once())->method('sendCustomerConfirmation');
@@ -53,7 +53,7 @@ final class SendConfirmationMailsHandlerTest extends TestCase
         $handler(new ProcessSubmission('sub-123'));
     }
 
-    private function handler(WizardSubmissionRepositoryInterface $repository, ConfirmationMailerInterface $mailer): SendConfirmationMailsHandler
+    private function handler(SubmissionRepositoryInterface $repository, ConfirmationMailerInterface $mailer): SendConfirmationMailsHandler
     {
         return new SendConfirmationMailsHandler($repository, new ConfirmationDelivery(new InMemorySentMailLog(), $mailer));
     }

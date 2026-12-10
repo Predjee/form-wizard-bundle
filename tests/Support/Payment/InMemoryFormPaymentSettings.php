@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Payment;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -15,7 +15,7 @@ use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepositoryInterface
 {
     /**
-     * @var \WeakMap<WizardFormInterface, PaymentSettings>
+     * @var \WeakMap<FormInterface, PaymentSettings>
      */
     private \WeakMap $settings;
 
@@ -27,7 +27,7 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepository
     /**
      * Shorthand for tests: stores the settings and returns the repository.
      */
-    public static function with(WizardFormInterface $form, PaymentSettings $settings): self
+    public static function with(FormInterface $form, PaymentSettings $settings): self
     {
         $repository = new self();
         $repository->save($form, $settings);
@@ -36,7 +36,7 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepository
     }
 
     #[\Override]
-    public function settingsFor(WizardFormInterface $form): PaymentSettings
+    public function settingsFor(FormInterface $form): PaymentSettings
     {
         return $this->settings[$form] ?? new PaymentSettings();
     }
@@ -79,7 +79,7 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepository
     }
 
     #[\Override]
-    public function save(WizardFormInterface $form, PaymentSettings $settings): void
+    public function save(FormInterface $form, PaymentSettings $settings): void
     {
         $this->settings[$form] = $settings;
     }

@@ -8,8 +8,8 @@ use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
@@ -18,8 +18,8 @@ use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class EmailFieldTypeHandler extends AbstractWizardFieldTypeHandler implements PrefillableFieldTypeInterface, FieldTypePresentationInterface
+#[AsFieldType(self::KEY)]
+final class EmailFieldTypeHandler extends AbstractFieldTypeHandler implements PrefillableFieldTypeInterface, FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::EMAIL;
 

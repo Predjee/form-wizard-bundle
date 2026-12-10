@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Admin;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 
 /**
@@ -30,7 +30,7 @@ final readonly class FieldUsage
      *     fields: list<array{id: string, step: string, name: string, submissions: int}>,
      * }
      */
-    public function of(WizardFormInterface $form): array
+    public function of(FormInterface $form): array
     {
         $fields = [];
         foreach ($form->getOrderedSteps() as $step) {

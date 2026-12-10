@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Yiggle\Hive\Form\Infrastructure\Sulu\Content;
+
+use Sulu\Content\Application\ContentResolver\Value\ContentView;
+use Sulu\Content\Application\PropertyResolver\Resolver\PropertyResolverInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+
+/**
+ * @internal
+ */
+final readonly class FormSelectionPropertyResolver implements PropertyResolverInterface
+{
+    #[\Override]
+    public function resolve(mixed $data, string $locale, array $params = []): ContentView
+    {
+        if (! \is_string($data) || $data === '') {
+            return ContentView::create(null, [
+                'id' => null,
+            ]);
+        }
+
+        // The reference lets Sulu's page/snippet/article refreshers record where a form is used.
+        return ContentView::createResolvableWithReferences(
+            id: $data,
+            resourceLoaderKey: FormResourceLoader::RESOURCE_LOADER_KEY,
+            resourceKey: FormAdminKeys::RESOURCE_KEY,
+            view: [
+                'id' => $data,
+            ],
+        );
+    }
+
+    #[\Override]
+    public static function getType(): string
+    {
+        return 'single_wizard_selection';
+    }
+}

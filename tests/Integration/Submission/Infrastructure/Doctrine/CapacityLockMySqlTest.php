@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 
@@ -21,7 +21,7 @@ final class CapacityLockMySqlTest extends MySqlConcurrencyTestCase
     {
         parent::setUp();
 
-        $this->em->persist(new WizardForm('form')->setTitle('Last place'));
+        $this->em->persist(new Form('form')->setTitle('Last place'));
         $this->em->flush();
     }
 

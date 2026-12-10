@@ -7,11 +7,11 @@ namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Overview;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumns;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The newest submissions, only for who may see submissions. Date and status only, never answers.
@@ -39,7 +39,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
      * @return array{total: int, items: list<array{id: string, createdAt: string, status: string, person: ?string}>}|null
      */
     #[\Override]
-    public function read(WizardFormInterface $form): ?array
+    public function read(FormInterface $form): ?array
     {
         if (! $this->securityChecker->hasPermission(SubmissionAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return null;
@@ -50,7 +50,7 @@ final readonly class LatestSubmissionsBlock implements FormOverviewBlockInterfac
 
         return [
             'total' => $page['total'],
-            'items' => array_map(static fn (WizardSubmissionInterface $submission): array => [
+            'items' => array_map(static fn (SubmissionInterface $submission): array => [
                 'id' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'status' => $submission->getStatus()->value,

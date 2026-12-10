@@ -8,13 +8,13 @@ use CmsIg\Seal\EngineInterface;
 use CmsIg\Seal\Reindex\ReindexConfig;
 use CmsIg\Seal\Search\Condition\Condition;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\SearchTestKernel;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
@@ -71,7 +71,7 @@ final class InvoiceAdminSearchFunctionalTest extends FunctionalTestCase
             'submissionId' => 'search-submission',
         ], $documents[0]['metadata']);
 
-        $submission = $this->em->find(WizardSubmission::class, 'search-submission');
+        $submission = $this->em->find(Submission::class, 'search-submission');
         self::assertNotNull($submission);
         $this->em->remove($submission);
         $this->em->flush();
@@ -101,8 +101,8 @@ final class InvoiceAdminSearchFunctionalTest extends FunctionalTestCase
 
     private function issueInvoice(string $number): Invoice
     {
-        $form = new WizardForm('search-form');
-        $submission = new WizardSubmission('search-submission');
+        $form = new Form('search-form');
+        $submission = new Submission('search-submission');
         $submission->setForm($form);
         $order = InvoiceFixtures::order($submission);
         $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), $number, new \DateTimeImmutable('2027-03-01'));

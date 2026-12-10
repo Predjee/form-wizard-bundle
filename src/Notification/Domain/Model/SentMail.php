@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Claims a notification of a type for a submission and records when it went out; the unique key keeps it to once.
@@ -27,9 +27,9 @@ class SentMail
     private ?\DateTimeImmutable $sentAt;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: WizardSubmissionInterface::class)]
+        #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private WizardSubmissionInterface $submission,
+        private SubmissionInterface $submission,
         #[ORM\Column(name: 'type', type: 'string', length: 40)]
         private string $type,
         #[ORM\Column(name: 'claimed_at', type: 'datetime_immutable')]
@@ -44,7 +44,7 @@ class SentMail
         return $this->id;
     }
 
-    public function getSubmission(): WizardSubmissionInterface
+    public function getSubmission(): SubmissionInterface
     {
         return $this->submission;
     }

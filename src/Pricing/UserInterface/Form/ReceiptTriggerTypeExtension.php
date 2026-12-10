@@ -7,10 +7,10 @@ namespace Yiggle\Hive\Pricing\UserInterface\Form;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicWizardStepType;
-use Yiggle\Hive\Submission\UserInterface\Form\Type\WizardRepeatableRowType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\RepeatableRowType;
 
 /**
  * Lets price-aware fields of a step or repeatable row refresh the live receipt when they change.
@@ -20,7 +20,7 @@ use Yiggle\Hive\Submission\UserInterface\Form\Type\WizardRepeatableRowType;
 final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
 {
     public function __construct(
-        private readonly WizardFieldTypeRegistryInterface $registry,
+        private readonly FieldTypeRegistryInterface $registry,
         private readonly ReceiptTriggerDecider $decider,
     ) {
     }
@@ -28,7 +28,7 @@ final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
     #[\Override]
     public static function getExtendedTypes(): iterable
     {
-        return [DynamicWizardStepType::class, WizardRepeatableRowType::class];
+        return [DynamicStepType::class, RepeatableRowType::class];
     }
 
     #[\Override]
@@ -57,7 +57,7 @@ final class ReceiptTriggerTypeExtension extends AbstractTypeExtension
         $configs = [];
 
         $step = $options['wizard_step'] ?? null;
-        if ($step instanceof WizardStep) {
+        if ($step instanceof Step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
                 $configs[$field->getName()] = [$field->getType(), $field->getConfig()];

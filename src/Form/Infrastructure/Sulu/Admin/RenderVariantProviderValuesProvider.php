@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Infrastructure\Sulu\Admin;
 
-use Yiggle\Hive\Form\Domain\Model\WizardRenderVariant;
+use Yiggle\Hive\Form\Domain\Model\RenderVariant;
 
 /**
  * @internal
@@ -16,12 +16,12 @@ final readonly class RenderVariantProviderValuesProvider
      */
     public function getValues(): array
     {
-        $renderVariants = WizardRenderVariant::cases();
+        $renderVariants = RenderVariant::cases();
         $values = [];
         foreach ($renderVariants as $renderVariant) {
             $values[] = [
-                'name' => WizardRenderVariant::tryFrom($renderVariant->value)->value,
-                'title' => ucfirst(WizardRenderVariant::tryFrom($renderVariant->value)->value),
+                'name' => RenderVariant::tryFrom($renderVariant->value)->value,
+                'title' => ucfirst(RenderVariant::tryFrom($renderVariant->value)->value),
             ];
         }
         return $values;

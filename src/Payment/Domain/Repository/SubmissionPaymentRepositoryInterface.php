@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Payment\Domain\Repository;
 
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Payment attempts of submissions. The submission does not know its payments; Commerce looks them up here.
@@ -24,12 +24,12 @@ interface SubmissionPaymentRepositoryInterface
     /**
      * @return list<SubmissionPayment> every attempt of the submission, oldest first
      */
-    public function paymentsOf(WizardSubmissionInterface $submission): array;
+    public function paymentsOf(SubmissionInterface $submission): array;
 
     /**
      * The most recent attempt, or null when the submission has none.
      */
-    public function latestOf(WizardSubmissionInterface $submission): ?SubmissionPayment;
+    public function latestOf(SubmissionInterface $submission): ?SubmissionPayment;
 
     public function findByProviderReference(string $providerReference): ?SubmissionPayment;
 

@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Submission\UserInterface\Form\Condition;
 
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
  * @internal Builds the row attributes the condition Stimulus controller reads.
@@ -26,7 +26,7 @@ final readonly class ConditionRowAttributes
      * @param array<string, array<string, mixed>> $visibleAnswers
      * @return array<string, string|bool>
      */
-    public function build(string $stepUuid, WizardStepField $stepField, array $visibleAnswers, bool $hidden): array
+    public function build(string $stepUuid, StepField $stepField, array $visibleAnswers, bool $hidden): array
     {
         return $this->forField($stepUuid, $stepField->getField()->getName(), $stepField->getConditions(), $visibleAnswers, $hidden);
     }

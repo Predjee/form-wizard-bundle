@@ -1,6 +1,6 @@
 {% trans_default_domain 'yiggle_hive' %}
 
-<div class="{{ yw_class('shell') }}">
+<div class="{{ hive_class('shell') }}">
     {% if completionStatus|default(null) in ['open', 'pending', 'cancelled', 'failed', 'expired', 'refunded'] %}
         {% include '@YiggleHive/payment/wizard/_payment_result.html.twig' with { wizard: wizard, completionStatus: completionStatus, retryToken: retryToken } only %}
     {% elseif unavailable|default(null) %}

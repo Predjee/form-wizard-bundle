@@ -10,7 +10,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Service\ServiceProviderInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\Field;
 
 /**
  * Option sources by key, and the checked options a field with a source gets. A source that fails or returns
@@ -66,7 +66,7 @@ final class OptionSourceRegistry implements ResetInterface
     /**
      * Gives a field with a source that source's options, in the shape of the editor's own options.
      */
-    public function applyTo(WizardField $field): void
+    public function applyTo(Field $field): void
     {
         $key = $field->getOptionSource();
         if ($key === null) {

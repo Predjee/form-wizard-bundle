@@ -17,18 +17,18 @@ per form on the payment tab.
 ## 1. Generate the provider
 
 ```bash
-bin/console make:wizard-payment-provider
+bin/console make:hive-payment-provider
 ```
 
 ## 2. Write the provider
 
 ```php
-// src/FormWizard/AcmePayProvider.php
+// src/HiveForm/AcmePayProvider.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\FormWizard;
+namespace App\HiveForm;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -102,7 +102,7 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
   Two providers with the same alias fail the container build.
 - **`startPayment()`** creates the attempt at the provider and returns the checkout URL. Store the provider's id
   with `setProviderReference()`: the webhook and the return page find the attempt by it. Throw when the provider
-  refuses: the bundle marks the attempt `failed`, dispatches `WizardPaymentFailedEvent` and shows the failure page
+  refuses: the bundle marks the attempt `failed`, dispatches `PaymentFailedEvent` and shows the failure page
   with a retry.
 - **`fetchStatus()`** returns the provider's current status. Throw on API errors instead of guessing: the webhook
   then answers 500 and the provider retries, rather than a paid submission being marked failed.

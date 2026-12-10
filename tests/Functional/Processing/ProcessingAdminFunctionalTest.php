@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Processing;
 
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ProcessingAdminFunctionalTest extends FunctionalTestCase
@@ -60,7 +60,7 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
 
     private function createSubmissions(): void
     {
-        $form = new WizardForm('processing-form');
+        $form = new Form('processing-form');
         $form->setTitle('Walk');
         $this->em->persist($form);
 
@@ -80,12 +80,12 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
         $this->em->flush();
     }
 
-    private function submission(WizardForm $form, string $uuid, SubmissionStatus $status, string $age, ?string $paymentReference = null): WizardSubmission
+    private function submission(Form $form, string $uuid, SubmissionStatus $status, string $age, ?string $paymentReference = null): Submission
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
-        new \ReflectionProperty(BaseWizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
+        new \ReflectionProperty(BaseSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
         if ($paymentReference !== null) {
             $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
             $payment->setProviderReference($paymentReference);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace <?= $namespace ?>;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
@@ -19,7 +19,7 @@ final class <?= $class_name ?> implements OrderLineSourceInterface
      * The lines for the order, such as the visitor's cart. Prices are in cents and include VAT; the bundle works out
      * the totals itself.
      */
-    public function lines(WizardFormInterface $form): array
+    public function lines(FormInterface $form): array
     {
         return [
             new SourceLine('Example', quantity: 1, unitCents: 1250, taxCategory: TaxCategory::Standard),

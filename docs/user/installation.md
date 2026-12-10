@@ -261,7 +261,7 @@ the selected form, or empty when the editor chose none:
 
 ```twig
 {% if block.form %}
-    {{ form_wizard(block.form.uuid) }}
+    {{ hive_form(block.form.uuid) }}
 {% endif %}
 ```
 
@@ -273,10 +273,10 @@ clicking the selected form opens it in the admin.
 To place a form in any Twig template, for example on the page of your own controller:
 
 ```twig
-{{ form_wizard('0193f5c2-…') }}
+{{ hive_form('0193f5c2-…') }}
 
 {# or, with symfony/ux-twig-component #}
-<twig:FormWizard id="0193f5c2-…" class="my-wizard" />
+<twig:HiveForm id="0193f5c2-…" class="my-wizard" />
 ```
 
 The form posts to `/_wizard/{id}` inside its Turbo frame, so the page needs no code for it. After finishing, the

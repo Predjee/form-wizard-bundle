@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
 use Yiggle\Hive\Tests\Support\Form\SummarySentences;
@@ -29,7 +29,7 @@ final class MailSectionSummariesTest extends TestCase
     #[DataProvider('senders')]
     public function testSender(?string $email, ?string $name, string $en, string $nl): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setMailSettings($form->getMailSettings()->withFromEmail($email)->withFromName($name));
 
         $this->assertSentences(new MailSenderSection()->summary($form), $en, $nl);
@@ -48,7 +48,7 @@ final class MailSectionSummariesTest extends TestCase
     #[DataProvider('brandings')]
     public function testBranding(MailBranding $branding, string $en, string $nl): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setMailSettings($form->getMailSettings()->withMailBranding($branding));
 
         $this->assertSentences(new MailBrandingSection(new MailTemplateRegistry())->summary($form), $en, $nl);

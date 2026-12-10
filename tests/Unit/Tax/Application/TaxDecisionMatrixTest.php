@@ -10,13 +10,13 @@ use Psr\Log\AbstractLogger;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
@@ -106,8 +106,8 @@ final class TaxDecisionMatrixTest extends TestCase
     #[DataProvider('profileCases')]
     public function testDecisionFromTheCustomerProfile(array $case): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('step');
+        $form = new Form('form');
+        $step = new Step('step');
         $form->addStep($step);
         $ticket = self::field($step, 'ticket', 'text', [
             'vatRate' => $case['category'],
@@ -133,7 +133,7 @@ final class TaxDecisionMatrixTest extends TestCase
             ->withSupplyKind(SupplyKind::from($case['supplyKind']));
         $seller = new FixedSellerTaxProfile('NL', aboveEuThreshold: $case['sellerAboveEuThreshold'], registeredOutsideEu: $case['sellerRegisteredOutsideEu'] ?? []);
         $calculator = new PriceCalculator(
-            new WizardFieldTypeRegistry(new ServiceLocator([])),
+            new FieldTypeRegistry(new ServiceLocator([])),
             new ConditionEvaluator(),
             paymentSettings: InMemoryFormPaymentSettings::with($form, $settings),
             taxRates: self::resolver(),
@@ -196,13 +196,13 @@ final class TaxDecisionMatrixTest extends TestCase
     /**
      * @param array<string, mixed> $config
      */
-    private static function field(WizardStep $step, string $name, string $type, array $config): WizardStepField
+    private static function field(Step $step, string $name, string $type, array $config): StepField
     {
-        $field = new WizardField($name);
+        $field = new Field($name);
         $field->setName($name);
         $field->setType($type);
         $field->setConfig($config);
-        $stepField = new WizardStepField($step, $field);
+        $stepField = new StepField($step, $field);
         $step->addStepField($stepField);
 
         return $stepField;

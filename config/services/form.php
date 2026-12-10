@@ -10,6 +10,9 @@ use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
+use Yiggle\Hive\Form\Application\Admin\FormAggregateUpdater;
+use Yiggle\Hive\Form\Application\Admin\FormListColumnInterface;
+use Yiggle\Hive\Form\Application\Admin\FormListColumns;
 use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
@@ -27,9 +30,6 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateUpdater;
-use Yiggle\Hive\Form\Application\Admin\WizardFormListColumnInterface;
-use Yiggle\Hive\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
@@ -38,23 +38,23 @@ use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
-use Yiggle\Hive\Form\Infrastructure\Maker\MakeWizardFieldType;
-use Yiggle\Hive\Form\Infrastructure\Maker\MakeWizardFormKind;
-use Yiggle\Hive\Form\Infrastructure\Maker\MakeWizardOptionSource;
+use Yiggle\Hive\Form\Infrastructure\Maker\MakeFieldType;
+use Yiggle\Hive\Form\Infrastructure\Maker\MakeFormKind;
+use Yiggle\Hive\Form\Infrastructure\Maker\MakeOptionSource;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormCreatedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormModifiedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRemovedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRestoredActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormCreatedActivityEvent;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormModifiedActivityEvent;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Content\WizardResourceLoader;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Content\WizardSelectionPropertyResolver;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Content\FormResourceLoader;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Content\FormSelectionPropertyResolver;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\FormReferences;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormIndexListener;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Security\FormAccessControlProvider;
@@ -74,11 +74,11 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $builder->setParameter('yiggle_hive.admin.form_editor', $config['admin']['form_editor']);
 
     // Symfony matches attributes by the name written in the host class, so the old names are registered as well.
-    foreach (FormWizardNames::withOldNames(AsWizardFieldType::class) as $attributeName) {
+    foreach (FormWizardNames::withOldNames(AsFieldType::class) as $attributeName) {
         $builder->registerAttributeForAutoconfiguration(
             $attributeName,
-            static function (ChildDefinition $definition, AsWizardFieldType $attribute): void {
-                $definition->addTag(AsWizardFieldType::TAG, [
+            static function (ChildDefinition $definition, AsFieldType $attribute): void {
+                $definition->addTag(AsFieldType::TAG, [
                     'key' => $attribute->key,
                 ]);
             }
@@ -119,8 +119,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->addTag(AdminListInterface::TAG);
     $builder->registerForAutoconfiguration(AdminFormInterface::class)
         ->addTag(AdminFormInterface::TAG);
-    $builder->registerForAutoconfiguration(WizardFormListColumnInterface::class)
-        ->addTag(WizardFormListColumnInterface::TAG);
+    $builder->registerForAutoconfiguration(FormListColumnInterface::class)
+        ->addTag(FormListColumnInterface::TAG);
 
     $services = $container->services();
 
@@ -132,7 +132,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->load('Yiggle\\Hive\\Form\\', '../../src/Form/')
         ->exclude([
             __DIR__ . '/../../src/Form/Application/Admin/',
-            __DIR__ . '/../../src/Form/Application/FieldType/AsWizardFieldType.php',
+            __DIR__ . '/../../src/Form/Application/FieldType/AsFieldType.php',
             __DIR__ . '/../../src/Form/Infrastructure/Maker/',
             __DIR__ . '/../../src/Form/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Form/Infrastructure/Symfony/DependencyInjection/',
@@ -158,10 +158,10 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             $listener = $services->set(AdminFormIndexListener::class)
                 ->arg('$messageBus', service('sulu_message_bus'));
             foreach ([
-                WizardFormCreatedActivityEvent::class,
-                WizardFormModifiedActivityEvent::class,
-                WizardFormRemovedActivityEvent::class,
-                WizardFormRestoredActivityEvent::class,
+                FormCreatedActivityEvent::class,
+                FormModifiedActivityEvent::class,
+                FormRemovedActivityEvent::class,
+                FormRestoredActivityEvent::class,
             ] as $event) {
                 $listener->tag('kernel.event_listener', [
                     'event' => $event,
@@ -177,20 +177,20 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->set(SettingsSchema::class);
         $services->set(FormOverview::class);
         $services->set(FormWarnings::class);
-        $services->set(WizardFormListColumns::class);
+        $services->set(FormListColumns::class);
         $services->set(FormList::class);
         $services->set(FormStatusListColumn::class);
         $services->set(AdminConditionParser::class);
         $services->set(FormStructureRules::class);
         $services->set(FormStructureSynchronizer::class);
-        $services->set(WizardFormAggregateUpdater::class);
+        $services->set(FormAggregateUpdater::class);
         // Ports of the admin use case, implemented on Sulu's activity log, trash and references.
         $services->alias(FormActivityLogInterface::class, SuluFormActivityLog::class);
         $services->alias(FormTrashInterface::class, SuluFormTrash::class);
         $services->alias(FormPageCacheInvalidatorInterface::class, SuluFormPageCacheInvalidator::class);
         $services->get(SuluFormPageCacheInvalidator::class)
             ->arg('$cacheManager', service('sulu_http_cache.cache_manager')->nullOnInvalid());
-        $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
+        $services->alias(FormReferencesInterface::class, FormReferences::class);
         $services->alias(FormSettingsAccessInterface::class, SuluFormSettingsAccess::class);
         // Per-form permissions on Sulu's object permissions, off until a form gets permissions of its own.
         $services->alias(FormAccessInterface::class, SuluFormAccess::class);
@@ -209,19 +209,19 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         $services->get(RenderVariantProviderValuesProvider::class)->public();
         $services->get(FormLocaleValuesProvider::class)->public();
 
-        $services->get(WizardSelectionPropertyResolver::class)
+        $services->get(FormSelectionPropertyResolver::class)
             ->tag('sulu.property_resolver', [
                 'type' => 'single_wizard_selection',
             ]);
-        $services->get(WizardResourceLoader::class)
+        $services->get(FormResourceLoader::class)
             ->tag('sulu.resource_loader', [
                 'alias' => FormAdminKeys::RESOURCE_KEY,
             ]);
     }
 
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
-        $container->services()->set(MakeWizardFieldType::class)->tag('maker.command');
-        $container->services()->set(MakeWizardFormKind::class)->tag('maker.command');
-        $container->services()->set(MakeWizardOptionSource::class)->tag('maker.command');
+        $container->services()->set(MakeFieldType::class)->tag('maker.command');
+        $container->services()->set(MakeFormKind::class)->tag('maker.command');
+        $container->services()->set(MakeOptionSource::class)->tag('maker.command');
     }
 };

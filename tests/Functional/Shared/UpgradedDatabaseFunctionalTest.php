@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
-use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
+use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 
 /**
  * A v0.5.0 host after the upgrade: every form opens and saves unchanged in the admin, takes a new
@@ -72,7 +72,7 @@ final class UpgradedDatabaseFunctionalTest extends FunctionalTestCase
     {
         $history = MigrationDatabase::rows($this->connection(), self::HISTORY);
         // The fixtures gained questions after 0.5.0 that the forms saved by 0.5.0 do not have.
-        $walker = new WebsiteWizardWalker($this->client, renderedFieldsOnly: true);
+        $walker = new WebsiteFlowWalker($this->client, renderedFieldsOnly: true);
 
         foreach (glob(self::ROUND_TRIP . '/*.json') ?: [] as $file) {
             $fixture = json_decode((string) file_get_contents($file), true, flags: \JSON_THROW_ON_ERROR);

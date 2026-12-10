@@ -8,9 +8,9 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * When a form stops taking registrations: a maximum, a closing date and the message shown then.
@@ -71,7 +71,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
      * The switches are derived from the stored values and never stored themselves.
      */
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $availability = $form->getAvailabilitySettings();
 
@@ -85,7 +85,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $current = $form->getAvailabilitySettings();
@@ -121,7 +121,7 @@ final readonly class FormRegisteringSection implements FormSettingsSectionInterf
         try {
             return new \DateTimeImmutable($value);
         } catch (\Exception) {
-            throw new InvalidWizardDefinition(\sprintf('"%s" is not a valid date and time.', $value), property: 'openUntil');
+            throw new InvalidFormDefinition(\sprintf('"%s" is not a valid date and time.', $value), property: 'openUntil');
         }
     }
 }

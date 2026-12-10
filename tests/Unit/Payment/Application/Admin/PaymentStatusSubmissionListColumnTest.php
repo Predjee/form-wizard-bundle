@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Payment\Application\Admin\PaymentStatusSubmissionListColumn;
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final class PaymentStatusSubmissionListColumnTest extends TestCase
 {
@@ -40,9 +40,9 @@ final class PaymentStatusSubmissionListColumnTest extends TestCase
         self::assertSame([], new PaymentStatusSubmissionListColumn($payments)->columns([], 'en'));
     }
 
-    private function submission(string $uuid): WizardSubmissionInterface
+    private function submission(string $uuid): SubmissionInterface
     {
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getUuid')->willReturn($uuid);
 
         return $submission;

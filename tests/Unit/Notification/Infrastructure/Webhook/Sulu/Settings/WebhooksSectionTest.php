@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Tests\Unit\Notification\Infrastructure\Webhook\Sulu\Settin
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
@@ -18,7 +18,7 @@ final class WebhooksSectionTest extends TestCase
 {
     public function testNewWebhookGetsGeneratedSecretThatSurvivesLaterSaves(): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $this->save($form, [[
             'url' => ' https://hooks.example.com/form ',
             'events' => ['submission.completed', 'submission.completed', 'nope'],
@@ -45,7 +45,7 @@ final class WebhooksSectionTest extends TestCase
 
     public function testReadShowsEachWebhookAsABlock(): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $this->save($form, [[
             'url' => 'https://hooks.example.com',
             'events' => ['submission.created'],
@@ -62,7 +62,7 @@ final class WebhooksSectionTest extends TestCase
 
     public function testUnknownIdGetsNewIdAndSecret(): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $this->save($form, [[
             'id' => 'made-up',
             'url' => 'https://hooks.example.com',
@@ -75,7 +75,7 @@ final class WebhooksSectionTest extends TestCase
 
     public function testEmptyUrlsAreSkippedAndNullKeepsWebhooks(): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $this->save($form, [
             [
                 'url' => '  ',
@@ -101,10 +101,10 @@ final class WebhooksSectionTest extends TestCase
     #[DataProvider('invalidWebhooks')]
     public function testRejectsInvalidWebhook(array $input, string $message): void
     {
-        $this->expectException(InvalidWizardDefinition::class);
+        $this->expectException(InvalidFormDefinition::class);
         $this->expectExceptionMessage($message);
 
-        $this->save(new WizardForm('form'), [$input]);
+        $this->save(new Form('form'), [$input]);
     }
 
     /**
@@ -148,7 +148,7 @@ final class WebhooksSectionTest extends TestCase
     #[DataProvider('connectionStates')]
     public function testSummary(int $count, array $attempts, string $en, string $nl): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $this->save($form, array_map(static fn (int $index): array => [
             'url' => 'https://hooks.example.com/' . $index,
             'events' => ['submission.created'],
@@ -170,7 +170,7 @@ final class WebhooksSectionTest extends TestCase
     /**
      * @param list<array<string, mixed>> $webhooks
      */
-    private function save(WizardForm $form, array $webhooks): void
+    private function save(Form $form, array $webhooks): void
     {
         new WebhooksSection(new InMemoryWebhookAttempts())->write($form, [
             'webhooks' => $webhooks,

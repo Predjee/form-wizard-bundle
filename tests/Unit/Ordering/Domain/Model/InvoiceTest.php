@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Ordering\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
@@ -124,10 +124,10 @@ final class InvoiceTest extends TestCase
         Invoice::creditNoteFor($credit, $shop, '2027-00003', 'refund:again', new \DateTimeImmutable('2027-03-06'));
     }
 
-    private function submission(): WizardSubmission
+    private function submission(): Submission
     {
-        $submission = new WizardSubmission('submission');
-        $submission->setForm(new WizardForm('form'));
+        $submission = new Submission('submission');
+        $submission->setForm(new Form('form'));
 
         return $submission;
     }

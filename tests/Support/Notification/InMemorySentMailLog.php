@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Support\Notification;
 
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailLogInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The sent-mail log in memory, with claims that can be made stale to simulate a crashed worker.
@@ -23,7 +23,7 @@ final class InMemorySentMailLog implements SentMailLogInterface
     private array $stale = [];
 
     #[\Override]
-    public function claim(WizardSubmissionInterface $submission, string $type): bool
+    public function claim(SubmissionInterface $submission, string $type): bool
     {
         if (isset($this->entries[$type]) && ($this->entries[$type] || ! isset($this->stale[$type]))) {
             return false;
@@ -36,13 +36,13 @@ final class InMemorySentMailLog implements SentMailLogInterface
     }
 
     #[\Override]
-    public function markSent(WizardSubmissionInterface $submission, string $type): void
+    public function markSent(SubmissionInterface $submission, string $type): void
     {
         $this->entries[$type] = true;
     }
 
     #[\Override]
-    public function release(WizardSubmissionInterface $submission, string $type): void
+    public function release(SubmissionInterface $submission, string $type): void
     {
         if (($this->entries[$type] ?? true) === false) {
             unset($this->entries[$type]);

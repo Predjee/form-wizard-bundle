@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Admin\Settings;
 
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * One section on a form settings tab: its fields, when it exists and how its values are stored.
@@ -52,7 +52,7 @@ interface FormSettingsSectionInterface
     /**
      * @return array<string, mixed> values merged into the form resource, keyed by payload key
      */
-    public function read(WizardFormInterface $form): array;
+    public function read(FormInterface $form): array;
 
     /**
      * Stores this section's values from the raw admin payload; a missing key keeps the stored value. The caller
@@ -60,7 +60,7 @@ interface FormSettingsSectionInterface
      *
      * @param array<string, mixed> $payload
      *
-     * @throws InvalidWizardDefinition
+     * @throws InvalidFormDefinition
      */
-    public function write(WizardFormInterface $form, array $payload): void;
+    public function write(FormInterface $form, array $payload): void;
 }

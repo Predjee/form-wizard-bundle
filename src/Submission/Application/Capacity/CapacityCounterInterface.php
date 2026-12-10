@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Capacity;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Counts the places a form has given out: completed submissions plus open payments started after a moment.
@@ -29,5 +29,5 @@ interface CapacityCounterInterface
      * @param callable(): T $operation
      * @return T
      */
-    public function exclusively(WizardFormInterface $form, callable $operation): mixed;
+    public function exclusively(FormInterface $form, callable $operation): mixed;
 }

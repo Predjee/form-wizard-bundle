@@ -8,14 +8,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Domain\Model\OrderState;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Model\ReservationState;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -256,8 +256,8 @@ final class RefundAdminFunctionalTest extends FunctionalTestCase
     private function paidSubmissionWithAPlace(): void
     {
         $this->paidSubmission();
-        $form = $this->em->find(WizardForm::class, 'refund-wizard');
-        $submission = $this->em->find(WizardSubmission::class, 'refund-submission');
+        $form = $this->em->find(Form::class, 'refund-wizard');
+        $submission = $this->em->find(Submission::class, 'refund-submission');
         self::assertNotNull($form);
         self::assertNotNull($submission);
         $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));

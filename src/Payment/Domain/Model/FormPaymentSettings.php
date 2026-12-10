@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * The payment setup of one form, owned by Commerce so the form itself knows nothing about payments.
@@ -18,15 +18,15 @@ class FormPaymentSettings
 {
     public function __construct(
         #[ORM\Id]
-        #[ORM\OneToOne(targetEntity: WizardFormInterface::class)]
+        #[ORM\OneToOne(targetEntity: FormInterface::class)]
         #[ORM\JoinColumn(name: 'form_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private WizardFormInterface $form,
+        private FormInterface $form,
         #[ORM\Embedded(class: PaymentSettings::class, columnPrefix: false)]
         private PaymentSettings $settings = new PaymentSettings()
     ) {
     }
 
-    public function getForm(): WizardFormInterface
+    public function getForm(): FormInterface
     {
         return $this->form;
     }

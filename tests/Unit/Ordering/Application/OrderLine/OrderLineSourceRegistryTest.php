@@ -8,8 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
@@ -26,7 +26,7 @@ final class OrderLineSourceRegistryTest extends TestCase
             'cart' => 'checkout',
             'other' => 'form',
         ]);
-        $form = new WizardForm('shop')->setKind('checkout');
+        $form = new Form('shop')->setKind('checkout');
 
         self::assertSame(['cart'], array_keys($registry->linesFor($form, 'EUR')));
         self::assertSame(3000, $registry->linesFor($form, 'EUR')['cart'][0]->totalCents());
@@ -57,7 +57,7 @@ final class OrderLineSourceRegistryTest extends TestCase
             'cart' => 'checkout',
         ], $logger);
 
-        self::assertSame([], $registry->linesFor(new WizardForm('shop')->setKind('checkout'), 'EUR'));
+        self::assertSame([], $registry->linesFor(new Form('shop')->setKind('checkout'), 'EUR'));
         self::assertSame(1, $logger->errors);
     }
 
@@ -158,7 +158,7 @@ final class OrderLineSourceRegistryTest extends TestCase
             ) {
             }
 
-            public function lines(WizardFormInterface $form): array
+            public function lines(FormInterface $form): array
             {
                 ++$this->calls;
                 if ($this->throws) {

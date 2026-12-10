@@ -9,7 +9,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use Yiggle\Hive\Ordering\Application\Order\OrdersOfSubmissionsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal
@@ -30,7 +30,7 @@ final class OrderRepository extends ServiceEntityRepository implements OrderRepo
     }
 
     #[\Override]
-    public function findBySubmission(WizardSubmissionInterface $submission): ?Order
+    public function findBySubmission(SubmissionInterface $submission): ?Order
     {
         return $this->findOneBy([
             'submission' => $submission->getUuid(),

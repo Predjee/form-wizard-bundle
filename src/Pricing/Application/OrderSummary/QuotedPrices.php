@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Application\OrderSummary;
 
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 
 /**
  * The unit prices a visitor was shown, per price source, so a later render can tell them a price changed.
@@ -21,7 +21,7 @@ final readonly class QuotedPrices
     ) {
     }
 
-    public static function of(WizardReceiptInterface $receipt): self
+    public static function of(ReceiptInterface $receipt): self
     {
         $unitCents = [];
         foreach ($receipt->getLines() as $line) {

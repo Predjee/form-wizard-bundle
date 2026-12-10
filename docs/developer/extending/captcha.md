@@ -14,12 +14,12 @@ with *Ask captcha* ticked, and the token is verified before anything is stored.
 ## 1. Write the verifier
 
 ```php
-// src/FormWizard/FriendlyCaptchaVerifier.php
+// src/HiveForm/FriendlyCaptchaVerifier.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\FormWizard;
+namespace App\HiveForm;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
@@ -75,12 +75,12 @@ try again.
 
 ## 2. Render the widget
 
-The template receives `site_key`. Put the widget inside an element with `yw_class('captcha')`, and make sure it
+The template receives `site_key`. Put the widget inside an element with `hive_class('captcha')`, and make sure it
 posts its token in the field `responseField()` names.
 
 ```twig
 {# templates/form_wizard/captcha.html.twig #}
-<div class="{{ yw_class('captcha') }}">
+<div class="{{ hive_class('captcha') }}">
     <div class="frc-captcha" data-sitekey="{{ site_key }}"></div>
 </div>
 ```
@@ -93,7 +93,7 @@ see [Stimulus controllers](stimulus.md).
 
 ```yaml
 # config/services.yaml
-Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface: '@App\FormWizard\FriendlyCaptchaVerifier'
+Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface: '@App\HiveForm\FriendlyCaptchaVerifier'
 ```
 
 Allow the service's script and frame in your Content Security Policy.

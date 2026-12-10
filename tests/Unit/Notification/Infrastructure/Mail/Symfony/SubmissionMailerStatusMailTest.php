@@ -13,18 +13,18 @@ use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailContextProvider;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 
@@ -76,7 +76,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
             $sent[] = $message;
         });
 
-        $wizard = new WizardForm('form');
+        $wizard = new Form('form');
         $wizard->setTitle('Walk');
         $wizard->setMailSettings($wizard->getMailSettings()->withCustomerEmailToField('email'));
         $wizard->setMailSettings($wizard->getMailSettings()->withMailTextCustomer('<p>Confirmation</p>'));
@@ -84,19 +84,19 @@ final class SubmissionMailerStatusMailTest extends TestCase
             'text' => '<p>Extra</p>',
         ]]));
         $wizard->setMailSettings($wizard->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, $settings));
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $wizard->addStep($step);
         foreach ([
             'name' => 'text',
             'email' => 'email',
         ] as $name => $type) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setType($type);
-            $step->addStepField(new WizardStepField($step, $field));
+            $step->addStepField(new StepField($step, $field));
         }
 
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getForm')->willReturn($wizard);
         $submission->method('getData')->willReturn([
             'contact' => [
@@ -109,7 +109,7 @@ final class SubmissionMailerStatusMailTest extends TestCase
         $submission->method('getStatus')->willReturn(SubmissionStatus::AwaitingPayment);
 
         $calculator = $this->createStub(PriceCalculatorInterface::class);
-        $calculator->method('getReceipt')->willReturn(new WizardReceipt([new ReceiptLine('Fee', 1000)], 1000));
+        $calculator->method('getReceipt')->willReturn(new Receipt([new ReceiptLine('Fee', 1000)], 1000));
         $urls = $this->createStub(PaymentRetryUrlGeneratorInterface::class);
         $urls->method('generate')->willReturn('https://example.test/_wizard/pay/sub?fw_sig=x');
 

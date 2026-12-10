@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Pricing\UserInterface\OrderSummary;
 
 use Symfony\Component\HttpFoundation\RequestStack;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNotice;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
 use Yiggle\Hive\Pricing\Application\OrderSummary\QuotedPrices;
@@ -30,7 +30,7 @@ final readonly class PriceChangeWatch
     /**
      * @return list<OrderSummaryNotice>
      */
-    public function notices(WizardFormInterface $wizard, WizardReceiptInterface $receipt): array
+    public function notices(FormInterface $wizard, ReceiptInterface $receipt): array
     {
         $request = $this->requestStack->getCurrentRequest();
         // Only a visitor who already has a session: starting one here would make a cacheable form page private.

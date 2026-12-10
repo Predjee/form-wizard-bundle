@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Privacy;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The invoices and credit notes of a submission in personal-data requests.
@@ -34,7 +34,7 @@ final readonly class InvoicePersonalDataSection implements PersonalDataSectionIn
     }
 
     #[\Override]
-    public function summarize(WizardSubmissionInterface $submission): string
+    public function summarize(SubmissionInterface $submission): string
     {
         return implode(', ', array_map(
             static fn (Invoice $invoice): string => $invoice->getNumber(),
@@ -43,7 +43,7 @@ final readonly class InvoicePersonalDataSection implements PersonalDataSectionIn
     }
 
     #[\Override]
-    public function export(WizardSubmissionInterface $submission): array
+    public function export(SubmissionInterface $submission): array
     {
         return array_map(static fn (Invoice $invoice): array => [
             'type' => $invoice->getType()->value,
@@ -61,7 +61,7 @@ final readonly class InvoicePersonalDataSection implements PersonalDataSectionIn
     /**
      * @return list<Invoice>
      */
-    private function invoicesOf(WizardSubmissionInterface $submission): array
+    private function invoicesOf(SubmissionInterface $submission): array
     {
         return $this->invoices->forSubmissions([$submission->getUuid()])[$submission->getUuid()] ?? [];
     }

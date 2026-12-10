@@ -10,12 +10,12 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
@@ -166,8 +166,8 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $secret);
 
         $this->em->clear();
-        /** @var WizardFormRepositoryInterface $forms */
-        $forms = static::getContainer()->get(WizardFormRepositoryInterface::class);
+        /** @var FormRepositoryInterface $forms */
+        $forms = static::getContainer()->get(FormRepositoryInterface::class);
         $webhooks = $forms->findByUuid('form')?->getWebhooks() ?? [];
         self::assertCount(1, $webhooks);
         self::assertSame($secret, $webhooks[0]->secret);
@@ -310,10 +310,10 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
         ], content: json_encode($payload, \JSON_THROW_ON_ERROR));
     }
 
-    private function storedForm(): ?WizardFormInterface
+    private function storedForm(): ?FormInterface
     {
-        /** @var WizardFormRepositoryInterface $forms */
-        $forms = static::getContainer()->get(WizardFormRepositoryInterface::class);
+        /** @var FormRepositoryInterface $forms */
+        $forms = static::getContainer()->get(FormRepositoryInterface::class);
 
         return $forms->findByUuid('form');
     }
@@ -356,17 +356,17 @@ final class WebhookIntegrationsFunctionalTest extends FunctionalTestCase
 
     private function persistForm(string $url): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setTitle('Webhook form');
         $form->setWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
-        $step = new WizardStep('0193a1b2-0000-7000-8000-000000000001');
+        $step = new Step('0193a1b2-0000-7000-8000-000000000001');
         $step->setTitle('Step');
         $form->addStep($step);
-        $field = new WizardField('0193a1b2-0000-7000-8000-000000000002');
+        $field = new Field('0193a1b2-0000-7000-8000-000000000002');
         $field->setName('name');
         $field->setLabel('Your name');
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field, '0193a1b2-0000-7000-8000-000000000003'));
+        $step->addStepField(new StepField($step, $field, '0193a1b2-0000-7000-8000-000000000003'));
 
         $this->em->persist($field);
         $this->em->persist($form);

@@ -10,10 +10,10 @@ This page names internal classes so you can find your way in `src/`. Extensions 
 
 | Concept | In code | What it is |
 |---------|---------|------------|
-| Form | `WizardFormInterface` | The wizard an editor builds in the Sulu admin: steps, fields, mails, webhooks. One language per form ([ADR 001](../adr/001-one-language-per-form.md)). |
-| Step | `WizardStep` | One page of the wizard, grouping fields. |
-| Field | `WizardField` | One input or content block. Its type is a field type handler, looked up by key. |
-| Submission | `WizardSubmissionInterface` | What one visitor sent, with its `SubmissionStatus`. |
+| Form | `FormInterface` | The wizard an editor builds in the Sulu admin: steps, fields, mails, webhooks. One language per form ([ADR 001](../adr/001-one-language-per-form.md)). |
+| Step | `Step` | One page of the wizard, grouping fields. |
+| Field | `Field` | One input or content block. Its type is a field type handler, looked up by key. |
+| Submission | `SubmissionInterface` | What one visitor sent, with its `SubmissionStatus`. |
 | Payment | `SubmissionPayment` | One payment attempt for a submission, with its `PaymentStatus`. Only with commerce on. |
 
 ## Context map
@@ -75,8 +75,9 @@ money context registers nothing while `yiggle_hive.commerce.enabled` is false.
 The names from before the rename to Yiggle Hive live in one place, `Shared\Infrastructure\Compat\FormWizardNames`
 ([ADR 023](../adr/023-one-package-with-catalog-and-shop.md)). Composer loads it first; it adds the old names of a class
 as soon as the class loads, because PHP does not autoload for a type declaration. `FormWizardNamesPass` covers what
-Symfony matches by the written name: service ids, event listeners and Messenger routing. `PublicApiTest` fails when
-an old name shows up anywhere else.
+Symfony matches by the written name: service ids, event listeners and Messenger routing. `OldTwigFunctionNames`
+resolves the old Twig function names ([ADR 032](../adr/032-names-in-the-domain-language.md)). `PublicApiTest` fails
+when an old name shows up anywhere else. All of it is removed in 1.0.
 
 ## Website request
 
@@ -86,25 +87,25 @@ session until the last step.
 ```mermaid
 sequenceDiagram
     participant Visitor
-    participant WizardController
-    participant WizardRuntime
-    participant WizardFlowType
+    participant SubmissionFlowController
+    participant SubmissionFlow
+    participant SubmissionFlowType
     participant Conditions as ConditionEvaluatorInterface
-    participant WizardCompletionService
-    Visitor->>WizardController: GET or POST /_wizard/{id}
-    WizardController->>WizardRuntime: run(request, form id)
-    WizardRuntime->>WizardFlowType: build the step from field type handlers
-    WizardFlowType->>Conditions: visible steps, fields and options
+    participant CompletionService
+    Visitor->>SubmissionFlowController: GET or POST /_wizard/{id}
+    SubmissionFlowController->>SubmissionFlow: run(request, form id)
+    SubmissionFlow->>SubmissionFlowType: build the step from field type handlers
+    SubmissionFlowType->>Conditions: visible steps, fields and options
     alt not the last step
-        WizardRuntime-->>Visitor: next step, answers kept in the session
+        SubmissionFlow-->>Visitor: next step, answers kept in the session
     else last step valid
-        WizardRuntime->>WizardCompletionService: complete(form, answers)
-        WizardCompletionService-->>WizardRuntime: finished, or a redirect to the payment
-        WizardRuntime-->>Visitor: finish page or redirect
+        SubmissionFlow->>CompletionService: complete(form, answers)
+        CompletionService-->>SubmissionFlow: finished, or a redirect to the payment
+        SubmissionFlow-->>Visitor: finish page or redirect
     end
 ```
 
-`WizardContentController` does the same for a wizard placed on a Sulu page. Spam checks (`SpamGuard`) run before
+`FormContentController` does the same for a wizard placed on a Sulu page. Spam checks (`SpamGuard`) run before
 completion. One condition evaluator decides visibility on the server, and the JavaScript mirrors it
 ([ADR 011](../adr/011-one-condition-evaluator.md)).
 
@@ -115,20 +116,20 @@ The request stores the submission and a Messenger worker does the rest
 
 ```mermaid
 sequenceDiagram
-    participant WizardCompletionService
-    participant CompleteWizardHandler
+    participant CompletionService
+    participant CompleteSubmissionHandler
     participant Gate as CompletionGateInterface
     participant Queue as Queue transport
     participant Worker as messenger:consume
-    WizardCompletionService->>CompleteWizardHandler: CompleteWizard (sync)
-    CompleteWizardHandler->>Gate: holds()
-    CompleteWizardHandler->>CompleteWizardHandler: store, WizardSubmissionCreatedEvent
+    CompletionService->>CompleteSubmissionHandler: CompleteSubmission (sync)
+    CompleteSubmissionHandler->>Gate: holds()
+    CompleteSubmissionHandler->>CompleteSubmissionHandler: store, SubmissionCreatedEvent
     alt not held
-        CompleteWizardHandler->>CompleteWizardHandler: WizardSubmissionCompletedEvent
-        CompleteWizardHandler->>Queue: ProcessSubmission, SendWebhook
+        CompleteSubmissionHandler->>CompleteSubmissionHandler: SubmissionCompletedEvent
+        CompleteSubmissionHandler->>Queue: ProcessSubmission, SendWebhook
     else held by a payment
-        CompleteWizardHandler->>Gate: start()
-        Gate-->>WizardCompletionService: payment URL
+        CompleteSubmissionHandler->>Gate: start()
+        Gate-->>CompletionService: payment URL
         Note over Queue: PaymentStatusProcessor dispatches the completed event and ProcessSubmission once the payment completes
     end
     Worker->>Queue: fetch
@@ -164,7 +165,7 @@ stateDiagram-v2
 ### Orders
 
 A submission with a non-empty receipt places an *order* ([ADR 019](../adr/019-order-in-core-shop-in-bridge-product-in-pim.md)).
-`WizardSubmissionCreator` hands the receipt to `StoredReceiptsInterface` before it flushes, so the submission and its
+`SubmissionCreator` hands the receipt to `StoredReceiptsInterface` before it flushes, so the submission and its
 order are written together. Core binds `NoStoredReceipts`, which stores nothing; Ordering binds `OrderBook`, which
 turns the receipt into `Order` and `OrderLine` rows without recalculating anything. Lines are written once and never
 updated. A discount becomes a line per VAT rate; lines sharing a position are one receipt line again when read.
@@ -229,7 +230,7 @@ sequenceDiagram
     participant B as sulu_message_bus
     participant H as Handler
     participant R as Repository
-    C->>B: ModifyWizardFormMessage + EnableFlushStamp
+    C->>B: ModifyFormMessage + EnableFlushStamp
     B->>H: __invoke(message)
     H->>R: find, add or remove (no flush)
     H-->>B: form
@@ -237,7 +238,7 @@ sequenceDiagram
     B-->>C: HandledStamp result
 ```
 
-Invalid input throws `InvalidWizardDefinition`, which the controller turns into a 422.
+Invalid input throws `InvalidFormDefinition`, which the controller turns into a 422.
 
 ## Data model
 
@@ -288,7 +289,7 @@ breaks one place. `SuluInternalsTest` fails when another class starts using one,
 | Sulu type or contract | Only used in | Why there is no public alternative |
 |---|---|---|
 | `SchemaMetadataProvider` | `FormSchema` | Code-defined admin forms ([ADR 016](../adr/016-settings-sections-in-php.md)) need the same JSON schema Sulu builds for XML forms. |
-| `ContentView` | `WizardSelectionPropertyResolver` | Sulu's public `PropertyResolverInterface` declares it as the return type, and Sulu's docs tell custom resolvers to return it. |
+| `ContentView` | `FormSelectionPropertyResolver` | Sulu's public `PropertyResolverInterface` declares it as the return type, and Sulu's docs tell custom resolvers to return it. |
 | The `_sulu` request attribute (`RequestAttributes`) | `SuluPreviewPageResolver` | The form preview route lies outside any webspace, so the page template gets its webspace, portal and locale from a request context the bundle builds itself. |
 
 `ReferenceRepositoryInterface` is public; only its `flush()` is internal, and the bundle does not call it.

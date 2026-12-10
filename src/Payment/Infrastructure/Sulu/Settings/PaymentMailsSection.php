@@ -9,9 +9,9 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 
 /**
@@ -75,7 +75,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $failed = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentFailed);
         $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
@@ -96,7 +96,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         $failed = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentFailed);
         $reminder = $form->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
@@ -115,7 +115,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
      * sends them.
      */
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $settings = $form->getMailSettings();
 
@@ -137,7 +137,7 @@ final readonly class PaymentMailsSection implements FormSettingsSectionInterface
                     'refundedMail',
                 ));
         } catch (\InvalidArgumentException $exception) {
-            throw new InvalidWizardDefinition($exception->getMessage(), 0, $exception);
+            throw new InvalidFormDefinition($exception->getMessage(), 0, $exception);
         }
 
         $form->setMailSettings($settings);

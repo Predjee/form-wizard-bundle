@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -44,20 +44,20 @@ abstract class FormPageHttpCacheTestCase extends FunctionalTestCase
     protected function createWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('wizard-cache');
+        $wizard = new Form('wizard-cache');
         $wizard->setTitle('Cached wizard');
         foreach ([
             'contact' => 'name',
             'extra' => 'note',
         ] as $stepKey => $name) {
-            $step = new WizardStep('step-' . $stepKey);
+            $step = new Step('step-' . $stepKey);
             $step->setTitle(ucfirst($stepKey));
             $wizard->addStep($step);
-            $field = new WizardField('field-' . $name);
+            $field = new Field('field-' . $name);
             $field->setName($name);
             $field->setLabel(ucfirst($name));
             $field->setType('text');
-            $step->addStepField(new WizardStepField($step, $field, 'step-field-' . $name));
+            $step->addStepField(new StepField($step, $field, 'step-field-' . $name));
             $this->em->persist($field);
         }
         $this->em->persist($wizard);

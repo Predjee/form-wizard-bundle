@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Notification\Application\Mail\MessageHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendStatusMailHandler;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailLogInterface;
@@ -17,9 +17,9 @@ use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 
 final class SendStatusMailHandlerTest extends TestCase
@@ -98,9 +98,9 @@ final class SendStatusMailHandlerTest extends TestCase
         $this->handler($this->submission(StatusMailType::PaymentFailed, true, PaymentStatus::Failed, '-1 minute'), $this->log(true), $mailer)(new SendStatusMail('sub', 'other'));
     }
 
-    private function handler(WizardSubmissionInterface $submission, SentMailLogInterface $log, StatusMailerInterface $mailer): SendStatusMailHandler
+    private function handler(SubmissionInterface $submission, SentMailLogInterface $log, StatusMailerInterface $mailer): SendStatusMailHandler
     {
-        $repository = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $repository = $this->createStub(SubmissionRepositoryInterface::class);
         $repository->method('findByUuid')->willReturn($submission);
 
         return new SendStatusMailHandler($repository, $log, $mailer, new LifecycleMailTypeRegistry([new PaymentMailTypes($this->payments)]));
@@ -114,11 +114,11 @@ final class SendStatusMailHandlerTest extends TestCase
         return $log;
     }
 
-    private function submission(StatusMailType $type, bool $enabled, PaymentStatus $status, string $age): WizardSubmissionInterface
+    private function submission(StatusMailType $type, bool $enabled, PaymentStatus $status, string $age): SubmissionInterface
     {
-        $wizard = new WizardForm('form');
+        $wizard = new Form('form');
         $wizard->setMailSettings($wizard->getMailSettings()->withStatusMail($type, new StatusMail($enabled)));
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->transitionTo($status);
         $submission->method('getForm')->willReturn($wizard);

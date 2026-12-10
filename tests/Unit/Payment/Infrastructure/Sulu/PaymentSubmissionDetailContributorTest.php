@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
@@ -30,7 +30,7 @@ use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\PaymentSubmissionDetailContributor;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
@@ -221,11 +221,11 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
         return new OrderRefunds($refunds, InMemorySubmissionPayments::with($payment), $registry, new EventDispatcher(), new MockClock('2027-03-02 09:00'));
     }
 
-    private function submission(bool $reminder): WizardSubmission
+    private function submission(bool $reminder): Submission
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setMailSettings($form->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, new StatusMail(enabled: $reminder, afterHours: 24)));
-        $submission = new WizardSubmission('submission');
+        $submission = new Submission('submission');
         $submission->setForm($form);
 
         return $submission;

@@ -9,8 +9,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -101,7 +101,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $settings = $this->settings->settingsFor($form);
 
@@ -113,7 +113,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         $settings = $this->settings->settingsFor($form);
 
@@ -128,7 +128,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
      * A missing answer keeps what is stored; what is sold decides the VAT, so an unknown kind is refused.
      */
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $current = $this->settings->settingsFor($form);
         $kind = self::supplyKind($payload['supplyKind'] ?? null);
@@ -151,6 +151,6 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
         }
 
         return (\is_string($value) ? SupplyKind::tryFrom($value) : null)
-            ?? throw InvalidWizardDefinition::forSetting('supplyKind', self::PREFIX . 'supply_kind_invalid');
+            ?? throw InvalidFormDefinition::forSetting('supplyKind', self::PREFIX . 'supply_kind_invalid');
     }
 }

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
@@ -35,7 +35,7 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
         $this->finish('https://spam.example');
 
         self::assertResponseStatusCodeSame(Response::HTTP_SEE_OTHER);
-        self::assertSame(0, $this->em->getRepository(WizardSubmission::class)->count([]));
+        self::assertSame(0, $this->em->getRepository(Submission::class)->count([]));
     }
 
     public function testEmptyHoneypotStoresTheSubmission(): void
@@ -43,7 +43,7 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
         $this->finish('');
 
         self::assertResponseStatusCodeSame(Response::HTTP_SEE_OTHER);
-        self::assertSame(1, $this->em->getRepository(WizardSubmission::class)->count([]));
+        self::assertSame(1, $this->em->getRepository(Submission::class)->count([]));
     }
 
     private function finish(string $honeypot): void
@@ -63,18 +63,18 @@ final class SpamProtectionFunctionalTest extends FunctionalTestCase
 
     private function createWizard(): void
     {
-        $wizard = new WizardForm('wizard-spam');
+        $wizard = new Form('wizard-spam');
         $wizard->setTitle('Spam wizard');
 
-        $step = new WizardStep('step-contact');
+        $step = new Step('step-contact');
         $step->setTitle('Contact');
         $wizard->addStep($step);
 
-        $field = new WizardField('field-name');
+        $field = new Field('field-name');
         $field->setName('name');
         $field->setLabel('Name');
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field, 'step-field-name'));
+        $step->addStepField(new StepField($step, $field, 'step-field-name'));
 
         $this->em->persist($field);
         $this->em->persist($wizard);

@@ -21,10 +21,10 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
-use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Brings a payment up to date with its provider and applies what follows from the change: the submission completes,
@@ -35,7 +35,7 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
 final readonly class PaymentStatusProcessor
 {
     public function __construct(
-        private WizardSubmissionRepositoryInterface $submissions,
+        private SubmissionRepositoryInterface $submissions,
         private PaymentProviderRegistryInterface $registry,
         private EventDispatcherInterface $events,
         private MessageBusInterface $bus,
@@ -140,14 +140,14 @@ final readonly class PaymentStatusProcessor
         }
     }
 
-    private function complete(WizardSubmissionInterface $submission): void
+    private function complete(SubmissionInterface $submission): void
     {
         $this->reservations?->confirm($submission);
-        $this->events->dispatch(new WizardSubmissionCompletedEvent($submission->getForm(), $submission));
+        $this->events->dispatch(new SubmissionCompletedEvent($submission->getForm(), $submission));
         $this->bus->dispatch(new ProcessSubmission($submission->getUuid()));
     }
 
-    private function sendFailedMail(WizardSubmissionInterface $submission, PaymentStatus $oldStatus): void
+    private function sendFailedMail(SubmissionInterface $submission, PaymentStatus $oldStatus): void
     {
         $failed = StatusMailType::PaymentFailed;
         if (! $failed->appliesTo($oldStatus) && $this->mailTypes->appliesToSubmission($failed, $submission)

@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Unit\Form\Application\Condition;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 final class RowAndOptionConditionsTest extends TestCase
 {
@@ -97,16 +97,16 @@ final class RowAndOptionConditionsTest extends TestCase
         ]));
     }
 
-    private function wizard(): WizardForm
+    private function wizard(): Form
     {
-        $wizard = new WizardForm('form');
-        $step = new WizardStep('step');
+        $wizard = new Form('form');
+        $step = new Step('step');
         $wizard->addStep($step);
-        $field = new WizardField('participants-field');
+        $field = new Field('participants-field');
         $field->setName('participants');
         $field->setType('wizard_repeatable_group');
         $field->setConfig($this->participantsConfig());
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
 
         return $wizard;
     }

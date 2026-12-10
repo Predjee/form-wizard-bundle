@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application;
 
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
@@ -27,7 +27,7 @@ final readonly class FormTaxCategories
     /**
      * @return list<TaxCategory>
      */
-    public function of(WizardFormInterface $form): array
+    public function of(FormInterface $form): array
     {
         if ($this->lineSources->servesKind($form->getKind())) {
             return TaxCategory::cases();

@@ -6,12 +6,12 @@ namespace Yiggle\Hive\Tests\Functional\Payment;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
 
@@ -79,12 +79,12 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         yield 'failed' => ['Failed', PaymentStatus::Failed];
     }
 
-    private function createSubmission(string $provider = FakePaymentProvider::ALIAS): WizardSubmission
+    private function createSubmission(string $provider = FakePaymentProvider::ALIAS): Submission
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('fake-wizard');
+        $wizard = new Form('fake-wizard');
         $wizard->setTitle('Fake wizard');
-        $submission = new WizardSubmission('fake-submission');
+        $submission = new Submission('fake-submission');
         $submission->setForm($wizard);
         $submission->setTotalAmountCents(1000);
         $submission->setStatus(SubmissionStatus::AwaitingPayment);

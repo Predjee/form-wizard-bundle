@@ -10,7 +10,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailLogInterface;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal Writes through DBAL so a duplicate does not close the entity manager of a long-running worker.
@@ -26,7 +26,7 @@ final readonly class DoctrineSentMailLog implements SentMailLogInterface
     }
 
     #[\Override]
-    public function claim(WizardSubmissionInterface $submission, string $type): bool
+    public function claim(SubmissionInterface $submission, string $type): bool
     {
         $now = $this->clock->now();
         try {
@@ -43,7 +43,7 @@ final readonly class DoctrineSentMailLog implements SentMailLogInterface
     }
 
     #[\Override]
-    public function markSent(WizardSubmissionInterface $submission, string $type): void
+    public function markSent(SubmissionInterface $submission, string $type): void
     {
         $this->entityManager->getConnection()->update($this->table(), [
             'sent_at' => $this->clock->now()->format(self::DATE_FORMAT),
@@ -54,7 +54,7 @@ final readonly class DoctrineSentMailLog implements SentMailLogInterface
     }
 
     #[\Override]
-    public function release(WizardSubmissionInterface $submission, string $type): void
+    public function release(SubmissionInterface $submission, string $type): void
     {
         $this->entityManager->getConnection()->delete($this->table(), [
             'submission_uuid' => $submission->getUuid(),
@@ -64,7 +64,7 @@ final readonly class DoctrineSentMailLog implements SentMailLogInterface
     }
 
     // One conditional update, so of two workers retrying the same stale claim only one gets an affected row.
-    private function takeOverStaleClaim(WizardSubmissionInterface $submission, string $type, \DateTimeImmutable $now): bool
+    private function takeOverStaleClaim(SubmissionInterface $submission, string $type, \DateTimeImmutable $now): bool
     {
         $staleBefore = $now->modify(\sprintf('-%d minutes', self::STALE_CLAIM_MINUTES));
 

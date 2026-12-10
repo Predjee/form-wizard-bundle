@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Ordering\Application\Refund;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Refund\RefundCalculator;
 use Yiggle\Hive\Ordering\Application\Refund\RefundNotPossible;
 use Yiggle\Hive\Ordering\Application\Refund\RefundPlan;
@@ -16,7 +16,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
 
@@ -72,7 +72,7 @@ final class RefundCalculatorTest extends TestCase
 
     public function testUnitsOfALineAddUpToTheLineWhateverTheRounding(): void
     {
-        $submission = new WizardSubmission('odd')->setForm(new WizardForm('odd-form'))->setData([]);
+        $submission = new Submission('odd')->setForm(new Form('odd-form'))->setData([]);
         $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Seat', 3, 1000, true, 826, 174, 1000)], new \DateTimeImmutable());
         $line = $order->getLines()[0];
         new \ReflectionProperty($line, 'id')->setValue($line, 7);
@@ -140,7 +140,7 @@ final class RefundCalculatorTest extends TestCase
 
     public function testAnUnpaidOrderCannotBeRefunded(): void
     {
-        $submission = new WizardSubmission('unpaid')->setForm(new WizardForm('unpaid-form'))->setData([]);
+        $submission = new Submission('unpaid')->setForm(new Form('unpaid-form'))->setData([]);
 
         $this->expectRefusal(RefundNotPossible::NOT_PAID);
         RefundCalculator::plan(InvoiceFixtures::order($submission), [], null);

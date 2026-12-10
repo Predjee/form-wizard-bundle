@@ -11,7 +11,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Service\ResetInterface;
 use Symfony\Contracts\Service\ServiceProviderInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * The checked lines the order line sources of a form's kind add to its order. A source that fails, returns something
@@ -55,7 +55,7 @@ final class OrderLineSourceRegistry implements ResetInterface
      *
      * @return array<string, list<SourceLine>>
      */
-    public function linesFor(WizardFormInterface $form, string $currency): array
+    public function linesFor(FormInterface $form, string $currency): array
     {
         return $this->lines[$form->getUuid() . '|' . $currency] ??= $this->load($form, $currency);
     }
@@ -69,7 +69,7 @@ final class OrderLineSourceRegistry implements ResetInterface
     /**
      * @return array<string, list<SourceLine>>
      */
-    private function load(WizardFormInterface $form, string $currency): array
+    private function load(FormInterface $form, string $currency): array
     {
         $lines = [];
         foreach ($this->kinds as $key => $kind) {
@@ -88,7 +88,7 @@ final class OrderLineSourceRegistry implements ResetInterface
     /**
      * @return list<SourceLine>
      */
-    private function linesOf(string $key, WizardFormInterface $form, string $currency): array
+    private function linesOf(string $key, FormInterface $form, string $currency): array
     {
         try {
             $lines = $this->sources->get($key)->lines($form);

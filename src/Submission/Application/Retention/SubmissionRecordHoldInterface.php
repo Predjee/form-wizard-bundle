@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Retention;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Keeps an expired submission as a record without answers instead of deleting it, for example while the law requires
@@ -18,5 +18,5 @@ interface SubmissionRecordHoldInterface
 {
     public const string TAG = 'yiggle_hive.submission_record_hold';
 
-    public function holds(WizardSubmissionInterface $submission): bool;
+    public function holds(SubmissionInterface $submission): bool;
 }

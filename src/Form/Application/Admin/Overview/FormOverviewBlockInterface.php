@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Admin\Overview;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * One block of data on the form overview, contributed by the context that owns the data.
@@ -24,5 +24,5 @@ interface FormOverviewBlockInterface
      *
      * @return array<string, mixed>|null
      */
-    public function read(WizardFormInterface $form): ?array;
+    public function read(FormInterface $form): ?array;
 }

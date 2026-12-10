@@ -65,14 +65,14 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
 - Host XML for the bundle's admin lists and forms is no longer read; decorate the PHP list or form instead
   ([form settings](#05-to-06-form-settings)).
 - Steps, fields and step fields and the mail, availability and completion settings of a form are `@internal`, and
-  so are the `WizardFormInterface` methods that return or take them ([PHP API](#05-to-06-php-api)).
+  so are the `FormInterface` methods that return or take them ([PHP API](#05-to-06-php-api)).
 - Removing a step field from its step no longer deletes it ([PHP API](#05-to-06-php-api)).
 - The *Submissions* tab is an inbox instead of a Sulu table. Values added with `SubmissionListColumnInterface` still
   arrive in the list response but are no longer shown as columns, and a decorator of the `fw_submissions_list` admin
   list no longer changes the screen. The admin toolbar actions `yiggle_form_wizard.export`,
   `yiggle_form_wizard.open_submission` and `yiggle_form_wizard.resend_confirmation` are gone; the inbox has them
   built in.
-- `WizardSubmissionRepositoryInterface::remove()` no longer flushes ([PHP API](#05-to-06-php-api)).
+- `SubmissionRepositoryInterface::remove()` no longer flushes ([PHP API](#05-to-06-php-api)).
 - The form payload no longer returns `published` and `enabled`, and the forms list column `enabled` is now `status`
   ([PHP API](#05-to-06-php-api)).
 - A form created through the admin API is a draft unless the request sends `status: online`, and a form without
@@ -115,8 +115,9 @@ security contexts and admin API paths are renamed (see [Yiggle Hive](#05-to-06-y
 ## 0.5 to 0.6: Yiggle Hive
 
 The package is renamed to Yiggle Hive, as it now holds more than forms
-([ADR 023](docs/adr/023-one-package-with-catalog-and-shop.md)). Feature names stay: the form wizard, the
-`make:wizard-*` makers, the `/_wizard` routes and the `Wizard…` class names.
+([ADR 023](docs/adr/023-one-package-with-catalog-and-shop.md)). The `Wizard…` class names, the `make:wizard-*`
+makers and the Twig functions follow the domain language too (see [domain names](#05-to-06-domain-names)); the
+`/_wizard` routes stay.
 
 | What | 0.5 | 0.6 |
 |------|-----|-----|
@@ -144,7 +145,7 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
 1. In `composer.json`, replace `"yiggle/form-wizard-bundle"` by `"yiggle/hive-bundle": "^0.6"` and run
    `composer update yiggle/hive-bundle`. The new package replaces the old one, so nothing else may require both.
 2. In `config/bundles.php`, register `Yiggle\Hive\YiggleHiveBundle::class => ['all' => true]`. The old class name
-   still works until 2.0.
+   still works until 1.0.
 3. The package now installs into `vendor/yiggle/hive-bundle` and its admin package is `@yiggle/hive-bundle`. In
    `assets/admin/package.json`, replace the `@yiggle/form-wizard-bundle` dependency by
    `"@yiggle/hive-bundle": "file:../../vendor/yiggle/hive-bundle/assets/admin/"`, in `assets/admin/app.js` write
@@ -168,7 +169,7 @@ The package is renamed to Yiggle Hive, as it now holds more than forms
    `yiggle_hive.<locale>.yaml`, and keys under `yiggle_form_wizard:` (also in your `admin.<locale>.yaml`) move under
    `yiggle_hive:`. Symfony has no fallback from one domain or key to another, so old overrides are silently ignored.
 
-**Recommended.** Every old name keeps working until 2.0, so the rest can follow in your own time:
+**Recommended.** Every old name keeps working until 1.0, so the rest can follow in your own time:
 
 - Rename the classes in your code with the Rector set the bundle ships. Add it to your `rector.php`, run Rector and
   review the diff:
@@ -221,7 +222,7 @@ entity stay as they are.
 - the default upload directory `var/form_wizard_uploads`: the files already stored there;
 - the stylesheet file `form_wizard.css` and the Sulu field types `fw_*`: your templates and stored form metadata.
 
-**What keeps working until 2.0.** Old class and interface names are aliases of the new ones: as a parent, interface,
+**What keeps working until 1.0.** Old class and interface names are aliases of the new ones: as a parent, interface,
 attribute (`#[AsWizardFieldType]`, `#[AsPaymentProvider]`, `#[AsFormKind]`, `#[AsOptionSource]`,
 `#[AsOrderLineSource]`), type declaration, event listener argument, autowired argument, service id, Messenger routing
 key and in messages that are still queued. Using an old name triggers a deprecation; a name that appears only in a
@@ -238,7 +239,7 @@ the configuration keys, service parameters, security contexts, translation keys,
 routes keep their names.
 
 **PHP.** Rename the namespaces in your `use` statements; Rector's `hive-rename` set (see [Yiggle Hive](#05-to-06-yiggle-hive))
-does it for every type a 0.5 host could use, and those 0.5 names stay aliases until 2.0.
+does it for every type a 0.5 host could use, and those 0.5 names stay aliases until 1.0.
 In `framework.messenger.routing`, the mail and webhook messages are now
 `Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail` and
 `Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook`: only swapping the `Yiggle\FormWizardBundle\`
@@ -247,7 +248,7 @@ prefix names a class that does not exist, and those messages are then sent durin
 | 0.5 (`Yiggle\FormWizardBundle\…`) | 0.6 (`Yiggle\Hive\…`) |
 |-------------------------------------|---------------------------|
 | `Commerce\Infrastructure\Symfony\AsPaymentProvider`, `Commerce\Application\Payment\PaymentProviderInterface` | `Payment\Application\…` |
-| `Commerce\Domain\Event\WizardPayment*Event` | `Payment\Domain\Event\…` |
+| `Commerce\Domain\Event\WizardPayment*Event` | `Payment\Domain\Event\Payment*Event` |
 | `Commerce\Domain\Model\PaymentMode`, `PaymentSettings`, `PaymentStatus`, `SubmissionPayment` | `Payment\Domain\Model\…` |
 | `Commerce\Domain\Repository\FormPaymentSettingsRepositoryInterface`, `SubmissionPaymentRepositoryInterface` | `Payment\Domain\Repository\…` |
 | `Mail\Application\Message\SendStatusMail`, `Port\SubmissionMailerInterface`, `Type\LifecycleMailTypeProviderInterface` | `Notification\Application\Mail\…` |
@@ -278,6 +279,56 @@ path.
 
 **Sulu admin.** Rebuild the admin (`bin/adminconsole sulu:admin:update-build`); the admin package registers the same
 fields and views from the new folders.
+
+## 0.5 to 0.6: domain names
+
+Types, Twig functions and makers are named in the domain language instead of after the form wizard
+([ADR 032](docs/adr/032-names-in-the-domain-language.md)). Tables, routes, translation keys, CSS classes, form theme
+blocks, posted field names and template paths keep their names, so stored data, links and template overrides do not
+change.
+
+**PHP.** Rector's `hive-rename` set (see [Yiggle Hive](#05-to-06-yiggle-hive)) renames every type a 0.5 host could
+use; the 0.5 names stay deprecated aliases until 1.0. The `Wizard` prefix is dropped, a few names say what the type
+does. In `Yiggle\Hive\…`:
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `Form\Domain\Model\WizardFormInterface`, `BaseWizardForm`, `WizardFormFactoryInterface`, `WizardRenderVariant` | `Form\Domain\Model\FormInterface`, `BaseForm`, `FormFactoryInterface`, `RenderVariant` |
+| `Form\Domain\Repository\WizardFormRepositoryInterface`, `Form\Infrastructure\Doctrine\WizardFormRepository` | `FormRepositoryInterface`, `FormRepository` |
+| `Form\Domain\FieldType\WizardFieldTypeHandlerInterface`, `#[AsWizardFieldType]`, `AbstractWizardFieldTypeHandler` | `FieldTypeHandlerInterface`, `#[AsFieldType]`, `AbstractFieldTypeHandler` |
+| `Form\Application\Validation\InvalidWizardDefinition` | `InvalidFormDefinition` |
+| `Form\Application\Admin\WizardFormListColumnInterface` | `FormListColumnInterface` |
+| `Submission\Domain\Model\WizardSubmissionInterface`, `BaseWizardSubmission`, `WizardSubmissionFactoryInterface` | `SubmissionInterface`, `BaseSubmission`, `SubmissionFactoryInterface` |
+| `Submission\Domain\Repository\WizardSubmissionRepositoryInterface`, `Submission\Infrastructure\Doctrine\WizardSubmissionRepository` | `SubmissionRepositoryInterface`, `SubmissionRepository` |
+| `Submission\Domain\Event\WizardSubmissionCreatedEvent`, `WizardSubmissionCompletedEvent` | `SubmissionCreatedEvent`, `SubmissionCompletedEvent` |
+| `Submission\Application\Message\CompleteWizard` | `CompleteSubmission` |
+| `Submission\Application\Provider\WizardFormProviderInterface` | `FormProviderInterface` |
+| `Submission\UserInterface\Controller\Website\WizardContentController` | `FormContentController` |
+| `Commerce\Domain\Event\WizardPaymentInitiatedEvent`, `WizardPaymentFailedEvent` | `Payment\Domain\Event\PaymentInitiatedEvent`, `PaymentFailedEvent` |
+
+A Sulu page template that names the content controller (`<controller>`) or a `framework.messenger.routing` entry for
+`CompleteWizard` should use the new name; the old one still resolves, with a deprecation. `FormInterface` shares its
+short name with Symfony's form interface: import one of them under an alias where a class needs both.
+
+**Twig functions.** The old names keep working until 1.0 and trigger a deprecation when a template is compiled:
+
+| 0.5 | 0.6 |
+|-----|-----|
+| `form_wizard()` | `hive_form()` |
+| `form_wizard_locale()`, `form_wizard_shows_receipt()`, `form_wizard_commerce_enabled()` | `hive_form_locale()`, `hive_shows_receipt()`, `hive_commerce_enabled()` |
+| `form_wizard_order_notices()` | `hive_order_notices()` |
+| `yw_class()`, `yw_width_class()`, `yw_heading()`, `yw_page_template()`, `yw_form_attributes()`, `yw_captcha()` | `hive_class()`, `hive_width_class()`, `hive_heading()`, `hive_page_template()`, `hive_form_attributes()`, `hive_captcha()` |
+
+**Twig component.** `<twig:FormWizard id="…" />` is now `<twig:HiveForm id="…" />`; the old tag is not registered
+any more. A copy of its template moves from `submission/wizard/FormWizard.html.twig` to
+`submission/wizard/HiveForm.html.twig`.
+
+**Makers.** `make:wizard-field-type` and `make:wizard-payment-provider` are now `make:hive-field-type` and
+`make:hive-payment-provider`, next to the new `make:hive-form-kind`, `make:hive-option-source` and
+`make:hive-order-line-source`.
+
+**Per-form permissions.** The migration moves Sulu's per-form permissions to the new form class name, also on a
+development database that already ran an earlier 0.6 build.
 
 ## 0.5 to 0.6: stylesheet
 
@@ -432,8 +483,8 @@ tabs is now a `FormSettingsSectionInterface` service ([ADR 016](docs/adr/016-set
       public function position(): int { return 950; }
       public function isAvailable(): bool { return true; }
       public function build(SettingsSectionBuilder $section): void { /* fields, see above */ }
-      public function read(WizardFormInterface $form): array { /* unchanged */ }
-      public function write(WizardFormInterface $form, array $payload): void { /* unchanged */ }
+      public function read(FormInterface $form): array { /* unchanged */ }
+      public function write(FormInterface $form, array $payload): void { /* unchanged */ }
   }
   ```
 
@@ -448,7 +499,7 @@ list (`fw_forms_list`, `fw_submissions_list`, `fw_unconfirmed_submissions_list`,
 `AdminListInterface` or `AdminFormInterface` service ([ADR 016](docs/adr/016-settings-sections-in-php.md)). Keys,
 columns, filters and fields do not change, and host XML with one of these keys is not read.
 
-- A host list XML that added a column, for example for a `WizardFormListColumnInterface` value, becomes a decorator
+- A host list XML that added a column, for example for a `FormListColumnInterface` value, becomes a decorator
   of the bundle's list:
 
   ```xml
@@ -511,22 +562,22 @@ protected against overwriting someone else's changes.
 ([ADR 005](docs/adr/005-public-api-boundary.md)):
 
 - *Moved extension points.* Each extension point now has its interface, registration attribute and base class in one
-  namespace. The old names are deprecated aliases that keep working, also as attributes, until 2.0:
+  namespace. The old names are deprecated aliases that keep working, also as attributes, until 1.0:
 
   | 0.5 | 0.6 |
   |-----|-----|
-  | `Form\Application\FieldType\AsWizardFieldType` | `Form\Domain\FieldType\AsWizardFieldType` |
-  | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` | `Form\Domain\FieldType\AbstractWizardFieldTypeHandler` |
+  | `Form\Application\FieldType\AsWizardFieldType` | `Form\Domain\FieldType\AsFieldType` |
+  | `Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler` | `Form\Domain\FieldType\AbstractFieldTypeHandler` |
   | `Commerce\Infrastructure\Symfony\AsPaymentProvider` | `Payment\Application\AsPaymentProvider` |
 
 - *Now `@internal`.* Steps, fields, step fields (`Form\Domain\Model`), the mail settings with their status mails and
   branding, the availability settings and the completion messages are edited in the admin only. The
-  `WizardFormInterface` methods that return or take them (`getSteps()`, `getOrderedSteps()`, `addStep()`,
+  `FormInterface` methods that return or take them (`getSteps()`, `getOrderedSteps()`, `addStep()`,
   `removeStep()`, `clearSteps()` and the getters and setters of the three settings) are `@internal` as well; they stay
-  on `BaseWizardForm` but may change in a minor release. Read a form's questions through Twig or the form admin API.
-- *Use only.* `WizardFormInterface`, `WizardSubmissionInterface`, their factories and repositories, the payment
-  lookups, `WizardFormProviderInterface`, `ConditionEvaluatorInterface` and `SubmissionMailerInterface` are for calling,
-  not for implementing: extend `BaseWizardForm`, `BaseWizardSubmission` and the Doctrine repositories, decorate the
+  on `BaseForm` but may change in a minor release. Read a form's questions through Twig or the form admin API.
+- *Use only.* `FormInterface`, `SubmissionInterface`, their factories and repositories, the payment
+  lookups, `FormProviderInterface`, `ConditionEvaluatorInterface` and `SubmissionMailerInterface` are for calling,
+  not for implementing: extend `BaseForm`, `BaseSubmission` and the Doctrine repositories, decorate the
   services. A minor release may add methods to them.
 
 **Step fields.** The builder moves step fields between steps with their uuid, so a step's step fields no longer use
@@ -537,13 +588,13 @@ remove them from the entity manager.
 `status` (`draft` or `online`), read from and written to `published`; `GET /admin/api/fw/forms/{id}` no longer returns
 `published` or `enabled`. A `PUT` still accepts `published` and `enabled`; when `status` is sent as well, it wins.
 The forms list column `enabled` is now `status`, so a host list visitor or saved column setting for `enabled` needs
-updating. `WizardFormInterface::isEnabled()` and `setEnabled()` are deprecated: `enabled` never had an effect, so
+updating. `FormInterface::isEnabled()` and `setEnabled()` are deprecated: `enabled` never had an effect, so
 use `isPublished()`. They and the `enabled` column are removed in 2.0.
 
 **New forms start as a draft.** `POST /admin/api/fw/forms` creates a draft unless it sends `status: online` (or
 `published: true`). Setting a form online while no step has a field is refused with a 422 on `status`; a save that
 does not send a status keeps the current one, and existing forms in the database do not change. Forms created in
-PHP with `new WizardForm()` are still online by default.
+PHP with `new Form()` are still online by default.
 
 **Sent-mail log.** A worker that dies while sending no longer leaves a confirmation that shows as sent but never went
 out. `fw_sent_notifications` gets `claimed_at` (when sending started) and `sent_at` becomes nullable: it is set after
@@ -579,12 +630,12 @@ used `vat.rate.value` now use `vat.rate.percentage` and `vat.rate.exempt`. Webho
 `OrderLine::getTaxDecision()` reads what an order line stores; see
 [Tax rates and decisions](docs/developer/extending/tax.md).
 
-**Removing submissions.** `WizardSubmissionRepositoryInterface::remove()` only registers the removal, like the
+**Removing submissions.** `SubmissionRepositoryInterface::remove()` only registers the removal, like the
 form and discount code repositories (ADR 003); call `EntityManagerInterface::flush()` after it. The submission's
 uploaded files are deleted after that flush, so code that removes a submission no longer deletes its files itself.
 
-**Setting errors.** `InvalidWizardDefinition` takes an optional `property` (last argument) and has
-`InvalidWizardDefinition::forSetting($property, $translationKey)` for a form setting that needs a change; the 422
+**Setting errors.** `InvalidFormDefinition` takes an optional `property` (last argument) and has
+`InvalidFormDefinition::forSetting($property, $translationKey)` for a form setting that needs a change; the 422
 response then returns the translated message and `property`.
 
 ## 0.4 to 0.5: steps

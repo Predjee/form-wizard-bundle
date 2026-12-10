@@ -11,8 +11,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterf
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookUrlPolicy;
@@ -78,7 +78,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
             'webhooks' => array_map(static fn (Webhook $webhook): array => [
@@ -89,7 +89,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         $webhookIds = array_map(static fn (Webhook $webhook): string => $webhook->id, $form->getWebhooks());
 
@@ -100,7 +100,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $rows = new SettingsPayload($payload)->rows('webhooks');
         if ($rows !== null) {
@@ -113,7 +113,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
      *
      * @param list<string> $webhookIds
      */
-    private function lastDelivery(WizardFormInterface $form, array $webhookIds): string
+    private function lastDelivery(FormInterface $form, array $webhookIds): string
     {
         if ($webhookIds === []) {
             return 'none';
@@ -149,7 +149,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
                 continue;
             }
             if (! WebhookUrlPolicy::isAllowed($url)) {
-                throw new InvalidWizardDefinition(\sprintf('"%s" cannot be used for a webhook: use an https address on the internet.', $url), property: 'webhooks');
+                throw new InvalidFormDefinition(\sprintf('"%s" cannot be used for a webhook: use an https address on the internet.', $url), property: 'webhooks');
             }
 
             $events = [];
@@ -160,7 +160,7 @@ final readonly class WebhooksSection implements SecuredFormSettingsSectionInterf
                 }
             }
             if ($events === []) {
-                throw new InvalidWizardDefinition(\sprintf('Choose when the webhook "%s" is called.', $url), property: 'webhooks');
+                throw new InvalidFormDefinition(\sprintf('Choose when the webhook "%s" is called.', $url), property: 'webhooks');
             }
 
             $id = \is_string($row['id'] ?? null) && isset($secrets[$row['id']]) ? $row['id'] : Uuid::v7()->toRfc4122();

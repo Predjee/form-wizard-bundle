@@ -8,7 +8,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final class InMemoryRefunds implements RefundRepositoryInterface
 {
@@ -24,7 +24,7 @@ final class InMemoryRefunds implements RefundRepositoryInterface
     }
 
     #[\Override]
-    public function hasRefunded(WizardSubmissionInterface $submission): bool
+    public function hasRefunded(SubmissionInterface $submission): bool
     {
         return array_any($this->refunds, fn (\Yiggle\Hive\Ordering\Domain\Model\Refund $refund): bool => $refund->getOrder()->getSubmission() === $submission && $refund->getStatus() === RefundStatus::Refunded);
     }

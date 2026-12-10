@@ -13,14 +13,14 @@ use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Application\PaymentStatusProcessor;
 use Yiggle\Hive\Payment\UserInterface\Controller\Website\PaymentWebhookController;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
 
 final class PaymentWebhookControllerTest extends TestCase
 {
     public function testUnknownTransactionIsLoggedAndAcknowledgedWithoutDetails(): void
     {
-        $repo = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $repo = $this->createStub(SubmissionRepositoryInterface::class);
         $registry = $this->createMock(PaymentProviderRegistryInterface::class);
         $registry->expects(self::never())->method('get');
         $processor = new PaymentStatusProcessor(
@@ -53,7 +53,7 @@ final class PaymentWebhookControllerTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('warning')->with('Payment webhook: Missing transaction ID');
         $processor = new PaymentStatusProcessor(
-            $this->createStub(WizardSubmissionRepositoryInterface::class),
+            $this->createStub(SubmissionRepositoryInterface::class),
             $this->createStub(PaymentProviderRegistryInterface::class),
             $this->createStub(EventDispatcherInterface::class),
             $this->createStub(MessageBusInterface::class),

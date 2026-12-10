@@ -8,12 +8,12 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Turns submitted values into the {{variables}}, {{#lists}} and display values mail templates use.
@@ -44,7 +44,7 @@ final readonly class MailVariableBuilder
      * @param array<string, array<string, mixed>> $visibleData
      * @return array<string, string>
      */
-    public function variables(WizardFormInterface $wizard, WizardSubmissionInterface $submission, array $visibleData, WizardReceiptInterface $receipt): array
+    public function variables(FormInterface $wizard, SubmissionInterface $submission, array $visibleData, ReceiptInterface $receipt): array
     {
         $variables = [];
         foreach ($wizard->getSteps() as $step) {
@@ -94,7 +94,7 @@ final readonly class MailVariableBuilder
      * @param array<string, array<string, mixed>> $visibleData
      * @return array<string, list<array<string, string>>>
      */
-    public function lists(WizardFormInterface $wizard, array $visibleData): array
+    public function lists(FormInterface $wizard, array $visibleData): array
     {
         $lists = [];
         foreach ($wizard->getSteps() as $step) {
@@ -112,7 +112,7 @@ final readonly class MailVariableBuilder
     /**
      * The value as the mail's field overview shows it: mapped and translated, not flattened.
      */
-    public function displayValue(WizardField $field, mixed $value): mixed
+    public function displayValue(Field $field, mixed $value): mixed
     {
         return $this->translateValue($this->fieldValueMapper->map($field, $value));
     }

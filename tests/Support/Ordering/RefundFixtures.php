@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Ordering;
 
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 /**
  * The paid order of InvoiceFixtures (two tickets, a book, a discount on the tickets: € 28,00), with the line ids the
@@ -25,9 +25,9 @@ final class RefundFixtures
      */
     public static function paidOrder(string $provider = 'test'): array
     {
-        $form = new WizardForm('refund-form');
+        $form = new Form('refund-form');
         $form->setTitle('Workshop');
-        $submission = new WizardSubmission('refund-submission');
+        $submission = new Submission('refund-submission');
         $submission->setForm($form)->setData([]);
         $order = InvoiceFixtures::order($submission);
         foreach ($order->getLines() as $index => $line) {

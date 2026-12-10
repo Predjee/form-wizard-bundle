@@ -8,9 +8,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
@@ -26,7 +26,7 @@ use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\TextFieldTypeHandler;
 
 final class ConditionOperatorSupportTest extends TestCase
 {
-    /** @param class-string<WizardFieldTypeHandlerInterface> $class
+    /** @param class-string<FieldTypeHandlerInterface> $class
      * @param list<string> $expected
      */
     #[DataProvider('handlers')]
@@ -35,14 +35,14 @@ final class ConditionOperatorSupportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $handler = match ($class) {
             CheckboxFieldTypeHandler::class, TextFieldTypeHandler::class, TextareaFieldTypeHandler::class => new $class(),
-            RepeatableGroupFieldTypeHandler::class => new RepeatableGroupFieldTypeHandler(new WizardFieldTypeRegistry(new ServiceLocator([])), $translator, 50),
+            RepeatableGroupFieldTypeHandler::class => new RepeatableGroupFieldTypeHandler(new FieldTypeRegistry(new ServiceLocator([])), $translator, 50),
             default => new $class($translator),
         };
         self::assertSame($expected, array_map(static fn (ConditionOperator $operator): string => $operator->value, $handler->getSupportedConditionOperators()));
     }
 
     /**
-     * @return iterable<string, array{class-string<WizardFieldTypeHandlerInterface>, list<string>}>
+     * @return iterable<string, array{class-string<FieldTypeHandlerInterface>, list<string>}>
      */
     public static function handlers(): iterable
     {

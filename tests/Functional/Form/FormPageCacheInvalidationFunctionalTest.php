@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Repository\TrashItemRepositoryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingCacheManager;
 
@@ -61,7 +61,7 @@ final class FormPageCacheInvalidationFunctionalTest extends FunctionalTestCase
     private function persistForm(): void
     {
         $this->client->disableReboot();
-        $form = new WizardForm(self::ID);
+        $form = new Form(self::ID);
         $form->setTitle('Cached form');
         $this->em->persist($form);
         $this->em->flush();

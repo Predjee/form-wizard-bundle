@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
@@ -29,7 +29,7 @@ final readonly class OptionPlaces
     /**
      * @return array<string, array<string, array{taken: int, waiting: int}>> per step field uuid and option value
      */
-    public function of(WizardFormInterface $form): array
+    public function of(FormInterface $form): array
     {
         $places = $this->capacity->optionPlaces($form);
         if ($places === []) {

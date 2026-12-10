@@ -11,9 +11,9 @@ use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\AdminMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\CustomerMailSection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSection;
@@ -22,7 +22,7 @@ final class MailSectionsTest extends TestCase
 {
     public function testANewFormSendsBothMails(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
 
         self::assertTrue($this->adminMail()->read($wizard)['sendAdminMails']);
         self::assertTrue($this->customerMail()->read($wizard)['sendCustomerMails']);
@@ -31,7 +31,7 @@ final class MailSectionsTest extends TestCase
     #[DataProvider('mailSwitches')]
     public function testMailSwitchesAreTheInverseOfTheStoredDisableFlags(bool $stored, ?bool $disable, ?bool $send, bool $expectedDisabled): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails($stored)->withDisableCustomerMails($stored));
 
         $this->adminMail()->write($wizard, [
@@ -65,7 +65,7 @@ final class MailSectionsTest extends TestCase
 
     public function testReceiversAreStoredAndReadBack(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
 
         $this->adminMail()->write($wizard, [
             'receivers' => [[
@@ -89,13 +89,13 @@ final class MailSectionsTest extends TestCase
     public function testAReceiverNeedsAValidEmailAddress(string $email): void
     {
         try {
-            $this->adminMail()->write(new WizardForm('wizard'), [
+            $this->adminMail()->write(new Form('wizard'), [
                 'receivers' => [[
                     'email' => $email,
                 ]],
             ]);
             self::fail('A receiver without a valid email address must be rejected.');
-        } catch (InvalidWizardDefinition $exception) {
+        } catch (InvalidFormDefinition $exception) {
             self::assertSame('receivers', $exception->property);
         }
     }
@@ -111,7 +111,7 @@ final class MailSectionsTest extends TestCase
 
     public function testEmptyTextBlocksAreDropped(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
 
         $this->customerMail()->write($wizard, [
             'customerTextBlocks' => [[
@@ -130,7 +130,7 @@ final class MailSectionsTest extends TestCase
 
     public function testMissingTextsKeepWhatIsStoredAndNullClearsThem(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $wizard->setMailSettings($wizard->getMailSettings()->withSubject('Stored')->withCustomerSubject('Stored'));
 
         $this->adminMail()->write($wizard, []);
@@ -144,7 +144,7 @@ final class MailSectionsTest extends TestCase
 
     public function testATemplateThatIsNotRegisteredFallsBackToTheDefault(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $section = new MailBrandingSection(new MailTemplateRegistry());
 
         $section->write($wizard, [
@@ -182,6 +182,6 @@ final class MailSectionsTest extends TestCase
 
     private function conditionFieldTypes(): ConditionFieldTypes
     {
-        return new ConditionFieldTypes($this->createStub(WizardFieldTypeRegistryInterface::class));
+        return new ConditionFieldTypes($this->createStub(FieldTypeRegistryInterface::class));
     }
 }

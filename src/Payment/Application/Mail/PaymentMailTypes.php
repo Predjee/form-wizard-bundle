@@ -9,8 +9,8 @@ use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeProviderInte
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Commerce mails: payment failed, payment reminder and refund.
@@ -36,7 +36,7 @@ final readonly class PaymentMailTypes implements LifecycleMailTypeProviderInterf
      * awaits payment and its latest attempt has a matching status.
      */
     #[\Override]
-    public function appliesToSubmission(LifecycleMailTypeInterface $type, WizardSubmissionInterface $submission): bool
+    public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool
     {
         if ($type === StatusMailType::PaymentRefunded) {
             return $this->refunds?->hasRefunded($submission) ?? false;

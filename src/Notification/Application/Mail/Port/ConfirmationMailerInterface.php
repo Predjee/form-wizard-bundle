@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Port;
 
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Sends the two mails of a finished submission one by one, so each can be logged on its own. Both follow the form's
@@ -14,7 +14,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
  */
 interface ConfirmationMailerInterface
 {
-    public function sendAdminMail(WizardSubmissionInterface $submission): void;
+    public function sendAdminMail(SubmissionInterface $submission): void;
 
-    public function sendCustomerConfirmation(WizardSubmissionInterface $submission): void;
+    public function sendCustomerConfirmation(SubmissionInterface $submission): void;
 }

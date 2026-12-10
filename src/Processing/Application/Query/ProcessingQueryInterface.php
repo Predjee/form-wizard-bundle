@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Processing\Application\Query;
 
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Read model of the processing dashboard: submissions and the mails sent for them.
@@ -18,7 +18,7 @@ interface ProcessingQueryInterface
      * logged (still queued or failed), or claimed before the date and never sent (the worker died). Oldest first.
      *
      * @param non-empty-list<string> $mailTypes
-     * @return list<WizardSubmissionInterface>
+     * @return list<SubmissionInterface>
      */
     public function findUnconfirmed(array $mailTypes, \DateTimeImmutable $before, int $limit): array;
 

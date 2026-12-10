@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormPreviewController;
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 
@@ -31,7 +31,7 @@ use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 final class FormPreviewLinkController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardFormRepositoryInterface $forms,
+        private readonly FormRepositoryInterface $forms,
         private readonly FormPreviewAccess $access,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,

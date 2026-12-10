@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Functional\Submission;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class FormPreviewFunctionalTest extends FunctionalTestCase
@@ -87,7 +87,7 @@ final class FormPreviewFunctionalTest extends FunctionalTestCase
 
         self::assertResponseRedirects('http://localhost' . self::PATH, 303);
         self::assertEmailCount(0);
-        self::assertCount(0, $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertCount(0, $this->em->getRepository(Submission::class)->findAll());
 
         $crawler = $this->client->followRedirect();
         self::assertResponseIsSuccessful();

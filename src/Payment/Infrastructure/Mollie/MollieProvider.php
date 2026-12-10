@@ -27,7 +27,7 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal Built-in Mollie payment provider implementation.
@@ -176,7 +176,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         }
     }
 
-    private function paymentRequest(WizardSubmissionInterface $submission, int $cents, string $currency, string $redirectUrl, string $webhookUrl): CreatePaymentRequest
+    private function paymentRequest(SubmissionInterface $submission, int $cents, string $currency, string $redirectUrl, string $webhookUrl): CreatePaymentRequest
     {
         return new CreatePaymentRequest(
             description: 'Order #' . $submission->getUuid(),
@@ -225,7 +225,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         return (int) $matches[1] * 100 + (int) $matches[2];
     }
 
-    private function buildRedirectUrl(WizardSubmissionInterface $submission): ?string
+    private function buildRedirectUrl(SubmissionInterface $submission): ?string
     {
         $returnUrl = $submission->getReturnUrl();
         if (! $returnUrl) {

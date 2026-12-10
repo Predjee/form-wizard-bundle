@@ -9,9 +9,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
 use Yiggle\Hive\Pricing\UserInterface\OrderSummary\PriceChangeWatch;
 
@@ -20,7 +20,7 @@ final class PriceChangeWatchTest extends TestCase
     public function testTellsOnceThatAPriceChangedSinceTheLastPage(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $wizard = new WizardForm('meals');
+        $wizard = new Form('meals');
         $watch = static fn (int $cents): array => new PriceChangeWatch(self::requests($session))->notices($wizard, self::receipt($cents));
 
         self::assertSame([], $watch(1800));
@@ -33,7 +33,7 @@ final class PriceChangeWatchTest extends TestCase
     public function testEveryRenderInOneRequestShowsTheSameNotices(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $wizard = new WizardForm('meals');
+        $wizard = new Form('meals');
         new PriceChangeWatch(self::requests($session))->notices($wizard, self::receipt(1800));
 
         $watch = new PriceChangeWatch(self::requests($session));
@@ -49,7 +49,7 @@ final class PriceChangeWatchTest extends TestCase
         $requests = new RequestStack();
         $requests->push($request);
 
-        self::assertSame([], new PriceChangeWatch($requests)->notices(new WizardForm('meals'), self::receipt(1800)));
+        self::assertSame([], new PriceChangeWatch($requests)->notices(new Form('meals'), self::receipt(1800)));
         self::assertFalse($session->isStarted());
     }
 
@@ -65,8 +65,8 @@ final class PriceChangeWatchTest extends TestCase
         return $requests;
     }
 
-    private static function receipt(int $unitCents): WizardReceipt
+    private static function receipt(int $unitCents): Receipt
     {
-        return new WizardReceipt([new ReceiptLine('Meal', $unitCents, unitCents: $unitCents, sourceField: 'meal', sourceOption: 'fish')], $unitCents);
+        return new Receipt([new ReceiptLine('Meal', $unitCents, unitCents: $unitCents, sourceField: 'meal', sourceOption: 'fish')], $unitCents);
     }
 }

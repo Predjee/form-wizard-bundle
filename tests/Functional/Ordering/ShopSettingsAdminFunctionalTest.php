@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Email;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupCheck;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupIssue;
@@ -50,7 +50,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 
     public function testTheDocumentSaysWhetherAPayingFormSendsInvoices(): void
     {
-        $form = new WizardForm('invoicing');
+        $form = new Form('invoicing');
         $form->setTitle('Invoicing');
         $this->em->persist($form);
         $settings = new FormPaymentSettings($form, new PaymentSettings(paymentMode: PaymentMode::Offline, invoiceMode: InvoiceMode::OnPayment));
@@ -68,7 +68,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 
     public function testTheEuThresholdIsAskedOnceAFormSellsAcrossBorders(): void
     {
-        $form = new WizardForm('downloads');
+        $form = new Form('downloads');
         $form->setTitle('Downloads');
         $this->em->persist($form);
         $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00'));
@@ -95,7 +95,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
 
     public function testVatRegistrationsOutsideTheEuAreAskedOnceAFormSellsSomethingDigitalAbroad(): void
     {
-        $form = new WizardForm('downloads');
+        $form = new Form('downloads');
         $form->setTitle('Downloads');
         $this->em->persist($form);
         $settings = new FormPaymentSettings($form, new PaymentSettings(fixedAmount: '10.00')->withSupplyKind(SupplyKind::Digital));

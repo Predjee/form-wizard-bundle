@@ -11,7 +11,7 @@ use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Composition\ComposedMail;
 use Yiggle\Hive\Notification\Application\Mail\Composition\MailConditions;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
@@ -20,8 +20,8 @@ use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\StatusMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SubmissionMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Recipient\CustomerRecipientResolver;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
  * Sends composed submission mails through Symfony Mailer: adds receivers, attaches files.
@@ -38,13 +38,13 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         private MailConditions $conditions,
         private TranslatorInterface $translator,
         private FormLocale $locale,
-        private ?WizardFileStorageInterface $files = null,
+        private ?FileStorageInterface $files = null,
         private ?BodyRendererInterface $renderer = null,
     ) {
     }
 
     #[\Override]
-    public function sendSubmissionMails(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    public function sendSubmissionMails(FormInterface $wizard, SubmissionInterface $submission): void
     {
         $this->locale->run($wizard, function () use ($wizard, $submission): void {
             $this->adminMail($wizard, $submission);
@@ -53,44 +53,44 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
     }
 
     #[\Override]
-    public function sendAdminMail(WizardSubmissionInterface $submission): void
+    public function sendAdminMail(SubmissionInterface $submission): void
     {
         $wizard = $submission->getForm();
         $this->locale->run($wizard, fn () => $this->adminMail($wizard, $submission));
     }
 
     #[\Override]
-    public function sendCustomerConfirmation(WizardSubmissionInterface $submission): void
+    public function sendCustomerConfirmation(SubmissionInterface $submission): void
     {
         $wizard = $submission->getForm();
         $this->locale->run($wizard, fn () => $this->customerConfirmation($wizard, $submission));
     }
 
     #[\Override]
-    public function customerAddress(WizardSubmissionInterface $submission): ?string
+    public function customerAddress(SubmissionInterface $submission): ?string
     {
         return $this->customers->address($submission->getForm(), $submission);
     }
 
     #[\Override]
-    public function sendStatusMail(WizardSubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
+    public function sendStatusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
         return $this->locale->run($submission->getForm(), fn (): bool => $this->statusMail($submission, $type));
     }
 
     #[\Override]
-    public function sendTestMails(WizardSubmissionInterface $sample, string $to): int
+    public function sendTestMails(SubmissionInterface $sample, string $to): int
     {
         return $this->locale->run($sample->getForm(), fn (): int => $this->testMails($sample, $to));
     }
 
     #[\Override]
-    public function sendCustomerMail(WizardSubmissionInterface $submission): bool
+    public function sendCustomerMail(SubmissionInterface $submission): bool
     {
         return $this->locale->run($submission->getForm(), fn (): bool => $this->mailCustomer($submission->getForm(), $submission));
     }
 
-    private function statusMail(WizardSubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
+    private function statusMail(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
         $wizard = $submission->getForm();
         $customerEmail = $this->customers->address($wizard, $submission);
@@ -115,7 +115,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         return true;
     }
 
-    private function testMails(WizardSubmissionInterface $sample, string $to): int
+    private function testMails(SubmissionInterface $sample, string $to): int
     {
         $wizard = $sample->getForm();
         $sent = 0;
@@ -134,7 +134,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         return $sent;
     }
 
-    private function adminMail(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    private function adminMail(FormInterface $wizard, SubmissionInterface $submission): void
     {
         if ($wizard->getMailSettings()->isDisableAdminMails()) {
             return;
@@ -177,14 +177,14 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         }
     }
 
-    private function customerConfirmation(WizardFormInterface $wizard, WizardSubmissionInterface $submission): void
+    private function customerConfirmation(FormInterface $wizard, SubmissionInterface $submission): void
     {
         if (! $wizard->getMailSettings()->isDisableCustomerMails() && $this->customers->mayMail($wizard, $submission)) {
             $this->mailCustomer($wizard, $submission);
         }
     }
 
-    private function mailCustomer(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool
+    private function mailCustomer(FormInterface $wizard, SubmissionInterface $submission): bool
     {
         $customerEmail = $this->customers->address($wizard, $submission);
         if ($customerEmail === null) {
@@ -201,7 +201,7 @@ final readonly class SubmissionMailer implements SubmissionMailerInterface, Conf
         return true;
     }
 
-    private function email(ComposedMail $mail, WizardSubmissionInterface $submission): TemplatedEmail
+    private function email(ComposedMail $mail, SubmissionInterface $submission): TemplatedEmail
     {
         $email = new TemplatedEmail()
             ->from(new Address($mail->fromEmail, $mail->fromName))

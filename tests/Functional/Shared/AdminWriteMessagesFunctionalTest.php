@@ -11,8 +11,8 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
 
@@ -203,9 +203,9 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
 
     private function storeSubmissionWithFile(): void
     {
-        $form = new WizardForm('walk');
+        $form = new Form('walk');
         $form->setTitle('Walk');
-        $submission = new WizardSubmission('sub');
+        $submission = new Submission('sub');
         $submission->setForm($form);
         $this->em->persist($form);
         $this->em->persist($submission);
@@ -213,11 +213,11 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
         $this->filesystem()->write('submissions/sub/upload.txt', 'contents');
     }
 
-    private function storedSubmission(string $uuid): ?WizardSubmission
+    private function storedSubmission(string $uuid): ?Submission
     {
         $this->em->clear();
 
-        return $this->em->find(WizardSubmission::class, $uuid);
+        return $this->em->find(Submission::class, $uuid);
     }
 
     private function filesystem(): FilesystemOperator
@@ -242,11 +242,11 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
     /**
      * Reads past the identity map, so only what was flushed counts.
      */
-    private function storedForm(string $id): ?WizardForm
+    private function storedForm(string $id): ?Form
     {
         $this->em->clear();
 
-        return $this->em->find(WizardForm::class, $id);
+        return $this->em->find(Form::class, $id);
     }
 
     private function storedCode(string $id): ?DiscountCode

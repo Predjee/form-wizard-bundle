@@ -11,9 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\Hive\Shared\Application\Url\WizardQuery;
-use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Url\SubmissionFlowQuery;
+use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPage;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
@@ -30,11 +30,11 @@ final class FormPreviewController extends AbstractController
     public const string PATH = '/_wizard/form-preview/';
 
     public function __construct(
-        private readonly WizardRuntime $wizardRuntime,
+        private readonly SubmissionFlow $wizardRuntime,
         private readonly FormPreviewAccess $access,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
-        private readonly WizardFormRepositoryInterface $forms,
+        private readonly FormRepositoryInterface $forms,
         private readonly FormLocale $locale,
         private readonly ?PreviewPageResolverInterface $pages = null,
     ) {
@@ -46,7 +46,7 @@ final class FormPreviewController extends AbstractController
             'id' => $id,
         ]);
 
-        if ($request->query->has(WizardQuery::SIGNATURE)) {
+        if ($request->query->has(SubmissionFlowQuery::SIGNATURE)) {
             if (! $this->uriSigner->checkRequest($request)) {
                 throw $this->createNotFoundException();
             }

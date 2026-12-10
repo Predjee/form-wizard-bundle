@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * One payment attempt for a submission. A retry or a new attempt is a new row; refunds update the row.
@@ -47,9 +47,9 @@ class SubmissionPayment
     private ?\DateTimeImmutable $refundedAt = null;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: WizardSubmissionInterface::class)]
+        #[ORM\ManyToOne(targetEntity: SubmissionInterface::class)]
         #[ORM\JoinColumn(name: 'submission_uuid', referencedColumnName: 'uuid', nullable: false, onDelete: 'CASCADE')]
-        private WizardSubmissionInterface $submission,
+        private SubmissionInterface $submission,
         #[ORM\Column(name: 'amount_cents', type: 'integer')]
         private int $amountCents,
         string $currency,
@@ -67,7 +67,7 @@ class SubmissionPayment
         return $this->id;
     }
 
-    public function getSubmission(): WizardSubmissionInterface
+    public function getSubmission(): SubmissionInterface
     {
         return $this->submission;
     }

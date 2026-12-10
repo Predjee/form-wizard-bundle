@@ -6,20 +6,20 @@ namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Form\Domain\Model\FileKind;
-use Yiggle\Hive\Submission\UserInterface\Form\Type\WizardFileUploadType;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\FileUploadType;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
+#[AsFieldType(self::KEY)]
+final class FileUploadFieldTypeHandler extends AbstractFieldTypeHandler implements FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::FILE_UPLOAD;
 
@@ -32,7 +32,7 @@ final class FileUploadFieldTypeHandler extends AbstractWizardFieldTypeHandler im
     #[\Override]
     public function getSymfonyType(): string
     {
-        return WizardFileUploadType::class;
+        return FileUploadType::class;
     }
 
     #[\Override]

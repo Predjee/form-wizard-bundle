@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Domain\Model;
 
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * The places a form's structure sets: the places per choice option, and the items its option sources name. It counts
@@ -22,12 +22,12 @@ final readonly class FormCapacities
      * @param OptionCounts $options places per option value, for choice fields with a capacity on at least one option
      */
     private function __construct(
-        private WizardFormInterface $form,
+        private FormInterface $form,
         private array $options,
     ) {
     }
 
-    public static function of(WizardFormInterface $form): self
+    public static function of(FormInterface $form): self
     {
         $options = [];
         foreach ($form->getSteps() as $step) {

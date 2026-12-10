@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Export;
 
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Streams the submissions of one form that match an export filter, oldest first, in batches. A batch is released
@@ -15,7 +15,7 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 interface SubmissionExportSourceInterface
 {
     /**
-     * @return iterable<list<WizardSubmissionInterface>> non-empty batches
+     * @return iterable<list<SubmissionInterface>> non-empty batches
      */
     public function batchesForExport(string $formUuid, SubmissionExportFilter $filter): iterable;
 }

@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 
 /**
- * Empty on purpose: WizardFieldMetadataVisitor adds the steps editor to it.
+ * Empty on purpose: FieldMetadataVisitor adds the steps editor to it.
  *
  * @internal
  */

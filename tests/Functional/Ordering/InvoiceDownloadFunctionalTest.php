@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
 use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -115,9 +115,9 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
     private function issue(string $name, ?CustomerTaxProfile $customer = null): Invoice
     {
         $this->client->disableReboot();
-        $form = new WizardForm('form-' . $name);
+        $form = new Form('form-' . $name);
         $form->setTitle('Invoice form');
-        $submission = new WizardSubmission('submission-' . $name);
+        $submission = new Submission('submission-' . $name);
         $submission->setForm($form);
         $submission->setStatus(SubmissionStatus::Completed);
         $submission->setReturnUrl('http://localhost/form');

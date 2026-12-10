@@ -17,7 +17,7 @@ final class SuluInternalsTest extends TestCase
 
     private const array EXPECTED = [
         \Sulu\Bundle\AdminBundle\Metadata\FormMetadata\SchemaMetadataProvider::class => 'src/Form/Infrastructure/Sulu/Metadata/FormSchema.php',
-        \Sulu\Content\Application\ContentResolver\Value\ContentView::class => 'src/Form/Infrastructure/Sulu/Content/WizardSelectionPropertyResolver.php',
+        \Sulu\Content\Application\ContentResolver\Value\ContentView::class => 'src/Form/Infrastructure/Sulu/Content/FormSelectionPropertyResolver.php',
     ];
 
     public function testEachInternalSuluTypeIsUsedByOneListedClass(): void

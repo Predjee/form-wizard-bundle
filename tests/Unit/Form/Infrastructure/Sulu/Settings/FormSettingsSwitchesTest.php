@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
 use Yiggle\Hive\Form\Domain\Model\CompletionMessages;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 
@@ -25,7 +25,7 @@ final class FormSettingsSwitchesTest extends TestCase
 
     public function testANewFormHasEveryOptionalValueOff(): void
     {
-        $values = $this->read(new WizardForm('wizard'));
+        $values = $this->read(new Form('wizard'));
 
         self::assertFalse($values['limitRegistrations']);
         self::assertFalse($values['closeOnDate']);
@@ -34,7 +34,7 @@ final class FormSettingsSwitchesTest extends TestCase
 
     public function testAnExistingFormOpensWithTheSwitchesOfItsStoredValues(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $wizard->setAvailabilitySettings(new AvailabilitySettings(50, new \DateTimeImmutable('2027-01-01 12:00'), 'Full'));
         $wizard->setCompletionMessages(new CompletionMessages(successLink: self::LINK));
 
@@ -48,7 +48,7 @@ final class FormSettingsSwitchesTest extends TestCase
 
     public function testAnEmptyStoredLinkIsShownAsSwitchedOff(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $wizard->setCompletionMessages(new CompletionMessages(successLink: [
             'href' => '',
             'provider' => null,
@@ -100,7 +100,7 @@ final class FormSettingsSwitchesTest extends TestCase
 
     public function testMissingValuesKeepWhatIsStored(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $wizard->setAvailabilitySettings(new AvailabilitySettings(50, new \DateTimeImmutable('2027-01-01 12:00'), 'Full'));
         $wizard->setCompletionMessages(new CompletionMessages(successTitle: 'Thanks', successLink: self::LINK));
 
@@ -122,7 +122,7 @@ final class FormSettingsSwitchesTest extends TestCase
         try {
             $this->write($payload);
             self::fail('A switch that is on without a value must be rejected.');
-        } catch (InvalidWizardDefinition $exception) {
+        } catch (InvalidFormDefinition $exception) {
             self::assertSame($property, $exception->property);
             self::assertSame('yiggle_hive.form.switch_errors.' . $property, $exception->getMessage());
         }
@@ -184,7 +184,7 @@ final class FormSettingsSwitchesTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function read(WizardForm $wizard): array
+    private function read(Form $wizard): array
     {
         return [...new FormRegisteringSection()->read($wizard), ...new FormAfterSendingSection()->read($wizard)];
     }
@@ -192,9 +192,9 @@ final class FormSettingsSwitchesTest extends TestCase
     /**
      * @param array<string, mixed> $payload
      */
-    private function write(array $payload): WizardForm
+    private function write(array $payload): Form
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         new FormRegisteringSection()->write($wizard, $payload);
         new FormAfterSendingSection()->write($wizard, $payload);
 

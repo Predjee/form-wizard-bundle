@@ -9,7 +9,7 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSetupCheck;
@@ -39,7 +39,7 @@ final readonly class ShopSetupWarnings implements FormOverviewWarningsInterface
     }
 
     #[\Override]
-    public function warnings(WizardFormInterface $form): array
+    public function warnings(FormInterface $form): array
     {
         if (! $this->securityChecker->hasPermission(OrderingAdminKeys::SHOP_SETTINGS_SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return [];

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Fixtures\Extension\Upgraded;
 
 use Symfony\Component\Form\Extension\Core\Type\TextType;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\FormWizardBundle\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
+use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
 /**
  * A host field type written against the names from before the rename to Yiggle Hive.

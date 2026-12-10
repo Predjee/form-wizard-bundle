@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Webhook\Payload;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Adds fields to the `submission` object of a webhook payload, after `status`.
@@ -20,5 +20,5 @@ interface WebhookSubmissionFieldsInterface
     /**
      * @return array<string, scalar|null>
      */
-    public function fields(WizardSubmissionInterface $submission): array;
+    public function fields(SubmissionInterface $submission): array;
 }

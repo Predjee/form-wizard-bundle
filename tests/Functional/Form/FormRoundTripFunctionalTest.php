@@ -8,13 +8,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
-use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
+use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 
 /**
  * Opening a form in the admin and saving it without changes must not change the stored definition.
@@ -75,8 +75,8 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
 
         $id = $this->createForm($fixture['form']);
 
-        self::assertStringEndsWith('/_wizard/' . $id, new WebsiteWizardWalker($this->client)->complete($id, $answers));
-        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertStringEndsWith('/_wizard/' . $id, new WebsiteFlowWalker($this->client)->complete($id, $answers));
+        self::assertCount(1, $this->em->getRepository(Submission::class)->findAll());
     }
 
     /**
@@ -130,17 +130,17 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
     {
         $form = $this->reloadForm();
         $steps = iterator_to_array($form->getSteps(), false);
-        usort($steps, static fn (WizardStep $a, WizardStep $b): int => $a->getPosition() <=> $b->getPosition());
+        usort($steps, static fn (Step $a, Step $b): int => $a->getPosition() <=> $b->getPosition());
 
         return [
             'title' => $form->getTitle(),
-            'steps' => array_map(fn (WizardStep $step): array => [
+            'steps' => array_map(fn (Step $step): array => [
                 'uuid' => $step->getUuid(),
                 'position' => $step->getPosition(),
                 'title' => $step->getTitle(),
                 'stepInstruction' => $step->getStepInstruction(),
                 'conditions' => $step->getConditions()?->toArray(),
-                'fields' => array_map(static fn (WizardStepField $stepField): array => [
+                'fields' => array_map(static fn (StepField $stepField): array => [
                     'uuid' => $stepField->getUuid(),
                     'position' => $stepField->getPosition(),
                     'width' => $stepField->getWidth(),
@@ -239,22 +239,22 @@ final class FormRoundTripFunctionalTest extends FunctionalTestCase
         return $results;
     }
 
-    private function reloadForm(): WizardFormInterface
+    private function reloadForm(): FormInterface
     {
         $this->em->clear();
-        $forms = $this->em->getRepository(WizardForm::class)->findAll();
+        $forms = $this->em->getRepository(Form::class)->findAll();
         self::assertCount(1, $forms);
 
         return $forms[0];
     }
 
     /**
-     * @return list<WizardStepField>
+     * @return list<StepField>
      */
-    private function sortedFields(WizardStep $step): array
+    private function sortedFields(Step $step): array
     {
         $fields = array_values($step->getStepFields());
-        usort($fields, static fn (WizardStepField $a, WizardStepField $b): int => $a->getPosition() <=> $b->getPosition());
+        usort($fields, static fn (StepField $a, StepField $b): int => $a->getPosition() <=> $b->getPosition());
 
         return $fields;
     }

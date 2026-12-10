@@ -11,14 +11,14 @@ use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Ordering\Application\Order\OrderLineFactory;
 use Yiggle\Hive\Ordering\Application\Order\OrderReceipt;
@@ -32,7 +32,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\ChoiceWithPriceFieldTypeHandler;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\QuantityWithPriceFieldTypeHandler;
@@ -182,11 +182,11 @@ final class OrderLinesTest extends TestCase
      *
      * @return list<OrderLine>
      */
-    private function roundTrip(WizardReceiptInterface $receipt): array
+    private function roundTrip(ReceiptInterface $receipt): array
     {
         $lines = OrderLineFactory::fromReceipt($receipt);
         self::assertNotSame([], $lines);
-        $order = new Order(new WizardSubmission(), $receipt->getCurrency(), $lines, new \DateTimeImmutable());
+        $order = new Order(new Submission(), $receipt->getCurrency(), $lines, new \DateTimeImmutable());
         $rebuilt = OrderReceipt::of($order);
 
         self::assertSame($receipt->getTotalCents(), $order->getTotal()->cents);
@@ -201,7 +201,7 @@ final class OrderLinesTest extends TestCase
     /**
      * @return list<array<string, mixed>>
      */
-    private static function normalized(WizardReceiptInterface $receipt): array
+    private static function normalized(ReceiptInterface $receipt): array
     {
         return array_map(static fn (ReceiptLine $line): array => [
             'label' => $line->label,
@@ -220,11 +220,11 @@ final class OrderLinesTest extends TestCase
      *
      * @param array<string, mixed> $answers
      */
-    private function receipt(array $answers, ?AppliedDiscount $discount = null): WizardReceiptInterface
+    private function receipt(array $answers, ?AppliedDiscount $discount = null): ReceiptInterface
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: true));
-        $step = new WizardStep('step');
+        $step = new Step('step');
         $form->addStep($step);
         foreach ([
             'tickets' => [CoreFieldType::QUANTITY_WITH_PRICE, [
@@ -261,12 +261,12 @@ final class OrderLinesTest extends TestCase
                 ]],
             ]],
         ] as $name => [$type, $config]) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setLabel(ucfirst($name));
             $field->setType($type);
             $field->setConfig($config);
-            $step->addStepField(new WizardStepField($step, $field));
+            $step->addStepField(new StepField($step, $field));
         }
 
         $data = $answers;
@@ -289,7 +289,7 @@ final class OrderLinesTest extends TestCase
         ];
 
         return new PriceCalculator(
-            new WizardFieldTypeRegistry(new ServiceLocator($handlers)),
+            new FieldTypeRegistry(new ServiceLocator($handlers)),
             new ConditionEvaluator(),
             new DiscountResolver(paymentSettings: $this->paymentSettings),
             paymentSettings: $this->paymentSettings,

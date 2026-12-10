@@ -12,7 +12,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Ordering\Domain\Event\OrderPaidEvent;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
@@ -29,10 +29,10 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
-use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryOrders;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
@@ -56,7 +56,7 @@ final class PaymentStatusProcessorTest extends TestCase
     {
         $payment = $this->payment($from);
         $submission = $payment->getSubmission();
-        $repo = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $repo = $this->createMock(SubmissionRepositoryInterface::class);
         $repo->expects($allowed && $from !== $to ? self::once() : self::never())->method('save')->with($submission);
         $provider = new TestPaymentProvider();
         $provider->status = $to;
@@ -66,7 +66,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $bus = $this->createMock(MessageBusInterface::class);
         $completed = $allowed && $from !== PaymentStatus::Completed && $to === PaymentStatus::Completed;
         $events->expects($completed ? self::once() : self::never())->method('dispatch')
-            ->with(self::isInstanceOf(WizardSubmissionCompletedEvent::class));
+            ->with(self::isInstanceOf(SubmissionCompletedEvent::class));
         $bus->expects($completed ? self::once() : self::never())->method('dispatch')
             ->with(self::isInstanceOf(ProcessSubmission::class))
             ->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
@@ -81,7 +81,7 @@ final class PaymentStatusProcessorTest extends TestCase
     public function testProviderMismatchDoesNotContactProviderOrChangeSubmission(): void
     {
         $this->payment(PaymentStatus::Completed);
-        $repo = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $repo = $this->createMock(SubmissionRepositoryInterface::class);
         $repo->expects(self::never())->method('save');
         $registry = $this->createMock(PaymentProviderRegistryInterface::class);
         $registry->expects(self::never())->method('get');
@@ -94,7 +94,7 @@ final class PaymentStatusProcessorTest extends TestCase
     public function testProviderFailurePreservesStatusAndPropagatesException(): void
     {
         $payment = $this->payment(PaymentStatus::Completed);
-        $repo = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $repo = $this->createMock(SubmissionRepositoryInterface::class);
         $repo->expects(self::never())->method('save');
         $provider = new TestPaymentProvider();
         $provider->failFetch = true;
@@ -114,7 +114,7 @@ final class PaymentStatusProcessorTest extends TestCase
     public function testDuplicateCompletedNotificationsDoNotQueueProcessingAgain(): void
     {
         $this->payment(PaymentStatus::Pending);
-        $repo = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $repo = $this->createMock(SubmissionRepositoryInterface::class);
         $repo->expects(self::once())->method('save');
         $provider = new TestPaymentProvider();
         $provider->status = PaymentStatus::Completed;
@@ -134,7 +134,7 @@ final class PaymentStatusProcessorTest extends TestCase
     {
         $payment = $this->payment(PaymentStatus::Pending);
         $this->payments->claimedElsewhere[] = $payment;
-        $repo = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $repo = $this->createMock(SubmissionRepositoryInterface::class);
         $repo->expects(self::never())->method('save');
         $provider = new TestPaymentProvider();
         $provider->status = PaymentStatus::Completed;
@@ -156,7 +156,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $payment = $this->payment($from);
         $submission = $payment->getSubmission();
         $submission->getForm()->setMailSettings($submission->getForm()->getMailSettings()->withStatusMail(StatusMailType::PaymentFailed, new StatusMail($enabled)));
-        $repo = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $repo = $this->createStub(SubmissionRepositoryInterface::class);
         $provider = new TestPaymentProvider();
         $provider->status = $to;
         $registry = $this->createStub(PaymentProviderRegistryInterface::class);
@@ -208,7 +208,7 @@ final class PaymentStatusProcessorTest extends TestCase
         });
         $bus = $this->createStub(MessageBusInterface::class);
         $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => Envelope::wrap($message));
-        $processor = new PaymentStatusProcessor($this->createStub(WizardSubmissionRepositoryInterface::class), $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
+        $processor = new PaymentStatusProcessor($this->createStub(SubmissionRepositoryInterface::class), $registry, $events, $bus, $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
 
         $processor->processByTransactionId('test', 'tr_123');
         $processor->processByTransactionId('test', 'tr_123');
@@ -227,7 +227,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $provider->status = PaymentStatus::Failed;
         $registry = $this->createStub(PaymentProviderRegistryInterface::class);
         $registry->method('get')->willReturn($provider);
-        $processor = new PaymentStatusProcessor($this->createStub(WizardSubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
+        $processor = new PaymentStatusProcessor($this->createStub(SubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $this->createStub(MessageBusInterface::class), $this->payments, new PaymentMailTypes($this->payments), orders: $orders);
 
         $processor->processByTransactionId('test', 'tr_123');
 
@@ -246,7 +246,7 @@ final class PaymentStatusProcessorTest extends TestCase
         $reservations = new SubmissionReservations(new CapacityService(new InMemoryCapacityCounter()), new InMemoryReservations(), [$availability]);
         $bus = $this->createStub(MessageBusInterface::class);
         $bus->method('dispatch')->willReturnCallback(static fn (object $message): Envelope => new Envelope($message));
-        $processor = new PaymentStatusProcessor($this->createStub(WizardSubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $bus, $this->payments, new PaymentMailTypes($this->payments), reservations: $reservations);
+        $processor = new PaymentStatusProcessor($this->createStub(SubmissionRepositoryInterface::class), $registry, new EventDispatcher(), $bus, $this->payments, new PaymentMailTypes($this->payments), reservations: $reservations);
 
         $processor->processByTransactionId('test', 'tr_123');
 
@@ -267,8 +267,8 @@ final class PaymentStatusProcessorTest extends TestCase
 
     private function payment(PaymentStatus $status): SubmissionPayment
     {
-        $submission = new WizardSubmission('sub-123');
-        $submission->setForm(new WizardForm('wizard-123'));
+        $submission = new Submission('sub-123');
+        $submission->setForm(new Form('wizard-123'));
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->setProviderReference('tr_123');
         $this->payments->add($payment);

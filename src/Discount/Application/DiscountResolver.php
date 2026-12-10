@@ -8,7 +8,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Repository\DiscountCodeRepositoryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 
 /**
@@ -39,7 +39,7 @@ final readonly class DiscountResolver
     /**
      * True when the form lets visitors enter a discount code.
      */
-    public function acceptsCodes(WizardFormInterface $form): bool
+    public function acceptsCodes(FormInterface $form): bool
     {
         return $this->paymentSettings?->settingsFor($form)->isDiscountCodesEnabled() ?? false;
     }
@@ -47,7 +47,7 @@ final readonly class DiscountResolver
     /**
      * @param array<string, mixed> $submittedData answers per step
      */
-    public function resolve(WizardFormInterface $form, array $submittedData): ?AppliedDiscount
+    public function resolve(FormInterface $form, array $submittedData): ?AppliedDiscount
     {
         if (! $this->acceptsCodes($form)) {
             return null;
@@ -68,7 +68,7 @@ final readonly class DiscountResolver
         return null;
     }
 
-    public function usable(WizardFormInterface $form, string $code): ?AppliedDiscount
+    public function usable(FormInterface $form, string $code): ?AppliedDiscount
     {
         $discount = $this->codes?->findByCode($code);
         $now = $this->clock->now();
@@ -82,7 +82,7 @@ final readonly class DiscountResolver
      * @param array<string, array<string, mixed>> $submittedData
      * @return array<string, array<string, mixed>>
      */
-    public function snapshot(WizardFormInterface $form, array $submittedData): array
+    public function snapshot(FormInterface $form, array $submittedData): array
     {
         $discount = $this->resolve($form, $submittedData);
         foreach ($submittedData as $stepUuid => $stepData) {

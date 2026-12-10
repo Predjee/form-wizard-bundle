@@ -10,7 +10,7 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Indexes a new invoice or credit note, and reindexes the invoices of a deleted submission so the provider drops
@@ -39,7 +39,7 @@ final class AdminInvoiceIndexListener
     public function preRemove(PreRemoveEventArgs $args): void
     {
         $submission = $args->getObject();
-        if (! $submission instanceof WizardSubmissionInterface) {
+        if (! $submission instanceof SubmissionInterface) {
             return;
         }
 

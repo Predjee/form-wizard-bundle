@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Integration\Ordering\Infrastructure\Doctrine;
 
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Support\Concurrency\MySqlConcurrencyTestCase;
 use Yiggle\Hive\Tests\Support\Concurrency\ParallelProcesses;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
@@ -30,8 +30,8 @@ final class RefundReservationMySqlTest extends MySqlConcurrencyTestCase
     {
         parent::setUp();
 
-        $form = new WizardForm('form')->setTitle('Paid form');
-        $submission = new WizardSubmission('submission')->setForm($form)->setData([])->setStatus(SubmissionStatus::Completed);
+        $form = new Form('form')->setTitle('Paid form');
+        $submission = new Submission('submission')->setForm($form)->setData([])->setStatus(SubmissionStatus::Completed);
         $payment = new SubmissionPayment($submission, 2800, 'EUR', 'test', self::PAYMENT);
         $payment->transitionTo(PaymentStatus::Completed);
         $order = InvoiceFixtures::order($submission);

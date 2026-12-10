@@ -12,7 +12,7 @@ use Yiggle\Hive\Shared\Infrastructure\Compat\DeprecatedNamesCheck;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
- * Configuration under `yiggle_form_wizard` is merged into `yiggle_hive` until 2.0.
+ * Configuration under `yiggle_form_wizard` is merged into `yiggle_hive` until 1.0.
  */
 final class OldConfigurationKeyTest extends TestCase
 {
@@ -43,7 +43,7 @@ final class OldConfigurationKeyTest extends TestCase
         )));
         self::assertSame([12, 18, 24], $months);
         self::assertSame([
-            'Since yiggle/hive-bundle 0.6: The "yiggle_form_wizard" configuration key is deprecated, use "yiggle_hive" instead; it will be removed in 2.0.',
+            'Since yiggle/hive-bundle 0.6: The "yiggle_form_wizard" configuration key is deprecated, use "yiggle_hive" instead; it will be removed in 1.0.',
         ], $deprecations);
         self::assertSame(['yiggle_form_wizard'], $builder->getParameter(SetupCheckParameters::DEPRECATED_NAMES));
     }

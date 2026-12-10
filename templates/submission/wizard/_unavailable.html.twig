@@ -1,11 +1,11 @@
 {% trans_default_domain 'yiggle_hive' %}
-<div class="{{ yw_class('status') }}" role="status">
-    <div class="{{ yw_class('status_card') }}">
-        <{{ yw_heading() }} class="{{ yw_class('status_title') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_title')|trans }}</{{ yw_heading() }}>
+<div class="{{ hive_class('status') }}" role="status">
+    <div class="{{ hive_class('status_card') }}">
+        <{{ hive_heading() }} class="{{ hive_class('status_title') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_title')|trans }}</{{ hive_heading() }}>
         {% if reason != 'sold_out' and wizard.availabilitySettings.closedMessage %}
-            <div class="{{ yw_class('status_text') }}">{{ wizard.availabilitySettings.closedMessage|sanitize_html('yiggle_hive.admin_html') }}</div>
+            <div class="{{ hive_class('status_text') }}">{{ wizard.availabilitySettings.closedMessage|sanitize_html('yiggle_hive.admin_html') }}</div>
         {% else %}
-            <p class="{{ yw_class('status_text') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_text')|trans }}</p>
+            <p class="{{ hive_class('status_text') }}">{{ ('yiggle_hive.submission.capacity.' ~ reason ~ '_text')|trans }}</p>
         {% endif %}
     </div>
 </div>

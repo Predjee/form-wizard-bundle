@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
@@ -35,7 +35,7 @@ final class PaymentTabSummariesTest extends TestCase
     #[DataProvider('paymentTexts')]
     public function testPaymentTexts(array $texts, string $en, string $nl): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setCompletionMessages($form->getCompletionMessages()
             ->withPaymentPendingTitle($texts[0])
             ->withPaymentPendingText($texts[1])
@@ -57,7 +57,7 @@ final class PaymentTabSummariesTest extends TestCase
     #[DataProvider('discountCodes')]
     public function testDiscountCodes(bool $enabled, string $en, string $nl): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $settings = InMemoryFormPaymentSettings::with($form, new PaymentSettings(discountCodesEnabled: $enabled));
 
         $this->assertSentences(new DiscountCodesSection($settings)->summary($form), $en, $nl);
@@ -77,7 +77,7 @@ final class PaymentTabSummariesTest extends TestCase
     #[DataProvider('paymentMails')]
     public function testPaymentMails(bool $failed, bool $reminder, int $hours, string $en, string $nl, bool $refunded = false): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setMailSettings($form->getMailSettings()
             ->withStatusMail(StatusMailType::PaymentFailed, new StatusMail($failed))
             ->withStatusMail(StatusMailType::PaymentReminder, new StatusMail($reminder, afterHours: $hours))

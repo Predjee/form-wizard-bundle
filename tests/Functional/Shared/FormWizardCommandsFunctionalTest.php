@@ -9,12 +9,12 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Form\Infrastructure\Console\DebugFormWizardCommand;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Infrastructure\Console\DebugHiveCommand;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Console\PaymentProvidersDebugSection;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -83,12 +83,12 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
     public function testDebugMasksSecrets(): void
     {
         $container = static::getContainer();
-        /** @var WizardFieldTypeRegistryInterface $fieldTypes */
-        $fieldTypes = $container->get(WizardFieldTypeRegistryInterface::class);
+        /** @var FieldTypeRegistryInterface $fieldTypes */
+        $fieldTypes = $container->get(FieldTypeRegistryInterface::class);
         /** @var PaymentProviderRegistryInterface $providers */
         $providers = $container->get(PaymentProviderRegistryInterface::class);
 
-        $tester = new CommandTester(new DebugFormWizardCommand(fieldTypes: $fieldTypes, sections: [new PaymentProvidersDebugSection($providers)], config: [
+        $tester = new CommandTester(new DebugHiveCommand(fieldTypes: $fieldTypes, sections: [new PaymentProvidersDebugSection($providers)], config: [
             'payment' => [
                 'mollie' => [
                     'api_key' => 'live_very_secret',
@@ -134,14 +134,14 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
     #[IgnoreDeprecations]
     public function testOldNameRunsTheCommandAndNamesTheNewOne(string $oldName, string $newName): void
     {
-        $this->expectUserDeprecationMessage(sprintf('Since yiggle/hive-bundle 0.6: The "%s" command is deprecated, use "%s" instead; it will be removed in 2.0.', $oldName, $newName));
+        $this->expectUserDeprecationMessage(sprintf('Since yiggle/hive-bundle 0.6: The "%s" command is deprecated, use "%s" instead; it will be removed in 1.0.', $oldName, $newName));
 
         $new = $this->tester($newName);
         $old = $this->tester($oldName);
 
         self::assertSame($new->execute([]), $old->execute([]));
         self::assertSame(1, substr_count($old->getDisplay(), $newName));
-        self::assertStringContainsString(sprintf('"%s" is deprecated and stops working in 2.0; use "%s".', $oldName, $newName), $old->getDisplay());
+        self::assertStringContainsString(sprintf('"%s" is deprecated and stops working in 1.0; use "%s".', $oldName, $newName), $old->getDisplay());
     }
 
     private function tester(string $name): CommandTester
@@ -151,18 +151,18 @@ final class FormWizardCommandsFunctionalTest extends FunctionalTestCase
 
     private function persistForm(string $uuid, string $title, string $fieldType): void
     {
-        $form = new WizardForm($uuid);
+        $form = new Form($uuid);
         $form->setTitle($title);
         $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
         $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
-        $step = new WizardStep($uuid . '-step');
+        $step = new Step($uuid . '-step');
         $step->setTitle('Step');
         $form->addStep($step);
-        $field = new WizardField($uuid . '-field');
+        $field = new Field($uuid . '-field');
         $field->setName('name');
         $field->setLabel('Name');
         $field->setType($fieldType);
-        $step->addStepField(new WizardStepField($step, $field, $uuid . '-link'));
+        $step->addStepField(new StepField($step, $field, $uuid . '-link'));
 
         $this->em->persist($field);
         $this->em->persist($form);

@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Functional\Tax;
 
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
@@ -20,7 +20,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Application\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
@@ -220,7 +220,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
     private function onlyOrder(): Order
     {
         $this->em->clear();
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         $orders = self::getContainer()->get(OrderRepositoryInterface::class);
         self::assertInstanceOf(OrderRepositoryInterface::class, $orders);
@@ -241,7 +241,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         $shop->changeVatNumberCheck($checkVatNumbers);
         $shop->changeEuThreshold(true);
         $this->em->persist($shop);
-        $wizard = new WizardForm('tickets');
+        $wizard = new Form('tickets');
         $wizard->setTitle('Tickets');
         $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
             ->withBuyers($buyers)
@@ -249,7 +249,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             ->withSupplyKind($supplyKind);
         $this->em->persist(new FormPaymentSettings($wizard, $settings));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
-        $step = new WizardStep('only');
+        $step = new Step('only');
         $step->setTitle('Only');
         $wizard->addStep($step);
 
@@ -267,12 +267,12 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
                 'role' => FieldRole::VatNumber->value,
             ]],
         ] as $name => [$type, $config]) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setLabel(ucfirst($name));
             $field->setType($type);
             $field->setConfig($config);
-            $link = new WizardStepField($step, $field);
+            $link = new StepField($step, $field);
             $link->setPosition($position++);
             $step->addStepField($link);
             $this->em->persist($field);

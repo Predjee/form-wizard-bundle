@@ -11,7 +11,7 @@ use CmsIg\Seal\Search\Condition\Condition;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Search\AdminFormReindexProvider;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\SearchTestKernel;
@@ -120,9 +120,9 @@ final class FormAdminSearchFunctionalTest extends FunctionalTestCase
         return $data['id'];
     }
 
-    private function persistForm(string $uuid, string $title): WizardForm
+    private function persistForm(string $uuid, string $title): Form
     {
-        $form = new WizardForm($uuid);
+        $form = new Form($uuid);
         $form->setTitle($title);
         $this->em->persist($form);
         $this->em->flush();

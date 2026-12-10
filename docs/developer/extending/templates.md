@@ -28,9 +28,9 @@ The bundle does not depend on a CSS framework. Templates render semantic HTML wi
 | Template | Purpose |
 |---|---|
 | `submission/wizard/_widget.html.twig` / `_widget_inner.html.twig` | Turbo frame and state switch (form, success, payment result) |
-| `submission/wizard/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: yw_form_attributes(wizardId) })` |
+| `submission/wizard/variants/card.html.twig`, `inline.html.twig` | Layout of the form; build your own with `form_start(form, { attr: hive_form_attributes(wizardId) })` |
 | `submission/wizard/_header.html.twig` | Progress segments and stepper |
-| `submission/wizard/_step_intro.html.twig` | Step title (`yw_heading()`) and instruction |
+| `submission/wizard/_step_intro.html.twig` | Step title (`hive_heading()`) and instruction |
 | `submission/wizard/_error_summary.html.twig` | List of the step's errors after a failed validation, each linked to its field |
 | `submission/wizard/_fields.html.twig` | Field grid of the current step |
 | `submission/wizard/_actions.html.twig` | Back / next / finish / reset buttons |
@@ -52,18 +52,18 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 
 ## Twig functions
 
-- `yw_class(element, extra = '')` – hook class(es) + configured classes + `extra`.
-- `yw_width_class(width)` – `yw-col-N` + `classes.width_N`.
-- `yw_heading(offset = 0)` – `h2` (or the configured level) plus offset.
-- `yw_form_attributes(wizardId, attr = {})` – Stimulus wiring of the form.
-- `yw_page_template()` – configured page template or null.
-- `form_wizard_locale(wizard)` – the form's language, for `format_currency(currency, {}, locale)`.
-- `form_wizard_order_notices(wizard, receipt)` – the messages the order summary shows (commerce only).
+- `hive_class(element, extra = '')` – hook class(es) + configured classes + `extra`.
+- `hive_width_class(width)` – `yw-col-N` + `classes.width_N`.
+- `hive_heading(offset = 0)` – `h2` (or the configured level) plus offset.
+- `hive_form_attributes(wizardId, attr = {})` – Stimulus wiring of the form.
+- `hive_page_template()` – configured page template or null.
+- `hive_form_locale(wizard)` – the form's language, for `format_currency(currency, {}, locale)`.
+- `hive_order_notices(wizard, receipt)` – the messages the order summary shows (commerce only).
 
 ## Order summary
 
 `pricing/order_summary/_order_summary.html.twig` renders what an order costs on the receipt step, the payment retry
-page and the success page. It takes `receipt`, `locale` (the form's, from `form_wizard_locale(wizard)`), `notices` (a
+page and the success page. It takes `receipt`, `locale` (the form's, from `hive_form_locale(wizard)`), `notices` (a
 list of `OrderSummaryNotice`) `compact` (no title and no total, for the mobile bar) and `showTitle` (false when the page has its own heading). Everything is rendered on the
 server, so it works without JavaScript; Turbo Streams replace it when an answer changes the price.
 
@@ -74,7 +74,7 @@ To change one part, override the template and extend the original:
 {% extends '@!YiggleHive/pricing/order_summary/_order_summary.html.twig' %}
 
 {% block order_summary_reverse_charge %}
-    <p class="{{ yw_class('order_summary_note') }}">Reverse charge, article 196 VAT Directive.</p>
+    <p class="{{ hive_class('order_summary_note') }}">Reverse charge, article 196 VAT Directive.</p>
 {% endblock %}
 ```
 

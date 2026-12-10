@@ -10,7 +10,7 @@ use Yiggle\Hive\Discount\Application\DiscountCodeHolds;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Application\DiscountSnapshotProcessor;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
 use Yiggle\Hive\Tests\Support\Discount\FixedDiscountHolder;
@@ -25,7 +25,7 @@ final class DiscountSnapshotProcessorTest extends TestCase
 
     private InMemoryFormPaymentSettings $paymentSettings;
 
-    private WizardForm $form;
+    private Form $form;
 
     private DiscountSnapshotProcessor $processor;
 
@@ -39,7 +39,7 @@ final class DiscountSnapshotProcessorTest extends TestCase
         );
         $this->holder = new FixedDiscountHolder();
         $this->paymentSettings = new InMemoryFormPaymentSettings();
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
         $this->paymentSettings->save($this->form, new PaymentSettings(discountCodesEnabled: true));
         $this->processor = new DiscountSnapshotProcessor(
             new DiscountResolver($this->codes, $clock, $this->paymentSettings, $this->holder),

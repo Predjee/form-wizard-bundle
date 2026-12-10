@@ -10,10 +10,10 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
@@ -22,8 +22,8 @@ use Yiggle\Hive\Notification\Application\Webhook\MessageHandler\SendWebhookHandl
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
 use Yiggle\Hive\Notification\Domain\Model\WebhookAttempt;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Doctrine\WebhookAttemptRepository;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
@@ -127,7 +127,7 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
 
     public function testDisallowedUrlIsNotSentAndNotRetried(): void
     {
-        $this->em->getRepository(WizardForm::class)->find('form')?->setWebhooks([
+        $this->em->getRepository(Form::class)->find('form')?->setWebhooks([
             new Webhook('hook', 'https://192.168.1.10/hook', [WebhookEvent::Completed], self::SECRET),
         ]);
         $this->em->flush();
@@ -181,8 +181,8 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
         });
 
         $container = static::getContainer();
-        /** @var WizardSubmissionRepositoryInterface $submissions */
-        $submissions = $container->get(WizardSubmissionRepositoryInterface::class);
+        /** @var SubmissionRepositoryInterface $submissions */
+        $submissions = $container->get(SubmissionRepositoryInterface::class);
         /** @var WebhookPayloadBuilder $payloads */
         $payloads = $container->get(WebhookPayloadBuilder::class);
         /** @var WebhookAttemptRepository $attempts */
@@ -221,21 +221,21 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
 
     private function persistSubmission(string $url): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setTitle('Webhook form');
         $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
         $form->setMailSettings($form->getMailSettings()->withDisableCustomerMails(true));
         $form->setWebhooks([new Webhook('hook', $url, [WebhookEvent::Created, WebhookEvent::Completed], self::SECRET)]);
-        $step = new WizardStep('form-step');
+        $step = new Step('form-step');
         $step->setTitle('Step');
         $form->addStep($step);
-        $field = new WizardField('form-field');
+        $field = new Field('form-field');
         $field->setName('name');
         $field->setLabel('Your name');
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field, 'form-link'));
+        $step->addStepField(new StepField($step, $field, 'form-link'));
 
-        $submission = new WizardSubmission('submission');
+        $submission = new Submission('submission');
         $submission->setForm($form);
         $submission->setData([
             'form-step' => [

@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Capacity;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Tests\Support\Submission\InMemoryCapacityCounter;
@@ -18,11 +18,11 @@ final class CapacityServiceTest extends TestCase
 {
     private const string NOW = '2026-06-01 12:00:00';
 
-    private WizardForm $form;
+    private Form $form;
 
     protected function setUp(): void
     {
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
     }
 
     public function testFormWithoutLimitsRunsTheOperationWithoutLocking(): void
@@ -166,7 +166,7 @@ final class CapacityServiceTest extends TestCase
      */
     private function addWorkshops(): void
     {
-        $step = new WizardStep('step');
+        $step = new Step('step');
         $this->form->addStep($step);
         $this->addChoice($step, 'workshop', [
             [
@@ -196,15 +196,15 @@ final class CapacityServiceTest extends TestCase
     /**
      * @param list<array<string, mixed>> $options
      */
-    private function addChoice(WizardStep $step, string $name, array $options): void
+    private function addChoice(Step $step, string $name, array $options): void
     {
-        $field = new WizardField($name);
+        $field = new Field($name);
         $field->setName($name);
         $field->setType('choice_with_price');
         $field->setConfig([
             'options' => $options,
         ]);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
     }
 
     /**

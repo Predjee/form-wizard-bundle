@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tax\Application;
 
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Buyers;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
@@ -36,7 +36,7 @@ final readonly class CustomerTaxProfileReader
     /**
      * @param array<string, mixed> $visibleData answers keyed by step uuid, hidden fields already removed
      */
-    public function read(WizardFormInterface $form, PaymentSettings $settings, array $visibleData): CustomerTaxProfile
+    public function read(FormInterface $form, PaymentSettings $settings, array $visibleData): CustomerTaxProfile
     {
         $answers = $this->answersByRole($form, $visibleData);
         $companyName = $this->companyName($answers[FieldRole::CompanyName->value] ?? null);
@@ -74,7 +74,7 @@ final readonly class CustomerTaxProfileReader
      * @param array<string, mixed> $visibleData
      * @return array<string, mixed> answer per role value
      */
-    private function answersByRole(WizardFormInterface $form, array $visibleData): array
+    private function answersByRole(FormInterface $form, array $visibleData): array
     {
         $answers = [];
         foreach ($form->getSteps() as $step) {

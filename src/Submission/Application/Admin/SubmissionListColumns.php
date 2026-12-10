@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal
@@ -22,7 +22,7 @@ final readonly class SubmissionListColumns
     }
 
     /**
-     * @param list<WizardSubmissionInterface> $submissions
+     * @param list<SubmissionInterface> $submissions
      * @return array<string, array<string, scalar|null>> per submission uuid
      */
     public function for(array $submissions, string $locale): array

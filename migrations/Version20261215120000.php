@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Migrations;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Schema\ColumnEditor;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
@@ -11,7 +12,7 @@ use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\TableEditor;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Shared\Infrastructure\Doctrine\Migration\MigrationSchema;
 
 /**
@@ -803,13 +804,14 @@ final class Version20261215120000 extends AbstractMigration
     ];
 
     /**
-     * Per-form permissions name the form class, whose namespace changed. A host's own form class keeps its
+     * Per-form permissions name the form class, whose name changed. A host's own form class keeps its
      * name, so only the bundle's default class moves.
      *
      * @var array<non-empty-string, non-empty-string>
      */
     private const array FORM_CLASSES = [
-        'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm' => WizardForm::class,
+        'Yiggle\FormWizardBundle\Form\Domain\Model\WizardForm' => Form::class,
+        'Yiggle\Hive\Form\Domain\Model\WizardForm' => Form::class,
     ];
 
     /**
@@ -828,11 +830,13 @@ final class Version20261215120000 extends AbstractMigration
     {
         if ($schema->hasTable('hive_forms')) {
             // A database that ran an earlier 0.6 build only needs the steps added since: payment modes, supply kinds,
-            // the findings of the official rate check, VAT registrations outside the EU and neutral tax decisions.
+            // the findings of the official rate check, VAT registrations outside the EU, neutral tax decisions and the
+            // form class without its Wizard prefix.
             $movedModes = $this->paymentModes('hive_form_payment_settings');
+            $movedFormClass = $this->moveFormClasses();
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
             $complete = $this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_');
-            $this->skipIf(! $movedModes && $complete === $schema, 'The database is already on 0.6.');
+            $this->skipIf(! $movedModes && ! $movedFormClass && $complete === $schema, 'The database is already on 0.6.');
 
             return;
         }
@@ -1348,9 +1352,27 @@ final class Version20261215120000 extends AbstractMigration
             $this->update('tr_trash_items', 'resourceKey', $old, $new);
             $this->update('re_references', 'resourceKey', $old, $new);
         }
-        foreach (self::FORM_CLASSES as $old => $new) {
-            $this->update('se_access_controls', 'entityClass', $old, $new);
+        $this->moveFormClasses();
+    }
+
+    /**
+     * @return bool whether any per-form permission still named an old form class
+     */
+    private function moveFormClasses(): bool
+    {
+        if (! $this->hasTable('se_access_controls')) {
+            return false;
         }
+        $old = (int) $this->connection->fetchOne(
+            'SELECT COUNT(*) FROM se_access_controls WHERE entityClass IN (?)',
+            [array_keys(self::FORM_CLASSES)],
+            [ArrayParameterType::STRING],
+        );
+        foreach (self::FORM_CLASSES as $oldClass => $newClass) {
+            $this->update('se_access_controls', 'entityClass', $oldClass, $newClass);
+        }
+
+        return $old > 0;
     }
 
     /**

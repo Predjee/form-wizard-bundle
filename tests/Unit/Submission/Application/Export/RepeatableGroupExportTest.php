@@ -9,18 +9,18 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
@@ -32,8 +32,8 @@ final class RepeatableGroupExportTest extends TestCase
 {
     public function testEveryGroupRowIsAnExportRowWithItsPrice(): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('step');
+        $form = new Form('form');
+        $step = new Step('step');
         $form->addStep($step);
         self::field($step, 'team', 'Team', 'text', [], 0);
         self::field($step, 'people', 'People', 'wizard_repeatable_group', [
@@ -47,7 +47,7 @@ final class RepeatableGroupExportTest extends TestCase
                 'type' => 'text',
             ]],
         ], 1);
-        $submission = new WizardSubmission('submission');
+        $submission = new Submission('submission');
         $submission->setForm($form);
         $submission->setStatus(SubmissionStatus::Completed);
         $submission->setData([
@@ -63,7 +63,7 @@ final class RepeatableGroupExportTest extends TestCase
             ],
         ]);
 
-        $exporter = $this->exporter($form, new WizardReceipt([
+        $exporter = $this->exporter($form, new Receipt([
             new ReceiptLine('Adult', 1500, groupKey: 'people', groupTitle: 'People', itemTitle: '# 1'),
             new ReceiptLine('Child', 500, groupKey: 'people', groupTitle: 'People', itemTitle: '# 2'),
         ], 2000, 'EUR'));
@@ -77,7 +77,7 @@ final class RepeatableGroupExportTest extends TestCase
         self::assertSame(['20,00', '20,00'], array_column($rows, 'total'));
     }
 
-    private function exporter(WizardForm $form, WizardReceipt $receipt): SubmissionCsvExporter
+    private function exporter(Form $form, Receipt $receipt): SubmissionCsvExporter
     {
         $settings = InMemoryFormPaymentSettings::with($form, new PaymentSettings(fixedAmount: '1.00'));
         $prices = $this->createStub(PriceCalculatorInterface::class);
@@ -85,20 +85,20 @@ final class RepeatableGroupExportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn (string $id): string => str_replace('yiggle_hive.submission.csv.', '', $id));
 
-        return new SubmissionCsvExporter(new SubmissionReceipts($prices), new FieldValueMapper(), $translator, new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), commerce: new CommerceFeature(true, PaymentProfiles::of($settings)));
+        return new SubmissionCsvExporter(new SubmissionReceipts($prices), new FieldValueMapper(), $translator, new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), commerce: new CommerceFeature(true, PaymentProfiles::of($settings)));
     }
 
     /**
      * @param array<string, mixed> $config
      */
-    private static function field(WizardStep $step, string $name, string $label, string $type, array $config, int $position): void
+    private static function field(Step $step, string $name, string $label, string $type, array $config, int $position): void
     {
-        $field = new WizardField($name);
+        $field = new Field($name);
         $field->setName($name);
         $field->setLabel($label);
         $field->setType($type);
         $field->setConfig($config);
-        $link = new WizardStepField($step, $field);
+        $link = new StepField($step, $field);
         $link->setPosition($position);
         $step->addStepField($link);
     }

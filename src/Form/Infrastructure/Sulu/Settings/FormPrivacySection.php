@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * How long submissions are kept and whether the form asks for a captcha.
@@ -79,7 +79,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
             'retentionMonths' => $form->getRetentionMonths() === null ? self::DEFAULT_RETENTION : (string) $form->getRetentionMonths(),
@@ -88,7 +88,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $form->setRetentionMonths($this->retentionMonths($values->intOrString('retentionMonths'), $form->getRetentionMonths()));
@@ -96,7 +96,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         // Without a site-wide period, "default" never deletes anything on its own.
         $months = $form->getRetentionMonths() ?? $this->siteRetentionMonths ?? 0;
@@ -118,7 +118,7 @@ final readonly class FormPrivacySection implements FormSettingsSectionInterface,
         return match (true) {
             $choice === null => $current,
             $choice === self::DEFAULT_RETENTION => null,
-            is_numeric($choice) && \in_array((int) $choice, WizardFormInterface::RETENTION_CHOICES, true) => (int) $choice,
+            is_numeric($choice) && \in_array((int) $choice, FormInterface::RETENTION_CHOICES, true) => (int) $choice,
             default => $current,
         };
     }

@@ -10,16 +10,16 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator as Operator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 final class VisibilityMapTest extends TestCase
 {
     public function testHiddenSourcesHideDependentChainsDespiteForgedAnswers(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $step = $this->step($wizard, 'step', 0);
         $this->field($step, 'source', 0);
         $this->field($step, 'middle', 1)->setConditions($this->conditions('step', 'source', 'yes'));
@@ -39,7 +39,7 @@ final class VisibilityMapTest extends TestCase
 
     public function testVisibleChainsAcrossStepsAndFieldLabelsAreIndependent(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $first = $this->step($wizard, 'first', 0);
         $second = $this->step($wizard, 'second', 1);
         $this->field($first, 'source', 0)->getField()->setLabel('Renamed label');
@@ -61,7 +61,7 @@ final class VisibilityMapTest extends TestCase
 
     public function testMissingSourceAndForwardReferencesAndCyclesRemainHidden(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $step = $this->step($wizard, 'step', 0);
         $this->field($step, 'missing-field', 0)->setConditions($this->conditions('step', 'deleted', 'yes'));
         $this->field($step, 'missing-step', 1)->setConditions($this->conditions('deleted', 'source', 'yes'));
@@ -86,7 +86,7 @@ final class VisibilityMapTest extends TestCase
 
     public function testUnansweredExistingSourceCanSatisfyEmptyRule(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $step = $this->step($wizard, 'step', 0);
         $this->field($step, 'source', 0);
         $this->field($step, 'dependent', 1)->setConditions(new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('step', 'source'), Operator::IsEmpty)]));
@@ -95,7 +95,7 @@ final class VisibilityMapTest extends TestCase
 
     public function testStepConditionsHideAllItsFieldsAndTheirDependents(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $first = $this->step($wizard, 'first', 0);
         $this->field($first, 'source', 0);
         $second = $this->step($wizard, 'second', 1);
@@ -117,7 +117,7 @@ final class VisibilityMapTest extends TestCase
 
     public function testPositionsDetermineEvaluationOrderAndAbsentConditionsAreUnconditional(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $second = $this->step($wizard, 'second', 1);
         $dependent = $this->field($second, 'dependent', 1);
         $dependent->setConditions($this->conditions('second', 'source', 'yes'));
@@ -135,24 +135,24 @@ final class VisibilityMapTest extends TestCase
         ]);
         self::assertTrue($map->isVisible('second', 'dependent'));
         self::assertTrue(new ConditionEvaluator()->visibleFields($wizard, [])->isVisible('first', 'source'));
-        self::assertSame([], new ConditionEvaluator()->visibleFields(new WizardForm('empty'), [])->toArray());
+        self::assertSame([], new ConditionEvaluator()->visibleFields(new Form('empty'), [])->toArray());
     }
 
-    private function step(WizardForm $wizard, string $uuid, int $position): WizardStep
+    private function step(Form $wizard, string $uuid, int $position): Step
     {
-        $step = new WizardStep($uuid);
+        $step = new Step($uuid);
         $step->setPosition($position);
         $wizard->addStep($step);
 
         return $step;
     }
 
-    private function field(WizardStep $step, string $name, int $position): WizardStepField
+    private function field(Step $step, string $name, int $position): StepField
     {
-        $field = new WizardField($step->getUuid() . '-' . $name);
+        $field = new Field($step->getUuid() . '-' . $name);
         $field->setName($name);
         $field->setType('text');
-        $stepField = new WizardStepField($step, $field);
+        $stepField = new StepField($step, $field);
         $stepField->setPosition($position);
         $step->addStepField($stepField);
 

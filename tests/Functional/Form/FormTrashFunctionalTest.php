@@ -9,13 +9,13 @@ use Sulu\Bundle\ActivityBundle\Domain\Event\DomainEvent;
 use Sulu\Bundle\TrashBundle\Application\TrashManager\TrashManagerInterface;
 use Sulu\Bundle\TrashBundle\Domain\Model\TrashItemInterface;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRemovedActivityEvent;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\WizardFormRestoredActivityEvent;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\RestoredWizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRemovedActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\FormRestoredActivityEvent;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\RestoredForm;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Shared\InMemoryTrashItemRepository;
 use Yiggle\Hive\Tests\Support\Shared\RecordingDomainEventCollector;
@@ -34,14 +34,14 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
 
         $this->removeInAdmin('trashed');
 
-        $form = $this->em->find(WizardForm::class, 'trashed');
+        $form = $this->em->find(Form::class, 'trashed');
         self::assertNotNull($form);
         self::assertTrue($form->isTrashed());
         self::assertSame(['gone-1', 'gone-2', 'stays'], $this->submissionUuids());
         self::assertTrue($this->filesystem()->fileExists('submissions/gone-1/file'));
         self::assertSame('trashed', $this->trashItem()->getResourceId());
         self::assertSame('Form trashed', $this->trashItem()->getTranslation(null, true)->getTitle());
-        self::assertInstanceOf(WizardFormRemovedActivityEvent::class, $this->lastActivity());
+        self::assertInstanceOf(FormRemovedActivityEvent::class, $this->lastActivity());
 
         $forms = $this->forms();
         self::assertNull($forms->findByUuid('trashed'));
@@ -72,9 +72,9 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         $this->em->flush();
         $this->em->clear();
 
-        self::assertEquals(new RestoredWizardForm('trashed'), $restored);
+        self::assertEquals(new RestoredForm('trashed'), $restored);
         self::assertSame([], $this->trashItems()->items);
-        self::assertInstanceOf(WizardFormRestoredActivityEvent::class, $this->lastActivity());
+        self::assertInstanceOf(FormRestoredActivityEvent::class, $this->lastActivity());
         self::assertFalse($this->forms()->findByUuid('trashed')?->isTrashed() ?? true);
         self::assertSame(['gone-1', 'gone-2', 'stays'], $this->submissionUuids());
         self::assertTrue($this->filesystem()->fileExists('submissions/gone-1/file'));
@@ -93,7 +93,7 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         $this->em->clear();
 
         self::assertSame([], $this->trashItems()->items);
-        self::assertNull($this->em->find(WizardForm::class, 'trashed'));
+        self::assertNull($this->em->find(Form::class, 'trashed'));
         self::assertSame(['stays'], $this->submissionUuids());
         self::assertFalse($this->filesystem()->fileExists('submissions/gone-1/file'));
         self::assertTrue($this->filesystem()->fileExists('submissions/stays/file'));
@@ -118,9 +118,9 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         $this->em->clear();
     }
 
-    private function persistForm(string $uuid): WizardForm
+    private function persistForm(string $uuid): Form
     {
-        $form = new WizardForm($uuid);
+        $form = new Form($uuid);
         $form->setTitle('Form ' . $uuid);
         $this->em->persist($form);
         $this->em->flush();
@@ -128,9 +128,9 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         return $form;
     }
 
-    private function persistSubmission(WizardForm $form, string $uuid): void
+    private function persistSubmission(Form $form, string $uuid): void
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setStatus(SubmissionStatus::Completed);
         $this->em->persist($submission);
@@ -143,8 +143,8 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
     private function submissionUuids(): array
     {
         $uuids = array_map(
-            static fn (WizardSubmission $submission): string => $submission->getUuid(),
-            $this->em->getRepository(WizardSubmission::class)->findAll(),
+            static fn (Submission $submission): string => $submission->getUuid(),
+            $this->em->getRepository(Submission::class)->findAll(),
         );
         sort($uuids);
 
@@ -152,12 +152,12 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * @param list<\Yiggle\Hive\Form\Domain\Model\WizardFormInterface> $forms
+     * @param list<\Yiggle\Hive\Form\Domain\Model\FormInterface> $forms
      * @return list<string>
      */
     private function uuids(array $forms): array
     {
-        $uuids = array_map(static fn (\Yiggle\Hive\Form\Domain\Model\WizardFormInterface $form): string => $form->getUuid(), $forms);
+        $uuids = array_map(static fn (\Yiggle\Hive\Form\Domain\Model\FormInterface $form): string => $form->getUuid(), $forms);
         sort($uuids);
 
         return $uuids;
@@ -183,10 +183,10 @@ final class FormTrashFunctionalTest extends FunctionalTestCase
         return $events === [] ? null : $events[\count($events) - 1];
     }
 
-    private function forms(): WizardFormRepositoryInterface
+    private function forms(): FormRepositoryInterface
     {
-        $forms = self::getContainer()->get(WizardFormRepositoryInterface::class);
-        self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
+        $forms = self::getContainer()->get(FormRepositoryInterface::class);
+        self::assertInstanceOf(FormRepositoryInterface::class, $forms);
 
         return $forms;
     }

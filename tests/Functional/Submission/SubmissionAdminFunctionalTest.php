@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
-use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class SubmissionAdminFunctionalTest extends FunctionalTestCase
@@ -98,7 +98,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
 
     private function createForm(): void
     {
-        $form = new WizardForm('walk');
+        $form = new Form('walk');
         $form->setTitle('Walk');
         $form->setMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
         $form->setMailSettings($form->getMailSettings()->withCustomerEmailToField('email'));
@@ -107,13 +107,13 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
             'email' => 'team@example.test',
         ]]));
 
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $form->addStep($step);
-        $field = new WizardField('email-field');
+        $field = new Field('email-field');
         $field->setName('email');
         $field->setLabel('Email');
         $field->setType('email');
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
 
         $this->em->persist($field);
         $this->em->persist($form);
@@ -127,9 +127,9 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $this->em->flush();
     }
 
-    private function submission(WizardForm $form, string $uuid, SubmissionStatus $status, string $created): WizardSubmission
+    private function submission(Form $form, string $uuid, SubmissionStatus $status, string $created): Submission
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
         $submission->setTotalAmountCents(1000);
@@ -138,7 +138,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
                 'email' => $uuid . '@example.test',
             ],
         ]);
-        new \ReflectionProperty(BaseWizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
+        new \ReflectionProperty(BaseSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
         $this->em->persist($submission);
 
         return $submission;

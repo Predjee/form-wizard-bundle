@@ -9,8 +9,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedForm;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
@@ -21,15 +21,15 @@ final class PrependedModelParametersTest extends TestCase
 {
     public function testSuluAdminResolvesTheDefaultFormModel(): void
     {
-        self::assertSame(WizardForm::class, $this->resolvedSecurityClass([]));
+        self::assertSame(Form::class, $this->resolvedSecurityClass([]));
     }
 
     public function testSuluAdminResolvesAHostFormModel(): void
     {
-        self::assertSame(ExtendedWizardForm::class, $this->resolvedSecurityClass([[
+        self::assertSame(ExtendedForm::class, $this->resolvedSecurityClass([[
             'objects' => [
                 'form' => [
-                    'model' => ExtendedWizardForm::class,
+                    'model' => ExtendedForm::class,
                 ],
             ],
         ]]));

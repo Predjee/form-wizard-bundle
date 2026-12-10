@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Type;
 
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal
@@ -63,7 +63,7 @@ final class LifecycleMailTypeRegistry
     /**
      * Asks the provider that registered the type; an unregistered type never applies.
      */
-    public function appliesToSubmission(LifecycleMailTypeInterface $type, WizardSubmissionInterface $submission): bool
+    public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool
     {
         $this->all();
         $owner = $this->owners[$type->key()] ?? null;

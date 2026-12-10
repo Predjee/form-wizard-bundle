@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Shared\Infrastructure\Symfony\Routing;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
- * Collects the controller directories of optional contexts for FormWizardRouteLoader while their service files load.
+ * Collects the controller directories of optional contexts for HiveRouteLoader while their service files load.
  *
  * @internal
  */

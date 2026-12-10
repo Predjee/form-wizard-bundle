@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -117,7 +117,7 @@ final class DiscountCodeFormPermissionFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
 
         foreach (['a', 'b'] as $key) {
-            $form = new WizardForm('form-' . $key);
+            $form = new Form('form-' . $key);
             $form->setTitle('Form ' . $key);
             $this->em->persist($form);
             $this->em->persist(new DiscountCode('code-' . $key)->setCode('FORM-' . $key)->setValue(500)->setForms(['form-' . $key]));

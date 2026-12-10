@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Receipt;
 
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Keeps the receipt a submission was placed with, so what the customer paid never changes with the form.
@@ -18,19 +18,19 @@ interface StoredReceiptsInterface
     /**
      * Called before the new submission is flushed, so both are written together. An empty receipt stores nothing.
      */
-    public function store(WizardSubmissionInterface $submission, WizardReceiptInterface $receipt): void;
+    public function store(SubmissionInterface $submission, ReceiptInterface $receipt): void;
 
     /**
-     * @return WizardReceiptInterface|null null when nothing was stored for the submission
+     * @return ReceiptInterface|null null when nothing was stored for the submission
      */
-    public function find(WizardSubmissionInterface $submission): ?WizardReceiptInterface;
+    public function find(SubmissionInterface $submission): ?ReceiptInterface;
 
     /**
      * The stored receipts of a batch in one lookup, for screens that show many submissions at once.
      *
-     * @param list<WizardSubmissionInterface> $submissions
+     * @param list<SubmissionInterface> $submissions
      *
-     * @return array<string, WizardReceiptInterface> keyed by submission uuid; submissions without one are left out
+     * @return array<string, ReceiptInterface> keyed by submission uuid; submissions without one are left out
      */
     public function findAll(array $submissions): array;
 

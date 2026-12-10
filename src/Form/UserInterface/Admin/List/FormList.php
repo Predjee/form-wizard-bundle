@@ -14,9 +14,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Application\Admin\WizardFormListColumns;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Admin\FormListColumns;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 
 /**
@@ -28,7 +28,7 @@ use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 final readonly class FormList
 {
     /**
-     * @param class-string<WizardFormInterface> $formClass
+     * @param class-string<FormInterface> $formClass
      */
     public function __construct(
         #[Autowire(service: 'yiggle_hive.admin.lists')]
@@ -38,8 +38,8 @@ final readonly class FormList
         #[Autowire(param: 'yiggle_hive.model.form.class')]
         private string $formClass,
         private FormAccessInterface $formAccess,
-        private WizardFormRepositoryInterface $forms,
-        private WizardFormListColumns $columns,
+        private FormRepositoryInterface $forms,
+        private FormListColumns $columns,
     ) {
     }
 

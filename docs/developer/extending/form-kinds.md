@@ -19,11 +19,11 @@ their own menu item.
 | `Form\Application\Kind\AsFormKind` | Registers the class under a key: `#[AsFormKind('checkout')]`. |
 | `Form\Application\Kind\RequiredStep` | A step every form of the kind keeps: a stable key and a first title. |
 | `Form\Application\Kind\FormKindNavigation` | The admin menu item: label translation key, Sulu icon, position. |
-| `Form\Domain\Model\WizardFormInterface::getKind()` | The key of a form's kind, for your own code. |
+| `Form\Domain\Model\FormInterface::getKind()` | The key of a form's kind, for your own code. |
 
 ## Registering a kind
 
-`bin/console make:wizard-form-kind Checkout` writes a skeleton. A complete kind:
+`bin/console make:hive-form-kind Checkout` writes a skeleton. A complete kind:
 
 ```php
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;

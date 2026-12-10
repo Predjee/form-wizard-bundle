@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 
 /**
@@ -43,7 +43,7 @@ final readonly class DiscountCodeCheck
     /**
      * The discount the code gives, or null for an unknown, expired or used-up code (which counts as a miss).
      */
-    public function usable(WizardFormInterface $form, string $code): ?AppliedDiscount
+    public function usable(FormInterface $form, string $code): ?AppliedDiscount
     {
         $session = $this->requestStack->getCurrentRequest()?->hasSession() === true ? $this->requestStack->getSession() : null;
         $key = self::LAST_MISS . $form->getUuid();
@@ -73,7 +73,7 @@ final readonly class DiscountCodeCheck
      * @param array<array-key, mixed> $postData
      * @return array<array-key, mixed>
      */
-    public function withoutRejectedCodes(WizardFormInterface $form, array $postData): array
+    public function withoutRejectedCodes(FormInterface $form, array $postData): array
     {
         foreach ($postData as $stepUuid => $stepData) {
             if (! \is_array($stepData)) {

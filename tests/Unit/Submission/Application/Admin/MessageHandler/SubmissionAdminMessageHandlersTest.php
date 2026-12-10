@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin\MessageHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Submission\Application\Admin\Message\ModifySubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\MessageHandler\ModifySubmissionMessageHandler;
@@ -16,9 +16,9 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityType;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 #[CoversClass(ModifySubmissionMessageHandler::class)]
 #[CoversClass(RemoveSubmissionMessageHandler::class)]
@@ -80,7 +80,7 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
     public function testRemoveRegistersTheRemovalAndRecordsActivity(): void
     {
         $submission = $this->submission();
-        $repository = $this->createMock(WizardSubmissionRepositoryInterface::class);
+        $repository = $this->createMock(SubmissionRepositoryInterface::class);
         $repository->method('findByUuid')->willReturn($submission);
         $repository->expects(self::once())->method('remove')->with($submission);
 
@@ -98,19 +98,19 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
         $handler(new RemoveSubmissionMessage('missing'));
     }
 
-    private function submission(): WizardSubmission
+    private function submission(): Submission
     {
-        $form = new WizardForm('walk');
+        $form = new Form('walk');
         $form->setTitle('Walk');
-        $submission = new WizardSubmission('sub');
+        $submission = new Submission('sub');
         $submission->setForm($form);
 
         return $submission;
     }
 
-    private function repository(?WizardSubmissionInterface $submission): WizardSubmissionRepositoryInterface
+    private function repository(?SubmissionInterface $submission): SubmissionRepositoryInterface
     {
-        $repository = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $repository = $this->createStub(SubmissionRepositoryInterface::class);
         $repository->method('findByUuid')->willReturn($submission);
 
         return $repository;

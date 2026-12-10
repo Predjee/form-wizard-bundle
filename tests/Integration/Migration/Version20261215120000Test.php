@@ -120,7 +120,7 @@ final class Version20261215120000Test extends TestCase
     {
         $this->migrate();
 
-        self::assertSame(['Yiggle\Hive\Form\Domain\Model\WizardForm ' . self::FORM, 'App\Entity\Form other'], $this->rows('SELECT entityClass, entityId FROM se_access_controls ORDER BY id'));
+        self::assertSame(['Yiggle\Hive\Form\Domain\Model\Form ' . self::FORM, 'App\Entity\Form other'], $this->rows('SELECT entityClass, entityId FROM se_access_controls ORDER BY id'));
         self::assertSame(['hive_forms yiggle.hive.forms', 'pages '], $this->rows('SELECT resourceKey, resourceSecurityContext FROM ac_activities ORDER BY id'));
         self::assertSame(['hive_forms yiggle.hive.forms'], $this->rows('SELECT resourceKey, resourceSecurityContext FROM tr_trash_items'));
         self::assertSame(['hive_forms pages'], $this->rows('SELECT resourceKey, referenceResourceKey FROM re_references'));

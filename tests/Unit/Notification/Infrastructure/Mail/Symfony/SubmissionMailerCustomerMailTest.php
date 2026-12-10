@@ -9,10 +9,10 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 
 final class SubmissionMailerCustomerMailTest extends TestCase
@@ -30,7 +30,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $wizard = $this->createStub(WizardFormInterface::class);
+        $wizard = $this->createStub(FormInterface::class);
 
         $wizard->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
@@ -42,15 +42,15 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ->withSubject(null)
             ->withMailTextCustomer(null)
             ->withIncludeFormCopyInCustomerMail(false));
-        $field = new \Yiggle\Hive\Form\Domain\Model\WizardField('email-field');
+        $field = new \Yiggle\Hive\Form\Domain\Model\Field('email-field');
         $field->setName('email');
         $field->setType('email');
-        $step = new \Yiggle\Hive\Form\Domain\Model\WizardStep('contact');
-        $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\WizardStepField($step, $field));
+        $step = new \Yiggle\Hive\Form\Domain\Model\Step('contact');
+        $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\StepField($step, $field));
         $wizard->method('getSteps')->willReturn([$step]);
         $wizard->method('getTitle')->willReturn('Test Wizard');
 
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'email' => 'customer@example.com',
@@ -71,7 +71,7 @@ final class SubmissionMailerCustomerMailTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $wizard = $this->createStub(WizardFormInterface::class);
+        $wizard = $this->createStub(FormInterface::class);
 
         $wizard->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
@@ -83,15 +83,15 @@ final class SubmissionMailerCustomerMailTest extends TestCase
             ->withSubject(null)
             ->withMailTextCustomer(null)
             ->withIncludeFormCopyInCustomerMail(false));
-        $field = new \Yiggle\Hive\Form\Domain\Model\WizardField('email-field');
+        $field = new \Yiggle\Hive\Form\Domain\Model\Field('email-field');
         $field->setName('email');
         $field->setType('email');
-        $step = new \Yiggle\Hive\Form\Domain\Model\WizardStep('contact');
-        $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\WizardStepField($step, $field));
+        $step = new \Yiggle\Hive\Form\Domain\Model\Step('contact');
+        $step->addStepField(new \Yiggle\Hive\Form\Domain\Model\StepField($step, $field));
         $wizard->method('getSteps')->willReturn([$step]);
         $wizard->method('getTitle')->willReturn('Test Wizard');
 
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getData')->willReturn([
             'contact' => [
                 'email' => 'customer@example.com',

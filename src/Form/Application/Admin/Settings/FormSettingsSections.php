@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Form\Application\Admin\Settings;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Publishing\PublishBlockerInterface;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Reads and writes the values of every available settings section through the form resource, within the current
@@ -61,7 +61,7 @@ final readonly class FormSettingsSections
     /**
      * @return array<string, mixed>
      */
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $values = [];
         foreach ($this->available() as $section) {
@@ -116,7 +116,7 @@ final readonly class FormSettingsSections
      *
      * @throws SettingsAccessDenied
      */
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $payload = array_filter(
             $payload,
@@ -202,7 +202,7 @@ final readonly class FormSettingsSections
      *
      * @return array<string, SettingsSummary>
      */
-    public function summaries(WizardFormInterface $form, ?string $tab = null): array
+    public function summaries(FormInterface $form, ?string $tab = null): array
     {
         $sections = $tab === null ? self::ordered($this->available()) : $this->forTab($tab);
         $summaries = [];
@@ -220,7 +220,7 @@ final readonly class FormSettingsSections
         return $summaries;
     }
 
-    private function publishBlock(WizardFormInterface $form, bool $goingOnline): ?InvalidWizardDefinition
+    private function publishBlock(FormInterface $form, bool $goingOnline): ?InvalidFormDefinition
     {
         foreach ($this->publishBlockers as $blocker) {
             $block = $blocker->blocks($form, $goingOnline);
@@ -238,7 +238,7 @@ final readonly class FormSettingsSections
      *
      * @param array<string, mixed> $payload
      */
-    private function assertUnchanged(FormSettingsSectionInterface $section, WizardFormInterface $form, array $payload): void
+    private function assertUnchanged(FormSettingsSectionInterface $section, FormInterface $form, array $payload): void
     {
         $stored = $this->canView($section) ? $section->read($form) : [];
         foreach ($section::payloadKeys() as $key) {

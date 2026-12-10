@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -99,19 +99,19 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
 
-        $form = new WizardForm(self::FORM);
+        $form = new Form(self::FORM);
         $form->setTitle('Export filter');
-        $step = new WizardStep(self::STEP);
+        $step = new Step(self::STEP);
         $step->setTitle('Step');
         $form->addStep($step);
 
-        $email = new WizardField('export-filter-email');
+        $email = new Field('export-filter-email');
         $email->setName('email');
         $email->setLabel('Email');
         $email->setType('email');
-        $step->addStepField(new WizardStepField($step, $email, 'export-filter-email-sf'));
+        $step->addStepField(new StepField($step, $email, 'export-filter-email-sf'));
 
-        $participants = new WizardField('export-filter-participants');
+        $participants = new Field('export-filter-participants');
         $participants->setName('participants');
         $participants->setLabel('Participants');
         $participants->setType('wizard_repeatable_group');
@@ -136,7 +136,7 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
                 ],
             ],
         ]);
-        $step->addStepField(new WizardStepField($step, $participants, 'export-filter-participants-sf'));
+        $step->addStepField(new StepField($step, $participants, 'export-filter-participants-sf'));
 
         $this->em->persist($email);
         $this->em->persist($participants);
@@ -149,9 +149,9 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
     /**
      * @param list<array{string, string}> $rows
      */
-    private function submission(WizardForm $form, string $uuid, string $email, array $rows): WizardSubmission
+    private function submission(Form $form, string $uuid, string $email, array $rows): Submission
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setData([
             self::STEP => [

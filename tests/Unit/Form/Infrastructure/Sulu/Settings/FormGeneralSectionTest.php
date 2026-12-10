@@ -6,11 +6,11 @@ namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 
 final class FormGeneralSectionTest extends TestCase
@@ -18,7 +18,7 @@ final class FormGeneralSectionTest extends TestCase
     #[DataProvider('localeUpdates')]
     public function testLocaleUpdates(?string $initial, ?string $sent, ?string $expected, string $shown): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $wizard->setLocale($initial);
 
         new FormGeneralSection()->write($wizard, [
@@ -44,9 +44,9 @@ final class FormGeneralSectionTest extends TestCase
 
     public function testRejectsSomethingThatIsNotALocale(): void
     {
-        $this->expectException(InvalidWizardDefinition::class);
+        $this->expectException(InvalidFormDefinition::class);
 
-        new FormGeneralSection()->write(new WizardForm('wizard'), [
+        new FormGeneralSection()->write(new Form('wizard'), [
             'locale' => '../nl',
         ]);
     }
@@ -93,7 +93,7 @@ final class FormGeneralSectionTest extends TestCase
 
     public function testTheOldEnabledKeyIsStillStored(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
 
         new FormGeneralSection()->write($wizard, [
             'enabled' => false,
@@ -106,20 +106,20 @@ final class FormGeneralSectionTest extends TestCase
     public function testAnUnknownStatusIsRejected(): void
     {
         try {
-            new FormGeneralSection()->write(new WizardForm('wizard'), [
+            new FormGeneralSection()->write(new Form('wizard'), [
                 'status' => 'archived',
             ]);
             self::fail('An unknown status was accepted.');
-        } catch (InvalidWizardDefinition $exception) {
+        } catch (InvalidFormDefinition $exception) {
             self::assertSame('status', $exception->property);
         }
     }
 
     public function testAValueOfTheWrongTypeIsRejected(): void
     {
-        $this->expectException(InvalidWizardDefinition::class);
+        $this->expectException(InvalidFormDefinition::class);
 
-        new FormGeneralSection()->write(new WizardForm('wizard'), [
+        new FormGeneralSection()->write(new Form('wizard'), [
             'enabled' => 'yes',
         ]);
     }
@@ -130,14 +130,14 @@ final class FormGeneralSectionTest extends TestCase
     #[DataProvider('onlineRequests')]
     public function testAFormWithoutQuestionsCannotGoOnline(bool $initial, array $payload): void
     {
-        $wizard = new WizardForm('wizard');
-        $wizard->addStep(new WizardStep('step'));
+        $wizard = new Form('wizard');
+        $wizard->addStep(new Step('step'));
         $wizard->setPublished($initial);
 
         try {
             new FormGeneralSection()->write($wizard, $payload);
             self::fail('A form without questions went online.');
-        } catch (InvalidWizardDefinition $exception) {
+        } catch (InvalidFormDefinition $exception) {
             self::assertSame('status', $exception->property);
             self::assertSame('yiggle_hive.form.status_needs_questions', $exception->getMessage());
         }
@@ -163,7 +163,7 @@ final class FormGeneralSectionTest extends TestCase
 
     public function testAFormWithoutQuestionsKeepsItsStatusWhenNoneIsSent(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
 
         new FormGeneralSection()->write($wizard, [
             'locale' => 'nl',
@@ -174,7 +174,7 @@ final class FormGeneralSectionTest extends TestCase
 
     public function testAFormWithoutQuestionsCanBeADraft(): void
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
 
         new FormGeneralSection()->write($wizard, [
             'status' => 'draft',
@@ -183,16 +183,16 @@ final class FormGeneralSectionTest extends TestCase
         self::assertFalse($wizard->isPublished());
     }
 
-    private static function withQuestion(): WizardForm
+    private static function withQuestion(): Form
     {
-        $wizard = new WizardForm('wizard');
-        $step = new WizardStep('step');
+        $wizard = new Form('wizard');
+        $step = new Step('step');
         $wizard->addStep($step);
-        $field = new WizardField('field');
+        $field = new Field('field');
         $field->setName('name');
         $field->setLabel('Name');
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field, 'step-field'));
+        $step->addStepField(new StepField($step, $field, 'step-field'));
 
         return $wizard;
     }

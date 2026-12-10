@@ -6,19 +6,19 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Application\Admin;
 
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Admin\PersonNameSubmissionListColumn;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 final class PersonNameSubmissionListColumnTest extends TestCase
 {
     public function testTheNameJoinsFirstAndLastNameInThatOrder(): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('about');
+        $form = new Form('form');
+        $step = new Step('about');
         self::field($step, 'achternaam', CoreFieldType::TEXT, 'last_name');
         self::field($step, 'voornaam', CoreFieldType::TEXT, 'first_name');
         $form->addStep($step);
@@ -49,8 +49,8 @@ final class PersonNameSubmissionListColumnTest extends TestCase
 
     public function testAFormWithoutNameFieldsGivesNoName(): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('about');
+        $form = new Form('form');
+        $step = new Step('about');
         self::field($step, 'city', CoreFieldType::TEXT, null);
         self::field($step, 'country', CoreFieldType::COUNTRY, 'first_name');
         $form->addStep($step);
@@ -65,8 +65,8 @@ final class PersonNameSubmissionListColumnTest extends TestCase
 
     public function testWithoutNameRolesTheNameComesFromFieldsNamedForIt(): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('about');
+        $form = new Form('form');
+        $step = new Step('about');
         self::field($step, 'lastName', CoreFieldType::TEXT, null);
         self::field($step, 'first_name', CoreFieldType::TEXT, null);
         self::field($step, 'naam', CoreFieldType::TEXT, null);
@@ -87,8 +87,8 @@ final class PersonNameSubmissionListColumnTest extends TestCase
 
     public function testWithoutFirstAndLastNameAFullNameFieldIsUsed(): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('about');
+        $form = new Form('form');
+        $step = new Step('about');
         self::field($step, 'Full Name', CoreFieldType::TEXT, null);
         $form->addStep($step);
 
@@ -105,8 +105,8 @@ final class PersonNameSubmissionListColumnTest extends TestCase
 
     public function testARoleWinsOverAFieldNamedForTheName(): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('about');
+        $form = new Form('form');
+        $step = new Step('about');
         self::field($step, 'naam', CoreFieldType::TEXT, null);
         self::field($step, 'roepnaam_kind', CoreFieldType::TEXT, 'first_name');
         $form->addStep($step);
@@ -123,23 +123,23 @@ final class PersonNameSubmissionListColumnTest extends TestCase
         ], 'en'));
     }
 
-    private static function field(WizardStep $step, string $name, string $type, ?string $role): void
+    private static function field(Step $step, string $name, string $type, ?string $role): void
     {
-        $field = new WizardField($name);
+        $field = new Field($name);
         $field->setName($name);
         $field->setType($type);
         $field->setConfig($role === null ? [] : [
             'role' => $role,
         ]);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
     }
 
     /**
      * @param array<string, mixed> $answers
      */
-    private static function submission(WizardForm $form, string $uuid, array $answers): WizardSubmission
+    private static function submission(Form $form, string $uuid, array $answers): Submission
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setData([
             'about' => $answers,

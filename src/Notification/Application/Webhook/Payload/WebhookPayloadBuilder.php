@@ -11,14 +11,14 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The JSON document a webhook receives; its schema is documented in docs/user/building-forms.md.
@@ -36,7 +36,7 @@ final readonly class WebhookPayloadBuilder
         private ConditionEvaluatorInterface $conditions,
         private SubmissionReceipts $receipts,
         private FieldValueMapper $values,
-        private WizardFieldTypeRegistryInterface $fieldTypes,
+        private FieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
         private CommerceFeature $commerce,
         private ClockInterface $clock = new NativeClock(),
@@ -48,7 +48,7 @@ final readonly class WebhookPayloadBuilder
     /**
      * @return array<string, mixed>
      */
-    public function build(WizardSubmissionInterface $submission, WebhookEvent $event, string $deliveryId): array
+    public function build(SubmissionInterface $submission, WebhookEvent $event, string $deliveryId): array
     {
         $form = $submission->getForm();
         $data = $submission->getData();
@@ -86,7 +86,7 @@ final readonly class WebhookPayloadBuilder
      *
      * @return list<array<string, mixed>>
      */
-    private function answers(WizardFormInterface $form, array $visible): array
+    private function answers(FormInterface $form, array $visible): array
     {
         $answers = [];
         foreach ($form->getOrderedSteps() as $step) {
@@ -113,7 +113,7 @@ final readonly class WebhookPayloadBuilder
     /**
      * @return array<string, mixed>
      */
-    private static function receipt(WizardReceiptInterface $receipt): array
+    private static function receipt(ReceiptInterface $receipt): array
     {
         return [
             'currency' => $receipt->getCurrency(),
@@ -140,7 +140,7 @@ final readonly class WebhookPayloadBuilder
     /**
      * @return array<string, scalar|null>
      */
-    private function extraFields(WizardSubmissionInterface $submission): array
+    private function extraFields(SubmissionInterface $submission): array
     {
         $fields = [];
         foreach ($this->submissionFields as $provider) {

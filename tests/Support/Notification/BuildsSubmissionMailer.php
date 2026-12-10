@@ -21,7 +21,7 @@ use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Symfony\SubmissionMailer;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
  * Wires the mailer with its composer and resolvers the way the container does.
@@ -39,7 +39,7 @@ trait BuildsSubmissionMailer
         string $defaultFromName,
         ConditionEvaluatorInterface $conditionEvaluator,
         PriceCalculatorInterface $priceCalculator,
-        ?WizardFileStorageInterface $files = null,
+        ?FileStorageInterface $files = null,
         ?FileDownloadUrlGeneratorInterface $downloads = null,
         CommerceFeature $commerce = new CommerceFeature(true),
         iterable $contextProviders = [],

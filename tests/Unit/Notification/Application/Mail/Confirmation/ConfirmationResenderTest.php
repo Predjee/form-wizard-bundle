@@ -11,8 +11,8 @@ use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResender;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationResult;
 use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\InMemorySentMailLog;
 
 #[CoversClass(ConfirmationResender::class)]
@@ -109,9 +109,9 @@ final class ConfirmationResenderTest extends TestCase
         $this->log->markSent($submission, $type);
     }
 
-    private function submission(SubmissionStatus $status): WizardSubmissionInterface
+    private function submission(SubmissionStatus $status): SubmissionInterface
     {
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getStatus')->willReturn($status);
 
         return $submission;

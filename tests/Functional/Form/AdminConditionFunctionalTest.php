@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class AdminConditionFunctionalTest extends FunctionalTestCase
@@ -38,7 +38,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertSame('is_checked', $form['steps'][0]['fields'][1]['conditions']['rules'][0]['operator']);
         self::assertSame(self::FIRST, $form['steps'][1]['conditions']['rules'][0]['field']['step']);
 
-        $stepField = $this->em->getRepository(WizardStepField::class)->findAll();
+        $stepField = $this->em->getRepository(StepField::class)->findAll();
         foreach ($stepField as $link) {
             self::assertArrayNotHasKey('conditions', $link->getField()->getConfig());
         }
@@ -52,7 +52,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         ]));
 
         self::assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $form = $this->em->getRepository(WizardForm::class)->findAll()[0];
+        $form = $this->em->getRepository(Form::class)->findAll()[0];
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 self::assertNull($stepField->getConditions());
@@ -74,7 +74,7 @@ final class AdminConditionFunctionalTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
         self::assertStringContainsString('Details', $this->json()['message']);
         self::assertSame($this->json()['message'], $this->json()['detail']);
-        self::assertSame(0, $this->em->getRepository(WizardForm::class)->count([]));
+        self::assertSame(0, $this->em->getRepository(Form::class)->count([]));
     }
 
     public function testRejectionsNameTheStepFieldAndRowTheyBelongTo(): void

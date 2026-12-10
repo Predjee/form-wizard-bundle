@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Discount\UserInterface\Form;
 use Symfony\Component\Form\AbstractTypeExtension;
 use Symfony\Component\Form\FormBuilderInterface;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicWizardStepType;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
 
 /**
  * Adds the optional discount code field to the last step of a form that accepts codes.
@@ -25,14 +25,14 @@ final class DiscountCodeStepTypeExtension extends AbstractTypeExtension
     #[\Override]
     public static function getExtendedTypes(): iterable
     {
-        return [DynamicWizardStepType::class];
+        return [DynamicStepType::class];
     }
 
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $step = $options['wizard_step'];
-        if (! $step instanceof WizardStep || ! $this->isLastStep($step)) {
+        if (! $step instanceof Step || ! $this->isLastStep($step)) {
             return;
         }
 
@@ -42,9 +42,9 @@ final class DiscountCodeStepTypeExtension extends AbstractTypeExtension
         }
     }
 
-    private function isLastStep(WizardStep $step): bool
+    private function isLastStep(Step $step): bool
     {
-        $positions = array_map(static fn (WizardStep $other): int => $other->getPosition(), iterator_to_array($step->getForm()->getSteps(), false));
+        $positions = array_map(static fn (Step $other): int => $other->getPosition(), iterator_to_array($step->getForm()->getSteps(), false));
 
         return $positions === [] || $step->getPosition() >= max($positions);
     }

@@ -1,11 +1,11 @@
 {#- Editor preview of a form outside a Sulu website, rendered inside yiggle_hive.theme.page_template (your site layout, with a "body" block) when set. -#}
-{% extends yw_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
 {% trans_default_domain 'yiggle_hive' %}
 
 {% block title %}{{ 'yiggle_hive.submission.preview.title'|trans({ '%title%': wizard.title }) }}{% endblock %}
 
 {% block body %}
-<main class="{{ yw_class('page') }}">
+<main class="{{ hive_class('page') }}">
     {% include '@YiggleHive/submission/pages/_preview.html.twig' %}
 </main>
 {% endblock %}

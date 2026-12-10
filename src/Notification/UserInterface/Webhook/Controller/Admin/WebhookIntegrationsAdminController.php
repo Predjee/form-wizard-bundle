@@ -17,7 +17,7 @@ use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\Message\RotateWebhookSecretMessage;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\Message\SendWebhookTestMessage;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookAdminKeys;
@@ -36,7 +36,7 @@ final class WebhookIntegrationsAdminController extends AbstractController implem
     use HandlesSynchronously;
 
     public function __construct(
-        private readonly WizardFormRepositoryInterface $forms,
+        private readonly FormRepositoryInterface $forms,
         private readonly WebhookAttemptRepositoryInterface $attempts,
         private readonly FormAccessInterface $formAccess,
         #[Autowire(service: 'sulu_message_bus')]

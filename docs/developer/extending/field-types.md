@@ -8,9 +8,9 @@ field, which settings editors fill in, and which constraints validate the answer
 
 | `@api` type | Role |
 |-------------|------|
-| `Form\Domain\FieldType\AsWizardFieldType` | Attribute that registers the handler under its key (tag `AsWizardFieldType::TAG`). |
-| `Form\Domain\FieldType\WizardFieldTypeHandlerInterface` | The contract every handler implements. |
-| `Form\Domain\FieldType\AbstractWizardFieldTypeHandler` | Base class with defaults for operators, `required` and repeatable groups. |
+| `Form\Domain\FieldType\AsFieldType` | Attribute that registers the handler under its key (tag `AsFieldType::TAG`). |
+| `Form\Domain\FieldType\FieldTypeHandlerInterface` | The contract every handler implements. |
+| `Form\Domain\FieldType\AbstractFieldTypeHandler` | Base class with defaults for operators, `required` and repeatable groups. |
 | `Form\Domain\Condition\ConditionOperator` | The operators conditions on this field may use. |
 
 ## 1. Generate the handler
@@ -18,7 +18,7 @@ field, which settings editors fill in, and which constraints validate the answer
 With `symfony/maker-bundle` installed:
 
 ```bash
-bin/console make:wizard-field-type
+bin/console make:hive-field-type
 ```
 
 It asks for a class name and a key, and writes the handler and a unit test. Or write it by hand as below.
@@ -28,20 +28,20 @@ It asks for a class name and a key, and writes the handler and a unit test. Or w
 A star rating from 1 to a maximum the editor sets:
 
 ```php
-// src/FormWizard/RatingFieldTypeHandler.php
+// src/HiveForm/RatingFieldTypeHandler.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\FormWizard;
+namespace App\HiveForm;
 
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 
-#[AsWizardFieldType(self::KEY)]
-final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler
+#[AsFieldType(self::KEY)]
+final class RatingFieldTypeHandler extends AbstractFieldTypeHandler
 {
     public const string KEY = 'rating';
 
@@ -96,7 +96,7 @@ final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler
   input: it is whatever the editor saved.
 - The bundle sets `label`, `required`, `constraints` and the row width after calling `buildSymfonyOptions()`;
   return only the options of your form type. `getConstraints()` receives `required` in `$config`.
-- `AbstractWizardFieldTypeHandler::getConstraints()` adds `NotBlank` for required fields. Override `maxLength()` for
+- `AbstractFieldTypeHandler::getConstraints()` adds `NotBlank` for required fields. Override `maxLength()` for
   free text, so answers stay bounded.
 
 Autoconfiguration registers the class: with the default `config/services.yaml`, nothing else is needed.
@@ -152,7 +152,7 @@ nothing is required. To place it elsewhere:
 ```php
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 
-final class RatingFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FieldTypePresentationInterface
+final class RatingFieldTypeHandler extends AbstractFieldTypeHandler implements FieldTypePresentationInterface
 {
     public function getAdminIcon(): string
     {

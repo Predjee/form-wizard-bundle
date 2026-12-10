@@ -8,8 +8,8 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Submission\Application\Completion\WizardCompletionService;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Application\Completion\CompletionService;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
 /**
@@ -21,7 +21,7 @@ use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 final readonly class SubmitGate
 {
     public function __construct(
-        private WizardCompletionService $completion,
+        private CompletionService $completion,
         private ?SpamGuard $spamGuard = null,
         private LoggerInterface $logger = new NullLogger(),
     ) {
@@ -42,7 +42,7 @@ final readonly class SubmitGate
         return true;
     }
 
-    public function verdict(Request $request, WizardFormInterface $wizard): SubmitVerdict
+    public function verdict(Request $request, FormInterface $wizard): SubmitVerdict
     {
         $wizardId = $wizard->getUuid();
         if (! $this->passesCaptcha($request, $wizard)) {
@@ -75,7 +75,7 @@ final readonly class SubmitGate
         return SubmitVerdict::Accepted;
     }
 
-    private function passesCaptcha(Request $request, WizardFormInterface $wizard): bool
+    private function passesCaptcha(Request $request, FormInterface $wizard): bool
     {
         $field = $this->completion->captchaResponseField($wizard);
         $token = $field !== null ? $request->request->get($field) : null;

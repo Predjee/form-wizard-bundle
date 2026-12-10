@@ -6,11 +6,11 @@ namespace Yiggle\Hive\Tests\Support\Tax;
 
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 
@@ -22,13 +22,13 @@ trait VatFormFixture
 {
     private function calculator(?FormPaymentSettingsRepositoryInterface $paymentSettings = null): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings);
+        return new PriceCalculator(new FieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), paymentSettings: $paymentSettings);
     }
 
-    private function form(): WizardForm
+    private function form(): Form
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('step');
+        $form = new Form('form');
+        $step = new Step('step');
         $form->addStep($step);
         foreach ([
             'ticket' => [
@@ -42,11 +42,11 @@ trait VatFormFixture
                 ]],
             'parking' => ['3.00', []],
         ] as $name => [$price, $config]) {
-            $field = new WizardField($name);
+            $field = new Field($name);
             $field->setName($name);
             $field->setType('text');
             $field->setConfig($config);
-            $stepField = new WizardStepField($step, $field);
+            $stepField = new StepField($step, $field);
             $stepField->setBasePrice($price);
             $step->addStepField($stepField);
         }

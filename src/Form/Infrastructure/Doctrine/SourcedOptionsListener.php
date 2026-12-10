@@ -8,7 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\PostLoadEventArgs;
 use Doctrine\ORM\Events;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\Field;
 
 /**
  * Gives a loaded field with an option source that source's options, so every reader of the field's configuration
@@ -27,7 +27,7 @@ final readonly class SourcedOptionsListener
     public function postLoad(PostLoadEventArgs $args): void
     {
         $field = $args->getObject();
-        if ($field instanceof WizardField) {
+        if ($field instanceof Field) {
             $this->sources->applyTo($field);
         }
     }

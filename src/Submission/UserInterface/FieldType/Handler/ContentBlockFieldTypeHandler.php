@@ -6,19 +6,19 @@ namespace Yiggle\Hive\Submission\UserInterface\FieldType\Handler;
 
 use Symfony\Component\Translation\LocaleSwitcher;
 use Yiggle\Hive\Form\Application\Media\MediaUrlResolverInterface;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
-use Yiggle\Hive\Submission\UserInterface\Form\Type\WizardContentBlockType;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\ContentBlockType;
 
 /**
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler implements DisplayOnlyFieldTypeInterface, FieldTypePresentationInterface
+#[AsFieldType(self::KEY)]
+final class ContentBlockFieldTypeHandler extends AbstractFieldTypeHandler implements DisplayOnlyFieldTypeInterface, FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::CONTENT_BLOCK;
 
@@ -31,7 +31,7 @@ final class ContentBlockFieldTypeHandler extends AbstractWizardFieldTypeHandler 
     #[\Override]
     public function getSymfonyType(): string
     {
-        return WizardContentBlockType::class;
+        return ContentBlockType::class;
     }
 
     #[\Override]

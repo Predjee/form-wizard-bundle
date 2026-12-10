@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Type;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Contributes lifecycle mail types to the registry; implement it to add mails for your own lifecycle states.
@@ -26,5 +26,5 @@ interface LifecycleMailTypeProviderInterface
     /**
      * Whether one of this provider's mails still fits the submission when it is about to be sent.
      */
-    public function appliesToSubmission(LifecycleMailTypeInterface $type, WizardSubmissionInterface $submission): bool;
+    public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool;
 }

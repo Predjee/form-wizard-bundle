@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Shares its section name ("privacy") and a payload key ("title") with bundle sections, to test the clash checks.
@@ -58,13 +58,13 @@ final readonly class StubSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [];
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
     }
 }

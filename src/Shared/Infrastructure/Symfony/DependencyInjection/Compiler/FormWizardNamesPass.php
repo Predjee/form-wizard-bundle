@@ -6,11 +6,13 @@ namespace Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Reference;
 use Yiggle\Hive\Shared\Application\Check\SetupCheckParameters;
 use Yiggle\Hive\Shared\Infrastructure\Compat\FormWizardNames;
+use Yiggle\Hive\Shared\Infrastructure\Compat\OldTwigFunctionNames;
 
 /**
- * Lets host configuration written against the names from before the rename keep working until 2.0, where Symfony
+ * Lets host configuration written against the names from before the rename keep working until 1.0, where Symfony
  * matches a class by the name as written instead of loading it: service ids for autowiring, event listeners and
  * Messenger routing. Attributes are handled where they are registered. Old service ids, parameters and tags
  * (`FormWizardNames::OLD_ID_PREFIX`) keep working too.
@@ -31,6 +33,14 @@ final readonly class FormWizardNamesPass implements CompilerPassInterface
         $this->forwardOldTags($container);
         $this->aliasEvents($container);
         $this->translateMessengerRouting($container);
+        $this->resolveOldTwigFunctions($container);
+    }
+
+    private function resolveOldTwigFunctions(ContainerBuilder $container): void
+    {
+        if ($container->hasDefinition('twig') && $container->hasDefinition(OldTwigFunctionNames::class)) {
+            $container->getDefinition('twig')->addMethodCall('registerUndefinedFunctionCallback', [new Reference(OldTwigFunctionNames::class)]);
+        }
     }
 
     private function aliasServiceIds(ContainerBuilder $container): void
@@ -45,7 +55,7 @@ final readonly class FormWizardNamesPass implements CompilerPassInterface
                 $container->setAlias($oldId, $id)->setDeprecated(
                     'yiggle/hive-bundle',
                     '0.6',
-                    'The "%alias_id%" service alias is deprecated, use "' . $id . '" instead; it will be removed in 2.0.',
+                    'The "%alias_id%" service alias is deprecated, use "' . $id . '" instead; it will be removed in 1.0.',
                 );
             }
         }
@@ -64,7 +74,7 @@ final readonly class FormWizardNamesPass implements CompilerPassInterface
                 $oldName,
                 'yiggle/hive-bundle',
                 '0.6',
-                'The "' . $oldName . '" parameter is deprecated, use "' . $name . '" instead; it will be removed in 2.0.',
+                'The "' . $oldName . '" parameter is deprecated, use "' . $name . '" instead; it will be removed in 1.0.',
             );
         }
     }
@@ -93,7 +103,7 @@ final readonly class FormWizardNamesPass implements CompilerPassInterface
             }
 
             $oldTags[] = $oldTag;
-            trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" service tag is deprecated, use "%s" instead; it will be removed in 2.0.', $oldTag, $tag);
+            trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" service tag is deprecated, use "%s" instead; it will be removed in 1.0.', $oldTag, $tag);
         }
 
         // The bundle records the old configuration key while prepending.

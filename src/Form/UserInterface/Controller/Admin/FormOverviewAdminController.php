@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverview;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
  * The form overview tab. Guarded by the form permissions; each block and warning checks its own.
@@ -24,7 +24,7 @@ use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 final class FormOverviewAdminController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardFormRepositoryInterface $forms,
+        private readonly FormRepositoryInterface $forms,
         private readonly FormOverview $overview,
         private readonly FormAccessInterface $formAccess,
     ) {

@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
 use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
@@ -36,7 +36,7 @@ final readonly class ExportFilterFactory
     /**
      * @return array{formats: list<string>, hasPayment: bool, statuses: list<array{value: string, label: string}>, defaultStatuses: list<string>, fields: list<FilterField>}
      */
-    public function options(WizardFormInterface $form, string $locale): array
+    public function options(FormInterface $form, string $locale): array
     {
         $hasPayment = $this->commerce->collectsPayment($form);
         $statuses = array_filter(
@@ -61,7 +61,7 @@ final readonly class ExportFilterFactory
      *
      * @throws \InvalidArgumentException when a value is not valid for this form
      */
-    public function fromQuery(WizardFormInterface $form, array $query): SubmissionExportFilter
+    public function fromQuery(FormInterface $form, array $query): SubmissionExportFilter
     {
         $from = $this->date($query['from'] ?? null);
         $to = $this->date($query['to'] ?? null);
@@ -90,7 +90,7 @@ final readonly class ExportFilterFactory
     /**
      * @return list<ExportFieldFilter>
      */
-    private function fieldFilters(WizardFormInterface $form, mixed $raw): array
+    private function fieldFilters(FormInterface $form, mixed $raw): array
     {
         if ($raw === null || $raw === '' || $raw === '[]') {
             return [];
@@ -123,7 +123,7 @@ final readonly class ExportFilterFactory
     /**
      * @return array<string, FilterField>
      */
-    private function fields(WizardFormInterface $form, ?string $locale = null): array
+    private function fields(FormInterface $form, ?string $locale = null): array
     {
         $types = $this->conditionFields->all();
         $fields = [];

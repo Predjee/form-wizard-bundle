@@ -14,12 +14,12 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Payment\Application\Mail\PaymentMailTypes;
-use Yiggle\Hive\Payment\Application\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Domain\Mail\StatusMailType;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Lets a customer pay again from a status mail. Opening the link only shows a button, so link scanners
@@ -30,8 +30,8 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
 final class PaymentRetryController extends AbstractController
 {
     public function __construct(
-        private readonly WizardSubmissionRepositoryInterface $submissions,
-        private readonly WizardPaymentInitiatorInterface $paymentInitiator,
+        private readonly SubmissionRepositoryInterface $submissions,
+        private readonly PaymentInitiatorInterface $paymentInitiator,
         #[Autowire(service: 'yiggle_hive.uri_signer')]
         private readonly UriSigner $uriSigner,
         private readonly LoggerInterface $logger,

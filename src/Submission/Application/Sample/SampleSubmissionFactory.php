@@ -9,11 +9,11 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionFactoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionFactoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal Builds an unsaved submission with an example answer for every field, for test mails and test webhook messages.
@@ -21,16 +21,16 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 final readonly class SampleSubmissionFactory
 {
     public function __construct(
-        private WizardSubmissionFactoryInterface $factory,
+        private SubmissionFactoryInterface $factory,
         private PriceCalculatorInterface $priceCalculator,
         private TranslatorInterface $translator,
-        private WizardFieldTypeRegistryInterface $fieldTypes,
+        private FieldTypeRegistryInterface $fieldTypes,
         private CommerceFeature $commerce = new CommerceFeature(false),
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
-    public function create(WizardFormInterface $form, string $email, ?string $origin): WizardSubmissionInterface
+    public function create(FormInterface $form, string $email, ?string $origin): SubmissionInterface
     {
         $data = [];
         foreach ($form->getSteps() as $step) {

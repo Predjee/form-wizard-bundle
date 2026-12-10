@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Discount\Application;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Flow\SubmittedDataProcessorInterface;
 use Yiggle\Hive\Submission\Application\Flow\SubmittedDataRejected;
 
@@ -24,7 +24,7 @@ final readonly class DiscountSnapshotProcessor implements SubmittedDataProcessor
     }
 
     #[\Override]
-    public function process(WizardFormInterface $form, array $submittedData): array
+    public function process(FormInterface $form, array $submittedData): array
     {
         $snapshot = $this->discounts->snapshot($form, $submittedData);
         if ($this->discounts->acceptsCodes($form) && $this->typedCode($submittedData) && ! $this->hasDiscount($snapshot)) {

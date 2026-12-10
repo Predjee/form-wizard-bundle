@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Shared;
 
 use Twig\Environment;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Fixtures\Extension\Upgraded\UpgradedNamedFieldTypeHandler;
 use Yiggle\Hive\Tests\Fixtures\Extension\Upgraded\UpgradedNamedPaymentProvider;
 use Yiggle\Hive\Tests\Fixtures\Extension\Upgraded\UpgradedNamedSubmissionListener;
 use Yiggle\Hive\Tests\Fixtures\Extension\Upgraded\UpgradedTaggedFieldTypeHandler;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\UpgradedNamesTestKernel;
-use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
+use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 use Yiggle\Hive\YiggleHiveBundle;
 
 /**
@@ -55,8 +55,8 @@ final class UpgradedNamesFunctionalTest extends FunctionalTestCase
 
     public function testAServiceWithAnOldTagIsCollected(): void
     {
-        $fieldTypes = self::getContainer()->get(WizardFieldTypeRegistryInterface::class);
-        self::assertInstanceOf(WizardFieldTypeRegistryInterface::class, $fieldTypes);
+        $fieldTypes = self::getContainer()->get(FieldTypeRegistryInterface::class);
+        self::assertInstanceOf(FieldTypeRegistryInterface::class, $fieldTypes);
         self::assertInstanceOf(UpgradedTaggedFieldTypeHandler::class, $fieldTypes->get(UpgradedTaggedFieldTypeHandler::KEY));
     }
 
@@ -71,13 +71,13 @@ final class UpgradedNamesFunctionalTest extends FunctionalTestCase
     {
         $this->persistForm();
 
-        new WebsiteWizardWalker($this->client)->complete('upgraded-form', [
+        new WebsiteFlowWalker($this->client)->complete('upgraded-form', [
             'step' => [
                 'nickname' => 'Bee',
             ],
         ]);
 
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertSame('Bee', $submissions[0]->getData()['step']['nickname'] ?? null);
 
@@ -94,16 +94,16 @@ final class UpgradedNamesFunctionalTest extends FunctionalTestCase
 
     private function persistForm(): void
     {
-        $form = new WizardForm('upgraded-form');
+        $form = new Form('upgraded-form');
         $form->setTitle('Workshop');
-        $step = new WizardStep('step');
+        $step = new Step('step');
         $step->setTitle('About you');
         $form->addStep($step);
-        $field = new WizardField('nickname');
+        $field = new Field('nickname');
         $field->setName('nickname');
         $field->setLabel('Nickname');
         $field->setType(UpgradedNamedFieldTypeHandler::KEY);
-        $step->addStepField(new WizardStepField($step, $field, 'nickname-field'));
+        $step->addStepField(new StepField($step, $field, 'nickname-field'));
         $this->em->persist($form);
         $this->em->flush();
     }

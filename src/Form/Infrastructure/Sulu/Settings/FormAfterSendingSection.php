@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * What a visitor sees after sending: a thank-you text, a redirect or a summary.
@@ -65,7 +65,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
      * The redirect switch is derived from the stored link and never stored itself.
      */
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $messages = $form->getCompletionMessages();
 
@@ -79,7 +79,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $messages = $form->getCompletionMessages();
@@ -96,7 +96,7 @@ final readonly class FormAfterSendingSection implements FormSettingsSectionInter
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         return new SettingsSummary('yiggle_hive.form.settings.after_sending.summary', [
             'ending' => self::isEmptyLink($form->getCompletionMessages()->getSuccessLink()) ? 'message' : 'redirect',

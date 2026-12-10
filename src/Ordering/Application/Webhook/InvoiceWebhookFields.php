@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\Webhook;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookSubmissionFieldsInterface;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * `submission.invoiceNumber` and `submission.creditNoteNumber`: the latest of each, null when none was issued.
@@ -22,7 +22,7 @@ final readonly class InvoiceWebhookFields implements WebhookSubmissionFieldsInte
     }
 
     #[\Override]
-    public function fields(WizardSubmissionInterface $submission): array
+    public function fields(SubmissionInterface $submission): array
     {
         $numbers = [
             InvoiceType::Invoice->value => null,

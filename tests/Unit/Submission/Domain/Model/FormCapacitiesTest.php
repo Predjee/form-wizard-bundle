@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Submission\Domain\Model;
 
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
@@ -112,7 +112,7 @@ final class FormCapacitiesTest extends TestCase
     /**
      * @param list<array<string, mixed>> $options
      */
-    private function form(array $options): WizardForm
+    private function form(array $options): Form
     {
         return self::formWith($this->field($options));
     }
@@ -120,9 +120,9 @@ final class FormCapacitiesTest extends TestCase
     /**
      * @param list<array<string, mixed>> $options
      */
-    private function field(array $options): WizardField
+    private function field(array $options): Field
     {
-        $field = new WizardField('workshop');
+        $field = new Field('workshop');
         $field->setName('workshop');
         $field->setType('choice_with_price');
         $field->setConfig([
@@ -132,12 +132,12 @@ final class FormCapacitiesTest extends TestCase
         return $field;
     }
 
-    private static function formWith(WizardField $field): WizardForm
+    private static function formWith(Field $field): Form
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('step');
+        $form = new Form('form');
+        $step = new Step('step');
         $form->addStep($step);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
 
         return $form;
     }

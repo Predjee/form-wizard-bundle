@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * The optional discount code field on the last step of forms with discount codes switched on.
@@ -29,7 +29,7 @@ final readonly class DiscountCodeField
     /**
      * @return array{0: class-string<TextType>, 1: array<string, mixed>}|null null when the form takes no codes
      */
-    public function definition(WizardFormInterface $wizard): ?array
+    public function definition(FormInterface $wizard): ?array
     {
         if (! $this->discounts->acceptsCodes($wizard)) {
             return null;
@@ -58,7 +58,7 @@ final readonly class DiscountCodeField
     }
 
     // The same message for unknown, expired and used-up codes, so trying codes reveals nothing.
-    private function validate(WizardFormInterface $wizard, mixed $code, ExecutionContextInterface $context): void
+    private function validate(FormInterface $wizard, mixed $code, ExecutionContextInterface $context): void
     {
         if (! \is_string($code) || trim($code) === '') {
             return;

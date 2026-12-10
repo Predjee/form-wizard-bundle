@@ -8,7 +8,7 @@ use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Retention\SubmissionRecordHoldInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Invoices must be kept for the fiscal period, so their submission stays as a record until the last one expires.
@@ -26,7 +26,7 @@ final readonly class InvoiceRecordHold implements SubmissionRecordHoldInterface
     }
 
     #[\Override]
-    public function holds(WizardSubmissionInterface $submission): bool
+    public function holds(SubmissionInterface $submission): bool
     {
         $keepFrom = $this->clock->now()->modify(\sprintf('-%d years', $this->keepYears));
         foreach ($this->invoices->forSubmissions([$submission->getUuid()])[$submission->getUuid()] ?? [] as $invoice) {

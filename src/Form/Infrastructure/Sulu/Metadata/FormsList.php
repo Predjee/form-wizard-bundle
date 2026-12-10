@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Admin\FormAdminKeys;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListBuilder;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * @internal
@@ -16,7 +16,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 final readonly class FormsList implements AdminListInterface
 {
     /**
-     * @param class-string<WizardFormInterface> $formClass
+     * @param class-string<FormInterface> $formClass
      */
     public function __construct(
         #[Autowire(param: 'yiggle_hive.model.form.class')]

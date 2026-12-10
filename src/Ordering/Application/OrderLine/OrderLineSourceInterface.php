@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\OrderLine;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Lines a form kind's order gets from outside the form, such as a shop's cart. Register it with
@@ -20,5 +20,5 @@ interface OrderLineSourceInterface
      *
      * @return list<SourceLine>
      */
-    public function lines(WizardFormInterface $form): array;
+    public function lines(FormInterface $form): array;
 }

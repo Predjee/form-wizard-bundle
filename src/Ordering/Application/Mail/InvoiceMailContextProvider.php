@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Mail;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceLinkGeneratorInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceType;
 use Yiggle\Hive\Ordering\Domain\Repository\InvoiceRepositoryInterface;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The signed link to the order's invoice in the confirmation mail (`invoiceUrl`), and to the latest credit note in
@@ -29,7 +29,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function context(WizardFormInterface $form, WizardSubmissionInterface $submission, bool $statusMail): array
+    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
     {
         $order = $this->orders->findBySubmission($submission);
         if ($order === null) {
@@ -51,7 +51,7 @@ final readonly class InvoiceMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function variables(WizardFormInterface $form, WizardSubmissionInterface $submission): array
+    public function variables(FormInterface $form, SubmissionInterface $submission): array
     {
         return [];
     }

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
@@ -18,7 +18,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopOptionSource;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Submission\RecordingAvailability;
@@ -74,7 +74,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
 
         self::assertResponseStatusCodeSame(422);
         $this->em->clear();
-        self::assertSame([], $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertSame([], $this->em->getRepository(Submission::class)->findAll());
     }
 
     public function testTheAdminShowsTheSourcesOptionsAndNeverStoresThem(): void
@@ -131,7 +131,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
         $this->client->request('POST', $form->getUri(), $values);
     }
 
-    private function orderOf(WizardSubmission $submission): Order
+    private function orderOf(Submission $submission): Order
     {
         $orders = self::getContainer()->get(OrderRepositoryInterface::class);
         self::assertInstanceOf(OrderRepositoryInterface::class, $orders);
@@ -141,10 +141,10 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
         return $order;
     }
 
-    private function onlySubmission(): WizardSubmission
+    private function onlySubmission(): Submission
     {
         $this->em->clear();
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
 
         return $submissions[0];
@@ -154,15 +154,15 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
         $this->em->persist(new ShopSettings());
-        $wizard = new WizardForm('workshops');
+        $wizard = new Form('workshops');
         $wizard->setTitle('Workshops');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
-        $step = new WizardStep('only');
+        $step = new Step('only');
         $step->setTitle('Only');
         $wizard->addStep($step);
 
-        $field = new WizardField('session-field');
+        $field = new Field('session-field');
         $field->setName('session');
         $field->setLabel('Session');
         $field->setType(CoreFieldType::CHOICE_WITH_PRICE);
@@ -170,7 +170,7 @@ final class OptionSourceFunctionalTest extends FunctionalTestCase
             'optionSource' => WorkshopOptionSource::KEY,
             'vatRate' => TaxCategory::Standard->value,
         ]);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
         $this->em->persist($wizard);
         $this->em->flush();

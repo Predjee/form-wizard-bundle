@@ -1,12 +1,12 @@
 test_wizard_controller:
-    resource: ../Support/Kernel/Controller/TestWizardController.php
+    resource: ../Support/Kernel/Controller/TestFlowController.php
     type: attribute
 test_wizard_controller_cached_page:
     resource: ../Support/Kernel/Controller/TestCachedPageController.php
     type: attribute
 
 admin_form_controller:
-    resource: ../../src/Form/UserInterface/Controller/Admin/WizardFormAdminController.php
+    resource: ../../src/Form/UserInterface/Controller/Admin/FormAdminController.php
     type: attribute
 
 admin_settings_schema_controller:
@@ -14,7 +14,7 @@ admin_settings_schema_controller:
     type: attribute
 
 admin_submission_export_controller:
-    resource: ../../src/Submission/UserInterface/Controller/Admin/WizardSubmissionExportController.php
+    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionExportController.php
     type: attribute
 
 form_wizard_website:
@@ -22,7 +22,7 @@ form_wizard_website:
     type: yiggle_hive
 
 admin_test_mail_controller:
-    resource: ../../src/Notification/UserInterface/Mail/Controller/Admin/WizardTestMailController.php
+    resource: ../../src/Notification/UserInterface/Mail/Controller/Admin/TestMailController.php
     type: attribute
 
 admin_submission_file_controller:
@@ -34,7 +34,7 @@ admin_processing_controller:
     type: attribute
 
 admin_submission_controller:
-    resource: ../../src/Submission/UserInterface/Controller/Admin/WizardSubmissionAdminController.php
+    resource: ../../src/Submission/UserInterface/Controller/Admin/SubmissionAdminController.php
     type: attribute
 
 admin_confirmation_resend_controller:

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Who a form's mails come from: the form's own sender, otherwise the bundle's default.
@@ -28,7 +28,7 @@ final readonly class MailSender
     /**
      * @return array{email: string, name: string}|null null when neither the form nor the bundle has a valid address
      */
-    public function of(WizardFormInterface $wizard): ?array
+    public function of(FormInterface $wizard): ?array
     {
         $settings = $wizard->getMailSettings();
         $email = $settings->getFromEmail() ?: $this->defaultFromEmail;

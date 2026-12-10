@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\PreviewPageTestKernel;
 
@@ -45,7 +45,7 @@ final class FormPreviewPageFunctionalTest extends FunctionalTestCase
 
         self::assertResponseRedirects('http://localhost' . self::PATH, 303);
         self::assertEmailCount(0);
-        self::assertCount(0, $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertCount(0, $this->em->getRepository(Submission::class)->findAll());
     }
 
     #[\Override]

@@ -16,7 +16,7 @@ build step ([ADR 013](../../adr/013-frontend-assets-per-context.md)). `bin/conso
 | `step-focus` | `yiggle--hive-bundle--step-focus` | eager | After a step change moves focus to the step heading, or to the error summary after a failed validation, and announces "Step x of y: title". |
 | `captcha` | `yiggle--hive-bundle--captcha` | lazy | Loads and renders the Turnstile widget. |
 
-`yw_form_attributes()` puts the first three on the wizard's `<form>`; the others sit on their own elements.
+`hive_form_attributes()` puts the first three on the wizard's `<form>`; the others sit on their own elements.
 
 Before 0.6 the package was `@yiggle/form-wizard-bundle` and the identifiers started with `yiggle--form-wizard-bundle--`.
 They are deprecated and no longer registered: rename the key in `assets/controllers.json` and the identifiers in your
@@ -24,11 +24,11 @@ own markup ([UPGRADE.md](../../../UPGRADE.md#05-to-06-yiggle-hive)).
 
 ## Add your own controller
 
-Pass your controller to `yw_form_attributes()` in an overridden layout; it is appended to the bundle's:
+Pass your controller to `hive_form_attributes()` in an overridden layout; it is appended to the bundle's:
 
 ```twig
 {# templates/bundles/YiggleHiveBundle/submission/wizard/variants/card.html.twig #}
-{{ form_start(form, { attr: yw_form_attributes(wizardId, { 'data-controller': 'wizard-analytics' }) }) }}
+{{ form_start(form, { attr: hive_form_attributes(wizardId, { 'data-controller': 'wizard-analytics' }) }) }}
 ```
 
 ```js

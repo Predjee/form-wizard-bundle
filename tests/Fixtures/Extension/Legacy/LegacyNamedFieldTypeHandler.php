@@ -9,7 +9,7 @@ use Yiggle\FormWizardBundle\Form\Application\FieldType\AsWizardFieldType;
 use Yiggle\FormWizardBundle\Submission\UserInterface\FieldType\AbstractWizardFieldTypeHandler;
 
 /**
- * A host field type written against the 0.5 names, which stay working until 2.0.
+ * A host field type written against the 0.5 names, which stay working until 1.0.
  */
 #[AsWizardFieldType(self::KEY)]
 final class LegacyNamedFieldTypeHandler extends AbstractWizardFieldTypeHandler

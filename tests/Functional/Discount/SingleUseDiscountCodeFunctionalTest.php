@@ -8,15 +8,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCodeSeries;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -102,13 +102,13 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
     }
 
     /**
-     * @return list<WizardSubmission>
+     * @return list<Submission>
      */
     private function submissions(): array
     {
         $this->em->clear();
 
-        return $this->em->getRepository(WizardSubmission::class)->findBy([], [
+        return $this->em->getRepository(Submission::class)->findBy([], [
             'createdAt' => 'ASC',
         ]);
     }
@@ -116,7 +116,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
     private function paidWizardWithSeriesCode(string $code): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('priced');
+        $wizard = new Form('priced');
         $wizard->setTitle('Priced');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(
             paymentMode: PaymentMode::Online,
@@ -125,7 +125,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
         )));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
-        $step = new WizardStep('only');
+        $step = new Step('only');
         $step->setTitle('Only');
         $wizard->addStep($step);
 
@@ -136,12 +136,12 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
                 'price' => '12.50',
             ]],
         ] as $name => [$type, $config]) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setLabel(ucfirst($name));
             $field->setType($type);
             $field->setConfig($config);
-            $link = new WizardStepField($step, $field);
+            $link = new StepField($step, $field);
             $link->setPosition($position++);
             $step->addStepField($link);
             $this->em->persist($field);

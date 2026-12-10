@@ -24,7 +24,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Doctrine\OrderRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\RefundRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Doctrine\ShopSettingsRepository;
 use Yiggle\Hive\Ordering\Infrastructure\Dompdf\PdfInvoiceRenderer;
-use Yiggle\Hive\Ordering\Infrastructure\Maker\MakeWizardOrderLineSource;
+use Yiggle\Hive\Ordering\Infrastructure\Maker\MakeOrderLineSource;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\SuluOrderingActivityLog;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceIndexListener;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Search\AdminInvoiceReindexProvider;
@@ -139,6 +139,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     if (class_exists(\Symfony\Bundle\MakerBundle\Maker\AbstractMaker::class)) {
-        $services->set(MakeWizardOrderLineSource::class)->tag('maker.command');
+        $services->set(MakeOrderLineSource::class)->tag('maker.command');
     }
 };

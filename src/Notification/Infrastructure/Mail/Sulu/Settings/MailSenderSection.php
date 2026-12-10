@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Who the form's mails come from.
@@ -61,7 +61,7 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface, 
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
             'fromEmail' => $form->getMailSettings()->getFromEmail(),
@@ -70,7 +70,7 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface, 
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         $mail = $form->getMailSettings();
         $email = trim($mail->getFromEmail() ?? '');
@@ -83,7 +83,7 @@ final readonly class MailSenderSection implements FormSettingsSectionInterface, 
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $mail = $form->getMailSettings();

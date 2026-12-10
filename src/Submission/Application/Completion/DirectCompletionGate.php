@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Completion;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Core default: every submission completes directly.
@@ -14,12 +14,12 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
  */
 final readonly class DirectCompletionGate implements CompletionGateInterface
 {
-    public function holds(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool
+    public function holds(FormInterface $wizard, SubmissionInterface $submission): bool
     {
         return false;
     }
 
-    public function start(WizardFormInterface $wizard, WizardSubmissionInterface $submission): ?string
+    public function start(FormInterface $wizard, SubmissionInterface $submission): ?string
     {
         throw new \LogicException('DirectCompletionGate never holds a submission.');
     }
@@ -27,7 +27,7 @@ final readonly class DirectCompletionGate implements CompletionGateInterface
     /**
      * Only reached for a submission held before the holding module was switched off; nothing resolves it here.
      */
-    public function status(WizardSubmissionInterface $submission): CompletionStatus
+    public function status(SubmissionInterface $submission): CompletionStatus
     {
         return CompletionStatus::Pending;
     }

@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
 use Doctrine\ORM\Events;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Removes a form's submissions together with the form, so the Form context needs no association to Submission;
@@ -21,14 +21,14 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
 final readonly class RemoveFormSubmissionsListener
 {
     public function __construct(
-        private WizardSubmissionRepositoryInterface $submissions,
+        private SubmissionRepositoryInterface $submissions,
     ) {
     }
 
     public function preRemove(PreRemoveEventArgs $args): void
     {
         $form = $args->getObject();
-        if (! $form instanceof WizardFormInterface) {
+        if (! $form instanceof FormInterface) {
             return;
         }
 

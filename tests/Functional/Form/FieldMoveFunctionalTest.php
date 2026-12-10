@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -77,7 +77,7 @@ final class FieldMoveFunctionalTest extends FunctionalTestCase
         self::assertSame([
             self::SECOND => ['name', 'note'],
         ], $this->structure());
-        self::assertCount(2, $this->em->getRepository(WizardStepField::class)->findAll());
+        self::assertCount(2, $this->em->getRepository(StepField::class)->findAll());
     }
 
     public function testARemovedFieldIsDeleted(): void
@@ -93,7 +93,7 @@ final class FieldMoveFunctionalTest extends FunctionalTestCase
             self::FIRST => ['name'],
             self::SECOND => ['note'],
         ], $this->structure());
-        self::assertNull($this->em->getRepository(WizardStepField::class)->find(self::EMAIL_FIELD));
+        self::assertNull($this->em->getRepository(StepField::class)->find(self::EMAIL_FIELD));
     }
 
     private function create(): string
@@ -165,14 +165,14 @@ final class FieldMoveFunctionalTest extends FunctionalTestCase
     private function structure(): array
     {
         $this->em->clear();
-        $form = $this->em->getRepository(WizardForm::class)->findAll()[0];
+        $form = $this->em->getRepository(Form::class)->findAll()[0];
         $steps = iterator_to_array($form->getSteps(), false);
-        usort($steps, static fn (WizardStep $a, WizardStep $b): int => $a->getPosition() <=> $b->getPosition());
+        usort($steps, static fn (Step $a, Step $b): int => $a->getPosition() <=> $b->getPosition());
 
         $structure = [];
         foreach ($steps as $step) {
             $structure[$step->getUuid()] = array_map(
-                static fn (WizardStepField $stepField): string => $stepField->getField()->getName(),
+                static fn (StepField $stepField): string => $stepField->getField()->getName(),
                 $step->getStepFields(),
             );
         }
@@ -180,11 +180,11 @@ final class FieldMoveFunctionalTest extends FunctionalTestCase
         return $structure;
     }
 
-    private function stepField(string $uuid): WizardStepField
+    private function stepField(string $uuid): StepField
     {
         $this->em->clear();
-        $stepField = $this->em->getRepository(WizardStepField::class)->find($uuid);
-        self::assertInstanceOf(WizardStepField::class, $stepField);
+        $stepField = $this->em->getRepository(StepField::class)->find($uuid);
+        self::assertInstanceOf(StepField::class, $stepField);
 
         return $stepField;
     }

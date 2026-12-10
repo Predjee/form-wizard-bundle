@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Tests\Unit\Form\Infrastructure\Sulu\Settings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardRenderVariant;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\RenderVariant;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
@@ -31,7 +31,7 @@ final class FormSectionSummariesTest extends TestCase
     #[DataProvider('privacyStates')]
     public function testPrivacy(?int $months, ?int $siteMonths, bool $captcha, string $en, string $nl): void
     {
-        $form = new WizardForm('form')->setRetentionMonths($months)->setCaptchaEnabled($captcha);
+        $form = new Form('form')->setRetentionMonths($months)->setCaptchaEnabled($captcha);
 
         $this->assertSentences(new FormPrivacySection($siteMonths)->summary($form), $en, $nl);
     }
@@ -56,26 +56,26 @@ final class FormSectionSummariesTest extends TestCase
     #[DataProvider('afterSendingStates')]
     public function testAfterSending(?array $link, bool $overview, string $en, string $nl): void
     {
-        $form = new WizardForm('form')->setShowSummary($overview);
+        $form = new Form('form')->setShowSummary($overview);
         $form->setCompletionMessages($form->getCompletionMessages()->withSuccessLink($link));
 
         $this->assertSentences(new FormAfterSendingSection()->summary($form), $en, $nl);
     }
 
     /**
-     * @return iterable<string, array{WizardRenderVariant, ?string, string, string}>
+     * @return iterable<string, array{RenderVariant, ?string, string, string}>
      */
     public static function advancedStates(): iterable
     {
-        yield 'defaults' => [WizardRenderVariant::Card, null, 'Shown as a card · standard button text', 'Getoond als kaart · standaard knoptekst'];
-        yield 'blank label' => [WizardRenderVariant::Card, '  ', 'Shown as a card · standard button text', 'Getoond als kaart · standaard knoptekst'];
-        yield 'inline, own label' => [WizardRenderVariant::Inline, 'Sign up', 'Shown within the page · button says “Sign up”', 'Getoond in de pagina · knop zegt “Sign up”'];
+        yield 'defaults' => [RenderVariant::Card, null, 'Shown as a card · standard button text', 'Getoond als kaart · standaard knoptekst'];
+        yield 'blank label' => [RenderVariant::Card, '  ', 'Shown as a card · standard button text', 'Getoond als kaart · standaard knoptekst'];
+        yield 'inline, own label' => [RenderVariant::Inline, 'Sign up', 'Shown within the page · button says “Sign up”', 'Getoond in de pagina · knop zegt “Sign up”'];
     }
 
     #[DataProvider('advancedStates')]
-    public function testAdvanced(WizardRenderVariant $variant, ?string $label, string $en, string $nl): void
+    public function testAdvanced(RenderVariant $variant, ?string $label, string $en, string $nl): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setRenderVariant($variant);
         $form->setCompletionMessages($form->getCompletionMessages()->withSubmitLabel($label));
 

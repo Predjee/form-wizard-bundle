@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Submission\Application\FieldValue;
 
 use Symfony\Component\Translation\TranslatableMessage;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 /**
@@ -16,7 +16,7 @@ final readonly class FieldValueMapper
 {
     private const string DOMAIN = 'yiggle_hive';
 
-    public function map(WizardField $field, mixed $value): mixed
+    public function map(Field $field, mixed $value): mixed
     {
         if ($field->getType() === CoreFieldType::COUNTRY) {
             return CountryName::fromValue($value);

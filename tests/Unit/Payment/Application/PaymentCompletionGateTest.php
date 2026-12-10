@@ -7,9 +7,9 @@ namespace Yiggle\Hive\Tests\Unit\Payment\Application;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
-use Yiggle\Hive\Payment\Application\WizardPaymentInitiatorInterface;
+use Yiggle\Hive\Payment\Application\PaymentInitiatorInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
@@ -17,8 +17,8 @@ use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStartFailed;
 use Yiggle\Hive\Submission\Application\Completion\CompletionStatus;
 use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\InMemorySubmissionPayments;
@@ -41,7 +41,7 @@ final class PaymentCompletionGateTest extends TestCase
     public function testHoldsOnlyAPositiveTotalOnAFormThatTakesPayments(PaymentMode $mode, ?int $total, bool $expected): void
     {
         [$wizard, $submission] = $this->submission($mode, $total);
-        $gate = $this->paymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings);
+        $gate = $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings);
 
         self::assertSame($expected, $gate->holds($wizard, $submission));
         self::assertFalse(new DirectCompletionGate()->holds($wizard, $submission));
@@ -62,7 +62,7 @@ final class PaymentCompletionGateTest extends TestCase
     public function testStartReturnsTheCheckoutUrl(): void
     {
         [$wizard, $submission] = $this->submission(PaymentMode::Online, 500);
-        $initiator = $this->createMock(WizardPaymentInitiatorInterface::class);
+        $initiator = $this->createMock(PaymentInitiatorInterface::class);
         $initiator->expects(self::once())->method('startPayment')->with($wizard, $submission)->willReturn('https://pay.example');
 
         self::assertSame('https://pay.example', $this->paymentCompletionGate($initiator, $this->paymentSettings)->start($wizard, $submission));
@@ -72,7 +72,7 @@ final class PaymentCompletionGateTest extends TestCase
     {
         [$wizard, $submission] = $this->submission(PaymentMode::Online, 500);
         $failure = new \RuntimeException('Provider unavailable.');
-        $initiator = $this->createStub(WizardPaymentInitiatorInterface::class);
+        $initiator = $this->createStub(PaymentInitiatorInterface::class);
         $initiator->method('startPayment')->willThrowException($failure);
 
         try {
@@ -94,10 +94,10 @@ final class PaymentCompletionGateTest extends TestCase
             $attempt->transitionTo($payment);
             $payments->add($attempt);
         }
-        $submissions = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $submissions = $this->createStub(SubmissionRepositoryInterface::class);
         $submissions->method('findByUuid')->willReturn($submission);
 
-        $gate = $this->paymentCompletionGate($this->createStub(WizardPaymentInitiatorInterface::class), $this->paymentSettings, $submissions, $payments);
+        $gate = $this->paymentCompletionGate($this->createStub(PaymentInitiatorInterface::class), $this->paymentSettings, $submissions, $payments);
 
         self::assertSame($expected, $gate->status($submission));
         self::assertSame(CompletionStatus::Pending, new DirectCompletionGate()->status($submission));
@@ -117,13 +117,13 @@ final class PaymentCompletionGateTest extends TestCase
     }
 
     /**
-     * @return array{WizardForm, WizardSubmission}
+     * @return array{Form, Submission}
      */
     private function submission(PaymentMode $mode, ?int $total): array
     {
-        $wizard = new WizardForm('wizard');
+        $wizard = new Form('wizard');
         $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: $mode));
-        $submission = new WizardSubmission('submission');
+        $submission = new Submission('submission');
         $submission->setForm($wizard);
         $submission->setTotalAmountCents($total);
 

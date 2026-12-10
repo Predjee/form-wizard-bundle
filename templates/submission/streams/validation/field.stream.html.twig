@@ -3,7 +3,7 @@
     <template>
         {%- if not valid -%}
             {%- for error in errors -%}
-                <div class="{{ yw_class('error') }}">{{ error }}</div>
+                <div class="{{ hive_class('error') }}">{{ error }}</div>
             {%- endfor -%}
         {%- endif -%}
     </template>

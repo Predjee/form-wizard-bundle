@@ -18,7 +18,7 @@ use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\DiscountCode;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
 use Yiggle\Hive\Discount\UserInterface\Form\DiscountCodeField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
 use Yiggle\Hive\Tests\Support\Discount\InMemoryDiscountCodes;
@@ -80,7 +80,7 @@ final class DiscountCodeFieldTest extends TestCase
      */
     private function violations(mixed $code, int $maxAttempts = 10, string $ip = '10.0.0.1'): array
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
 
         $resolver = new DiscountResolver(new InMemoryDiscountCodes(
             new DiscountCode()->setCode('SPRING')->setValue(10),

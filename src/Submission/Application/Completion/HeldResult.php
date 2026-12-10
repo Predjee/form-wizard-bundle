@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Completion;
 
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 
 /**
  * Result page state of a submission held by the completion gate, free of HTTP concerns.
@@ -16,7 +16,7 @@ final readonly class HeldResult
     private function __construct(
         public HeldResultType $type,
         public ?CompletionStatus $status = null,
-        public ?WizardReceiptInterface $summary = null,
+        public ?ReceiptInterface $summary = null,
         public ?string $retryToken = null,
         public ?string $redirectUrl = null,
     ) {
@@ -45,7 +45,7 @@ final readonly class HeldResult
         return new self(HeldResultType::Redirect, redirectUrl: $url);
     }
 
-    public static function show(CompletionStatus $status, ?WizardReceiptInterface $summary, ?string $retryToken): self
+    public static function show(CompletionStatus $status, ?ReceiptInterface $summary, ?string $retryToken): self
     {
         return new self(HeldResultType::Show, $status, $summary, $retryToken);
     }

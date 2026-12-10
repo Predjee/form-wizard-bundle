@@ -11,9 +11,9 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
-use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicWizardStepType;
+use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
 use Yiggle\Hive\Tax\Application\VatNumberVerifier;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
@@ -37,14 +37,14 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
     #[\Override]
     public static function getExtendedTypes(): iterable
     {
-        return [DynamicWizardStepType::class];
+        return [DynamicStepType::class];
     }
 
     #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $step = $options['wizard_step'];
-        if (! $step instanceof WizardStep) {
+        if (! $step instanceof Step) {
             return;
         }
         $name = $this->vatNumberField($step);
@@ -78,7 +78,7 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
         });
     }
 
-    private function vatNumberField(WizardStep $step): ?string
+    private function vatNumberField(Step $step): ?string
     {
         foreach ($step->getStepFields() as $stepField) {
             $field = $stepField->getField();

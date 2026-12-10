@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Order;
 
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
 
@@ -23,7 +23,7 @@ final class OrderLineFactory
     /**
      * @return list<OrderLine>
      */
-    public static function fromReceipt(WizardReceiptInterface $receipt): array
+    public static function fromReceipt(ReceiptInterface $receipt): array
     {
         $lines = [];
         foreach (array_values($receipt->getLines()) as $position => $line) {

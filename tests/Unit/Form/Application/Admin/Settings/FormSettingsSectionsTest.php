@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsAccessDenied;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
@@ -24,7 +24,7 @@ final class FormSettingsSectionsTest extends TestCase
 
     public function testValuesOfASecuredSectionAreOnlyReadWithView(): void
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
 
         self::assertSame([
             'secured' => 'stored',
@@ -36,7 +36,7 @@ final class FormSettingsSectionsTest extends TestCase
     {
         $section = $this->section();
 
-        $this->sections(new FixedSettingsAccess(), $section)->write(new WizardForm('form'), [
+        $this->sections(new FixedSettingsAccess(), $section)->write(new Form('form'), [
             'secured' => 'changed',
         ]);
 
@@ -47,7 +47,7 @@ final class FormSettingsSectionsTest extends TestCase
     {
         $section = $this->section();
 
-        $this->sections(new FixedSettingsAccess(editable: []), $section)->write(new WizardForm('form'), [
+        $this->sections(new FixedSettingsAccess(editable: []), $section)->write(new Form('form'), [
             'secured' => 'stored',
             'other' => 'value',
         ]);
@@ -59,7 +59,7 @@ final class FormSettingsSectionsTest extends TestCase
     {
         $section = $this->section();
 
-        $this->sections(new FixedSettingsAccess(viewable: []), $section)->write(new WizardForm('form'), []);
+        $this->sections(new FixedSettingsAccess(viewable: []), $section)->write(new Form('form'), []);
 
         self::assertSame(0, $section->writes);
     }
@@ -68,7 +68,7 @@ final class FormSettingsSectionsTest extends TestCase
     {
         $this->expectException(SettingsAccessDenied::class);
 
-        $this->sections(new FixedSettingsAccess(editable: []))->write(new WizardForm('form'), [
+        $this->sections(new FixedSettingsAccess(editable: []))->write(new Form('form'), [
             'secured' => 'changed',
         ]);
     }
@@ -77,7 +77,7 @@ final class FormSettingsSectionsTest extends TestCase
     {
         $this->expectException(SettingsAccessDenied::class);
 
-        $this->sections(new FixedSettingsAccess(viewable: []))->write(new WizardForm('form'), [
+        $this->sections(new FixedSettingsAccess(viewable: []))->write(new Form('form'), [
             'secured' => 'stored',
         ]);
     }
@@ -112,7 +112,7 @@ final class FormSettingsSectionsTest extends TestCase
 
     public function testSummariesOfOneTabInPositionOrderWithoutSectionsThatHaveNone(): void
     {
-        $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new WizardForm('form'), FormSettingsTab::SETTINGS);
+        $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new Form('form'), FormSettingsTab::SETTINGS);
 
         self::assertSame(['form.after_sending', 'form.privacy', 'webhook.webhooks'], array_keys($summaries));
         self::assertSame('yiggle_hive.form.settings.privacy.summary', $summaries['form.privacy']->key);
@@ -120,7 +120,7 @@ final class FormSettingsSectionsTest extends TestCase
 
     public function testSummariesLeaveOutSectionsTheUserMayNotSee(): void
     {
-        $summaries = $this->summarySections(new FixedSettingsAccess(viewable: [self::CONTEXT]))->summaries(new WizardForm('form'), FormSettingsTab::SETTINGS);
+        $summaries = $this->summarySections(new FixedSettingsAccess(viewable: [self::CONTEXT]))->summaries(new Form('form'), FormSettingsTab::SETTINGS);
 
         self::assertArrayNotHasKey('webhook.webhooks', $summaries);
         self::assertArrayHasKey('form.privacy', $summaries);
@@ -128,7 +128,7 @@ final class FormSettingsSectionsTest extends TestCase
 
     public function testSummariesOfAllTabsWithoutATab(): void
     {
-        $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new WizardForm('form'));
+        $summaries = $this->summarySections(new FixedSettingsAccess())->summaries(new Form('form'));
 
         self::assertSame(['mail.sender', 'form.after_sending', 'form.privacy', 'webhook.webhooks'], array_keys($summaries));
     }
@@ -136,7 +136,7 @@ final class FormSettingsSectionsTest extends TestCase
     public function testTheTogglesOfCollapsedSectionsNeverReachASection(): void
     {
         $section = $this->section();
-        $this->sections(new FixedSettingsAccess(), $section)->write(new WizardForm('form'), [
+        $this->sections(new FixedSettingsAccess(), $section)->write(new Form('form'), [
             'secured' => 'changed',
             FormSettingsSections::toggleName('app.secured') => true,
         ]);

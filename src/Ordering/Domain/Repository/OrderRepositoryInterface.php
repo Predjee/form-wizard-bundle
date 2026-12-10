@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Ordering\Domain\Repository;
 
 use Yiggle\Hive\Ordering\Domain\Model\Order;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Orders of placed submissions, one per submission at most.
@@ -20,7 +20,7 @@ interface OrderRepositoryInterface
      */
     public function add(Order $order): void;
 
-    public function findBySubmission(WizardSubmissionInterface $submission): ?Order;
+    public function findBySubmission(SubmissionInterface $submission): ?Order;
 
     public function countByForm(string $formUuid): int;
 }

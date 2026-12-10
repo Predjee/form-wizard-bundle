@@ -36,7 +36,7 @@ final readonly class DeprecatedNamesCheck implements SetupCheckInterface
 
         return array_map(
             static fn (string $oldName): CheckResult => CheckResult::warning(self::LABEL, \sprintf(
-                '"%s" is deprecated and stops working in 2.0; rename it to "%s" (see UPGRADE.md).',
+                '"%s" is deprecated and stops working in 1.0; rename it to "%s" (see UPGRADE.md).',
                 $oldName,
                 FormWizardNames::newId($oldName) ?? 'yiggle_hive',
             )),

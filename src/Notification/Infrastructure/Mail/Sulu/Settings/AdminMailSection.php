@@ -17,8 +17,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * The mail to the organisation for every submission, and who receives it.
@@ -104,7 +104,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
      * The send switch is derived from the stored disable flag and never stored itself.
      */
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $mail = $form->getMailSettings();
 
@@ -126,7 +126,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $mail = $form->getMailSettings();
@@ -152,7 +152,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
      * Who receives the mail: the first direct receiver, and how many more.
      */
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         $mail = $form->getMailSettings();
         $receivers = array_values(array_filter($mail->getReceivers(), static fn (array $receiver): bool => trim($receiver['email']) !== ''));
@@ -179,7 +179,7 @@ final readonly class AdminMailSection implements FormSettingsSectionInterface, F
         $values = new SettingsPayload($row);
         $email = $values->string('email') ?? '';
         if ($this->validator->validate($email, [new NotBlank(), new Email()])->count() > 0) {
-            throw InvalidWizardDefinition::forSetting('receivers', 'yiggle_hive.form.email.receiver_email_invalid');
+            throw InvalidFormDefinition::forSetting('receivers', 'yiggle_hive.form.email.receiver_email_invalid');
         }
 
         $receiver = [

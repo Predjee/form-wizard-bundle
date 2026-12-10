@@ -13,7 +13,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Admin\FieldUsage;
 
 /**
@@ -24,7 +24,7 @@ use Yiggle\Hive\Submission\Application\Admin\FieldUsage;
 final class FieldUsageAdminController extends AbstractController implements SecuredControllerInterface
 {
     public function __construct(
-        private readonly WizardFormRepositoryInterface $forms,
+        private readonly FormRepositoryInterface $forms,
         private readonly FieldUsage $usage,
         private readonly FormAccessInterface $formAccess,
     ) {

@@ -8,11 +8,11 @@ use League\Flysystem\FilesystemOperator;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Field\ChoiceFormField;
 use Symfony\Component\DomCrawler\Field\FileFormField;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
@@ -52,7 +52,7 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
             'wizard_flow[contact][name]' => 'Ann',
         ]));
 
-        $submission = $this->em->getRepository(WizardSubmission::class)->findAll()[0];
+        $submission = $this->em->getRepository(Submission::class)->findAll()[0];
         $files = FileReference::listFrom($submission->getData()['documents']['doc'] ?? null);
         self::assertCount(1, $files);
         self::assertSame('medical.pdf', $files[0]->name);
@@ -113,7 +113,7 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form([
             'wizard_flow[contact][name]' => 'Ann',
         ]));
-        $submission = $this->em->getRepository(WizardSubmission::class)->findAll()[0];
+        $submission = $this->em->getRepository(Submission::class)->findAll()[0];
         $file = FileReference::listFrom($submission->getData()['documents']['doc'])[0];
 
         $this->client->request('GET', sprintf('/admin/api/hive/submissions/%s/files/%s', $submission->getUuid(), $file->id));
@@ -150,23 +150,23 @@ final class FileUploadFunctionalTest extends FunctionalTestCase
     private function wizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('uploads');
+        $wizard = new Form('uploads');
         $wizard->setTitle('Uploads');
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
         foreach ([['documents', 'doc', 'file_upload', [
             'kinds' => ['pdf'],
         ]], ['contact', 'name', 'text', []]] as $position => [$stepId, $name, $type, $config]) {
-            $step = new WizardStep($stepId);
+            $step = new Step($stepId);
             $step->setTitle(ucfirst($stepId));
             $step->setPosition($position);
             $wizard->addStep($step);
-            $field = new WizardField($stepId . '-' . $name);
+            $field = new Field($stepId . '-' . $name);
             $field->setName($name);
             $field->setLabel($name);
             $field->setType($type);
             $field->setConfig($config);
-            $link = new WizardStepField($step, $field);
+            $link = new StepField($step, $field);
             $link->setRequired(true);
             $step->addStepField($link);
             $this->em->persist($field);

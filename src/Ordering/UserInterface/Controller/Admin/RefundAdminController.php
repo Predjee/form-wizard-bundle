@@ -35,7 +35,7 @@ use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * @internal The refund dialog of the inbox: what can be refunded, a side-effect-free preview of the amount
@@ -52,7 +52,7 @@ final class RefundAdminController extends AbstractController
     private const string KEY_PATTERN = '/^[A-Za-z0-9-]{1,64}$/';
 
     public function __construct(
-        private readonly WizardSubmissionRepositoryInterface $submissions,
+        private readonly SubmissionRepositoryInterface $submissions,
         private readonly OrderRepositoryInterface $orders,
         private readonly OrderRefunds $orderRefunds,
         private readonly RefundableLines $lines,

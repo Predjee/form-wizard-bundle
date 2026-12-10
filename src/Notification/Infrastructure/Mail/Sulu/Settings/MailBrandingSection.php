@@ -12,7 +12,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Colour, logo and footer of the form's mails; the template choice only when a developer registered templates.
@@ -77,7 +77,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $branding = $form->getMailSettings()->getMailBranding();
 
@@ -92,7 +92,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         $branding = $form->getMailSettings()->getMailBranding();
         $parts = [
@@ -112,7 +112,7 @@ final readonly class MailBrandingSection implements FormSettingsSectionInterface
      * A template that is no longer registered falls back to the default one.
      */
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $mail = $form->getMailSettings();

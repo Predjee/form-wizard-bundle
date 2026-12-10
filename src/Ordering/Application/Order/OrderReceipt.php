@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Ordering\Application\Order;
 
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
@@ -18,7 +18,7 @@ use Yiggle\Hive\Ordering\Domain\Model\OrderLineKind;
  */
 final class OrderReceipt
 {
-    public static function of(Order $order): WizardReceipt
+    public static function of(Order $order): Receipt
     {
         $positions = [];
         foreach ($order->getLines() as $line) {
@@ -26,7 +26,7 @@ final class OrderReceipt
         }
         ksort($positions);
 
-        return new WizardReceipt(
+        return new Receipt(
             array_values(array_map(self::receiptLine(...), $positions)),
             $order->getTotal()->cents,
             $order->getCurrency(),

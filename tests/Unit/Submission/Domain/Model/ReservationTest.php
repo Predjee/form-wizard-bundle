@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Model\ReservationState;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 final class ReservationTest extends TestCase
 {
@@ -92,11 +92,11 @@ final class ReservationTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        new Reservation(new WizardSubmission('submission'), ItemReference::form('form'), 0, $this->now->modify('+30 minutes'), $this->now);
+        new Reservation(new Submission('submission'), ItemReference::form('form'), 0, $this->now->modify('+30 minutes'), $this->now);
     }
 
     private function reservation(string $until): Reservation
     {
-        return new Reservation(new WizardSubmission('submission'), ItemReference::form('form'), 1, $this->now->modify($until), $this->now);
+        return new Reservation(new Submission('submission'), ItemReference::form('form'), 1, $this->now->modify($until), $this->now);
     }
 }

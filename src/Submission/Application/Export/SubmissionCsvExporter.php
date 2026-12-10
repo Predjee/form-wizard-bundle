@@ -9,14 +9,14 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 
 /**
@@ -39,7 +39,7 @@ final readonly class SubmissionCsvExporter
         FieldValueMapper $fieldValueMapper,
         private TranslatorInterface $translator,
         private ConditionEvaluatorInterface $conditionEvaluator,
-        private WizardFieldTypeRegistryInterface $fieldTypes,
+        private FieldTypeRegistryInterface $fieldTypes,
         private string $translationDomain = self::TRANSLATION_DOMAIN,
         ?FileDownloadUrlGeneratorInterface $downloads = null,
         private CommerceFeature $commerce = new CommerceFeature(true),
@@ -52,7 +52,7 @@ final readonly class SubmissionCsvExporter
     /**
      * @return list<string>
      */
-    public function buildHeaders(WizardFormInterface $wizard): array
+    public function buildHeaders(FormInterface $wizard): array
     {
         $headers = [
             $this->trans('submission.csv.date'),
@@ -88,7 +88,7 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<int, array<string, string>>
      */
-    public function rowsForSubmission(WizardFormInterface $wizard, WizardSubmissionInterface $submission): array
+    public function rowsForSubmission(FormInterface $wizard, SubmissionInterface $submission): array
     {
         if ($this->commerce->collectsPayment($wizard) && $submission->getStatus() !== SubmissionStatus::Completed) {
             return [];
@@ -106,7 +106,7 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    public function exportRows(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter): array
+    public function exportRows(FormInterface $wizard, SubmissionInterface $submission, SubmissionExportFilter $filter): array
     {
         return iterator_to_array($this->exportBatch($wizard, [$submission], $filter), false);
     }
@@ -114,11 +114,11 @@ final readonly class SubmissionCsvExporter
     /**
      * The rows of a batch of submissions, in order. Extra columns are looked up once for the whole batch.
      *
-     * @param list<WizardSubmissionInterface> $submissions
+     * @param list<SubmissionInterface> $submissions
      *
      * @return \Generator<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    public function exportBatch(WizardFormInterface $wizard, array $submissions, SubmissionExportFilter $filter): \Generator
+    public function exportBatch(FormInterface $wizard, array $submissions, SubmissionExportFilter $filter): \Generator
     {
         $extraCells = [];
         foreach ($this->columns as $columns) {
@@ -148,11 +148,11 @@ final readonly class SubmissionCsvExporter
      * repeated on each.
      *
      * @param array<string, string> $extraCells
-     * @param array<string, WizardReceiptInterface> $storedReceipts
+     * @param array<string, ReceiptInterface> $storedReceipts
      *
      * @return array<int, array<string, string|\DateTimeImmutable|ExportAmount>>
      */
-    private function rowsOf(WizardFormInterface $wizard, WizardSubmissionInterface $submission, SubmissionExportFilter $filter, array $extraCells, array $storedReceipts): array
+    private function rowsOf(FormInterface $wizard, SubmissionInterface $submission, SubmissionExportFilter $filter, array $extraCells, array $storedReceipts): array
     {
         $costsMoney = $this->commerce->costsMoney($wizard);
         $visibility = $this->conditionEvaluator->visibleFields($wizard, $submission->getData());
@@ -186,7 +186,7 @@ final readonly class SubmissionCsvExporter
      *
      * @return array{array<string, string|\DateTimeImmutable|ExportAmount>, array<int, array<string, string|ExportAmount>>}
      */
-    private function answerCells(WizardFormInterface $wizard, WizardSubmissionInterface $submission, VisibilityMap $visibility, array $data, ?WizardReceiptInterface $receipt, bool $costsMoney): array
+    private function answerCells(FormInterface $wizard, SubmissionInterface $submission, VisibilityMap $visibility, array $data, ?ReceiptInterface $receipt, bool $costsMoney): array
     {
         $cells = [];
         $groupRows = [];
@@ -220,7 +220,7 @@ final readonly class SubmissionCsvExporter
      *
      * @return array<string, string|\DateTimeImmutable|ExportAmount>
      */
-    private function summaryCells(WizardFormInterface $wizard, WizardSubmissionInterface $submission, ?WizardReceiptInterface $receipt): array
+    private function summaryCells(FormInterface $wizard, SubmissionInterface $submission, ?ReceiptInterface $receipt): array
     {
         $cells = [
             $this->trans('submission.csv.date') => $submission->getCreatedAt(),
@@ -238,7 +238,7 @@ final readonly class SubmissionCsvExporter
         return $cells;
     }
 
-    private static function group(WizardReceiptInterface $receipt, string $key): ?ReceiptGroup
+    private static function group(ReceiptInterface $receipt, string $key): ?ReceiptGroup
     {
         foreach ($receipt->getGroupedLines() as $group) {
             if ($group->key === $key) {
@@ -261,7 +261,7 @@ final readonly class SubmissionCsvExporter
     /**
      * Paid online, the total is what was paid; paid in cash or by transfer, it is what is owed.
      */
-    private function totalHeader(WizardFormInterface $wizard): string
+    private function totalHeader(FormInterface $wizard): string
     {
         return $this->trans($this->commerce->collectsPayment($wizard) ? 'submission.csv.total_paid' : 'submission.csv.total');
     }

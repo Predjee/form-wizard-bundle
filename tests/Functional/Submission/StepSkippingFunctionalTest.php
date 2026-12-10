@@ -9,16 +9,16 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class StepSkippingFunctionalTest extends FunctionalTestCase
@@ -102,7 +102,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $this->next($crawler);
 
         self::assertResponseRedirects();
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertArrayNotHasKey('second', array_filter($submissions[0]->getData()));
     }
@@ -132,7 +132,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form());
 
         self::assertResponseRedirects();
-        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertCount(1, $this->em->getRepository(Submission::class)->findAll());
     }
 
     /**
@@ -156,7 +156,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form());
 
         self::assertResponseRedirects();
-        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertCount(1, $this->em->getRepository(Submission::class)->findAll());
     }
 
     public function testHiddenConditionalLastStepFinishesFromFinishButton(): void
@@ -167,7 +167,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         $this->client->submit($crawler->filter('button[name$="[finish]"]')->form());
 
         self::assertResponseRedirects();
-        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertCount(1, $this->em->getRepository(Submission::class)->findAll());
     }
 
     public function testNextCarriesFinishHintAndFinishesWhenTheDependentStepStaysHidden(): void
@@ -184,7 +184,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         ]);
 
         self::assertResponseRedirects();
-        self::assertCount(1, $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertCount(1, $this->em->getRepository(Submission::class)->findAll());
     }
 
     public function testFinishingThroughASkippedStepStillTakesTheFixedAmount(): void
@@ -197,13 +197,13 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
             'wizard_flow[first][remark]' => '',
         ]);
 
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertSame(SubmissionStatus::AwaitingPayment, $submissions[0]->getStatus());
         self::assertStringContainsString('/_wizard/fake-payment/', (string) $this->client->getResponse()->headers->get('Location'));
     }
 
-    private function remarkGatedSteps(WizardForm $wizard): void
+    private function remarkGatedSteps(Form $wizard): void
     {
         $first = $this->step($wizard, 'first', 'First', 0);
         $this->field($first, 'remark', 'text', 0);
@@ -240,18 +240,18 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         return new ConditionSet(rules: [new ConditionRule(new ConditionFieldReference('first', 'gate'), ConditionOperator::IsChecked)]);
     }
 
-    private function wizard(): WizardForm
+    private function wizard(): Form
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('skipping');
+        $wizard = new Form('skipping');
         $wizard->setTitle('Skipping');
 
         return $wizard;
     }
 
-    private function step(WizardForm $wizard, string $uuid, string $title, int $position): WizardStep
+    private function step(Form $wizard, string $uuid, string $title, int $position): Step
     {
-        $step = new WizardStep($uuid);
+        $step = new Step($uuid);
         $step->setTitle($title);
         $step->setPosition($position);
         $wizard->addStep($step);
@@ -259,13 +259,13 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         return $step;
     }
 
-    private function field(WizardStep $step, string $name, string $type, int $position): WizardStepField
+    private function field(Step $step, string $name, string $type, int $position): StepField
     {
-        $field = new WizardField($step->getUuid() . '-' . $name);
+        $field = new Field($step->getUuid() . '-' . $name);
         $field->setName($name);
         $field->setLabel($name);
         $field->setType($type);
-        $link = new WizardStepField($step, $field);
+        $link = new StepField($step, $field);
         $link->setPosition($position);
         $step->addStepField($link);
         $this->em->persist($field);
@@ -273,7 +273,7 @@ final class StepSkippingFunctionalTest extends FunctionalTestCase
         return $link;
     }
 
-    private function save(WizardForm $wizard): void
+    private function save(Form $wizard): void
     {
         $this->em->persist($wizard);
         $this->em->flush();

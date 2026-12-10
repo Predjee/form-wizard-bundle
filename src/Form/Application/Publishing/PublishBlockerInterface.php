@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Publishing;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Lets another context keep an online form from a state in which visitors cannot finish it, such as a form
@@ -21,7 +21,7 @@ interface PublishBlockerInterface
 
     /**
      * @param bool $goingOnline whether this save takes the form online, or keeps an online form online
-     * @return InvalidWizardDefinition|null the error to show at the setting that caused it, null when visitors can finish
+     * @return InvalidFormDefinition|null the error to show at the setting that caused it, null when visitors can finish
      */
-    public function blocks(WizardFormInterface $form, bool $goingOnline): ?InvalidWizardDefinition;
+    public function blocks(FormInterface $form, bool $goingOnline): ?InvalidFormDefinition;
 }

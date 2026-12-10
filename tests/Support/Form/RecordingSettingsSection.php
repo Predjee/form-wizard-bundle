@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Support\Form;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * A secured section with one value, counting its writes.
@@ -70,7 +70,7 @@ final class RecordingSettingsSection implements SecuredFormSettingsSectionInterf
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
             'secured' => $this->stored,
@@ -78,7 +78,7 @@ final class RecordingSettingsSection implements SecuredFormSettingsSectionInterf
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         ++$this->writes;
         $this->payload = $payload;

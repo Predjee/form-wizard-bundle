@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Form\Application\Commerce;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Single answer to "does commerce play a part here", so admin, export, mails, webhooks and the
@@ -32,7 +32,7 @@ final readonly class CommerceFeature
     /**
      * True when the form has prices. Without commerce no form costs money.
      */
-    public function costsMoney(WizardFormInterface $form): bool
+    public function costsMoney(FormInterface $form): bool
     {
         return $this->profile()?->costsMoney($form) ?? false;
     }
@@ -41,7 +41,7 @@ final readonly class CommerceFeature
      * True when the form collects a payment online. A payment mode stored while commerce was enabled is ignored
      * once it is disabled.
      */
-    public function collectsPayment(WizardFormInterface $form): bool
+    public function collectsPayment(FormInterface $form): bool
     {
         return $this->profile()?->collectsPayment($form) ?? false;
     }
@@ -49,7 +49,7 @@ final readonly class CommerceFeature
     /**
      * ISO 4217 code that prices of the form are shown in.
      */
-    public function currency(WizardFormInterface $form): string
+    public function currency(FormInterface $form): string
     {
         return $this->profile()?->currency($form) ?? self::DEFAULT_CURRENCY;
     }
@@ -57,7 +57,7 @@ final readonly class CommerceFeature
     /**
      * True when the form shows a live receipt next to its steps.
      */
-    public function showsReceipt(WizardFormInterface $form): bool
+    public function showsReceipt(FormInterface $form): bool
     {
         return $this->profile()?->showsReceipt($form) ?? false;
     }

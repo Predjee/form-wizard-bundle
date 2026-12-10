@@ -9,7 +9,7 @@ use Twig\TwigFunction;
 use Yiggle\Hive\Pricing\UserInterface\OrderSummary\PriceChangeWatch;
 
 /**
- * `form_wizard_order_notices(wizard, receipt)`: the messages the order summary shows above its lines.
+ * `hive_order_notices(wizard, receipt)`: the messages the order summary shows above its lines.
  *
  * @internal
  */
@@ -24,7 +24,7 @@ final class OrderSummaryExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('form_wizard_order_notices', $this->priceChanges->notices(...)),
+            new TwigFunction('hive_order_notices', $this->priceChanges->notices(...)),
         ];
     }
 }

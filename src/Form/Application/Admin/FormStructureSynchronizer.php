@@ -6,12 +6,12 @@ namespace Yiggle\Hive\Form\Application\Admin;
 
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 
 /**
  * Synchronizes the form's steps and fields with the admin editor's structure. New steps and step fields
@@ -23,7 +23,7 @@ use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
 final readonly class FormStructureSynchronizer
 {
     public function __construct(
-        private WizardFormRepositoryInterface $forms,
+        private FormRepositoryInterface $forms,
         private StepFieldRemoverInterface $stepFields,
         private AdminConditionParser $conditions = new AdminConditionParser(),
         private FormStructureRules $rules = new FormStructureRules(),
@@ -32,15 +32,15 @@ final readonly class FormStructureSynchronizer
     }
 
     /**
-     * @param list<WizardStepInput> $stepInputs
+     * @param list<StepInput> $stepInputs
      */
-    public function sync(WizardFormInterface $form, array $stepInputs): void
+    public function sync(FormInterface $form, array $stepInputs): void
     {
         $this->rules->assertInput($stepInputs);
 
-        /** @var array<string, WizardStep> $existingByUuid */
+        /** @var array<string, Step> $existingByUuid */
         $existingByUuid = [];
-        /** @var array<string, WizardStepField> $existingFields */
+        /** @var array<string, StepField> $existingFields */
         $existingFields = [];
         foreach ($form->getSteps() as $existingStep) {
             $existingByUuid[$existingStep->getUuid()] = $existingStep;
@@ -64,13 +64,13 @@ final readonly class FormStructureSynchronizer
     }
 
     /**
-     * @param array<string, WizardStep> $existingByUuid
-     * @param array<string, WizardStepField> $existingFields
+     * @param array<string, Step> $existingByUuid
+     * @param array<string, StepField> $existingFields
      * @param array<string, true> $keptFields
      *
      * @return string the step's uuid
      */
-    private function syncStep(WizardFormInterface $form, WizardStepInput $stepInput, int $index, array $existingByUuid, array $existingFields, array &$keptFields): string
+    private function syncStep(FormInterface $form, StepInput $stepInput, int $index, array $existingByUuid, array $existingFields, array &$keptFields): string
     {
         $stepUuid = $this->ensureUuid($stepInput->id);
 
@@ -81,7 +81,7 @@ final readonly class FormStructureSynchronizer
             $step->setStepInstruction($stepInput->stepInstruction);
             $step->setConditions($this->conditions->parse($stepInput->conditions, $stepInput->title));
             $this->syncFields($step, array_values($stepInput->fields), $existingFields, $keptFields);
-        } catch (InvalidWizardDefinition $exception) {
+        } catch (InvalidFormDefinition $exception) {
             throw $exception->at($stepUuid);
         }
 
@@ -96,11 +96,11 @@ final readonly class FormStructureSynchronizer
      * Removed steps go through orphan removal; removed step fields are deleted explicitly, as a field that moved to
      * another step must survive.
      *
-     * @param array<string, WizardStepField> $existingFields
+     * @param array<string, StepField> $existingFields
      * @param array<string, true> $keptSteps
      * @param array<string, true> $keptFields
      */
-    private function removeDropped(WizardFormInterface $form, array $existingFields, array $keptSteps, array $keptFields): void
+    private function removeDropped(FormInterface $form, array $existingFields, array $keptSteps, array $keptFields): void
     {
         foreach ($existingFields as $uuid => $existingSf) {
             if (! isset($keptFields[$uuid])) {
@@ -119,13 +119,13 @@ final readonly class FormStructureSynchronizer
     /**
      * Step ids may come from the admin so conditions can reference steps that are not saved yet.
      */
-    private function createStep(string $uuid): WizardStep
+    private function createStep(string $uuid): Step
     {
         if ($this->forms->isStepIdInUse($uuid)) {
-            throw new InvalidWizardDefinition(sprintf('Step id "%s" is already used by another wizard.', $uuid));
+            throw new InvalidFormDefinition(sprintf('Step id "%s" is already used by another wizard.', $uuid));
         }
 
-        return new WizardStep($uuid);
+        return new Step($uuid);
     }
 
     private function ensureUuid(?string $id): string
@@ -134,11 +134,11 @@ final readonly class FormStructureSynchronizer
     }
 
     /**
-     * @param list<WizardStepFieldInput> $fieldInputs
-     * @param array<string, WizardStepField> $existingFields the step fields of the whole form, by uuid
+     * @param list<StepFieldInput> $fieldInputs
+     * @param array<string, StepField> $existingFields the step fields of the whole form, by uuid
      * @param array<string, true> $keptFields the uuids used so far in this save
      */
-    private function syncFields(WizardStep $step, array $fieldInputs, array $existingFields, array &$keptFields): void
+    private function syncFields(Step $step, array $fieldInputs, array $existingFields, array &$keptFields): void
     {
         foreach ($fieldInputs as $index => $fieldInput) {
             $sfUuid = $this->ensureUuid($fieldInput->id);
@@ -150,8 +150,8 @@ final readonly class FormStructureSynchronizer
             $sf = $existingFields[$sfUuid] ?? null;
 
             if ($sf === null) {
-                $field = new WizardField();
-                $sf = new WizardStepField($step, $field, $sfUuid);
+                $field = new Field();
+                $sf = new StepField($step, $field, $sfUuid);
                 $step->addStepField($sf);
             } else {
                 $sf->moveTo($step);
@@ -161,7 +161,7 @@ final readonly class FormStructureSynchronizer
             try {
                 $this->applyField($field, $fieldInput);
                 $sf->setConditions($this->conditions->parse($fieldInput->conditions, $fieldInput->label ?: $fieldInput->name));
-            } catch (InvalidWizardDefinition $exception) {
+            } catch (InvalidFormDefinition $exception) {
                 throw $exception->at($step->getUuid(), $fieldInput->id);
             }
 
@@ -175,7 +175,7 @@ final readonly class FormStructureSynchronizer
         }
     }
 
-    private function applyField(WizardField $field, WizardStepFieldInput $input): void
+    private function applyField(Field $field, StepFieldInput $input): void
     {
         $field->setName($input->name);
         $field->setLabel($input->label);

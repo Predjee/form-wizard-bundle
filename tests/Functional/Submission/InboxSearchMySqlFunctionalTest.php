@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
@@ -30,14 +30,14 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
 
         parent::setUp();
 
-        $form = new WizardForm(self::FORM);
+        $form = new Form(self::FORM);
         $form->setTitle('Search');
         $this->em->persist($form);
         foreach ([
             'Daniëlle Jansen' => 'daniëlle@example.test',
             'Piet de Vries' => 'piet@example.test',
         ] as $name => $email) {
-            $submission = new WizardSubmission(md5($email));
+            $submission = new Submission(md5($email));
             $submission->setForm($form);
             $submission->setData([
                 'step' => [
@@ -47,7 +47,7 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
             ]);
             $this->em->persist($submission);
         }
-        $split = new WizardSubmission('split-name');
+        $split = new Submission('split-name');
         $split->setForm($form);
         $split->setData([
             'step' => [

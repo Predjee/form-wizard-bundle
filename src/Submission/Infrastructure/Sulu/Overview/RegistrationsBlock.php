@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Infrastructure\Sulu\Overview;
 
 use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewBlockInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 
 /**
@@ -27,7 +27,7 @@ final readonly class RegistrationsBlock implements FormOverviewBlockInterface
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return $this->capacity->places($form);
     }

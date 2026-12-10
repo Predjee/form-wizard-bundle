@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Application\Kind\DefaultFormKind;
 use Yiggle\Hive\Form\Application\Kind\FormKindRegistry;
 use Yiggle\Hive\Form\Application\Kind\RequiredStep;
 use Yiggle\Hive\Form\Application\Kind\UnknownFormKind;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
 
 final class FormKindRegistryTest extends TestCase
@@ -21,13 +21,13 @@ final class FormKindRegistryTest extends TestCase
 
         self::assertTrue($registry->has(DefaultFormKind::KEY));
         self::assertSame([DefaultFormKind::KEY], array_keys($registry->all()));
-        self::assertTrue($registry->allowsFieldType(new WizardForm(), 'anything'));
+        self::assertTrue($registry->allowsFieldType(new Form(), 'anything'));
     }
 
     public function testAKindLimitsTheFieldTypesOfItsForms(): void
     {
         $registry = $this->registry();
-        $form = new WizardForm()->setKind(WorkshopFormKind::KEY);
+        $form = new Form()->setKind(WorkshopFormKind::KEY);
 
         self::assertSame([DefaultFormKind::KEY, WorkshopFormKind::KEY], array_keys($registry->all()));
         self::assertTrue($registry->allowsFieldType($form, 'email'));
@@ -36,7 +36,7 @@ final class FormKindRegistryTest extends TestCase
 
     public function testAFormOfAKindThatIsNoLongerInstalledKeepsItsFields(): void
     {
-        $form = new WizardForm()->setKind('uninstalled');
+        $form = new Form()->setKind('uninstalled');
 
         self::assertNull($this->registry()->of($form));
         self::assertTrue($this->registry()->allowsFieldType($form, 'choice_with_price'));

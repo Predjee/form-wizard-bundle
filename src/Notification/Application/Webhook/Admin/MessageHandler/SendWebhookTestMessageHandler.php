@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Notification\Application\Webhook\Admin\MessageHandler;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\Message\SendWebhookTestMessage;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookNotFound;
@@ -28,7 +28,7 @@ final readonly class SendWebhookTestMessageHandler
     private const string SAMPLE_EMAIL = 'test@example.com';
 
     public function __construct(
-        private WizardFormRepositoryInterface $forms,
+        private FormRepositoryInterface $forms,
         private SampleSubmissionFactory $samples,
         private WebhookPayloadBuilder $payloads,
         private WebhookSender $sender,

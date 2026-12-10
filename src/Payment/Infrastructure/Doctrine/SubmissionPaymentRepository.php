@@ -11,7 +11,7 @@ use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal
@@ -32,7 +32,7 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
-    public function paymentsOf(WizardSubmissionInterface $submission): array
+    public function paymentsOf(SubmissionInterface $submission): array
     {
         /** @var list<SubmissionPayment> $stored */
         $stored = $this->createQueryBuilder('p')
@@ -54,7 +54,7 @@ final class SubmissionPaymentRepository extends ServiceEntityRepository implemen
     }
 
     #[\Override]
-    public function latestOf(WizardSubmissionInterface $submission): ?SubmissionPayment
+    public function latestOf(SubmissionInterface $submission): ?SubmissionPayment
     {
         $payments = $this->paymentsOf($submission);
 

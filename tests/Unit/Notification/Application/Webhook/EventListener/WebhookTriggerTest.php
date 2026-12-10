@@ -7,14 +7,14 @@ namespace Yiggle\Hive\Tests\Unit\Notification\Application\Webhook\EventListener;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\EventListener\WebhookTrigger;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
-use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
-use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCreatedEvent;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 final class WebhookTriggerTest extends TestCase
 {
@@ -25,9 +25,9 @@ final class WebhookTriggerTest extends TestCase
 
     private WebhookTrigger $trigger;
 
-    private WizardForm $form;
+    private Form $form;
 
-    private WizardSubmission $submission;
+    private Submission $submission;
 
     protected function setUp(): void
     {
@@ -39,18 +39,18 @@ final class WebhookTriggerTest extends TestCase
         });
         $this->trigger = new WebhookTrigger($bus);
 
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
         $this->form->setWebhooks([
             new Webhook('on-created', 'https://a.example.com', [WebhookEvent::Created], 'a'),
             new Webhook('on-both', 'https://b.example.com', [WebhookEvent::Created, WebhookEvent::Completed], 'b'),
             new Webhook('on-completed', 'https://c.example.com', [WebhookEvent::Completed], 'c'),
         ]);
-        $this->submission = new WizardSubmission('submission');
+        $this->submission = new Submission('submission');
     }
 
     public function testCreatedQueuesOneMessagePerListeningWebhook(): void
     {
-        $this->trigger->onCreated(new WizardSubmissionCreatedEvent($this->form, $this->submission, []));
+        $this->trigger->onCreated(new SubmissionCreatedEvent($this->form, $this->submission, []));
 
         self::assertEquals([
             new SendWebhook('submission', 'on-created', 'submission.created'),
@@ -60,7 +60,7 @@ final class WebhookTriggerTest extends TestCase
 
     public function testCompletedQueuesOneMessagePerListeningWebhook(): void
     {
-        $this->trigger->onCompleted(new WizardSubmissionCompletedEvent($this->form, $this->submission));
+        $this->trigger->onCompleted(new SubmissionCompletedEvent($this->form, $this->submission));
 
         self::assertEquals([
             new SendWebhook('submission', 'on-both', 'submission.completed'),
@@ -70,7 +70,7 @@ final class WebhookTriggerTest extends TestCase
 
     public function testFormWithoutWebhooksQueuesNothing(): void
     {
-        $this->trigger->onCompleted(new WizardSubmissionCompletedEvent(new WizardForm('other'), $this->submission));
+        $this->trigger->onCompleted(new SubmissionCompletedEvent(new Form('other'), $this->submission));
 
         self::assertSame([], $this->dispatched);
     }

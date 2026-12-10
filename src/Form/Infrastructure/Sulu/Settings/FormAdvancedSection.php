@@ -10,9 +10,9 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardRenderVariant;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\RenderVariant;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 
 /**
@@ -64,7 +64,7 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
             'renderVariant' => $form->getRenderVariant()->value,
@@ -73,7 +73,7 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         $button = trim($form->getCompletionMessages()->getSubmitLabel() ?? '');
 
@@ -85,13 +85,13 @@ final readonly class FormAdvancedSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $variant = $values->string('renderVariant');
         if ($variant !== null) {
-            $form->setRenderVariant(WizardRenderVariant::tryFrom($variant)
-                ?? throw new InvalidWizardDefinition(\sprintf('"%s" is not a form layout.', $variant), property: 'renderVariant'));
+            $form->setRenderVariant(RenderVariant::tryFrom($variant)
+                ?? throw new InvalidFormDefinition(\sprintf('"%s" is not a form layout.', $variant), property: 'renderVariant'));
         }
         if ($values->has('submitLabel')) {
             $form->setCompletionMessages($form->getCompletionMessages()->withSubmitLabel($values->string('submitLabel')));

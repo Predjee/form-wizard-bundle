@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Payment;
 
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Application\PaymentCompletionGate;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
@@ -15,8 +15,8 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
 
@@ -63,10 +63,10 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
         self::assertSame(1250, $this->payments()->latestOf($submission)->getAmountCents());
     }
 
-    private function onlySubmission(): WizardSubmission
+    private function onlySubmission(): Submission
     {
         $this->em->clear();
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
 
         return $submissions[0];
@@ -75,12 +75,12 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
     private function paidWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('priced');
+        $wizard = new Form('priced');
         $wizard->setTitle('Priced');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
-        $step = new WizardStep('only');
+        $step = new Step('only');
         $step->setTitle('Only');
         $wizard->addStep($step);
 
@@ -91,12 +91,12 @@ final class CommercePaidFlowFunctionalTest extends FunctionalTestCase
                 'price' => '12.50',
             ]],
         ] as $name => [$type, $config]) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setLabel(ucfirst($name));
             $field->setType($type);
             $field->setConfig($config);
-            $link = new WizardStepField($step, $field);
+            $link = new StepField($step, $field);
             $link->setPosition($position++);
             $step->addStepField($link);
             $this->em->persist($field);

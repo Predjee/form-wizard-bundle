@@ -8,13 +8,13 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 use Yiggle\Hive\Tests\Support\Tax\VatFormFixture;
@@ -63,7 +63,7 @@ final class VatExportTest extends TestCase
 
     public function testAFreeFormHasNoAmountColumns(): void
     {
-        $headers = $this->exporter()->buildHeaders(new WizardForm('free'));
+        $headers = $this->exporter()->buildHeaders(new Form('free'));
 
         self::assertNotContains(self::EXCL_VAT, $headers);
         self::assertNotContains(self::VAT, $headers);
@@ -83,7 +83,7 @@ final class VatExportTest extends TestCase
         self::assertSame('20,55', $row['yiggle_hive.submission.csv.total']);
     }
 
-    private function paidForm(): WizardForm
+    private function paidForm(): Form
     {
         $form = $this->form();
         $this->paymentSettings->save($form, new PaymentSettings(PaymentMode::Online));
@@ -91,9 +91,9 @@ final class VatExportTest extends TestCase
         return $form;
     }
 
-    private function submission(WizardForm $form, SubmissionStatus $status): WizardSubmission
+    private function submission(Form $form, SubmissionStatus $status): Submission
     {
-        $submission = new WizardSubmission('submission');
+        $submission = new Submission('submission');
         $submission->setForm($form);
         $submission->setData($this->data());
         $submission->setStatus($status);
@@ -106,6 +106,6 @@ final class VatExportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn (string $id): string => $id);
 
-        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $translator, new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), commerce: new CommerceFeature(true, PaymentProfiles::of($this->paymentSettings)));
+        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $translator, new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), commerce: new CommerceFeature(true, PaymentProfiles::of($this->paymentSettings)));
     }
 }

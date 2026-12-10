@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ExportControllerFunctionalTest extends FunctionalTestCase
@@ -18,7 +18,7 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
     {
         $em = $this->em;
 
-        $form = new WizardForm();
+        $form = new Form();
         $form->setTitle('Test form');
         $em->persist($form);
         $em->flush();
@@ -41,20 +41,20 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
 
     public function testExportSanitizesFormulaPrefixesInHeadersAndValues(): void
     {
-        $form = new WizardForm('formula-export-form');
+        $form = new Form('formula-export-form');
         $form->setTitle('Formula export');
 
-        $step = new WizardStep('formula-step');
+        $step = new Step('formula-step');
         $step->setTitle('Formula step');
         $form->addStep($step);
 
-        $field = new WizardField('formula-field');
+        $field = new Field('formula-field');
         $field->setName('formula');
         $field->setLabel('=Dangerous header');
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field, 'formula-step-field'));
+        $step->addStepField(new StepField($step, $field, 'formula-step-field'));
 
-        $submission = new WizardSubmission('formula-submission');
+        $submission = new Submission('formula-submission');
         $submission->setForm($form);
         $submission->setData([
             'formula-step' => [

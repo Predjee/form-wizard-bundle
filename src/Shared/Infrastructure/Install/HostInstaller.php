@@ -58,7 +58,7 @@ final readonly class HostInstaller
                 return CheckResult::error(self::ROUTES_LABEL, \sprintf('%s imports the routes through @%s, which no longer exists; write @YiggleHiveBundle instead.', $file, FormWizardNames::OLD_BUNDLE_NAME));
             }
             if (preg_match('/type:\s*[\'"]?' . FormWizardNames::OLD_CONFIG_ROOT . '\b/', $content) === 1) {
-                return CheckResult::warning(self::ROUTES_LABEL, \sprintf('%s imports the routes with the type "%s", which stops working in 2.0; write "yiggle_hive".', $file, FormWizardNames::OLD_CONFIG_ROOT));
+                return CheckResult::warning(self::ROUTES_LABEL, \sprintf('%s imports the routes with the type "%s", which stops working in 1.0; write "yiggle_hive".', $file, FormWizardNames::OLD_CONFIG_ROOT));
             }
             if (str_contains($content, '@YiggleHiveBundle/config/routes/') || preg_match('/type:\s*[\'"]?yiggle_hive\b/', $content) === 1) {
                 return CheckResult::ok(self::ROUTES_LABEL, \sprintf('Imported in %s.', $file));
@@ -104,7 +104,7 @@ final readonly class HostInstaller
         $moved = false;
         if (! isset($packages->{self::PACKAGE}) && isset($packages->{self::OLD_PACKAGE})) {
             if (! $install) {
-                return CheckResult::warning(self::CONTROLLERS_LABEL, \sprintf('%s registers the controllers under "%s", which stops working in 2.0; %s.', self::CONTROLLERS_FILE, self::OLD_PACKAGE, self::INSTALL_HINT));
+                return CheckResult::warning(self::CONTROLLERS_LABEL, \sprintf('%s registers the controllers under "%s", which stops working in 1.0; %s.', self::CONTROLLERS_FILE, self::OLD_PACKAGE, self::INSTALL_HINT));
             }
             $packages->{self::PACKAGE} = $packages->{self::OLD_PACKAGE};
             unset($packages->{self::OLD_PACKAGE});

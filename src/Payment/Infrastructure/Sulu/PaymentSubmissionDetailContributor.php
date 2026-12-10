@@ -21,7 +21,7 @@ use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The payment in the inbox pane: notices for an unfinished or failed payment, an unchecked VAT number and money on its
@@ -55,7 +55,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
     }
 
     #[\Override]
-    public function sections(WizardSubmissionInterface $submission, string $locale): array
+    public function sections(SubmissionInterface $submission, string $locale): array
     {
         $payment = $this->payments->latestOf($submission);
         $order = $this->orders->findBySubmission($submission);
@@ -101,7 +101,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
     }
 
     #[\Override]
-    public function timeline(WizardSubmissionInterface $submission): array
+    public function timeline(SubmissionInterface $submission): array
     {
         $events = [];
         foreach ($this->payments->paymentsOf($submission) as $payment) {
@@ -119,7 +119,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         return $events;
     }
 
-    private function paymentNotice(WizardSubmissionInterface $submission, SubmissionPayment $payment, string $locale): ?SubmissionDetailSection
+    private function paymentNotice(SubmissionInterface $submission, SubmissionPayment $payment, string $locale): ?SubmissionDetailSection
     {
         return match ($payment->getStatus()) {
             PaymentStatus::Open, PaymentStatus::Pending => $this->awaitingPaymentNotice($submission, $locale),
@@ -129,7 +129,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         };
     }
 
-    private function awaitingPaymentNotice(WizardSubmissionInterface $submission, string $locale): ?SubmissionDetailSection
+    private function awaitingPaymentNotice(SubmissionInterface $submission, string $locale): ?SubmissionDetailSection
     {
         $reminder = $submission->getForm()->getMailSettings()->getStatusMail(StatusMailType::PaymentReminder);
         if (! $reminder->enabled) {

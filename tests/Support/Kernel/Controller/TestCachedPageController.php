@@ -8,7 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
+use Yiggle\Hive\Submission\UserInterface\Flow\SubmissionFlow;
 
 /**
  * A page that mounts a wizard with the public headers Sulu's cache lifetime enhancer sets, so tests can see what
@@ -17,7 +17,7 @@ use Yiggle\Hive\Submission\UserInterface\Flow\WizardRuntime;
 final class TestCachedPageController extends AbstractController
 {
     #[Route('/test-cached-page/{id}', name: 'test_cached_page', methods: ['GET', 'POST'])]
-    public function __invoke(Request $request, string $id, WizardRuntime $wizardRuntime): Response
+    public function __invoke(Request $request, string $id, SubmissionFlow $wizardRuntime): Response
     {
         $result = $wizardRuntime->run($request, $id);
         if ($result->notFound) {

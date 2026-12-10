@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Tests\Fixtures\Extension;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedForm;
 
 /**
  * A host's own settings section for the extra form column, as documented in docs/developer/extending/own-data.md.
@@ -53,17 +53,17 @@ final readonly class CostCenterSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
-            'costCenter' => $form instanceof ExtendedWizardForm ? $form->getCostCenter() : null,
+            'costCenter' => $form instanceof ExtendedForm ? $form->getCostCenter() : null,
         ];
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
-        if (! $form instanceof ExtendedWizardForm || ! \array_key_exists('costCenter', $payload)) {
+        if (! $form instanceof ExtendedForm || ! \array_key_exists('costCenter', $payload)) {
             return;
         }
 

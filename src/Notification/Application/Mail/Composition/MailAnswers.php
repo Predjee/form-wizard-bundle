@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FileUploadAdminMail;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Upload\Application\Download\FileDownloadUrlGeneratorInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
@@ -32,7 +32,7 @@ final readonly class MailAnswers
      *
      * @return list<array{label: string, value: string, width: int, files: list<array{name: string, url: string|null}>|null}>
      */
-    public function fields(WizardFormInterface $wizard, WizardSubmissionInterface $submission, array $visibleData, bool $isAdmin): array
+    public function fields(FormInterface $wizard, SubmissionInterface $submission, array $visibleData, bool $isAdmin): array
     {
         $fields = [];
         foreach ($wizard->getSteps() as $step) {
@@ -65,7 +65,7 @@ final readonly class MailAnswers
      *
      * @return list<FileReference>
      */
-    public function attachments(WizardFormInterface $wizard, array $visibleData): array
+    public function attachments(FormInterface $wizard, array $visibleData): array
     {
         $attachments = [];
         foreach ($wizard->getSteps() as $step) {
@@ -87,7 +87,7 @@ final readonly class MailAnswers
      *
      * @return list<array{name: string, url: string|null}>|null
      */
-    private function fileLinks(string $type, array $config, mixed $value, WizardSubmissionInterface $submission, bool $isAdmin): ?array
+    private function fileLinks(string $type, array $config, mixed $value, SubmissionInterface $submission, bool $isAdmin): ?array
     {
         if ($type !== CoreFieldType::FILE_UPLOAD) {
             return null;

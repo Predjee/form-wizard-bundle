@@ -12,7 +12,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 final class FakePaymentProviderTest extends TestCase
 {
@@ -25,7 +25,7 @@ final class FakePaymentProviderTest extends TestCase
 
     public function testFreeSubmissionStartsNoPayment(): void
     {
-        $payment = new SubmissionPayment(new WizardSubmission('free'), 0, 'EUR', FakePaymentProvider::ALIAS);
+        $payment = new SubmissionPayment(new Submission('free'), 0, 'EUR', FakePaymentProvider::ALIAS);
 
         self::assertNull($this->provider()->startPayment($payment));
         self::assertNull($payment->getProviderReference());
@@ -33,7 +33,7 @@ final class FakePaymentProviderTest extends TestCase
 
     public function testStartPaymentReturnsSignedCheckoutUrl(): void
     {
-        $payment = new SubmissionPayment(new WizardSubmission('paid'), 1000, 'EUR', FakePaymentProvider::ALIAS);
+        $payment = new SubmissionPayment(new Submission('paid'), 1000, 'EUR', FakePaymentProvider::ALIAS);
 
         $url = $this->provider()->startPayment($payment);
 

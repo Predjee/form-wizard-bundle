@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Notification\Application\Webhook\Admin\MessageHandler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Form\Domain\Webhook\Webhook;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\Message\RotateWebhookSecretMessage;
 use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookNotFound;
@@ -17,7 +17,7 @@ use Yiggle\Hive\Notification\Application\Webhook\Admin\WebhookNotFound;
 final readonly class RotateWebhookSecretMessageHandler
 {
     public function __construct(
-        private WizardFormRepositoryInterface $forms,
+        private FormRepositoryInterface $forms,
     ) {
     }
 

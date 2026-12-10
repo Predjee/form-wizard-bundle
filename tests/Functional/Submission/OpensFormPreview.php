@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\UriSigner;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
  * @phpstan-require-extends \Yiggle\Hive\Tests\Functional\FunctionalTestCase
@@ -34,23 +34,23 @@ trait OpensFormPreview
     private function createWizard(?string $locale = null): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('preview-form');
+        $wizard = new Form('preview-form');
         $wizard->setTitle('Preview wizard');
         $wizard->setLocale($locale);
         $wizard->setPublished(false);
         $wizard->setMailSettings($wizard->getMailSettings()->withFromEmail('office@example.test'));
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $step->setTitle('Contact');
         $wizard->addStep($step);
 
-        $field = new WizardField('email-field');
+        $field = new Field('email-field');
         $field->setName('email');
         $field->setLabel('Email');
         $field->setType('email');
         $field->setConfig([
             'required' => true,
         ]);
-        $step->addStepField(new WizardStepField($step, $field, 'contact-email'));
+        $step->addStepField(new StepField($step, $field, 'contact-email'));
         $this->em->persist($field);
         $this->em->persist($wizard);
         $this->em->flush();

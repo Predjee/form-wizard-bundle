@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application;
 
 use Yiggle\Hive\Form\Application\Pricing\FormPrices;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -24,7 +24,7 @@ final readonly class FormCharges
     ) {
     }
 
-    public function costsMoney(WizardFormInterface $form): bool
+    public function costsMoney(FormInterface $form): bool
     {
         return $this->pricedBesidesFixedAmount($form) || self::positive($this->settings->settingsFor($form)->getFixedAmount());
     }
@@ -32,12 +32,12 @@ final readonly class FormCharges
     /**
      * Prices that do not depend on the *Payment* tab: the browser adds the fixed amount being typed to this.
      */
-    public function pricedBesidesFixedAmount(WizardFormInterface $form): bool
+    public function pricedBesidesFixedAmount(FormInterface $form): bool
     {
         return $this->prices->onFields($form) || $this->lineSources->servesKind($form->getKind());
     }
 
-    public function collectsOnline(WizardFormInterface $form): bool
+    public function collectsOnline(FormInterface $form): bool
     {
         return $this->settings->settingsFor($form)->getPaymentMode() === PaymentMode::Online && $this->costsMoney($form);
     }

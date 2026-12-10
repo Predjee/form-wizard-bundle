@@ -6,13 +6,13 @@ namespace Yiggle\Hive\Submission\Application\Availability;
 
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Places of a form with a maximum and of options with places. The places left are counted over the submissions by
@@ -25,8 +25,8 @@ final readonly class FormPlacesAvailability implements AvailabilityInterface
 {
     public function __construct(
         private CapacityService $capacity,
-        private WizardFormRepositoryInterface $forms,
-        private WizardSubmissionRepositoryInterface $submissions,
+        private FormRepositoryInterface $forms,
+        private SubmissionRepositoryInterface $submissions,
         private ReservationRepositoryInterface $reservations,
         private ClockInterface $clock = new NativeClock(),
     ) {
@@ -101,7 +101,7 @@ final readonly class FormPlacesAvailability implements AvailabilityInterface
         ));
     }
 
-    private function form(ItemReference $item): ?WizardFormInterface
+    private function form(ItemReference $item): ?FormInterface
     {
         $uuid = $item->formUuid();
 

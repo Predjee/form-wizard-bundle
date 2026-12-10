@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
 
@@ -16,7 +16,7 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
 {
     private DoctrineCapacityCounter $counter;
 
-    private WizardForm $form;
+    private Form $form;
 
     private \DateTimeImmutable $since;
 
@@ -28,9 +28,9 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
         $this->counter = new DoctrineCapacityCounter($this->em);
         $this->since = new \DateTimeImmutable('-30 minutes');
 
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
         $this->form->setTitle('Form');
-        $other = new WizardForm('other');
+        $other = new Form('other');
         $other->setTitle('Other');
         $this->em->persist($this->form);
         $this->em->persist($other);
@@ -84,7 +84,7 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
 
     public function testExclusivelyRunsInsideATransactionAndReturnsTheResult(): void
     {
-        $form = $this->em->find(WizardForm::class, 'form');
+        $form = $this->em->find(Form::class, 'form');
         self::assertNotNull($form);
 
         $result = $this->counter->exclusively($form, fn (): bool => $this->em->getConnection()->isTransactionActive());
@@ -93,9 +93,9 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
         self::assertFalse($this->em->getConnection()->isTransactionActive());
     }
 
-    private function submission(string $uuid, SubmissionStatus $status, ?\DateTimeImmutable $paymentStartedAt, PaymentStatus $paymentStatus = PaymentStatus::Open, ?WizardForm $form = null): void
+    private function submission(string $uuid, SubmissionStatus $status, ?\DateTimeImmutable $paymentStartedAt, PaymentStatus $paymentStatus = PaymentStatus::Open, ?Form $form = null): void
     {
-        $submission = new WizardSubmission($uuid)
+        $submission = new Submission($uuid)
             ->setForm($form ?? $this->form)
             ->setData([
                 'step' => [

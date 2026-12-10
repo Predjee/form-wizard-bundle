@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Mail\Composition\SubmissionMailComposer;
 use Yiggle\Hive\Notification\Application\Webhook\Payload\WebhookPayloadBuilder;
@@ -23,7 +23,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -59,7 +59,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $mail = $composer->compose($form, $submission, true);
         self::assertNotNull($mail);
         $receipt = $mail->context['receipt'];
-        self::assertInstanceOf(WizardReceiptInterface::class, $receipt);
+        self::assertInstanceOf(ReceiptInterface::class, $receipt);
         self::assertSame([['Meal', 'Fish', 1800]], self::lines($receipt));
         self::assertSame(1800, $receipt->getTotalCents());
 
@@ -103,7 +103,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
             self::assertResponseStatusCodeSame(422, $case);
         }
         $this->em->clear();
-        self::assertSame([], $this->em->getRepository(WizardSubmission::class)->findAll());
+        self::assertSame([], $this->em->getRepository(Submission::class)->findAll());
 
         $this->post([
             'name' => 'Ann',
@@ -131,15 +131,15 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
     /**
      * @return list<array{string, ?string, int}>
      */
-    private static function lines(WizardReceiptInterface $receipt): array
+    private static function lines(ReceiptInterface $receipt): array
     {
         return array_values(array_map(static fn (ReceiptLine $line): array => [$line->label, $line->description, $line->amountCents], $receipt->getLines()));
     }
 
     private function editorChangesThePrices(): void
     {
-        $field = $this->em->getRepository(WizardField::class)->find('meal-field');
-        self::assertInstanceOf(WizardField::class, $field);
+        $field = $this->em->getRepository(Field::class)->find('meal-field');
+        self::assertInstanceOf(Field::class, $field);
         $field->setConfig([
             'options' => [[
                 'value' => 'veg',
@@ -150,7 +150,7 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         $this->em->flush();
     }
 
-    private function orderOf(WizardSubmission $submission): Order
+    private function orderOf(Submission $submission): Order
     {
         $orders = self::getContainer()->get(OrderRepositoryInterface::class);
         self::assertInstanceOf(OrderRepositoryInterface::class, $orders);
@@ -160,10 +160,10 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
         return $order;
     }
 
-    private function onlySubmission(): WizardSubmission
+    private function onlySubmission(): Submission
     {
         $this->em->clear();
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
 
         return $submissions[0];
@@ -172,11 +172,11 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
     private function pricedWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('meals');
+        $wizard = new Form('meals');
         $wizard->setTitle('Meals');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withIncludeReceiptInAdminMail(true)->withFromEmail('shop@example.test'));
-        $step = new WizardStep('only');
+        $step = new Step('only');
         $step->setTitle('Only');
         $wizard->addStep($step);
 
@@ -195,12 +195,12 @@ final class StoredOrderLinesFunctionalTest extends FunctionalTestCase
                 ]],
             ]],
         ] as $name => [$type, $config]) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setLabel(ucfirst($name));
             $field->setType($type);
             $field->setConfig($config);
-            $link = new WizardStepField($step, $field);
+            $link = new StepField($step, $field);
             $link->setPosition($position++);
             $step->addStepField($link);
             $this->em->persist($field);

@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Payment\Infrastructure\Sulu\Settings;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
@@ -99,7 +99,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $settings = $this->settings->settingsFor($form);
 
@@ -118,7 +118,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
      * payment setup. Provider and fixed amount follow the payload, as the admin always sends them.
      */
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $current = $this->settings->settingsFor($form);
         $mode = \is_string($payload['paymentMode'] ?? null) ? PaymentMode::tryFrom($payload['paymentMode']) : null;
@@ -135,7 +135,7 @@ final readonly class PaymentSection implements SecuredFormSettingsSectionInterfa
                 ->withFixedAmount(\is_scalar($fixedAmount) ? (string) $fixedAmount : null)
                 ->withShowReceipt(\is_bool($showReceipt) ? $showReceipt : $current->getShowReceipt());
         } catch (\InvalidArgumentException $exception) {
-            throw new InvalidWizardDefinition($exception->getMessage(), 0, $exception);
+            throw new InvalidFormDefinition($exception->getMessage(), 0, $exception);
         }
 
         $this->settings->save($form, $settings);

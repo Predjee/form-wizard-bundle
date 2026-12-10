@@ -14,17 +14,17 @@
 Status mails come from `Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface` (autoconfigured). Each provider yields `Form\Domain\Mail\LifecycleMailTypeInterface` objects with `key()` and `isDelayed()`, and decides with `appliesToSubmission($type, $submission)` whether one of its mails still fits when it is about to be sent. The commerce module registers `payment_failed`, `payment_reminder` and `payment_refunded` (sent once per refund); implement a provider to add mails for your own lifecycle states.
 
 ```php
-// src/FormWizard/ApprovalMails.php
+// src/HiveForm/ApprovalMails.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\FormWizard;
+namespace App\HiveForm;
 
 use Yiggle\Hive\Form\Domain\Mail\LifecycleMailTypeInterface;
 use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeProviderInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final readonly class ApprovalMails implements LifecycleMailTypeProviderInterface
 {
@@ -43,7 +43,7 @@ final readonly class ApprovalMails implements LifecycleMailTypeProviderInterface
         };
     }
 
-    public function appliesToSubmission(LifecycleMailTypeInterface $type, WizardSubmissionInterface $submission): bool
+    public function appliesToSubmission(LifecycleMailTypeInterface $type, SubmissionInterface $submission): bool
     {
         return $submission->getStatus() === SubmissionStatus::AwaitingPayment;
     }

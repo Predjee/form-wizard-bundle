@@ -10,8 +10,8 @@ use Yiggle\Hive\Submission\Application\Admin\Message\ModifySubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * @internal
@@ -22,13 +22,13 @@ final readonly class ModifySubmissionMessageHandler
     private const int MAX_NOTE_LENGTH = 10_000;
 
     public function __construct(
-        private WizardSubmissionRepositoryInterface $submissions,
+        private SubmissionRepositoryInterface $submissions,
         private SubmissionActivityLogInterface $activity,
         private ClockInterface $clock,
     ) {
     }
 
-    public function __invoke(ModifySubmissionMessage $message): WizardSubmissionInterface
+    public function __invoke(ModifySubmissionMessage $message): SubmissionInterface
     {
         $submission = $this->submissions->findByUuid($message->uuid) ?? throw SubmissionNotFound::withUuid($message->uuid);
 

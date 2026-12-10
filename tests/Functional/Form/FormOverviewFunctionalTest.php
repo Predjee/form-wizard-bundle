@@ -6,15 +6,15 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Sulu\Component\Security\Authorization\PermissionTypes;
 use Yiggle\Hive\Form\Application\Admin\FormAdminPermissions;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionAdminKeys;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 
@@ -65,22 +65,22 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
     public function testTheLatestSubmissionsNameThePerson(): void
     {
         $id = $this->createForm();
-        $form = $this->em->find(WizardForm::class, $id);
-        self::assertInstanceOf(WizardForm::class, $form);
-        $step = new WizardStep('about');
+        $form = $this->em->find(Form::class, $id);
+        self::assertInstanceOf(Form::class, $form);
+        $step = new Step('about');
         $form->addStep($step);
         foreach ([
             'voornaam' => 'Voornaam',
             'achternaam' => 'Achternaam',
         ] as $name => $label) {
-            $field = new WizardField($name . '-field');
+            $field = new Field($name . '-field');
             $field->setName($name);
             $field->setLabel($label);
             $field->setType('text');
-            $step->addStepField(new WizardStepField($step, $field));
+            $step->addStepField(new StepField($step, $field));
             $this->em->persist($field);
         }
-        $submission = new WizardSubmission('latest');
+        $submission = new Submission('latest');
         $submission->setForm($form);
         $submission->setData([
             'about' => [
@@ -147,7 +147,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         self::assertSame([self::WARNING . 'missing_role.billing_country'], array_column($this->missingRoles($id), 'key'));
 
         $payment = $this->em->getRepository(FormPaymentSettings::class)->findOneBy([
-            'form' => $this->em->find(WizardForm::class, $id),
+            'form' => $this->em->find(Form::class, $id),
         ]);
         self::assertInstanceOf(FormPaymentSettings::class, $payment);
         $payment->change($payment->getSettings()->withSupplyKind(SupplyKind::Service));

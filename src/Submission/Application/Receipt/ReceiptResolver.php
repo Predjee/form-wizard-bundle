@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Submission\Application\Receipt;
 
 use Symfony\Component\Form\Flow\FormFlowInterface;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Shared\Domain\Types;
-use Yiggle\Hive\Submission\Application\Flow\WizardFlowData;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 
 /**
  * @internal Resolves receipt models for completed submissions.
@@ -23,9 +23,9 @@ final readonly class ReceiptResolver
     ) {
     }
 
-    public function fromFlow(FormFlowInterface $flow, WizardFormInterface $wizard): WizardReceiptInterface
+    public function fromFlow(FormFlowInterface $flow, FormInterface $wizard): ReceiptInterface
     {
-        $flowData = WizardFlowData::fromArray(
+        $flowData = SubmissionFlowData::fromArray(
             is_array($flow->getData()) ? $flow->getData() : []
         );
 
@@ -37,11 +37,11 @@ final readonly class ReceiptResolver
      * @param array<string, mixed> $postData
      */
     public function fromSessionWithPost(
-        WizardFormInterface $wizard,
+        FormInterface $wizard,
         ?array $savedArray,
         array $postData,
-    ): WizardReceiptInterface {
-        $flowData = WizardFlowData::fromArray(is_array($savedArray) ? $savedArray : []);
+    ): ReceiptInterface {
+        $flowData = SubmissionFlowData::fromArray(is_array($savedArray) ? $savedArray : []);
         $flowData = $flowData->withMergedPostData($postData);
 
         return $this->priceCalculator->getReceipt($wizard, $flowData->steps);

@@ -13,17 +13,17 @@ summary, mails, invoices, refunds, the export and webhooks see them as normal or
 | `Ordering\Application\OrderLine\OrderLineSourceInterface` | Implement it for your source. |
 | `Ordering\Application\OrderLine\AsOrderLineSource` | Registers the class under a key for one kind: `#[AsOrderLineSource('cart', kind: 'checkout')]`. |
 | `Ordering\Application\OrderLine\SourceLine` | One line: label, quantity, unit price in cents, tax category, item reference, description, currency, supply kind. |
-| `Form\Domain\Model\WizardFormInterface` | The form the order is for. |
+| `Form\Domain\Model\FormInterface` | The form the order is for. |
 | `Shared\Domain\Tax\TaxCategory` | The line's VAT category; `null` means the line carries no VAT. |
 | `Shared\Domain\Tax\SupplyKind` | What the line sells, which decides whose VAT applies abroad ([tax](tax.md)): a shipped product is `GoodsSent`, a download `Digital`; `null` uses the form's. |
 
-`bin/console make:wizard-order-line-source` writes a skeleton.
+`bin/console make:hive-order-line-source` writes a skeleton.
 
 ```php
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\SourceLine;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
 #[AsOrderLineSource('cart', kind: 'checkout')]
@@ -34,7 +34,7 @@ final class CartLineSource implements OrderLineSourceInterface
     ) {
     }
 
-    public function lines(WizardFormInterface $form): array
+    public function lines(FormInterface $form): array
     {
         $lines = [];
         foreach ($this->cart->items() as $item) {

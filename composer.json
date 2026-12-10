@@ -102,11 +102,11 @@
   "suggest": {
     "symfony/asset-mapper": "Optional: required to use the bundle's CSS stylesheet.",
     "mollie/mollie-api-php": "Optional: required only if you use the Mollie payment integration.",
-    "symfony/maker-bundle": "Optional: enables make:wizard-field-type and make:wizard-payment-provider.",
+    "symfony/maker-bundle": "Optional: enables make:hive-field-type and make:hive-payment-provider.",
     "ext-zip": "Optional: required for the XLSX submission export (CSV works without it).",
     "dompdf/dompdf": "Optional: renders invoices and credit notes as PDF (without it they are HTML pages).",
     "symfony/scheduler": "Optional: schedules the submission retention purge.",
-    "symfony/ux-twig-component": "Optional: enables the FormWizard Twig component."
+    "symfony/ux-twig-component": "Optional: enables the HiveForm Twig component."
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3.70",

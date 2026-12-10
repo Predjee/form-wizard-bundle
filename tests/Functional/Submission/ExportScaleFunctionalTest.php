@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\Uid\Uuid;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
@@ -74,17 +74,17 @@ final class ExportScaleFunctionalTest extends FunctionalTestCase
 
     private function paidForm(): void
     {
-        $form = new WizardForm(self::FORM);
+        $form = new Form(self::FORM);
         $form->setTitle('Export scale');
-        $step = new WizardStep(self::STEP);
+        $step = new Step(self::STEP);
         $step->setTitle('Step');
         $form->addStep($step);
 
-        $name = new WizardField('export-scale-name');
+        $name = new Field('export-scale-name');
         $name->setName('name');
         $name->setLabel('Name');
         $name->setType('text');
-        $step->addStepField(new WizardStepField($step, $name, 'export-scale-name-sf'));
+        $step->addStepField(new StepField($step, $name, 'export-scale-name-sf'));
 
         $this->em->persist($name);
         $this->em->persist($form);

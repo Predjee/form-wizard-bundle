@@ -12,8 +12,8 @@ use Yiggle\Hive\Notification\Application\Mail\Message\SendStatusMail;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailLogInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\StatusMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Type\LifecycleMailTypeRegistry;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * @internal
@@ -24,7 +24,7 @@ final readonly class SendStatusMailHandler
     public const string OCCURRENCE_SEPARATOR = ':';
 
     public function __construct(
-        private WizardSubmissionRepositoryInterface $submissions,
+        private SubmissionRepositoryInterface $submissions,
         private SentMailLogInterface $log,
         private StatusMailerInterface $mailer,
         private LifecycleMailTypeRegistry $mailTypes,
@@ -60,7 +60,7 @@ final readonly class SendStatusMailHandler
     }
 
     // Settings and status are checked when sending, so a payment made or a mail switched off in the meantime wins.
-    private function isDue(WizardSubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
+    private function isDue(SubmissionInterface $submission, LifecycleMailTypeInterface $type): bool
     {
         $settings = $submission->getForm()->getMailSettings()->getStatusMail($type);
         if (! $settings->enabled || ! $this->mailTypes->appliesToSubmission($type, $submission)) {

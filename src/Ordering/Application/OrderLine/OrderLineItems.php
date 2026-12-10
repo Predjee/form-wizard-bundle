@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Ordering\Application\OrderLine;
 use Yiggle\Hive\Ordering\Application\Order\OrderReceipt;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionItemsInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The items the stored order lines of a submission reserve, so a new payment attempt holds what was ordered even when
@@ -23,7 +23,7 @@ final readonly class OrderLineItems implements SubmissionItemsInterface
     }
 
     #[\Override]
-    public function items(WizardSubmissionInterface $submission): array
+    public function items(SubmissionInterface $submission): array
     {
         $order = $this->orders->findBySubmission($submission);
         if ($order === null) {

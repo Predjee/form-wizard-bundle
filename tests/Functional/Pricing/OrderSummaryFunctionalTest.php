@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Tests\Functional\Pricing;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Twig\Environment;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNotice;
 use Yiggle\Hive\Pricing\Application\OrderSummary\OrderSummaryNoticeKind;
@@ -98,7 +98,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
     /**
      * @param list<OrderSummaryNotice> $notices
      */
-    private function render(WizardReceipt $receipt, string $locale, array $notices = []): Crawler
+    private function render(Receipt $receipt, string $locale, array $notices = []): Crawler
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
@@ -120,9 +120,9 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         return new ReceiptLine($label, $grossCents, vatParts: [VatPart::forLine($tax, $grossCents, true)]);
     }
 
-    private static function receipt(ReceiptLine ...$lines): WizardReceipt
+    private static function receipt(ReceiptLine ...$lines): Receipt
     {
-        return new WizardReceipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountCents, $lines)));
+        return new Receipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountCents, $lines)));
     }
 
     /**

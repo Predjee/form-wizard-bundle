@@ -10,7 +10,7 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 
 /**
- * A host payment provider registered with the 0.5 attribute name, which stays working until 2.0.
+ * A host payment provider registered with the 0.5 attribute name, which stays working until 1.0.
  */
 #[AsPaymentProvider(self::ALIAS)]
 final class LegacyNamedPaymentProvider implements PaymentProviderInterface

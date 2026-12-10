@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
-use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class InboxListFunctionalTest extends FunctionalTestCase
@@ -88,7 +88,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     public function testAnEmptyInboxNamesNoPagesWithoutReferences(): void
     {
         $this->client->disableReboot();
-        $form = new WizardForm('empty');
+        $form = new Form('empty');
         $form->setTitle('Empty');
         $this->em->persist($form);
         $this->em->flush();
@@ -103,24 +103,24 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     public function testRowsCarryTheNameFromTheNameFields(): void
     {
         $this->client->disableReboot();
-        $form = new WizardForm('named');
+        $form = new Form('named');
         $form->setTitle('Named');
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         foreach ([
             'first' => 'first_name',
             'last' => 'last_name',
         ] as $name => $role) {
-            $field = new WizardField($name);
+            $field = new Field($name);
             $field->setName($name);
             $field->setType(CoreFieldType::TEXT);
             $field->setConfig([
                 'role' => $role,
             ]);
-            $step->addStepField(new WizardStepField($step, $field));
+            $step->addStepField(new StepField($step, $field));
         }
         $form->addStep($step);
         $this->em->persist($form);
-        $submission = new WizardSubmission('anna');
+        $submission = new Submission('anna');
         $submission->setForm($form);
         $submission->setData([
             'contact' => [
@@ -141,7 +141,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
 
-        $form = new WizardForm('inbox');
+        $form = new Form('inbox');
         $form->setTitle('Inbox');
         $form->setPublished(false);
         $this->em->persist($form);
@@ -160,9 +160,9 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $this->em->flush();
     }
 
-    private function submission(WizardForm $form, string $uuid, SubmissionStatus $status, string $created): WizardSubmission
+    private function submission(Form $form, string $uuid, SubmissionStatus $status, string $created): Submission
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setData([
             'contact' => [
@@ -171,7 +171,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         ]);
         $submission->setStatus($status);
         $submission->setTotalAmountCents(3500);
-        new \ReflectionProperty(BaseWizardSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
+        new \ReflectionProperty(BaseSubmission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
         $this->em->persist($submission);
 
         return $submission;

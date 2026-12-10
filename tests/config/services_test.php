@@ -16,6 +16,8 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Yiggle\Hive\Form\Application\Admin\AdminConditionParser;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormActivityLogInterface;
+use Yiggle\Hive\Form\Application\Admin\FormAggregateUpdater;
+use Yiggle\Hive\Form\Application\Admin\FormListColumns;
 use Yiggle\Hive\Form\Application\Admin\FormPageCacheInvalidatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\Hive\Form\Application\Admin\FormStructureRules;
@@ -30,27 +32,25 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSchema;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\Hive\Form\Application\Admin\WizardFormAggregateUpdater;
-use Yiggle\Hive\Form\Application\Admin\WizardFormListColumns;
 use Yiggle\Hive\Form\Infrastructure\Doctrine\DoctrineStepFieldRemover;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Activity\SuluFormActivityLog;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\RenderVariantProviderValuesProvider;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Cache\SuluFormPageCacheInvalidator;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\ConditionFieldMetadataFactory;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\WizardFormReferences;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Reference\FormReferences;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAfterSendingSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormGeneralSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormPrivacySection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormRegisteringSection;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\SuluFormSettingsAccess;
+use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\FormTrashItemHandler;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\SuluFormTrash;
-use Yiggle\Hive\Form\Infrastructure\Sulu\Trash\WizardFormTrashItemHandler;
 use Yiggle\Hive\Form\UserInterface\Admin\List\FormList;
+use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\FormOverviewAdminController;
 use Yiggle\Hive\Form\UserInterface\Controller\Admin\SettingsSchemaAdminController;
-use Yiggle\Hive\Form\UserInterface\Controller\Admin\WizardFormAdminController;
 use Yiggle\Hive\Notification\Application\Mail\Port\AdminMailRecipientInterface;
 use Yiggle\Hive\Notification\Application\Webhook\Delivery\WebhookSender;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
@@ -60,7 +60,7 @@ use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailBrandingSecti
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Settings\MailSenderSection;
 use Yiggle\Hive\Notification\Infrastructure\Webhook\Sulu\Settings\WebhooksSection;
 use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\ConfirmationResendAdminController;
-use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\WizardTestMailController;
+use Yiggle\Hive\Notification\UserInterface\Mail\Controller\Admin\TestMailController;
 use Yiggle\Hive\Notification\UserInterface\Webhook\Controller\Admin\WebhookIntegrationsAdminController;
 use Yiggle\Hive\Processing\Application\Admin\ProcessingActivityLogInterface;
 use Yiggle\Hive\Processing\Application\Monitoring\ProcessingOverviewBuilder;
@@ -68,7 +68,7 @@ use Yiggle\Hive\Processing\Infrastructure\Sulu\Activity\SuluProcessingActivityLo
 use Yiggle\Hive\Processing\UserInterface\Controller\Admin\ProcessingAdminController;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\Hive\Submission\Application\Flow\WizardSubmissionCreator;
+use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\CapacityWarnings;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\LatestSubmissionsBlock;
@@ -76,16 +76,16 @@ use Yiggle\Hive\Submission\Infrastructure\Sulu\Overview\RegistrationsBlock;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FieldUsageAdminController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\FormPreviewLinkController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\OptionPlacesAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionAdminController;
+use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionExportController;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
-use Yiggle\Hive\Submission\UserInterface\Controller\Admin\WizardSubmissionAdminController;
-use Yiggle\Hive\Submission\UserInterface\Controller\Admin\WizardSubmissionExportController;
 use Yiggle\Hive\Tests\Fixtures\Extension\RatingFieldTypeHandler;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopCartLineSource;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopOptionSource;
 use Yiggle\Hive\Tests\Support\Kernel\Admin\StaticValuesProvider;
 use Yiggle\Hive\Tests\Support\Kernel\Controller\TestCachedPageController;
-use Yiggle\Hive\Tests\Support\Kernel\Controller\TestWizardController;
+use Yiggle\Hive\Tests\Support\Kernel\Controller\TestFlowController;
 use Yiggle\Hive\Tests\Support\Kernel\Controller\UnavailableListServices;
 use Yiggle\Hive\Tests\Support\Kernel\Notification\TestAdminMailRecipient;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestAccessDeniedListener;
@@ -110,9 +110,9 @@ return static function (ContainerConfigurator $container): void {
     $services->set(QueryCounter::class)
         ->tag('doctrine.middleware');
 
-    $services->set(WizardSubmissionCreator::class);
+    $services->set(SubmissionCreator::class);
 
-    $services->set(TestWizardController::class)
+    $services->set(TestFlowController::class)
         ->tag('controller.service_arguments');
     $services->set(TestCachedPageController::class)
         ->tag('controller.service_arguments');
@@ -181,7 +181,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(FormOverviewAdminController::class)
         ->tag('controller.service_arguments');
 
-    $services->set(WizardFormListColumns::class)
+    $services->set(FormListColumns::class)
         ->autowire();
 
     $services->set(FormStructureRules::class)
@@ -190,7 +190,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(FormStructureSynchronizer::class)
         ->autowire();
 
-    $services->set(WizardFormAggregateUpdater::class)
+    $services->set(FormAggregateUpdater::class)
         ->autowire();
 
     $services->set(RecordingDomainEventCollector::class)
@@ -200,9 +200,9 @@ return static function (ContainerConfigurator $container): void {
     // Sulu's own TrashManager over an in-memory trash item repository; the handler is what a Sulu host gets.
     $services->set(InMemoryTrashItemRepository::class);
     $services->alias(TrashItemRepositoryInterface::class, InMemoryTrashItemRepository::class);
-    $services->set(WizardFormTrashItemHandler::class);
+    $services->set(FormTrashItemHandler::class);
     $handlers = service_locator([
-        WizardFormTrashItemHandler::getResourceKey() => service(WizardFormTrashItemHandler::class),
+        FormTrashItemHandler::getResourceKey() => service(FormTrashItemHandler::class),
     ]);
     $services->set(TrashManager::class)
         ->args([service(TrashItemRepositoryInterface::class), service(DomainEventCollectorInterface::class), $handlers, $handlers, $handlers]);
@@ -217,8 +217,8 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(FormPageCacheInvalidatorInterface::class, SuluFormPageCacheInvalidator::class);
     $services->set(SuluFormTrash::class);
     $services->alias(FormTrashInterface::class, SuluFormTrash::class);
-    $services->set(WizardFormReferences::class);
-    $services->alias(FormReferencesInterface::class, WizardFormReferences::class);
+    $services->set(FormReferences::class);
+    $services->alias(FormReferencesInterface::class, FormReferences::class);
     $services->alias(StepFieldRemoverInterface::class, DoctrineStepFieldRemover::class);
 
     $services->load(
@@ -232,12 +232,12 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$listBuilderFactory', service(UnavailableListServices::class))
         ->arg('$restHelper', service(UnavailableListServices::class));
 
-    $services->set(WizardFormAdminController::class)
+    $services->set(FormAdminController::class)
         ->autowire()
         ->public()
         ->tag('controller.service_arguments');
 
-    $services->set(WizardSubmissionExportController::class)
+    $services->set(SubmissionExportController::class)
         ->autowire()
         ->public()
         ->tag('controller.service_arguments');
@@ -245,7 +245,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(TestAdminMailRecipient::class);
     $services->alias(AdminMailRecipientInterface::class, TestAdminMailRecipient::class);
 
-    $services->set(WizardTestMailController::class)
+    $services->set(TestMailController::class)
         ->public()
         ->tag('controller.service_arguments');
 
@@ -259,7 +259,7 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(ProcessingActivityLogInterface::class, SuluProcessingActivityLog::class);
     $services->set(ProcessingAdminController::class)
         ->tag('controller.service_arguments');
-    $services->set(WizardSubmissionAdminController::class)
+    $services->set(SubmissionAdminController::class)
         ->tag('controller.service_arguments');
     $services->load(
         'Yiggle\\Hive\\Submission\\Application\\Admin\\MessageHandler\\',

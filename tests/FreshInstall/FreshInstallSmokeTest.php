@@ -7,8 +7,8 @@ namespace Yiggle\Hive\Tests\FreshInstall;
 use Doctrine\ORM\EntityManagerInterface;
 use Sulu\Bundle\TestBundle\Testing\SuluTestCase;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 
 /**
  * Runs inside a freshly installed Sulu skeleton, not in the bundle's own suite (see
@@ -55,7 +55,7 @@ final class FreshInstallSmokeTest extends SuluTestCase
         self::ensureKernelShutdown();
         $website = self::createWebsiteClient();
         $website->disableReboot();
-        $target = new WebsiteWizardWalker($website)->complete($formId, [
+        $target = new WebsiteFlowWalker($website)->complete($formId, [
             self::STEP => [
                 'fullName' => 'Ada Lovelace',
                 'email' => 'ada@example.com',
@@ -65,7 +65,7 @@ final class FreshInstallSmokeTest extends SuluTestCase
 
         /** @var EntityManagerInterface $em */
         $em = self::getContainer()->get('doctrine.orm.entity_manager');
-        $submissions = $em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertSame($formId, $submissions[0]->getForm()->getUuid());
     }

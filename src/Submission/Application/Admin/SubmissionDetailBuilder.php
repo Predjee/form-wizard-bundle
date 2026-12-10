@@ -9,11 +9,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Everything an editor needs to handle one submission, as typed sections: the answers by label, what happened when
@@ -33,7 +33,7 @@ final readonly class SubmissionDetailBuilder
     public function __construct(
         private FieldValueMapper $values,
         private ConditionEvaluatorInterface $conditions,
-        private WizardFieldTypeRegistryInterface $fieldTypes,
+        private FieldTypeRegistryInterface $fieldTypes,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urls,
         #[AutowireIterator(SubmissionDetailContributorInterface::TAG)]
@@ -44,7 +44,7 @@ final readonly class SubmissionDetailBuilder
     /**
      * @return array<string, mixed>
      */
-    public function build(WizardSubmissionInterface $submission, string $locale): array
+    public function build(SubmissionInterface $submission, string $locale): array
     {
         $form = $submission->getForm();
         $data = $submission->getData();
@@ -70,7 +70,7 @@ final readonly class SubmissionDetailBuilder
      *
      * @return list<array{title: string, answers: list<array{label: string, value: string, rows?: list<list<array{label: string, value: string}>>}>}>
      */
-    private function steps(WizardFormInterface $form, array $visible, string $locale): array
+    private function steps(FormInterface $form, array $visible, string $locale): array
     {
         $steps = [];
         foreach ($form->getOrderedSteps() as $step) {
@@ -108,7 +108,7 @@ final readonly class SubmissionDetailBuilder
      *
      * @return list<list<array{label: string, value: string}>>|null
      */
-    private function rows(WizardField $field, mixed $value, string $locale): ?array
+    private function rows(Field $field, mixed $value, string $locale): ?array
     {
         if (($field->getConfig()['rowFields'] ?? []) === []) {
             return null;
@@ -145,7 +145,7 @@ final readonly class SubmissionDetailBuilder
      *
      * @return list<SubmissionDetailSection>
      */
-    private function sections(WizardSubmissionInterface $submission, string $locale, array $steps): array
+    private function sections(SubmissionInterface $submission, string $locale, array $steps): array
     {
         $sections = $steps === [] ? [] : [SubmissionDetailSection::answers($steps)];
         foreach ($this->contributors as $contributor) {
@@ -189,7 +189,7 @@ final readonly class SubmissionDetailBuilder
     /**
      * @return list<array{label: string, at: string}>
      */
-    private function timeline(WizardSubmissionInterface $submission, string $locale): array
+    private function timeline(SubmissionInterface $submission, string $locale): array
     {
         // [label key, moment, rank]; the rank orders events of the same second in their natural sequence.
         $events = [['created', $submission->getCreatedAt(), 0]];

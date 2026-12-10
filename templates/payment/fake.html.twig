@@ -1,20 +1,20 @@
 {#- Checkout of the fake payment provider: only available in development and CI. -#}
-{% extends yw_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
+{% extends hive_page_template() ?? '@YiggleHive/shared/pages/_standalone.html.twig' %}
 {% trans_default_domain 'yiggle_hive' %}
 
 {% block title %}{{ 'yiggle_hive.commerce.payment_fake.title'|trans }}{% endblock %}
 
 {% block body %}
-<main class="{{ yw_class('page') }}">
-    <div class="{{ yw_class('page_card') }}">
-        <h1 class="{{ yw_class('page_title') }}">{{ 'yiggle_hive.commerce.payment_fake.title'|trans }}</h1>
-        <p class="{{ yw_class('status_text') }}">{{ 'yiggle_hive.commerce.payment_fake.intro'|trans({'%form%': wizard.title}) }}</p>
+<main class="{{ hive_class('page') }}">
+    <div class="{{ hive_class('page_card') }}">
+        <h1 class="{{ hive_class('page_title') }}">{{ 'yiggle_hive.commerce.payment_fake.title'|trans }}</h1>
+        <p class="{{ hive_class('status_text') }}">{{ 'yiggle_hive.commerce.payment_fake.intro'|trans({'%form%': wizard.title}) }}</p>
         {% if submission.totalAmountCents %}
-            <p class="{{ yw_class('page_amount') }}">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency) }}</p>
+            <p class="{{ hive_class('page_amount') }}">{{ (submission.totalAmountCents / 100)|format_currency(submission.currency) }}</p>
         {% endif %}
         <form method="post" action="{{ action }}">
             {% for outcome in outcomes %}
-                <button type="submit" name="outcome" value="{{ outcome }}" class="{{ yw_class(loop.first ? 'button_primary' : 'button_secondary') }}">
+                <button type="submit" name="outcome" value="{{ outcome }}" class="{{ hive_class(loop.first ? 'button_primary' : 'button_secondary') }}">
                     {{- ('yiggle_hive.commerce.payment_fake.' ~ outcome)|trans -}}
                 </button>
             {% endfor %}

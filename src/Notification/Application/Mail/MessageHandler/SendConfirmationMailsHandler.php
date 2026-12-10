@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\MessageHandler;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Sends the organisation mail and the customer confirmation of a finished submission once each, logged under
@@ -23,7 +23,7 @@ final readonly class SendConfirmationMailsHandler
     public const string ADMIN_TYPE = ConfirmationDelivery::ADMIN_TYPE;
 
     public function __construct(
-        private WizardSubmissionRepositoryInterface $submissions,
+        private SubmissionRepositoryInterface $submissions,
         private ConfirmationDelivery $delivery,
     ) {
     }

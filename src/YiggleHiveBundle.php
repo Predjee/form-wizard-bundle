@@ -13,12 +13,12 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 use Yiggle\Hive\Form\Application\Kind\AsFormKind;
 use Yiggle\Hive\Form\Application\OptionSource\AsOptionSource;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
-use Yiggle\Hive\Form\Domain\Model\BaseWizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
-use Yiggle\Hive\Form\Infrastructure\Doctrine\WizardFormRepository;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
+use Yiggle\Hive\Form\Domain\Model\BaseForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Form\Infrastructure\Doctrine\FormRepository;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\AdminMetadataKeysPass;
 use Yiggle\Hive\Form\Infrastructure\Symfony\DependencyInjection\Compiler\SettingsSectionKeysPass;
 use Yiggle\Hive\Ordering\Application\OrderLine\AsOrderLineSource;
@@ -33,11 +33,11 @@ use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\Resol
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\SetupCheckFactsPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\Compiler\UniqueTaggedKeysPass;
 use Yiggle\Hive\Shared\Infrastructure\Symfony\DependencyInjection\FormWizardConfigExtension;
-use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\Hive\Submission\Domain\Model\BaseSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
 
 /**
  * Composition root: only wires. The configuration tree lives in config/definition.php, services and prepended
@@ -54,18 +54,18 @@ final class YiggleHiveBundle extends AbstractBundle
      */
     public const array OBJECTS = [
         'form' => [
-            'interface' => WizardFormInterface::class,
-            'base' => BaseWizardForm::class,
-            'model' => WizardForm::class,
-            'repository_interface' => WizardFormRepositoryInterface::class,
-            'repository' => WizardFormRepository::class,
+            'interface' => FormInterface::class,
+            'base' => BaseForm::class,
+            'model' => Form::class,
+            'repository_interface' => FormRepositoryInterface::class,
+            'repository' => FormRepository::class,
         ],
         'submission' => [
-            'interface' => WizardSubmissionInterface::class,
-            'base' => BaseWizardSubmission::class,
-            'model' => WizardSubmission::class,
-            'repository_interface' => WizardSubmissionRepositoryInterface::class,
-            'repository' => WizardSubmissionRepository::class,
+            'interface' => SubmissionInterface::class,
+            'base' => BaseSubmission::class,
+            'model' => Submission::class,
+            'repository_interface' => SubmissionRepositoryInterface::class,
+            'repository' => SubmissionRepository::class,
         ],
     ];
 
@@ -94,7 +94,7 @@ final class YiggleHiveBundle extends AbstractBundle
         $container->addCompilerPass(new SettingsSectionKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
         $container->addCompilerPass(new AdminMetadataKeysPass(), PassConfig::TYPE_BEFORE_REMOVING);
         $container->addCompilerPass(new UniqueTaggedKeysPass([
-            AsWizardFieldType::TAG => 'key',
+            AsFieldType::TAG => 'key',
             AsPaymentProvider::TAG => 'alias',
             AsFormKind::TAG => 'key',
             AsOptionSource::TAG => 'key',
@@ -168,7 +168,7 @@ final class YiggleHiveBundle extends AbstractBundle
             $builder->prependExtensionConfig('yiggle_hive', $oldConfig);
         }
 
-        trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" configuration key is deprecated, use "yiggle_hive" instead; it will be removed in 2.0.', FormWizardNames::OLD_CONFIG_ROOT);
+        trigger_deprecation('yiggle/hive-bundle', '0.6', 'The "%s" configuration key is deprecated, use "yiggle_hive" instead; it will be removed in 1.0.', FormWizardNames::OLD_CONFIG_ROOT);
         $builder->setParameter(SetupCheckParameters::DEPRECATED_NAMES, [FormWizardNames::OLD_CONFIG_ROOT]);
     }
 

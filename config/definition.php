@@ -240,7 +240,7 @@ return static function (DefinitionConfigurator $definition): void {
         ->addDefaultsIfNotSet()
         ->children()
         ->arrayNode('classes')
-        ->info('Extra CSS classes per element (yw_class keys, plus width_1 … width_12), e.g. button_primary: "btn btn-primary".')
+        ->info('Extra CSS classes per element (hive_class keys, plus width_1 … width_12), e.g. button_primary: "btn btn-primary".')
         ->example([
             'button_primary' => 'btn btn-primary',
             'input' => 'form-control',

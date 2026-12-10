@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Payment;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Model\FormPaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
 
@@ -40,7 +40,7 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
         ]));
 
         $this->em->clear();
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
         self::assertSame(SubmissionStatus::Completed, $submissions[0]->getStatus());
         self::assertSame(300, $submissions[0]->getTotalAmountCents());
@@ -141,12 +141,12 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
     private function pricedWizard(PaymentSettings $payment, bool $published = true): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm(self::ID);
+        $wizard = new Form(self::ID);
         $wizard->setTitle('Evening walk');
         $wizard->setPublished($published);
         $this->em->persist(new FormPaymentSettings($wizard, $payment));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true));
-        $step = new WizardStep('0193a1b2-0000-7000-8000-0000000000a2');
+        $step = new Step('0193a1b2-0000-7000-8000-0000000000a2');
         $step->setTitle('Only');
         $wizard->addStep($step);
 
@@ -157,12 +157,12 @@ final class OfflinePaymentFunctionalTest extends FunctionalTestCase
                 'price' => '3.00',
             ]],
         ] as $name => [$uuid, $type, $config]) {
-            $field = new WizardField($uuid);
+            $field = new Field($uuid);
             $field->setName($name);
             $field->setLabel(ucfirst($name));
             $field->setType($type);
             $field->setConfig($config);
-            $link = new WizardStepField($step, $field, $uuid);
+            $link = new StepField($step, $field, $uuid);
             $link->setPosition($position++);
             $step->addStepField($link);
             $this->em->persist($field);

@@ -9,10 +9,10 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Model\MailSettings;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 
 final class SubmissionMailerAdminMailTest extends TestCase
@@ -30,7 +30,7 @@ final class SubmissionMailerAdminMailTest extends TestCase
 
         $notifier = self::submissionMailer($mailer, $fieldValueMapper, $translationInterface, 'noreply@example.com', 'No Reply', new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), $this->createStub(\Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface::class));
 
-        $wizard = $this->createStub(WizardFormInterface::class);
+        $wizard = $this->createStub(FormInterface::class);
 
         $wizard->method('getMailSettings')->willReturn(new MailSettings()
             ->withMailBranding(new MailBranding())
@@ -52,7 +52,7 @@ final class SubmissionMailerAdminMailTest extends TestCase
         $wizard->method('getSteps')->willReturn([]);
         $wizard->method('getTitle')->willReturn('Test Wizard');
 
-        $submission = $this->createStub(WizardSubmissionInterface::class);
+        $submission = $this->createStub(SubmissionInterface::class);
         $submission->method('getData')->willReturn([]);
 
         $notifier->sendSubmissionMails($wizard, $submission);

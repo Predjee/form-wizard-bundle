@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Notification\Application\Mail\Branding;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailLogoUrlResolverInterface;
 
 /**
@@ -95,7 +95,7 @@ final readonly class MailBrandingResolver
     /**
      * @param string|null $origin scheme and host the mail links to, e.g. "https://example.com"; needed for relative logo URLs
      */
-    public function resolve(WizardFormInterface $form, ?string $origin, string $locale): ResolvedMailBranding
+    public function resolve(FormInterface $form, ?string $origin, string $locale): ResolvedMailBranding
     {
         $own = $form->getMailSettings()->getMailBranding();
         $configColor = new MailBranding($this->brandColor)->brandColor ?? self::DEFAULT_COLOR;

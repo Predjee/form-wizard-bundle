@@ -5,7 +5,7 @@
     {% endif %}
 {% endfor %}
 
-<div class="{{ yw_class('fields') }}" role="group">
+<div class="{{ hive_class('fields') }}" role="group">
     {% for field in stepGroup ?? form %}
         {% if field.vars.name not in ['navigator', '_token'] %}
             {{ form_row(field) }}

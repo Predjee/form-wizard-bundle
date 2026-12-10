@@ -13,25 +13,25 @@ use Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface;
 use Yiggle\Hive\Submission\Application\Completion\DirectCompletionGate;
 use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportSourceInterface;
-use Yiggle\Hive\Submission\Application\Provider\WizardFormProviderInterface;
+use Yiggle\Hive\Submission\Application\Provider\FormProviderInterface;
 use Yiggle\Hive\Submission\Application\Receipt\NoStoredReceipts;
 use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Application\Security\CaptchaVerifierInterface;
 use Yiggle\Hive\Submission\Domain\Repository\ReservationRepositoryInterface;
 use Yiggle\Hive\Submission\Infrastructure\Captcha\TurnstileCaptchaVerifier;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineWizardFormProvider;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineFormProvider;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
 use Yiggle\Hive\Submission\Infrastructure\Export\XlsxExportWriter;
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\RetentionTasks;
 use Yiggle\Hive\Submission\Infrastructure\Security\ReturnUrlService;
 use Yiggle\Hive\Submission\Infrastructure\Sulu\Activity\SuluSubmissionActivityLog;
-use Yiggle\Hive\Submission\UserInterface\Controller\Website\WizardContentController;
-use Yiggle\Hive\Submission\UserInterface\HttpCache\WizardPageCacheLifetime;
+use Yiggle\Hive\Submission\UserInterface\Controller\Website\FormContentController;
+use Yiggle\Hive\Submission\UserInterface\HttpCache\FormPageCacheLifetime;
 use Yiggle\Hive\Submission\UserInterface\Preview\PreviewPageResolverInterface;
 use Yiggle\Hive\Submission\UserInterface\Preview\SuluPreviewPageResolver;
-use Yiggle\Hive\Submission\UserInterface\Twig\Component\FormWizard;
+use Yiggle\Hive\Submission\UserInterface\Twig\Component\HiveForm;
 
 /*
  * Submission context: running a wizard, completion, capacity, retention, spam protection and the website theme.
@@ -84,17 +84,17 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             __DIR__ . '/../../src/Submission/Infrastructure/Scheduler/',
             __DIR__ . '/../../src/Submission/Infrastructure/Sulu/',
             __DIR__ . '/../../src/Submission/UserInterface/Controller/Admin/',
-            __DIR__ . '/../../src/Submission/UserInterface/Controller/Website/WizardContentController.php',
-            __DIR__ . '/../../src/Submission/UserInterface/FieldType/AbstractWizardFieldTypeHandler.php',
+            __DIR__ . '/../../src/Submission/UserInterface/Controller/Website/FormContentController.php',
+            __DIR__ . '/../../src/Submission/UserInterface/FieldType/AbstractFieldTypeHandler.php',
             __DIR__ . '/../../src/Submission/UserInterface/HttpCache/',
             __DIR__ . '/../../src/Submission/UserInterface/Preview/SuluPreviewPageResolver.php',
             __DIR__ . '/../../src/Submission/UserInterface/Twig/Component/',
         ]);
 
-    $services->alias(WizardFormProviderInterface::class, DoctrineWizardFormProvider::class)->public();
-    $services->alias(SubmissionAdminQueryInterface::class, WizardSubmissionRepository::class);
-    $services->alias(SubmissionExportSourceInterface::class, WizardSubmissionRepository::class);
-    $services->alias(SubmissionAnswerSourceInterface::class, WizardSubmissionRepository::class);
+    $services->alias(FormProviderInterface::class, DoctrineFormProvider::class)->public();
+    $services->alias(SubmissionAdminQueryInterface::class, SubmissionRepository::class);
+    $services->alias(SubmissionExportSourceInterface::class, SubmissionRepository::class);
+    $services->alias(SubmissionAnswerSourceInterface::class, SubmissionRepository::class);
     $services->alias(SpreadsheetExportWriterInterface::class, XlsxExportWriter::class);
     $services->alias(ReservationRepositoryInterface::class, ReservationRepository::class);
 
@@ -119,12 +119,12 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         );
         $services->alias(SubmissionActivityLogInterface::class, SuluSubmissionActivityLog::class);
 
-        $services->set(WizardPageCacheLifetime::class)
+        $services->set(FormPageCacheLifetime::class)
             ->arg('$lifetimes', service('sulu_http_cache.cache_lifetime.request_store')->nullOnInvalid())
             ->arg('$capacity', service(CapacityService::class)->nullOnInvalid())
             ->arg('$reservationMinutes', param('yiggle_hive.capacity.reservation_minutes'));
 
-        $services->set(WizardContentController::class)
+        $services->set(FormContentController::class)
             ->public()
             ->tag('controller.service_arguments');
 
@@ -133,7 +133,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     }
 
     if (class_exists(\Symfony\UX\TwigComponent\Attribute\AsTwigComponent::class)) {
-        $container->services()->set(FormWizard::class)->autoconfigure();
+        $container->services()->set(HiveForm::class)->autoconfigure();
     }
 
     if (interface_exists(\Symfony\Component\Scheduler\ScheduleProviderInterface::class)) {

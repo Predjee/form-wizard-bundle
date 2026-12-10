@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Form\Infrastructure\Doctrine;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Form\Application\Admin\StepFieldRemoverInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
  * @internal
@@ -18,7 +18,7 @@ final readonly class DoctrineStepFieldRemover implements StepFieldRemoverInterfa
     ) {
     }
 
-    public function remove(WizardStepField $stepField): void
+    public function remove(StepField $stepField): void
     {
         $this->entityManager->remove($stepField);
     }

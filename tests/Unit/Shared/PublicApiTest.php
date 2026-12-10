@@ -121,7 +121,7 @@ final class PublicApiTest extends TestCase
     }
 
     /**
-     * The names from before the rename to Yiggle Hive live in one alias file, so removing them in 2.0 is one deletion.
+     * The names from before the rename to Yiggle Hive live in one alias file, so removing them in 1.0 is one deletion.
      */
     public function testOldNamesAppearOnlyInTheAliasFile(): void
     {

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Application\Capacity;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\FormCapacities;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 
@@ -33,12 +33,12 @@ final readonly class CapacityService
     ) {
     }
 
-    public function hasLimits(WizardFormInterface $form): bool
+    public function hasLimits(FormInterface $form): bool
     {
         return $form->getAvailabilitySettings()->getOpenUntil() !== null || $this->limitsPlaces($form);
     }
 
-    public function limitsPlaces(WizardFormInterface $form): bool
+    public function limitsPlaces(FormInterface $form): bool
     {
         $capacities = FormCapacities::of($form);
 
@@ -48,7 +48,7 @@ final readonly class CapacityService
     /**
      * Why the form cannot be filled in right now, or null when it can.
      */
-    public function unavailability(WizardFormInterface $form, ?string $excludeSubmission = null): ?string
+    public function unavailability(FormInterface $form, ?string $excludeSubmission = null): ?string
     {
         $openUntil = $form->getAvailabilitySettings()->getOpenUntil();
         if ($openUntil !== null && $openUntil < $this->clock->now()) {
@@ -66,7 +66,7 @@ final readonly class CapacityService
     /**
      * @return array{taken: int, max: int|null}
      */
-    public function places(WizardFormInterface $form): array
+    public function places(FormInterface $form): array
     {
         return [
             'taken' => $this->counter->countTaken($form->getUuid(), $this->reservedSince()),
@@ -79,7 +79,7 @@ final readonly class CapacityService
      *
      * @return array<string, array<string, list<string>>>
      */
-    public function fullOptions(WizardFormInterface $form, ?string $excludeSubmission = null): array
+    public function fullOptions(FormInterface $form, ?string $excludeSubmission = null): array
     {
         $capacities = FormCapacities::of($form);
         if (! $capacities->hasOptionPlaces()) {
@@ -103,7 +103,7 @@ final readonly class CapacityService
      * @param array<string, mixed> $answers
      * @throws CapacityExceeded
      */
-    public function assertAvailable(WizardFormInterface $form, array $answers, ?string $excludeSubmission = null): void
+    public function assertAvailable(FormInterface $form, array $answers, ?string $excludeSubmission = null): void
     {
         $reason = $this->unavailability($form, $excludeSubmission);
         if ($reason !== null) {
@@ -134,7 +134,7 @@ final readonly class CapacityService
      * @param array<string, mixed> $answers
      * @return list<ItemReference>
      */
-    public function items(WizardFormInterface $form, array $answers): array
+    public function items(FormInterface $form, array $answers): array
     {
         $items = [];
         if ($form->getAvailabilitySettings()->getMaxRegistrations() !== null) {
@@ -156,7 +156,7 @@ final readonly class CapacityService
     /**
      * Places left of one of the form's own items, or null when it has no limit.
      */
-    public function left(WizardFormInterface $form, ItemReference $item, ?string $excludeSubmission = null): ?int
+    public function left(FormInterface $form, ItemReference $item, ?string $excludeSubmission = null): ?int
     {
         if ($item->equals(ItemReference::form($form->getUuid()))) {
             $max = $form->getAvailabilitySettings()->getMaxRegistrations();
@@ -181,7 +181,7 @@ final readonly class CapacityService
      *
      * @return array<string, array{item: ItemReference, capacity: int, taken: int}>
      */
-    public function optionPlaces(WizardFormInterface $form): array
+    public function optionPlaces(FormInterface $form): array
     {
         $capacities = FormCapacities::of($form);
         if (! $capacities->hasOptionPlaces()) {
@@ -216,7 +216,7 @@ final readonly class CapacityService
      * @return T
      * @throws CapacityExceeded
      */
-    public function guard(WizardFormInterface $form, array $answers, callable $operation, ?string $excludeSubmission = null): mixed
+    public function guard(FormInterface $form, array $answers, callable $operation, ?string $excludeSubmission = null): mixed
     {
         if (! $this->hasLimits($form)) {
             return $operation();
@@ -234,7 +234,7 @@ final readonly class CapacityService
      *
      * @return array<string, array<string, array<string, int>>>
      */
-    private function taken(WizardFormInterface $form, FormCapacities $capacities, ?string $excludeSubmission = null): array
+    private function taken(FormInterface $form, FormCapacities $capacities, ?string $excludeSubmission = null): array
     {
         return $capacities->count($this->counter->takenAnswers($form->getUuid(), $this->reservedSince(), $excludeSubmission));
     }

@@ -9,7 +9,7 @@ use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendStatusMailHandl
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal Puts every sent notification on the timeline of the submission detail.
@@ -23,7 +23,7 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     }
 
     #[\Override]
-    public function sections(WizardSubmissionInterface $submission, string $locale): array
+    public function sections(SubmissionInterface $submission, string $locale): array
     {
         return [];
     }
@@ -35,7 +35,7 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
     }
 
     #[\Override]
-    public function timeline(WizardSubmissionInterface $submission): array
+    public function timeline(SubmissionInterface $submission): array
     {
         $events = [];
         foreach ($this->sentMails->sentFor($submission->getUuid()) as $type => $sentAt) {
@@ -51,7 +51,7 @@ final readonly class SentMailDetailContributor implements SubmissionDetailContri
      * The confirmation and the organisation's mail are logged once handled, also when the form had nobody to send them
      * to, so the queue does not try again; only one that could have gone out is shown as sent.
      */
-    private function wentOut(WizardSubmissionInterface $submission, string $type): bool
+    private function wentOut(SubmissionInterface $submission, string $type): bool
     {
         $settings = $submission->getForm()->getMailSettings();
 

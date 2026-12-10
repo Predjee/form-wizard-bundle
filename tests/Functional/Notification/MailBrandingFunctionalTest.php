@@ -8,10 +8,10 @@ use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 use Yiggle\Hive\Form\Domain\Mail\MailBranding;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Notification\Application\Mail\Branding\ResolvedMailBranding;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Notification\TestAdminMailRecipient;
@@ -51,18 +51,18 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
     public function testTestMailSendsBothMailsToTheEditor(): void
     {
         $this->client->disableReboot();
-        $form = new WizardForm('test-mail-form');
+        $form = new Form('test-mail-form');
         $form->setTitle('Walk');
         $form->setMailSettings($form->getMailSettings()->withFromEmail('office@example.test'));
         $form->setMailSettings($form->getMailSettings()->withSubject('Registration of {{name}}'));
         $form->setMailSettings($form->getMailSettings()->withMailBranding(new MailBranding('#ff6600')));
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $form->addStep($step);
-        $field = new WizardField('name-field');
+        $field = new Field('name-field');
         $field->setName('name');
         $field->setLabel('Name');
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
         $this->em->persist($form);
         $this->em->flush();
@@ -82,7 +82,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
     public function testTestMailNeedsAnAddress(): void
     {
         $this->client->disableReboot();
-        $form = new WizardForm('test-mail-form');
+        $form = new Form('test-mail-form');
         $form->setTitle('Walk');
         $this->em->persist($form);
         $this->em->flush();
@@ -100,7 +100,7 @@ final class MailBrandingFunctionalTest extends FunctionalTestCase
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        $wizard = new WizardForm('branded');
+        $wizard = new Form('branded');
         $wizard->setTitle('Registration');
 
         return $twig->render('@YiggleHive/notification/mail/wizard_mail.' . $format . '.twig', [

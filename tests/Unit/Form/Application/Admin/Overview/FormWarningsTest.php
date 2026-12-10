@@ -8,11 +8,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Form\Application\Admin\Overview\FormWarnings;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
-use Yiggle\Hive\Form\Application\Validation\WizardDefinitionValidator;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Application\Validation\FormDefinitionValidator;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
 
 final class FormWarningsTest extends TestCase
 {
@@ -25,7 +25,7 @@ final class FormWarningsTest extends TestCase
             'type' => 'to',
             'email' => 'office@example.com',
         ]]));
-        $form->addStep(new WizardStep('step'));
+        $form->addStep(new Step('step'));
 
         self::assertSame([self::PREFIX . 'step_problems'], $this->keys($form));
     }
@@ -52,8 +52,8 @@ final class FormWarningsTest extends TestCase
     {
         $form = $this->form();
         $form->setMailSettings($form->getMailSettings()->withDisableAdminMails(true));
-        $form->addStep(new WizardStep('one'));
-        $form->addStep(new WizardStep('two'));
+        $form->addStep(new Step('one'));
+        $form->addStep(new Step('two'));
 
         $warnings = $this->warnings($form);
 
@@ -72,9 +72,9 @@ final class FormWarningsTest extends TestCase
         self::assertNotContains(self::PREFIX . 'closed', $this->keys($form));
     }
 
-    private function form(): WizardForm
+    private function form(): Form
     {
-        $form = new WizardForm('Overview');
+        $form = new Form('Overview');
         $form->setPublished(true);
 
         return $form;
@@ -83,7 +83,7 @@ final class FormWarningsTest extends TestCase
     /**
      * @return list<string>
      */
-    private function keys(WizardForm $form): array
+    private function keys(Form $form): array
     {
         return array_map(static fn (OverviewWarning $warning): string => $warning->key, $this->warnings($form));
     }
@@ -91,9 +91,9 @@ final class FormWarningsTest extends TestCase
     /**
      * @return list<OverviewWarning>
      */
-    private function warnings(WizardForm $form): array
+    private function warnings(Form $form): array
     {
-        $validator = new WizardDefinitionValidator($this->createStub(WizardFieldTypeRegistryInterface::class));
+        $validator = new FormDefinitionValidator($this->createStub(FieldTypeRegistryInterface::class));
 
         return new FormWarnings($validator, new MockClock('2026-06-01 12:00:00'))->warnings($form);
     }

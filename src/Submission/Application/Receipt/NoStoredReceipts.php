@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Receipt;
 
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Core default: forms without commerce have no prices to keep.
@@ -15,12 +15,12 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 final readonly class NoStoredReceipts implements StoredReceiptsInterface
 {
     #[\Override]
-    public function store(WizardSubmissionInterface $submission, WizardReceiptInterface $receipt): void
+    public function store(SubmissionInterface $submission, ReceiptInterface $receipt): void
     {
     }
 
     #[\Override]
-    public function find(WizardSubmissionInterface $submission): ?WizardReceiptInterface
+    public function find(SubmissionInterface $submission): ?ReceiptInterface
     {
         return null;
     }

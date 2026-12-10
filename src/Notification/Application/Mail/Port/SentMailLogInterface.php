@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Notification\Application\Mail\Port;
 
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Keeps each notification type to a single delivery per submission, also across workers.
@@ -20,15 +20,15 @@ interface SentMailLogInterface
     /**
      * Reserves the notification; returns false when it was sent or another worker holds a recent claim.
      */
-    public function claim(WizardSubmissionInterface $submission, string $type): bool;
+    public function claim(SubmissionInterface $submission, string $type): bool;
 
     /**
      * Records that the claimed notification went out.
      */
-    public function markSent(WizardSubmissionInterface $submission, string $type): void;
+    public function markSent(SubmissionInterface $submission, string $type): void;
 
     /**
      * Frees a reservation after sending failed or there was nothing to send, so a retry can send it.
      */
-    public function release(WizardSubmissionInterface $submission, string $type): void;
+    public function release(SubmissionInterface $submission, string $type): void;
 }

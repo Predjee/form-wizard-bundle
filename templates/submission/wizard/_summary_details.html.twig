@@ -12,12 +12,12 @@
     {% set receiptGroups = receiptGroups|merge({ (gk): { title: group.title, items: items } }) %}
 {% endfor %}
 
-<div class="{{ yw_class('summary_body') }}">
+<div class="{{ hive_class('summary_body') }}">
     {% if ungrouped|length > 0 %}
-        <section class="{{ yw_class('summary_section') }}">
-            <dl class="{{ yw_class('summary_list') }}">
+        <section class="{{ hive_class('summary_section') }}">
+            <dl class="{{ hive_class('summary_list') }}">
                 {% for line in ungrouped %}
-                    <div class="{{ yw_class('summary_row') }}">
+                    <div class="{{ hive_class('summary_row') }}">
                         <dt>{{ line.label ?? '-' }}</dt>
                         <dd>{{ (line.amountCents / 100)|format_currency(receipt.currency|default('EUR')) }}</dd>
                     </div>
@@ -27,17 +27,17 @@
     {% endif %}
 
     {% for gk, group in receiptGroups %}
-        <section class="{{ yw_class('summary_section') }}">
-            <{{ yw_heading(2) }} class="{{ yw_class('summary_title') }}">{{ group.title }}</{{ yw_heading(2) }}>
+        <section class="{{ hive_class('summary_section') }}">
+            <{{ hive_heading(2) }} class="{{ hive_class('summary_title') }}">{{ group.title }}</{{ hive_heading(2) }}>
             {% for itemTitle, lines in group.items %}
-                <div class="{{ yw_class('summary_item') }}">
-                    <{{ yw_heading(3) }} class="{{ yw_class('summary_item_title') }}">{{ itemTitle }}</{{ yw_heading(3) }}>
-                    <div class="{{ yw_class('summary_item_details') }}">
+                <div class="{{ hive_class('summary_item') }}">
+                    <{{ hive_heading(3) }} class="{{ hive_class('summary_item_title') }}">{{ itemTitle }}</{{ hive_heading(3) }}>
+                    <div class="{{ hive_class('summary_item_details') }}">
                         {% for line in lines %}
-                            <span class="{{ yw_class('summary_badge') }}">
+                            <span class="{{ hive_class('summary_badge') }}">
                                  {{ line.label ?? line.name }}
                                 {% if line.amountCents > 0 %}
-                                    <span class="{{ yw_class('summary_price') }}">(+{{ (line.amountCents / 100)|format_currency(receipt.currency|default('EUR')) }})</span>
+                                    <span class="{{ hive_class('summary_price') }}">(+{{ (line.amountCents / 100)|format_currency(receipt.currency|default('EUR')) }})</span>
                                 {% endif %}
                             </span>
                         {% endfor %}

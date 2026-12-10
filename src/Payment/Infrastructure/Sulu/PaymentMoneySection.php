@@ -8,8 +8,8 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Ordering\Application\Order\OrderReceipt;
 use Yiggle\Hive\Ordering\Application\Refund\OrderRefunds;
 use Yiggle\Hive\Ordering\Application\Refund\RefundableLines;
@@ -106,7 +106,7 @@ final readonly class PaymentMoneySection
      *
      * @return array{list<array{label: string, quantity: int, unitPrice: string|null, amount: string, refunded: string|null}>, list<array{label: string, amount: string}>}
      */
-    private function lines(WizardReceiptInterface $receipt, array $rows, array $positions, \Closure $format, string $locale): array
+    private function lines(ReceiptInterface $receipt, array $rows, array $positions, \Closure $format, string $locale): array
     {
         $lines = [];
         $discounts = [];

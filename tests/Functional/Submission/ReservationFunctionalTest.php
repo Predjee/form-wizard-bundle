@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Model\ReservationState;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
-use Yiggle\Hive\Tests\Support\Submission\WebsiteWizardWalker;
+use Yiggle\Hive\Tests\Support\Submission\WebsiteFlowWalker;
 
 /**
  * A submission placed on the website holds its places, and the form builder shows how full each option is.
@@ -30,7 +30,7 @@ final class ReservationFunctionalTest extends FunctionalTestCase
     {
         $this->persistForm();
 
-        new WebsiteWizardWalker($this->client)->complete('places-form', [
+        new WebsiteFlowWalker($this->client)->complete('places-form', [
             'step' => [
                 'size' => 'L',
             ],
@@ -46,7 +46,7 @@ final class ReservationFunctionalTest extends FunctionalTestCase
     public function testTheBuilderShowsTheTakenPlacesPerOption(): void
     {
         $this->persistForm();
-        new WebsiteWizardWalker($this->client)->complete('places-form', [
+        new WebsiteFlowWalker($this->client)->complete('places-form', [
             'step' => [
                 'size' => 'L',
             ],
@@ -69,13 +69,13 @@ final class ReservationFunctionalTest extends FunctionalTestCase
 
     private function persistForm(): void
     {
-        $form = new WizardForm('places-form');
+        $form = new Form('places-form');
         $form->setTitle('Workshop');
         $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));
-        $step = new WizardStep('step');
+        $step = new Step('step');
         $step->setTitle('Size');
         $form->addStep($step);
-        $field = new WizardField('size');
+        $field = new Field('size');
         $field->setName('size');
         $field->setLabel('Size');
         $field->setType('choice_with_price');
@@ -90,7 +90,7 @@ final class ReservationFunctionalTest extends FunctionalTestCase
                 'value' => 'S',
             ]],
         ]);
-        $step->addStepField(new WizardStepField($step, $field, 'size-field'));
+        $step->addStepField(new StepField($step, $field, 'size-field'));
         $this->em->persist($form);
         $this->em->flush();
     }

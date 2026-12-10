@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application;
 
 use Yiggle\Hive\Form\Application\Publishing\PublishBlockerInterface;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 
 /**
@@ -24,7 +24,7 @@ final readonly class OnlinePaymentPublishBlocker implements PublishBlockerInterf
     }
 
     #[\Override]
-    public function blocks(WizardFormInterface $form, bool $goingOnline): ?InvalidWizardDefinition
+    public function blocks(FormInterface $form, bool $goingOnline): ?InvalidFormDefinition
     {
         if (! $this->charges->collectsOnline($form)) {
             return null;
@@ -35,7 +35,7 @@ final readonly class OnlinePaymentPublishBlocker implements PublishBlockerInterf
         }
 
         return $goingOnline
-            ? InvalidWizardDefinition::forSetting('status', 'yiggle_hive.form.status_needs_payment')
-            : InvalidWizardDefinition::forSetting('paymentProvider', 'yiggle_hive.commerce.payment.online_needs_provider');
+            ? InvalidFormDefinition::forSetting('status', 'yiggle_hive.form.status_needs_payment')
+            : InvalidFormDefinition::forSetting('paymentProvider', 'yiggle_hive.commerce.payment.online_needs_provider');
     }
 }

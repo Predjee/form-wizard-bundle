@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Payment\Application\Admin;
 
 use Yiggle\Hive\Payment\Application\Export\LatestPaymentStatusesInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumnInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The state of the latest payment per submission; the admin renders it as a status badge.
@@ -26,7 +26,7 @@ final readonly class PaymentStatusSubmissionListColumn implements SubmissionList
         if ($submissions === []) {
             return [];
         }
-        $uuids = array_map(static fn (WizardSubmissionInterface $submission): string => $submission->getUuid(), $submissions);
+        $uuids = array_map(static fn (SubmissionInterface $submission): string => $submission->getUuid(), $submissions);
         $statuses = $this->payments->latestStatusesOf($uuids);
 
         $columns = [];

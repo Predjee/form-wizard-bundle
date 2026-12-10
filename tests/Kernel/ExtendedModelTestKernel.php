@@ -8,8 +8,8 @@ use Symfony\Component\Config\Loader\LoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Tests\Fixtures\Extension\CostCenterSection;
-use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedWizardForm;
-use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedWizardSubmission;
+use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedForm;
+use Yiggle\Hive\Tests\Fixtures\Extension\Entity\ExtendedSubmission;
 
 /**
  * Configures host entities that extend both aggregate roots, the way a host application does.
@@ -30,10 +30,10 @@ final class ExtendedModelTestKernel extends MinimalTestKernel
         $container->loadFromExtension('yiggle_hive', [
             'objects' => [
                 'form' => [
-                    'model' => ExtendedWizardForm::class,
+                    'model' => ExtendedForm::class,
                 ],
                 'submission' => [
-                    'model' => ExtendedWizardSubmission::class,
+                    'model' => ExtendedSubmission::class,
                 ],
             ],
         ]);

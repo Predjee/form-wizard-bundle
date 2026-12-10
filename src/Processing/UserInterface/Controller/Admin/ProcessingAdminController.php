@@ -23,8 +23,8 @@ use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
 use Yiggle\Hive\Processing\Application\Queue\FailedMessage;
 use Yiggle\Hive\Processing\Application\Queue\MessageQueueInterface;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Technical view on the background processing: queue, consumer, failed messages and confirmations that never went out.
@@ -43,7 +43,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
         private readonly ProcessingOverviewBuilder $overview,
         private readonly MessageQueueInterface $queue,
         private readonly ProcessingQueryInterface $processing,
-        private readonly WizardSubmissionRepositoryInterface $submissions,
+        private readonly SubmissionRepositoryInterface $submissions,
         private readonly TranslatorInterface $translator,
         private readonly ProcessingActivityLogInterface $activity,
         private readonly ClockInterface $clock = new NativeClock(),
@@ -114,7 +114,7 @@ final class ProcessingAdminController extends AbstractController implements Secu
 
         return $this->collection(
             ProcessingAdminKeys::RESOURCE_KEY_UNCONFIRMED,
-            array_map(fn (WizardSubmissionInterface $submission): array => [
+            array_map(fn (SubmissionInterface $submission): array => [
                 'id' => $submission->getUuid(),
                 'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
                 'form' => $submission->getForm()->getTitle(),

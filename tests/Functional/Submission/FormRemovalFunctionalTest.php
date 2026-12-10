@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use League\Flysystem\FilesystemOperator;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -26,24 +26,24 @@ final class FormRemovalFunctionalTest extends FunctionalTestCase
         $this->writeUpload('gone-1');
         $this->writeUpload('stays');
 
-        $forms = self::getContainer()->get(WizardFormRepositoryInterface::class);
-        self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
+        $forms = self::getContainer()->get(FormRepositoryInterface::class);
+        self::assertInstanceOf(FormRepositoryInterface::class, $forms);
         $forms->remove($removed);
         $this->em->flush();
         $this->em->clear();
 
-        self::assertNull($this->em->find(WizardForm::class, 'removed'));
+        self::assertNull($this->em->find(Form::class, 'removed'));
         self::assertSame(['stays'], array_map(
-            static fn (WizardSubmission $submission): string => $submission->getUuid(),
-            $this->em->getRepository(WizardSubmission::class)->findAll(),
+            static fn (Submission $submission): string => $submission->getUuid(),
+            $this->em->getRepository(Submission::class)->findAll(),
         ));
         self::assertFalse($this->filesystem()->fileExists('submissions/gone-1/file'));
         self::assertTrue($this->filesystem()->fileExists('submissions/stays/file'));
     }
 
-    private function persistForm(string $uuid): WizardForm
+    private function persistForm(string $uuid): Form
     {
-        $form = new WizardForm($uuid);
+        $form = new Form($uuid);
         $form->setTitle('Form ' . $uuid);
         $this->em->persist($form);
         $this->em->flush();
@@ -51,9 +51,9 @@ final class FormRemovalFunctionalTest extends FunctionalTestCase
         return $form;
     }
 
-    private function persistSubmission(WizardForm $form, string $uuid): void
+    private function persistSubmission(Form $form, string $uuid): void
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setStatus(SubmissionStatus::Completed);
         $this->em->persist($submission);

@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
@@ -22,7 +22,7 @@ use Yiggle\Hive\Payment\Infrastructure\Mollie\MollieProvider;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 
 final class MollieProviderTest extends TestCase
 {
@@ -112,7 +112,7 @@ final class MollieProviderTest extends TestCase
         $urlGenerator->method('generate')->willReturn('http://localhost/wizard/webhook/mollie');
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('error')->with(self::stringContains('webhook_url_base'));
-        $submission = new WizardSubmission('localhost');
+        $submission = new Submission('localhost');
         $submission->setTotalAmountCents(1000);
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'mollie');
 
@@ -136,8 +136,8 @@ final class MollieProviderTest extends TestCase
         $logger->expects(self::once())->method('error')->with('Mollie refused to start a payment.', self::callback(
             static fn (array $context): bool => $context['exception'] === $failure && $context['submission'] === 'refused',
         ));
-        $form = new WizardForm('form');
-        $submission = new WizardSubmission('refused');
+        $form = new Form('form');
+        $submission = new Submission('refused');
         $submission->setForm($form);
         $submission->setReturnUrl('https://shop.example/form');
 
@@ -202,7 +202,7 @@ final class MollieProviderTest extends TestCase
 
     private function paidPayment(): SubmissionPayment
     {
-        return new SubmissionPayment(new WizardSubmission('paid'), 2800, 'EUR', 'mollie')->setProviderReference('tr_paid');
+        return new SubmissionPayment(new Submission('paid'), 2800, 'EUR', 'mollie')->setProviderReference('tr_paid');
     }
 
     private function provider(MollieApiClient $client): MollieProvider

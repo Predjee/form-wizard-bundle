@@ -10,9 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\UX\Turbo\TurboStreamResponse;
 use Yiggle\Hive\Discount\UserInterface\DiscountCodeCheck;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Receipt\ReceiptResolver;
-use Yiggle\Hive\Submission\UserInterface\Flow\WizardPrefill;
+use Yiggle\Hive\Submission\UserInterface\Flow\FlowPrefill;
 use Yiggle\Hive\Submission\UserInterface\Preview\FormPreviewAccess;
 use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 
@@ -23,9 +23,9 @@ use Yiggle\Hive\Submission\UserInterface\Security\SpamGuard;
 final class ReceiptPreviewController extends AbstractController
 {
     public function __construct(
-        private readonly WizardFormRepositoryInterface $wizardFormRepository,
+        private readonly FormRepositoryInterface $wizardFormRepository,
         private readonly ReceiptResolver $receiptResolver,
-        private readonly WizardPrefill $prefill,
+        private readonly FlowPrefill $prefill,
         private readonly DiscountCodeCheck $discountCodes,
         private readonly FormPreviewAccess $previewAccess,
         private readonly ?SpamGuard $spamGuard = null,

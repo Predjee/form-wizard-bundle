@@ -9,8 +9,8 @@ use Doctrine\ORM\QueryBuilder;
 use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendStatusMailHandler;
 use Yiggle\Hive\Notification\Domain\Model\SentMail;
 use Yiggle\Hive\Processing\Application\Query\ProcessingQueryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal
@@ -25,7 +25,7 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     #[\Override]
     public function findUnconfirmed(array $mailTypes, \DateTimeImmutable $before, int $limit): array
     {
-        /** @var list<WizardSubmissionInterface> $items */
+        /** @var list<SubmissionInterface> $items */
         $items = $this->unconfirmed($mailTypes, $before)
             ->orderBy('s.createdAt', 'ASC')
             ->setMaxResults($limit)
@@ -50,7 +50,7 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
         /** @var list<array{status: SubmissionStatus|string, count: int|string}> $rows */
         $rows = $this->entityManager->createQueryBuilder()
             ->select('s.status AS status', 'COUNT(s.uuid) AS count')
-            ->from(WizardSubmissionInterface::class, 's')
+            ->from(SubmissionInterface::class, 's')
             ->andWhere('s.createdAt >= :since')
             ->setParameter('since', $since)
             ->groupBy('s.status')
@@ -97,7 +97,7 @@ final readonly class DoctrineProcessingQuery implements ProcessingQueryInterface
     {
         $builder = $this->entityManager->createQueryBuilder()
             ->select('s')
-            ->from(WizardSubmissionInterface::class, 's')
+            ->from(SubmissionInterface::class, 's')
             ->andWhere('s.status = :completed')
             ->andWhere('s.createdAt < :before')
             ->setParameter('completed', SubmissionStatus::Completed->value)

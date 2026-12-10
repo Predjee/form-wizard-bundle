@@ -11,7 +11,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Ordering\Domain\Model\RefundStatus;
 use Yiggle\Hive\Ordering\Domain\Repository\RefundRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * @internal
@@ -42,7 +42,7 @@ final readonly class RefundRepository implements RefundRepositoryInterface
     }
 
     #[\Override]
-    public function hasRefunded(WizardSubmissionInterface $submission): bool
+    public function hasRefunded(SubmissionInterface $submission): bool
     {
         $found = $this->em->createQueryBuilder()
             ->select('refund.id')

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
@@ -17,14 +17,14 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
     {
         $this->client->disableReboot();
 
-        $wizard = new WizardForm('wizard-repeatable-limit');
+        $wizard = new Form('wizard-repeatable-limit');
         $wizard->setTitle('Registration');
 
-        $step = new WizardStep('step-participants');
+        $step = new Step('step-participants');
         $step->setTitle('Participants');
         $wizard->addStep($step);
 
-        $field = new WizardField('field-participants');
+        $field = new Field('field-participants');
         $field->setName('participants');
         $field->setLabel('Participants');
         $field->setType('wizard_repeatable_group');
@@ -39,7 +39,7 @@ final class RepeatableGroupLimitFunctionalTest extends FunctionalTestCase
             ],
         ]);
 
-        $stepField = new WizardStepField($step, $field, 'step-field-participants');
+        $stepField = new StepField($step, $field, 'step-field-participants');
         $step->addStepField($stepField);
 
         $this->em->persist($field);

@@ -6,8 +6,8 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Mails only see the fields a visitor could see, and conditional receivers and text blocks
@@ -25,7 +25,7 @@ final readonly class MailConditions
     /**
      * @return array<string, array<string, mixed>>
      */
-    public function visibleData(WizardFormInterface $wizard, WizardSubmissionInterface $submission): array
+    public function visibleData(FormInterface $wizard, SubmissionInterface $submission): array
     {
         $data = $submission->getData();
 

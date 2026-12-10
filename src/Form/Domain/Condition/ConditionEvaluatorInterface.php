@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Domain\Condition;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * @api
@@ -20,7 +20,7 @@ interface ConditionEvaluatorInterface
     /**
      * @param array<string, array<string, mixed>> $submittedData
      */
-    public function visibleFields(WizardFormInterface $wizard, array $submittedData): VisibilityMap;
+    public function visibleFields(FormInterface $wizard, array $submittedData): VisibilityMap;
 
     /**
      * Visibility of the fields in one repeatable group row; rules may use `ConditionFieldReference::CURRENT_ROW`.

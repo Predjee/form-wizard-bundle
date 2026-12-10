@@ -1,5 +1,5 @@
 // Problems of the visual builder's `steps` value that the editor can fix before saving. Plain functions,
-// so node tests cover them. They only warn: the server stays the authority (WizardDefinitionValidator for the same
+// so node tests cover them. They only warn: the server stays the authority (FormDefinitionValidator for the same
 // checks, FormStructureSynchronizer for what cannot be stored).
 import { sourceKey } from '../conditionSources.js';
 import { conditionStatuses } from './conditionStatus.js';

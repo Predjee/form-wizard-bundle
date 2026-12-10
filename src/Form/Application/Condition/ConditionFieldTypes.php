@@ -10,9 +10,9 @@ use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
  * Per field type: the condition operators it supports and the kind of value a rule compares against
@@ -23,7 +23,7 @@ use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 final readonly class ConditionFieldTypes
 {
     public function __construct(
-        private WizardFieldTypeRegistryInterface $registry,
+        private FieldTypeRegistryInterface $registry,
     ) {
     }
 
@@ -69,7 +69,7 @@ final readonly class ConditionFieldTypes
         ], $handler->getFixedOptionValues());
     }
 
-    private function valueKind(string $key, WizardFieldTypeHandlerInterface $handler): string
+    private function valueKind(string $key, FieldTypeHandlerInterface $handler): string
     {
         $symfonyType = $handler->getSymfonyType();
 

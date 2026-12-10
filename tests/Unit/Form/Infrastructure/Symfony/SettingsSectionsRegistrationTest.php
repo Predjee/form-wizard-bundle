@@ -18,12 +18,12 @@ use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountSeriesCodeForm;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountSeriesCodesList;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Metadata\DiscountsList;
 use Yiggle\Hive\Discount\Infrastructure\Sulu\Settings\DiscountCodesSection;
+use Yiggle\Hive\Form\Application\Admin\FormListColumnInterface;
 use Yiggle\Hive\Form\Application\Admin\FormStatusListColumn;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminFormInterface;
 use Yiggle\Hive\Form\Application\Admin\Metadata\AdminListInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSummaryInterface;
-use Yiggle\Hive\Form\Application\Admin\WizardFormListColumnInterface;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminFormMetadataLoader;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\AdminLists;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormAddForm;
@@ -132,7 +132,7 @@ final class SettingsSectionsRegistrationTest extends TestCase
     {
         self::assertSame(
             self::sorted([FormStatusListColumn::class, PlacesFormListColumn::class]),
-            self::sorted(array_keys($this->hostContainer(false)->findTaggedServiceIds(WizardFormListColumnInterface::TAG))),
+            self::sorted(array_keys($this->hostContainer(false)->findTaggedServiceIds(FormListColumnInterface::TAG))),
         );
     }
 

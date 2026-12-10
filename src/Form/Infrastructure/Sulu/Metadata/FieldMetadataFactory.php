@@ -15,10 +15,10 @@ use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
 /**
  * @phpstan-type SuluParam array{name: string, type?: string, value?: mixed}
@@ -46,7 +46,7 @@ final readonly class FieldMetadataFactory
     private FieldSettingsMetadata $settings;
 
     public function __construct(
-        private WizardFieldTypeRegistryInterface $registry,
+        private FieldTypeRegistryInterface $registry,
         private TranslatorInterface $translator,
         private ConditionFieldMetadataFactory $conditionFields,
         private CommerceFeature $commerce,
@@ -56,7 +56,7 @@ final readonly class FieldMetadataFactory
         $this->settings = new FieldSettingsMetadata($translator, $taxRates);
     }
 
-    public function createFromHandler(string $key, WizardFieldTypeHandlerInterface $handler, string $locale, bool $prefillable = true): FormMetadata
+    public function createFromHandler(string $key, FieldTypeHandlerInterface $handler, string $locale, bool $prefillable = true): FormMetadata
     {
         $fieldType = new FormMetadata();
         $fieldType->setKey($key);

@@ -7,11 +7,11 @@ namespace Yiggle\Hive\Tests\Unit\Submission\UserInterface\Controller\Admin;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Submission\UserInterface\Controller\Admin\SubmissionFileDownloadController;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 use Yiggle\Hive\Upload\Domain\Model\FileReference;
 
 final class SubmissionFileDownloadControllerTest extends TestCase
@@ -37,16 +37,16 @@ final class SubmissionFileDownloadControllerTest extends TestCase
 
     private function controller(FileReference $file): SubmissionFileDownloadController
     {
-        $submission = new WizardSubmission('sub-1');
-        $submission->setForm(new WizardForm('form-1'));
+        $submission = new Submission('sub-1');
+        $submission->setForm(new Form('form-1'));
         $submission->setData([
             'step' => [
                 'upload' => [$file->toArray()],
             ],
         ]);
-        $submissions = $this->createStub(WizardSubmissionRepositoryInterface::class);
+        $submissions = $this->createStub(SubmissionRepositoryInterface::class);
         $submissions->method('findByUuid')->willReturn($submission);
-        $storage = $this->createStub(WizardFileStorageInterface::class);
+        $storage = $this->createStub(FileStorageInterface::class);
         $storage->method('readStream')->willReturnCallback(static fn () => fopen('php://memory', 'rb'));
 
         $formAccess = $this->createStub(FormAccessInterface::class);

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Ordering;
 
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
@@ -21,8 +21,8 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
 /**
@@ -35,22 +35,22 @@ trait PaidRefundSubmission
 
     private function paidSubmission(): void
     {
-        $form = new WizardForm('refund-wizard');
+        $form = new Form('refund-wizard');
         $form->setTitle('Workshop');
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $form->addStep($step);
-        $field = new WizardField('email-field');
+        $field = new Field('email-field');
         $field->setName('email');
         $field->setLabel('E-mail');
         $field->setType('email');
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
         $form->setMailSettings($form->getMailSettings()
             ->withFromEmail('shop@example.test')
             ->withCustomerEmailToField('email')
             ->withDisableAdminMails(true)
             ->withDisableCustomerMails(true)
             ->withStatusMail(StatusMailType::PaymentRefunded, new StatusMail(true)));
-        $submission = new WizardSubmission('refund-submission');
+        $submission = new Submission('refund-submission');
         // The links in the customer's mails point back to the site the form was filled in on.
         $submission->setReturnUrl('https://shop.example/workshop');
         $submission->setForm($form)->setStatus(SubmissionStatus::AwaitingPayment)->setData([

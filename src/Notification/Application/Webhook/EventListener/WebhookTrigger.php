@@ -6,12 +6,12 @@ namespace Yiggle\Hive\Notification\Application\Webhook\EventListener;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Messenger\MessageBusInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Notification\Application\Webhook\Message\SendWebhook;
-use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCompletedEvent;
-use Yiggle\Hive\Submission\Domain\Event\WizardSubmissionCreatedEvent;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
+use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Queues one message per webhook, so a slow or failing receiver never delays the visitor or another webhook.
@@ -26,13 +26,13 @@ final readonly class WebhookTrigger
     }
 
     #[AsEventListener]
-    public function onCreated(WizardSubmissionCreatedEvent $event): void
+    public function onCreated(SubmissionCreatedEvent $event): void
     {
         $this->queue($event->form, $event->submission, WebhookEvent::Created);
     }
 
     #[AsEventListener]
-    public function onCompleted(WizardSubmissionCompletedEvent $event): void
+    public function onCompleted(SubmissionCompletedEvent $event): void
     {
         $this->queue($event->wizard, $event->submission, WebhookEvent::Completed);
     }
@@ -42,7 +42,7 @@ final readonly class WebhookTrigger
      *
      * @param string|null $occurrence tells repeated events of one submission apart, such as the second refund
      */
-    public function queue(WizardFormInterface $form, WizardSubmissionInterface $submission, WebhookEvent $event, ?string $occurrence = null): void
+    public function queue(FormInterface $form, SubmissionInterface $submission, WebhookEvent $event, ?string $occurrence = null): void
     {
         foreach ($form->getWebhooks() as $webhook) {
             if ($webhook->listensTo($event)) {

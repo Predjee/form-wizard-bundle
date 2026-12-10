@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Notification\Application\Mail\Confirmation\ConfirmationDelivery;
 use Yiggle\Hive\Notification\Application\Mail\Port\ConfirmationMailerInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Tests\Support\Notification\InMemorySentMailLog;
 
 #[CoversClass(ConfirmationDelivery::class)]
@@ -94,8 +94,8 @@ final class ConfirmationDeliveryTest extends TestCase
         $this->sent[] = $mail;
     }
 
-    private function submission(): WizardSubmissionInterface
+    private function submission(): SubmissionInterface
     {
-        return $this->createStub(WizardSubmissionInterface::class);
+        return $this->createStub(SubmissionInterface::class);
     }
 }

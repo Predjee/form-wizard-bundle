@@ -8,9 +8,9 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Admin\FormLocaleValuesProvider;
 
 /**
@@ -78,7 +78,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
      * The title is part of every form payload and stays with the form editor's input.
      */
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
             'status' => $form->isPublished() ? self::STATUS_ONLINE : self::STATUS_DRAFT,
@@ -87,14 +87,14 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $status = $values->string('status');
         $published = $values->bool('published');
         $online = $this->published($status, $published, $form->isPublished());
         if ($online && ($status !== null || $published !== null) && ! $this->hasQuestions($form)) {
-            throw InvalidWizardDefinition::forSetting('status', 'yiggle_hive.form.status_needs_questions');
+            throw InvalidFormDefinition::forSetting('status', 'yiggle_hive.form.status_needs_questions');
         }
 
         $form->setPublished($online);
@@ -111,13 +111,13 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
             self::STATUS_ONLINE => true,
             self::STATUS_DRAFT => false,
             null => $published ?? $current,
-            default => throw new InvalidWizardDefinition(\sprintf('"%s" is not a status.', $status), property: 'status'),
+            default => throw new InvalidFormDefinition(\sprintf('"%s" is not a status.', $status), property: 'status'),
         };
     }
 
-    private function hasQuestions(WizardFormInterface $form): bool
+    private function hasQuestions(FormInterface $form): bool
     {
-        return array_any($form->getOrderedSteps(), static fn (WizardStep $step): bool => $step->getStepFields() !== []);
+        return array_any($form->getOrderedSteps(), static fn (Step $step): bool => $step->getStepFields() !== []);
     }
 
     /**
@@ -129,7 +129,7 @@ final readonly class FormGeneralSection implements FormSettingsSectionInterface
             $choice === null => $current,
             $choice === FormLocaleValuesProvider::DEFAULT, trim($choice) === '' => null,
             preg_match('/^[a-z]{2,3}(?:_[a-z0-9]{2,8})*$/i', $choice) === 1 => $choice,
-            default => throw new InvalidWizardDefinition(\sprintf('"%s" is not a language.', $choice), property: 'locale'),
+            default => throw new InvalidFormDefinition(\sprintf('"%s" is not a language.', $choice), property: 'locale'),
         };
     }
 }

@@ -10,11 +10,11 @@ use Yiggle\Hive\Discount\Application\DiscountResolver;
 use Yiggle\Hive\Discount\Domain\Model\AppliedDiscount;
 use Yiggle\Hive\Discount\Domain\Model\DiscountType;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Pricing\Application\PriceCalculator;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
@@ -71,27 +71,27 @@ final class DiscountReceiptTest extends TestCase
 
     private function calculator(): PriceCalculator
     {
-        return new PriceCalculator(new WizardFieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), new DiscountResolver(paymentSettings: $this->paymentSettings));
+        return new PriceCalculator(new FieldTypeRegistry(new ServiceLocator([])), new ConditionEvaluator(), new DiscountResolver(paymentSettings: $this->paymentSettings));
     }
 
     // € 12,10 at 21% and € 10,90 at 9% VAT, both prices including VAT.
-    private function form(): WizardForm
+    private function form(): Form
     {
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $this->paymentSettings->save($form, new PaymentSettings(discountCodesEnabled: true));
-        $step = new WizardStep('step');
+        $step = new Step('step');
         $form->addStep($step);
         foreach ([
             'standard' => ['12.10', '21'],
             'reduced' => ['10.90', '9'],
         ] as $name => [$price, $rate]) {
-            $field = new WizardField($name);
+            $field = new Field($name);
             $field->setName($name);
             $field->setType('text');
             $field->setConfig([
                 'vatRate' => $rate,
             ]);
-            $stepField = new WizardStepField($step, $field);
+            $stepField = new StepField($step, $field);
             $stepField->setBasePrice($price);
             $step->addStepField($stepField);
         }

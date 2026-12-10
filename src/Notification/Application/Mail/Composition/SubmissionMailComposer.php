@@ -7,15 +7,15 @@ namespace Yiggle\Hive\Notification\Application\Mail\Composition;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Locale\FormLocale;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Branding\MailBrandingResolver;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailTemplateRenderer;
 use Yiggle\Hive\Notification\Application\Mail\Template\MailVariableBuilder;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Application\Security\UrlOrigin;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Composes the admin, customer and status mail of a submission: sender, subject, branding,
@@ -46,7 +46,7 @@ final readonly class SubmissionMailComposer
      * @param array{subject: string, text: string}|null $statusMail replaces subject and intro of a status mail
      * @return ComposedMail|null null when there is no valid sender address
      */
-    public function compose(WizardFormInterface $wizard, WizardSubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?ComposedMail
+    public function compose(FormInterface $wizard, SubmissionInterface $submission, bool $isAdmin, ?array $statusMail = null): ?ComposedMail
     {
         $sender = $this->sender->of($wizard);
         if ($sender === null) {
@@ -94,7 +94,7 @@ final readonly class SubmissionMailComposer
      * @param array<string, list<array<string, string>>> $lists
      * @param array<string, array<string, mixed>> $visibleData
      */
-    private function introText(WizardFormInterface $wizard, ?string $mainText, array $variables, array $lists, array $visibleData, bool $mainTextOnly): string
+    private function introText(FormInterface $wizard, ?string $mainText, array $variables, array $lists, array $visibleData, bool $mainTextOnly): string
     {
         $parts = [$this->templateRenderer->render($mainText, $variables, true, $lists)];
         if (! $mainTextOnly) {
@@ -111,7 +111,7 @@ final readonly class SubmissionMailComposer
     /**
      * @return array<string, mixed>
      */
-    private function providedContext(WizardFormInterface $wizard, WizardSubmissionInterface $submission, bool $statusMail): array
+    private function providedContext(FormInterface $wizard, SubmissionInterface $submission, bool $statusMail): array
     {
         $context = [];
         foreach ($this->contextProviders as $provider) {
@@ -121,14 +121,14 @@ final readonly class SubmissionMailComposer
         return $context;
     }
 
-    private function subjectFor(WizardFormInterface $wizard, bool $isAdmin): string
+    private function subjectFor(FormInterface $wizard, bool $isAdmin): string
     {
         $customerSubject = $isAdmin ? null : $wizard->getMailSettings()->getCustomerSubject();
 
         return ($customerSubject ?: $wizard->getMailSettings()->getSubject()) ?: $wizard->getTitle();
     }
 
-    private function receiptFor(WizardFormInterface $wizard, WizardReceiptInterface $receipt, bool $isAdmin): ?WizardReceiptInterface
+    private function receiptFor(FormInterface $wizard, ReceiptInterface $receipt, bool $isAdmin): ?ReceiptInterface
     {
         $enabled = $isAdmin ? $wizard->getMailSettings()->isIncludeReceiptInAdminMail() : $wizard->getMailSettings()->isIncludeReceiptInCustomerMail();
 

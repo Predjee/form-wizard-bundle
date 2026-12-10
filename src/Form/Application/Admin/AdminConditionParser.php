@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Form\Application\Admin;
 
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
 
 /**
@@ -26,7 +26,7 @@ final readonly class AdminConditionParser
         try {
             return ConditionSet::fromArray($data);
         } catch (\InvalidArgumentException $exception) {
-            throw new InvalidWizardDefinition(sprintf('The visibility rule of "%s" is incomplete or invalid.', $owner), previous: $exception);
+            throw new InvalidFormDefinition(sprintf('The visibility rule of "%s" is incomplete or invalid.', $owner), previous: $exception);
         }
     }
 

@@ -7,13 +7,13 @@ namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityCounterInterface;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
 use Yiggle\Hive\Submission\Domain\Model\Reservation;
 use Yiggle\Hive\Submission\Domain\Model\ReservationState;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal
@@ -44,10 +44,10 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
 
     // Locking the form row serialises everyone taking a place on that form, on every database Doctrine supports.
     #[\Override]
-    public function exclusively(WizardFormInterface $form, callable $operation): mixed
+    public function exclusively(FormInterface $form, callable $operation): mixed
     {
         return $this->em->wrapInTransaction(function () use ($form, $operation): mixed {
-            $this->em->find(WizardFormInterface::class, $form->getUuid(), LockMode::PESSIMISTIC_WRITE);
+            $this->em->find(FormInterface::class, $form->getUuid(), LockMode::PESSIMISTIC_WRITE);
 
             return $operation();
         });
@@ -56,7 +56,7 @@ final readonly class DoctrineCapacityCounter implements CapacityCounterInterface
     private function taken(string $formUuid, \DateTimeImmutable $reservedSince, ?string $excludeSubmission): QueryBuilder
     {
         $qb = $this->em->createQueryBuilder()
-            ->from(WizardSubmissionInterface::class, 's')
+            ->from(SubmissionInterface::class, 's')
             ->andWhere('IDENTITY(s.form) = :form')
             // An awaiting submission holds its place from its latest hold start (a payment attempt), or from creation.
             ->andWhere('s.status = :completed OR (s.status = :awaiting AND COALESCE(s.holdStartedAt, s.createdAt) >= :since)')

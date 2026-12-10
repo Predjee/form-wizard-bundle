@@ -1,7 +1,7 @@
 {% trans_default_domain 'yiggle_hive' %}
 {% set wizard = wizard|default(null) %}
-<aside class="{{ yw_class('aside') }}">
-    <div class="{{ yw_class('aside_card') }}" id="wizard-receipt-container">
+<aside class="{{ hive_class('aside') }}">
+    <div class="{{ hive_class('aside_card') }}" id="wizard-receipt-container">
         {% include '@YiggleHive/pricing/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard } only %}
     </div>
 </aside>
@@ -10,5 +10,5 @@
 
 {# Outside the aside and the mobile bar, so the new total is announced at every screen width. #}
 <p class="yw-sr-only" id="wizard-receipt-announcer" aria-live="polite" aria-atomic="true">
-    {{- 'yiggle_hive.form.receipt.total'|trans }}: {{ (receipt.totalCents / 100)|format_currency(receipt.currency, {}, wizard ? form_wizard_locale(wizard) : null) -}}
+    {{- 'yiggle_hive.form.receipt.total'|trans }}: {{ (receipt.totalCents / 100)|format_currency(receipt.currency, {}, wizard ? hive_form_locale(wizard) : null) -}}
 </p>

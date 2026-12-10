@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Support\Payment;
 
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Pricing\FormPrices;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\FormPaymentProfile;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
@@ -17,13 +17,13 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
  */
 final class PaymentProfiles
 {
-    public static function of(FormPaymentSettingsRepositoryInterface $settings, ?WizardFieldTypeRegistryInterface $fieldTypes = null): FormPaymentProfile
+    public static function of(FormPaymentSettingsRepositoryInterface $settings, ?FieldTypeRegistryInterface $fieldTypes = null): FormPaymentProfile
     {
         return new FormPaymentProfile($settings, self::charges($settings, $fieldTypes));
     }
 
-    public static function charges(FormPaymentSettingsRepositoryInterface $settings, ?WizardFieldTypeRegistryInterface $fieldTypes = null): FormCharges
+    public static function charges(FormPaymentSettingsRepositoryInterface $settings, ?FieldTypeRegistryInterface $fieldTypes = null): FormCharges
     {
-        return new FormCharges(new FormPrices($fieldTypes ?? new WizardFieldTypeRegistry(new ServiceLocator([]))), $settings);
+        return new FormCharges(new FormPrices($fieldTypes ?? new FieldTypeRegistry(new ServiceLocator([]))), $settings);
     }
 }

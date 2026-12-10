@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Functional\Notification;
 
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Translation\LocaleSwitcher;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Submission\Application\Sample\SampleSubmissionFactory;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
@@ -56,22 +56,22 @@ final class FormLocaleMailFunctionalTest extends FunctionalTestCase
         self::assertStringContainsString('Submitted data', (string) $mail->getHtmlBody());
     }
 
-    private function form(?string $locale): WizardForm
+    private function form(?string $locale): Form
     {
-        $form = new WizardForm('locale-form');
+        $form = new Form('locale-form');
         $form->setTitle('Inschrijving');
         $form->setLocale($locale);
         $form->setMailSettings($form->getMailSettings()
             ->withFromEmail('office@example.test')
             ->withCustomerEmailToField('email')
             ->withIncludeFormCopyInCustomerMail(true));
-        $step = new WizardStep('contact');
+        $step = new Step('contact');
         $form->addStep($step);
-        $field = new WizardField('email-field');
+        $field = new Field('email-field');
         $field->setName('email');
         $field->setLabel('E-mail');
         $field->setType('email');
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
 
         return $form;
     }

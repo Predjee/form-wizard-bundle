@@ -18,7 +18,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Mail\MailTemplateRegistry;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Metadata\FormSchema;
 use Yiggle\Hive\Form\Infrastructure\Sulu\Settings\FormAdvancedSection;
@@ -177,7 +177,7 @@ final class SettingsFormMetadataParityTest extends TestCase
     private function sections(bool $commerce): array
     {
         $feature = new CommerceFeature($commerce);
-        $conditionFieldTypes = new ConditionFieldTypes(new WizardFieldTypeRegistry(new ServiceLocator([])));
+        $conditionFieldTypes = new ConditionFieldTypes(new FieldTypeRegistry(new ServiceLocator([])));
         $templates = new MailTemplateRegistry([
             'brand' => [
                 'label' => 'Brand',

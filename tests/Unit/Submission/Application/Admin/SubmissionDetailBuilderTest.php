@@ -10,11 +10,11 @@ use Symfony\Component\Translation\IdentityTranslator;
 use Yiggle\Hive\Form\Application\Condition\ConditionEvaluator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Admin\NoticeTone;
 use Yiggle\Hive\Submission\Application\Admin\SectionAction;
 use Yiggle\Hive\Submission\Application\Admin\SectionActionTone;
@@ -22,8 +22,8 @@ use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailBuilder;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final class SubmissionDetailBuilderTest extends TestCase
 {
@@ -60,8 +60,8 @@ final class SubmissionDetailBuilderTest extends TestCase
 
     public function testAnswersSectionIsLeftOutWhenNoStepHasAnswers(): void
     {
-        $submission = new WizardSubmission('empty');
-        $submission->setForm(new WizardForm('empty'));
+        $submission = new Submission('empty');
+        $submission->setForm(new Form('empty'));
 
         $detail = $this->builder([])->build($submission, 'en');
 
@@ -113,11 +113,11 @@ final class SubmissionDetailBuilderTest extends TestCase
 
     public function testARepeatableGroupShowsEveryEntryAsLabelsAndValuesWithoutEmptyFields(): void
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('participants-step');
+        $form = new Form('form');
+        $step = new Step('participants-step');
         $step->setTitle('Participants');
         $form->addStep($step);
-        $group = new WizardField('group');
+        $group = new Field('group');
         $group->setName('participants');
         $group->setLabel('Participants');
         $group->setType('wizard_repeatable_group');
@@ -144,8 +144,8 @@ final class SubmissionDetailBuilderTest extends TestCase
                 ],
             ],
         ]);
-        $step->addStepField(new WizardStepField($step, $group));
-        $submission = new WizardSubmission('submission');
+        $step->addStepField(new StepField($step, $group));
+        $submission = new Submission('submission');
         $submission->setForm($form);
         $submission->setData([
             'participants-step' => [
@@ -164,7 +164,7 @@ final class SubmissionDetailBuilderTest extends TestCase
             ],
         ]);
 
-        $fieldTypes = $this->createStub(WizardFieldTypeRegistryInterface::class);
+        $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
         $fieldTypes->method('takesAnswers')->willReturn(true);
         $builder = new SubmissionDetailBuilder(new FieldValueMapper(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
 
@@ -210,17 +210,17 @@ final class SubmissionDetailBuilderTest extends TestCase
      */
     private function build(array $contributors): array
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('contact');
+        $form = new Form('form');
+        $step = new Step('contact');
         $step->setTitle('Contact');
         $form->addStep($step);
-        $field = new WizardField('email-field');
+        $field = new Field('email-field');
         $field->setName('email');
         $field->setLabel('E-mail');
         $field->setType('email');
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
 
-        $submission = new WizardSubmission('submission');
+        $submission = new Submission('submission');
         $submission->setForm($form);
         $submission->setData([
             'contact' => [
@@ -243,7 +243,7 @@ final class SubmissionDetailBuilderTest extends TestCase
         $conditions->method('visibleFields')->willReturnCallback(
             static fn (mixed $form, array $data): VisibilityMap => new VisibilityMap([], [], $data),
         );
-        $fieldTypes = $this->createStub(WizardFieldTypeRegistryInterface::class);
+        $fieldTypes = $this->createStub(FieldTypeRegistryInterface::class);
         $fieldTypes->method('takesAnswers')->willReturn(true);
 
         $urls = $this->createStub(UrlGeneratorInterface::class);
@@ -278,12 +278,12 @@ final class SubmissionDetailBuilderTest extends TestCase
                 return $this->routes;
             }
 
-            public function sections(WizardSubmissionInterface $submission, string $locale): array
+            public function sections(SubmissionInterface $submission, string $locale): array
             {
                 return $this->sections;
             }
 
-            public function timeline(WizardSubmissionInterface $submission): array
+            public function timeline(SubmissionInterface $submission): array
             {
                 return [];
             }

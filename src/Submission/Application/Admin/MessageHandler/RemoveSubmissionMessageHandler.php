@@ -9,7 +9,7 @@ use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivity;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionActivityLogInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionNotFound;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
  * Only removes the row; the uploaded files are deleted once the removal is flushed, so a failing delete keeps them.
@@ -20,7 +20,7 @@ use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface
 final readonly class RemoveSubmissionMessageHandler
 {
     public function __construct(
-        private WizardSubmissionRepositoryInterface $submissions,
+        private SubmissionRepositoryInterface $submissions,
         private SubmissionActivityLogInterface $activity,
     ) {
     }

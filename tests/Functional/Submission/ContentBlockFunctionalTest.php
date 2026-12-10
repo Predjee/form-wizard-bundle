@@ -8,12 +8,12 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Condition\ConditionSet;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class ContentBlockFunctionalTest extends FunctionalTestCase
@@ -35,7 +35,7 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
             'wizard_flow[only][name]' => 'Ann',
         ]));
 
-        $submission = $this->em->getRepository(WizardSubmission::class)->findAll()[0];
+        $submission = $this->em->getRepository(Submission::class)->findAll()[0];
         self::assertSame([
             'only' => [
                 'name' => 'Ann',
@@ -58,26 +58,26 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
         self::assertNotNull($block->attr('data-yw-condition'));
     }
 
-    private function wizard(?ConditionSet $blockRule = null): WizardForm
+    private function wizard(?ConditionSet $blockRule = null): Form
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('content');
+        $wizard = new Form('content');
         $wizard->setTitle('Content');
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableAdminMails(true));
         $wizard->setMailSettings($wizard->getMailSettings()->withDisableCustomerMails(true));
-        $step = new WizardStep('only');
+        $step = new Step('only');
         $step->setTitle('Only');
         $wizard->addStep($step);
 
-        $name = new WizardField('name-field');
+        $name = new Field('name-field');
         $name->setName('name');
         $name->setLabel('Name');
         $name->setType('text');
-        $nameLink = new WizardStepField($step, $name);
+        $nameLink = new StepField($step, $name);
         $nameLink->setPosition(0);
         $step->addStepField($nameLink);
 
-        $block = new WizardField('terms-field');
+        $block = new Field('terms-field');
         $block->setName('terms');
         $block->setLabel('Terms');
         $block->setType('content_block');
@@ -85,7 +85,7 @@ final class ContentBlockFunctionalTest extends FunctionalTestCase
             'content' => '<p><strong>Please read this</strong></p><script>alert(1)</script>',
             'showLabel' => true,
         ]);
-        $blockLink = new WizardStepField($step, $block);
+        $blockLink = new StepField($step, $block);
         $blockLink->setPosition(1);
         $blockLink->setRequired(true);
         $blockLink->setConditions($blockRule);

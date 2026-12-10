@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Flow;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Rewrites the visible answers before a submission is stored and priced, for example to replace a typed
@@ -22,5 +22,5 @@ interface SubmittedDataProcessorInterface
      * @param array<string, array<string, mixed>> $submittedData answers per step uuid
      * @return array<string, array<string, mixed>>
      */
-    public function process(WizardFormInterface $form, array $submittedData): array;
+    public function process(FormInterface $form, array $submittedData): array;
 }

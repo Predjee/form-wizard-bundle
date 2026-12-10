@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
@@ -21,10 +21,10 @@ final class FormKindFunctionalTest extends FunctionalTestCase
 
         self::assertCount(1, $form['steps']);
         self::assertSame('Participant', $form['steps'][0]['title']);
-        $stored = $this->em->getRepository(WizardForm::class)->findOneBy([
+        $stored = $this->em->getRepository(Form::class)->findOneBy([
             'uuid' => $form['id'],
         ]);
-        self::assertInstanceOf(WizardForm::class, $stored);
+        self::assertInstanceOf(Form::class, $stored);
         self::assertSame(WorkshopFormKind::KEY, $stored->getKind());
         self::assertSame(WorkshopFormKind::REQUIRED_STEP, $stored->getOrderedSteps()[0]->getKindStep());
     }
@@ -87,10 +87,10 @@ final class FormKindFunctionalTest extends FunctionalTestCase
         ]);
         self::assertResponseIsSuccessful();
 
-        $stored = $this->em->getRepository(WizardForm::class)->findOneBy([
+        $stored = $this->em->getRepository(Form::class)->findOneBy([
             'uuid' => $this->json()['id'],
         ]);
-        self::assertInstanceOf(WizardForm::class, $stored);
+        self::assertInstanceOf(Form::class, $stored);
         self::assertSame('form', $stored->getKind());
         self::assertSame([], $stored->getOrderedSteps());
     }

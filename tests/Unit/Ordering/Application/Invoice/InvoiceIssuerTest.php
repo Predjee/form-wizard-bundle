@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Ordering\Application\Invoice;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Invoice\InvoiceIssuer;
 use Yiggle\Hive\Ordering\Domain\Event\CreditNoteIssuedEvent;
 use Yiggle\Hive\Ordering\Domain\Event\InvoiceIssuedEvent;
@@ -17,7 +17,7 @@ use Yiggle\Hive\Ordering\Domain\Model\ShopSettings;
 use Yiggle\Hive\Ordering\Domain\Shop\InvoiceNumberFormat;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryShopSettings;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
@@ -27,7 +27,7 @@ final class InvoiceIssuerTest extends TestCase
 {
     private InMemoryInvoices $invoices;
 
-    private ?WizardForm $form = null;
+    private ?Form $form = null;
 
     /**
      * @var list<object>
@@ -114,10 +114,10 @@ final class InvoiceIssuerTest extends TestCase
         return $order;
     }
 
-    private function submission(string $uuid): WizardSubmission
+    private function submission(string $uuid): Submission
     {
-        $submission = new WizardSubmission($uuid);
-        $submission->setForm($this->form ??= new WizardForm('form'));
+        $submission = new Submission($uuid);
+        $submission->setForm($this->form ??= new Form('form'));
 
         return $submission;
     }

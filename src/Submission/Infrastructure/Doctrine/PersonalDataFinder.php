@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Submission\Infrastructure\Doctrine;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Finds every submission, over all forms, that has an e-mail address as an answer, also inside repeated rows.
@@ -17,14 +17,14 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 final readonly class PersonalDataFinder
 {
     public function __construct(
-        private WizardSubmissionRepository $submissions,
+        private SubmissionRepository $submissions,
         private EntityManagerInterface $em,
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
 
     /**
-     * @return list<WizardSubmissionInterface>
+     * @return list<SubmissionInterface>
      */
     public function withEmail(string $email): array
     {

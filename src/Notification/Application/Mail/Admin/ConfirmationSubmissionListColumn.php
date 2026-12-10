@@ -10,8 +10,8 @@ use Yiggle\Hive\Notification\Application\Mail\MessageHandler\SendConfirmationMai
 use Yiggle\Hive\Notification\Application\Mail\Port\CustomerMailerInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailQueryInterface;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionListColumnInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * @internal The customer's address and whether the confirmation went out, in the submissions list.
@@ -31,7 +31,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
     public function columns(array $submissions, string $locale): array
     {
         $sentAt = $this->sentMails->sentAt(
-            array_map(static fn (WizardSubmissionInterface $submission): string => $submission->getUuid(), $submissions),
+            array_map(static fn (SubmissionInterface $submission): string => $submission->getUuid(), $submissions),
             SendConfirmationMailsHandler::TYPE,
         );
 
@@ -48,7 +48,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
         return $columns;
     }
 
-    private function confirmation(WizardSubmissionInterface $submission, ?\DateTimeImmutable $confirmedAt, bool $mailed, string $locale): string
+    private function confirmation(SubmissionInterface $submission, ?\DateTimeImmutable $confirmedAt, bool $mailed, string $locale): string
     {
         if ($confirmedAt !== null) {
             return $this->translator->trans('yiggle_hive.submission.confirmation.sent', [
@@ -68,7 +68,7 @@ final readonly class ConfirmationSubmissionListColumn implements SubmissionListC
     /**
      * Without a confirmation address the first e-mail answer still tells people apart in the list.
      */
-    private static function firstEmailAnswer(WizardSubmissionInterface $submission): ?string
+    private static function firstEmailAnswer(SubmissionInterface $submission): ?string
     {
         $data = $submission->getData();
         foreach ($submission->getForm()->getOrderedSteps() as $step) {

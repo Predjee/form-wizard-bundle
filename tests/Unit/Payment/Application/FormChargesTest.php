@@ -7,14 +7,14 @@ namespace Yiggle\Hive\Tests\Unit\Payment\Application;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Form\Application\Pricing\FormPrices;
+use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\PriceAwareFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceInterface;
 use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Application\FormCharges;
@@ -104,17 +104,17 @@ final class FormChargesTest extends TestCase
         self::assertFalse($this->charges($free, new PaymentSettings(PaymentMode::Online))->collectsOnline($free));
     }
 
-    private function charges(WizardForm $form, PaymentSettings $settings): FormCharges
+    private function charges(Form $form, PaymentSettings $settings): FormCharges
     {
         return new FormCharges(self::fieldPrices(), InMemoryFormPaymentSettings::with($form, $settings));
     }
 
     private static function fieldPrices(): FormPrices
     {
-        $priced = self::createStubForIntersectionOfInterfaces([WizardFieldTypeHandlerInterface::class, PriceAwareFieldTypeHandlerInterface::class]);
-        $plain = self::createStub(WizardFieldTypeHandlerInterface::class);
+        $priced = self::createStubForIntersectionOfInterfaces([FieldTypeHandlerInterface::class, PriceAwareFieldTypeHandlerInterface::class]);
+        $plain = self::createStub(FieldTypeHandlerInterface::class);
 
-        return new FormPrices(new WizardFieldTypeRegistry(new ServiceLocator([
+        return new FormPrices(new FieldTypeRegistry(new ServiceLocator([
             'priced' => static fn (): object => $priced,
             'text' => static fn (): object => $plain,
             'group' => static fn (): object => $plain,
@@ -124,16 +124,16 @@ final class FormChargesTest extends TestCase
     /**
      * @param array{type: string, config?: array<string, mixed>, basePrice?: string} $definition
      */
-    private static function form(array $definition): WizardForm
+    private static function form(array $definition): Form
     {
-        $form = new WizardForm('form');
-        $step = new WizardStep('step');
+        $form = new Form('form');
+        $step = new Step('step');
         $form->addStep($step);
-        $field = new WizardField('field');
+        $field = new Field('field');
         $field->setName('field');
         $field->setType($definition['type']);
         $field->setConfig($definition['config'] ?? []);
-        $stepField = new WizardStepField($step, $field);
+        $stepField = new StepField($step, $field);
         $stepField->setBasePrice($definition['basePrice'] ?? null);
         $step->addStepField($stepField);
 

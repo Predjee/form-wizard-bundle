@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\PersonalDataFinder;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
@@ -77,14 +77,14 @@ final class PersonalDataCommand extends Command
     }
 
     /**
-     * @param list<WizardSubmissionInterface> $found
+     * @param list<SubmissionInterface> $found
      * @param list<PersonalDataSectionInterface> $sections
      */
     private function show(SymfonyStyle $io, array $found, array $sections): void
     {
         $io->table(
             ['Form', 'Submission', 'Date', 'Status', ...array_map(static fn (PersonalDataSectionInterface $section): string => $section->label(), $sections)],
-            array_map(static fn (WizardSubmissionInterface $submission): array => [
+            array_map(static fn (SubmissionInterface $submission): array => [
                 $submission->getForm()->getTitle(),
                 $submission->getUuid(),
                 $submission->getCreatedAt()->format('d-m-Y H:i'),
@@ -95,12 +95,12 @@ final class PersonalDataCommand extends Command
     }
 
     /**
-     * @param list<WizardSubmissionInterface> $found
+     * @param list<SubmissionInterface> $found
      * @param list<PersonalDataSectionInterface> $sections
      */
     private function export(SymfonyStyle $io, array $found, array $sections, string $path): bool
     {
-        $json = json_encode(array_map(static fn (WizardSubmissionInterface $submission): array => [
+        $json = json_encode(array_map(static fn (SubmissionInterface $submission): array => [
             'form' => $submission->getForm()->getTitle(),
             'submission' => $submission->getUuid(),
             'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
@@ -123,7 +123,7 @@ final class PersonalDataCommand extends Command
     }
 
     /**
-     * @param non-empty-list<WizardSubmissionInterface> $found
+     * @param non-empty-list<SubmissionInterface> $found
      */
     private function erase(SymfonyStyle $io, array $found): void
     {

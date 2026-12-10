@@ -6,15 +6,15 @@ namespace Yiggle\Hive\Tests\Integration\Submission\Infrastructure\Doctrine;
 
 use Symfony\Component\Clock\MockClock;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Availability\FormPlacesAvailability;
 use Yiggle\Hive\Submission\Application\Availability\ItemUnavailable;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\ItemReference;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Repository\WizardSubmissionRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
 use Yiggle\Hive\Tests\Integration\IntegrationTestCase;
@@ -38,21 +38,21 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
     {
         parent::setUp();
 
-        $form = new WizardForm('form');
+        $form = new Form('form');
         $form->setTitle('Two places');
         $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 2));
         $this->em->persist($form);
         foreach (['paid', 'unpaid'] as $uuid) {
-            $this->em->persist(new WizardSubmission($uuid)->setForm($form)->setData([])->setStatus($uuid === 'paid' ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment));
+            $this->em->persist(new Submission($uuid)->setForm($form)->setData([])->setStatus($uuid === 'paid' ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment));
         }
         $this->em->flush();
 
         $clock = new MockClock(self::NOW);
         $this->reservations = new ReservationRepository($this->em);
         $container = self::getContainer();
-        $forms = $container->get(WizardFormRepositoryInterface::class);
-        $submissions = $container->get(WizardSubmissionRepositoryInterface::class);
-        \assert($forms instanceof WizardFormRepositoryInterface && $submissions instanceof WizardSubmissionRepositoryInterface);
+        $forms = $container->get(FormRepositoryInterface::class);
+        $submissions = $container->get(SubmissionRepositoryInterface::class);
+        \assert($forms instanceof FormRepositoryInterface && $submissions instanceof SubmissionRepositoryInterface);
         $this->availability = new FormPlacesAvailability(new CapacityService(new DoctrineCapacityCounter($this->em), 30, new MockClock()), $forms, $submissions, $this->reservations, $clock);
         $this->item = ItemReference::form('form');
     }
@@ -65,7 +65,7 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
         $this->availability->reserve($this->item, 1, 'unpaid', $until->modify('+5 minutes'));
 
         self::assertSame(0, $this->availability->left($this->item));
-        $this->em->persist(new WizardSubmission('late')->setForm($this->form())->setData([])->setStatus(SubmissionStatus::AwaitingPayment));
+        $this->em->persist(new Submission('late')->setForm($this->form())->setData([])->setStatus(SubmissionStatus::AwaitingPayment));
         $this->em->flush();
 
         $this->expectException(ItemUnavailable::class);
@@ -97,9 +97,9 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
         self::assertSame([], $this->reservations->waitingByItem('form:other', $now));
     }
 
-    private function form(): WizardForm
+    private function form(): Form
     {
-        $form = $this->em->find(WizardForm::class, 'form');
+        $form = $this->em->find(Form::class, 'form');
         self::assertNotNull($form);
 
         return $form;

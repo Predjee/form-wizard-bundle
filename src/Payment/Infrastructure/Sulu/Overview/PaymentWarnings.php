@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Application\Admin\Overview\FormOverviewWarningsInterface;
 use Yiggle\Hive\Form\Application\Admin\Overview\OverviewWarning;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
@@ -39,7 +39,7 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
     }
 
     #[\Override]
-    public function warnings(WizardFormInterface $form): array
+    public function warnings(FormInterface $form): array
     {
         if (! $this->securityChecker->hasPermission(PaymentAdminKeys::SECURITY_CONTEXT, PermissionTypes::VIEW)) {
             return [];
@@ -66,7 +66,7 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
     /**
      * @return list<FieldRole>
      */
-    private function missingRoles(WizardFormInterface $form, PaymentSettings $settings): array
+    private function missingRoles(FormInterface $form, PaymentSettings $settings): array
     {
         $needed = [];
         // For admission and goods collected a VAT number never changes the VAT, so it is not needed.

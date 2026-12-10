@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Tests\Unit\Form\Application\Admin\Settings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsPayload;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
 
 final class SettingsPayloadTest extends TestCase
 {
@@ -68,7 +68,7 @@ final class SettingsPayloadTest extends TestCase
     #[DataProvider('wrongTypes')]
     public function testAValueOfTheWrongTypeIsRejected(mixed $value, \Closure $read): void
     {
-        $this->expectException(InvalidWizardDefinition::class);
+        $this->expectException(InvalidFormDefinition::class);
         $this->expectExceptionMessage('"key"');
 
         $read(new SettingsPayload([
@@ -128,7 +128,7 @@ final class SettingsPayloadTest extends TestCase
                 'on' => true,
             ])->switched('on', null, 'value');
             self::fail('A switch that is on without a value must be rejected.');
-        } catch (InvalidWizardDefinition $exception) {
+        } catch (InvalidFormDefinition $exception) {
             self::assertSame('value', $exception->property);
         }
     }

@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Payment\Application\Privacy;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * The payment attempts of a submission in personal-data requests.
@@ -34,13 +34,13 @@ final readonly class PaymentPersonalDataSection implements PersonalDataSectionIn
     }
 
     #[\Override]
-    public function summarize(WizardSubmissionInterface $submission): string
+    public function summarize(SubmissionInterface $submission): string
     {
         return $this->payments->latestOf($submission)?->getStatus()->value ?? '';
     }
 
     #[\Override]
-    public function export(WizardSubmissionInterface $submission): array
+    public function export(SubmissionInterface $submission): array
     {
         return array_map(static fn (SubmissionPayment $payment): array => [
             'provider' => $payment->getProvider(),

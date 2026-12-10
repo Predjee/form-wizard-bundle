@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Payment;
 
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
@@ -91,12 +91,12 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         self::assertSame(SubmissionStatus::Completed, $submission->getStatus());
     }
 
-    private function createSubmission(): WizardSubmission
+    private function createSubmission(): Submission
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('webhook-wizard');
+        $wizard = new Form('webhook-wizard');
         $wizard->setTitle('Webhook wizard');
-        $submission = new WizardSubmission('webhook-submission');
+        $submission = new Submission('webhook-submission');
         $submission->setForm($wizard);
         $submission->setStatus(SubmissionStatus::Completed);
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('tr_123');
@@ -109,7 +109,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         return $submission;
     }
 
-    private function payment(WizardSubmission $submission): SubmissionPayment
+    private function payment(Submission $submission): SubmissionPayment
     {
         $payment = $this->payments()->latestOf($submission);
         self::assertNotNull($payment);

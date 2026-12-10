@@ -8,8 +8,8 @@ use Symfony\Component\Form\Extension\Core\Type\CountryType;
 use Symfony\Component\Intl\Countries;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
-use Yiggle\Hive\Form\Domain\FieldType\AbstractWizardFieldTypeHandler;
-use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePresentationInterface;
 use Yiggle\Hive\Form\Domain\FieldType\FixedOptionsFieldTypeInterface;
@@ -23,8 +23,8 @@ use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
  *
  * @internal Built-in field type handler.
  */
-#[AsWizardFieldType(self::KEY)]
-final class CountryFieldTypeHandler extends AbstractWizardFieldTypeHandler implements FixedOptionsFieldTypeInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
+#[AsFieldType(self::KEY)]
+final class CountryFieldTypeHandler extends AbstractFieldTypeHandler implements FixedOptionsFieldTypeInterface, PrefillableFieldTypeInterface, FieldTypePresentationInterface
 {
     public const string KEY = CoreFieldType::COUNTRY;
 

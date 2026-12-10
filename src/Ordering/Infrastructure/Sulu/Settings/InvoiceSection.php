@@ -11,8 +11,8 @@ use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsTab;
 use Yiggle\Hive\Form\Application\Admin\Settings\SecuredFormSettingsSectionInterface;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Application\Validation\InvalidWizardDefinition;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Application\Validation\InvalidFormDefinition;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Application\Admin\Shop\ShopSettingsSummaries;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
@@ -100,7 +100,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     }
 
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         return [
             'invoiceMode' => $this->settings->settingsFor($form)->getInvoiceMode()->value,
@@ -110,7 +110,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
     }
 
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         return new SettingsSummary(self::PREFIX . 'summary', [
             'mode' => $this->settings->settingsFor($form)->getInvoiceMode()->value,
@@ -122,7 +122,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
      * that already sends them keeps doing so, so its other payment settings can still be saved.
      */
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $mode = \is_string($payload['invoiceMode'] ?? null) ? InvoiceMode::tryFrom($payload['invoiceMode']) : null;
         $current = $this->settings->settingsFor($form);
@@ -130,7 +130,7 @@ final readonly class InvoiceSection implements SecuredFormSettingsSectionInterfa
             return;
         }
         if ($mode === InvoiceMode::OnPayment && $this->blocked()) {
-            throw InvalidWizardDefinition::forSetting('invoiceMode', self::PREFIX . 'blocked');
+            throw InvalidFormDefinition::forSetting('invoiceMode', self::PREFIX . 'blocked');
         }
 
         $this->settings->save($form, $current->withInvoiceMode($mode));

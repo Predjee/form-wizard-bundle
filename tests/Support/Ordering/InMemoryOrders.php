@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Support\Ordering;
 
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Repository\OrderRepositoryInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final class InMemoryOrders implements OrderRepositoryInterface
 {
@@ -22,7 +22,7 @@ final class InMemoryOrders implements OrderRepositoryInterface
     }
 
     #[\Override]
-    public function findBySubmission(WizardSubmissionInterface $submission): ?Order
+    public function findBySubmission(SubmissionInterface $submission): ?Order
     {
         return $this->orders[$submission->getUuid()] ?? null;
     }

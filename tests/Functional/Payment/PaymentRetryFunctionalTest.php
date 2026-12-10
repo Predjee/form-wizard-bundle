@@ -6,7 +6,7 @@ namespace Yiggle\Hive\Tests\Functional\Payment;
 
 use Yiggle\Hive\Form\Domain\Mail\StatusMail;
 use Yiggle\Hive\Form\Domain\Model\AvailabilitySettings;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Notification\Application\Mail\Port\SentMailLogInterface;
 use Yiggle\Hive\Ordering\Domain\Model\Order;
 use Yiggle\Hive\Ordering\Domain\Model\OrderLine;
@@ -22,8 +22,8 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
@@ -127,7 +127,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
 
         $this->em->clear();
-        $stored = $this->em->find(WizardSubmission::class, $submission->getUuid());
+        $stored = $this->em->find(Submission::class, $submission->getUuid());
         self::assertNotNull($stored);
         self::assertSame(SubmissionStatus::Completed, $stored->getStatus());
         self::assertNotNull($stored->getCompletedAt());
@@ -142,7 +142,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $submission = $this->createSubmission(PaymentStatus::Failed);
         $wizard = $submission->getForm();
         $wizard->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 1));
-        $this->em->persist(new WizardSubmission('other-visitor')->setForm($wizard)->setData([])->setStatus(SubmissionStatus::Completed));
+        $this->em->persist(new Submission('other-visitor')->setForm($wizard)->setData([])->setStatus(SubmissionStatus::Completed));
         $this->em->flush();
 
         $this->client->request('POST', $this->url($submission), server: [
@@ -182,7 +182,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         self::assertTrue($log->claim($submission, 'payment_failed'));
     }
 
-    private function url(WizardSubmission $submission): string
+    private function url(Submission $submission): string
     {
         $generator = self::getContainer()->get(PaymentRetryUrlGeneratorInterface::class);
         self::assertInstanceOf(PaymentRetryUrlGeneratorInterface::class, $generator);
@@ -208,13 +208,13 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         return $provider;
     }
 
-    private function createSubmission(PaymentStatus $status): WizardSubmission
+    private function createSubmission(PaymentStatus $status): Submission
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('retry-wizard');
+        $wizard = new Form('retry-wizard');
         $wizard->setTitle('Retry wizard');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test')));
-        $submission = new WizardSubmission('retry-submission');
+        $submission = new Submission('retry-submission');
         $submission->setForm($wizard);
         $submission->setTotalAmountCents(1000);
         $submission->setStatus($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);

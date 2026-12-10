@@ -9,10 +9,10 @@ use Sulu\Component\Security\Authorization\PermissionTypes;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Mime\Email;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Ordering\Application\Admin\OrderingAdminKeys;
 use Yiggle\Hive\Ordering\Domain\Model\InvoiceMode;
 use Yiggle\Hive\Ordering\Infrastructure\Sulu\Activity\ShopSettingsModifiedActivityEvent;
@@ -292,19 +292,19 @@ final class ShopSettingsTaxRatesFunctionalTest extends FunctionalTestCase
 
     private function sendInvoicesWithVat(string $formId): void
     {
-        $form = $this->em->getRepository(WizardForm::class)->find($formId);
-        self::assertInstanceOf(WizardForm::class, $form);
-        $step = new WizardStep('tickets');
+        $form = $this->em->getRepository(Form::class)->find($formId);
+        self::assertInstanceOf(Form::class, $form);
+        $step = new Step('tickets');
         $step->setTitle('Tickets');
         $form->addStep($step);
-        $field = new WizardField('ticket-field');
+        $field = new Field('ticket-field');
         $field->setName('ticket');
         $field->setLabel('Ticket');
         $field->setType('number');
         $field->setConfig([
             'vatRate' => TaxCategory::Standard->value,
         ]);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
         $payment = $this->em->getRepository(FormPaymentSettings::class)->findOneBy([
             'form' => $form,

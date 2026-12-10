@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Functional\Form;
 
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -82,10 +82,10 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
         self::assertSame('draft', $form['status']);
         self::assertIsString($form['id']);
 
-        $stored = $this->em->getRepository(WizardForm::class)->findOneBy([
+        $stored = $this->em->getRepository(Form::class)->findOneBy([
             'uuid' => $form['id'],
         ]);
-        self::assertInstanceOf(WizardForm::class, $stored);
+        self::assertInstanceOf(Form::class, $stored);
         self::assertFalse($stored->isPublished());
 
         $this->send('PUT', '/admin/api/hive/forms/' . $form['id'], [
@@ -107,19 +107,19 @@ final class FormStatusFunctionalTest extends FunctionalTestCase
         self::assertSame('status', $this->json()['property']);
     }
 
-    private function createWizard(): WizardForm
+    private function createWizard(): Form
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm(self::ID);
+        $wizard = new Form(self::ID);
         $wizard->setTitle('Status form');
-        $step = new WizardStep('5c2a7e41-0d3b-4f6a-8e19-7b4c2d9f1a03');
+        $step = new Step('5c2a7e41-0d3b-4f6a-8e19-7b4c2d9f1a03');
         $step->setTitle('Contact');
         $wizard->addStep($step);
-        $field = new WizardField('9e4f1b27-3a6c-4d8e-b250-6f1a3c7d2e84');
+        $field = new Field('9e4f1b27-3a6c-4d8e-b250-6f1a3c7d2e84');
         $field->setName('name');
         $field->setLabel('Name');
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field, 'c71d3e5a-8b2f-4a69-9d04-2e6b8f1c5a37'));
+        $step->addStepField(new StepField($step, $field, 'c71d3e5a-8b2f-4a69-9d04-2e6b8f1c5a37'));
         $this->em->persist($field);
         $this->em->persist($wizard);
         $this->em->flush();

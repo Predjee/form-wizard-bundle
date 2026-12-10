@@ -6,10 +6,10 @@ namespace Yiggle\Hive\Tests\Unit\Ordering\Application\Retention;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
+use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Ordering\Application\Retention\InvoiceRecordHold;
 use Yiggle\Hive\Ordering\Domain\Model\Invoice;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
@@ -17,13 +17,13 @@ final class InvoiceRecordHoldTest extends TestCase
 {
     private InMemoryInvoices $invoices;
 
-    private WizardForm $form;
+    private Form $form;
 
     #[\Override]
     protected function setUp(): void
     {
         $this->invoices = new InMemoryInvoices();
-        $this->form = new WizardForm('form');
+        $this->form = new Form('form');
     }
 
     public function testASubmissionIsHeldWhileItsInvoiceIsWithinTheFiscalPeriod(): void
@@ -41,15 +41,15 @@ final class InvoiceRecordHoldTest extends TestCase
         self::assertFalse(new InvoiceRecordHold($this->invoices, new MockClock('2027-03-01'))->holds($this->submission('a')));
     }
 
-    private function submission(string $uuid): WizardSubmission
+    private function submission(string $uuid): Submission
     {
-        $submission = new WizardSubmission($uuid);
+        $submission = new Submission($uuid);
         $submission->setForm($this->form);
 
         return $submission;
     }
 
-    private function issue(WizardSubmission $submission, string $number, string $issuedAt = '2027-03-01'): Invoice
+    private function issue(Submission $submission, string $number, string $issuedAt = '2027-03-01'): Invoice
     {
         $invoice = Invoice::forOrder(InvoiceFixtures::order($submission), InvoiceFixtures::completeShop(), $number, new \DateTimeImmutable($issuedAt));
         $this->invoices->issued[] = $invoice;

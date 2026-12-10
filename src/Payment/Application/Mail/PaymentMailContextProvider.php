@@ -6,12 +6,12 @@ namespace Yiggle\Hive\Payment\Application\Mail;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
 use Yiggle\Hive\Payment\Application\PaymentRetryUrlGeneratorInterface;
 use Yiggle\Hive\Payment\Domain\Repository\SubmissionPaymentRepositoryInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
 /**
  * Payment link of status mails, payment status in the receipt and the `payment_status` (`betaalstatus`) variable.
@@ -31,7 +31,7 @@ final readonly class PaymentMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function context(WizardFormInterface $form, WizardSubmissionInterface $submission, bool $statusMail): array
+    public function context(FormInterface $form, SubmissionInterface $submission, bool $statusMail): array
     {
         return [
             // The refund mail goes out after payment, so only a mail while the payment is open gets the button.
@@ -41,7 +41,7 @@ final readonly class PaymentMailContextProvider implements MailContextProviderIn
     }
 
     #[\Override]
-    public function variables(WizardFormInterface $form, WizardSubmissionInterface $submission): array
+    public function variables(FormInterface $form, SubmissionInterface $submission): array
     {
         $payment = $this->commerce->collectsPayment($form) ? $this->payments->latestOf($submission) : null;
         $status = $payment === null

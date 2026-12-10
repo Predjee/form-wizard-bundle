@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Functional\Submission;
 
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 final class RowConditionFunctionalTest extends FunctionalTestCase
@@ -36,7 +36,7 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('not available', (string) $this->client->getResponse()->getContent());
-        self::assertSame(0, $this->em->getRepository(WizardSubmission::class)->count([]));
+        self::assertSame(0, $this->em->getRepository(Submission::class)->count([]));
     }
 
     public function testMatchingClassIsStored(): void
@@ -85,7 +85,7 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
      */
     private function submission(): array
     {
-        $submissions = $this->em->getRepository(WizardSubmission::class)->findAll();
+        $submissions = $this->em->getRepository(Submission::class)->findAll();
         self::assertCount(1, $submissions);
 
         return $submissions[0]->getData()['step'];
@@ -94,13 +94,13 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
     private function participantsWizard(): void
     {
         $this->client->disableReboot();
-        $wizard = new WizardForm('participants');
+        $wizard = new Form('participants');
         $wizard->setTitle('Participants');
-        $step = new WizardStep('step');
+        $step = new Step('step');
         $step->setTitle('Step');
         $wizard->addStep($step);
 
-        $field = new WizardField('participants-field');
+        $field = new Field('participants-field');
         $field->setName('participants');
         $field->setLabel('Participants');
         $field->setType('wizard_repeatable_group');
@@ -138,7 +138,7 @@ final class RowConditionFunctionalTest extends FunctionalTestCase
                 ],
             ],
         ]);
-        $step->addStepField(new WizardStepField($step, $field));
+        $step->addStepField(new StepField($step, $field));
         $this->em->persist($field);
         $this->em->persist($wizard);
         $this->em->flush();

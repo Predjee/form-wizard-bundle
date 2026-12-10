@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Payment\Application\Validation;
 
+use Yiggle\Hive\Form\Application\Validation\FormDefinitionCheckInterface;
 use Yiggle\Hive\Form\Application\Validation\PriceValueProblems;
-use Yiggle\Hive\Form\Application\Validation\WizardDefinitionCheckInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
@@ -17,7 +17,7 @@ use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface
  *
  * @internal
  */
-final readonly class PaymentDefinitionCheck implements WizardDefinitionCheckInterface
+final readonly class PaymentDefinitionCheck implements FormDefinitionCheckInterface
 {
     public function __construct(
         private PaymentProviderRegistryInterface $paymentProviders,
@@ -27,7 +27,7 @@ final readonly class PaymentDefinitionCheck implements WizardDefinitionCheckInte
     }
 
     #[\Override]
-    public function problems(WizardFormInterface $form, bool $hasPrices): array
+    public function problems(FormInterface $form, bool $hasPrices): array
     {
         $settings = $this->paymentSettings->settingsFor($form);
         $problems = PriceValueProblems::of($settings->getFixedAmount(), 'the fixed amount');

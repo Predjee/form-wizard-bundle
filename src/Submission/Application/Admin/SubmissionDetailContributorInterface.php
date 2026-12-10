@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Submission\Application\Admin;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Adds sections and timeline events to the submission detail in the admin inbox.
@@ -20,7 +20,7 @@ interface SubmissionDetailContributorInterface
     /**
      * @return list<SubmissionDetailSection> placed in the pane by their type, after the core sections of that type
      */
-    public function sections(WizardSubmissionInterface $submission, string $locale): array;
+    public function sections(SubmissionInterface $submission, string $locale): array;
 
     /**
      * Names of the admin routes the actions in this contributor's sections may post to; any other route is refused
@@ -34,5 +34,5 @@ interface SubmissionDetailContributorInterface
      * @return list<array{string, \DateTimeImmutable}> events as [label key, moment]; the admin translates
      *         `yiggle_hive.submission.timeline.<key>`
      */
-    public function timeline(WizardSubmissionInterface $submission): array;
+    public function timeline(SubmissionInterface $submission): array;
 }

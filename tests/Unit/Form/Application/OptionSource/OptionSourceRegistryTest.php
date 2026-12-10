@@ -11,7 +11,7 @@ use Yiggle\Hive\Form\Application\OptionSource\OptionSourceInterface;
 use Yiggle\Hive\Form\Application\OptionSource\OptionSourceRegistry;
 use Yiggle\Hive\Form\Application\OptionSource\SourceOption;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
+use Yiggle\Hive\Form\Domain\Model\Field;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopOptionSource;
 
@@ -198,9 +198,9 @@ final class OptionSourceRegistryTest extends TestCase
     /**
      * @param array<string, mixed> $config
      */
-    private function field(array $config, string $type = CoreFieldType::CHOICE_WITH_PRICE): WizardField
+    private function field(array $config, string $type = CoreFieldType::CHOICE_WITH_PRICE): Field
     {
-        $field = new WizardField();
+        $field = new Field();
         $field->setType($type);
         $field->setConfig($config);
 

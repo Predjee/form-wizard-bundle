@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Application\Kind;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Contracts\Service\ServiceProviderInterface;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * Form kinds by key. The bundle's own kind is always there, also when its service is not registered.
@@ -45,7 +45,7 @@ final readonly class FormKindRegistry
     /**
      * The kind of a form, or null when the package that registered it is no longer installed.
      */
-    public function of(WizardFormInterface $form): ?FormKindInterface
+    public function of(FormInterface $form): ?FormKindInterface
     {
         return $this->has($form->getKind()) ? $this->get($form->getKind()) : null;
     }
@@ -68,7 +68,7 @@ final readonly class FormKindRegistry
     /**
      * Whether forms of a kind may use a field type. A form of an unknown kind keeps every type it has.
      */
-    public function allowsFieldType(WizardFormInterface $form, string $type): bool
+    public function allowsFieldType(FormInterface $form, string $type): bool
     {
         $types = $this->of($form)?->fieldTypes();
 

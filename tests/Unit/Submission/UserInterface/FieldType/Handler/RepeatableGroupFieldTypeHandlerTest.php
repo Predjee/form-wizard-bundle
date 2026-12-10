@@ -9,7 +9,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Validation;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry;
+use Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\RepeatableGroupFieldTypeHandler;
 
 final class RepeatableGroupFieldTypeHandlerTest extends TestCase
@@ -57,7 +57,7 @@ final class RepeatableGroupFieldTypeHandlerTest extends TestCase
         );
 
         $handler = new RepeatableGroupFieldTypeHandler(
-            new WizardFieldTypeRegistry(new ServiceLocator([])),
+            new FieldTypeRegistry(new ServiceLocator([])),
             $translator,
             50
         );

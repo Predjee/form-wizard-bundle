@@ -19,7 +19,7 @@ Core aliases it to a gate that never holds. The commerce module aliases it to th
 
 ```yaml
 # config/services.yaml
-Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface: '@App\FormWizard\ApprovalGate'
+Yiggle\Hive\Submission\Application\Completion\CompletionGateInterface: '@App\HiveForm\ApprovalGate'
 ```
 
 Replacing the alias replaces the payment gate too. To keep both, decorate the interface's service (`decorates:
@@ -42,4 +42,4 @@ yiggle_hive:
                 enabled: ~    # null: only in debug mode
 ```
 
-With commerce disabled the container has no payment, discount or pricing services, the payment routes are not registered, the Sulu admin hides the payment and discount tabs, price settings, discount code list, payment filters, export columns and dashboard widgets, mails and webhooks carry no amounts, and `form_wizard_commerce_enabled()` returns false. Price fields configured earlier still render and complete without a payment (everything is priced at zero). Use `form_wizard_commerce_enabled()` in overridden templates that show prices or a receipt.
+With commerce disabled the container has no payment, discount or pricing services, the payment routes are not registered, the Sulu admin hides the payment and discount tabs, price settings, discount code list, payment filters, export columns and dashboard widgets, mails and webhooks carry no amounts, and `hive_commerce_enabled()` returns false. Price fields configured earlier still render and complete without a payment (everything is priced at zero). Use `hive_commerce_enabled()` in overridden templates that show prices or a receipt.

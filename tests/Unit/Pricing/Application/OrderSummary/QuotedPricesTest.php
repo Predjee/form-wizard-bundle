@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Tests\Unit\Pricing\Application\OrderSummary;
 
 use PHPUnit\Framework\TestCase;
+use Yiggle\Hive\Form\Domain\Receipt\Receipt;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
-use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Pricing\Application\OrderSummary\QuotedPrices;
 
 final class QuotedPricesTest extends TestCase
@@ -50,8 +50,8 @@ final class QuotedPricesTest extends TestCase
         return new ReceiptLine('Meal', $quantity * $unitCents, quantity: $quantity, unitCents: $unitCents, sourceField: 'meal', sourceOption: $option);
     }
 
-    private static function receipt(ReceiptLine ...$lines): WizardReceipt
+    private static function receipt(ReceiptLine ...$lines): Receipt
     {
-        return new WizardReceipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountCents, $lines)));
+        return new Receipt(array_values($lines), array_sum(array_map(static fn (ReceiptLine $line): int => $line->amountCents, $lines)));
     }
 }

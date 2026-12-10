@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Completion;
 
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Decides whether a new submission completes directly or is held until something else happens, such as a payment.
@@ -17,7 +17,7 @@ interface CompletionGateInterface
     /**
      * Called before the submission is stored. A held submission keeps its place but does not complete yet.
      */
-    public function holds(WizardFormInterface $wizard, WizardSubmissionInterface $submission): bool;
+    public function holds(FormInterface $wizard, SubmissionInterface $submission): bool;
 
     /**
      * Called after a held submission is stored. Starts what it waits for and returns the URL to send the
@@ -26,10 +26,10 @@ interface CompletionGateInterface
      *
      * @throws CompletionStartFailed
      */
-    public function start(WizardFormInterface $wizard, WizardSubmissionInterface $submission): ?string;
+    public function start(FormInterface $wizard, SubmissionInterface $submission): ?string;
 
     /**
      * Refreshes and returns the state of a held submission.
      */
-    public function status(WizardSubmissionInterface $submission): CompletionStatus;
+    public function status(SubmissionInterface $submission): CompletionStatus;
 }

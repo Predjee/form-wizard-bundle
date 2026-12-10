@@ -7,11 +7,11 @@ namespace Yiggle\Hive\Tests\Functional\Submission;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpFoundation\Response;
-use Yiggle\Hive\Form\Domain\Model\WizardField;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Model\WizardStep;
-use Yiggle\Hive\Form\Domain\Model\WizardStepField;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
+use Yiggle\Hive\Form\Domain\Model\Field;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Model\Step;
+use Yiggle\Hive\Form\Domain\Model\StepField;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Kernel\RateLimitTestKernel;
 
@@ -110,21 +110,21 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
 
     private function submissions(): int
     {
-        return $this->em->getRepository(WizardSubmission::class)->count([]);
+        return $this->em->getRepository(Submission::class)->count([]);
     }
 
     private function createWizard(string $uuid): void
     {
-        $wizard = new WizardForm($uuid);
+        $wizard = new Form($uuid);
         $wizard->setTitle('Rate limit ' . $uuid);
 
-        $contact = new WizardStep($uuid . '-contact');
+        $contact = new Step($uuid . '-contact');
         $contact->setTitle('Contact');
         $contact->setPosition(0);
         $wizard->addStep($contact);
         $this->addTextField($contact, $uuid . '-name', 'name', 'Name');
 
-        $details = new WizardStep($uuid . '-details');
+        $details = new Step($uuid . '-details');
         $details->setTitle('Details');
         $details->setPosition(1);
         $wizard->addStep($details);
@@ -134,13 +134,13 @@ final class RateLimitFunctionalTest extends FunctionalTestCase
         $this->em->flush();
     }
 
-    private function addTextField(WizardStep $step, string $uuid, string $name, string $label): void
+    private function addTextField(Step $step, string $uuid, string $name, string $label): void
     {
-        $field = new WizardField($uuid);
+        $field = new Field($uuid);
         $field->setName($name);
         $field->setLabel($label);
         $field->setType('text');
-        $step->addStepField(new WizardStepField($step, $field, $uuid . '-step-field'));
+        $step->addStepField(new StepField($step, $field, $uuid . '-step-field'));
         $this->em->persist($field);
     }
 }

@@ -10,16 +10,16 @@
 `yiggle:hive:personal-data` shows and exports what other contexts store for a submission through `Submission\Application\Privacy\PersonalDataSectionInterface` (autoconfigured): `key()` for the JSON export, `label()` and `summarize()` for the overview table, `export()` for the data. The commerce module adds the payment attempts.
 
 ```php
-// src/FormWizard/CrmPersonalData.php
+// src/HiveForm/CrmPersonalData.php
 <?php
 
 declare(strict_types=1);
 
-namespace App\FormWizard;
+namespace App\HiveForm;
 
 use App\Crm\CrmContactRepository;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 final readonly class CrmPersonalData implements PersonalDataSectionInterface
 {
@@ -37,12 +37,12 @@ final readonly class CrmPersonalData implements PersonalDataSectionInterface
         return 'CRM contact';
     }
 
-    public function summarize(WizardSubmissionInterface $submission): string
+    public function summarize(SubmissionInterface $submission): string
     {
         return $this->contacts->findBySubmission($submission->getUuid())?->getEmail() ?? '-';
     }
 
-    public function export(WizardSubmissionInterface $submission): array
+    public function export(SubmissionInterface $submission): array
     {
         return $this->contacts->findBySubmission($submission->getUuid())?->toArray() ?? [];
     }

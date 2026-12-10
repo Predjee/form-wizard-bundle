@@ -14,7 +14,7 @@ use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSectionBuilder;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Condition\ConditionFieldTypes;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Notification\Infrastructure\Mail\Sulu\Admin\EmailFieldProvider;
 
 /**
@@ -95,7 +95,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
      * The send switch is derived from the stored disable flag and never stored itself.
      */
     #[\Override]
-    public function read(WizardFormInterface $form): array
+    public function read(FormInterface $form): array
     {
         $mail = $form->getMailSettings();
 
@@ -116,7 +116,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
     }
 
     #[\Override]
-    public function write(WizardFormInterface $form, array $payload): void
+    public function write(FormInterface $form, array $payload): void
     {
         $values = new SettingsPayload($payload);
         $mail = $form->getMailSettings();
@@ -143,7 +143,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
      * Which answer the confirmation goes to, by the label of its field; a removed field counts as none chosen.
      */
     #[\Override]
-    public function summary(WizardFormInterface $form): SettingsSummary
+    public function summary(FormInterface $form): SettingsSummary
     {
         $mail = $form->getMailSettings();
         $label = $this->fieldLabel($form, $mail->getCustomerEmailToField() ?? '');
@@ -188,7 +188,7 @@ final readonly class CustomerMailSection implements FormSettingsSectionInterface
         return $result;
     }
 
-    private function fieldLabel(WizardFormInterface $form, string $name): ?string
+    private function fieldLabel(FormInterface $form, string $name): ?string
     {
         if ($name === '') {
             return null;

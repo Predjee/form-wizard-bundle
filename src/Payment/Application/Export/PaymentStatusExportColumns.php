@@ -6,9 +6,9 @@ namespace Yiggle\Hive\Payment\Application\Export;
 
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Application\Export\SubmissionExportColumnsInterface;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * Status of the latest payment, for forms that collect a payment.
@@ -27,18 +27,18 @@ final readonly class PaymentStatusExportColumns implements SubmissionExportColum
     }
 
     #[\Override]
-    public function headers(WizardFormInterface $form): array
+    public function headers(FormInterface $form): array
     {
         return $this->commerce->collectsPayment($form) ? [$this->header()] : [];
     }
 
     #[\Override]
-    public function cells(WizardFormInterface $form, array $submissions): array
+    public function cells(FormInterface $form, array $submissions): array
     {
         if (! $this->commerce->collectsPayment($form) || $submissions === []) {
             return [];
         }
-        $uuids = array_map(static fn (WizardSubmissionInterface $submission): string => $submission->getUuid(), $submissions);
+        $uuids = array_map(static fn (SubmissionInterface $submission): string => $submission->getUuid(), $submissions);
         $statuses = $this->payments->latestStatusesOf($uuids);
         $header = $this->header();
 

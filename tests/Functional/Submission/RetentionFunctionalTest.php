@@ -10,18 +10,18 @@ use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
-use Yiggle\Hive\Form\Domain\Model\WizardForm;
-use Yiggle\Hive\Form\Domain\Repository\WizardFormRepositoryInterface;
+use Yiggle\Hive\Form\Domain\Model\Form;
+use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Application\Message\PurgeExpiredSubmissions;
 use Yiggle\Hive\Submission\Application\Retention\SubmissionRecordHoldInterface;
+use Yiggle\Hive\Submission\Domain\Model\Submission;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionRepository;
 use Yiggle\Hive\Submission\Infrastructure\Scheduler\PurgeExpiredSubmissionsHandler;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Upload\Application\Storage\FileStorageInterface;
 
 /**
  * Retention per form, scheduled purge, anonymising paid submissions and personal-data requests.
@@ -68,7 +68,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->em->flush();
         $this->writeUpload('held');
         $hold = new class() implements SubmissionRecordHoldInterface {
-            public function holds(WizardSubmissionInterface $submission): bool
+            public function holds(SubmissionInterface $submission): bool
             {
                 return $submission->getUuid() === 'held';
             }
@@ -81,7 +81,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame(['held'], $this->remainingUuids());
-        $kept = $this->em->find(WizardSubmission::class, 'held');
+        $kept = $this->em->find(Submission::class, 'held');
         self::assertNotNull($kept);
         self::assertSame([], $kept->getData());
         self::assertNull($kept->getInternalNote());
@@ -108,8 +108,8 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame(['paid'], $this->remainingUuids());
-        $kept = $this->em->find(WizardSubmission::class, 'paid');
-        self::assertInstanceOf(WizardSubmission::class, $kept);
+        $kept = $this->em->find(Submission::class, 'paid');
+        self::assertInstanceOf(Submission::class, $kept);
         self::assertSame([], $kept->getData());
         self::assertNull($kept->getReturnUrl());
         self::assertNull($kept->getInternalNote());
@@ -166,7 +166,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame(['old', 'paid'], $this->remainingUuids());
-        self::assertNotSame([], $this->em->find(WizardSubmission::class, 'paid')?->getData());
+        self::assertNotSame([], $this->em->find(Submission::class, 'paid')?->getData());
         self::assertTrue($this->filesystem()->fileExists('submissions/old/file'));
     }
 
@@ -209,7 +209,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame(['new', 'old'], $this->remainingUuids());
-        self::assertSame([], $this->em->find(WizardSubmission::class, 'old')?->getData());
+        self::assertSame([], $this->em->find(Submission::class, 'old')?->getData());
     }
 
     public function testPersonalDataFindsNestedAddressesAndExportsThem(): void
@@ -292,7 +292,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         ]);
         $this->writeUpload('held');
         $hold = new class() implements SubmissionRecordHoldInterface {
-            public function holds(WizardSubmissionInterface $submission): bool
+            public function holds(SubmissionInterface $submission): bool
             {
                 return $submission->getUuid() === 'held';
             }
@@ -305,7 +305,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
 
         $this->em->clear();
         self::assertSame(['held'], $this->remainingUuids());
-        self::assertSame([], $this->em->find(WizardSubmission::class, 'held')?->getData());
+        self::assertSame([], $this->em->find(Submission::class, 'held')?->getData());
         self::assertFalse($this->filesystem()->fileExists('submissions/held/file'));
     }
 
@@ -356,12 +356,12 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     private function purger(?int $defaultMonths, array $holds = []): SubmissionPurger
     {
         $container = self::getContainer();
-        $submissions = $container->get(WizardSubmissionRepository::class);
-        $forms = $container->get(WizardFormRepositoryInterface::class);
-        $storage = $container->get(WizardFileStorageInterface::class);
-        self::assertInstanceOf(WizardSubmissionRepository::class, $submissions);
-        self::assertInstanceOf(WizardFormRepositoryInterface::class, $forms);
-        self::assertInstanceOf(WizardFileStorageInterface::class, $storage);
+        $submissions = $container->get(SubmissionRepository::class);
+        $forms = $container->get(FormRepositoryInterface::class);
+        $storage = $container->get(FileStorageInterface::class);
+        self::assertInstanceOf(SubmissionRepository::class, $submissions);
+        self::assertInstanceOf(FormRepositoryInterface::class, $forms);
+        self::assertInstanceOf(FileStorageInterface::class, $storage);
 
         return new SubmissionPurger($submissions, $forms, $storage, $this->em, $defaultMonths, $holds);
     }
@@ -371,9 +371,9 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         return new CommandTester(new Application(static::$kernel ?? self::bootKernel())->find($name));
     }
 
-    private function persistForm(string $uuid, ?int $retentionMonths): WizardForm
+    private function persistForm(string $uuid, ?int $retentionMonths): Form
     {
-        $form = new WizardForm($uuid);
+        $form = new Form($uuid);
         $form->setTitle('Form ' . $uuid);
         $form->setRetentionMonths($retentionMonths);
         $this->em->persist($form);
@@ -386,15 +386,15 @@ final class RetentionFunctionalTest extends FunctionalTestCase
      * @param array<string, mixed> $data
      */
     private function persistSubmission(
-        WizardForm $form,
+        Form $form,
         string $uuid,
         string $age,
         SubmissionStatus $status = SubmissionStatus::AwaitingPayment,
         array $data = [
             'name' => 'Ann',
         ],
-    ): WizardSubmission {
-        $submission = new WizardSubmission($uuid);
+    ): Submission {
+        $submission = new Submission($uuid);
         $submission->setForm($form);
         $submission->setStatus($status);
         $submission->setData($data);
@@ -402,7 +402,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         $this->em->flush();
 
         // createdAt has no setter; backdate it in the database and on the managed entity.
-        $this->em->createQuery(\sprintf('UPDATE %s s SET s.createdAt = :createdAt WHERE s.uuid = :uuid', WizardSubmission::class))
+        $this->em->createQuery(\sprintf('UPDATE %s s SET s.createdAt = :createdAt WHERE s.uuid = :uuid', Submission::class))
             ->setParameter('createdAt', new \DateTimeImmutable($age))
             ->setParameter('uuid', $uuid)
             ->execute();
@@ -417,8 +417,8 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     private function remainingUuids(): array
     {
         $uuids = array_map(
-            static fn (WizardSubmission $submission): string => $submission->getUuid(),
-            $this->em->getRepository(WizardSubmission::class)->findAll(),
+            static fn (Submission $submission): string => $submission->getUuid(),
+            $this->em->getRepository(Submission::class)->findAll(),
         );
         sort($uuids);
 

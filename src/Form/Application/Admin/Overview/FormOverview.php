@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Form\Application\Admin\Overview;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Form\Application\Admin\Settings\FormSettingsSections;
 use Yiggle\Hive\Form\Application\Admin\Settings\SettingsSummary;
-use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
  * How a form stands: status, the blocks and warnings of every context and one summary per settings
@@ -38,7 +38,7 @@ final readonly class FormOverview
     /**
      * @return array{status: string, openUntil: string|null, hasSteps: bool, blocks: object, warnings: list<array<string, mixed>>, summaries: object}
      */
-    public function of(WizardFormInterface $form): array
+    public function of(FormInterface $form): array
     {
         $blocks = [];
         foreach ($this->blocks as $block) {

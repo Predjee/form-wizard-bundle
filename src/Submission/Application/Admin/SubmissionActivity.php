@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\Application\Admin;
 
-use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
+use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
  * An admin change to a submission for the activity log. Carries the uuid and the form title instead of
@@ -21,12 +21,12 @@ final readonly class SubmissionActivity
     ) {
     }
 
-    public static function modified(WizardSubmissionInterface $submission): self
+    public static function modified(SubmissionInterface $submission): self
     {
         return new self(SubmissionActivityType::Modified, $submission->getUuid(), $submission->getForm()->getTitle());
     }
 
-    public static function removed(WizardSubmissionInterface $submission): self
+    public static function removed(SubmissionInterface $submission): self
     {
         return new self(SubmissionActivityType::Removed, $submission->getUuid(), $submission->getForm()->getTitle());
     }
