@@ -5,26 +5,27 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * The VAT applied to one price: its category, the rate in basis points (2100 is 21%), the country whose rate applies,
- * the scheme and what was sold (null on a decision made before 0.6 knew it). It is decided once and stored
- * on the order line, so a later rate change never alters it.
+ * The tax applied to one price: its category, the rate in parts per million (210000 is 21%, 88750 is 8.875%), the
+ * jurisdiction whose rate applies, the scheme and what was sold (null on a decision made before 0.6 knew it). It is
+ * decided once and stored on the order line, so a later rate change never alters it.
  *
  * @api
  */
 final readonly class TaxDecision
 {
+    public const int PPM_PER_PERCENT = 10000;
+
+    public const int MAX_RATE_PPM = 100 * self::PPM_PER_PERCENT;
+
     public function __construct(
         public TaxCategory $category,
-        public int $rateBasisPoints,
-        public string $country,
+        public int $ratePpm,
+        public TaxJurisdiction $jurisdiction,
         public TaxScheme $scheme,
         public ?SupplyKind $supplyKind = null,
     ) {
-        if ($rateBasisPoints < 0 || $rateBasisPoints > 10000) {
-            throw new \InvalidArgumentException('A VAT rate lies between 0 and 100%.');
-        }
-        if (preg_match('/^[A-Z]{2}$/', $country) !== 1) {
-            throw new \InvalidArgumentException('A VAT country is a two-letter ISO 3166 code.');
+        if ($ratePpm < 0 || $ratePpm > self::MAX_RATE_PPM) {
+            throw new \InvalidArgumentException('A tax rate lies between 0 and 100%.');
         }
     }
 
@@ -34,18 +35,23 @@ final readonly class TaxDecision
     }
 
     /**
-     * The rate as people write it: `21`, `5.5`, `25.5`.
+     * The rate as people write it: `21`, `5.5`, `8.875`.
      */
     public function getPercentage(): string
     {
-        return rtrim(rtrim(number_format($this->rateBasisPoints / 100, 2, '.', ''), '0'), '.');
+        return self::percentageOf($this->ratePpm);
+    }
+
+    public static function percentageOf(int $ratePpm): string
+    {
+        return rtrim(rtrim(number_format($ratePpm / self::PPM_PER_PERCENT, 4, '.', ''), '0'), '.');
     }
 
     /**
-     * Two decisions with the same key are one row of a VAT breakdown; what was sold does not split a row.
+     * Two decisions with the same key are one row of a tax breakdown; what was sold does not split a row.
      */
     public function key(): string
     {
-        return implode('|', [$this->category->value, $this->rateBasisPoints, $this->country, $this->scheme->value]);
+        return implode('|', [$this->category->value, $this->ratePpm, $this->jurisdiction->code(), $this->scheme->value]);
     }
 }

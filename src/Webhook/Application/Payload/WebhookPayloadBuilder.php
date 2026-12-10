@@ -128,7 +128,7 @@ final readonly class WebhookPayloadBuilder
             'vat' => array_map(static fn (array $vat): array => [
                 'rate' => $vat['rate']->isExempt() ? 'exempt' : $vat['rate']->getPercentage(),
                 'category' => $vat['rate']->category->value,
-                'country' => $vat['rate']->country,
+                'jurisdiction' => $vat['rate']->jurisdiction->code(),
                 'scheme' => $vat['rate']->scheme->value,
                 'netCents' => $vat['net'],
                 'vatCents' => $vat['vat'],

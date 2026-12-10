@@ -9,6 +9,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Commerce\Domain\Model\Invoice;
 use Yiggle\Hive\Commerce\Domain\Model\InvoiceType;
 use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
+use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
@@ -53,7 +55,7 @@ final readonly class InvoiceDocument
                 'label' => $line['label'],
                 'quantity' => $line['quantity'],
                 'unitPrice' => $format($line['unitPriceCents']),
-                'vat' => $line['tax'] === null ? '' : $this->percentage($line['tax']['rateBasisPoints']) . '%',
+                'vat' => $line['tax'] === null ? '' : TaxDecision::percentageOf($line['tax']['ratePpm']) . '%',
                 'amount' => $format($line['grossCents']),
             ], $invoice->getLines()),
             'subtotal' => $format($invoice->getNetCents()),
@@ -61,7 +63,7 @@ final readonly class InvoiceDocument
                 'label' => $this->vatLabel($row, $locale),
                 'base' => $format($row['netCents']),
                 'amount' => $format($row['taxCents']),
-            ], $invoice->getVatBreakdown()),
+            ], $invoice->getTaxBreakdown()),
             'total' => $format($invoice->getTotalCents()),
             'reverseCharged' => $invoice->isReverseCharged(),
             'chargesVat' => $seller['chargesVat'],
@@ -76,7 +78,7 @@ final readonly class InvoiceDocument
     }
 
     /**
-     * @param array{rateBasisPoints: int, scheme: string, country: string, netCents: int, taxCents: int, grossCents: int} $row
+     * @param array{ratePpm: int, scheme: string, jurisdiction: string, netCents: int, taxCents: int, grossCents: int} $row
      */
     private function vatLabel(array $row, string $locale): string
     {
@@ -85,19 +87,14 @@ final readonly class InvoiceDocument
         return match (true) {
             $scheme === TaxScheme::ReverseCharge => $this->translator->trans('yiggle_hive.form.order_summary.vat_reverse_charge', [], self::DOMAIN, $locale),
             $scheme === TaxScheme::Exempt => $this->translator->trans('yiggle_hive.form.receipt.vat_exempt', [], self::DOMAIN, $locale),
-            $scheme?->namesCountry() === true => $this->translator->trans('yiggle_hive.form.order_summary.vat_rate_country', [
-                '%rate%' => $this->percentage($row['rateBasisPoints']),
-                '%country%' => $this->country($row['country'], $locale),
+            $scheme?->namesJurisdiction() === true => $this->translator->trans('yiggle_hive.form.order_summary.vat_rate_country', [
+                '%rate%' => TaxDecision::percentageOf($row['ratePpm']),
+                '%country%' => $this->country(TaxJurisdiction::fromCode($row['jurisdiction'])->country, $locale),
             ], self::DOMAIN, $locale),
             default => $this->translator->trans('yiggle_hive.form.receipt.vat_rate', [
-                '%rate%' => $this->percentage($row['rateBasisPoints']),
+                '%rate%' => TaxDecision::percentageOf($row['ratePpm']),
             ], self::DOMAIN, $locale),
         };
-    }
-
-    private function percentage(int $basisPoints): string
-    {
-        return rtrim(rtrim(number_format($basisPoints / 100, 2, '.', ''), '0'), '.');
     }
 
     private function country(string $code, string $locale): string

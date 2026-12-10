@@ -42,8 +42,8 @@ use Yiggle\Hive\Tests\Support\Commerce\InMemoryTaxRateEntries;
  * earlier, from the Payment tab answers and the answers to the role fields, through the price calculator, with a
  * faked EU VAT register when the case sets `vies`.
  *
- * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
- * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, rate: int, country: string}}
+ * @phpstan-type TaxCase array{case: string, seller: string, sellerChargesVat: bool, customer: ?string, business: bool, validVatNumber: bool, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, category: string, date: string, expect: array{scheme: string, ratePpm: int, jurisdiction: string}}
+ * @phpstan-type ProfileCase array{case: string, buyers: string, salesRegion: string, supplyKind: string, sellerAboveEuThreshold: bool, sellerRegisteredOutsideEu?: list<string>, vies?: 'registered'|'not_registered'|'down', answers: array{country: ?string, companyName: ?string, vatNumber: ?string}, category: string, date: string, expect: array{scheme: string, ratePpm: int, jurisdiction: string}}
  * @phpstan-type Matrix array{administratorRates: list<array{country: string, category: string, rate: int, validFrom: string}>, cases: list<TaxCase>, profileCases: list<ProfileCase>}
  */
 final class TaxDecisionMatrixTest extends TestCase
@@ -83,8 +83,8 @@ final class TaxDecisionMatrixTest extends TestCase
             $case['expect'],
             [
                 'scheme' => $decision->scheme->value,
-                'rate' => $decision->rateBasisPoints,
-                'country' => $decision->country,
+                'ratePpm' => $decision->ratePpm,
+                'jurisdiction' => $decision->jurisdiction->code(),
             ],
         );
         self::assertSame($case['category'], $decision->category->value);
@@ -152,8 +152,8 @@ final class TaxDecisionMatrixTest extends TestCase
             $case['expect'],
             [
                 'scheme' => $decision->scheme->value,
-                'rate' => $decision->rateBasisPoints,
-                'country' => $decision->country,
+                'ratePpm' => $decision->ratePpm,
+                'jurisdiction' => $decision->jurisdiction->code(),
             ],
         );
     }
@@ -163,7 +163,7 @@ final class TaxDecisionMatrixTest extends TestCase
         $logger = self::logger();
         $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::Standard, 'NL', new \DateTimeImmutable('2026-12-04'), customerCountry: 'Nederland'));
 
-        self::assertSame([2100, 'NL'], [$decision->rateBasisPoints, $decision->country]);
+        self::assertSame([210000, 'NL'], [$decision->ratePpm, $decision->jurisdiction->code()]);
         self::assertSame(['warning'], $logger->levels);
     }
 
@@ -172,7 +172,7 @@ final class TaxDecisionMatrixTest extends TestCase
         $logger = self::logger();
         $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::SecondReduced, 'BE', new \DateTimeImmutable('2026-12-04'), customerCountry: 'DE', supplyKind: SupplyKind::GoodsSent, sellerAboveEuThreshold: true));
 
-        self::assertSame([600, 'BE'], [$decision->rateBasisPoints, $decision->country]);
+        self::assertSame([60000, 'BE'], [$decision->ratePpm, $decision->jurisdiction->code()]);
         self::assertSame(['warning'], $logger->levels);
     }
 
@@ -181,7 +181,7 @@ final class TaxDecisionMatrixTest extends TestCase
         $logger = self::logger();
         $decision = new TaxRateResolver(new TaxRates(), $logger)->decide(new TaxQuestion(TaxCategory::Standard, 'NL', new \DateTimeImmutable('2026-12-04'), customerCountry: 'US', supplyKind: SupplyKind::Digital, sellerRegisteredOutsideEu: ['US']));
 
-        self::assertSame([0, 'US', TaxScheme::OutsideEu], [$decision->rateBasisPoints, $decision->country, $decision->scheme]);
+        self::assertSame([0, 'US', TaxScheme::ZeroRated], [$decision->ratePpm, $decision->jurisdiction->code(), $decision->scheme]);
         self::assertSame(['error'], $logger->levels);
     }
 

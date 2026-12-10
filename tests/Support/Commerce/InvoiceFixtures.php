@@ -13,6 +13,7 @@ use Yiggle\Hive\Commerce\Domain\Shop\Iban;
 use Yiggle\Hive\Commerce\Domain\Shop\VatNumber;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 
@@ -35,10 +36,10 @@ final class InvoiceFixtures
     /**
      * Two tickets at 21%, a book at 9% and a discount on the tickets: € 20,00 + € 10,00 − € 2,00.
      */
-    public static function order(WizardSubmissionInterface $submission, ?CustomerTaxProfile $customer = null, TaxScheme $scheme = TaxScheme::Domestic): Order
+    public static function order(WizardSubmissionInterface $submission, ?CustomerTaxProfile $customer = null, TaxScheme $scheme = TaxScheme::Origin): Order
     {
-        $standard = new TaxDecision(TaxCategory::Standard, $scheme === TaxScheme::ReverseCharge ? 0 : 2100, 'NL', $scheme);
-        $reduced = new TaxDecision(TaxCategory::Reduced, $scheme === TaxScheme::ReverseCharge ? 0 : 900, 'NL', $scheme);
+        $standard = new TaxDecision(TaxCategory::Standard, $scheme === TaxScheme::ReverseCharge ? 0 : 210000, TaxJurisdiction::country('NL'), $scheme);
+        $reduced = new TaxDecision(TaxCategory::Reduced, $scheme === TaxScheme::ReverseCharge ? 0 : 90000, TaxJurisdiction::country('NL'), $scheme);
         $lines = $scheme === TaxScheme::ReverseCharge
             ? [
                 new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 826, false, 1652, 0, 1652, $standard),

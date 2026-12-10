@@ -5,8 +5,8 @@
         {{ 'yiggle_hive.form.order_summary.vat_reverse_charge'|trans({}, 'yiggle_hive') }}
     {%- elseif vat.rate.exempt -%}
         {{ 'yiggle_hive.form.receipt.vat_exempt'|trans({}, 'yiggle_hive') }}
-    {%- elseif vat.rate.scheme.namesCountry -%}
-        {{ 'yiggle_hive.form.order_summary.vat_rate_country'|trans({'%rate%': vat.rate.percentage, '%country%': vat.rate.country|country_name}, 'yiggle_hive') }}
+    {%- elseif vat.rate.scheme.namesJurisdiction -%}
+        {{ 'yiggle_hive.form.order_summary.vat_rate_country'|trans({'%rate%': vat.rate.percentage, '%country%': vat.rate.jurisdiction.country|country_name}, 'yiggle_hive') }}
     {%- else -%}
         {{ 'yiggle_hive.form.receipt.vat_rate'|trans({'%rate%': vat.rate.percentage}, 'yiggle_hive') }}
     {%- endif -%}

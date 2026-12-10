@@ -20,6 +20,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardForm;
 use Yiggle\Hive\Mail\Application\Port\SentMailLogInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
@@ -50,7 +51,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
     public function testRetryPageShowsTheOrderSummaryOfTheStoredOrder(): void
     {
         $submission = $this->createSubmission(PaymentStatus::Failed);
-        $tax = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic);
+        $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin);
         $this->em->persist(new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 826, 174, 1000, $tax)], new \DateTimeImmutable()));
         $this->em->flush();
 

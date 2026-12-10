@@ -45,8 +45,8 @@ final class DiscountReceiptTest extends TestCase
             $breakdown[$rate['rate']->key()] = [$rate['gross'], $rate['vat']];
         }
         self::assertSame([
-            'standard|2100|NL|domestic' => [605, 105],
-            'reduced|900|NL|domestic' => [545, 45],
+            'standard|210000|NL|origin' => [605, 105],
+            'reduced|90000|NL|origin' => [545, 45],
         ], $breakdown);
     }
 

@@ -38,8 +38,8 @@ final class VatReceiptTest extends TestCase
             $breakdown[$rate['rate']->key()] = [$rate['net'], $rate['vat'], $rate['gross']];
         }
         self::assertSame([
-            'standard|2100|NL|domestic' => [1000, 210, 1210],
-            'reduced|900|NL|domestic' => [500, 45, 545],
+            'standard|210000|NL|origin' => [1000, 210, 1210],
+            'reduced|90000|NL|origin' => [500, 45, 545],
         ], $breakdown);
     }
 

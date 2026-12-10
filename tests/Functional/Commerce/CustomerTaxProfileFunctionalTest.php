@@ -106,8 +106,8 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
         $order = $this->onlyOrder();
         self::assertSame([
-            ['other_eu_country', 2100, 'BE', 2178, 378],
-            ['other_eu_country', 1200, 'BE', 336, 36],
+            ['destination', 210000, 'BE', 2178, 378],
+            ['destination', 120000, 'BE', 336, 36],
         ], self::taxes($order));
         self::assertSame('BE0123456789', $order->getCustomer()->vatNumber);
         self::assertTrue($order->getCustomer()->isVatNumberPending());
@@ -123,8 +123,8 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
         $order = $this->onlyOrder();
         self::assertSame([
-            ['other_eu_country', 2100, 'BE', 2178, 378],
-            ['other_eu_country', 1200, 'BE', 336, 36],
+            ['destination', 210000, 'BE', 2178, 378],
+            ['destination', 120000, 'BE', 336, 36],
         ], self::taxes($order));
         $customer = $order->getCustomer();
         self::assertSame(['BE', false, null, null], [$customer->country, $customer->business, $customer->companyName, $customer->vatNumber]);
@@ -141,7 +141,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         ]);
 
         $order = $this->onlyOrder();
-        self::assertSame('other_eu_country', self::taxes($order)[0][0]);
+        self::assertSame('destination', self::taxes($order)[0][0]);
         self::assertFalse($order->getCustomer()->business);
         self::assertNull($order->getCustomer()->vatNumber);
     }
@@ -162,8 +162,8 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
         $order = $this->onlyOrder();
         self::assertSame([
-            ['domestic', 2100, 'NL', 2178, 378],
-            ['domestic', 900, 'NL', 327, 27],
+            ['origin', 210000, 'NL', 2178, 378],
+            ['origin', 90000, 'NL', 327, 27],
         ], self::taxes($order));
         self::assertSame(SupplyKind::Admission, $order->getLines()[0]->getTaxDecision()?->supplyKind);
         self::assertSame('BE0123456789', $order->getCustomer()->vatNumber);
@@ -177,7 +177,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         return array_map(static function (OrderLine $line): array {
             $tax = $line->getTaxDecision();
 
-            return [$tax?->scheme->value, $tax?->rateBasisPoints, $tax?->country, $line->getGrossCents(), $line->getTaxCents()];
+            return [$tax?->scheme->value, $tax?->ratePpm, $tax?->jurisdiction->code(), $line->getGrossCents(), $line->getTaxCents()];
         }, $order->getLines());
     }
 

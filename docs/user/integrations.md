@@ -85,7 +85,7 @@ A `POST` with `Content-Type: application/json` and these headers:
             { "label": "Distance", "description": "10 km", "group": null, "item": null, "amountCents": 1500 }
         ],
         "subtotalCents": 1376,
-        "vat": [ { "rate": "9", "category": "reduced", "country": "NL", "scheme": "domestic", "netCents": 1376, "vatCents": 124 } ],
+        "vat": [ { "rate": "9", "category": "reduced", "jurisdiction": "NL", "scheme": "origin", "netCents": 1376, "vatCents": 124 } ],
         "totalCents": 1500
     }
 }
@@ -97,8 +97,8 @@ A `POST` with `Content-Type: application/json` and these headers:
 - `submission.status` is one of `open`, `pending`, `completed`, `cancelled`, `failed`, `expired`, `refunded`.
 - Amounts are integer cents. `receipt` is `null` when the site has payments switched off; `vat` is empty without
   VAT rates. Each `vat` row is one tax decision: `rate` as a percentage (`"21"`, `"5.5"`) or `"exempt"`, `category`
-  (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`), the `country` whose rate applied and the `scheme`
-  (`domestic`, `other_eu_country`, `reverse_charge`, `exempt`, `outside_eu`).
+  (`standard`, `reduced`, `reduced_2`, `zero`, `exempt`), the `jurisdiction` whose rate applied (`NL`, or
+  `US-CA` with a subdivision) and the `scheme` (`origin`, `destination`, `reverse_charge`, `zero_rated`, `exempt`).
 - With payments switched on, `submission` also carries `paymentStatus` (the latest payment, `null` before one was
   started), `invoiceNumber` and `creditNoteNumber` (the latest of each, `null` while none was issued).
 - New keys may be added within version 1; existing keys keep their meaning.

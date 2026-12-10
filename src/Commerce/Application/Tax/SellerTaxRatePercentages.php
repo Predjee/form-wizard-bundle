@@ -9,6 +9,7 @@ use Symfony\Component\Clock\NativeClock;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
@@ -31,7 +32,7 @@ final readonly class SellerTaxRatePercentages implements TaxRatePercentagesInter
         foreach ([TaxCategory::Standard, TaxCategory::Reduced, TaxCategory::SecondReduced] as $category) {
             $rate = $this->rates->rateFor($country, $category, $this->clock->now());
             if ($rate !== null) {
-                $percentages[$category->value] = new TaxDecision($category, $rate->rateBasisPoints, $country, TaxScheme::Domestic)->getPercentage();
+                $percentages[$category->value] = new TaxDecision($category, $rate->ratePpm(), TaxJurisdiction::country($country), TaxScheme::Origin)->getPercentage();
             }
         }
         $percentages[TaxCategory::Zero->value] = '0';

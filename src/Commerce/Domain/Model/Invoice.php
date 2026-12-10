@@ -26,7 +26,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  *     chargesVat: bool,
  * }
  * @phpstan-type Customer array{country: ?string, business: bool, companyName: ?string, vatNumber: ?string}
- * @phpstan-type Tax array{category: string, rateBasisPoints: int, country: string, scheme: string, supplyKind?: string|null}
+ * @phpstan-type Tax array{category: string, ratePpm: int, jurisdiction: string, scheme: string, supplyKind?: string|null}
  * @phpstan-type Line array{
  *     kind: string,
  *     label: string,
@@ -38,7 +38,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
  *     grossCents: int,
  *     tax: ?Tax,
  * }
- * @phpstan-type VatRow array{rateBasisPoints: int, scheme: string, country: string, netCents: int, taxCents: int, grossCents: int}
+ * @phpstan-type TaxRow array{ratePpm: int, scheme: string, jurisdiction: string, netCents: int, taxCents: int, grossCents: int}
  *
  * @api
  */
@@ -63,7 +63,7 @@ class Invoice
      * @param Seller       $seller
      * @param Customer     $customer
      * @param list<Line>   $lines
-     * @param list<VatRow> $vatBreakdown
+     * @param list<TaxRow> $vatBreakdown
      */
     private function __construct(
         #[ORM\Column(name: 'type', length: 20, enumType: InvoiceType::class)]
@@ -296,9 +296,9 @@ class Invoice
     /**
      * VAT per rate, scheme and country, summed from the lines.
      *
-     * @return list<VatRow>
+     * @return list<TaxRow>
      */
-    public function getVatBreakdown(): array
+    public function getTaxBreakdown(): array
     {
         return $this->vatBreakdown;
     }
@@ -334,8 +334,8 @@ class Invoice
             'grossCents' => $line->getGrossCents(),
             'tax' => $tax === null ? null : [
                 'category' => $tax->category->value,
-                'rateBasisPoints' => $tax->rateBasisPoints,
-                'country' => $tax->country,
+                'ratePpm' => $tax->ratePpm,
+                'jurisdiction' => $tax->jurisdiction->code(),
                 'scheme' => $tax->scheme->value,
                 'supplyKind' => $tax->supplyKind?->value,
             ],
@@ -345,7 +345,7 @@ class Invoice
     /**
      * @param list<Line> $lines
      *
-     * @return list<VatRow>
+     * @return list<TaxRow>
      */
     private static function breakdown(array $lines): array
     {
@@ -355,11 +355,11 @@ class Invoice
             if ($tax === null) {
                 continue;
             }
-            $key = implode('|', [$tax['rateBasisPoints'], $tax['scheme'], $tax['country']]);
+            $key = implode('|', [$tax['ratePpm'], $tax['scheme'], $tax['jurisdiction']]);
             $rows[$key] ??= [
-                'rateBasisPoints' => $tax['rateBasisPoints'],
+                'ratePpm' => $tax['ratePpm'],
                 'scheme' => $tax['scheme'],
-                'country' => $tax['country'],
+                'jurisdiction' => $tax['jurisdiction'],
                 'netCents' => 0,
                 'taxCents' => 0,
                 'grossCents' => 0,

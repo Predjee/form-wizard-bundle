@@ -25,22 +25,22 @@ final class InvoiceTest extends TestCase
 
         self::assertSame([
             [
-                'rateBasisPoints' => 2100,
-                'scheme' => 'domestic',
-                'country' => 'NL',
+                'ratePpm' => 210000,
+                'scheme' => 'origin',
+                'jurisdiction' => 'NL',
                 'netCents' => 1488,
                 'taxCents' => 312,
                 'grossCents' => 1800,
             ],
             [
-                'rateBasisPoints' => 900,
-                'scheme' => 'domestic',
-                'country' => 'NL',
+                'ratePpm' => 90000,
+                'scheme' => 'origin',
+                'jurisdiction' => 'NL',
                 'netCents' => 917,
                 'taxCents' => 83,
                 'grossCents' => 1000,
             ],
-        ], $invoice->getVatBreakdown());
+        ], $invoice->getTaxBreakdown());
         self::assertSame(2405, $invoice->getNetCents());
         self::assertSame(395, $invoice->getTaxCents());
         self::assertSame(2800, $invoice->getTotalCents());
@@ -86,7 +86,7 @@ final class InvoiceTest extends TestCase
         self::assertSame('2027-00001', $credit->getCreditedInvoiceNumber());
         self::assertSame(-2800, $credit->getTotalCents());
         self::assertSame(-395, $credit->getTaxCents());
-        self::assertSame(-312, $credit->getVatBreakdown()[0]['taxCents']);
+        self::assertSame(-312, $credit->getTaxBreakdown()[0]['taxCents']);
         self::assertSame(2, $credit->getLines()[0]['quantity']);
         self::assertSame(-2000, $credit->getLines()[0]['grossCents']);
     }
@@ -111,7 +111,7 @@ final class InvoiceTest extends TestCase
         self::assertSame(-1900, $credit->getNetCents() + $credit->getTaxCents());
         self::assertSame([1, 1], array_column($credit->getLines(), 'quantity'));
         self::assertSame([-900, -1000], array_column($credit->getLines(), 'unitPriceCents'));
-        self::assertSame([-156, -83], array_column($credit->getVatBreakdown(), 'taxCents'));
+        self::assertSame([-156, -83], array_column($credit->getTaxBreakdown(), 'taxCents'));
     }
 
     public function testACreditNoteIsNotCreditedAgain(): void

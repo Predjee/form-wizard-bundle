@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Yiggle\Hive\Migrations\Version20261215120000;
 use Yiggle\Hive\Tests\Kernel\IsolatedKernel;
 use Yiggle\Hive\Tests\Kernel\MinimalTestKernel;
 use Yiggle\Hive\Tests\Support\Migration\MigrationDatabase;
@@ -164,6 +165,9 @@ final class MySqlMigrationTest extends TestCase
         // The build before the threshold question stored "below" for every shop.
         $this->connection->executeStatement('ALTER TABLE hive_shop_settings MODIFY above_eu_threshold TINYINT(1) DEFAULT 0 NOT NULL');
         $this->connection->executeStatement('ALTER TABLE hive_shop_settings DROP COLUMN vat_registrations_outside_eu');
+        // The build before neutral tax names stored a rate in basis points, a country and EU schemes.
+        $this->connection->executeStatement('ALTER TABLE hive_order_lines CHANGE tax_rate_ppm tax_rate_basis_points INT DEFAULT NULL, CHANGE tax_jurisdiction tax_country VARCHAR(2) DEFAULT NULL');
+        $orderLines = $this->connection->fetchAllAssociative('SELECT id, tax_rate_basis_points, tax_country, tax_scheme FROM hive_order_lines ORDER BY id');
         $this->connection->insert('hive_shop_settings', [
             'id' => 1,
             'country' => 'NL',
@@ -189,7 +193,21 @@ final class MySqlMigrationTest extends TestCase
         self::assertSame(['admission'], array_values(array_unique(array_column($after['hive_form_payment_settings'], 'supply_kind'))));
         self::assertSame([null], array_column($after['hive_shop_settings'], 'above_eu_threshold'), 'An unanswered threshold is asked again.');
         self::assertSame([null], array_column($after['hive_shop_settings'], 'vat_registrations_outside_eu'), 'An existing shop is registered nowhere outside the EU.');
-        unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings'], $before['hive_shop_settings'], $after['hive_shop_settings']);
+        self::assertSame(
+            array_map(static fn (array $line): array => [
+                'id' => $line['id'],
+                'tax_rate_ppm' => $line['tax_rate_basis_points'] === null ? null : (int) $line['tax_rate_basis_points'] * 100,
+                'tax_jurisdiction' => $line['tax_country'],
+                'tax_scheme' => $line['tax_scheme'] === null ? null : (Version20261215120000::NEUTRAL_TAX_SCHEMES[$line['tax_scheme']] ?? $line['tax_scheme']),
+            ], $orderLines),
+            array_map(static fn (array $line): array => [
+                'id' => $line['id'],
+                'tax_rate_ppm' => $line['tax_rate_ppm'] === null ? null : (int) $line['tax_rate_ppm'],
+                'tax_jurisdiction' => $line['tax_jurisdiction'],
+                'tax_scheme' => $line['tax_scheme'],
+            ], $this->connection->fetchAllAssociative('SELECT id, tax_rate_ppm, tax_jurisdiction, tax_scheme FROM hive_order_lines ORDER BY id')),
+        );
+        unset($before['hive_form_payment_settings'], $after['hive_form_payment_settings'], $before['hive_shop_settings'], $after['hive_shop_settings'], $before['hive_order_lines'], $after['hive_order_lines']);
         self::assertSame($before, $after);
         self::assertSame([], $this->schemaDiff());
     }

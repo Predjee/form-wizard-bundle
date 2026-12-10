@@ -10,6 +10,7 @@ use Yiggle\Hive\Shared\Domain\Country\EuMemberStates;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
@@ -45,24 +46,24 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
 
         $customer = $this->customerCountry($question);
         if ($customer === $seller) {
-            return $this->atRateOf($seller, $question, TaxScheme::Domestic);
+            return $this->atRateOf($seller, $question, TaxScheme::Origin);
         }
         $customerInEu = EuMemberStates::contains($customer) && EuMemberStates::contains($seller);
         $validBusiness = $question->business && $question->validVatNumber;
 
         return match ($question->supplyKind) {
-            SupplyKind::Admission, SupplyKind::GoodsCollected => $this->atRateOf($seller, $question, TaxScheme::Domestic),
+            SupplyKind::Admission, SupplyKind::GoodsCollected => $this->atRateOf($seller, $question, TaxScheme::Origin),
             SupplyKind::Service => match (true) {
-                ! $question->business => $this->atRateOf($seller, $question, TaxScheme::Domestic),
-                ! $customerInEu => $this->decision($question, 0, $customer, TaxScheme::OutsideEu),
+                ! $question->business => $this->atRateOf($seller, $question, TaxScheme::Origin),
+                ! $customerInEu => $this->decision($question, 0, $customer, TaxScheme::ZeroRated),
                 $validBusiness => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
-                default => $this->atRateOf($seller, $question, TaxScheme::Domestic),
+                default => $this->atRateOf($seller, $question, TaxScheme::Origin),
             },
             SupplyKind::GoodsSent, SupplyKind::Digital, SupplyKind::VirtualEvent => match (true) {
                 ! $customerInEu => $this->outsideEu($customer, $question),
                 $validBusiness => $this->decision($question, 0, $customer, TaxScheme::ReverseCharge),
-                $question->supplyKind !== SupplyKind::VirtualEvent && ! $question->sellerAboveEuThreshold => $this->atRateOf($seller, $question, TaxScheme::Domestic),
-                default => $this->atRateOf($customer, $question, TaxScheme::OtherEuCountry)
+                $question->supplyKind !== SupplyKind::VirtualEvent && ! $question->sellerAboveEuThreshold => $this->atRateOf($seller, $question, TaxScheme::Origin),
+                default => $this->atRateOf($customer, $question, TaxScheme::Destination)
                     ?? $this->fallBackToSeller($customer, $question),
             },
         };
@@ -86,7 +87,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
     }
 
     /**
-     * @return ($scheme is TaxScheme::Domestic ? TaxDecision : TaxDecision|null)
+     * @return ($scheme is TaxScheme::Origin ? TaxDecision : TaxDecision|null)
      */
     private function atRateOf(string $country, TaxQuestion $question, TaxScheme $scheme): ?TaxDecision
     {
@@ -96,9 +97,9 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
 
         $rate = $this->rates->rateFor($country, $question->category, $question->date);
         if ($rate !== null) {
-            return $this->decision($question, $rate->rateBasisPoints, $country, $scheme);
+            return $this->decision($question, $rate->ratePpm(), $country, $scheme);
         }
-        if ($scheme !== TaxScheme::Domestic) {
+        if ($scheme !== TaxScheme::Origin) {
             return null;
         }
 
@@ -121,10 +122,10 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
         $registered = \in_array($question->supplyKind, SupplyKind::taxedWhereRegisteredOutsideEu(), true)
             && \in_array($customer, $question->sellerRegisteredOutsideEu, true);
         if (! $registered) {
-            return $this->decision($question, 0, $customer, TaxScheme::OutsideEu);
+            return $this->decision($question, 0, $customer, TaxScheme::ZeroRated);
         }
 
-        $decision = $this->atRateOf($customer, $question, TaxScheme::RegisteredOutsideEu);
+        $decision = $this->atRateOf($customer, $question, TaxScheme::Destination);
         if ($decision !== null) {
             return $decision;
         }
@@ -136,7 +137,7 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
             'date' => $question->date->format('Y-m-d'),
         ]);
 
-        return $this->decision($question, 0, $customer, TaxScheme::OutsideEu);
+        return $this->decision($question, 0, $customer, TaxScheme::ZeroRated);
     }
 
     private function fallBackToSeller(string $customer, TaxQuestion $question): TaxDecision
@@ -147,11 +148,11 @@ final readonly class TaxRateResolver implements TaxRateResolverInterface
             'date' => $question->date->format('Y-m-d'),
         ]);
 
-        return $this->atRateOf($question->sellerCountry, $question, TaxScheme::Domestic);
+        return $this->atRateOf($question->sellerCountry, $question, TaxScheme::Origin);
     }
 
-    private function decision(TaxQuestion $question, int $rateBasisPoints, string $country, TaxScheme $scheme): TaxDecision
+    private function decision(TaxQuestion $question, int $ratePpm, string $country, TaxScheme $scheme): TaxDecision
     {
-        return new TaxDecision($question->category, $rateBasisPoints, $country, $scheme, $question->supplyKind);
+        return new TaxDecision($question->category, $ratePpm, TaxJurisdiction::country($country), $scheme, $question->supplyKind);
     }
 }

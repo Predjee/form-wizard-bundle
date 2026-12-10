@@ -5,35 +5,32 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Shared\Domain\Tax;
 
 /**
- * Why a line carries the VAT it carries.
+ * Why a line carries the tax it carries, in terms every tax regime can use.
  *
  * @api
  */
 enum TaxScheme: string
 {
-    /** The seller's own country and rate. */
-    case Domestic = 'domestic';
+    /** The seller's own jurisdiction and rate. */
+    case Origin = 'origin';
 
-    /** A consumer in another EU country, at that country's rate. */
-    case OtherEuCountry = 'other_eu_country';
+    /** The customer's jurisdiction and rate, where the seller is liable for it. */
+    case Destination = 'destination';
 
-    /** A business with a valid VAT number in another EU country accounts for the VAT itself. */
+    /** The customer accounts for the tax themselves. */
     case ReverseCharge = 'reverse_charge';
 
-    /** No VAT: an exempt price, or a seller who does not charge VAT. */
+    /** Taxable at 0%, such as an export. */
+    case ZeroRated = 'zero_rated';
+
+    /** No tax: an exempt price, or a seller who does not charge tax. */
     case Exempt = 'exempt';
 
-    /** A customer outside the EU. */
-    case OutsideEu = 'outside_eu';
-
-    /** A consumer outside the EU in a country where the seller is registered for VAT, at that country's rate. */
-    case RegisteredOutsideEu = 'registered_non_eu';
-
     /**
-     * Whether the rate is another country's than the seller's, so a VAT line names that country.
+     * Whether the rate is another jurisdiction's than the seller's, so a tax line names it.
      */
-    public function namesCountry(): bool
+    public function namesJurisdiction(): bool
     {
-        return $this === self::OtherEuCountry || $this === self::RegisteredOutsideEu;
+        return $this === self::Destination;
     }
 }

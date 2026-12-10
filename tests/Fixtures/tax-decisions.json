@@ -39,9 +39,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -56,9 +56,9 @@
       "category": "reduced",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 900,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 90000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -73,9 +73,9 @@
       "category": "zero",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 0,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -91,8 +91,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "exempt",
-        "rate": 0,
-        "country": "NL"
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -107,9 +107,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -124,9 +124,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -141,9 +141,9 @@
       "category": "reduced",
       "date": "2018-12-31",
       "expect": {
-        "scheme": "domestic",
-        "rate": 600,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 60000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -158,9 +158,9 @@
       "category": "reduced",
       "date": "2019-01-01",
       "expect": {
-        "scheme": "domestic",
-        "rate": 900,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 90000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -175,9 +175,9 @@
       "category": "standard",
       "date": "2025-06-30",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2200,
-        "country": "EE"
+        "scheme": "origin",
+        "ratePpm": 220000,
+        "jurisdiction": "EE"
       }
     },
     {
@@ -192,9 +192,9 @@
       "category": "standard",
       "date": "2025-07-01",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2400,
-        "country": "EE"
+        "scheme": "origin",
+        "ratePpm": 240000,
+        "jurisdiction": "EE"
       }
     },
     {
@@ -209,9 +209,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -226,9 +226,9 @@
       "category": "reduced",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 1200,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 120000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -243,9 +243,9 @@
       "category": "reduced",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 700,
-        "country": "DE"
+        "scheme": "destination",
+        "ratePpm": 70000,
+        "jurisdiction": "DE"
       }
     },
     {
@@ -260,9 +260,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -277,9 +277,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -295,8 +295,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -312,8 +312,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -329,8 +329,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "exempt",
-        "rate": 0,
-        "country": "NL"
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -345,9 +345,9 @@
       "category": "zero",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 0,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -362,9 +362,9 @@
       "category": "reduced_2",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 600,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 60000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -379,9 +379,9 @@
       "category": "reduced_2",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 0,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -396,9 +396,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "US"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
       }
     },
     {
@@ -413,9 +413,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "CH"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "CH"
       }
     },
     {
@@ -430,9 +430,9 @@
       "category": "reduced",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "GB"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
       }
     },
     {
@@ -447,9 +447,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -465,8 +465,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "exempt",
-        "rate": 0,
-        "country": "NL"
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -482,8 +482,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "exempt",
-        "rate": 0,
-        "country": "NL"
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -499,8 +499,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "exempt",
-        "rate": 0,
-        "country": "NL"
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -515,9 +515,9 @@
       "category": "standard",
       "date": "2027-01-01",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2200,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 220000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -532,9 +532,9 @@
       "category": "standard",
       "date": "2026-12-31",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -549,9 +549,9 @@
       "category": "reduced",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 1400,
-        "country": "AT"
+        "scheme": "destination",
+        "ratePpm": 140000,
+        "jurisdiction": "AT"
       }
     },
     {
@@ -566,9 +566,9 @@
       "category": "reduced_2",
       "date": "2027-01-01",
       "expect": {
-        "scheme": "domestic",
-        "rate": 500,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 50000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -583,9 +583,9 @@
       "category": "reduced_2",
       "date": "2027-01-01",
       "expect": {
-        "scheme": "domestic",
-        "rate": 500,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 50000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -600,9 +600,9 @@
       "category": "standard",
       "date": "2027-06-01",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2150,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 215000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -617,9 +617,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -634,9 +634,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -651,9 +651,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -668,9 +668,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -685,9 +685,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -702,9 +702,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -719,9 +719,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -736,9 +736,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -753,9 +753,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -770,9 +770,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -787,9 +787,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -804,9 +804,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -821,9 +821,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -838,9 +838,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -855,9 +855,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -872,9 +872,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -889,9 +889,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -906,9 +906,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -923,9 +923,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -940,9 +940,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -957,9 +957,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -974,9 +974,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -992,8 +992,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1008,9 +1008,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1025,9 +1025,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "US"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
       }
     },
     {
@@ -1042,9 +1042,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1059,9 +1059,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1077,8 +1077,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1093,9 +1093,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1110,9 +1110,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "US"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
       }
     },
     {
@@ -1127,9 +1127,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1144,9 +1144,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1161,9 +1161,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2000,
-        "country": "FR"
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "FR"
       }
     },
     {
@@ -1179,8 +1179,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1195,9 +1195,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1212,9 +1212,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "US"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
       }
     },
     {
@@ -1229,9 +1229,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1246,9 +1246,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1263,9 +1263,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1280,9 +1280,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2000,
-        "country": "FR"
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "FR"
       }
     },
     {
@@ -1298,8 +1298,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1314,9 +1314,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1331,9 +1331,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "US"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
       }
     },
     {
@@ -1348,9 +1348,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1365,9 +1365,9 @@
       "category": "zero",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 0,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1383,8 +1383,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "exempt",
-        "rate": 0,
-        "country": "NL"
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1399,9 +1399,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1416,9 +1416,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1433,9 +1433,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2000,
-        "country": "FR"
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "FR"
       }
     },
     {
@@ -1451,8 +1451,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1467,9 +1467,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1484,9 +1484,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "US"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
       }
     },
     {
@@ -1501,9 +1501,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1518,9 +1518,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1535,9 +1535,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2000,
-        "country": "FR"
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "FR"
       }
     },
     {
@@ -1553,8 +1553,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1569,9 +1569,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1586,9 +1586,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "US"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
       }
     },
     {
@@ -1608,9 +1608,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "registered_non_eu",
-        "rate": 2000,
-        "country": "GB"
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "GB"
       }
     },
     {
@@ -1630,9 +1630,9 @@
       "category": "reduced",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "registered_non_eu",
-        "rate": 1500,
-        "country": "NO"
+        "scheme": "destination",
+        "ratePpm": 150000,
+        "jurisdiction": "NO"
       }
     },
     {
@@ -1652,9 +1652,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "registered_non_eu",
-        "rate": 810,
-        "country": "CH"
+        "scheme": "destination",
+        "ratePpm": 81000,
+        "jurisdiction": "CH"
       }
     },
     {
@@ -1674,9 +1674,9 @@
       "category": "standard",
       "date": "2023-12-31",
       "expect": {
-        "scheme": "registered_non_eu",
-        "rate": 770,
-        "country": "CH"
+        "scheme": "destination",
+        "ratePpm": 77000,
+        "jurisdiction": "CH"
       }
     },
     {
@@ -1696,9 +1696,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "registered_non_eu",
-        "rate": 2000,
-        "country": "GB"
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "GB"
       }
     },
     {
@@ -1718,9 +1718,9 @@
       "category": "zero",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "registered_non_eu",
-        "rate": 0,
-        "country": "GB"
+        "scheme": "destination",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
       }
     },
     {
@@ -1741,8 +1741,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "exempt",
-        "rate": 0,
-        "country": "NL"
+        "ratePpm": 0,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1760,9 +1760,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "GB"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
       }
     },
     {
@@ -1782,9 +1782,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "US"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "US"
       }
     },
     {
@@ -1804,9 +1804,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "GB"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
       }
     },
     {
@@ -1826,9 +1826,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "outside_eu",
-        "rate": 0,
-        "country": "GB"
+        "scheme": "zero_rated",
+        "ratePpm": 0,
+        "jurisdiction": "GB"
       }
     },
     {
@@ -1848,9 +1848,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     }
   ],
@@ -1869,9 +1869,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -1888,9 +1888,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1907,9 +1907,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1927,8 +1927,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1945,9 +1945,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -1964,9 +1964,9 @@
       "category": "reduced",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 700,
-        "country": "DE"
+        "scheme": "destination",
+        "ratePpm": 70000,
+        "jurisdiction": "DE"
       }
     },
     {
@@ -1984,8 +1984,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -2002,9 +2002,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -2021,9 +2021,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -2040,9 +2040,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -2059,9 +2059,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -2080,8 +2080,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "BE"
+        "ratePpm": 0,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -2099,9 +2099,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -2119,9 +2119,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -2138,9 +2138,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -2157,9 +2157,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "other_eu_country",
-        "rate": 2100,
-        "country": "BE"
+        "scheme": "destination",
+        "ratePpm": 210000,
+        "jurisdiction": "BE"
       }
     },
     {
@@ -2178,8 +2178,8 @@
       "date": "2026-12-04",
       "expect": {
         "scheme": "reverse_charge",
-        "rate": 0,
-        "country": "GR"
+        "ratePpm": 0,
+        "jurisdiction": "GR"
       }
     },
     {
@@ -2199,9 +2199,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "registered_non_eu",
-        "rate": 2000,
-        "country": "GB"
+        "scheme": "destination",
+        "ratePpm": 200000,
+        "jurisdiction": "GB"
       }
     },
     {
@@ -2219,9 +2219,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -2241,9 +2241,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     },
     {
@@ -2263,9 +2263,9 @@
       "category": "standard",
       "date": "2026-12-04",
       "expect": {
-        "scheme": "domestic",
-        "rate": 2100,
-        "country": "NL"
+        "scheme": "origin",
+        "ratePpm": 210000,
+        "jurisdiction": "NL"
       }
     }
   ]

@@ -9,6 +9,7 @@ use Yiggle\Hive\Shared\Domain\Money\Money;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 
 /**
@@ -38,11 +39,11 @@ class OrderLine
     #[ORM\Column(name: 'tax_category', type: 'string', length: 20, nullable: true, enumType: TaxCategory::class)]
     private ?TaxCategory $taxCategory;
 
-    #[ORM\Column(name: 'tax_rate_basis_points', type: 'integer', nullable: true)]
-    private ?int $taxRateBasisPoints;
+    #[ORM\Column(name: 'tax_rate_ppm', type: 'integer', nullable: true)]
+    private ?int $taxRatePpm;
 
-    #[ORM\Column(name: 'tax_country', type: 'string', length: 2, nullable: true)]
-    private ?string $taxCountry;
+    #[ORM\Column(name: 'tax_jurisdiction', type: 'string', length: TaxJurisdiction::MAX_CODE_LENGTH, nullable: true)]
+    private ?string $taxJurisdiction;
 
     #[ORM\Column(name: 'tax_scheme', type: 'string', length: 20, nullable: true, enumType: TaxScheme::class)]
     private ?TaxScheme $taxScheme;
@@ -97,8 +98,8 @@ class OrderLine
             throw new \InvalidArgumentException('An order line needs a quantity of at least one.');
         }
         $this->taxCategory = $tax?->category;
-        $this->taxRateBasisPoints = $tax?->rateBasisPoints;
-        $this->taxCountry = $tax?->country;
+        $this->taxRatePpm = $tax?->ratePpm;
+        $this->taxJurisdiction = $tax?->jurisdiction->code();
         $this->taxScheme = $tax?->scheme;
         $this->supplyKind = $tax?->supplyKind;
     }
@@ -218,15 +219,15 @@ class OrderLine
     }
 
     /**
-     * The VAT decided when the order was placed; null when the price had no VAT category.
+     * The tax decided when the order was placed; null when the price had no tax category.
      */
     public function getTaxDecision(): ?TaxDecision
     {
-        if ($this->taxCategory === null || $this->taxRateBasisPoints === null || $this->taxCountry === null || $this->taxScheme === null) {
+        if ($this->taxCategory === null || $this->taxRatePpm === null || $this->taxJurisdiction === null || $this->taxScheme === null) {
             return null;
         }
 
-        return new TaxDecision($this->taxCategory, $this->taxRateBasisPoints, $this->taxCountry, $this->taxScheme, $this->supplyKind);
+        return new TaxDecision($this->taxCategory, $this->taxRatePpm, TaxJurisdiction::fromCode($this->taxJurisdiction), $this->taxScheme, $this->supplyKind);
     }
 
     /**

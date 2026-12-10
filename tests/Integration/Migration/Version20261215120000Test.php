@@ -174,12 +174,12 @@ final class Version20261215120000Test extends TestCase
         $this->migrate();
 
         self::assertSame([
-            'standard 2100 NL domestic',
-            'reduced 900 NL domestic',
-            'zero 0 NL domestic',
+            'standard 210000 NL origin',
+            'reduced 90000 NL origin',
+            'zero 0 NL origin',
             'exempt 0 NL exempt',
             '   ',
-        ], $this->rows('SELECT tax_category, tax_rate_basis_points, tax_country, tax_scheme FROM hive_order_lines ORDER BY id'));
+        ], $this->rows('SELECT tax_category, tax_rate_ppm, tax_jurisdiction, tax_scheme FROM hive_order_lines ORDER BY id'));
         $schemaManager = $this->connection->createSchemaManager();
         self::assertTrue($schemaManager->introspectTableByUnquotedName('hive_order_lines')->hasColumn('item_reference'));
         self::assertTrue($schemaManager->introspectTableByUnquotedName('hive_orders')->hasColumn('refunded_at'));
@@ -220,6 +220,40 @@ final class Version20261215120000Test extends TestCase
         $this->migrate();
 
         self::assertSame(['paid online'], $this->rows('SELECT form_uuid, payment_mode FROM hive_form_payment_settings'));
+    }
+
+    public function testAnEarlier06InvoiceGetsNeutralTaxNames(): void
+    {
+        self::assertSame([
+            'category' => 'standard',
+            'ratePpm' => 210000,
+            'jurisdiction' => 'BE',
+            'scheme' => 'destination',
+            'supplyKind' => 'digital',
+        ], Version20261215120000::neutralTax([
+            'category' => 'standard',
+            'rateBasisPoints' => 2100,
+            'country' => 'BE',
+            'scheme' => 'other_eu_country',
+            'supplyKind' => 'digital',
+        ]));
+        self::assertSame([
+            'ratePpm' => 0,
+            'scheme' => 'zero_rated',
+            'jurisdiction' => 'US',
+            'netCents' => 1000,
+        ], Version20261215120000::neutralTax([
+            'rateBasisPoints' => 0,
+            'scheme' => 'outside_eu',
+            'country' => 'US',
+            'netCents' => 1000,
+        ]));
+        $neutral = [
+            'ratePpm' => 90000,
+            'scheme' => 'origin',
+            'jurisdiction' => 'NL',
+        ];
+        self::assertSame($neutral, Version20261215120000::neutralTax($neutral));
     }
 
     public function testRunningTwiceIsSkipped(): void

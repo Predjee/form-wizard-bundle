@@ -26,14 +26,15 @@ final readonly class VatPart
      */
     public static function forLine(TaxDecision $tax, int $priceCents, bool $includesVat): self
     {
-        $rate = $tax->rateBasisPoints;
+        $rate = $tax->ratePpm;
+        $whole = TaxDecision::MAX_RATE_PPM;
         if ($includesVat) {
-            $net = intdiv($priceCents * 10000 + intdiv(10000 + $rate, 2), 10000 + $rate);
+            $net = intdiv($priceCents * $whole + intdiv($whole + $rate, 2), $whole + $rate);
 
             return new self($tax, $priceCents, $priceCents - $net);
         }
 
-        $vat = intdiv($priceCents * $rate + 5000, 10000);
+        $vat = intdiv($priceCents * $rate + intdiv($whole, 2), $whole);
 
         return new self($tax, $priceCents + $vat, $vat);
     }

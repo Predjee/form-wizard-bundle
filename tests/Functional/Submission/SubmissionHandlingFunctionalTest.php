@@ -19,6 +19,7 @@ use Yiggle\Hive\Form\Domain\Model\WizardStepField;
 use Yiggle\Hive\Mail\Domain\Model\SentMail;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\BaseWizardSubmission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
@@ -113,7 +114,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->createSubmissions();
         $submission = $this->find('paid-new');
         self::assertNotNull($submission);
-        $tax = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic);
+        $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin);
         $this->em->persist(new Order($submission, 'EUR', [
             new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 625, true, 1033, 217, 1250, $tax),
         ], new \DateTimeImmutable('2026-02-10 10:01')));

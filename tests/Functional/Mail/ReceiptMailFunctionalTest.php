@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
@@ -73,8 +74,8 @@ final class ReceiptMailFunctionalTest extends FunctionalTestCase
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
-        $reverse = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 0, 'BE', TaxScheme::ReverseCharge), 1000, false);
-        $belgian = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 2100, 'BE', TaxScheme::OtherEuCountry), 1210, true);
+        $reverse = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 0, TaxJurisdiction::country('BE'), TaxScheme::ReverseCharge), 1000, false);
+        $belgian = VatPart::forLine(new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('BE'), TaxScheme::Destination), 1210, true);
         $receipt = new WizardReceipt([
             new ReceiptLine('Course', 1000, vatParts: [$reverse]),
             new ReceiptLine('Book', 1210, vatParts: [$belgian]),

@@ -30,6 +30,7 @@ use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmission;
 use Yiggle\Hive\Submission\UserInterface\FieldType\Handler\CheckboxWithPriceFieldTypeHandler;
@@ -116,8 +117,8 @@ final class OrderLinesTest extends TestCase
             'shirt' => '1',
         ]));
 
-        $standard = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic, SupplyKind::Admission);
-        $reduced = new TaxDecision(TaxCategory::Reduced, 900, 'NL', TaxScheme::Domestic, SupplyKind::Admission);
+        $standard = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin, SupplyKind::Admission);
+        $reduced = new TaxDecision(TaxCategory::Reduced, 90000, TaxJurisdiction::country('NL'), TaxScheme::Origin, SupplyKind::Admission);
         foreach ([[$standard, 1210, true], [$standard, 1000, true], [$reduced, 1250, false]] as $index => [$rate, $price, $includesVat]) {
             $expected = VatPart::forLine($rate, $price, $includesVat);
             self::assertSame([$expected->grossCents, $expected->vatCents, $expected->netCents()], [$lines[$index]->getGrossCents(), $lines[$index]->getTaxCents(), $lines[$index]->getNetCents()]);
@@ -153,7 +154,7 @@ final class OrderLinesTest extends TestCase
         self::assertSame($discountCents, $shares);
         self::assertSame([$discount->code], array_values(array_unique(array_map(static fn (OrderLine $line): ?string => $line->getSourceOption(), $discountLines))));
 
-        foreach (['standard|2100|NL|domestic', 'reduced|900|NL|domestic', null] as $rate) {
+        foreach (['standard|210000|NL|origin', 'reduced|90000|NL|origin', null] as $rate) {
             $atRate = array_filter($lines, static fn (OrderLine $line): bool => $line->getTaxDecision()?->key() === $rate);
             $discountAtRate = -array_sum(array_map(static fn (OrderLine $line): int => $line->getKind() === OrderLineKind::Discount ? $line->getGrossCents() : 0, $atRate));
             $sharesAtRate = array_sum(array_map(static fn (OrderLine $line): int => $line->getDiscountShareCents(), $atRate));

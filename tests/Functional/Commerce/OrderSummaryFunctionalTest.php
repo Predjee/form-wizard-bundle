@@ -14,6 +14,7 @@ use Yiggle\Hive\Form\Domain\Receipt\WizardReceipt;
 use Yiggle\Hive\Form\Domain\Vat\VatPart;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
+use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
@@ -24,7 +25,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
 {
     public function testDomesticOrderShowsSubtotalVatAndTotalInTheFormLocale(): void
     {
-        $summary = $this->render(self::receipt(self::line('Ticket', 12100, new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic))), 'nl');
+        $summary = $this->render(self::receipt(self::line('Ticket', 12100, new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin))), 'nl');
 
         self::assertSame(['Ticket', 'Subtotaal excl. btw', 'Btw 21%', 'Totaal'], self::labels($summary));
         self::assertStringContainsString('€ 100,00', self::normalized($summary->text()));
@@ -34,7 +35,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
 
     public function testConsumerInAnotherEuCountryPaysThatCountrysRate(): void
     {
-        $summary = $this->render(self::receipt(self::line('Ticket', 11900, new TaxDecision(TaxCategory::Standard, 1900, 'DE', TaxScheme::OtherEuCountry))), 'en');
+        $summary = $this->render(self::receipt(self::line('Ticket', 11900, new TaxDecision(TaxCategory::Standard, 190000, TaxJurisdiction::country('DE'), TaxScheme::Destination))), 'en');
 
         self::assertContains('VAT 19% (Germany)', self::labels($summary));
         self::assertSame('€119.00', $summary->filter('.yw-receipt-total-value')->text());
@@ -43,7 +44,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
 
     public function testReverseChargeNamesItInsteadOfAZeroRate(): void
     {
-        $summary = $this->render(self::receipt(self::line('Ticket', 10000, new TaxDecision(TaxCategory::Standard, 0, 'BE', TaxScheme::ReverseCharge))), 'en');
+        $summary = $this->render(self::receipt(self::line('Ticket', 10000, new TaxDecision(TaxCategory::Standard, 0, TaxJurisdiction::country('BE'), TaxScheme::ReverseCharge))), 'en');
 
         self::assertContains('VAT reverse-charged', self::labels($summary));
         self::assertNotContains('VAT 0%', self::labels($summary));
@@ -53,7 +54,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
 
     public function testDiscountSitsBetweenTheLinesAndTheSubtotal(): void
     {
-        $tax = new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic);
+        $tax = new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin);
         $summary = $this->render(self::receipt(
             self::line('Ticket', 12100, $tax),
             new ReceiptLine('Discount (SPRING)', -2420, vatParts: [new VatPart($tax, -2420, -420)], discountCode: 'SPRING'),
@@ -86,7 +87,7 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
 
     public function testMarkupNeedsNoInlineStyleOrScript(): void
     {
-        $summary = $this->render(self::receipt(self::line('Ticket', 12100, new TaxDecision(TaxCategory::Standard, 2100, 'NL', TaxScheme::Domestic))), 'en', [
+        $summary = $this->render(self::receipt(self::line('Ticket', 12100, new TaxDecision(TaxCategory::Standard, 210000, TaxJurisdiction::country('NL'), TaxScheme::Origin))), 'en', [
             new OrderSummaryNotice(OrderSummaryNoticeKind::PriceChanged),
         ]);
 

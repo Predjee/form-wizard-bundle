@@ -10,8 +10,9 @@
 | `Commerce\Application\Tax\SellerTaxProfileInterface` | The seller's country, whether they charge VAT, and whether they are above the EU threshold. |
 | `Shared\Domain\Tax\TaxCategory` | `standard`, `reduced`, `reduced_2`, `zero`, `exempt`: what an editor picks on a price field. |
 | `Shared\Domain\Tax\SupplyKind` | `admission`, `virtual_event`, `service`, `goods_sent`, `goods_collected`, `digital`: what is sold, which decides whose VAT applies abroad. |
-| `Shared\Domain\Tax\TaxDecision` | The outcome, stored on every order line: category, rate in basis points, country, scheme, what was sold. |
-| `Shared\Domain\Tax\TaxScheme` | `domestic`, `other_eu_country`, `reverse_charge`, `exempt`, `outside_eu`. |
+| `Shared\Domain\Tax\TaxDecision` | The outcome, stored on every order line: category, rate in parts per million (`ratePpm`, 210000 is 21%), jurisdiction, scheme, what was sold. |
+| `Shared\Domain\Tax\TaxJurisdiction` | Where the rate applies: a country, optionally an ISO 3166-2 subdivision and a locality (`NL`, `US-CA`, `US-CA:LOS_ANGELES`). |
+| `Shared\Domain\Tax\TaxScheme` | `origin` (the seller's rate), `destination` (the customer's), `reverse_charge`, `zero_rated`, `exempt`. |
 
 ## How a price gets its VAT
 
@@ -22,16 +23,16 @@ to a customer abroad ([ADR 027](../../adr/027-vat-follows-the-place-of-supply.md
 While the price is calculated, the resolver turns the category into a decision:
 
 1. A seller who does not charge VAT, or an `exempt` price: `exempt`, 0%.
-2. A customer in the seller's country, or no customer country: `domestic`, the seller's rate.
+2. A customer in the seller's country, or no customer country: `origin`, the seller's rate.
 3. Otherwise by supply kind:
 
 | Supply kind | Consumer abroad | Business with a valid EU VAT number | Customer outside the EU |
 |---|---|---|---|
-| `admission`, `goods_collected` | `domestic`, seller's rate | `domestic`, seller's rate | `domestic`, seller's rate |
-| `service` | `domestic`, seller's rate | `reverse_charge`, 0% | consumer `domestic`, business `outside_eu` 0% |
-| `goods_sent` | above the EU threshold `other_eu_country`, their rate; below it `domestic` | `reverse_charge`, 0% | `outside_eu`, 0% |
-| `digital` | above the EU threshold `other_eu_country`, their rate; below it `domestic` | `reverse_charge`, 0% | where the seller is registered `registered_non_eu`, their rate; elsewhere `outside_eu`, 0% |
-| `virtual_event` | `other_eu_country`, their rate, no threshold | `reverse_charge`, 0% | `outside_eu`, 0% |
+| `admission`, `goods_collected` | `origin`, seller's rate | `origin`, seller's rate | `origin`, seller's rate |
+| `service` | `origin`, seller's rate | `reverse_charge`, 0% | consumer `origin`, business `zero_rated` 0% |
+| `goods_sent` | above the EU threshold `destination`, their rate; below it `origin` | `reverse_charge`, 0% | `zero_rated`, 0% |
+| `digital` | above the EU threshold `destination`, their rate; below it `origin` | `reverse_charge`, 0% | where the seller is registered `destination`, their rate; elsewhere `zero_rated`, 0% |
+| `virtual_event` | `destination`, their rate, no threshold | `reverse_charge`, 0% | `zero_rated`, 0% |
 
 The EU threshold is the seller's answer in the shop settings (`SellerTaxProfileInterface::isAboveEuThreshold()`): more
 than EUR 10,000 a year in goods sent and digital services to consumers in other EU countries, or registered for OSS.

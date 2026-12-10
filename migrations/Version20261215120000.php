@@ -45,6 +45,16 @@ final class Version20261215120000 extends AbstractMigration
         '0' => 'zero',
     ];
 
+    /**
+     * The tax schemes an earlier 0.6 build stored, by the neutral scheme that replaced each.
+     */
+    public const array NEUTRAL_TAX_SCHEMES = [
+        'domestic' => 'origin',
+        'other_eu_country' => 'destination',
+        'registered_non_eu' => 'destination',
+        'outside_eu' => 'zero_rated',
+    ];
+
     private const int VIEW = 64;
 
     private const int EDIT = 16;
@@ -252,13 +262,13 @@ final class Version20261215120000 extends AbstractMigration
                 'length' => 20,
                 'notnull' => false,
             ]],
-        'tax_rate_basis_points' => [
+        'tax_rate_ppm' => [
             Types::INTEGER, [
                 'notnull' => false,
             ]],
-        'tax_country' => [
+        'tax_jurisdiction' => [
             Types::STRING, [
-                'length' => 2,
+                'length' => 32,
                 'notnull' => false,
             ]],
         'tax_scheme' => [
@@ -818,10 +828,10 @@ final class Version20261215120000 extends AbstractMigration
     {
         if ($schema->hasTable('hive_forms')) {
             // A database that ran an earlier 0.6 build only needs the steps added since: payment modes, supply kinds,
-            // the findings of the official rate check and VAT registrations outside the EU.
+            // the findings of the official rate check, VAT registrations outside the EU and neutral tax decisions.
             $movedModes = $this->paymentModes('hive_form_payment_settings');
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
-            $complete = $this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_');
+            $complete = $this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_');
             $this->skipIf(! $movedModes && $complete === $schema, 'The database is already on 0.6.');
 
             return;
@@ -877,6 +887,32 @@ final class Version20261215120000 extends AbstractMigration
         }
 
         return $config;
+    }
+
+    /**
+     * A tax decision or breakdown row as an earlier 0.6 build stored it on an invoice, with neutral names.
+     *
+     * @param array<mixed> $tax
+     *
+     * @return array<mixed>
+     */
+    public static function neutralTax(array $tax): array
+    {
+        if (! \array_key_exists('rateBasisPoints', $tax)) {
+            return $tax;
+        }
+
+        $neutral = [];
+        foreach ($tax as $key => $value) {
+            match ($key) {
+                'rateBasisPoints' => $neutral['ratePpm'] = \is_int($value) ? $value * 100 : $value,
+                'country' => $neutral['jurisdiction'] = $value,
+                'scheme' => $neutral['scheme'] = \is_string($value) ? (self::NEUTRAL_TAX_SCHEMES[$value] ?? $value) : $value,
+                default => $neutral[$key] = $value,
+            };
+        }
+
+        return $neutral;
     }
 
     /**
@@ -987,9 +1023,9 @@ final class Version20261215120000 extends AbstractMigration
         $this->addSql(<<<'SQL'
             UPDATE fw_order_lines SET
                 tax_category = CASE tax_rate WHEN '21' THEN 'standard' WHEN '9' THEN 'reduced' WHEN '0' THEN 'zero' ELSE 'exempt' END,
-                tax_rate_basis_points = CASE tax_rate WHEN '21' THEN 2100 WHEN '9' THEN 900 ELSE 0 END,
-                tax_country = 'NL',
-                tax_scheme = CASE tax_rate WHEN 'exempt' THEN 'exempt' ELSE 'domestic' END
+                tax_rate_ppm = CASE tax_rate WHEN '21' THEN 210000 WHEN '9' THEN 90000 ELSE 0 END,
+                tax_jurisdiction = 'NL',
+                tax_scheme = CASE tax_rate WHEN 'exempt' THEN 'exempt' ELSE 'origin' END
             WHERE tax_rate IS NOT NULL
             SQL);
 
@@ -1092,6 +1128,54 @@ final class Version20261215120000 extends AbstractMigration
             ],
             $this->tableOptions($schema->getTable($prefix . 'tax_rates')),
         ));
+    }
+
+    /**
+     * An earlier 0.6 build stored EU names, a rate in basis points and a country; order lines and the invoices made
+     * from them get the neutral scheme, the rate in parts per million and the jurisdiction.
+     *
+     * @param 'hive_' $prefix
+     */
+    private function neutralTaxDecisions(Schema $schema, string $prefix): Schema
+    {
+        if (! $schema->getTable($prefix . 'order_lines')->hasColumn('tax_rate_basis_points')) {
+            return $schema;
+        }
+
+        $withNeutral = $this->migrateTo($schema, MigrationSchema::withColumns($schema, $prefix . 'order_lines', array_intersect_key(
+            self::TAX_DECISION_COLUMNS,
+            array_flip(['tax_rate_ppm', 'tax_jurisdiction']),
+        )));
+        $schemes = implode(' ', array_map(
+            static fn (string $old, string $new): string => \sprintf("WHEN '%s' THEN '%s'", $old, $new),
+            array_keys(self::NEUTRAL_TAX_SCHEMES),
+            self::NEUTRAL_TAX_SCHEMES,
+        ));
+        $this->addSql(\sprintf(
+            'UPDATE %sorder_lines SET tax_rate_ppm = tax_rate_basis_points * 100, tax_jurisdiction = tax_country, tax_scheme = CASE tax_scheme %s ELSE tax_scheme END',
+            $prefix,
+            $schemes,
+        ));
+
+        foreach ($this->connection->fetchAllAssociative(\sprintf('SELECT id, line_items, vat_breakdown FROM %sinvoices', $prefix)) as $invoice) {
+            $lines = json_decode((string) $invoice['line_items'], true, flags: \JSON_THROW_ON_ERROR);
+            $rows = json_decode((string) $invoice['vat_breakdown'], true, flags: \JSON_THROW_ON_ERROR);
+            if (! \is_array($lines) || ! \is_array($rows)) {
+                continue;
+            }
+            $this->addSql(\sprintf('UPDATE %sinvoices SET line_items = ?, vat_breakdown = ? WHERE id = ?', $prefix), [
+                json_encode(array_map(static fn (mixed $line): mixed => \is_array($line) && \is_array($line['tax'] ?? null)
+                    ? [
+                        ...$line,
+                        'tax' => self::neutralTax($line['tax']),
+                    ]
+                    : $line, $lines), \JSON_THROW_ON_ERROR),
+                json_encode(array_map(static fn (mixed $row): mixed => \is_array($row) ? self::neutralTax($row) : $row, $rows), \JSON_THROW_ON_ERROR),
+                $invoice['id'],
+            ]);
+        }
+
+        return $this->migrateTo($withNeutral, MigrationSchema::withoutColumns($withNeutral, $prefix . 'order_lines', ['tax_rate_basis_points', 'tax_country']));
     }
 
     /**
