@@ -62,41 +62,7 @@ final class WizardFileUploadType extends AbstractType
         $errors = [];
         $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($kinds, $maxFiles, $maxBytes, &$files, &$errors): void {
             $data = \is_array($event->getData()) ? $event->getData() : [];
-            $files = $this->keptFiles($event->getForm(), $data);
-            $errors = [];
-
-            $uploads = $data['upload'] ?? [];
-            foreach (\is_array($uploads) ? $uploads : [$uploads] as $upload) {
-                if (! $upload instanceof UploadedFile) {
-                    continue;
-                }
-                // Never store more than allowed: extra files would only fill the temporary storage.
-                if (\count($files) >= $maxFiles) {
-                    $errors[] = $this->message('count', [
-                        '%count%' => $maxFiles,
-                    ]);
-                    break;
-                }
-
-                $error = $this->check($upload, $kinds, $maxBytes);
-                if ($error !== null) {
-                    $errors[] = $error;
-                    continue;
-                }
-
-                $file = FileReference::create($upload->getClientOriginalName(), (int) $upload->getSize(), (string) $upload->getMimeType());
-                $this->storage->storeTemporary($file->id, $upload->getPathname());
-                $this->ownership->own($file);
-                $files[] = $file;
-            }
-
-            if (\count($files) > $maxFiles) {
-                $errors[] = $this->message('count', [
-                    '%count%' => $maxFiles,
-                ]);
-                $files = \array_slice($files, 0, $maxFiles);
-            }
-
+            [$files, $errors] = $this->receive($this->keptFiles($event->getForm(), $data), $data['upload'] ?? [], $kinds, $maxFiles, $maxBytes);
             $event->setData([
                 'upload' => null,
             ]);
@@ -159,6 +125,50 @@ final class WizardFileUploadType extends AbstractType
     public function getBlockPrefix(): string
     {
         return 'wizard_file_upload';
+    }
+
+    /**
+     * Stores the files just uploaded next to the ones kept from earlier, up to the limit; never more, as extra files
+     * would only fill the temporary storage.
+     *
+     * @param list<FileReference> $files
+     * @param list<FileKind> $kinds
+     *
+     * @return array{list<FileReference>, list<string>} the files and the error messages
+     */
+    private function receive(array $files, mixed $uploads, array $kinds, int $maxFiles, int $maxBytes): array
+    {
+        $errors = [];
+        foreach (\is_array($uploads) ? $uploads : [$uploads] as $upload) {
+            if (! $upload instanceof UploadedFile) {
+                continue;
+            }
+            if (\count($files) >= $maxFiles) {
+                $errors[] = $this->message('count', [
+                    '%count%' => $maxFiles,
+                ]);
+                break;
+            }
+            $error = $this->check($upload, $kinds, $maxBytes);
+            if ($error !== null) {
+                $errors[] = $error;
+                continue;
+            }
+
+            $file = FileReference::create($upload->getClientOriginalName(), (int) $upload->getSize(), (string) $upload->getMimeType());
+            $this->storage->storeTemporary($file->id, $upload->getPathname());
+            $this->ownership->own($file);
+            $files[] = $file;
+        }
+
+        if (\count($files) > $maxFiles) {
+            $errors[] = $this->message('count', [
+                '%count%' => $maxFiles,
+            ]);
+            $files = \array_slice($files, 0, $maxFiles);
+        }
+
+        return [$files, $errors];
     }
 
     /**
