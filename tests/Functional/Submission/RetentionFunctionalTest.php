@@ -281,6 +281,34 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertTrue($this->filesystem()->fileExists('submissions/other/file'));
     }
 
+    public function testErasingAHeldSubmissionKeepsItAsARecordWithoutAnswers(): void
+    {
+        $form = $this->persistForm('form', 0);
+        $held = $this->persistSubmission($form, 'held', '-1 day', SubmissionStatus::Completed, [
+            'email' => 'ann@example.com',
+        ]);
+        $free = $this->persistSubmission($form, 'free', '-1 day', SubmissionStatus::Completed, [
+            'email' => 'ann@example.com',
+        ]);
+        $this->writeUpload('held');
+        $hold = new class() implements SubmissionRecordHoldInterface {
+            public function holds(WizardSubmissionInterface $submission): bool
+            {
+                return $submission->getUuid() === 'held';
+            }
+        };
+        $purger = $this->purger(null, [$hold]);
+
+        self::assertFalse($purger->erase($held));
+        self::assertTrue($purger->erase($free));
+        $this->em->flush();
+
+        $this->em->clear();
+        self::assertSame(['held'], $this->remainingUuids());
+        self::assertSame([], $this->em->find(WizardSubmission::class, 'held')?->getData());
+        self::assertFalse($this->filesystem()->fileExists('submissions/held/file'));
+    }
+
     public function testPersonalDataKeepsEverythingWhenDeletionIsDeclined(): void
     {
         $this->persistSubmission($this->persistForm('form', 0), 'match', '-1 day', data: [

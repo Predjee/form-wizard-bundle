@@ -14,7 +14,8 @@ use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
 use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
 
 /**
- * Deletes submissions after their retention period, or keeps paid ones without answers and files.
+ * Deletes submissions after their retention period or on request, or keeps paid and held ones without answers and
+ * files.
  *
  * @internal
  */
@@ -77,15 +78,12 @@ final readonly class SubmissionPurger
                 }
                 ++$anonymized;
                 if (! $dryRun) {
-                    $this->storage->deleteSubmissionFiles($submission->getUuid());
-                    $submission->setData([]);
-                    $submission->setReturnUrl(null);
-                    $submission->setInternalNote(null);
+                    $this->anonymize($submission);
                 }
             } else {
                 ++$deleted;
                 if (! $dryRun) {
-                    $this->storage->deleteSubmissionFiles($submission->getUuid());
+                    // The files go once the flush succeeded (RemoveSubmissionFilesListener).
                     $this->em->remove($submission);
                 }
             }
@@ -104,6 +102,32 @@ final readonly class SubmissionPurger
             'deleted' => $deleted,
             'anonymized' => $anonymized,
         ];
+    }
+
+    /**
+     * Erases one submission on a person's request: deleted, or kept as a record without answers and files while a
+     * record hold (such as an invoice the law requires to keep) applies.
+     *
+     * @return bool true when deleted, false when kept as a record
+     */
+    public function erase(WizardSubmissionInterface $submission): bool
+    {
+        if ($this->isHeld($submission)) {
+            $this->anonymize($submission);
+
+            return false;
+        }
+        $this->em->remove($submission);
+
+        return true;
+    }
+
+    private function anonymize(WizardSubmissionInterface $submission): void
+    {
+        $this->storage->deleteSubmissionFiles($submission->getUuid());
+        $submission->setData([]);
+        $submission->setReturnUrl(null);
+        $submission->setInternalNote(null);
     }
 
     private function isHeld(WizardSubmissionInterface $submission): bool

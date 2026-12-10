@@ -15,12 +15,13 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Yiggle\Hive\Submission\Application\Privacy\PersonalDataSectionInterface;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionInterface;
-use Yiggle\Hive\Submission\Infrastructure\Doctrine\WizardSubmissionRepository;
-use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\PersonalDataFinder;
+use Yiggle\Hive\Submission\Infrastructure\Doctrine\SubmissionPurger;
 
 /**
  * GDPR access and erasure requests: finds every submission, over all forms, that contains the given
- * e-mail address as an answer. Shows them, writes them as JSON, or deletes them including uploads.
+ * e-mail address as an answer. Shows them, writes them as JSON, or deletes them including uploads; a submission
+ * whose invoice the law requires to keep stays as a record without answers.
  *
  * @internal
  */
@@ -28,8 +29,8 @@ use Yiggle\Hive\Upload\Application\Storage\WizardFileStorageInterface;
 final class PersonalDataCommand extends Command
 {
     public function __construct(
-        private readonly WizardSubmissionRepository $submissions,
-        private readonly WizardFileStorageInterface $storage,
+        private readonly PersonalDataFinder $finder,
+        private readonly SubmissionPurger $purger,
         private readonly EntityManagerInterface $em,
         /**
          * @var iterable<PersonalDataSectionInterface>
@@ -60,14 +61,7 @@ final class PersonalDataCommand extends Command
             return Command::INVALID;
         }
 
-        $found = [];
-        foreach ($this->submissions->iterateCreatedBefore(new \DateTimeImmutable('+1 day')) as $submission) {
-            if ($this->contains($submission->getData(), $email)) {
-                $found[] = $submission;
-            } else {
-                $this->em->detach($submission);
-            }
-        }
+        $found = $this->finder->withEmail($email);
 
         $sections = [...$this->sections];
         $io->table(
@@ -103,23 +97,17 @@ final class PersonalDataCommand extends Command
             if (! $io->confirm(\sprintf('Delete %d submission(s) and their uploads permanently?', \count($found)), false)) {
                 return Command::SUCCESS;
             }
+            $deleted = 0;
             foreach ($found as $submission) {
-                $this->storage->deleteSubmissionFiles($submission->getUuid());
-                $this->em->remove($submission);
+                $deleted += $this->purger->erase($submission) ? 1 : 0;
             }
             $this->em->flush();
-            $io->success(\sprintf('Deleted %d submission(s).', \count($found)));
+            $io->success(\sprintf('Deleted %d submission(s).', $deleted));
+            if ($deleted < \count($found)) {
+                $io->note(\sprintf('Kept %d submission(s) as a record without answers and uploads, as the law requires keeping their invoice.', \count($found) - $deleted));
+            }
         }
 
         return Command::SUCCESS;
-    }
-
-    private function contains(mixed $data, string $email): bool
-    {
-        if (\is_string($data)) {
-            return mb_strtolower(trim($data)) === $email;
-        }
-
-        return \is_array($data) && array_any($data, fn (mixed $value): bool => $this->contains($value, $email));
     }
 }

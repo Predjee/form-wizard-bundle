@@ -145,6 +145,7 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- `yiggle:hive:personal-data --delete` no longer deletes a submission whose invoice the law requires to keep: like the retention purge, it keeps it as a record without answers, uploads and internal note. Uploads of deleted submissions are removed after the database change succeeded, also by the retention purge.
 - A visitor refused for sending too many forms from one connection now sees why: the message shows on the step, also when the request is refused before the step is handled.
 - The overview of a form that takes payment but sends no invoices no longer warns about missing business details in
   the shop settings; those are only needed for invoices.

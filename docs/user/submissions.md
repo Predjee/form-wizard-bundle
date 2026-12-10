@@ -113,3 +113,6 @@ bin/console yiggle:hive:personal-data jan@example.com
 bin/console yiggle:hive:personal-data jan@example.com --export=jan.json
 bin/console yiggle:hive:personal-data jan@example.com --delete
 ```
+
+`--delete` removes the submissions and their uploads. A submission with an invoice you must keep stays as a record
+without answers, uploads and internal note; see [Invoices](invoices.md).
