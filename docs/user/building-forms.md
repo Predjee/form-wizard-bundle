@@ -131,8 +131,9 @@ anyway* first shows how many submissions answered the field and which visibility
 webhooks use it.
 
 A text field has the setting **Used for**: *First name* or *Last name* puts the answer as the person's name in the
-list of submissions. With payments turned on, there is more: *Billing country* on a country field, *Company name* or
-*VAT number* on a text field. Payments read these answers, for example to charge the right VAT.
+list of submissions. With payments turned on, there is more: *Billing country* on a country field, and *Billing state
+or province*, *Billing postal code*, *Company name* or *Tax number* on a text field. Payments read these answers, for
+example to charge the right tax.
 Each choice can be used by one field in the form, and not by a field inside a repeatable group; the problems overview
 says so before saving.
 
@@ -302,19 +303,21 @@ the VAT.
   | A membership, fee or other service | your VAT | no VAT, the business accounts for it (reverse charge) |
   | Products we send, something digital | your VAT, or their country's VAT once you are above the EU threshold | no VAT, the business accounts for it |
 
-  For a customer outside the EU, products you send, something digital and an online event carry no VAT. A live event
+  This table is for a seller in the EU. For a customer outside the EU, products you send are an export at 0%; something
+  digital and an online event carry your VAT, unless you are registered for VAT in the customer's country, which then
+  charges its own VAT on something digital. A seller outside the EU charges their own rate to every customer. A live event
   people follow online is an online event; a recording they watch later is something digital. The EU threshold is a question
   in the [Shop settings](shop-settings.md#vat), asked once a form sells products you send or something digital.
 - **Who buys?** *Consumers only* (the default), *Consumers and businesses* or *Businesses only*. With businesses, add a
-  text field *Used for* the *VAT number* where it can change the VAT (a service, products you send, something digital),
-  and one for the *Company name* if you need it. For a ticket or products they collect a VAT number changes nothing; ask
-  it only when businesses want it on their invoice. With *Consumers and businesses*, a customer who fills in a company
-  name or a VAT number buys as a business.
-- **Where are your customers?** *Only in my own country* (the default) or *Also in other EU countries*. With the second,
-  add a *Country* field *Used for* the *Billing country*; the table above shows what it changes. For products you send,
-  something digital or an online event, a note reminds you that a customer's country outside the EU may tax the sale;
-  for something digital the shop settings can charge it where you are registered (see
-  [Shop settings](shop-settings.md#selling-something-digital-outside-the-eu)).
+  text field *Used for* the *Tax number* where it can change the tax (in the EU: a service, products you send, something
+  digital), and one for the *Company name* if you need it. Where a tax number changes nothing, a note says so; ask it
+  only when businesses want it on their invoice. With *Consumers and businesses*, a customer who fills in a company
+  name or a tax number your country's rules recognise buys as a business.
+- **Where are your customers?** *Only in my own country* (the default) or *Also abroad*. With the second, add a
+  *Country* field *Used for* the *Billing country*, and where taxes differ per state or province fields for the *Billing
+  state or province* and *Billing postal code*; the table above shows what the country changes. A note beside the
+  question says what customers outside your rules' reach pay; for something digital the shop settings can charge it
+  where you are registered (see [Shop settings](shop-settings.md#selling-something-digital-outside-the-eu)).
 
 **What stays yours to do.** 0% for products sent to a business in another EU country or outside the EU needs proof
 that they left the country, and sales to EU businesses go in your recapitulative statement (ICP); the bundle keeps no
@@ -328,13 +331,15 @@ These rules cover what most forms sell. Admission to an event abroad, catering, 
 related to land and margin schemes follow other rules; ask your accountant, and a developer can replace the rules
 (see [Tax](../developer/extending/tax.md)). Sales outside the EU can owe VAT there, for example digital services to
 consumers in the United Kingdom, Norway or Switzerland; the bundle charges it for something digital once you say you
-are registered there, and never registers you.
+are registered there, and never registers you. The form only knows a billing country, which EU law does not accept as
+the only proof of where a consumer of something digital is; that is why a customer outside the EU pays your VAT on it
+unless you are registered in their country.
 
 The *Overview* tab warns when an answer needs a field the form does not have, for example "You sell to businesses, but
-the form has no VAT number field." The receipt shows the effect while the visitor fills in the form, but the server
+the form has no tax number field." The receipt shows the effect while the visitor fills in the form, but the server
 decides when the order is placed, and the order keeps the country and business details the VAT was based on.
 
-A VAT number only leads to a reverse charge when it is in the right format, was issued by the customer's billing
+In the EU, a VAT number only leads to a reverse charge when it is in the right format, was issued by the customer's billing
 country and what is sold allows one. To also check it in the EU VAT register, turn on the check in the shop settings, see
 [Checking customers' VAT numbers](shop-settings.md#checking-customers-vat-numbers).
 

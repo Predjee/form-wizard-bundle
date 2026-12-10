@@ -32,7 +32,7 @@ use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
-use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryInvoices;
 use Yiggle\Hive\Tests\Support\Ordering\InMemoryRefunds;
@@ -94,7 +94,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
     public function testPendingVatNumberCheckIsANotice(): void
     {
         $submission = $this->submission(false);
-        $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable(), customer: new CustomerTaxProfile('BE', true, vatNumber: 'BE0123456789', vatNumberCheck: VatNumberCheck::Pending));
+        $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Ticket', 1, 1000, true, 1000, 0, 1000)], new \DateTimeImmutable(), customer: new CustomerTaxProfile('BE', true, taxId: 'BE0123456789', taxIdCheck: TaxIdCheck::Unavailable));
 
         $types = array_map(static fn (\Yiggle\Hive\Submission\Application\Admin\SubmissionDetailSection $section): string => $section->type->value, $this->contributor(null, $order)->sections($submission, 'en'));
 

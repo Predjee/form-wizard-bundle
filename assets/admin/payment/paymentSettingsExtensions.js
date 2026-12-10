@@ -1,7 +1,7 @@
 // The *Payment* tab in the browser: summary formulas that say the same sentences as the commerce sections'
 // summary() in PHP, and *Needs attention* where PaymentWarnings warns: online payment without a way of paying that is
-// ready, or customers whose VAT needs a field the form does not have. A VAT number only counts where what is sold
-// lets it change the VAT. Free of React and Sulu so node tests cover it.
+// ready, or customers whose tax needs a field the form does not have. A tax number only counts where the seller's tax
+// regime lets it change the tax on what is sold. Free of React and Sulu so node tests cover it.
 
 /** FormCharges::costsMoney() while typing: prices on the questions, or the fixed amount as it is typed. */
 export const costsMoney = (data) => data.pricedFields === true || Number(data.fixedAmount) > 0;
@@ -10,8 +10,8 @@ export const costsMoney = (data) => data.pricedFields === true || Number(data.fi
 export const paysOnline = (data) => costsMoney(data) && data.paymentMode === 'online';
 const BUSINESSES = ['businesses', 'consumers_and_businesses'];
 
-/** SupplyKind::dependsOnVatNumber(): for admission and goods collected a VAT number never changes the VAT. */
-export const vatNumberChangesVat = (data) => !['admission', 'goods_collected'].includes(data.supplyKind ?? 'admission');
+/** TaxRegimeInterface::taxIdChangesTax() for what is sold, as CustomerTaxSection reads it for the seller's regime. */
+export const taxIdChangesTax = (data) => Array.isArray(data.taxIdChangesTax) && data.taxIdChangesTax.includes(data.supplyKind ?? 'admission');
 
 /** The values a single select offers, from the field's choices in the settings schema. */
 export function choiceValues(section, fieldName) {
@@ -34,10 +34,10 @@ export function lacksProvider(data, section) {
 /** Roles the answers to *Who buys?* and *Where are your customers?* need and no top-level question has. */
 export function missingRoles(data) {
   const needed = [];
-  if (BUSINESSES.includes(data.buyers) && vatNumberChangesVat(data)) {
-    needed.push('vat_number');
+  if (BUSINESSES.includes(data.buyers) && taxIdChangesTax(data)) {
+    needed.push('tax_id');
   }
-  if (data.salesRegion === 'eu') {
+  if (data.salesRegion === 'abroad') {
     needed.push('billing_country');
   }
   const roles = (Array.isArray(data.steps) ? data.steps : [])
@@ -56,16 +56,25 @@ export const customersSummary = (data) => ({
   },
 });
 
-/** What sold leaves VAT out for customers outside the EU (TaxScheme::OutsideEu), whose own country may tax it. */
-const UNTAXED_OUTSIDE_EU = ['goods_sent', 'digital', 'virtual_event'];
+/** What the EU VAT regime decides for a customer outside the EU, by what is sold (EuVatRules::outsideEu()). */
+const EU_VAT_OUTSIDE_EU = {
+  goods_sent: 'yiggle_hive.commerce.customers.abroad_eu_vat_export',
+  digital: 'yiggle_hive.commerce.customers.abroad_eu_vat_registration',
+  virtual_event: 'yiggle_hive.commerce.customers.abroad_eu_vat_seller_vat',
+};
 
-/** What sold carries a country's VAT outside the EU once the seller is registered there (SupplyKind::taxedWhereRegisteredOutsideEu). */
-const TAXED_WHERE_REGISTERED_OUTSIDE_EU = ['digital'];
+/** The note beside *Where are your customers?* for customers abroad under the seller's tax regime. */
+function abroadNote(data) {
+  if (data.taxRegime === 'own_rates') {
+    return 'yiggle_hive.commerce.customers.abroad_own_rates';
+  }
+
+  return (data.taxRegime === 'eu_vat' ? EU_VAT_OUTSIDE_EU[data.supplyKind] : undefined) ?? null;
+}
 
 /**
- * Selling to businesses where their VAT number cannot change the VAT: say it only goes on the invoice.
- * Selling abroad what carries no VAT outside the EU: say their country may tax it, and whether the bundle charges it
- * once the seller is registered there.
+ * Selling to businesses where their tax number cannot change the tax: say it only goes on the invoice.
+ * Selling abroad: say what the seller's tax regime charges customers outside their reach.
  */
 export function customersNotes(data) {
   if (!costsMoney(data)) {
@@ -73,12 +82,12 @@ export function customersNotes(data) {
   }
 
   const notes = {};
-  if (BUSINESSES.includes(data.buyers) && !vatNumberChangesVat(data)) {
-    notes.buyers = { tone: 'info', key: 'yiggle_hive.commerce.customers.vat_number_invoice_only' };
+  if (BUSINESSES.includes(data.buyers) && !taxIdChangesTax(data)) {
+    notes.buyers = { tone: 'info', key: 'yiggle_hive.commerce.customers.tax_id_invoice_only' };
   }
-  if (data.salesRegion === 'eu' && UNTAXED_OUTSIDE_EU.includes(data.supplyKind)) {
-    const key = TAXED_WHERE_REGISTERED_OUTSIDE_EU.includes(data.supplyKind) ? 'outside_eu_registration' : 'outside_eu_untaxed';
-    notes.salesRegion = { tone: 'info', key: `yiggle_hive.commerce.customers.${key}` };
+  const abroad = data.salesRegion === 'abroad' ? abroadNote(data) : null;
+  if (abroad !== null) {
+    notes.salesRegion = { tone: 'info', key: abroad };
   }
 
   return notes;

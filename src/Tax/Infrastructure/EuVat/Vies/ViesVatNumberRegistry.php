@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Tax\Infrastructure\Vies;
+namespace Yiggle\Hive\Tax\Infrastructure\EuVat\Vies;
 
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
@@ -12,8 +12,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Yiggle\Hive\Submission\Application\Security\AttemptLimiter;
-use Yiggle\Hive\Tax\Application\VatNumberRegistration;
-use Yiggle\Hive\Tax\Application\VatNumberRegistryInterface;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistration;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**

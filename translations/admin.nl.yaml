@@ -56,8 +56,8 @@ yiggle_hive:
         full: 'Alle {max} plaatsen zijn bezet: niemand kan zich nog inschrijven.'
         no_provider: 'Bezoekers betalen online, maar er is nog geen betaalmanier klaar.'
         missing_role:
-          vat_number: 'Je verkoopt aan bedrijven, maar het formulier heeft geen veld voor het btw-nummer.'
-          billing_country: 'Je verkoopt aan andere EU-landen, maar het formulier heeft geen veld voor het land.'
+          tax_id: 'Je verkoopt aan bedrijven, maar het formulier heeft geen veld voor het belastingnummer.'
+          billing_country: 'Je verkoopt in het buitenland, maar het formulier heeft geen veld voor het land.'
         shop:
           missing_details: '{count, plural, one {In de winkelinstellingen ontbreekt nog een bedrijfsgegeven voor facturen.} other {In de winkelinstellingen ontbreken nog # bedrijfsgegevens voor facturen.}}'
           rate_missing: 'Er is nog geen {category, select, standard {hoog tarief} reduced {laag tarief} other {tweede laag tarief}} voor jouw land, dus prijzen met dat tarief bevatten geen belasting. Voeg het toe in de winkelinstellingen.'
@@ -399,13 +399,15 @@ yiggle_hive:
         help: Helptekst
       role:
         label: 'Gebruikt voor'
-        info: 'Waarvoor dit antwoord gebruikt wordt, zoals de naam in de lijst met inzendingen of de btw-gegevens van een betaling. Kies elke optie bij één veld.'
+        info: 'Waarvoor dit antwoord gebruikt wordt, zoals de naam in de lijst met inzendingen of de belastinggegevens van een betaling. Kies elke optie bij één veld.'
         none: 'Niets anders'
         first_name: 'Voornaam'
         last_name: 'Achternaam'
         billing_country: Factuurland
+        billing_region: 'Staat of provincie (factuur)'
+        billing_postal_code: 'Postcode (factuur)'
         company_name: Bedrijfsnaam
-        vat_number: Btw-nummer
+        tax_id: Belastingnummer
       tel:
         placeholder: Placeholder
         help: Helptekst
@@ -806,18 +808,20 @@ yiggle_hive:
       supply_kind_digital: 'Iets digitaals: een download of online toegang'
       supply_kind_virtual_event: 'Een evenement of activiteit die online wordt gevolgd, via een livestream'
       supply_kind_invalid: 'Kies waar bezoekers voor betalen.'
-      vat_number_invoice_only: 'Voor waar bezoekers hier voor betalen, verandert een btw-nummer de btw niet. Vraag het alleen als bedrijven het op hun factuur willen.'
-      outside_eu_untaxed: 'Klanten buiten de EU betalen hier geen btw over. Hun eigen land kan het wel belasten, bijvoorbeeld het Verenigd Koninkrijk, Noorwegen of Zwitserland, en misschien moet je je daar registreren. Yiggle Hive rekent die belasting niet.'
-      outside_eu_registration: 'Klanten buiten de EU kunnen hierover btw verschuldigd zijn in hun eigen land, bijvoorbeeld in het Verenigd Koninkrijk, Noorwegen of Zwitserland, en misschien moet je je daar registreren. Geregistreerd? Kies het land in de winkelinstellingen en Yiggle Hive rekent die btw.'
+      tax_id_invoice_only: 'Voor waar bezoekers hier voor betalen, verandert een belastingnummer de belasting niet. Vraag er alleen om als bedrijven het op hun factuur willen.'
+      abroad_eu_vat_export: 'Klanten buiten de EU betalen geen btw over producten die je hun opstuurt: dat is export. Bewaar het bewijs dat de producten de EU hebben verlaten. Hun eigen land kan invoerbelasting heffen.'
+      abroad_eu_vat_registration: 'Klanten buiten de EU betalen hierover jouw btw, tenzij je in hun land geregistreerd bent voor btw: kies zulke landen in de winkelinstellingen, dan rekent Yiggle Hive de btw van dat land.'
+      abroad_eu_vat_seller_vat: 'Klanten buiten de EU betalen hierover jouw btw. Hun eigen land kan het ook belasten.'
+      abroad_own_rates: 'Elke klant betaalt jouw eigen tarief, waar die ook woont. Het land van de klant kan de verkoop ook belasten.'
       buyers: 'Wie koopt er?'
       buyers_consumers: 'Alleen consumenten'
       buyers_consumers_and_businesses: 'Consumenten en bedrijven'
       buyers_businesses: 'Alleen bedrijven'
       region: 'Waar wonen je klanten?'
-      region_info: 'Met andere EU-landen voeg je een veld Land toe dat gebruikt wordt voor het factuurland. Welke btw dan geldt, volgt uit waar bezoekers voor betalen.'
+      region_info: 'Met klanten in het buitenland voeg je een veld Land toe dat gebruikt wordt voor het factuurland. Welke belasting dan geldt, volgt uit waar bezoekers voor betalen en de belastingregels van jouw land.'
       region_home_country: 'Alleen in mijn eigen land'
-      region_eu: 'Ook in andere EU-landen'
-      summary: '{kind, select, service {Een dienst} goods_sent {Producten die we opsturen} goods_collected {Producten die ze ophalen} digital {Iets digitaals} virtual_event {Een online evenement} other {Een kaartje of plek}} voor {buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, eu {in de EU} other {in je eigen land}}'
+      region_abroad: 'Ook in het buitenland'
+      summary: '{kind, select, service {Een dienst} goods_sent {Producten die we opsturen} goods_collected {Producten die ze ophalen} digital {Iets digitaals} virtual_event {Een online evenement} other {Een kaartje of plek}} voor {buyers, select, businesses {bedrijven} consumers_and_businesses {consumenten en bedrijven} other {consumenten}} {region, select, abroad {in binnen- en buitenland} other {in je eigen land}}'
     invoices:
       title: 'Facturen'
       info: 'Een genummerde factuur gaat naar de klant zodra de betaling binnen is. Terugbetalingen krijgen een creditfactuur.'

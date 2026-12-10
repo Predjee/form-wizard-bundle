@@ -106,7 +106,7 @@ final class ShopSettingsAdminFunctionalTest extends FunctionalTestCase
         $this->send('GET', self::URI);
         self::assertSame([false, []], [$this->json()['sellsWhereRegisteredOutsideEu'], $this->json()['vatRegistrations']]);
 
-        $settings->change($settings->getSettings()->withSalesRegion(SalesRegion::EuropeanUnion));
+        $settings->change($settings->getSettings()->withSalesRegion(SalesRegion::Abroad));
         $this->em->flush();
         $this->send('GET', self::URI);
         self::assertTrue($this->json()['sellsWhereRegisteredOutsideEu']);

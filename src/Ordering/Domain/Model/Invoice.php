@@ -388,7 +388,7 @@ final class Invoice implements InvoiceInterface
             'country' => $customer->country,
             'business' => $customer->business,
             'companyName' => $customer->companyName,
-            'vatNumber' => $customer->vatNumber,
+            'vatNumber' => $customer->taxId,
         ];
     }
 }

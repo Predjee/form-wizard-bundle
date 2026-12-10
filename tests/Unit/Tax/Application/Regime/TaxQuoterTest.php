@@ -11,6 +11,7 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
+use Yiggle\Hive\Tax\Application\Regime\CheckedTaxId;
 use Yiggle\Hive\Tax\Application\Regime\NoTaxRegimeSupportsTheSeller;
 use Yiggle\Hive\Tax\Application\Regime\TaxLine;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuote;
@@ -19,6 +20,8 @@ use Yiggle\Hive\Tax\Application\Regime\TaxRegimeInterface;
 use Yiggle\Hive\Tax\Application\Regime\TaxRegimeRegistry;
 use Yiggle\Hive\Tax\Application\Regime\TaxTransaction;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
+use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tests\Support\Tax\FixedSellerTaxProfile;
 
 final class TaxQuoterTest extends TestCase
@@ -110,5 +113,17 @@ final class FlatRegime implements TaxRegimeInterface
         }
 
         return new TaxQuote($decisions);
+    }
+
+    #[\Override]
+    public function checkTaxId(string $taxId, SupplyKind $sold, ?TaxAddress $customer): CheckedTaxId
+    {
+        return new CheckedTaxId($taxId, TaxIdCheck::FormatOnly);
+    }
+
+    #[\Override]
+    public function taxIdChangesTax(SupplyKind $sold): bool
+    {
+        return false;
     }
 }

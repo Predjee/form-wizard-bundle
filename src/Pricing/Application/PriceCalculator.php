@@ -35,6 +35,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
 
     private FieldPriceLines $fieldLines;
 
+    private CustomerTaxProfileReader $customers;
+
     public function __construct(
         private FieldPriceRegistry $prices,
         private ConditionEvaluatorInterface $conditionEvaluator,
@@ -42,10 +44,11 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         private ?TranslatorInterface $translator = null,
         private ?FormPaymentSettingsRepositoryInterface $paymentSettings = null,
         private TaxQuoter $taxes = new TaxQuoter(),
-        private CustomerTaxProfileReader $customers = new CustomerTaxProfileReader(),
+        ?CustomerTaxProfileReader $customers = null,
         private OrderLineSourceRegistry $lineSources = new OrderLineSourceRegistry(),
     ) {
         $this->fieldLines = new FieldPriceLines($prices);
+        $this->customers = $customers ?? new CustomerTaxProfileReader($this->taxes);
     }
 
     #[\Override]

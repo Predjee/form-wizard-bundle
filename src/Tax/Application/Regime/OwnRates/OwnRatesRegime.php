@@ -6,17 +6,21 @@ namespace Yiggle\Hive\Tax\Application\Regime\OwnRates;
 
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 use Yiggle\Hive\Shared\Domain\Tax\TaxDecision;
 use Yiggle\Hive\Shared\Domain\Tax\TaxJurisdiction;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Tax\Application\Regime\AsTaxRegime;
+use Yiggle\Hive\Tax\Application\Regime\CheckedTaxId;
 use Yiggle\Hive\Tax\Application\Regime\TaxLine;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuote;
 use Yiggle\Hive\Tax\Application\Regime\TaxRegimeInterface;
 use Yiggle\Hive\Tax\Application\Regime\TaxRegimeRegistry;
 use Yiggle\Hive\Tax\Application\Regime\TaxTransaction;
 use Yiggle\Hive\Tax\Application\TaxRates;
+use Yiggle\Hive\Tax\Domain\Model\TaxAddress;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 
 /**
  * The regime of every country no other regime supports: the seller's own rate per category, for every customer.
@@ -50,6 +54,26 @@ final readonly class OwnRatesRegime implements TaxRegimeInterface
         }
 
         return new TaxQuote($decisions);
+    }
+
+    /**
+     * Any number as a tax office writes it: own rates never change for a business, so it only goes on the invoice.
+     */
+    #[\Override]
+    public function checkTaxId(string $taxId, SupplyKind $sold, ?TaxAddress $customer): ?CheckedTaxId
+    {
+        $taxId = trim($taxId);
+        if (preg_match('/^[A-Za-z0-9][A-Za-z0-9 .\/-]{0,19}$/D', $taxId) !== 1) {
+            return null;
+        }
+
+        return new CheckedTaxId($taxId, TaxIdCheck::FormatOnly);
+    }
+
+    #[\Override]
+    public function taxIdChangesTax(SupplyKind $sold): bool
+    {
+        return false;
     }
 
     private function ratePpm(TaxLine $line, TaxTransaction $transaction): int

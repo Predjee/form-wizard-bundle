@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Tax\Application;
+namespace Yiggle\Hive\Tax\Application\Regime\EuVat;
 
 use Yiggle\Hive\Ordering\Domain\Repository\ShopSettingsRepositoryInterface;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
-use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
 
 /**
  * Checks a customer's VAT number in the EU VAT register when the shop settings ask for it; otherwise its format is all
@@ -22,19 +22,16 @@ final readonly class VatNumberVerifier
     ) {
     }
 
-    /**
-     * How far the number is checked, or null when the register does not know it.
-     */
-    public function verify(VatNumber $number): ?VatNumberCheck
+    public function verify(VatNumber $number): TaxIdCheck
     {
         if ($this->settings->find()?->checksVatNumbers() !== true) {
-            return VatNumberCheck::FormatOnly;
+            return TaxIdCheck::FormatOnly;
         }
 
         return match ($this->registry->lookup($number)) {
-            VatNumberRegistration::Registered => VatNumberCheck::Confirmed,
-            VatNumberRegistration::NotRegistered => null,
-            VatNumberRegistration::Unknown => VatNumberCheck::Pending,
+            VatNumberRegistration::Registered => TaxIdCheck::Verified,
+            VatNumberRegistration::NotRegistered => TaxIdCheck::NotRegistered,
+            VatNumberRegistration::Unknown => TaxIdCheck::Unavailable,
         };
     }
 }

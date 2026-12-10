@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Yiggle\Hive\Tax\Application;
+namespace Yiggle\Hive\Tax\Application\Regime\EuVat;
 
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 

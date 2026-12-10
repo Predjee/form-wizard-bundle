@@ -20,12 +20,12 @@ use Yiggle\Hive\Tax\Application\TaxRates;
  * - admission and goods collected: the seller's country for everyone, never reverse charged;
  * - another service: the seller's country for consumers; a business abroad with a valid VAT number in the EU is
  *   reverse charged, a business outside the EU pays none;
- * - goods sent and digital services: a customer outside the EU pays none, an EU business with a valid VAT number is
- *   reverse charged, an EU consumer abroad pays their country's rate when the seller is above the EU threshold and
- *   the seller's below it; a consumer outside the EU buying something digital pays their country's rate when the
- *   seller is registered there, a business too;
+ * - goods sent and digital services: an EU business with a valid VAT number is reverse charged, an EU consumer
+ *   abroad pays their country's rate when the seller is above the EU threshold and the seller's below it; outside the
+ *   EU goods sent are an export at 0%, and something digital carries the seller's VAT unless the seller is registered
+ *   in the customer's country, which then charges its own rate to consumers and businesses alike;
  * - an event attended online: the same, but an EU consumer abroad always pays their country's rate, as no threshold
- *   applies to it.
+ *   applies to it, and a customer outside the EU the seller's.
  *
  * @internal
  */
@@ -114,15 +114,18 @@ final readonly class EuVatRules
     }
 
     /**
-     * No VAT, unless the seller is registered for VAT in the customer's country and it taxes what is sold. VAT numbers
-     * outside the EU cannot be checked, so a business there pays it as a consumer does.
+     * Goods sent leave the EU at 0%; the form only knows a billing country, which proves no place of consumption, so
+     * the rest carries the seller's VAT unless the seller is registered in the customer's country and it taxes what is
+     * sold. VAT numbers outside the EU cannot be checked, so a business there pays it as a consumer does.
      */
     private function outsideEu(string $customer, EuVatQuestion $question): TaxDecision
     {
         $registered = \in_array($question->supplyKind, SupplyKind::taxedWhereRegisteredOutsideEu(), true)
             && \in_array($customer, $question->sellerRegisteredOutsideEu, true);
         if (! $registered) {
-            return $this->decision($question, 0, $customer, TaxScheme::ZeroRated);
+            return $question->supplyKind === SupplyKind::GoodsSent
+                ? $this->decision($question, 0, $customer, TaxScheme::ZeroRated)
+                : $this->atRateOf($question->sellerCountry, $question, TaxScheme::Origin);
         }
 
         $decision = $this->atRateOf($customer, $question, TaxScheme::Destination);

@@ -22,9 +22,9 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Tax\Application\VatNumberRegistryInterface;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
-use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Tax\FakeVatNumberRegistry;
 
@@ -51,8 +51,8 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         ], self::taxes($order));
         self::assertSame(2100, $order->getTotal()->cents);
         $customer = $order->getCustomer();
-        self::assertSame(['BE', true, 'Acme BV', 'BE0123456789'], [$customer->country, $customer->business, $customer->companyName, $customer->vatNumber]);
-        self::assertSame(VatNumberCheck::FormatOnly, $customer->vatNumberCheck);
+        self::assertSame(['BE', true, 'Acme BV', 'BE0123456789'], [$customer->country, $customer->business, $customer->companyName, $customer->taxId]);
+        self::assertSame(TaxIdCheck::FormatOnly, $customer->taxIdCheck);
         self::assertSame([], $this->registry()->lookups);
     }
 
@@ -65,7 +65,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             'vat' => 'BE123',
         ], accepted: false);
 
-        self::assertSelectorTextContains('body', 'Enter a valid VAT number');
+        self::assertSelectorTextContains('body', 'Enter a valid tax number');
     }
 
     public function testAVatNumberTheRegisterConfirmsIsReverseCharged(): void
@@ -80,7 +80,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
 
         $order = $this->onlyOrder();
         self::assertSame('reverse_charge', self::taxes($order)[0][0]);
-        self::assertSame(VatNumberCheck::Confirmed, $order->getCustomer()->vatNumberCheck);
+        self::assertSame(TaxIdCheck::Verified, $order->getCustomer()->taxIdCheck);
     }
 
     public function testAVatNumberTheRegisterDoesNotKnowStopsTheStep(): void
@@ -110,8 +110,8 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             ['destination', 210000, 'BE', 2178, 378],
             ['destination', 120000, 'BE', 336, 36],
         ], self::taxes($order));
-        self::assertSame('BE0123456789', $order->getCustomer()->vatNumber);
-        self::assertTrue($order->getCustomer()->isVatNumberPending());
+        self::assertSame('BE0123456789', $order->getCustomer()->taxId);
+        self::assertTrue($order->getCustomer()->isTaxIdCheckPending());
     }
 
     public function testABelgianConsumerPaysTheBelgianRates(): void
@@ -128,7 +128,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             ['destination', 120000, 'BE', 336, 36],
         ], self::taxes($order));
         $customer = $order->getCustomer();
-        self::assertSame(['BE', false, null, null], [$customer->country, $customer->business, $customer->companyName, $customer->vatNumber]);
+        self::assertSame(['BE', false, null, null], [$customer->country, $customer->business, $customer->companyName, $customer->taxId]);
     }
 
     public function testAFormForConsumersIgnoresAVatNumber(): void
@@ -144,7 +144,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         $order = $this->onlyOrder();
         self::assertSame('destination', self::taxes($order)[0][0]);
         self::assertFalse($order->getCustomer()->business);
-        self::assertNull($order->getCustomer()->vatNumber);
+        self::assertNull($order->getCustomer()->taxId);
     }
 
     /**
@@ -167,7 +167,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
             ['origin', 90000, 'NL', 327, 27],
         ], self::taxes($order));
         self::assertSame(SupplyKind::Admission, $order->getLines()[0]->getTaxDecision()?->supplyKind);
-        self::assertSame('BE0123456789', $order->getCustomer()->vatNumber);
+        self::assertSame('BE0123456789', $order->getCustomer()->taxId);
     }
 
     /**
@@ -246,7 +246,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
         $wizard->rename('Tickets');
         $settings = new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: FakePaymentProvider::ALIAS)
             ->withBuyers($buyers)
-            ->withSalesRegion(SalesRegion::EuropeanUnion)
+            ->withSalesRegion(SalesRegion::Abroad)
             ->withSupplyKind($supplyKind);
         $this->em->persist(new FormPaymentSettings($wizard, $settings));
         $wizard->changeMailSettings($wizard->getMailSettings()->withDisableAdminMails(true)->withDisableCustomerMails(true)->withFromEmail('shop@example.test'));
@@ -265,7 +265,7 @@ final class CustomerTaxProfileFunctionalTest extends FunctionalTestCase
                 'role' => FieldRole::CompanyName->value,
             ]],
             'vat' => [CoreFieldType::TEXT, [
-                'role' => FieldRole::VatNumber->value,
+                'role' => FieldRole::TaxId->value,
             ]],
         ] as $name => [$type, $config]) {
             $field = new Field($name . '-field');

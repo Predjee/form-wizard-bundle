@@ -65,7 +65,7 @@ final readonly class PaymentSubmissionDetailContributor implements SubmissionDet
         if ($notice !== null) {
             $sections[] = $notice;
         }
-        if ($order?->getCustomer()->isVatNumberPending() === true) {
+        if ($order?->getCustomer()->isTaxIdCheckPending() === true) {
             $sections[] = SubmissionDetailSection::notice(NoticeTone::Pending, $this->trans('vat_number_pending', [], $locale));
         }
         $refunds = $order === null ? null : $this->refundableLines?->amounts($order);

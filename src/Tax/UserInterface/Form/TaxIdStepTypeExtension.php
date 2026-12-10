@@ -14,21 +14,21 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\Model\Step;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Submission\UserInterface\Form\Type\DynamicStepType;
-use Yiggle\Hive\Tax\Application\VatNumberVerifier;
-use Yiggle\Hive\Tax\Domain\Model\VatNumber;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 
 /**
- * Checks the answer of the field with the VAT number role: its format always, its registration in the EU VAT register
- * when the shop asks for it. A register that cannot answer never stops the visitor.
+ * Checks the answer of the field with the tax id role as the regime of the seller's country reads it: its format
+ * always, a register where the regime and the shop ask it. A register that cannot answer never stops the visitor.
  *
  * @internal
  */
-final class VatNumberStepTypeExtension extends AbstractTypeExtension
+final class TaxIdStepTypeExtension extends AbstractTypeExtension
 {
     private const string MESSAGE = 'yiggle_hive.commerce.validation.';
 
     public function __construct(
-        private readonly VatNumberVerifier $verifier,
+        private readonly TaxQuoter $taxes,
         private readonly TranslatorInterface $translator,
         private readonly FormPaymentSettingsRepositoryInterface $paymentSettings,
     ) {
@@ -47,15 +47,13 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
         if (! $step instanceof Step) {
             return;
         }
-        $name = $this->vatNumberField($step);
+        $name = $this->taxIdField($step);
         if ($name === null) {
             return;
         }
 
-        // Where a VAT number cannot change the VAT it only goes on the invoice: its format is checked, not the register.
-        $askRegister = $this->paymentSettings->settingsFor($step->getForm())->getSupplyKind()->dependsOnVatNumber();
-
-        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($name, $askRegister): void {
+        $sold = $this->paymentSettings->settingsFor($step->getForm())->getSupplyKind();
+        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($name, $sold): void {
             $form = $event->getForm();
             if (! $form->has($name)) {
                 return;
@@ -66,10 +64,9 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
                 return;
             }
 
-            $number = VatNumber::fromPrefixed($answer);
-            $error = match (true) {
-                $number === null => 'vat_number_format',
-                $askRegister && $this->verifier->verify($number) === null => 'vat_number_unknown',
+            $error = match ($this->taxes->checkTaxId($answer, $sold)?->check) {
+                null => 'tax_id_format',
+                TaxIdCheck::NotRegistered => 'tax_id_unknown',
                 default => null,
             };
             if ($error !== null) {
@@ -78,11 +75,11 @@ final class VatNumberStepTypeExtension extends AbstractTypeExtension
         });
     }
 
-    private function vatNumberField(Step $step): ?string
+    private function taxIdField(Step $step): ?string
     {
         foreach ($step->getStepFields() as $stepField) {
             $field = $stepField->getField();
-            if (FieldRole::fromConfig($field->getConfig()['role'] ?? null) === FieldRole::VatNumber && FieldRole::VatNumber->fitsType($field->getType())) {
+            if (FieldRole::fromConfig($field->getConfig()['role'] ?? null) === FieldRole::TaxId && FieldRole::TaxId->fitsType($field->getType())) {
                 return $field->getName();
             }
         }

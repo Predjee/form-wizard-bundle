@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Tests\Support\Tax;
 
-use Yiggle\Hive\Tax\Application\VatNumberRegistration;
-use Yiggle\Hive\Tax\Application\VatNumberRegistryInterface;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistration;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Model\VatNumber;
 
 /**

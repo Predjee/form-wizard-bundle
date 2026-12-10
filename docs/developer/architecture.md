@@ -66,7 +66,7 @@ those cycles are known debt ([ADR 031](../adr/031-contexts-after-the-commerce-sp
 | `Processing` | Monitoring the asynchronous work after completion. |
 | `Pricing` | What a form costs: price lines, the receipt and the order summary. |
 | `Discount` | Discount codes and series. |
-| `Tax` | Tax rates, the official rate check, VAT numbers and the tax decisions around the neutral core. |
+| `Tax` | Tax regimes around the neutral core (`eu_vat` with the official rate check and VIES, `own_rates`), tax rates and the customer's tax profile. |
 | `Payment` | Payment attempts, payment providers and the payment tab of a form. |
 | `Ordering` | Orders and their lines, invoices, refunds and the shop settings. |
 

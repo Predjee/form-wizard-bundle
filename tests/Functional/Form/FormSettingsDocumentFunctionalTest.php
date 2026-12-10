@@ -123,7 +123,7 @@ final class FormSettingsDocumentFunctionalTest extends FunctionalTestCase
             'showReceipt' => true,
             'supplyKind' => 'digital',
             'buyers' => 'consumers_and_businesses',
-            'salesRegion' => 'eu',
+            'salesRegion' => 'abroad',
             'discountCodesEnabled' => true,
             'paymentPendingTitle' => 'One moment',
             'paymentFailedText' => 'Please try again.',

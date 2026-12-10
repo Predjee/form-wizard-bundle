@@ -30,7 +30,7 @@ use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentMailsSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentSection;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentTextsSection;
 use Yiggle\Hive\Submission\Application\Admin\SubmissionDetailContributorInterface;
-use Yiggle\Hive\Tax\Application\VatNumberRegistryInterface;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\Settings\CustomerTaxSection;

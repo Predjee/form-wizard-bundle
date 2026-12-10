@@ -97,8 +97,8 @@ yiggle_hive:
     validation:
       discount_invalid: 'This discount code is not valid.'
       discount_rate_limited: 'Too many discount codes were tried. Please try again later.'
-      vat_number_format: 'Enter a valid VAT number, starting with the country code (for example BE0123456789).'
-      vat_number_unknown: 'This VAT number is not known in the EU VAT register (VIES). Check the number.'
+      tax_id_format: 'Enter a valid tax number. A VAT number in the EU starts with the country code (for example BE0123456789).'
+      tax_id_unknown: 'This VAT number is not known in the EU VAT register (VIES). Check the number.'
     discount_code:
       label: 'Discount code'
       help: 'Have a discount code? Enter it here.'

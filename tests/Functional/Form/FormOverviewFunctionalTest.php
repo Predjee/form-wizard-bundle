@@ -136,11 +136,11 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
             'currency' => 'EUR',
             'fixedAmount' => '15',
             'buyers' => 'businesses',
-            'salesRegion' => 'eu',
+            'salesRegion' => 'abroad',
         ]);
 
         $this->client->request('GET', '/admin/api/hive/forms/' . $id);
-        self::assertSame(['businesses', 'eu'], [$this->json()['buyers'] ?? null, $this->json()['salesRegion'] ?? null]);
+        self::assertSame(['businesses', 'abroad'], [$this->json()['buyers'] ?? null, $this->json()['salesRegion'] ?? null]);
 
         // A ticket form, the default: a VAT number never changes its VAT, so only the country is missing.
         self::assertSame([self::WARNING . 'missing_role.billing_country'], array_column($this->missingRoles($id), 'key'));
@@ -154,7 +154,7 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
         $this->em->clear();
 
         $warnings = $this->missingRoles($id);
-        self::assertSame([self::WARNING . 'missing_role.vat_number', self::WARNING . 'missing_role.billing_country'], array_column($warnings, 'key'));
+        self::assertSame([self::WARNING . 'missing_role.tax_id', self::WARNING . 'missing_role.billing_country'], array_column($warnings, 'key'));
         self::assertSame(['steps', 'steps'], array_column($warnings, 'tab'));
     }
 

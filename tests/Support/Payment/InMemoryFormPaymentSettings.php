@@ -69,7 +69,7 @@ final class InMemoryFormPaymentSettings implements FormPaymentSettingsRepository
     public function anySellsWhereRegisteredOutsideEu(): bool
     {
         foreach ($this->settings as $settings) {
-            if ($settings->getSalesRegion() === SalesRegion::EuropeanUnion
+            if ($settings->getSalesRegion() === SalesRegion::Abroad
                 && \in_array($settings->getSupplyKind(), SupplyKind::taxedWhereRegisteredOutsideEu(), true)) {
                 return true;
             }

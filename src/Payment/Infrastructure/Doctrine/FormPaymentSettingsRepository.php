@@ -67,7 +67,7 @@ final class FormPaymentSettingsRepository extends ServiceEntityRepository implem
             ->where('entry.settings.supplyKind IN (:kinds)')
             ->andWhere('entry.settings.salesRegion = :region')
             ->setParameter('kinds', SupplyKind::taxedWhereRegisteredOutsideEu())
-            ->setParameter('region', SalesRegion::EuropeanUnion)
+            ->setParameter('region', SalesRegion::Abroad)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult() !== null;

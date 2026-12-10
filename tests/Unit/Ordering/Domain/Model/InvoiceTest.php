@@ -13,7 +13,7 @@ use Yiggle\Hive\Ordering\Domain\Model\Refund;
 use Yiggle\Hive\Shared\Domain\Tax\TaxScheme;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
-use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 use Yiggle\Hive\Tests\Support\Ordering\RefundFixtures;
 
@@ -50,7 +50,7 @@ final class InvoiceTest extends TestCase
 
     public function testTheInvoiceKeepsASnapshotOfSellerAndCustomer(): void
     {
-        $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', VatNumberCheck::Confirmed);
+        $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
         $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         self::assertSame('Yiggle B.V.', $invoice->getSeller()['companyName']);
@@ -68,7 +68,7 @@ final class InvoiceTest extends TestCase
 
     public function testAReverseChargedLineAsksForTheReverseChargeNote(): void
     {
-        $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', VatNumberCheck::Confirmed);
+        $customer = new CustomerTaxProfile('BE', true, 'Klant BV', 'BE0123456789', TaxIdCheck::Verified);
         $invoice = Invoice::forOrder(InvoiceFixtures::order($this->submission(), $customer, TaxScheme::ReverseCharge), InvoiceFixtures::completeShop(), '2027-00001', new \DateTimeImmutable('2027-03-01'));
 
         self::assertTrue($invoice->isReverseCharged());

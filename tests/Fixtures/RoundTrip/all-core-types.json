@@ -50,7 +50,7 @@
                         "name": "vatNumber",
                         "label": "VAT number",
                         "width": 33,
-                        "role": "vat_number"
+                        "role": "tax_id"
                     },
                     {
                         "type": "textarea",

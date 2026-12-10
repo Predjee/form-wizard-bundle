@@ -56,7 +56,7 @@ final class CountryFieldTypeHandlerTest extends TestCase
     public function testOnlyACountryFieldCanBeTheBillingCountry(): void
     {
         self::assertSame([FieldRole::BillingCountry], FieldRole::forType('country'));
-        self::assertSame([FieldRole::FirstName, FieldRole::LastName, FieldRole::CompanyName, FieldRole::VatNumber], FieldRole::forType('text'));
+        self::assertSame([FieldRole::FirstName, FieldRole::LastName, FieldRole::BillingRegion, FieldRole::BillingPostalCode, FieldRole::CompanyName, FieldRole::TaxId], FieldRole::forType('text'));
         self::assertSame([], FieldRole::forType('email'));
     }
 }

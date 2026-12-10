@@ -20,10 +20,10 @@ final readonly class TaxRegimeRegistry
     public const int FALLBACK_PRIORITY = -1000;
 
     /**
-     * @param iterable<TaxRegimeInterface> $regimes
+     * @param iterable<string|int, TaxRegimeInterface> $regimes by alias
      */
     public function __construct(
-        #[AutowireIterator(AsTaxRegime::TAG)]
+        #[AutowireIterator(AsTaxRegime::TAG, indexAttribute: 'alias')]
         private iterable $regimes = [],
     ) {
     }
@@ -33,9 +33,25 @@ final readonly class TaxRegimeRegistry
      */
     public function regimeFor(TaxJurisdiction $seller): TaxRegimeInterface
     {
-        foreach ($this->regimes as $regime) {
+        return $this->find($seller)[1];
+    }
+
+    /**
+     * @throws NoTaxRegimeSupportsTheSeller
+     */
+    public function aliasFor(TaxJurisdiction $seller): string
+    {
+        return (string) $this->find($seller)[0];
+    }
+
+    /**
+     * @return array{string|int, TaxRegimeInterface}
+     */
+    private function find(TaxJurisdiction $seller): array
+    {
+        foreach ($this->regimes as $alias => $regime) {
             if ($regime->supports($seller)) {
-                return $regime;
+                return [$alias, $regime];
             }
         }
 

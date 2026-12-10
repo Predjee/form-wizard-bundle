@@ -42,38 +42,49 @@ test('paying online without a ready provider needs attention, offline and free f
   assert.equal(notes(online, new Date(), payment).paymentProvider.tone, 'attention');
 });
 
-test('selling to businesses or in the EU needs fields with those roles, as PaymentWarnings says', () => {
-  const steps = [{ fields: [{ name: 'vat', role: 'vat_number' }] }];
+const EU_VAT = { taxRegime: 'eu_vat', taxIdChangesTax: ['service', 'goods_sent', 'digital', 'virtual_event'] };
+const OWN_RATES = { taxRegime: 'own_rates', taxIdChangesTax: [] };
 
-  assert.deepEqual(missingRoles({ buyers: 'consumers', salesRegion: 'home_country', steps }), []);
-  assert.deepEqual(missingRoles({ supplyKind: 'service', buyers: 'businesses', salesRegion: 'eu', steps }), ['billing_country']);
-  assert.deepEqual(missingRoles({ supplyKind: 'service', buyers: 'consumers_and_businesses', salesRegion: 'home_country', steps: [] }), ['vat_number']);
+test('selling to businesses or abroad needs fields with those roles, as PaymentWarnings says', () => {
+  const steps = [{ fields: [{ name: 'tax', role: 'tax_id' }] }];
+
+  assert.deepEqual(missingRoles({ ...EU_VAT, buyers: 'consumers', salesRegion: 'home_country', steps }), []);
+  assert.deepEqual(missingRoles({ ...EU_VAT, supplyKind: 'service', buyers: 'businesses', salesRegion: 'abroad', steps }), ['billing_country']);
+  assert.deepEqual(missingRoles({ ...EU_VAT, supplyKind: 'service', buyers: 'consumers_and_businesses', salesRegion: 'home_country', steps: [] }), ['tax_id']);
 
   const { attention } = PAYMENT_SETTINGS_EXTENSIONS['commerce.customers'];
-  assert.equal(attention({ pricedFields: false, supplyKind: 'service', buyers: 'businesses', steps: [] }), false);
-  assert.equal(attention({ pricedFields: true, paymentMode: 'offline', supplyKind: 'service', buyers: 'businesses', steps: [] }), true);
+  assert.equal(attention({ ...EU_VAT, pricedFields: false, supplyKind: 'service', buyers: 'businesses', steps: [] }), false);
+  assert.equal(attention({ ...EU_VAT, pricedFields: true, paymentMode: 'offline', supplyKind: 'service', buyers: 'businesses', steps: [] }), true);
 });
 
-test('a VAT number is only needed where what is sold lets it change the VAT', () => {
+test('a tax number is only needed where the seller\'s regime lets it change the tax on what is sold', () => {
   for (const supplyKind of [undefined, 'admission', 'goods_collected']) {
-    assert.deepEqual(missingRoles({ supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), [], String(supplyKind));
+    assert.deepEqual(missingRoles({ ...EU_VAT, supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), [], String(supplyKind));
   }
   for (const supplyKind of ['service', 'goods_sent', 'digital', 'virtual_event']) {
-    assert.deepEqual(missingRoles({ supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), ['vat_number'], supplyKind);
+    assert.deepEqual(missingRoles({ ...EU_VAT, supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), ['tax_id'], supplyKind);
+    assert.deepEqual(missingRoles({ ...OWN_RATES, supplyKind, buyers: 'businesses', salesRegion: 'home_country', steps: [] }), [], supplyKind);
   }
 
-  assert.equal(customersNotes({ pricedFields: true, supplyKind: 'admission', buyers: 'businesses' }).buyers.key, 'yiggle_hive.commerce.customers.vat_number_invoice_only');
-  assert.deepEqual(customersNotes({ pricedFields: true, supplyKind: 'service', buyers: 'businesses' }), {});
-  assert.deepEqual(customersNotes({ pricedFields: true, supplyKind: 'admission', buyers: 'consumers' }), {});
-  for (const supplyKind of ['goods_sent', 'virtual_event']) {
-    assert.equal(customersNotes({ pricedFields: true, supplyKind, buyers: 'consumers', salesRegion: 'eu' }).salesRegion.key, 'yiggle_hive.commerce.customers.outside_eu_untaxed', supplyKind);
-  }
-  assert.equal(customersNotes({ pricedFields: true, supplyKind: 'digital', buyers: 'consumers', salesRegion: 'eu' }).salesRegion.key, 'yiggle_hive.commerce.customers.outside_eu_registration');
+  assert.equal(customersNotes({ ...EU_VAT, pricedFields: true, supplyKind: 'admission', buyers: 'businesses' }).buyers.key, 'yiggle_hive.commerce.customers.tax_id_invoice_only');
+  assert.equal(customersNotes({ ...OWN_RATES, pricedFields: true, supplyKind: 'service', buyers: 'businesses' }).buyers.key, 'yiggle_hive.commerce.customers.tax_id_invoice_only');
+  assert.deepEqual(customersNotes({ ...EU_VAT, pricedFields: true, supplyKind: 'service', buyers: 'businesses' }), {});
+  assert.deepEqual(customersNotes({ ...EU_VAT, pricedFields: true, supplyKind: 'admission', buyers: 'consumers' }), {});
+});
+
+test('customers abroad get the note of the seller\'s regime', () => {
+  const note = (data) => customersNotes({ pricedFields: true, buyers: 'consumers', salesRegion: 'abroad', ...data }).salesRegion?.key;
+
+  assert.equal(note({ ...EU_VAT, supplyKind: 'goods_sent' }), 'yiggle_hive.commerce.customers.abroad_eu_vat_export');
+  assert.equal(note({ ...EU_VAT, supplyKind: 'digital' }), 'yiggle_hive.commerce.customers.abroad_eu_vat_registration');
+  assert.equal(note({ ...EU_VAT, supplyKind: 'virtual_event' }), 'yiggle_hive.commerce.customers.abroad_eu_vat_seller_vat');
   for (const supplyKind of ['admission', 'service', 'goods_collected']) {
-    assert.equal(customersNotes({ pricedFields: true, supplyKind, buyers: 'consumers', salesRegion: 'eu' }).salesRegion, undefined, supplyKind);
+    assert.equal(note({ ...EU_VAT, supplyKind }), undefined, supplyKind);
   }
-  assert.equal(customersNotes({ pricedFields: true, supplyKind: 'digital', buyers: 'consumers', salesRegion: 'home_country' }).salesRegion, undefined);
-  assert.deepEqual(customersNotes({ pricedFields: false, supplyKind: 'digital', buyers: 'consumers', salesRegion: 'eu' }), {});
+  assert.equal(note({ ...OWN_RATES, supplyKind: 'admission' }), 'yiggle_hive.commerce.customers.abroad_own_rates');
+  assert.equal(note({ taxRegime: 'uk_vat', supplyKind: 'digital' }), undefined);
+  assert.equal(note({ ...EU_VAT, supplyKind: 'digital', salesRegion: 'home_country' }), undefined);
+  assert.deepEqual(customersNotes({ ...EU_VAT, pricedFields: false, supplyKind: 'digital', buyers: 'consumers', salesRegion: 'abroad' }), {});
   assert.deepEqual(customersSummary({ supplyKind: 'digital', buyers: 'consumers' }).parameters, { kind: 'digital', buyers: 'consumers', region: 'home_country' });
 });
 

@@ -136,7 +136,7 @@ final readonly class ShopSetupCheck
     private static function sellsToEuBusinesses(PaymentSettings $form): bool
     {
         return $form->getBuyers() !== Buyers::Consumers
-            && $form->getSalesRegion() === SalesRegion::EuropeanUnion
+            && $form->getSalesRegion() === SalesRegion::Abroad
             && $form->getSupplyKind()->dependsOnVatNumber();
     }
 

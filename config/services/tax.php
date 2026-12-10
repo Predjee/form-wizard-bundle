@@ -9,19 +9,19 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
 use Yiggle\Hive\Tax\Application\Official\OfficialTaxRateSourceInterface;
 use Yiggle\Hive\Tax\Application\Regime\AsTaxRegime;
+use Yiggle\Hive\Tax\Application\Regime\EuVat\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Application\SellerTaxProfileInterface;
 use Yiggle\Hive\Tax\Application\SellerTaxRatePercentages;
 use Yiggle\Hive\Tax\Application\StoredSellerTaxProfile;
-use Yiggle\Hive\Tax\Application\VatNumberRegistryInterface;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateEntryRepositoryInterface;
 use Yiggle\Hive\Tax\Domain\Repository\TaxRateFindingRepositoryInterface;
 use Yiggle\Hive\Tax\Infrastructure\Doctrine\TaxRateEntryRepository;
 use Yiggle\Hive\Tax\Infrastructure\Doctrine\TaxRateFindingRepository;
+use Yiggle\Hive\Tax\Infrastructure\EuVat\Vies\ViesVatNumberRegistry;
 use Yiggle\Hive\Tax\Infrastructure\Scheduler\TaxRateCheckTasks;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\NonEuVatCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Sulu\SellerCountryValuesProvider;
 use Yiggle\Hive\Tax\Infrastructure\Tedb\TedbTaxRateSource;
-use Yiggle\Hive\Tax\Infrastructure\Vies\ViesVatNumberRegistry;
 
 /*
  * Tax context: tax rates, the official rate check, VAT numbers and the tax regimes around the neutral core in

@@ -86,7 +86,7 @@ final class ShopSetupCheckTest extends TestCase
 
     public function testAFormWithoutVatOnItsPricesHasNoVatIssues(): void
     {
-        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::EuropeanUnion)->withSupplyKind(SupplyKind::Service);
+        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::Abroad)->withSupplyKind(SupplyKind::Service);
 
         self::assertSame([], $this->check([], $this->complete())->issues($form, []));
     }
@@ -179,7 +179,7 @@ final class ShopSetupCheckTest extends TestCase
     public function testAFormSellingToEuBusinessesAsksForTheVatNumberCheck(): void
     {
         $settings = $this->complete();
-        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::EuropeanUnion)->withSupplyKind(SupplyKind::Service);
+        $form = new PaymentSettings()->withBuyers(Buyers::ConsumersAndBusinesses)->withSalesRegion(SalesRegion::Abroad)->withSupplyKind(SupplyKind::Service);
 
         self::assertContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form));
         self::assertNotContainsEquals(ShopSetupIssue::vatNumbersUnchecked(), $this->check([], $settings)->issues($form->withSalesRegion(SalesRegion::HomeCountry)));

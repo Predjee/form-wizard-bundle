@@ -12,5 +12,5 @@ namespace Yiggle\Hive\Tax\Domain\Model;
 enum SalesRegion: string
 {
     case HomeCountry = 'home_country';
-    case EuropeanUnion = 'eu';
+    case Abroad = 'abroad';
 }

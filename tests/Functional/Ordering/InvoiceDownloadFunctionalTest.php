@@ -12,7 +12,7 @@ use Yiggle\Hive\Ordering\Infrastructure\Twig\HtmlInvoiceRenderer;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Tax\Domain\Model\CustomerTaxProfile;
-use Yiggle\Hive\Tax\Domain\Model\VatNumberCheck;
+use Yiggle\Hive\Tax\Domain\Model\TaxIdCheck;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Kernel\Security\TestSecurityChecker;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
@@ -78,7 +78,7 @@ final class InvoiceDownloadFunctionalTest extends FunctionalTestCase
 
     public function testTheHtmlInvoiceEscapesCustomerData(): void
     {
-        $invoice = $this->issue('first', new CustomerTaxProfile('BE', true, '<script>alert(1)</script> & Co', 'BE0123456789', VatNumberCheck::Confirmed));
+        $invoice = $this->issue('first', new CustomerTaxProfile('BE', true, '<script>alert(1)</script> & Co', 'BE0123456789', TaxIdCheck::Verified));
         $renderer = self::getContainer()->get(HtmlInvoiceRenderer::class);
         self::assertInstanceOf(HtmlInvoiceRenderer::class, $renderer);
 

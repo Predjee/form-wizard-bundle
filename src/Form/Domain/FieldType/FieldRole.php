@@ -15,8 +15,10 @@ enum FieldRole: string
     case FirstName = 'first_name';
     case LastName = 'last_name';
     case BillingCountry = 'billing_country';
+    case BillingRegion = 'billing_region';
+    case BillingPostalCode = 'billing_postal_code';
     case CompanyName = 'company_name';
-    case VatNumber = 'vat_number';
+    case TaxId = 'tax_id';
 
     public static function fromConfig(mixed $value): ?self
     {
@@ -35,7 +37,7 @@ enum FieldRole: string
     {
         return match ($this) {
             self::BillingCountry => $fieldType === CoreFieldType::COUNTRY,
-            self::FirstName, self::LastName, self::CompanyName, self::VatNumber => $fieldType === CoreFieldType::TEXT,
+            self::FirstName, self::LastName, self::CompanyName, self::TaxId, self::BillingRegion, self::BillingPostalCode => $fieldType === CoreFieldType::TEXT,
         };
     }
 
@@ -46,7 +48,7 @@ enum FieldRole: string
     {
         return match ($this) {
             self::FirstName, self::LastName => false,
-            self::BillingCountry, self::CompanyName, self::VatNumber => true,
+            self::BillingCountry, self::BillingRegion, self::BillingPostalCode, self::CompanyName, self::TaxId => true,
         };
     }
 }

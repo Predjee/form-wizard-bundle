@@ -249,7 +249,7 @@ final class FormDefinitionValidatorTest extends TestCase
             'role' => 'company_name',
         ]);
         $this->addField($form, 'vat', 'text', [
-            'role' => 'vat_number',
+            'role' => 'tax_id',
         ]);
 
         self::assertSame([], $this->validator()->validate($form));
@@ -259,10 +259,10 @@ final class FormDefinitionValidatorTest extends TestCase
     {
         $form = $this->validForm();
         $this->addField($form, 'vat', 'text', [
-            'role' => 'vat_number',
+            'role' => 'tax_id',
         ]);
         $this->addField($form, 'vat_again', 'text', [
-            'role' => 'vat_number',
+            'role' => 'tax_id',
         ]);
 
         self::assertSame(
@@ -295,7 +295,7 @@ final class FormDefinitionValidatorTest extends TestCase
                 'name' => 'vat',
                 'type' => 'text',
                 'label' => 'VAT number',
-                'role' => 'vat_number',
+                'role' => 'tax_id',
             ]],
         ]);
 

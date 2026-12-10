@@ -418,7 +418,17 @@ final class Version20261215120000 extends AbstractMigration
                 'length' => 255,
                 'notnull' => false,
             ]],
-        'customer_vat_number' => [
+        'customer_tax_id' => [
+            Types::STRING, [
+                'length' => 20,
+                'notnull' => false,
+            ]],
+        'customer_subdivision' => [
+            Types::STRING, [
+                'length' => 3,
+                'notnull' => false,
+            ]],
+        'customer_postal_code' => [
             Types::STRING, [
                 'length' => 20,
                 'notnull' => false,
@@ -528,11 +538,20 @@ final class Version20261215120000 extends AbstractMigration
     /**
      * @var array<non-empty-string, ColumnSpec>
      */
+    private const array BUYER_ORDER_COLUMNS_SINCE_NEUTRAL = [
+        'customer_tax_id' => self::BUYER_ORDER_COLUMNS['customer_tax_id'],
+        'customer_subdivision' => self::BUYER_ORDER_COLUMNS['customer_subdivision'],
+        'customer_postal_code' => self::BUYER_ORDER_COLUMNS['customer_postal_code'],
+    ];
+
+    /**
+     * @var array<non-empty-string, ColumnSpec>
+     */
     private const array VAT_CHECK_ORDER_COLUMNS = [
-        'customer_vat_number_check' => [
+        'customer_tax_id_check' => [
             Types::STRING, [
                 'length' => 20,
-                'default' => 'format_only',
+                'default' => 'not_given',
             ]],
     ];
 
@@ -858,13 +877,15 @@ final class Version20261215120000 extends AbstractMigration
         if ($schema->hasTable('hive_forms')) {
             // A database that ran an earlier 0.6 build only needs the steps added since: payment modes, supply kinds,
             // the findings of the official rate check, VAT registrations outside the EU, neutral tax decisions, the
-            // form class without its Wizard prefix, administrators' tax rates in parts per million and the seller's
-            // subdivision.
+            // form class without its Wizard prefix, administrators' tax rates in parts per million, the seller's
+            // subdivision and customers in neutral tax terms.
             $movedModes = $this->paymentModes('hive_form_payment_settings');
             $movedFormClass = $this->moveFormClasses();
             $withSupplyKinds = $this->supplyKinds($schema, 'hive_');
-            $complete = $this->sellerSubdivision($this->taxRatesInPpm($this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'));
-            $this->skipIf(! $movedModes && ! $movedFormClass && $complete === $schema, 'The database is already on 0.6.');
+            $movedSalesRegions = $this->salesRegions();
+            $movedTaxIdRoles = $this->taxIdRoles();
+            $complete = $this->neutralCustomers($this->sellerSubdivision($this->taxRatesInPpm($this->withoutEnabledColumn($this->formDefinitions($this->neutralTaxDecisions($this->vatRegistrationsOutsideEu($this->taxRateFindings($withSupplyKinds, 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_'), 'hive_')));
+            $this->skipIf(! $movedModes && ! $movedFormClass && ! $movedSalesRegions && ! $movedTaxIdRoles && $complete === $schema, 'The database is already on 0.6.');
 
             return;
         }
@@ -1210,6 +1231,66 @@ final class Version20261215120000 extends AbstractMigration
         }
 
         return $this->migrateTo($withNeutral, MigrationSchema::withoutColumns($withNeutral, $prefix . 'order_lines', ['tax_rate_basis_points', 'tax_country']));
+    }
+
+    /**
+     * Customers of an earlier 0.6 build had a VAT number and a VIES check; a number never given checked nothing.
+     */
+    private function neutralCustomers(Schema $schema): Schema
+    {
+        if (! $schema->getTable('hive_orders')->hasColumn('customer_vat_number')) {
+            return $schema;
+        }
+
+        $withNeutral = $this->migrateTo($schema, MigrationSchema::withColumns(
+            MigrationSchema::withColumns($schema, 'hive_orders', self::BUYER_ORDER_COLUMNS_SINCE_NEUTRAL),
+            'hive_orders',
+            self::VAT_CHECK_ORDER_COLUMNS,
+        ));
+        $this->addSql(<<<'SQL'
+            UPDATE hive_orders SET
+                customer_tax_id = customer_vat_number,
+                customer_tax_id_check = CASE
+                    WHEN customer_vat_number IS NULL THEN 'not_given'
+                    WHEN customer_vat_number_check = 'confirmed' THEN 'verified'
+                    WHEN customer_vat_number_check = 'pending' THEN 'unavailable'
+                    ELSE 'format_only'
+                END
+            SQL);
+
+        return $this->migrateTo($withNeutral, MigrationSchema::withoutColumns($withNeutral, 'hive_orders', ['customer_vat_number', 'customer_vat_number_check']));
+    }
+
+    /**
+     * "Also in other EU countries" of an earlier 0.6 build became "Also abroad": whose tax applies is the regime's
+     * decision. 0.5 did not ask where customers are.
+     */
+    private function salesRegions(): bool
+    {
+        $table = 'hive_form_payment_settings';
+        $old = (int) $this->connection->fetchOne(\sprintf("SELECT COUNT(*) FROM %s WHERE sales_region = 'eu'", $table));
+        $this->addSql(\sprintf("UPDATE %s SET sales_region = 'abroad' WHERE sales_region = 'eu'", $table));
+
+        return $old > 0;
+    }
+
+    /**
+     * The field role "VAT number" of an earlier 0.6 build became "tax number"; 0.5 had no roles.
+     */
+    private function taxIdRoles(): bool
+    {
+        $moved = false;
+        foreach ($this->connection->fetchAllAssociative("SELECT uuid, config FROM hive_fields WHERE config LIKE '%vat_number%'") as $field) {
+            $config = json_decode((string) $field['config'], true, flags: \JSON_THROW_ON_ERROR);
+            if (! \is_array($config) || ($config['role'] ?? null) !== 'vat_number') {
+                continue;
+            }
+            $config['role'] = 'tax_id';
+            $this->addSql('UPDATE hive_fields SET config = ? WHERE uuid = ?', [json_encode($config, \JSON_THROW_ON_ERROR), $field['uuid']]);
+            $moved = true;
+        }
+
+        return $moved;
     }
 
     /**

@@ -37,9 +37,13 @@ While the receipt is calculated, every taxed price becomes a `TaxLine` and the w
 |---|---|---|---|
 | `admission`, `goods_collected` | `origin`, seller's rate | `origin`, seller's rate | `origin`, seller's rate |
 | `service` | `origin`, seller's rate | `reverse_charge`, 0% | consumer `origin`, business `zero_rated` 0% |
-| `goods_sent` | above the EU threshold `destination`, their rate; below it `origin` | `reverse_charge`, 0% | `zero_rated`, 0% |
-| `digital` | above the EU threshold `destination`, their rate; below it `origin` | `reverse_charge`, 0% | where the seller is registered `destination`, their rate; elsewhere `zero_rated`, 0% |
-| `virtual_event` | `destination`, their rate, no threshold | `reverse_charge`, 0% | `zero_rated`, 0% |
+| `goods_sent` | above the EU threshold `destination`, their rate; below it `origin` | `reverse_charge`, 0% | `zero_rated`, 0% (export) |
+| `digital` | above the EU threshold `destination`, their rate; below it `origin` | `reverse_charge`, 0% | where the seller is registered `destination`, their rate; elsewhere `origin`, seller's rate |
+| `virtual_event` | `destination`, their rate, no threshold | `reverse_charge`, 0% | `origin`, seller's rate |
+
+A billing country alone does not prove where a consumer of an electronic service is (Implementing Regulation 282/2011,
+art. 24b), so outside the EU something digital and an online event keep the seller's VAT unless the seller is
+registered in the customer's country.
 
 The EU threshold is the seller's answer in the shop settings, read by the EU regime only: more
 than EUR 10,000 a year in goods sent and digital services to consumers in other EU countries, or registered for OSS.
@@ -111,18 +115,21 @@ never reach it.
 ## Who buys
 
 The customer side of the question comes from the form: the *Payment* tab answers (`PaymentSettings::getBuyers()`,
-`getSalesRegion()`) and the answers to the fields with a role (`Form\Domain\FieldType\FieldRole`). A form for consumers
-never asks as a business, a form for the own country never with another country, and a country outside the EU counts
-as the seller's country. Only visible answers count. The order keeps the result as `OrderInterface::getCustomer()`, a
-`Tax\Domain\Model\CustomerTaxProfile` with the country, whether the customer buys as a business, the company name
-and the VAT number.
+`getSalesRegion()`) and the answers to the fields with a role (`Form\Domain\FieldType\FieldRole`: `billing_country`,
+`billing_region`, `billing_postal_code`, `company_name`, `tax_id`). A form for consumers never asks as a business and a
+form for the own country never with another country; once a form sells abroad any existing country counts, and the
+regime decides what it changes. Only visible answers count. The order keeps the result as
+`OrderInterface::getCustomer()`, a `Tax\Domain\Model\CustomerTaxProfile` with the address (`address()`: a
+`TaxAddress` of country, subdivision and postal code), whether the customer buys as a business, the company name and
+the tax id.
 
-A VAT number counts only in the format of the state that issued it and only for a customer of that state. When the
-shop settings turn on the VAT number check, the bundle asks the EU VAT register (VIES): a fixed European Commission
-host, a five-second timeout, cached answers and `spam_protection.max_vat_checks` checks per IP address. Neither the
-format rules nor the register lookup is an extension point. `CustomerTaxProfile::$vatNumberCheck` says how far the number
-was checked: `format_only`, `confirmed`, or `pending` when the register could not answer. A pending number is never
-reverse charged.
+The regime of the seller's country reads the tax id: `TaxRegimeInterface::checkTaxId()` returns it as the tax office
+writes it with a `TaxIdCheck` (`format_only`, `verified`, `not_registered`, `unavailable`), or null for a number it
+does not know, which the form refuses. `taxIdChangesTax()` says whether a form selling to businesses needs the
+question. `own_rates` takes any number for the invoice. `eu_vat` takes an EU VAT number in the format of the state that
+issued it and, when the shop settings turn on the check, asks the EU VAT register (VIES) for a number of the customer's
+own country: a fixed European Commission host, a five-second timeout, cached answers and
+`spam_protection.max_vat_checks` checks per IP address. An `unavailable` number is never reverse charged.
 
 ## Who sells
 

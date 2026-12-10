@@ -16,11 +16,12 @@ use Yiggle\Hive\Payment\Application\Admin\PaymentAdminKeys;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Payment\Infrastructure\Sulu\Settings\PaymentConditions;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
- * "What do visitors pay for?", "Who buys?" and "Where are your customers?": the questions the VAT of a paying form
- * follows. What is sold decides whose VAT applies to a customer abroad.
+ * "What do visitors pay for?", "Who buys?" and "Where are your customers?": the questions the tax of a paying form
+ * follows, read by the regime of the seller's country.
  *
  * @internal
  */
@@ -30,6 +31,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
 
     public function __construct(
         private FormPaymentSettingsRepositoryInterface $settings,
+        private TaxQuoter $taxes,
     ) {
     }
 
@@ -96,7 +98,7 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
             ->help(self::PREFIX . 'region_info')
             ->choices([
                 SalesRegion::HomeCountry->value => self::PREFIX . 'region_home_country',
-                SalesRegion::EuropeanUnion->value => self::PREFIX . 'region_eu',
+                SalesRegion::Abroad->value => self::PREFIX . 'region_abroad',
             ]);
     }
 
@@ -109,6 +111,12 @@ final readonly class CustomerTaxSection implements SecuredFormSettingsSectionInt
             'supplyKind' => $settings->getSupplyKind()->value,
             'buyers' => $settings->getBuyers()->value,
             'salesRegion' => $settings->getSalesRegion()->value,
+            // Read-only facts of the seller's tax regime the notes beside these questions follow.
+            'taxRegime' => $this->taxes->regimeAlias(),
+            'taxIdChangesTax' => array_values(array_map(
+                static fn (SupplyKind $kind): string => $kind->value,
+                array_filter(SupplyKind::cases(), $this->taxes->taxIdChangesTax(...)),
+            )),
         ];
     }
 

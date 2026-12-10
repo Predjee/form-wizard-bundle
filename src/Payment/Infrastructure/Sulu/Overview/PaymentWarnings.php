@@ -18,6 +18,7 @@ use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 use Yiggle\Hive\Tax\Domain\Model\SalesRegion;
 
 /**
@@ -35,6 +36,7 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
         private PaymentProviderRegistryInterface $paymentProviders,
         private SecurityCheckerInterface $securityChecker,
         private FormCharges $charges,
+        private TaxQuoter $taxes,
     ) {
     }
 
@@ -69,11 +71,10 @@ final readonly class PaymentWarnings implements FormOverviewWarningsInterface
     private function missingRoles(FormInterface $form, PaymentSettings $settings): array
     {
         $needed = [];
-        // For admission and goods collected a VAT number never changes the VAT, so it is not needed.
-        if ($settings->getBuyers()->includesBusinesses() && $settings->getSupplyKind()->dependsOnVatNumber()) {
-            $needed[] = FieldRole::VatNumber;
+        if ($settings->getBuyers()->includesBusinesses() && $this->taxes->taxIdChangesTax($settings->getSupplyKind())) {
+            $needed[] = FieldRole::TaxId;
         }
-        if ($settings->getSalesRegion() === SalesRegion::EuropeanUnion) {
+        if ($settings->getSalesRegion() === SalesRegion::Abroad) {
             $needed[] = FieldRole::BillingCountry;
         }
 
