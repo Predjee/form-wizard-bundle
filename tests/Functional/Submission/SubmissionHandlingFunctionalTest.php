@@ -68,7 +68,7 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
 
         $rows = array_column($this->request('GET', '/admin/api/hive/forms/handling/submissions')['_embedded']['hive_submissions'], null, 'id');
 
-        self::assertSame('€ 12,50', $rows['paid-old']['total']);
+        self::assertSame('€12.50', $rows['paid-old']['total']);
         self::assertTrue($rows['paid-old']['handled']);
         self::assertFalse($rows['paid-new']['handled']);
     }

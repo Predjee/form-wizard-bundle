@@ -17,7 +17,7 @@ use Yiggle\Hive\Ordering\Application\OrderLine\OrderLineSourceRegistry;
 use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Tax\Application\CustomerTaxProfileReader;
 use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
 
@@ -29,8 +29,6 @@ use Yiggle\Hive\Tax\Application\Regime\TaxQuoter;
  */
 final readonly class PriceCalculator implements PriceCalculatorInterface
 {
-    use ConvertsMoney;
-
     public const string LINE_SOURCE_PREFIX = 'line-source:';
 
     private FieldPriceLines $fieldLines;
@@ -66,7 +64,8 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
         $buyer = new TaxBuyer($this->customers->read($form, $settings, $submittedData), $settings->getSupplyKind());
         $pending = new PendingReceipt();
 
-        $fixedCents = $this->eurosToCents($settings->getFixedAmount());
+        $currency = Currency::of($settings->getCurrency());
+        $fixedCents = $currency->toMinor($settings->getFixedAmount());
         if ($fixedCents > 0) {
             $pending->add(new ReceiptLine($form->getTitle(), $fixedCents));
         }
@@ -79,7 +78,7 @@ final readonly class PriceCalculator implements PriceCalculatorInterface
             foreach ($step->getStepFields() as $stepField) {
                 $name = $stepField->getField()->getName();
                 if ($visibility->isVisible($step->getUuid(), $name)) {
-                    $this->fieldLines->add($stepField, $stepData[$name] ?? null, $pending);
+                    $this->fieldLines->add($stepField, $stepData[$name] ?? null, $pending, $currency);
                 }
             }
         }

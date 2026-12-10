@@ -57,7 +57,9 @@ and `on…` handlers out of your overrides and use a Stimulus controller instead
 - `hive_heading(offset = 0)` – `h2` (or the configured level) plus offset.
 - `hive_form_attributes(wizardId, attr = {})` – Stimulus wiring of the form.
 - `hive_page_template()` – configured page template or null.
-- `hive_form_locale(wizard)` – the form's language, for `format_currency(currency, {}, locale)`.
+- `hive_form_locale(wizard)` – the form's language, for `hive_money(currency, locale)`.
+- `amountMinor|hive_money(currency, locale = null)` – an amount in minor units with its currency's decimals:
+  `€ 12,50`, `¥1,500`, `KWD 1.250`. Use it instead of `(amount / 100)|format_currency(...)`.
 - `hive_order_notices(wizard, receipt)` – the messages the order summary shows (commerce only).
 
 ## Order summary

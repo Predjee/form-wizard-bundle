@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
  * A ticked checkbox costs its price.
@@ -20,23 +20,21 @@ use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 #[AsFieldType(CoreFieldType::CHECKBOX_WITH_PRICE)]
 final readonly class CheckboxPrice implements FieldPriceInterface
 {
-    use ConvertsMoney;
-
     public function __construct(
         private TranslatorInterface $translator,
     ) {
     }
 
     #[\Override]
-    public function priceItems(array $config, mixed $value): array
+    public function priceItems(array $config, mixed $value, Currency $currency): array
     {
-        $cents = $this->eurosToCents(FieldConfig::of($config)->get('price'));
+        $cents = $currency->toMinor(FieldConfig::of($config)->get('price'));
 
-        return $value && $cents > 0 ? [new PriceItem(1, $cents, description: $this->receiptDescription($config, $value))] : [];
+        return $value && $cents > 0 ? [new PriceItem(1, $cents, description: $this->receiptDescription($config, $value, $currency))] : [];
     }
 
     #[\Override]
-    public function receiptDescription(array $config, mixed $value): ?string
+    public function receiptDescription(array $config, mixed $value, Currency $currency): ?string
     {
         return $value ? FieldConfig::of($config)->nullableString('receiptLabel') ?? $this->translator->trans('yiggle_hive.form.receipt.checkbox_label', [], 'yiggle_hive') : null;
     }
@@ -44,6 +42,6 @@ final readonly class CheckboxPrice implements FieldPriceInterface
     #[\Override]
     public function triggersReceiptUpdate(array $config): bool
     {
-        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
+        return Currency::isPositive(FieldConfig::of($config)->get('price'));
     }
 }

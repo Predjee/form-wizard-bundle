@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
 use Yiggle\Hive\Form\Domain\Definition\FormDefinition;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
  * @internal
@@ -193,7 +194,7 @@ final class Submission implements SubmissionInterface
             return null;
         }
 
-        return number_format($this->totalAmountCents / 100, 2, '.', '');
+        return Currency::of($this->currency)->toDecimal($this->totalAmountCents);
     }
 
     public function getReturnUrl(): ?string

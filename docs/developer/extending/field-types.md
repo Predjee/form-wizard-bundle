@@ -175,7 +175,9 @@ With payments switched on, a field type can cost money. Implement `Pricing\Domai
 in the handler or in a class of its own, registered with `#[AsFieldType]` under the same key. Without payments the
 field is an ordinary input that costs nothing.
 
-- `priceItems()` returns the `PriceItem`s of an answer: a quantity, a unit price in cents and the chosen option.
+- `priceItems()` returns the `PriceItem`s of an answer: a quantity, a unit price in minor units of the form's
+  currency and the chosen option. A price typed in the settings is a decimal; `$currency->toMinor()` turns it into
+  minor units (1250 for € 12,50, 1500 for ¥1,500, 1250 for KWD 1.250).
   Each item becomes its own receipt and order line. Build the items from the field's settings only, so a posted
   value the settings do not offer yields nothing.
 - `receiptDescription()` is the text under the field's label on the receipt.
@@ -190,12 +192,12 @@ field is an ordinary input that costs nothing.
 #[AsFieldType(RatingFieldTypeHandler::KEY)]
 final readonly class RatingPrice implements FieldPriceInterface
 {
-    public function priceItems(array $config, mixed $value): array
+    public function priceItems(array $config, mixed $value, Currency $currency): array
     {
-        return is_numeric($value) ? [new PriceItem((int) $value, 250)] : [];
+        return is_numeric($value) ? [new PriceItem((int) $value, $currency->toMinor('2.50'))] : [];
     }
 
-    public function receiptDescription(array $config, mixed $value): ?string
+    public function receiptDescription(array $config, mixed $value, Currency $currency): ?string
     {
         return is_numeric($value) ? $value . ' stars' : null;
     }

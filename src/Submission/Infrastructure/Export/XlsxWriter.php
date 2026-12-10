@@ -130,7 +130,7 @@ final class XlsxWriter
         if ($value instanceof ExportAmount) {
             $this->measure($column, $value->format());
 
-            return '<c r="' . $reference . '"' . $styleAttribute(self::STYLE_AMOUNT) . '><v>' . $this->number($value->cents / 100) . '</v></c>';
+            return '<c r="' . $reference . '"' . $styleAttribute(self::STYLE_AMOUNT) . '><v>' . $this->number((float) $value->decimal()) . '</v></c>';
         }
         if (\is_int($value) || \is_float($value)) {
             $this->measure($column, (string) $value);

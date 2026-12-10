@@ -7,7 +7,7 @@ namespace Yiggle\Hive\Pricing\Application;
 use Yiggle\Hive\Form\Domain\Model\StepField;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
 use Yiggle\Hive\Pricing\Application\FieldType\FieldPriceRegistry;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Types;
 
 /**
@@ -20,8 +20,6 @@ use Yiggle\Hive\Shared\Domain\Types;
  */
 final readonly class FieldPriceLines
 {
-    use ConvertsMoney;
-
     private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
 
     public function __construct(
@@ -29,7 +27,7 @@ final readonly class FieldPriceLines
     ) {
     }
 
-    public function add(StepField $stepField, mixed $value, PendingReceipt $receipt): void
+    public function add(StepField $stepField, mixed $value, PendingReceipt $receipt, Currency $currency): void
     {
         $field = $stepField->getField();
         $name = $field->getName();
@@ -38,29 +36,29 @@ final readonly class FieldPriceLines
         $type = $field->getType();
 
         if (self::isEmpty($value)) {
-            $this->addBasePrice($stepField, $config, $fallback, $receipt);
+            $this->addBasePrice($stepField, $config, $fallback, $receipt, $currency);
 
             return;
         }
 
         if ($type === self::REPEATABLE_GROUP) {
             $group = new PriceGroup($name, (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallback));
-            $this->addGroup($group, $config, $value, $receipt, $field->getUuid());
-            $this->addBasePrice($stepField, $config, $fallback, $receipt, $group);
+            $this->addGroup($group, $config, $value, $receipt, $currency, $field->getUuid());
+            $this->addBasePrice($stepField, $config, $fallback, $receipt, $currency, $group);
 
             return;
         }
 
         if ($this->prices->prices($type)) {
-            $this->addAnswer($config, $type, $value, $fallback, $receipt, $field->getUuid());
+            $this->addAnswer($config, $type, $value, $fallback, $receipt, $currency, $field->getUuid());
         }
-        $this->addBasePrice($stepField, $config, $fallback, $receipt);
+        $this->addBasePrice($stepField, $config, $fallback, $receipt, $currency);
     }
 
     /**
      * @param Config $groupConfig
      */
-    private function addGroup(PriceGroup $group, array $groupConfig, mixed $groupValue, PendingReceipt $receipt, string $sourceField): void
+    private function addGroup(PriceGroup $group, array $groupConfig, mixed $groupValue, PendingReceipt $receipt, Currency $currency, string $sourceField): void
     {
         $rowFields = $groupConfig['rowFields'] ?? [];
         if (! \is_array($groupValue) || ! \is_array($rowFields) || $rowFields === []) {
@@ -83,7 +81,7 @@ final readonly class FieldPriceLines
 
                 if ($type === self::REPEATABLE_GROUP) {
                     $nested = new PriceGroup($group->key . '.' . $name, (string) ($rowField['receiptLabel'] ?? $rowField['label'] ?? $name));
-                    $this->addGroup($nested, $rowField, $value, $receipt, $sourceField);
+                    $this->addGroup($nested, $rowField, $value, $receipt, $currency, $sourceField);
                     continue;
                 }
                 if (! $this->prices->prices($type)) {
@@ -96,6 +94,7 @@ final readonly class FieldPriceLines
                     value: $value,
                     fallbackLabel: (string) ($rowField['receiptLabel'] ?? $rowField['label'] ?? $name),
                     receipt: $receipt,
+                    currency: $currency,
                     sourceField: $sourceField,
                     group: $group,
                     itemTitle: $itemTitle,
@@ -114,6 +113,7 @@ final readonly class FieldPriceLines
         mixed $value,
         string $fallbackLabel,
         PendingReceipt $receipt,
+        Currency $currency,
         string $sourceField,
         ?PriceGroup $group = null,
         ?string $itemTitle = null,
@@ -125,7 +125,7 @@ final readonly class FieldPriceLines
         }
 
         $label = (string) ($config['receiptLabel'] ?? $config['label'] ?? $fallbackLabel);
-        $items = $price->priceItems($config, $value);
+        $items = $price->priceItems($config, $value, $currency);
 
         foreach ($items as $item) {
             $cents = $item->totalCents();
@@ -153,9 +153,9 @@ final readonly class FieldPriceLines
     /**
      * @param Config $config
      */
-    private function addBasePrice(StepField $stepField, array $config, string $fallback, PendingReceipt $receipt, ?PriceGroup $group = null): void
+    private function addBasePrice(StepField $stepField, array $config, string $fallback, PendingReceipt $receipt, Currency $currency, ?PriceGroup $group = null): void
     {
-        $baseCents = $this->eurosToCents($stepField->getBasePrice());
+        $baseCents = $currency->toMinor($stepField->getBasePrice());
         if ($baseCents <= 0) {
             return;
         }

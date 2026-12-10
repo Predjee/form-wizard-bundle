@@ -20,7 +20,7 @@
             {{- line.label -}}
             {%- if line.description %} <small class="{{ hive_class('receipt_line_description') }}">{{ line.description }}</small>{% endif -%}
         </span>
-        <span>{{ (line.amountCents / 100)|format_currency(currency, {}, locale) }}</span>
+        <span>{{ line.amountCents|hive_money(currency, locale) }}</span>
     </li>
 {% endmacro %}
 
@@ -85,7 +85,7 @@
             {% block order_summary_subtotal %}
                 <div class="{{ hive_class('receipt_line') }}">
                     <dt>{{ 'yiggle_hive.form.receipt.subtotal'|trans({'%name%': ('yiggle_hive.tax.in_sentence.' ~ receipt.taxName)|trans}) }}</dt>
-                    <dd>{{ (receipt.subtotalCents / 100)|format_currency(currency, {}, locale) }}</dd>
+                    <dd>{{ receipt.subtotalCents|hive_money(currency, locale) }}</dd>
                 </div>
             {% endblock %}
 
@@ -105,7 +105,7 @@
                                 {{ 'yiggle_hive.form.receipt.tax_rate'|trans({'%name%': name, '%rate%': vat.rate.percentage}) }}
                             {%- endif -%}
                         </dt>
-                        <dd>{{ (vat.vat / 100)|format_currency(currency, {}, locale) }}</dd>
+                        <dd>{{ vat.vat|hive_money(currency, locale) }}</dd>
                     </div>
                 {% endfor %}
             {% endblock %}
@@ -122,7 +122,7 @@
         {% if not compact %}
             <div class="{{ hive_class('receipt_total') }}">
                 <span>{{ 'yiggle_hive.form.receipt.total'|trans }}</span>
-                <span class="{{ hive_class('receipt_total_value') }}">{{ (receipt.totalCents / 100)|format_currency(currency, {}, locale) }}</span>
+                <span class="{{ hive_class('receipt_total_value') }}">{{ receipt.totalCents|hive_money(currency, locale) }}</span>
             </div>
         {% endif %}
     {% endblock %}

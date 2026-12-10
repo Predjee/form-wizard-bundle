@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Pricing\Application\Mail;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
 use Yiggle\Hive\Notification\Application\Mail\Port\MailContextProviderInterface;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -33,8 +34,14 @@ final readonly class TotalMailContextProvider implements MailContextProviderInte
     #[\Override]
     public function variables(FormInterface $form, SubmissionInterface $submission, ReceiptInterface $receipt): array
     {
-        $currency = $submission->getCurrency();
-        $total = \sprintf('%s %s', $currency === 'EUR' ? '€' : $currency, number_format($receipt->getTotalCents() / 100, 2, ',', '.'));
+        if ($receipt->getCurrency() === '') {
+            return [
+                self::TOTAL => '',
+                'totaal' => '',
+            ];
+        }
+        $currency = Currency::of($receipt->getCurrency());
+        $total = \sprintf('%s %s', $currency->code === 'EUR' ? '€' : $currency->code, number_format((float) $currency->toDecimal($receipt->getTotalCents()), $currency->fractionDigits, ',', '.'));
 
         return [
             self::TOTAL => $total,

@@ -22,6 +22,7 @@ use Yiggle\Hive\Form\Application\Admin\FormAccessInterface;
 use Yiggle\Hive\Form\Application\Admin\FormReferencesInterface;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
+use Yiggle\Hive\Shared\Application\Money\MoneyFormatter;
 use Yiggle\Hive\Submission\Application\Admin\Inbox\InboxFilters;
 use Yiggle\Hive\Submission\Application\Admin\Message\ModifySubmissionMessage;
 use Yiggle\Hive\Submission\Application\Admin\Message\RemoveSubmissionMessage;
@@ -58,6 +59,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
         private readonly FormAccessInterface $formAccess,
         private readonly InboxFilters $inboxFilters,
         private readonly FormReferencesInterface $references,
+        private readonly MoneyFormatter $money,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
     ) {
@@ -175,7 +177,7 @@ final class SubmissionAdminController extends AbstractController implements Secu
         return [
             'id' => $submission->getUuid(),
             'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
-            'total' => $cents !== null && $cents > 0 ? \sprintf('%s %s', $submission->getCurrency() === 'EUR' ? '€' : $submission->getCurrency(), number_format($cents / 100, 2, ',', '.')) : null,
+            'total' => $cents !== null && $cents > 0 ? $this->money->format($cents, $submission->getCurrency(), $locale) : null,
             'status' => $this->translator->trans('yiggle_hive.submission.status.' . $submission->getStatus()->value, [], 'yiggle_hive', $locale),
             'handled' => $submission->getHandledAt() !== null,
             'amount' => $cents,

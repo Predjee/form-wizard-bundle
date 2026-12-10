@@ -9,7 +9,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Tax\SupplyKind;
 use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 
@@ -21,16 +21,14 @@ use Yiggle\Hive\Shared\Domain\Tax\TaxCategory;
 #[AsFieldType(CoreFieldType::CHOICE_WITH_PRICE)]
 final readonly class ChoicePrice implements FieldPriceInterface
 {
-    use ConvertsMoney;
-
     #[\Override]
-    public function priceItems(array $config, mixed $value): array
+    public function priceItems(array $config, mixed $value, Currency $currency): array
     {
         $selected = self::selected($value);
 
         $items = [];
         foreach (FieldConfig::of($config)->options() as $option) {
-            $cents = $this->optionCents($option);
+            $cents = $this->optionMinor($option, $currency);
             if ($cents > 0 && \in_array($option['value'], $selected, true)) {
                 $items[] = new PriceItem(1, $cents, $option['value'], $option['label'], TaxCategory::fromConfig($option['taxCategory']), SupplyKind::tryFrom($option['supplyKind'] ?? ''));
             }
@@ -40,7 +38,7 @@ final readonly class ChoicePrice implements FieldPriceInterface
     }
 
     #[\Override]
-    public function receiptDescription(array $config, mixed $value): ?string
+    public function receiptDescription(array $config, mixed $value, Currency $currency): ?string
     {
         $selected = self::selected($value);
 
@@ -57,15 +55,15 @@ final readonly class ChoicePrice implements FieldPriceInterface
     #[\Override]
     public function triggersReceiptUpdate(array $config): bool
     {
-        return array_any(FieldConfig::of($config)->options(), fn (array $option): bool => $this->optionCents($option) > 0);
+        return array_any(FieldConfig::of($config)->options(), static fn (array $option): bool => \is_int($option['priceCents'] ?? null) ? $option['priceCents'] > 0 : Currency::isPositive($option['price'] ?? 0));
     }
 
     /**
      * @param array<string, mixed> $option
      */
-    private function optionCents(array $option): int
+    private function optionMinor(array $option, Currency $currency): int
     {
-        return \is_int($option['priceCents'] ?? null) ? $option['priceCents'] : $this->eurosToCents($option['price'] ?? 0);
+        return \is_int($option['priceCents'] ?? null) ? $option['priceCents'] : $currency->toMinor($option['price'] ?? 0);
     }
 
     /**

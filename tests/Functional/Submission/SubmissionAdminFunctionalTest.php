@@ -30,7 +30,7 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
         $rows = $data['_embedded']['hive_submissions'];
         self::assertSame(['open', 'unsent'], array_column($rows, 'id'));
         self::assertSame('open@example.test', $rows[0]['email']);
-        self::assertSame('€ 10,00', $rows[0]['total']);
+        self::assertSame('€10.00', $rows[0]['total']);
         self::assertSame('Not paid', $rows[0]['confirmation']);
         self::assertSame('Not sent yet', $rows[1]['confirmation']);
 

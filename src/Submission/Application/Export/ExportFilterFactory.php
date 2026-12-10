@@ -11,6 +11,7 @@ use Yiggle\Hive\Form\Domain\Condition\ConditionFieldReference;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\Condition\ConditionRule;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
@@ -81,8 +82,8 @@ final readonly class ExportFilterFactory
             from: $from,
             until: $to?->modify('+1 day'),
             statuses: $statuses,
-            minTotalCents: $this->cents($query['minTotal'] ?? null),
-            maxTotalCents: $this->cents($query['maxTotal'] ?? null),
+            minTotalCents: $this->minor($query['minTotal'] ?? null, $currency = Currency::of($this->payments->currency($form))),
+            maxTotalCents: $this->minor($query['maxTotal'] ?? null, $currency),
             fields: $this->fieldFilters($form, $query['filters'] ?? null),
         );
     }
@@ -231,7 +232,7 @@ final readonly class ExportFilterFactory
         return $date;
     }
 
-    private function cents(mixed $value): ?int
+    private function minor(mixed $value, Currency $currency): ?int
     {
         if ($value === null || $value === '') {
             return null;
@@ -241,6 +242,6 @@ final readonly class ExportFilterFactory
             throw new \InvalidArgumentException('Invalid amount.');
         }
 
-        return (int) round((float) $normalized * 100);
+        return $currency->toMinor(\is_string($normalized) ? $normalized : (string) $normalized);
     }
 }

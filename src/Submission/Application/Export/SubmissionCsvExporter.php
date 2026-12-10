@@ -15,6 +15,7 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptInterface;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Domain\Answer\Answers;
@@ -214,7 +215,7 @@ final readonly class SubmissionCsvExporter
             if (ExportFieldCells::isGroupAnswer($answer)) {
                 /** @var array<mixed> $rows */
                 $rows = $answer->value;
-                $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($column, $answer->field, $rows, $receipt === null ? null : self::group($receipt, $answer->field->name)));
+                $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($column, $answer->field, $rows, $receipt === null ? null : self::group($receipt, $answer->field->name), Currency::of($receipt?->getCurrency() ?? $submission->getCurrency())));
             } else {
                 $cells = [...$cells, ...$this->fieldCells->answer($column, $answer, $submission)];
             }
@@ -235,9 +236,10 @@ final readonly class SubmissionCsvExporter
             $this->trans('submission.csv.reference_id') => $submission->getUuid(),
         ];
         if ($receipt !== null) {
-            $cells[$this->totalHeader($wizard)] = new ExportAmount($receipt->getTotalCents());
-            $cells[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents());
-            $cells[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatCents());
+            $currency = Currency::of($receipt->getCurrency());
+            $cells[$this->totalHeader($wizard)] = new ExportAmount($receipt->getTotalCents(), $currency);
+            $cells[$this->trans('submission.csv.total_excl_vat')] = new ExportAmount($receipt->getSubtotalCents(), $currency);
+            $cells[$this->trans('submission.csv.vat')] = new ExportAmount($receipt->getVatCents(), $currency);
         }
         if ($this->payments->collectsPayment($wizard)) {
             $cells[$this->trans('submission.csv.status')] = $this->trans('submission.status.' . $submission->getStatus()->value);

@@ -40,6 +40,15 @@ final class OrderSummaryFunctionalTest extends FunctionalTestCase
         self::assertSame(['Ticket', 'Subtotal excl. tax', 'Tax 8.875%', 'Total'], self::labels($summary));
     }
 
+    public function testAmountsHaveTheDecimalsOfTheirCurrency(): void
+    {
+        $yen = $this->render(new Receipt([new ReceiptLine('Ticket', 1500)], 1500, 'JPY'), 'en');
+        self::assertSame('¥1,500', self::normalized($yen->filter('.yw-receipt-total-value')->text()));
+
+        $dinar = $this->render(new Receipt([new ReceiptLine('Ticket', 12500)], 12500, 'KWD'), 'en');
+        self::assertSame('KWD 12.500', self::normalized($dinar->filter('.yw-receipt-total-value')->text()));
+    }
+
     public function testConsumerInAnotherEuCountryPaysThatCountrysRate(): void
     {
         $summary = $this->render(self::receipt(self::line('Ticket', 11900, new TaxDecision(TaxCategory::Standard, 190000, TaxJurisdiction::country('DE'), TaxScheme::Destination, taxName: 'vat'))), 'en');

@@ -8,6 +8,7 @@ use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Definition\FieldDefinition;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Domain\Answer\Answer;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -103,7 +104,7 @@ final readonly class ExportFieldCells
      *
      * @return array<int, array<string, string|ExportAmount>>
      */
-    public function groupRows(FieldDefinition $column, FieldDefinition $answered, array $rows, ?ReceiptGroup $prices): array
+    public function groupRows(FieldDefinition $column, FieldDefinition $answered, array $rows, ?ReceiptGroup $prices, Currency $currency): array
     {
         $label = self::label($column);
         $answeredRowFields = array_column(self::rowFields($answered), null, 'name');
@@ -117,7 +118,7 @@ final readonly class ExportFieldCells
                 );
             }
             if ($prices !== null) {
-                $cells[$index][$this->rowPriceColumn($label)] = new ExportAmount($prices->itemTotalCents('# ' . ($index + 1)));
+                $cells[$index][$this->rowPriceColumn($label)] = new ExportAmount($prices->itemTotalCents('# ' . ($index + 1)), $currency);
             }
         }
 

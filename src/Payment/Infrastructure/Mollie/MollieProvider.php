@@ -25,6 +25,7 @@ use Yiggle\Hive\Payment\Application\RefundingPaymentProviderInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPaymentInterface;
 use Yiggle\Hive\Shared\Application\Check\Misconfiguration;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Shared\Domain\Money\Money as Amount;
 use Yiggle\Hive\Submission\Application\Security\ReturnUrlServiceInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
@@ -151,7 +152,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
             $refund = $client->send(new CreatePaymentRefundRequest(
                 $paymentId,
                 '',
-                new Money(currency: $amount->currency, value: number_format($amount->cents / 100, 2, '.', '')),
+                new Money(currency: $amount->currency, value: Currency::of($amount->currency)->toDecimal($amount->cents)),
             ));
 
             return new ProviderRefund($refund->id, $this->refundStatus($refund));
@@ -179,7 +180,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
     {
         return new CreatePaymentRequest(
             description: 'Order #' . $submission->getUuid(),
-            amount: new Money(currency: $currency, value: number_format($cents / 100, 2, '.', '')),
+            amount: new Money(currency: $currency, value: Currency::of($currency)->toDecimal($cents)),
             redirectUrl: $redirectUrl,
             webhookUrl: $webhookUrl,
             metadata: [
@@ -210,18 +211,22 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
             return false;
         }
 
-        $refundedCents = $this->toCents($refunded->value);
+        $currency = Currency::of($payment->amount->currency);
+        $refunded = $this->toMinor($refunded->value, $currency);
 
-        return $refundedCents > 0 && $refundedCents >= $this->toCents($payment->amount->value);
+        return $refunded > 0 && $refunded >= $this->toMinor($payment->amount->value, $currency);
     }
 
-    private function toCents(string $value): int
+    /**
+     * Mollie writes an amount with exactly the currency's decimals, such as `10.00`, `1000` or `1.250`.
+     */
+    private function toMinor(string $value, Currency $currency): int
     {
-        if (preg_match('/^(\d+)\.(\d{2})$/D', $value, $matches) !== 1) {
+        if (preg_match('/^\d+(?:\.\d+)?$/D', $value) !== 1 || $currency->toDecimal($currency->toMinor($value)) !== $value) {
             throw new \UnexpectedValueException('The provider returned an invalid payment amount.');
         }
 
-        return (int) $matches[1] * 100 + (int) $matches[2];
+        return $currency->toMinor($value);
     }
 
     private function buildRedirectUrl(SubmissionInterface $submission): ?string

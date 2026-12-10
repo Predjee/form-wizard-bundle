@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Payment\Domain\Model;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Uid\Uuid;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
 
 /**
@@ -87,7 +88,7 @@ final class SubmissionPayment implements SubmissionPaymentInterface
 
     public function getAmount(): string
     {
-        return number_format($this->amountCents / 100, 2, '.', '');
+        return Currency::of($this->currency)->toDecimal($this->amountCents);
     }
 
     public function getCurrency(): string

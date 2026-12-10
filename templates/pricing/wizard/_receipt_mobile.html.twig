@@ -6,7 +6,7 @@
 <details class="{{ hive_class('receipt_mobile') }}"{% if mustAct %} open{% endif %}>
     <summary class="{{ hive_class('receipt_mobile_summary') }}">
         <span>{{ 'yiggle_hive.form.receipt.mobile_toggle'|trans }}</span>
-        <span class="{{ hive_class('receipt_total_value') }}" id="wizard-receipt-container-mobile">{{ (receipt.totalCents / 100)|format_currency(receipt.currency, {}, locale) }}</span>
+        <span class="{{ hive_class('receipt_total_value') }}" id="wizard-receipt-container-mobile">{{ receipt.totalCents|hive_money(receipt.currency, locale) }}</span>
     </summary>
     <div class="{{ hive_class('receipt_mobile_body') }}" id="wizard-receipt-mobile-body">
         {% include '@YiggleHive/pricing/wizard/_receipt.html.twig' with { receipt: receipt, wizard: wizard, compact: true } only %}

@@ -6,6 +6,7 @@ namespace Yiggle\Hive\Tests\Unit\Submission\Infrastructure\Export;
 
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 use Yiggle\Hive\Submission\Application\Export\ExportAmount;
 use Yiggle\Hive\Submission\Infrastructure\Export\XlsxWriter;
 
@@ -16,7 +17,7 @@ final class XlsxWriterTest extends TestCase
     {
         $writer = new XlsxWriter('Inschrijving: scholen/2026');
         $writer->addHeader(['Datum', 'Naam', 'Totaal']);
-        $writer->addRow([new \DateTimeImmutable('2026-03-01 10:30'), '=HYPERLINK("x")', new ExportAmount(1250)]);
+        $writer->addRow([new \DateTimeImmutable('2026-03-01 10:30'), '=HYPERLINK("x")', new ExportAmount(1250, Currency::of('EUR'))]);
         $path = $writer->finish();
 
         $zip = new \ZipArchive();

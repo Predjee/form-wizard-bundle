@@ -725,6 +725,12 @@ also gets `taxName`, `taxNameInSentence` and `taxNumberLabel`, which replace `yi
 `vat_number`. `InvoiceInterface::getSeller()` and `getCustomer()` return those keys, and each tax row of an invoice
 holds `name`. Stored invoices are migrated.
 
+**Amounts in minor units (Commerce).** An amount is stored in the minor unit of its currency (cents for the euro,
+yen for the yen, fils for the Kuwaiti dinar). `FieldPriceInterface::priceItems()` and `receiptDescription()` take the
+form's `Shared\Domain\Money\Currency` as their last argument; turn a decimal price into minor units with
+`$currency->toMinor()`. Overridden templates format amounts with `amount|hive_money(currency, locale)` instead of
+`(amount / 100)|format_currency(currency, {}, locale)`, which shows a yen or dinar amount wrong.
+
 **Removing submissions.** `SubmissionRepositoryInterface::remove()` only registers the removal, like the
 form and discount code repositories (ADR 003); call `EntityManagerInterface::flush()` after it. The submission's
 uploaded files are deleted after that flush, so code that removes a submission no longer deletes its files itself.

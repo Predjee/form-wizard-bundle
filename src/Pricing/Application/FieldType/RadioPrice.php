@@ -10,7 +10,7 @@ use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\Model\FieldConfig;
 use Yiggle\Hive\Pricing\Domain\FieldType\FieldPriceInterface;
 use Yiggle\Hive\Pricing\Domain\FieldType\PriceItem;
-use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
+use Yiggle\Hive\Shared\Domain\Money\Currency;
 
 /**
  * Answering yes costs the price; the receipt also names a no.
@@ -20,8 +20,6 @@ use Yiggle\Hive\Shared\Domain\Money\ConvertsMoney;
 #[AsFieldType(CoreFieldType::RADIO_WITH_PRICE)]
 final readonly class RadioPrice implements FieldPriceInterface
 {
-    use ConvertsMoney;
-
     private const string YES = '1';
 
     private const string NO = '0';
@@ -32,15 +30,15 @@ final readonly class RadioPrice implements FieldPriceInterface
     }
 
     #[\Override]
-    public function priceItems(array $config, mixed $value): array
+    public function priceItems(array $config, mixed $value, Currency $currency): array
     {
-        $cents = $this->eurosToCents(FieldConfig::of($config)->get('price'));
+        $cents = $currency->toMinor(FieldConfig::of($config)->get('price'));
 
-        return (string) $value === self::YES && $cents > 0 ? [new PriceItem(1, $cents, description: $this->receiptDescription($config, $value))] : [];
+        return (string) $value === self::YES && $cents > 0 ? [new PriceItem(1, $cents, description: $this->receiptDescription($config, $value, $currency))] : [];
     }
 
     #[\Override]
-    public function receiptDescription(array $config, mixed $value): ?string
+    public function receiptDescription(array $config, mixed $value, Currency $currency): ?string
     {
         return match ((string) $value) {
             self::YES => FieldConfig::of($config)->nullableString('receiptLabelYes') ?? $this->translator->trans('yiggle_hive.form.receipt.radio_yes', [], 'yiggle_hive'),
@@ -52,6 +50,6 @@ final readonly class RadioPrice implements FieldPriceInterface
     #[\Override]
     public function triggersReceiptUpdate(array $config): bool
     {
-        return $this->eurosToCents(FieldConfig::of($config)->get('price')) > 0;
+        return Currency::isPositive(FieldConfig::of($config)->get('price'));
     }
 }
