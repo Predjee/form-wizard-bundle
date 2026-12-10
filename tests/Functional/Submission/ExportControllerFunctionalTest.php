@@ -25,14 +25,14 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
 
         $uuid = $form->getUuid();
 
-        $this->client->request('GET', sprintf('/_test/fw/forms/%s/submissions.csv', $uuid));
+        $this->client->request('GET', '/admin/api/hive/forms/' . $uuid . '/submissions.csv');
 
         $response = $this->client->getResponse();
 
         self::assertSame(Response::HTTP_OK, $response->getStatusCode());
         self::assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
 
-        $content = (string) $response->getContent();
+        $content = $this->client->getInternalResponse()->getContent();
 
         $this->assertStringStartsWith("\xEF\xBB\xBF", $content, 'The CSV must start with a UTF-8 BOM.');
 
@@ -67,15 +67,16 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
         $this->em->persist($submission);
         $this->em->flush();
 
-        $this->client->request('GET', '/_test/fw/forms/formula-export-form/submissions.csv');
+        $this->client->request('GET', '/admin/api/hive/forms/formula-export-form/submissions.csv');
 
         self::assertResponseIsSuccessful();
-        $content = (string) $this->client->getResponse()->getContent();
+        $content = $this->client->getInternalResponse()->getContent();
         $lines = explode("\n", ltrim($content, "\xEF\xBB\xBF"));
-        $headers = str_getcsv($lines[0], escape: '\\');
-        $values = str_getcsv($lines[1], escape: '\\');
+        $headers = str_getcsv($lines[0], ';', escape: '');
+        $values = str_getcsv($lines[1], ';', escape: '');
 
-        self::assertSame("'=Dangerous header", $headers[2]);
-        self::assertSame("'=HYPERLINK(\"https://evil.tld\")", $values[2]);
+        $column = array_search("'=Dangerous header", $headers, true);
+        self::assertIsInt($column, 'The formula in the header is defused.');
+        self::assertSame("'=HYPERLINK(\"https://evil.tld\")", $values[$column]);
     }
 }

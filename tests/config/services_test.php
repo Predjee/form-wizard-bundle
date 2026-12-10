@@ -80,7 +80,6 @@ use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopFormKind;
 use Yiggle\Hive\Tests\Fixtures\Extension\WorkshopOptionSource;
 use Yiggle\Hive\Tests\Support\Kernel\Admin\StaticValuesProvider;
 use Yiggle\Hive\Tests\Support\Kernel\Controller\TestCachedPageController;
-use Yiggle\Hive\Tests\Support\Kernel\Controller\TestExportController;
 use Yiggle\Hive\Tests\Support\Kernel\Controller\TestWizardController;
 use Yiggle\Hive\Tests\Support\Kernel\Controller\UnavailableListServices;
 use Yiggle\Hive\Tests\Support\Kernel\Mail\TestAdminMailRecipient;
@@ -110,9 +109,6 @@ return static function (ContainerConfigurator $container): void {
         ->tag('doctrine.middleware');
 
     $services->set(WizardSubmissionCreator::class);
-
-    $services->set(TestExportController::class)
-        ->tag('controller.service_arguments');
 
     $services->set(TestWizardController::class)
         ->tag('controller.service_arguments');

@@ -1,7 +1,3 @@
-test_export_controller:
-    resource: ../Support/Kernel/Controller/TestExportController.php
-    type: attribute
-
 test_wizard_controller:
     resource: ../Support/Kernel/Controller/TestWizardController.php
     type: attribute

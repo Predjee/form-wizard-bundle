@@ -9,12 +9,9 @@ use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
 use Sulu\Messenger\Infrastructure\Symfony\Messenger\FlushMiddleware\EnableFlushStamp;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Messenger\Envelope;
@@ -33,8 +30,7 @@ use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeRepositoryInterface;
 use Yiggle\Hive\Commerce\Domain\Repository\DiscountCodeSeriesRepositoryInterface;
 use Yiggle\Hive\Commerce\UserInterface\Discount\DiscountCodeUsage;
 use Yiggle\Hive\Shared\Application\Check\HandlesSynchronously;
-use Yiggle\Hive\Submission\Application\Export\CsvCellSanitizer;
-use Yiggle\Hive\Submission\Application\Export\SpreadsheetExportWriterInterface;
+use Yiggle\Hive\Submission\UserInterface\Http\ExportDownload;
 
 /**
  * @internal Series of single-use discount codes in the Sulu admin, guarded by the payment permission like single codes:
@@ -53,13 +49,12 @@ final class DiscountCodeSeriesAdminController extends AbstractController
         private readonly DiscountCodeSeriesRepositoryInterface $series,
         private readonly DiscountCodeRepositoryInterface $codes,
         private readonly DiscountCodeUsage $usage,
-        private readonly SpreadsheetExportWriterInterface $spreadsheets,
+        private readonly ExportDownload $download,
         private readonly TranslatorInterface $translator,
         private readonly SecurityCheckerInterface $securityChecker,
         #[Autowire(service: 'sulu_message_bus')]
         MessageBusInterface $messageBus,
         private readonly DiscountFormAccess $formAccess,
-        private readonly CsvCellSanitizer $cellSanitizer = new CsvCellSanitizer(),
     ) {
         $this->messageBus = $messageBus;
     }
@@ -132,7 +127,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
     }
 
     /**
-     * The codes of the series as a spreadsheet for a mail merge; CSV where the runtime cannot write one.
+     * The codes of the series as a spreadsheet for a mail merge.
      */
     #[Route('/admin/api/hive/discount-code-series/{id}/download', name: 'hive_discount_code_series_download', methods: ['GET'])]
     public function download(string $id, Request $request): Response
@@ -149,49 +144,7 @@ final class DiscountCodeSeriesAdminController extends AbstractController
             }
         })();
 
-        if (! $this->spreadsheets->isSupported()) {
-            return $this->csv($series, $headers, $rows);
-        }
-
-        $response = new BinaryFileResponse($this->spreadsheets->write($series->getName(), $headers, $rows), Response::HTTP_OK, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ], false);
-        $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $this->filename($series, 'xlsx'));
-        $response->deleteFileAfterSend();
-
-        return $response;
-    }
-
-    /**
-     * @param list<string> $headers
-     * @param iterable<list<string|null>> $rows
-     */
-    private function csv(DiscountCodeSeries $series, array $headers, iterable $rows): StreamedResponse
-    {
-        // The "used on" cell starts with the form title, which an editor may begin with a formula sign.
-        $cells = fn (array $row): array => array_map(fn (?string $cell): string => $this->cellSanitizer->sanitize($cell ?? ''), $row);
-        $response = new StreamedResponse(static function () use ($headers, $rows, $cells): void {
-            $handle = fopen('php://output', 'wb');
-            if (! \is_resource($handle)) {
-                return;
-            }
-            fputcsv($handle, $cells($headers), escape: '');
-            foreach ($rows as $row) {
-                fputcsv($handle, $cells($row), escape: '');
-            }
-            fclose($handle);
-        });
-        $response->headers->set('Content-Type', 'text/csv; charset=UTF-8');
-        $response->headers->set('Content-Disposition', $response->headers->makeDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $this->filename($series, 'csv')));
-
-        return $response;
-    }
-
-    private function filename(DiscountCodeSeries $series, string $extension): string
-    {
-        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $series->getName()))), '-');
-
-        return \sprintf('codes_%s_%s.%s', $slug !== '' ? $slug : $series->getUuid(), date('Ymd'), $extension);
+        return $this->download->send('codes', $series->getName(), $series->getUuid(), $headers, $rows);
     }
 
     private function require(string $permission): void
