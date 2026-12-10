@@ -41,25 +41,7 @@ final class RefundCalculator
         $items = self::items($order);
         $selection ??= array_map(static fn (array $item): int => $item['line']->getQuantity() - ($refunded[$item['id']] ?? 0), $items);
 
-        $lines = [];
-        foreach ($selection as $id => $quantity) {
-            if ($quantity === 0) {
-                continue;
-            }
-            $item = $items[$id] ?? throw RefundNotPossible::because(RefundNotPossible::UNKNOWN_LINE);
-            $before = $refunded[$id] ?? 0;
-            $total = $item['line']->getQuantity();
-            if ($quantity < 0 || $before + $quantity > $total) {
-                throw RefundNotPossible::because(RefundNotPossible::MORE_THAN_LEFT);
-            }
-            $lines[] = [
-                'line' => $id,
-                'quantity' => $quantity,
-                'grossCents' => self::share($item['grossCents'], $before + $quantity, $total) - self::share($item['grossCents'], $before, $total),
-                'taxCents' => self::share($item['taxCents'], $before + $quantity, $total) - self::share($item['taxCents'], $before, $total),
-            ];
-            $refunded[$id] = $before + $quantity;
-        }
+        $lines = self::lines($selection, $items, $refunded);
         if ($lines === []) {
             throw RefundNotPossible::because(RefundNotPossible::NOTHING_SELECTED);
         }
@@ -112,6 +94,40 @@ final class RefundCalculator
         }
 
         return $refunded;
+    }
+
+    /**
+     * The selected quantities as refund lines, at cumulative shares of what was paid.
+     *
+     * @param array<int, int> $selection
+     * @param array<int, array{id: int, line: OrderLine, grossCents: int, taxCents: int}> $items
+     * @param array<int, int> $refunded the quantity refunded so far per line id; gains this refund's quantities
+     *
+     * @return list<array{line: int, quantity: int, grossCents: int, taxCents: int}>
+     */
+    private static function lines(array $selection, array $items, array &$refunded): array
+    {
+        $lines = [];
+        foreach ($selection as $id => $quantity) {
+            if ($quantity === 0) {
+                continue;
+            }
+            $item = $items[$id] ?? throw RefundNotPossible::because(RefundNotPossible::UNKNOWN_LINE);
+            $before = $refunded[$id] ?? 0;
+            $total = $item['line']->getQuantity();
+            if ($quantity < 0 || $before + $quantity > $total) {
+                throw RefundNotPossible::because(RefundNotPossible::MORE_THAN_LEFT);
+            }
+            $lines[] = [
+                'line' => $id,
+                'quantity' => $quantity,
+                'grossCents' => self::share($item['grossCents'], $before + $quantity, $total) - self::share($item['grossCents'], $before, $total),
+                'taxCents' => self::share($item['taxCents'], $before + $quantity, $total) - self::share($item['taxCents'], $before, $total),
+            ];
+            $refunded[$id] = $before + $quantity;
+        }
+
+        return $lines;
     }
 
     /**
