@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Checkbox, Number, Radio, RadioGroup } from 'sulu-admin-bundle/components';
+import { Checkbox, Number as NumberInput } from 'sulu-admin-bundle/components';
+import { Radio, RadioGroup } from 'sulu-admin-bundle/components/Radio';
 import { translate } from 'sulu-admin-bundle/utils';
 import ConsequenceDialog from '../../shared/ui/ConsequenceDialog';
 import { color, fontSize, space } from '../../shared/ui/tokens';
@@ -52,7 +53,7 @@ function Selection({ name, lines, selection, disabled, onChange }) {
               h('span', { style: styles.left }, t('left', { left: line.left, quantity: line.quantity })),
             ),
             h('div', { style: styles.quantity },
-              h(Number, {
+              h(NumberInput, {
                 id,
                 min: 0,
                 max: line.left,
