@@ -88,6 +88,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
                         $definition->addTag($tag, [
                             'key' => $attribute->key,
                         ]);
+                        $definition->addTag(AsFieldType::PART_TAG, [
+                            'part' => AsFieldType::partId($tag, $attribute->key),
+                        ]);
                     }
                 }
             }

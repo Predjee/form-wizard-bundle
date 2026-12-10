@@ -48,6 +48,12 @@ final class CoreFieldType
 
     public const string TEXTAREA = 'textarea';
 
+    /**
+     * Tag of the part that prices a field type. The bundled price field types mark their price settings with it, so
+     * the settings screen shows them only where the part is installed.
+     */
+    public const string PRICE_PART = 'yiggle_hive.field_price';
+
     private function __construct()
     {
     }

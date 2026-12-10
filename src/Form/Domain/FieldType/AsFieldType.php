@@ -16,8 +16,21 @@ final readonly class AsFieldType
 {
     public const string TAG = 'yiggle_hive.field_type_handler';
 
+    /**
+     * Every part registered under a key also carries this tag, so the core knows which parts a field type has.
+     */
+    public const string PART_TAG = 'yiggle_hive.field_type_part';
+
     public function __construct(
         public string $key,
     ) {
+    }
+
+    /**
+     * @internal
+     */
+    public static function partId(string $tag, string $key): string
+    {
+        return $tag . ' ' . $key;
     }
 }

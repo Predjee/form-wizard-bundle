@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
@@ -76,6 +77,7 @@ final class RadioWithPriceFieldTypeHandler extends AbstractFieldTypeHandler impl
             ],
             [
                 'name' => 'price',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
                 'type' => 'number',
                 'meta' => [
                     'title' => 'yiggle_hive.form.field.radio_with_price.price_cents',

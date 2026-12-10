@@ -97,6 +97,7 @@ from 1.0 on it only breaks in a major release.
 - Security guardrails that fail the build (ADR 006 *Enforcement*): PHPStan requires literal query text for Doctrine query builders, connections and `createQuery`; tests fail on a new `|raw` in a template or an `innerHTML`-style sink in the JavaScript; CI runs `composer audit`, `npm audit` on the admin build and a nightly OWASP ZAP baseline scan; Dependabot and a `SECURITY.md` with the private reporting channel.
 
 ### Changed
+- **BC break:** a field type marks a setting of an optional part with `AdminFieldTypeInterface::PART` (the price inputs with `CoreFieldType::PRICE_PART`) instead of the settings screen hiding `price` and `receiptLabel` by name; a host price field type can add price settings of its own. See [UPGRADE.md](UPGRADE.md#05-to-06-field-types).
 - **BC break:** `FormInterface::isEnabled()` is removed and the migration drops the `enabled` column of `hive_forms`; the value never had an effect, read `isPublished()` instead. See [UPGRADE.md](UPGRADE.md#05-to-06-final-entities).
 - A submission placed before 0.6 says in its details that it shows the current questions, as its own were not kept then.
 - The export reads each submission against the questions it was answered (ADR 036): a renamed question stays one column under its current label, and a removed question keeps its column, at the end, for the submissions that answered it.

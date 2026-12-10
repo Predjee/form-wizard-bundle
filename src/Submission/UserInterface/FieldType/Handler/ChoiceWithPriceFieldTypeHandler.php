@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
@@ -77,6 +78,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
             ],
             [
                 'name' => 'receiptLabel',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
                 'type' => 'text_line',
                 'meta' => [
                     'title' => 'yiggle_hive.form.field.receipt.label',
@@ -109,6 +111,7 @@ final class ChoiceWithPriceFieldTypeHandler extends AbstractFieldTypeHandler imp
                             ],
                             [
                                 'name' => 'price',
+                                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
                                 'type' => 'number',
                                 'mandatory' => false,
                                 'colspan' => 4,

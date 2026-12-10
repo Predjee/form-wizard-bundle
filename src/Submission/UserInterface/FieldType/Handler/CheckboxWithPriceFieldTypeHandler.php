@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
@@ -39,6 +40,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
         return [
             [
                 'name' => 'price',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
                 'type' => 'number',
                 'meta' => [
                     'title' => 'yiggle_hive.form.field.checkbox_with_price.price',
@@ -66,6 +68,7 @@ final class CheckboxWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
             ],
             [
                 'name' => 'receiptLabel',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
                 'type' => 'text_line',
                 'meta' => [
                     'title' => 'yiggle_hive.form.field.receipt.label',

@@ -181,6 +181,9 @@ field is an ordinary input that costs nothing.
 - `receiptDescription()` is the text under the field's label on the receipt.
 - `triggersReceiptUpdate()` returns `true` when a change of the answer can change the price, so the receipt in the
   browser refreshes.
+- A setting only the price needs, such as a price or a receipt label, carries
+  `AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART` in `getSuluProperties()`, also inside a block. The
+  settings screen shows it only where a price part is registered for the key, so without payments it stays out.
 
 ```php
 // src/HiveForm/RatingPrice.php

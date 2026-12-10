@@ -44,6 +44,11 @@ form costs money.
    whether a field type carries a price, for the admin's price settings, the palette and `FormPrices`, which stays in
    the core for the money contexts that ask whether a form costs money. `FormDefinitionCheckInterface::problems()`
    loses its unused `$hasPrices` argument.
+5. **Settings belong to a part by its tag.** A setting in `getSuluProperties()` that only a part needs carries
+   `AdminFieldTypeInterface::PART` with the part's tag; the bundled price inputs use `CoreFieldType::PRICE_PART`,
+   which `FieldPriceInterface::FIELD_PRICE_TAG` reuses. Every part is also tagged `AsFieldType::PART_TAG`, and
+   `FieldTypeRegistryInterface::hasPart()` tells the settings screen whether a field type has it, so the screen
+   names no setting of its own.
 
 ## Consequences
 

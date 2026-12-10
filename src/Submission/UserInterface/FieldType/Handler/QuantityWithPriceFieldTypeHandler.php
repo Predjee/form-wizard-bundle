@@ -9,6 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionOperator;
 use Yiggle\Hive\Form\Domain\FieldType\AbstractFieldTypeHandler;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
@@ -70,6 +71,7 @@ final class QuantityWithPriceFieldTypeHandler extends AbstractFieldTypeHandler i
             $number('price', 'price', '0', '0.01', 4),
             [
                 'name' => 'receiptLabel',
+                AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART,
                 'type' => 'text_line',
                 'meta' => [
                     'title' => 'yiggle_hive.form.field.receipt.label',

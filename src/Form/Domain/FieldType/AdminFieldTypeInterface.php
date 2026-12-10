@@ -30,7 +30,14 @@ interface AdminFieldTypeInterface
     ];
 
     /**
-     * @return array<int, array<string, mixed>> Sulu property configurations of the field's settings
+     * Key of a setting's property configuration naming the part it belongs to by the part's tag (see
+     * `FieldTypePart`). The settings screen leaves the setting out where no such part is registered for the field type.
+     */
+    public const string PART = 'part';
+
+    /**
+     * @return array<int, array<string, mixed>> Sulu property configurations of the field's settings; a setting
+     *                                           of an optional part carries `self::PART`
      */
     public function getSuluProperties(): array;
 

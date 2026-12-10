@@ -361,6 +361,10 @@ change only where they used a removed interface:
 A handler that implements `FieldTypeHandlerInterface` directly also adds `takesAnswers()`, `getAdminIcon()` and
 `getAdminCategory()`.
 
+The settings screen no longer hides settings named `price` or `receiptLabel` by their name. Mark a setting only a
+price needs with `AdminFieldTypeInterface::PART => CoreFieldType::PRICE_PART` in `getSuluProperties()`; it is then
+left out where no `FieldPriceInterface` is registered for the field type, as before.
+
 ## 0.5 to 0.6: final entities
 
 The bundle's entities are `final` and `@internal`

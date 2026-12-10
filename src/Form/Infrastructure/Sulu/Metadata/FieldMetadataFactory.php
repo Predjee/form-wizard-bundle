@@ -14,6 +14,7 @@ use Yiggle\Hive\Form\Application\Pricing\NoTaxRatePercentages;
 use Yiggle\Hive\Form\Application\Pricing\NullPriceCalculator;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
 use Yiggle\Hive\Form\Application\Pricing\TaxRatePercentagesInterface;
+use Yiggle\Hive\Form\Domain\FieldType\AdminFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldRole;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypeHandlerInterface;
@@ -38,11 +39,6 @@ use Yiggle\Hive\Form\Domain\FieldType\PrefillableFieldTypeInterface;
  */
 final readonly class FieldMetadataFactory
 {
-    /**
-     * Price inputs of the price field types; left out where the field type carries no price.
-     */
-    private const array PRICE_PROPERTIES = ['price', 'receiptLabel'];
-
     private FieldSettingsMetadata $settings;
 
     public function __construct(
@@ -72,7 +68,7 @@ final readonly class FieldMetadataFactory
         // Row fields are stored inside their group, not as fields of their own, so only a form's fields take sources.
         $sources = $prefillable && $key === CoreFieldType::CHOICE_WITH_PRICE ? $this->optionSources->labels() : [];
         $priced = $this->prices->pricesFieldType($key);
-        foreach ($priced ? $handler->getSuluProperties() : self::withoutPrices($handler->getSuluProperties()) as $propertyConfig) {
+        foreach ($this->withoutAbsentParts($handler->getSuluProperties(), $key) as $propertyConfig) {
             if ($sources !== [] && ($propertyConfig['name'] ?? null) === 'options') {
                 $this->settings->addOptionSource($fieldType, $sources, $locale);
                 $propertyConfig['disabledCondition'] = 'optionSource != null && optionSource != ""';
@@ -156,23 +152,24 @@ final readonly class FieldMetadataFactory
     }
 
     /**
-     * The property configurations without the price inputs, also those inside blocks.
+     * The property configurations without the settings of parts the field type does not have, also inside blocks.
      *
      * @param array<int, array<string, mixed>> $properties
      * @return array<int, array<string, mixed>>
      */
-    private static function withoutPrices(array $properties): array
+    private function withoutAbsentParts(array $properties, string $key): array
     {
         $kept = [];
         foreach ($properties as $property) {
-            if (\in_array($property['name'] ?? null, self::PRICE_PROPERTIES, true)) {
+            $part = $property[AdminFieldTypeInterface::PART] ?? null;
+            if (\is_string($part) && ! $this->registry->hasPart($part, $key)) {
                 continue;
             }
             foreach (\is_array($property['types'] ?? null) ? $property['types'] : [] as $typeName => $type) {
                 if (\is_array($type) && \is_array($type['properties'] ?? null)) {
                     /** @var array<int, array<string, mixed>> $typeProperties */
                     $typeProperties = $type['properties'];
-                    $property['types'][$typeName]['properties'] = self::withoutPrices($typeProperties);
+                    $property['types'][$typeName]['properties'] = $this->withoutAbsentParts($typeProperties, $key);
                 }
             }
             $kept[] = $property;

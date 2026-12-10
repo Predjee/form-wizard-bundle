@@ -63,7 +63,7 @@ per change of the `steps` value, not on every render; keep new derived data in t
 | Readable summary of a condition, warning on rules pointing to deleted fields or options | Done |
 | Prefill parameter (`prefillParam`) and *locked for the visitor* (`prefillLocked`) on prefillable types | Done |
 | VAT category (`vatRate`: `standard`, `reduced`, `reduced_2`, `zero`, `exempt`, labelled with the seller's current rate) and *prices exclude VAT* (`pricesExcludeVat`) on price types, only with commerce on | Done |
-| Price inputs (`price`, `receiptLabel`) hidden when commerce is off | Done |
+| Price inputs (settings marked with the price part) hidden when commerce is off | Done |
 
 ## Fields: core field types
 

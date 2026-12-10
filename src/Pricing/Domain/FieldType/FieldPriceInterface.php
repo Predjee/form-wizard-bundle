@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Pricing\Domain\FieldType;
 
+use Yiggle\Hive\Form\Domain\FieldType\CoreFieldType;
 use Yiggle\Hive\Form\Domain\FieldType\FieldTypePart;
 use Yiggle\Hive\Shared\Domain\Types;
 
@@ -18,7 +19,7 @@ use Yiggle\Hive\Shared\Domain\Types;
 #[FieldTypePart(self::FIELD_PRICE_TAG)]
 interface FieldPriceInterface
 {
-    public const string FIELD_PRICE_TAG = 'yiggle_hive.field_price';
+    public const string FIELD_PRICE_TAG = CoreFieldType::PRICE_PART;
 
     /**
      * The priced items of an answer; each becomes its own receipt and order line. Items come from the field's
