@@ -39,6 +39,7 @@ reopen settled questions without new arguments.
 | [026](026-tax-category-is-shared-rates-are-the-shops.md) | Keep the tax category with what is sold and let administrators choose which categories their shop uses | Accepted | `Shared`, `Form`, `Commerce` |
 | [027](027-vat-follows-the-place-of-supply.md) | Decide whose VAT applies from what is sold, not only from where the customer lives | Accepted | `Shared`, `Commerce`, `Form` |
 | [028](028-vat-where-the-seller-is-registered-outside-the-eu.md) | Charge VAT outside the EU only where the seller says they are registered, for digital services | Accepted | `Shared`, `Commerce` |
+| [029](029-tax-regimes-around-a-neutral-core.md) | Model tax as regimes around a neutral core, with EU VAT as one regime | Proposed | `Shared`, `Commerce`, `Form`, `Mail`, `Webhook` |
 
 ## Status legend
 
