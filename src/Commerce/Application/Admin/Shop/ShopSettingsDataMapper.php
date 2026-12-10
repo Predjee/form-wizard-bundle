@@ -163,7 +163,6 @@ final readonly class ShopSettingsDataMapper
             }
             $settings->changePaymentTerm($days);
         }
-
     }
 
     /**
