@@ -13,6 +13,9 @@ use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+use Yiggle\Hive\Form\Domain\Receipt\ReceiptLine;
+use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
 use Yiggle\Hive\Form\Domain\Webhook\WebhookEvent;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
@@ -52,25 +55,6 @@ final readonly class WebhookPayloadBuilder
         $data = $submission->getData();
         $visible = $this->conditions->visibleFields($form, $data)->filter($data);
 
-        $answers = [];
-        foreach ($form->getOrderedSteps() as $step) {
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if ($this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof DisplayOnlyFieldTypeInterface) {
-                    continue;
-                }
-                $value = $visible[$step->getUuid()][$field->getName()] ?? null;
-                $answers[] = [
-                    'step' => $step->getUuid(),
-                    'name' => $field->getName(),
-                    'label' => $field->getLabel() ?: $field->getName(),
-                    'type' => $field->getType(),
-                    'value' => $this->scalarize($value),
-                    'display' => $this->scalarize($this->values->map($field, $value)),
-                ];
-            }
-        }
-
         $receipt = $this->receipts->of($submission, $visible);
         $commerce = $this->commerce->isEnabled();
 
@@ -91,27 +75,66 @@ final readonly class WebhookPayloadBuilder
                 'currency' => $commerce ? $submission->getCurrency() : null,
                 'totalCents' => $commerce ? $submission->getTotalAmountCents() ?? $receipt->getTotalCents() : null,
             ],
-            'answers' => $answers,
-            'receipt' => ! $commerce ? null : [
-                'currency' => $receipt->getCurrency(),
-                'lines' => array_map(static fn (\Yiggle\Hive\Form\Domain\Receipt\ReceiptLine $line): array => [
-                    'label' => $line->label,
-                    'description' => $line->description,
-                    'group' => $line->groupTitle,
-                    'item' => $line->itemTitle,
-                    'amountCents' => $line->amountCents,
-                ], $receipt->getLines()),
-                'subtotalCents' => $receipt->getSubtotalCents(),
-                'vat' => array_map(static fn (array $vat): array => [
-                    'rate' => $vat['rate']->isExempt() ? 'exempt' : $vat['rate']->getPercentage(),
-                    'category' => $vat['rate']->category->value,
-                    'country' => $vat['rate']->country,
-                    'scheme' => $vat['rate']->scheme->value,
-                    'netCents' => $vat['net'],
-                    'vatCents' => $vat['vat'],
-                ], $receipt->getVatBreakdown()),
-                'totalCents' => $receipt->getTotalCents(),
-            ],
+            'answers' => $this->answers($form, $visible),
+            'receipt' => $commerce ? self::receipt($receipt) : null,
+        ];
+    }
+
+    /**
+     * Every question that takes an answer, also a hidden one (null), so a receiver sees the same keys each time.
+     *
+     * @param array<string, array<string, mixed>> $visible
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function answers(WizardFormInterface $form, array $visible): array
+    {
+        $answers = [];
+        foreach ($form->getOrderedSteps() as $step) {
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if ($this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof DisplayOnlyFieldTypeInterface) {
+                    continue;
+                }
+                $value = $visible[$step->getUuid()][$field->getName()] ?? null;
+                $answers[] = [
+                    'step' => $step->getUuid(),
+                    'name' => $field->getName(),
+                    'label' => $field->getLabel() ?: $field->getName(),
+                    'type' => $field->getType(),
+                    'value' => $this->scalarize($value),
+                    'display' => $this->scalarize($this->values->map($field, $value)),
+                ];
+            }
+        }
+
+        return $answers;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function receipt(WizardReceiptInterface $receipt): array
+    {
+        return [
+            'currency' => $receipt->getCurrency(),
+            'lines' => array_map(static fn (ReceiptLine $line): array => [
+                'label' => $line->label,
+                'description' => $line->description,
+                'group' => $line->groupTitle,
+                'item' => $line->itemTitle,
+                'amountCents' => $line->amountCents,
+            ], $receipt->getLines()),
+            'subtotalCents' => $receipt->getSubtotalCents(),
+            'vat' => array_map(static fn (array $vat): array => [
+                'rate' => $vat['rate']->isExempt() ? 'exempt' : $vat['rate']->getPercentage(),
+                'category' => $vat['rate']->category->value,
+                'country' => $vat['rate']->country,
+                'scheme' => $vat['rate']->scheme->value,
+                'netCents' => $vat['net'],
+                'vatCents' => $vat['vat'],
+            ], $receipt->getVatBreakdown()),
+            'totalCents' => $receipt->getTotalCents(),
         ];
     }
 
