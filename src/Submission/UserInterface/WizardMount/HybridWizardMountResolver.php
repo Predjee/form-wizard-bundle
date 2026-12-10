@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Yiggle\Hive\Submission\UserInterface\WizardMount;
 
+use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
+
 /**
- * @internal Internal resolver used to determine wizard mount configuration.
+ * Finds the wizards a page's resolved content selects, keyed by the block they sit in (or their property path
+ * outside a block), so a page can mount the same wizard in two blocks.
+ *
+ * @internal
  */
 final readonly class HybridWizardMountResolver
 {
@@ -17,68 +22,35 @@ final readonly class HybridWizardMountResolver
     public function resolve(array $suluParameters): array
     {
         $content = $suluParameters['content'] ?? null;
-
         if (! \is_array($content)) {
             return [];
         }
 
         $mounts = [];
-        $this->walk(
-            node: $content,
-            path: '',
-            currentBlockId: null,
-            mounts: $mounts,
-        );
+        $this->walk($content, '', null, $mounts);
 
-        $unique = [];
-        foreach ($mounts as $mount) {
-            $k = $mount->key . '|' . $mount->wizardUuid;
-            $unique[$k] = $mount;
-        }
-
-        return \array_values($unique);
+        return array_values($mounts);
     }
 
     /**
-     * @param array<string, mixed> $node
-     * @param list<WizardMount> $mounts
+     * @param array<mixed> $node
+     * @param array<string, WizardMount> $mounts
      */
-    private function walk(array $node, string $path, ?string $currentBlockId, array &$mounts): void
+    private function walk(array $node, string $path, ?string $blockId, array &$mounts): void
     {
         if (isset($node['_id']) && \is_string($node['_id']) && $node['_id'] !== '') {
-            $currentBlockId = $node['_id'];
+            $blockId = $node['_id'];
         }
 
         foreach ($node as $key => $value) {
-            $nextPath = $path === '' ? (string) $key : ($path . '.' . $key);
-            $mountKey = $currentBlockId ?? $nextPath;
+            $nextPath = $path === '' ? (string) $key : $path . '.' . $key;
 
-            if (\is_object($value) && \method_exists($value, 'getUuid')) {
-                $this->maybeAddFromUuidObject($value, $mountKey, $mounts);
-                continue;
-            }
-
-            if (\is_array($value)) {
-                $this->walk($value, $nextPath, $currentBlockId, $mounts);
+            if ($value instanceof WizardFormInterface) {
+                $mountKey = $blockId ?? $nextPath;
+                $mounts[$mountKey . '|' . $value->getUuid()] = new WizardMount($mountKey, $value->getUuid());
+            } elseif (\is_array($value)) {
+                $this->walk($value, $nextPath, $blockId, $mounts);
             }
         }
-    }
-
-    /**
-     * @param list<WizardMount> $mounts
-     */
-    private function maybeAddFromUuidObject(object $obj, string $key, array &$mounts): void
-    {
-        try {
-            /** @var mixed $uuid */
-            $uuid = $obj->getUuid(); // @phpstan-ignore-line
-            if (! \is_string($uuid) || $uuid === '') {
-                return;
-            }
-        } catch (\Throwable) {
-            return;
-        }
-
-        $mounts[] = new WizardMount($key, $uuid);
     }
 }
