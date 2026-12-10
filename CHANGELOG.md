@@ -145,6 +145,7 @@ from 1.0 on it only breaks in a major release.
 - The console commands `yiggle:form-wizard:check`, `:validate`, `:purge`, `:purge-uploads`, `:personal-data` and `debug:form-wizard`: renamed to `yiggle:hive:*` and `debug:hive`. The old names still run the command and print the new name; removed in 2.0. Update cron jobs and deploy scripts; see [UPGRADE.md](UPGRADE.md#05-to-06-yiggle-hive).
 
 ### Fixed
+- The export refuses a date that does not exist (such as 30 February, which became 2 March) and a period that ends before it starts; the export dialog says so beside the end date instead of downloading an empty file.
 - A discount code or series whose end date lies before its start date is refused with a message, instead of being saved as a code that never works.
 - A display-only field type of your own (`DisplayOnlyFieldTypeInterface`) no longer gets an empty column in the export; the export used to skip only the bundle's text block. Test mails and test webhook messages use the form's currency instead of always EUR.
 - `yiggle:hive:personal-data --delete` no longer deletes a submission whose invoice the law requires to keep: like the retention purge, it keeps it as a record without answers, uploads and internal note. Uploads of deleted submissions are removed after the database change succeeded, also by the retention purge.

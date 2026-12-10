@@ -500,6 +500,7 @@ yiggle_hive:
     load_error: 'These settings could not be loaded. Reload the page to try again.'
   submission:
     export:
+      period_invalid: 'The end date is before the start date.'
       preparing: "Export is being prepared, the download will start once it's ready."
       success: 'Export is finished and is being downloaded.'
       error: 'Something went wrong during export. Please try again.'

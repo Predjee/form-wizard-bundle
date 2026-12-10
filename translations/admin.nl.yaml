@@ -500,6 +500,7 @@ yiggle_hive:
     load_error: 'Deze instellingen konden niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.'
   submission:
     export:
+      period_invalid: 'De einddatum ligt voor de begindatum.'
       preparing: 'Export wordt voorbereid, de download start zodra hij klaar is.'
       success: 'Export is klaar en wordt gedownload.'
       error: 'Er is iets misgegaan bij de export. Probeer het opnieuw.'

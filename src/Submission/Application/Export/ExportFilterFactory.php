@@ -65,6 +65,9 @@ final readonly class ExportFilterFactory
     {
         $from = $this->date($query['from'] ?? null);
         $to = $this->date($query['to'] ?? null);
+        if ($from !== null && $to !== null && $to < $from) {
+            throw new \InvalidArgumentException('The period ends before it starts.');
+        }
 
         $statuses = [];
         foreach ((array) ($query['statuses'] ?? []) as $status) {
@@ -220,7 +223,8 @@ final readonly class ExportFilterFactory
             return null;
         }
         $date = \is_string($value) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
-        if ($date === false) {
+        // createFromFormat() rolls 2027-02-30 over to March; only a date that reads back the same is one.
+        if ($date === false || $date->format('Y-m-d') !== $value) {
             throw new \InvalidArgumentException('Invalid date.');
         }
 

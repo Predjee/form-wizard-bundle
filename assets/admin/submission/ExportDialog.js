@@ -122,6 +122,8 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
   };
 
   const complete = filters.every(isComplete);
+  // ISO dates compare as text; an end before the start would export nothing.
+  const periodValid = from === '' || to === '' || from <= to;
 
   const handleConfirm = () => {
     const query = new URLSearchParams();
@@ -196,7 +198,7 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
           ),
         ),
         h(Form.Field, { colSpan: 6, label: t('from') }, h(Input, { onChange: (value) => setFrom(value ?? ''), type: 'date', value: from })),
-        h(Form.Field, { colSpan: 6, label: t('to') }, h(Input, { onChange: (value) => setTo(value ?? ''), type: 'date', value: to })),
+        h(Form.Field, { colSpan: 6, error: periodValid ? undefined : t('period_invalid'), label: t('to') }, h(Input, { onChange: (value) => setTo(value ?? ''), type: 'date', valid: periodValid, value: to })),
         options.hasPayment && h(Form.Field, { colSpan: 6, label: t('min_total') }, h(Input, { onChange: (value) => setMinTotal(value ?? ''), type: 'number', value: minTotal })),
         options.hasPayment && h(Form.Field, { colSpan: 6, label: t('max_total') }, h(Input, { onChange: (value) => setMaxTotal(value ?? ''), type: 'number', value: maxTotal })),
         h(
@@ -216,7 +218,7 @@ export default function ExportDialog({ formId, open, loading, onCancel, onConfir
     {
       align: 'left',
       cancelText: translate('sulu_admin.cancel'),
-      confirmDisabled: !options || !complete,
+      confirmDisabled: !options || !complete || !periodValid,
       confirmLoading: loading,
       confirmText: t('download'),
       onCancel,
