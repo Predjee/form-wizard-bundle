@@ -58,36 +58,9 @@ final class DynamicWizardStepType extends AbstractType
         $fullOptions = $this->fullOptions->of($step);
 
         foreach ($stepFields as $stepField) {
-            $wizardField = $stepField->getField();
-            $name = $wizardField->getName();
-            $config = $wizardField->getConfig();
-            $handler = $this->registry->get($wizardField->getType());
-
-            $fieldOptions = $handler->buildSymfonyOptions($config);
-            $fieldOptions['label'] = $config['label'] ?? $wizardField->getLabel();
-            $fieldOptions['required'] = $stepField->isRequired();
-            $fieldOptions['constraints'] = $handler->getConstraints([
-                ...$config,
-                'required' => $stepField->isRequired(),
-            ]);
-
-            $col = $stepField->getWidth() ?: 12;
-            $fieldOptions['row_attr'] = array_replace($fieldOptions['row_attr'] ?? [], [
-                'class' => trim(($fieldOptions['row_attr']['class'] ?? '') . ' yw-field'),
-                'data-yw-width' => $col,
-            ]);
-
-            if (\array_key_exists($name, $enforced)) {
-                $fieldOptions['data'] = $enforced[$name];
-                $fieldOptions['disabled'] = true;
-            } elseif (\array_key_exists($name, $suggested) && ! \array_key_exists($name, $savedAnswers[$step->getUuid()] ?? [])) {
-                $fieldOptions['data'] = $suggested[$name];
-            }
-
+            $name = $stepField->getField()->getName();
+            [$type, $fieldOptions] = $this->baseOptions($step, $stepField, $suggested, $enforced, $savedAnswers);
             $fieldOptions = $this->fullOptions->labelAndRefuse($fieldOptions, $fullOptions[$name] ?? []);
-
-            /** @var class-string<FormTypeInterface<mixed>> $type */
-            $type = $handler->getSymfonyType();
             $definitions[$name] = [$type, $fieldOptions, $stepField];
 
             $hidden = ! $visibility->isVisible($step->getUuid(), $name);
@@ -96,31 +69,7 @@ final class DynamicWizardStepType extends AbstractType
 
         $hiddenOnSubmit = [];
         $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($step, $definitions, $context, $enforced, $fullOptions, &$hiddenOnSubmit): void {
-            $data = $event->getData();
-            if (! \is_array($data)) {
-                $data = [];
-            }
-            // Disabled fields are not posted; their enforced value still drives the conditions.
-            $data = array_replace($data, $enforced);
-
-            $form = $event->getForm();
-            $answers = $this->savedAnswers($step);
-            $answers[$step->getUuid()] = $this->normalizedAnswers($form, $data);
-            $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $answers);
-            $context->answers = $visibility->filter($answers);
-
-            foreach ($definitions as $name => [$type, $fieldOptions, $stepField]) {
-                $hidden = ! $visibility->isVisible($step->getUuid(), $name);
-                if ($hidden) {
-                    $hiddenOnSubmit[] = $name;
-                    unset($data[$name]);
-                }
-
-                $form->remove($name);
-                $form->add($name, $type, $this->fullOptions->disable($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $hidden), $fullOptions[$name] ?? []));
-            }
-
-            $event->setData($data);
+            $hiddenOnSubmit = $this->applyRules($event, $step, $definitions, $context, $enforced, $fullOptions);
         });
         $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) use ($enforced, &$hiddenOnSubmit): void {
             $data = $event->getData();
@@ -142,6 +91,86 @@ final class DynamicWizardStepType extends AbstractType
         $resolver->setDefaults([
             'data_class' => null,
         ]);
+    }
+
+    /**
+     * A field's form type and options before the visibility rules: label, required, width, and a value the link
+     * enforces (locked) or suggests (only while the step has no saved answer).
+     *
+     * @param array<string, mixed> $suggested
+     * @param array<string, mixed> $enforced
+     * @param array<string, mixed> $savedAnswers
+     *
+     * @return array{class-string<FormTypeInterface<mixed>>, array<string, mixed>}
+     */
+    private function baseOptions(WizardStep $step, WizardStepField $stepField, array $suggested, array $enforced, array $savedAnswers): array
+    {
+        $field = $stepField->getField();
+        $name = $field->getName();
+        $config = $field->getConfig();
+        $handler = $this->registry->get($field->getType());
+
+        $options = $handler->buildSymfonyOptions($config);
+        $options['label'] = $config['label'] ?? $field->getLabel();
+        $options['required'] = $stepField->isRequired();
+        $options['constraints'] = $handler->getConstraints([
+            ...$config,
+            'required' => $stepField->isRequired(),
+        ]);
+        $options['row_attr'] = array_replace($options['row_attr'] ?? [], [
+            'class' => trim(($options['row_attr']['class'] ?? '') . ' yw-field'),
+            'data-yw-width' => $stepField->getWidth() ?: 12,
+        ]);
+
+        $saved = $savedAnswers[$step->getUuid()] ?? [];
+        if (\array_key_exists($name, $enforced)) {
+            $options['data'] = $enforced[$name];
+            $options['disabled'] = true;
+        } elseif (\array_key_exists($name, $suggested) && ! (\is_array($saved) && \array_key_exists($name, $saved))) {
+            $options['data'] = $suggested[$name];
+        }
+
+        /** @var class-string<FormTypeInterface<mixed>> $type */
+        $type = $handler->getSymfonyType();
+
+        return [$type, $options];
+    }
+
+    /**
+     * Rebuilds the step's fields for the answers just posted; a hidden field loses its answer.
+     *
+     * @param array<string, array{class-string<FormTypeInterface<mixed>>, array<string, mixed>, WizardStepField}> $definitions
+     * @param array<string, mixed> $enforced
+     * @param array<string, list<string>> $fullOptions
+     *
+     * @return list<string> the names of the hidden fields
+     */
+    private function applyRules(FormEvent $event, WizardStep $step, array $definitions, ConditionContext $context, array $enforced, array $fullOptions): array
+    {
+        $data = $event->getData();
+        // Disabled fields are not posted; their enforced value still drives the conditions.
+        $data = array_replace(\is_array($data) ? $data : [], $enforced);
+
+        $form = $event->getForm();
+        $answers = $this->savedAnswers($step);
+        $answers[$step->getUuid()] = $this->normalizedAnswers($form, $data);
+        $visibility = $this->conditionEvaluator->visibleFields($step->getForm(), $answers);
+        $context->answers = $visibility->filter($answers);
+
+        $hidden = [];
+        foreach ($definitions as $name => [$type, $fieldOptions, $stepField]) {
+            $isHidden = ! $visibility->isVisible($step->getUuid(), $name);
+            if ($isHidden) {
+                $hidden[] = $name;
+                unset($data[$name]);
+            }
+
+            $form->remove($name);
+            $form->add($name, $type, $this->fullOptions->disable($this->fieldOptions($step, $stepField, $type, $fieldOptions, $context, $isHidden), $fullOptions[$name] ?? []));
+        }
+        $event->setData($data);
+
+        return $hidden;
     }
 
     /**
