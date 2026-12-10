@@ -10,6 +10,17 @@ is checked on the diff, by Claude, before `git commit`. A change that breaks one
 Read `git diff --cached` as a reviewer who did not write it, against each section below. Fix what fails, then commit.
 In the final summary, name any rule that was knowingly bent and why.
 
+## Architectural quality before 1.0
+
+Judge a change by whether it moves the code towards the target architecture of ADR 030, not by how little it changes.
+
+- **Report, don't patch around.** A structural flaw found while working (the core branching on an optional context,
+  a fat handler, rules outside the model) is named in the summary as a proposed refactor ticket. It is not worked
+  around with a flag, an adapter or an `instanceof` branch.
+- **No new debt against ADR 030.** New code adds no `CommerceFeature` call to the core, no marker interface on
+  field types, no public setter on an entity, and no new `Wizard*` name.
+- **Breaks are explicit.** Every host-visible break has a CHANGELOG line and an UPGRADE.md step in the same commit.
+
 ## Comments and references
 
 - No comment that points to an ADR, ticket, review report or conversation: no `(ADR 027)`, `FW-1030`, "see ticket".
