@@ -142,7 +142,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $submission = $this->createSubmission(PaymentStatus::Failed);
         $wizard = $submission->getForm();
         $wizard->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 1));
-        $this->em->persist(new Submission('other-visitor')->setForm($wizard)->setData([])->setStatus(SubmissionStatus::Completed));
+        $this->em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($wizard, 'other-visitor', data: [], status: SubmissionStatus::Completed));
         $this->em->flush();
 
         $this->client->request('POST', $this->url($submission), server: [
@@ -214,11 +214,10 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $wizard = new Form('retry-wizard');
         $wizard->setTitle('Retry wizard');
         $this->em->persist(new FormPaymentSettings($wizard, new PaymentSettings(paymentMode: PaymentMode::Online, paymentProvider: 'test')));
-        $submission = new Submission('retry-submission');
-        $submission->setForm($wizard);
-        $submission->setTotalAmountCents(1000);
-        $submission->setStatus($status === PaymentStatus::Completed ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
-        $submission->setReturnUrl('http://localhost/test-wizard/retry-wizard');
+        $submission = new Submission($wizard, 'retry-submission');
+        $submission->price(1000, 'EUR');
+        $submission->returnTo('http://localhost/test-wizard/retry-wizard');
+        $status === PaymentStatus::Completed ? $submission->complete() : $submission->awaitPayment();
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original');
         $payment->transitionTo($status);
         $this->em->persist($payment);

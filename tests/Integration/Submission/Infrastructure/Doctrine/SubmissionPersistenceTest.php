@@ -15,9 +15,8 @@ final class SubmissionPersistenceTest extends IntegrationTestCase
         $form = new Form('f1');
         $form->setTitle('Form');
 
-        $sub = new Submission('s1');
-        $sub->setForm($form);
-        $sub->setData([
+        $sub = new Submission($form, 's1');
+        $sub->recordAnswers([
             'step-1' => [
                 'email' => 'x@y.com',
             ],

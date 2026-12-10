@@ -27,8 +27,8 @@ final class RefundFixtures
     {
         $form = new Form('refund-form');
         $form->setTitle('Workshop');
-        $submission = new Submission('refund-submission');
-        $submission->setForm($form)->setData([]);
+        $submission = new Submission($form, 'refund-submission');
+        $submission->recordAnswers([]);
         $order = InvoiceFixtures::order($submission);
         foreach ($order->getLines() as $index => $line) {
             new \ReflectionProperty($line, 'id')->setValue($line, $index + 1);

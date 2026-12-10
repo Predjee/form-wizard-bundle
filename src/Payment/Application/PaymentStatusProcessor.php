@@ -23,7 +23,6 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Message\ProcessSubmission;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCompletedEvent;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -116,7 +115,7 @@ final readonly class PaymentStatusProcessor
         // A cancelled submission stays cancelled, even when an old attempt is paid after all.
         $completes = $newStatus === PaymentStatus::Completed && ! $submission->getStatus()->isFinal();
         if ($completes) {
-            $submission->setStatus(SubmissionStatus::Completed);
+            $submission->complete();
         }
         $isLatest = $this->payments->latestOf($submission) === $payment;
         // The order changes before the save, so the submission and its order are stored together.

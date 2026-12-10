@@ -45,7 +45,7 @@ final class WebhookTriggerTest extends TestCase
             new Webhook('on-both', 'https://b.example.com', [WebhookEvent::Created, WebhookEvent::Completed], 'b'),
             new Webhook('on-completed', 'https://c.example.com', [WebhookEvent::Completed], 'c'),
         ]);
-        $this->submission = new Submission('submission');
+        $this->submission = new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'submission');
     }
 
     public function testCreatedQueuesOneMessagePerListeningWebhook(): void

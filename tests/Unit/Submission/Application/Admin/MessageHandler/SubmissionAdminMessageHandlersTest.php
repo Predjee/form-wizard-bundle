@@ -102,8 +102,7 @@ final class SubmissionAdminMessageHandlersTest extends TestCase
     {
         $form = new Form('walk');
         $form->setTitle('Walk');
-        $submission = new Submission('sub');
-        $submission->setForm($form);
+        $submission = new Submission($form, 'sub');
 
         return $submission;
     }

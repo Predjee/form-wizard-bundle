@@ -14,7 +14,7 @@ final class SubmissionPaymentTest extends TestCase
 {
     public function testNewPaymentIsOpenAndCopiesTheAmount(): void
     {
-        $payment = new SubmissionPayment(new Submission('s'), 1250, 'eur', 'mollie');
+        $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 's'), 1250, 'eur', 'mollie');
 
         self::assertSame(PaymentStatus::Open, $payment->getStatus());
         self::assertSame('12.50', $payment->getAmount());
@@ -24,7 +24,7 @@ final class SubmissionPaymentTest extends TestCase
 
     public function testCompletionStampsPaidAtOnce(): void
     {
-        $payment = new SubmissionPayment(new Submission('s'), 1000, 'EUR', 'test');
+        $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 's'), 1000, 'EUR', 'test');
         $paidAt = new \DateTimeImmutable('2026-01-01 10:00');
 
         self::assertTrue($payment->transitionTo(PaymentStatus::Completed, $paidAt));
@@ -34,7 +34,7 @@ final class SubmissionPaymentTest extends TestCase
 
     public function testCompletedPaymentCanOnlyBeRefunded(): void
     {
-        $payment = new SubmissionPayment(new Submission('s'), 1000, 'EUR', 'test');
+        $payment = new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 's'), 1000, 'EUR', 'test');
         $payment->transitionTo(PaymentStatus::Completed);
 
         self::assertFalse($payment->transitionTo(PaymentStatus::Failed));
@@ -46,22 +46,23 @@ final class SubmissionPaymentTest extends TestCase
 
     public function testStartingAHoldReplacesThePreviousOne(): void
     {
-        $submission = new Submission('s');
+        $submission = new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 's');
         self::assertNull($submission->getHoldStartedAt());
 
-        $submission->startHold(new \DateTimeImmutable('2026-01-01 10:00'))->startHold(new \DateTimeImmutable('2026-01-01 11:00'));
+        $submission->startHold(new \DateTimeImmutable('2026-01-01 10:00'));
+        $submission->startHold(new \DateTimeImmutable('2026-01-01 11:00'));
 
         self::assertEquals(new \DateTimeImmutable('2026-01-01 11:00'), $submission->getHoldStartedAt());
     }
 
     public function testCompletingTheSubmissionStampsCompletedAtOnce(): void
     {
-        $submission = new Submission('s');
+        $submission = new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 's');
         self::assertSame(SubmissionStatus::Submitted, $submission->getStatus());
 
-        $submission->setStatus(SubmissionStatus::Completed);
+        $submission->complete();
         $completedAt = $submission->getCompletedAt();
-        $submission->setStatus(SubmissionStatus::Completed);
+        $submission->complete();
 
         self::assertNotNull($completedAt);
         self::assertSame($completedAt, $submission->getCompletedAt());

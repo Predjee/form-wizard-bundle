@@ -125,9 +125,7 @@ final readonly class SubmissionPurger
     private function anonymize(SubmissionInterface $submission): void
     {
         $this->storage->deleteSubmissionFiles($submission->getUuid());
-        $submission->setData([]);
-        $submission->setReturnUrl(null);
-        $submission->setInternalNote(null);
+        $submission->anonymize();
     }
 
     private function isHeld(SubmissionInterface $submission): bool

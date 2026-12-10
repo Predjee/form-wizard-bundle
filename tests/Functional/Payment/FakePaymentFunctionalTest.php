@@ -11,7 +11,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 use Yiggle\Hive\Tests\Support\Payment\PaymentLookup;
 
@@ -84,11 +83,10 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         $this->client->disableReboot();
         $wizard = new Form('fake-wizard');
         $wizard->setTitle('Fake wizard');
-        $submission = new Submission('fake-submission');
-        $submission->setForm($wizard);
-        $submission->setTotalAmountCents(1000);
-        $submission->setStatus(SubmissionStatus::AwaitingPayment);
-        $submission->setReturnUrl('http://localhost/test-wizard/fake-wizard');
+        $submission = new Submission($wizard, 'fake-submission');
+        $submission->price(1000, 'EUR');
+        $submission->returnTo('http://localhost/test-wizard/fake-wizard');
+        $submission->awaitPayment();
         $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', $provider)->setProviderReference(self::REFERENCE));
         $this->em->persist($wizard);
         $this->em->persist($submission);

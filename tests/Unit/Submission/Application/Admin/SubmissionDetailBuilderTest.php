@@ -60,8 +60,7 @@ final class SubmissionDetailBuilderTest extends TestCase
 
     public function testAnswersSectionIsLeftOutWhenNoStepHasAnswers(): void
     {
-        $submission = new Submission('empty');
-        $submission->setForm(new Form('empty'));
+        $submission = new Submission(new Form('empty'), 'empty');
 
         $detail = $this->builder([])->build($submission, 'en');
 
@@ -145,9 +144,8 @@ final class SubmissionDetailBuilderTest extends TestCase
             ],
         ]);
         $step->addStepField(new StepField($step, $group));
-        $submission = new Submission('submission');
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, 'submission');
+        $submission->recordAnswers([
             'participants-step' => [
                 'participants' => [
                     [
@@ -220,9 +218,8 @@ final class SubmissionDetailBuilderTest extends TestCase
         $field->setType('email');
         $step->addStepField(new StepField($step, $field));
 
-        $submission = new Submission('submission');
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, 'submission');
+        $submission->recordAnswers([
             'contact' => [
                 'email' => 'person@example.test',
             ],

@@ -102,8 +102,7 @@ final class InvoiceAdminSearchFunctionalTest extends FunctionalTestCase
     private function issueInvoice(string $number): Invoice
     {
         $form = new Form('search-form');
-        $submission = new Submission('search-submission');
-        $submission->setForm($form);
+        $submission = new Submission($form, 'search-submission');
         $order = InvoiceFixtures::order($submission);
         $invoice = Invoice::forOrder($order, InvoiceFixtures::completeShop(), $number, new \DateTimeImmutable('2027-03-01'));
         foreach ([$form, $submission, $order, $invoice] as $entity) {

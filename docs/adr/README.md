@@ -45,6 +45,7 @@ reopen settled questions without new arguments.
 | [032](032-names-in-the-domain-language.md) | Name types, Twig functions and makers in the domain language | Accepted | all |
 | [033](033-money-questions-through-a-port-and-contributors.md) | Ask money questions through one port and let the money contexts contribute | Accepted | `Form`, `Submission`, `Notification`, `Processing`, `Pricing`, `Payment`, `Ordering` |
 | [034](034-field-type-parts.md) | Build a field type from parts and let Pricing price it | Accepted | `Form`, `Submission`, `Pricing`, `Payment` |
+| [035](035-aggregates-guard-their-invariants.md) | Let aggregates change through intention methods that guard their invariants | Accepted | `Form`, `Submission`, `Discount`, `Payment`, `Ordering` |
 
 ## Status legend
 

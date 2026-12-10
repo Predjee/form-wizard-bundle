@@ -92,10 +92,9 @@ final class VatExportTest extends TestCase
 
     private function submission(Form $form, SubmissionStatus $status): Submission
     {
-        $submission = new Submission('submission');
-        $submission->setForm($form);
-        $submission->setData($this->data());
-        $submission->setStatus($status);
+        $submission = new Submission($form, 'submission');
+        $submission->recordAnswers($this->data());
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
 
         return $submission;
     }

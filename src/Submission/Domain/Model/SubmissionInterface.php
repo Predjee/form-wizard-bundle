@@ -7,7 +7,8 @@ namespace Yiggle\Hive\Submission\Domain\Model;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 
 /**
- * Hosts extend BaseSubmission and never implement this interface, so a minor release may add methods.
+ * A submission as hosts read it. The changes are the bundle's own and `@internal`; only the bundle implements this
+ * interface, so a minor release may add methods.
  *
  * @api
  * @use-only
@@ -18,36 +19,20 @@ interface SubmissionInterface
 
     public function getForm(): FormInterface;
 
-    public function setForm(FormInterface $form): static;
-
     /**
      * @return array<string, mixed>
      */
     public function getData(): array;
 
-    /**
-     * @param array<string, mixed> $data
-     */
-    public function setData(array $data): static;
-
     public function getCreatedAt(): \DateTimeImmutable;
 
     public function getStatus(): SubmissionStatus;
-
-    /**
-     * Sets the status and stamps `completedAt` the first time the submission completes.
-     */
-    public function setStatus(SubmissionStatus $status): static;
 
     public function getCompletedAt(): ?\DateTimeImmutable;
 
     public function getTotalAmountCents(): ?int;
 
-    public function setTotalAmountCents(?int $cents): static;
-
     public function getCurrency(): string;
-
-    public function setCurrency(string $currency): static;
 
     public function getTotalAmount(): ?string;
 
@@ -56,24 +41,69 @@ interface SubmissionInterface
      */
     public function getReturnUrl(): ?string;
 
-    public function setReturnUrl(?string $returnUrl): static;
-
     /**
      * Since when a submission awaiting an external step (such as a payment) holds its capacity place; null until
      * that step starts, the creation moment counts then.
      */
     public function getHoldStartedAt(): ?\DateTimeImmutable;
 
-    /**
-     * Restarts the capacity hold, e.g. when a new payment attempt starts.
-     */
-    public function startHold(\DateTimeImmutable $at): static;
-
     public function getHandledAt(): ?\DateTimeImmutable;
-
-    public function setHandledAt(?\DateTimeImmutable $handledAt): static;
 
     public function getInternalNote(): ?string;
 
-    public function setInternalNote(?string $internalNote): static;
+    /**
+     * @internal
+     *
+     * @param array<string, mixed> $data
+     */
+    public function recordAnswers(array $data): void;
+
+    /**
+     * @internal
+     */
+    public function price(int $totalAmountCents, string $currency): void;
+
+    /**
+     * @internal
+     */
+    public function returnTo(?string $returnUrl): void;
+
+    /**
+     * @internal
+     */
+    public function awaitPayment(): void;
+
+    /**
+     * Stamps `completedAt` the first time.
+     *
+     * @internal
+     */
+    public function complete(): void;
+
+    /**
+     * Restarts the capacity hold, e.g. when a new payment attempt starts.
+     *
+     * @internal
+     */
+    public function startHold(\DateTimeImmutable $at): void;
+
+    /**
+     * @internal
+     */
+    public function markHandled(\DateTimeImmutable $at): void;
+
+    /**
+     * @internal
+     */
+    public function markUnhandled(): void;
+
+    /**
+     * @internal
+     */
+    public function writeNote(?string $note): void;
+
+    /**
+     * @internal
+     */
+    public function anonymize(): void;
 }

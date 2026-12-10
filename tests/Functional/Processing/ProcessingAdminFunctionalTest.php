@@ -81,9 +81,8 @@ final class ProcessingAdminFunctionalTest extends FunctionalTestCase
 
     private function submission(Form $form, string $uuid, SubmissionStatus $status, string $age, ?string $paymentReference = null): Submission
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus($status);
+        $submission = new Submission($form, $uuid);
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($age));
         if ($paymentReference !== null) {
             $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');

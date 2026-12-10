@@ -72,7 +72,8 @@ final class RefundCalculatorTest extends TestCase
 
     public function testUnitsOfALineAddUpToTheLineWhateverTheRounding(): void
     {
-        $submission = new Submission('odd')->setForm(new Form('odd-form'))->setData([]);
+        $submission = new Submission(new Form('odd-form'), 'odd');
+        $submission->recordAnswers([]);
         $order = new Order($submission, 'EUR', [new OrderLine(0, OrderLineKind::Item, 'Seat', 3, 1000, true, 826, 174, 1000)], new \DateTimeImmutable());
         $line = $order->getLines()[0];
         new \ReflectionProperty($line, 'id')->setValue($line, 7);
@@ -140,7 +141,8 @@ final class RefundCalculatorTest extends TestCase
 
     public function testAnUnpaidOrderCannotBeRefunded(): void
     {
-        $submission = new Submission('unpaid')->setForm(new Form('unpaid-form'))->setData([]);
+        $submission = new Submission(new Form('unpaid-form'), 'unpaid');
+        $submission->recordAnswers([]);
 
         $this->expectRefusal(RefundNotPossible::NOT_PAID);
         RefundCalculator::plan(InvoiceFixtures::order($submission), [], null);

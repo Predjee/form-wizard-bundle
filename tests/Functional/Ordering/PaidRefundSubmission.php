@@ -22,7 +22,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentStatus;
 use Yiggle\Hive\Payment\Domain\Model\SubmissionPayment;
 use Yiggle\Hive\Payment\Infrastructure\Fake\FakePaymentProvider;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Support\Ordering\InvoiceFixtures;
 
 /**
@@ -50,14 +49,15 @@ trait PaidRefundSubmission
             ->withDisableAdminMails(true)
             ->withDisableCustomerMails(true)
             ->withStatusMail(StatusMailType::PaymentRefunded, new StatusMail(true)));
-        $submission = new Submission('refund-submission');
-        // The links in the customer's mails point back to the site the form was filled in on.
-        $submission->setReturnUrl('https://shop.example/workshop');
-        $submission->setForm($form)->setStatus(SubmissionStatus::AwaitingPayment)->setData([
+        $submission = new Submission($form, 'refund-submission');
+        $submission->recordAnswers([
             'contact' => [
                 'email' => 'ann@example.test',
             ],
         ]);
+        $submission->returnTo('https://shop.example/workshop');
+        $submission->awaitPayment();
+        // The links in the customer's mails point back to the site the form was filled in on.
         $payment = new SubmissionPayment($submission, 2800, 'EUR', FakePaymentProvider::ALIAS)->setProviderReference(self::REFERENCE);
         $this->em->persist($form);
         $this->em->persist($submission);

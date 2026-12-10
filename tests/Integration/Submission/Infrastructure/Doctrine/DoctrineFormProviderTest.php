@@ -85,9 +85,8 @@ final class DoctrineFormProviderTest extends IntegrationTestCase
 
     private function submission(string $uuid, Form $form, SubmissionStatus $status, string $createdAt): void
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus($status);
+        $submission = new Submission($form, $uuid);
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
         $this->em->persist($submission);
     }

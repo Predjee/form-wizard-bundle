@@ -14,7 +14,6 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\ReservationRepository;
@@ -46,7 +45,9 @@ try {
     echo $capacity->guard($form, [], static function () use ($em, $form, $submissionUuid, $reservations): string {
         // Gives the other visitor time to count as well, which only the lock prevents.
         usleep(500_000);
-        $submission = new Submission($submissionUuid)->setForm($form)->setData([])->setStatus(SubmissionStatus::AwaitingPayment);
+        $submission = new Submission($form, $submissionUuid);
+        $submission->recordAnswers([]);
+        $submission->awaitPayment();
         $em->persist($submission);
         $em->flush();
         $reservations->place($form, $submission, []);

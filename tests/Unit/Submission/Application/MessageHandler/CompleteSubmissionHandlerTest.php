@@ -29,8 +29,7 @@ final class CompleteSubmissionHandlerTest extends TestCase
         $events = $this->createMock(EventDispatcherInterface::class);
         $bus = $this->createMock(MessageBusInterface::class);
         $wizard = new \Yiggle\Hive\Form\Domain\Model\Form('wizard');
-        $submission = new \Yiggle\Hive\Submission\Domain\Model\Submission('submission');
-        $submission->setForm($wizard);
+        $submission = new \Yiggle\Hive\Submission\Domain\Model\Submission($wizard, 'submission');
         $creator->method('create')->willReturn([
             'submission' => $submission,
             'held' => true,

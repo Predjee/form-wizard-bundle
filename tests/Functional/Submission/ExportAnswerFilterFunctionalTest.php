@@ -151,9 +151,8 @@ final class ExportAnswerFilterFunctionalTest extends FunctionalTestCase
      */
     private function submission(Form $form, string $uuid, string $email, array $rows): Submission
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, $uuid);
+        $submission->recordAnswers([
             self::STEP => [
                 'email' => $email,
                 'participants' => array_map(static fn (array $row): array => [

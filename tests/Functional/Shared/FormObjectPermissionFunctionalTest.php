@@ -95,9 +95,8 @@ final class FormObjectPermissionFunctionalTest extends FunctionalTestCase
         foreach (['a', 'b'] as $key) {
             $form = new Form('form-' . $key);
             $form->setTitle('Form ' . $key);
-            $submission = new Submission('submission-' . $key);
-            $submission->setForm($form);
-            $submission->setData([]);
+            $submission = new Submission($form, 'submission-' . $key);
+            $submission->recordAnswers([]);
             $this->em->persist($form);
             $this->em->persist($submission);
         }

@@ -128,15 +128,14 @@ final class SubmissionAdminFunctionalTest extends FunctionalTestCase
 
     private function submission(Form $form, string $uuid, SubmissionStatus $status, string $created): Submission
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus($status);
-        $submission->setTotalAmountCents(1000);
-        $submission->setData([
+        $submission = new Submission($form, $uuid);
+        $submission->recordAnswers([
             'contact' => [
                 'email' => $uuid . '@example.test',
             ],
         ]);
+        $submission->price(1000, 'EUR');
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
         $this->em->persist($submission);
 

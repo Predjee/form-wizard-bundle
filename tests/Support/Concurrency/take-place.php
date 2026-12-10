@@ -7,7 +7,6 @@ declare(strict_types=1);
 
 use Doctrine\ORM\EntityManagerInterface;
 use Yiggle\Hive\Form\Domain\Model\Form;
-use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Infrastructure\Doctrine\DoctrineCapacityCounter;
 use Yiggle\Hive\Tests\Kernel\MySqlTestKernel;
@@ -32,7 +31,7 @@ echo $counter->exclusively($form, static function () use ($em, $counter, $form, 
     }
     // Gives the other visitor time to count as well, which only the lock prevents.
     usleep(500_000);
-    $em->persist(new Submission($submissionUuid)->setForm($form)->setData([])->setStatus(SubmissionStatus::Completed));
+    $em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($form, $submissionUuid, data: [], status: SubmissionStatus::Completed));
     $em->flush();
 
     return 'taken';

@@ -58,8 +58,9 @@ final class Submission implements SubmissionInterface
     #[ORM\Column(name: 'internal_note', type: 'text', nullable: true)]
     private ?string $internalNote = null;
 
-    public function __construct(?string $uuid = null)
+    public function __construct(FormInterface $form, ?string $uuid = null)
     {
+        $this->form = $form;
         $this->uuid = $uuid ?: Uuid::v7()->toRfc4122();
         $this->createdAt = new \DateTimeImmutable();
         $this->status = SubmissionStatus::Submitted;
@@ -75,13 +76,6 @@ final class Submission implements SubmissionInterface
         return $this->form;
     }
 
-    public function setForm(FormInterface $form): static
-    {
-        $this->form = $form;
-
-        return $this;
-    }
-
     /**
      * @return array<string, mixed>
      */
@@ -91,12 +85,14 @@ final class Submission implements SubmissionInterface
     }
 
     /**
+     * The answers by step, stored as the visitor gave them; they no longer change once the submission is final.
+     *
      * @param array<string, mixed> $data
      */
-    public function setData(array $data): static
+    public function recordAnswers(array $data): void
     {
+        $this->assertOpen();
         $this->data = $data;
-        return $this;
     }
 
     public function getCreatedAt(): \DateTimeImmutable
@@ -109,14 +105,18 @@ final class Submission implements SubmissionInterface
         return $this->status;
     }
 
-    public function setStatus(SubmissionStatus $status): static
+    /**
+     * Held until a payment completes it.
+     */
+    public function awaitPayment(): void
     {
-        $this->status = $status;
-        if ($status === SubmissionStatus::Completed) {
-            $this->completedAt ??= new \DateTimeImmutable();
-        }
+        $this->transitionTo(SubmissionStatus::AwaitingPayment);
+    }
 
-        return $this;
+    public function complete(): void
+    {
+        $this->transitionTo(SubmissionStatus::Completed);
+        $this->completedAt ??= new \DateTimeImmutable();
     }
 
     public function getCompletedAt(): ?\DateTimeImmutable
@@ -129,21 +129,23 @@ final class Submission implements SubmissionInterface
         return $this->totalAmountCents;
     }
 
-    public function setTotalAmountCents(?int $cents): static
+    /**
+     * What the answers cost, in cents of the currency.
+     */
+    public function price(int $totalAmountCents, string $currency): void
     {
-        $this->totalAmountCents = $cents;
-        return $this;
+        $this->assertOpen();
+        if ($totalAmountCents < 0) {
+            throw new \InvalidArgumentException('A submission cannot cost less than nothing.');
+        }
+
+        $this->totalAmountCents = $totalAmountCents;
+        $this->currency = strtoupper($currency);
     }
 
     public function getCurrency(): string
     {
         return $this->currency;
-    }
-
-    public function setCurrency(string $currency): static
-    {
-        $this->currency = strtoupper($currency);
-        return $this;
     }
 
     public function getTotalAmount(): ?string
@@ -160,11 +162,13 @@ final class Submission implements SubmissionInterface
         return $this->returnUrl;
     }
 
-    public function setReturnUrl(?string $returnUrl): static
+    /**
+     * The page the visitor returns to after paying.
+     */
+    public function returnTo(?string $returnUrl): void
     {
-        $this->returnUrl = $returnUrl;
-
-        return $this;
+        $this->assertOpen();
+        $this->returnUrl = $returnUrl === '' ? null : $returnUrl;
     }
 
     public function getHoldStartedAt(): ?\DateTimeImmutable
@@ -172,11 +176,9 @@ final class Submission implements SubmissionInterface
         return $this->holdStartedAt;
     }
 
-    public function startHold(\DateTimeImmutable $at): static
+    public function startHold(\DateTimeImmutable $at): void
     {
         $this->holdStartedAt = $at;
-
-        return $this;
     }
 
     public function getHandledAt(): ?\DateTimeImmutable
@@ -184,11 +186,14 @@ final class Submission implements SubmissionInterface
         return $this->handledAt;
     }
 
-    public function setHandledAt(?\DateTimeImmutable $handledAt): static
+    public function markHandled(\DateTimeImmutable $at): void
     {
-        $this->handledAt = $handledAt;
+        $this->handledAt ??= $at;
+    }
 
-        return $this;
+    public function markUnhandled(): void
+    {
+        $this->handledAt = null;
     }
 
     public function getInternalNote(): ?string
@@ -196,10 +201,34 @@ final class Submission implements SubmissionInterface
         return $this->internalNote;
     }
 
-    public function setInternalNote(?string $internalNote): static
+    public function writeNote(?string $note): void
     {
-        $this->internalNote = $internalNote;
+        $this->internalNote = $note === '' ? null : $note;
+    }
 
-        return $this;
+    /**
+     * Erases what identifies the person once the retention period is over; the record of the submission stays.
+     */
+    public function anonymize(): void
+    {
+        $this->data = [];
+        $this->returnUrl = null;
+        $this->internalNote = null;
+    }
+
+    private function transitionTo(SubmissionStatus $status): void
+    {
+        if (! $this->status->canTransitionTo($status)) {
+            throw new \DomainException(\sprintf('A %s submission cannot become %s.', $this->status->value, $status->value));
+        }
+
+        $this->status = $status;
+    }
+
+    private function assertOpen(): void
+    {
+        if ($this->status->isFinal()) {
+            throw new \DomainException('The answers of a completed or cancelled submission do not change.');
+        }
     }
 }

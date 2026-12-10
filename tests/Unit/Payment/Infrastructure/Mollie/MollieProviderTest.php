@@ -112,8 +112,8 @@ final class MollieProviderTest extends TestCase
         $urlGenerator->method('generate')->willReturn('http://localhost/wizard/webhook/mollie');
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::once())->method('error')->with(self::stringContains('webhook_url_base'));
-        $submission = new Submission('localhost');
-        $submission->setTotalAmountCents(1000);
+        $submission = new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'localhost');
+        $submission->price(1000, 'EUR');
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'mollie');
 
         $provider = new MollieProvider($client, $urlGenerator, $this->createStub(ReturnUrlServiceInterface::class), logger: $logger);
@@ -137,9 +137,8 @@ final class MollieProviderTest extends TestCase
             static fn (array $context): bool => $context['exception'] === $failure && $context['submission'] === 'refused',
         ));
         $form = new Form('form');
-        $submission = new Submission('refused');
-        $submission->setForm($form);
-        $submission->setReturnUrl('https://shop.example/form');
+        $submission = new Submission($form, 'refused');
+        $submission->returnTo('https://shop.example/form');
 
         $provider = new MollieProvider($client, $urlGenerator, $returnUrls, logger: $logger);
 
@@ -202,7 +201,7 @@ final class MollieProviderTest extends TestCase
 
     private function paidPayment(): SubmissionPayment
     {
-        return new SubmissionPayment(new Submission('paid'), 2800, 'EUR', 'mollie')->setProviderReference('tr_paid');
+        return new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'paid'), 2800, 'EUR', 'mollie')->setProviderReference('tr_paid');
     }
 
     private function provider(MollieApiClient $client): MollieProvider

@@ -8,7 +8,6 @@ use League\Flysystem\FilesystemOperator;
 use Yiggle\Hive\Form\Domain\Model\Form;
 use Yiggle\Hive\Form\Domain\Repository\FormRepositoryInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Functional\FunctionalTestCase;
 
 /**
@@ -53,9 +52,8 @@ final class FormRemovalFunctionalTest extends FunctionalTestCase
 
     private function persistSubmission(Form $form, string $uuid): void
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus(SubmissionStatus::Completed);
+        $submission = new Submission($form, $uuid);
+        $submission->complete();
         $this->em->persist($submission);
         $this->em->flush();
     }

@@ -267,8 +267,7 @@ final class PaymentStatusProcessorTest extends TestCase
 
     private function payment(PaymentStatus $status): SubmissionPayment
     {
-        $submission = new Submission('sub-123');
-        $submission->setForm(new Form('wizard-123'));
+        $submission = new Submission(new Form('wizard-123'), 'sub-123');
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
         $payment->setProviderReference('tr_123');
         $this->payments->add($payment);
@@ -276,7 +275,7 @@ final class PaymentStatusProcessorTest extends TestCase
             $payment->transitionTo(PaymentStatus::Completed);
         }
         $payment->transitionTo($status);
-        $submission->setStatus(\in_array($status, [PaymentStatus::Completed, PaymentStatus::Refunded], true) ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment);
+        \in_array($status, [PaymentStatus::Completed, PaymentStatus::Refunded], true) ? $submission->complete() : $submission->awaitPayment();
 
         return $payment;
     }

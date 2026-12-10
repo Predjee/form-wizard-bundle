@@ -66,8 +66,7 @@ final class InvoiceNumberExportColumnsTest extends TestCase
 
     private function submission(string $uuid): Submission
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($this->form);
+        $submission = new Submission($this->form, $uuid);
 
         return $submission;
     }

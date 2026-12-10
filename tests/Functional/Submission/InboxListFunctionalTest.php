@@ -119,9 +119,8 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         }
         $form->addStep($step);
         $this->em->persist($form);
-        $submission = new Submission('anna');
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, 'anna');
+        $submission->recordAnswers([
             'contact' => [
                 'first' => 'Anna',
                 'last' => 'de Vries',
@@ -146,7 +145,7 @@ final class InboxListFunctionalTest extends FunctionalTestCase
         $this->em->persist($form);
 
         $handled = $this->submission($form, 'handled', SubmissionStatus::Completed, '-4 hours');
-        $handled->setHandledAt(new \DateTimeImmutable('-1 hour'));
+        $handled->markHandled(new \DateTimeImmutable('-1 hour'));
         $this->submission($form, 'new', SubmissionStatus::Completed, '-3 hours');
         $refunded = $this->submission($form, 'refunded', SubmissionStatus::Completed, '-2 hours');
         $this->submission($form, 'open', SubmissionStatus::AwaitingPayment, '-1 hour');
@@ -161,15 +160,14 @@ final class InboxListFunctionalTest extends FunctionalTestCase
 
     private function submission(Form $form, string $uuid, SubmissionStatus $status, string $created): Submission
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, $uuid);
+        $submission->recordAnswers([
             'contact' => [
                 'email' => $uuid . '@example.test',
             ],
         ]);
-        $submission->setStatus($status);
-        $submission->setTotalAmountCents(3500);
+        $submission->price(3500, 'EUR');
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($created));
         $this->em->persist($submission);
 

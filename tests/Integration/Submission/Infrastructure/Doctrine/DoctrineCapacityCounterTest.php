@@ -95,14 +95,11 @@ final class DoctrineCapacityCounterTest extends IntegrationTestCase
 
     private function submission(string $uuid, SubmissionStatus $status, ?\DateTimeImmutable $paymentStartedAt, PaymentStatus $paymentStatus = PaymentStatus::Open, ?Form $form = null): void
     {
-        $submission = new Submission($uuid)
-            ->setForm($form ?? $this->form)
-            ->setData([
-                'step' => [
-                    'id' => $uuid,
-                ],
-            ])
-            ->setStatus($status);
+        $submission = \Yiggle\Hive\Tests\Support\Submission\Submissions::make($form ?? $this->form, $uuid, data: [
+            'step' => [
+                'id' => $uuid,
+            ],
+        ], status: $status);
         if ($paymentStartedAt !== null) {
             $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->markStarted($paymentStartedAt);
             $payment->transitionTo($paymentStatus);

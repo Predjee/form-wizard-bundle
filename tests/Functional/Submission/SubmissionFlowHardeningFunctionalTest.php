@@ -116,8 +116,7 @@ final class SubmissionFlowHardeningFunctionalTest extends FunctionalTestCase
     public function testExpiredReturnUrlDoesNotShowCompletionOrUpdateSubmission(): void
     {
         $wizard = $this->createWizard();
-        $submission = new Submission('submission');
-        $submission->setForm($wizard);
+        $submission = new Submission($wizard, 'submission');
         $this->em->persist($submission);
         $this->em->flush();
         $url = new UriSigner('test', 'fw_sig')->sign('http://localhost/_wizard/hardened?fw_submission=submission&fw_wizard_id=hardened', time() - 1);

@@ -28,8 +28,7 @@ final class SentMailLogFunctionalTest extends FunctionalTestCase
         parent::setUp();
         $this->clock = new MockClock('2026-12-03 10:00:00');
         $form = new Form('log-form');
-        $this->submission = new Submission('log-submission');
-        $this->submission->setForm($form);
+        $this->submission = new Submission($form, 'log-submission');
         $this->em->persist($form);
         $this->em->persist($this->submission);
         $this->em->flush();

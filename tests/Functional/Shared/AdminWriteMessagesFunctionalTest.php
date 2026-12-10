@@ -205,8 +205,7 @@ final class AdminWriteMessagesFunctionalTest extends FunctionalTestCase
     {
         $form = new Form('walk');
         $form->setTitle('Walk');
-        $submission = new Submission('sub');
-        $submission->setForm($form);
+        $submission = new Submission($form, 'sub');
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->flush();

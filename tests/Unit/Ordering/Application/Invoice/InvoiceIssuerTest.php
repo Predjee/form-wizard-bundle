@@ -116,8 +116,7 @@ final class InvoiceIssuerTest extends TestCase
 
     private function submission(string $uuid): Submission
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($this->form ??= new Form('form'));
+        $submission = new Submission($this->form ??= new Form('form'), $uuid);
 
         return $submission;
     }

@@ -181,7 +181,7 @@ final class OrderLinesTest extends TestCase
     {
         $lines = OrderLineFactory::fromReceipt($receipt);
         self::assertNotSame([], $lines);
-        $order = new Order(new Submission(), $receipt->getCurrency(), $lines, new \DateTimeImmutable());
+        $order = new Order(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form()), $receipt->getCurrency(), $lines, new \DateTimeImmutable());
         $rebuilt = OrderReceipt::of($order);
 
         self::assertSame($receipt->getTotalCents(), $order->getTotal()->cents);

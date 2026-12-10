@@ -139,9 +139,8 @@ final class PersonNameSubmissionListColumnTest extends TestCase
      */
     private static function submission(Form $form, string $uuid, array $answers): Submission
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, $uuid);
+        $submission->recordAnswers([
             'about' => $answers,
         ]);
 

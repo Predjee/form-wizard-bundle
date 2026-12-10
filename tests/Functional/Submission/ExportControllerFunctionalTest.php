@@ -54,9 +54,8 @@ final class ExportControllerFunctionalTest extends FunctionalTestCase
         $field->setType('text');
         $step->addStepField(new StepField($step, $field, 'formula-step-field'));
 
-        $submission = new Submission('formula-submission');
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, 'formula-submission');
+        $submission->recordAnswers([
             'formula-step' => [
                 'formula' => '=HYPERLINK("https://evil.tld")',
             ],

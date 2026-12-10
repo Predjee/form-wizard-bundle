@@ -37,9 +37,8 @@ final class SubmissionFileDownloadControllerTest extends TestCase
 
     private function controller(FileReference $file): SubmissionFileDownloadController
     {
-        $submission = new Submission('sub-1');
-        $submission->setForm(new Form('form-1'));
-        $submission->setData([
+        $submission = new Submission(new Form('form-1'), 'sub-1');
+        $submission->recordAnswers([
             'step' => [
                 'upload' => [$file->toArray()],
             ],

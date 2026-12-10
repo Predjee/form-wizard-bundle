@@ -14,7 +14,6 @@ use Yiggle\Hive\Form\Domain\FieldType\FieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 
 /**
  * @internal Builds an unsaved submission with an example answer for every field, for test mails and test webhook messages.
@@ -43,15 +42,13 @@ final readonly class SampleSubmissionFactory
             }
         }
 
-        $submission = new Submission();
-        $submission->setForm($form);
-        $submission->setData($data);
-        $submission->setCurrency($this->payments->currency($form));
-        $submission->setTotalAmountCents($this->priceCalculator->getReceipt($form, $data)->getTotalCents());
-        $submission->setStatus(SubmissionStatus::Completed);
+        $submission = new Submission($form);
+        $submission->recordAnswers($data);
+        $submission->price($this->priceCalculator->getReceipt($form, $data)->getTotalCents(), $this->payments->currency($form));
         if ($origin !== null) {
-            $submission->setReturnUrl($origin . '/');
+            $submission->returnTo($origin . '/');
         }
+        $submission->complete();
 
         return $submission;
     }

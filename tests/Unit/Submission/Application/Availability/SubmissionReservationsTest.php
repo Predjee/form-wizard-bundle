@@ -130,6 +130,6 @@ final class SubmissionReservationsTest extends TestCase
 
     private function submission(SubmissionStatus $status): Submission
     {
-        return new Submission('sub')->setForm($this->form)->setStatus($status);
+        return \Yiggle\Hive\Tests\Support\Submission\Submissions::make($this->form, 'sub', status: $status);
     }
 }

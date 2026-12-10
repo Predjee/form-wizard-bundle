@@ -235,9 +235,8 @@ final class WebhookDeliveryFunctionalTest extends FunctionalTestCase
         $field->setType('text');
         $step->addStepField(new StepField($step, $field, 'form-link'));
 
-        $submission = new Submission('submission');
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, 'submission');
+        $submission->recordAnswers([
             'form-step' => [
                 'name' => 'Ada',
             ],

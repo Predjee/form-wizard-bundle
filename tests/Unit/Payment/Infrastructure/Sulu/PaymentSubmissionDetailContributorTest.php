@@ -225,8 +225,7 @@ final class PaymentSubmissionDetailContributorTest extends TestCase
     {
         $form = new Form('form');
         $form->setMailSettings($form->getMailSettings()->withStatusMail(StatusMailType::PaymentReminder, new StatusMail(enabled: $reminder, afterHours: 24)));
-        $submission = new Submission('submission');
-        $submission->setForm($form);
+        $submission = new Submission($form, 'submission');
 
         return $submission;
     }

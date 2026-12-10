@@ -371,6 +371,12 @@ model. The `objects` configuration key, `BaseForm`, `BaseSubmission`, `FormFacto
 The bundle now needs `doctrine/orm` 3.4 and, on DoctrineBundle 2, version 2.19; it switches on
 `enable_native_lazy_objects` there, as Doctrine loads final entities lazily only that way.
 
+**Setters.** `SubmissionInterface` is for reading: `setForm()`, `setData()`, `setStatus()`, `setTotalAmountCents()`,
+`setCurrency()`, `setReturnUrl()`, `setHandledAt()` and `setInternalNote()` are gone
+([ADR 035](docs/adr/035-aggregates-guard-their-invariants.md)). Code that changed a submission belongs in the bundle
+or in data of your own; tests that built submissions create them with `new Submission($form)` and the `@internal`
+methods, at your own risk of change.
+
 **A host model with own columns.** Move the extra data to an entity of your own that refers to the form or
 submission by its uuid, and remove the `objects` configuration:
 

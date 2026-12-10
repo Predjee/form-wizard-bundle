@@ -240,10 +240,9 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $field->setLabel('Name');
         $field->setType('text');
         $step->addStepField(new StepField($step, $field, 'contact-name'));
-        $submission = new Submission('payment-submission');
-        $submission->setForm($wizard);
-        $submission->setTotalAmountCents(1000);
-        $submission->setStatus(SubmissionStatus::AwaitingPayment);
+        $submission = new Submission($wizard, 'payment-submission');
+        $submission->price(1000, 'EUR');
+        $submission->awaitPayment();
         $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original'));
         $this->em->persist($field);
         $this->em->persist($wizard);

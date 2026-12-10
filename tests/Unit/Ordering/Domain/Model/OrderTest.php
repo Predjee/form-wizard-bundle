@@ -58,7 +58,7 @@ final class OrderTest extends TestCase
 
     private function order(): Order
     {
-        return new Order(new Submission(), 'eur', [
+        return new Order(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form()), 'eur', [
             new OrderLine(0, OrderLineKind::Item, 'Ticket', 2, 500, true, 1000, 0, 1000),
             new OrderLine(1, OrderLineKind::Discount, 'Discount', 1, -250, true, -250, 0, -250, sourceOption: 'CODE'),
         ], new \DateTimeImmutable());

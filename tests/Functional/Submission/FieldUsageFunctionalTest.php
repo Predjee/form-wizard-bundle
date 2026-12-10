@@ -167,9 +167,8 @@ final class FieldUsageFunctionalTest extends FunctionalTestCase
      */
     private function submission(Form $form, array $answers): Submission
     {
-        $submission = new Submission();
-        $submission->setForm($form);
-        $submission->setData($answers);
+        $submission = new Submission($form);
+        $submission->recordAnswers($answers);
         $this->em->persist($submission);
 
         return $submission;

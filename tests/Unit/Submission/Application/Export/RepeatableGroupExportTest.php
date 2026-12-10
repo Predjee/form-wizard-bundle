@@ -19,7 +19,6 @@ use Yiggle\Hive\Submission\Application\Export\SubmissionCsvExporter;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
 use Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
 use Yiggle\Hive\Tests\Support\Payment\PaymentProfiles;
 
@@ -46,10 +45,8 @@ final class RepeatableGroupExportTest extends TestCase
                 'type' => 'text',
             ]],
         ], 1);
-        $submission = new Submission('submission');
-        $submission->setForm($form);
-        $submission->setStatus(SubmissionStatus::Completed);
-        $submission->setData([
+        $submission = new Submission($form, 'submission');
+        $submission->recordAnswers([
             'step' => [
                 'team' => 'Blue',
                 'people' => [[
@@ -61,6 +58,7 @@ final class RepeatableGroupExportTest extends TestCase
                 ]],
             ],
         ]);
+        $submission->complete();
 
         $exporter = $this->exporter($form, new Receipt([
             new ReceiptLine('Adult', 1500, groupKey: 'people', groupTitle: 'People', itemTitle: '# 1'),

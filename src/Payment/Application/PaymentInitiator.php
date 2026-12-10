@@ -24,7 +24,6 @@ use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityExceeded;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 
 /**
@@ -110,7 +109,7 @@ final readonly class PaymentInitiator implements PaymentInitiatorInterface
         $this->payments->add($payment);
         // The new attempt restarts the capacity hold; see DoctrineCapacityCounter.
         $submission->startHold($now);
-        $submission->setStatus(SubmissionStatus::AwaitingPayment);
+        $submission->awaitPayment();
         $this->submissions->save($submission);
         $this->reservations?->hold($wizard, $submission, $submission->getData());
 

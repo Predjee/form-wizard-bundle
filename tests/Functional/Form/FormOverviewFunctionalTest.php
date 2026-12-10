@@ -80,9 +80,8 @@ final class FormOverviewFunctionalTest extends FunctionalTestCase
             $step->addStepField(new StepField($step, $field));
             $this->em->persist($field);
         }
-        $submission = new Submission('latest');
-        $submission->setForm($form);
-        $submission->setData([
+        $submission = new Submission($form, 'latest');
+        $submission->recordAnswers([
             'about' => [
                 'voornaam' => 'Anna',
                 'achternaam' => 'de Vries',

@@ -42,8 +42,7 @@ final class SentMailDetailContributorTest extends TestCase
      */
     private function keys(Form $form, ?string $customerAddress): array
     {
-        $submission = new Submission('submission');
-        $submission->setForm($form);
+        $submission = new Submission($form, 'submission');
         $at = new \DateTimeImmutable('2026-12-08 12:00');
 
         $sentMails = $this->createStub(SentMailQueryInterface::class);

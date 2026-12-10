@@ -63,7 +63,7 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     {
         $form = $this->persistForm('form', 3);
         $held = $this->persistSubmission($form, 'held', '-4 months', SubmissionStatus::Completed);
-        $held->setInternalNote('Called back');
+        $held->writeNote('Called back');
         $this->persistSubmission($form, 'free', '-4 months', SubmissionStatus::Completed);
         $this->em->flush();
         $this->writeUpload('held');
@@ -91,10 +91,8 @@ final class RetentionFunctionalTest extends FunctionalTestCase
     public function testPaidSubmissionsAreAnonymisedAndUploadsDeleted(): void
     {
         $form = $this->persistForm('form', 3);
-        $paid = $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed);
-        $paid->setReturnUrl('https://example.com/return');
-        $paid->setInternalNote('Called back');
-        $paid->setTotalAmountCents(1250);
+        $paid = $this->persistSubmission($form, 'paid', '-4 months', SubmissionStatus::Completed, totalCents: 1250, returnUrl: 'https://example.com/return');
+        $paid->writeNote('Called back');
         $this->persistSubmission($form, 'open', '-4 months', SubmissionStatus::AwaitingPayment);
         $this->em->flush();
         $this->writeUpload('paid');
@@ -393,11 +391,16 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         array $data = [
             'name' => 'Ann',
         ],
+        ?int $totalCents = null,
+        ?string $returnUrl = null,
     ): Submission {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus($status);
-        $submission->setData($data);
+        $submission = new Submission($form, $uuid);
+        $submission->recordAnswers($data);
+        if ($totalCents !== null) {
+            $submission->price($totalCents, 'EUR');
+        }
+        $submission->returnTo($returnUrl);
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         $this->em->persist($submission);
         $this->em->flush();
 

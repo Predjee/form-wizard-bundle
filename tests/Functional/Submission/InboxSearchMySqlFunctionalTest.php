@@ -37,9 +37,8 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
             'Daniëlle Jansen' => 'daniëlle@example.test',
             'Piet de Vries' => 'piet@example.test',
         ] as $name => $email) {
-            $submission = new Submission(md5($email));
-            $submission->setForm($form);
-            $submission->setData([
+            $submission = new Submission($form, md5($email));
+            $submission->recordAnswers([
                 'step' => [
                     'name' => $name,
                     'email' => $email,
@@ -47,9 +46,8 @@ final class InboxSearchMySqlFunctionalTest extends FunctionalTestCase
             ]);
             $this->em->persist($submission);
         }
-        $split = new Submission('split-name');
-        $split->setForm($form);
-        $split->setData([
+        $split = new Submission($form, 'split-name');
+        $split->recordAnswers([
             'step' => [
                 'firstname' => 'Anna',
                 'lastname' => 'de Vries',

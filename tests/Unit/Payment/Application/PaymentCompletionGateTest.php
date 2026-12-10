@@ -123,9 +123,10 @@ final class PaymentCompletionGateTest extends TestCase
     {
         $wizard = new Form('wizard');
         $this->paymentSettings->save($wizard, new PaymentSettings(paymentMode: $mode));
-        $submission = new Submission('submission');
-        $submission->setForm($wizard);
-        $submission->setTotalAmountCents($total);
+        $submission = new Submission($wizard, 'submission');
+        if ($total !== null) {
+            $submission->price($total, 'EUR');
+        }
 
         return [$wizard, $submission];
     }

@@ -28,7 +28,6 @@ use Yiggle\Hive\Submission\Application\Flow\SubmissionCreator;
 use Yiggle\Hive\Submission\Application\Flow\SubmissionFlowData;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Notification\BuildsSubmissionMailer;
 use Yiggle\Hive\Tests\Support\Payment\BuildsPaymentCompletionGate;
@@ -73,10 +72,9 @@ final class ConditionConsumersTest extends TestCase
     public function testCsvKeepsHiddenColumnsEmptyIncludingRepeatableGroups(): void
     {
         $wizard = $this->wizard();
-        $submission = new Submission('submission');
-        $submission->setForm($wizard);
-        $submission->setData($this->answers());
-        $submission->setStatus(SubmissionStatus::Completed);
+        $submission = new Submission($wizard, 'submission');
+        $submission->recordAnswers($this->answers());
+        $submission->complete();
         $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $this->translator(), new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\FieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), payments: PaymentProfiles::of($this->paymentSettings, FieldPrices::calculator()));
         $headers = $exporter->buildHeaders($wizard);
         $rows = $exporter->rowsForSubmission($wizard, $submission);
@@ -101,9 +99,8 @@ final class ConditionConsumersTest extends TestCase
             'receiverType' => 'to',
             'type' => 'receiver',
         ]]));
-        $submission = new Submission('submission');
-        $submission->setForm($wizard);
-        $submission->setData($this->answers());
+        $submission = new Submission($wizard, 'submission');
+        $submission->recordAnswers($this->answers());
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects(self::once())->method('send')->with(self::callback(static function (TemplatedEmail $email): bool {
             self::assertSame('admin@example.test', $email->getTo()[0]->getAddress());

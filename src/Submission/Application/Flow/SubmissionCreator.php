@@ -18,7 +18,6 @@ use Yiggle\Hive\Submission\Application\Receipt\StoredReceiptsInterface;
 use Yiggle\Hive\Submission\Domain\Event\SubmissionCreatedEvent;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionInterface;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Upload\Application\Storage\UploadFinalizer;
 
@@ -57,21 +56,15 @@ final readonly class SubmissionCreator implements SubmissionCreatorInterface
             $submittedData = $processor->process($wizard, $submittedData);
         }
 
-        $submission = new Submission();
-
-        $submission->setForm($wizard);
-        $submission->setData(DateAnswer::storable($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData));
+        $submission = new Submission($wizard);
+        $submission->recordAnswers(DateAnswer::storable($this->uploads?->finalize($wizard, $submittedData, $submission->getUuid()) ?? $submittedData));
         $receipt = $this->priceCalculator->getReceipt($wizard, $submittedData);
-        $submission->setTotalAmountCents($receipt->getTotalCents());
-        $submission->setCurrency($currency);
-
-        if ($returnUrl !== null && $returnUrl !== '') {
-            $submission->setReturnUrl($returnUrl);
-        }
+        $submission->price($receipt->getTotalCents(), $currency);
+        $submission->returnTo($returnUrl);
 
         // A held submission keeps its place from the start; the gate starts what it waits for once it is stored.
         $held = $this->completionGate->holds($wizard, $submission);
-        $submission->setStatus($held ? SubmissionStatus::AwaitingPayment : SubmissionStatus::Completed);
+        $held ? $submission->awaitPayment() : $submission->complete();
 
         $save = function () use ($wizard, $submission, $receipt, $submittedData): void {
             $this->receipts->store($submission, $receipt);

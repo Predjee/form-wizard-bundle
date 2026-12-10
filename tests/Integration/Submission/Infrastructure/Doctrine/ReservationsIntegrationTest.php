@@ -43,7 +43,7 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
         $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 2));
         $this->em->persist($form);
         foreach (['paid', 'unpaid'] as $uuid) {
-            $this->em->persist(new Submission($uuid)->setForm($form)->setData([])->setStatus($uuid === 'paid' ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment));
+            $this->em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($form, $uuid, data: [], status: $uuid === 'paid' ? SubmissionStatus::Completed : SubmissionStatus::AwaitingPayment));
         }
         $this->em->flush();
 
@@ -65,7 +65,7 @@ final class ReservationsIntegrationTest extends IntegrationTestCase
         $this->availability->reserve($this->item, 1, 'unpaid', $until->modify('+5 minutes'));
 
         self::assertSame(0, $this->availability->left($this->item));
-        $this->em->persist(new Submission('late')->setForm($this->form())->setData([])->setStatus(SubmissionStatus::AwaitingPayment));
+        $this->em->persist(\Yiggle\Hive\Tests\Support\Submission\Submissions::make($this->form(), 'late', data: [], status: SubmissionStatus::AwaitingPayment));
         $this->em->flush();
 
         $this->expectException(ItemUnavailable::class);

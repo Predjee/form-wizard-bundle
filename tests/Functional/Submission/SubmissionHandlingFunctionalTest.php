@@ -207,9 +207,8 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->em->persist($field);
         $this->em->persist($form);
 
-        $old = $this->submission($form, 'paid-old', SubmissionStatus::Completed, '2026-01-15 23:30');
-        $old->setTotalAmountCents(1250);
-        $old->setHandledAt(new \DateTimeImmutable('2026-01-16 09:00'));
+        $old = $this->submission($form, 'paid-old', SubmissionStatus::Completed, '2026-01-15 23:30', 1250);
+        $old->markHandled(new \DateTimeImmutable('2026-01-16 09:00'));
 
         $new = $this->submission($form, 'paid-new', SubmissionStatus::Completed, '2026-02-10 10:00');
         $payment = new SubmissionPayment($new, 1250, 'EUR', 'test')->markStarted(new \DateTimeImmutable('2026-02-10 10:01'));
@@ -226,16 +225,18 @@ final class SubmissionHandlingFunctionalTest extends FunctionalTestCase
         $this->em->clear();
     }
 
-    private function submission(Form $form, string $uuid, SubmissionStatus $status, string $createdAt): Submission
+    private function submission(Form $form, string $uuid, SubmissionStatus $status, string $createdAt, ?int $totalCents = null): Submission
     {
-        $submission = new Submission($uuid);
-        $submission->setForm($form);
-        $submission->setStatus($status);
-        $submission->setData([
+        $submission = new Submission($form, $uuid);
+        $submission->recordAnswers([
             'contact' => [
                 'email' => $uuid . '@example.test',
             ],
         ]);
+        if ($totalCents !== null) {
+            $submission->price($totalCents, 'EUR');
+        }
+        \Yiggle\Hive\Tests\Support\Submission\SubmissionStatuses::put($submission, $status);
         new \ReflectionProperty(Submission::class, 'createdAt')->setValue($submission, new \DateTimeImmutable($createdAt));
         $this->em->persist($submission);
 

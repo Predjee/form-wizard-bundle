@@ -92,11 +92,11 @@ final class ReservationTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
 
-        new Reservation(new Submission('submission'), ItemReference::form('form'), 0, $this->now->modify('+30 minutes'), $this->now);
+        new Reservation(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'submission'), ItemReference::form('form'), 0, $this->now->modify('+30 minutes'), $this->now);
     }
 
     private function reservation(string $until): Reservation
     {
-        return new Reservation(new Submission('submission'), ItemReference::form('form'), 1, $this->now->modify($until), $this->now);
+        return new Reservation(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'submission'), ItemReference::form('form'), 1, $this->now->modify($until), $this->now);
     }
 }

@@ -17,7 +17,6 @@ use Yiggle\Hive\Payment\Domain\Model\PaymentSettings;
 use Yiggle\Hive\Submission\Application\Availability\SubmissionReservations;
 use Yiggle\Hive\Submission\Application\Capacity\CapacityService;
 use Yiggle\Hive\Submission\Domain\Model\Submission;
-use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Repository\SubmissionRepositoryInterface;
 use Yiggle\Hive\Tests\Support\Kernel\Payment\TestPaymentProvider;
 use Yiggle\Hive\Tests\Support\Payment\InMemoryFormPaymentSettings;
@@ -65,8 +64,10 @@ final class PaymentInitiatorReservationsTest extends TestCase
     {
         $form = new Form('form');
         $form->setAvailabilitySettings(new AvailabilitySettings(maxRegistrations: 10));
-        $submission = new Submission('sub')->setForm($form)->setStatus(SubmissionStatus::AwaitingPayment)->setData([]);
-        $submission->setTotalAmountCents(1000);
+        $submission = new Submission($form, 'sub');
+        $submission->recordAnswers([]);
+        $submission->price(1000, 'EUR');
+        $submission->awaitPayment();
 
         return [$form, $submission];
     }
