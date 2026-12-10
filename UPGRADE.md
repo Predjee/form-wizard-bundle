@@ -377,6 +377,9 @@ The bundle now needs `doctrine/orm` 3.4 and, on DoctrineBundle 2, version 2.19; 
 or in data of your own; tests that built submissions create them with `new Submission($form)` and the `@internal`
 methods, at your own risk of change.
 
+**Payment providers.** Store the provider's reference with `$payment->recordCheckout($reference, $checkoutUrl)`;
+`setProviderReference()` and `setReturnUrl()` are gone.
+
 `FormInterface` is for reading in the same way: its setters (`setTitle()`, `setPublished()`, `setEnabled()`,
 `setKind()`, …) are gone; the form editor and the settings sections change a form.
 

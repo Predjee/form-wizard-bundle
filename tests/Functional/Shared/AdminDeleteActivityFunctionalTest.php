@@ -35,7 +35,7 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
 
     public function testDeletingADiscountCodeIsLogged(): void
     {
-        $code = new DiscountCode()->setCode('SUMMER')->setType(DiscountType::Fixed)->setValue(500);
+        $code = new DiscountCode()->changeCode('SUMMER')->changeType(DiscountType::Fixed)->changeValue(500);
         $this->em->persist($code);
         $this->em->flush();
 
@@ -53,7 +53,7 @@ final class AdminDeleteActivityFunctionalTest extends FunctionalTestCase
 
     public function testDeletingADiscountCodeSeriesIsLoggedOnce(): void
     {
-        $series = new DiscountCodeSeries()->setName('Members')->setType(DiscountType::Fixed)->setValue(500);
+        $series = new DiscountCodeSeries()->rename('Members')->changeType(DiscountType::Fixed)->changeValue(500);
         $this->em->persist($series);
         $this->em->persist($series->newCode('MEMBER-1'));
         $this->em->persist($series->newCode('MEMBER-2'));

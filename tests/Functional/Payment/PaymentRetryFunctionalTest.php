@@ -218,7 +218,7 @@ final class PaymentRetryFunctionalTest extends FunctionalTestCase
         $submission->price(1000, 'EUR');
         $submission->returnTo('http://localhost/test-wizard/retry-wizard');
         $status === PaymentStatus::Completed ? $submission->complete() : $submission->awaitPayment();
-        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original');
+        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->recordCheckout('transaction-original');
         $payment->transitionTo($status);
         $this->em->persist($payment);
         $this->em->persist($wizard);

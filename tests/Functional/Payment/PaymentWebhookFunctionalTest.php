@@ -98,7 +98,7 @@ final class PaymentWebhookFunctionalTest extends FunctionalTestCase
         $wizard->rename('Webhook wizard');
         $submission = new Submission($wizard, 'webhook-submission');
         $submission->complete();
-        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('tr_123');
+        $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test')->recordCheckout('tr_123');
         $payment->transitionTo(PaymentStatus::Completed);
         $this->em->persist($payment);
         $this->em->persist($wizard);

@@ -105,8 +105,7 @@ final readonly class MollieProvider implements PaymentProviderInterface, Refundi
         if (! $checkoutUrl) {
             throw new \RuntimeException('Mollie returned payment without checkout URL.');
         }
-        $payment->setProviderReference($molliePayment->id);
-        $payment->setReturnUrl($redirectUrl);
+        $payment->recordCheckout($molliePayment->id, $redirectUrl);
 
         return $checkoutUrl;
     }

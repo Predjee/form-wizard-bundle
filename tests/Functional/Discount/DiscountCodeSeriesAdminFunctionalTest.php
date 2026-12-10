@@ -63,7 +63,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
     public function testSeriesCodesStayOutOfTheSingleCodesListAndAreListedPerSeries(): void
     {
         $series = $this->storedSeries(2);
-        $this->em->persist(new DiscountCode()->setCode('SPRING')->setValue(10));
+        $this->em->persist(new DiscountCode()->changeCode('SPRING')->changeValue(10));
         $this->em->flush();
 
         $this->send('GET', '/admin/api/hive/discount-codes');
@@ -198,7 +198,7 @@ final class DiscountCodeSeriesAdminFunctionalTest extends FunctionalTestCase
 
     private function storedSeries(int $codes): DiscountCodeSeries
     {
-        $series = new DiscountCodeSeries()->setName('Members')->setType(DiscountType::Fixed)->setValue(500);
+        $series = new DiscountCodeSeries()->rename('Members')->changeType(DiscountType::Fixed)->changeValue(500);
         $this->em->persist($series);
         for ($i = 1; $i <= $codes; ++$i) {
             $this->em->persist($series->newCode('MEMBER-' . $i));

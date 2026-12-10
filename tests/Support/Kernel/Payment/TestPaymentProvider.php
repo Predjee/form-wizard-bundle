@@ -33,7 +33,7 @@ final class TestPaymentProvider implements PaymentProviderInterface
             throw new \RuntimeException('Test payment failure.');
         }
 
-        $payment->setProviderReference('transaction-' . count($this->startedSubmissions));
+        $payment->recordCheckout('transaction-' . count($this->startedSubmissions));
         $this->status = PaymentStatus::Open;
 
         return 'https://payments.example/checkout';

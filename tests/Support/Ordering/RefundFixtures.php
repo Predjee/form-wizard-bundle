@@ -34,7 +34,7 @@ final class RefundFixtures
             new \ReflectionProperty($line, 'id')->setValue($line, $index + 1);
         }
         $payment = new SubmissionPayment($submission, 2800, 'EUR', $provider, 'payment');
-        $payment->setProviderReference('tr_paid');
+        $payment->recordCheckout('tr_paid');
         $payment->transitionTo(PaymentStatus::Completed);
         $order->followPayment(PaymentStatus::Completed, true, new \DateTimeImmutable('2027-03-01 10:05'));
 

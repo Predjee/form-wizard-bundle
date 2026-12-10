@@ -21,7 +21,7 @@ final class DiscountCodeHoldMySqlTest extends MySqlConcurrencyTestCase
     {
         parent::setUp();
 
-        $this->em->persist(new DiscountCode()->setCode('ONCE')->setValue(10)->setMaxUses(1));
+        $this->em->persist(new DiscountCode()->changeCode('ONCE')->changeValue(10)->limitUses(1));
         $this->em->flush();
     }
 

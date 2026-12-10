@@ -35,13 +35,13 @@ final readonly class DiscountCodeSeriesDataMapper
         }
 
         $terms = DiscountTerms::fromAdmin($data);
-        $series->setName($name)
-            ->setType($terms->type)
-            ->setValue($terms->value)
-            ->setValidFrom($terms->validFrom)
-            ->setValidUntil($terms->validUntil)
-            ->setForms($terms->forms)
-            ->setActive($terms->active);
+        $series->rename($name)
+            ->changeType($terms->type)
+            ->changeValue($terms->value)
+            ->changeValidity($terms->validFrom, $terms->validUntil)
+            ->restrictToForms($terms->forms)
+        ;
+        $terms->active ? $series->activate() : $series->deactivate();
     }
 
     /**
@@ -58,7 +58,7 @@ final readonly class DiscountCodeSeriesDataMapper
         }
 
         try {
-            $series->setCodeFormat(\is_string($data['prefix'] ?? null) ? $data['prefix'] : '', $length);
+            $series->changeCodeFormat(\is_string($data['prefix'] ?? null) ? $data['prefix'] : '', $length);
         } catch (\InvalidArgumentException) {
             throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_series.invalid_prefix');
         }

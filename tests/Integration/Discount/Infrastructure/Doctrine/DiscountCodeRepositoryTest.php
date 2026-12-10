@@ -25,7 +25,7 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
     public function testFindsCodesCaseInsensitively(): void
     {
-        $this->store(new DiscountCode()->setCode('SPRING'));
+        $this->store(new DiscountCode()->changeCode('SPRING'));
 
         self::assertSame('SPRING', $this->repository->findByCode(' spring ')?->getCode());
         self::assertNull($this->repository->findByCode('   '));
@@ -34,7 +34,7 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
     public function testRecordUseStopsAtTheMaximum(): void
     {
-        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $this->store(new DiscountCode()->changeCode('ONCE')->limitUses(1));
 
         self::assertTrue($this->repository->recordUse('once', 'submission-1'));
         // The second payment for the last use finds no row left to update.
@@ -44,7 +44,7 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
     public function testRecordUseWithoutMaximumKeepsCounting(): void
     {
-        $this->store(new DiscountCode()->setCode('OPEN'));
+        $this->store(new DiscountCode()->changeCode('OPEN'));
 
         for ($i = 0; $i < 3; ++$i) {
             self::assertTrue($this->repository->recordUse('OPEN', 'submission'));
@@ -59,7 +59,7 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
     public function testRecordUseRemembersTheSubmissionAndEndsTheHold(): void
     {
-        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $this->store(new DiscountCode()->changeCode('ONCE')->limitUses(1));
         $this->repository->hold('ONCE', 'visitor-a', new \DateTimeImmutable('+30 minutes'), new \DateTimeImmutable());
 
         self::assertTrue($this->repository->recordUse('ONCE', 'submission-1'));
@@ -72,7 +72,7 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
     public function testOnlyOneOfTwoVisitorsHoldsASingleUseCode(): void
     {
-        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $this->store(new DiscountCode()->changeCode('ONCE')->limitUses(1));
         $now = new \DateTimeImmutable('2026-06-01 12:00:00');
         $until = $now->modify('+30 minutes');
 
@@ -90,7 +90,7 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
     public function testReleasedOrExpiredHoldFreesTheCode(): void
     {
-        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $this->store(new DiscountCode()->changeCode('ONCE')->limitUses(1));
         $now = new \DateTimeImmutable('2026-06-01 12:00:00');
         $this->repository->hold('ONCE', 'visitor-a', $now->modify('+30 minutes'), $now);
 
@@ -106,7 +106,7 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
     public function testUsedCodeCannotBeHeld(): void
     {
-        $this->store(new DiscountCode()->setCode('ONCE')->setMaxUses(1));
+        $this->store(new DiscountCode()->changeCode('ONCE')->limitUses(1));
         $this->repository->recordUse('ONCE', 'submission-1');
 
         self::assertFalse($this->repository->hold('ONCE', 'visitor-a', new \DateTimeImmutable('+30 minutes'), new \DateTimeImmutable()));
@@ -114,7 +114,7 @@ final class DiscountCodeRepositoryTest extends IntegrationTestCase
 
     public function testExistingCodesAreFound(): void
     {
-        $this->store(new DiscountCode()->setCode('SPRING'));
+        $this->store(new DiscountCode()->changeCode('SPRING'));
 
         self::assertSame(['SPRING'], $this->repository->existingCodes(['AUTUMN', 'SPRING']));
         self::assertSame([], $this->repository->existingCodes([]));

@@ -20,7 +20,7 @@ final class DiscountUsageRecorderTest extends TestCase
 {
     public function testRecordsOneUseForTheAppliedDiscount(): void
     {
-        $codes = new InMemoryDiscountCodes(new DiscountCode()->setCode('SPRING'));
+        $codes = new InMemoryDiscountCodes(new DiscountCode()->changeCode('SPRING'));
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects(self::never())->method('warning');
 

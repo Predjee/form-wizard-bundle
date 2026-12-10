@@ -71,7 +71,7 @@ final readonly class AcmePayProvider implements PaymentProviderInterface
             'webhook_url' => $this->urls->generate('fw_wizard_payment_webhook', ['provider' => self::ALIAS], UrlGeneratorInterface::ABSOLUTE_URL),
         ]])->toArray();
 
-        $payment->setProviderReference((string) $response['id']);
+        $payment->recordCheckout((string) $response['id'], (string) $response['checkout_url']);
 
         return (string) $response['checkout_url'];
     }
@@ -101,7 +101,7 @@ key; `isEnabled()` may return `false` when the key is missing, which hides the p
 - **Alias.** It is part of the webhook URL and stored with every payment. Never change it once payments use it.
   Two providers with the same alias fail the container build.
 - **`startPayment()`** creates the attempt at the provider and returns the checkout URL. Store the provider's id
-  with `setProviderReference()`: the webhook and the return page find the attempt by it. Throw when the provider
+  with `recordCheckout()`: the webhook and the return page find the attempt by it. Throw when the provider
   refuses: the bundle marks the attempt `failed`, dispatches `PaymentFailedEvent` and shows the failure page
   with a retry.
 - **`fetchStatus()`** returns the provider's current status. Throw on API errors instead of guessing: the webhook

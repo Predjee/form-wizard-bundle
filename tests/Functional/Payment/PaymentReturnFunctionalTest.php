@@ -243,7 +243,7 @@ final class PaymentReturnFunctionalTest extends FunctionalTestCase
         $submission = new Submission($wizard, 'payment-submission');
         $submission->price(1000, 'EUR');
         $submission->awaitPayment();
-        $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', 'test')->setProviderReference('transaction-original'));
+        $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', 'test')->recordCheckout('transaction-original'));
         $this->em->persist($field);
         $this->em->persist($wizard);
         $this->em->persist($submission);

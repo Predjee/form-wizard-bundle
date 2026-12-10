@@ -34,8 +34,8 @@ final class DiscountSnapshotProcessorTest extends TestCase
     {
         $clock = new MockClock('2026-06-01 12:00:00');
         $this->codes = new InMemoryDiscountCodes(
-            new DiscountCode()->setCode('ONCE')->setValue(10)->setMaxUses(1),
-            new DiscountCode()->setCode('SPRING')->setValue(10),
+            new DiscountCode()->changeCode('ONCE')->changeValue(10)->limitUses(1),
+            new DiscountCode()->changeCode('SPRING')->changeValue(10),
         );
         $this->holder = new FixedDiscountHolder();
         $this->paymentSettings = new InMemoryFormPaymentSettings();

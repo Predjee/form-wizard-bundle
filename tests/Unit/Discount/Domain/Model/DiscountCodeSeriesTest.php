@@ -33,7 +33,7 @@ final class DiscountCodeSeriesTest extends TestCase
         $series = $this->series();
         $code = $series->newCode('A');
 
-        $series->setType(DiscountType::Percentage)->setValue(15)->setForms(['other']);
+        $series->changeType(DiscountType::Percentage)->changeValue(15)->restrictToForms(['other']);
 
         self::assertEquals(new AppliedDiscount('A', DiscountType::Percentage, 15), $code->toApplied());
         self::assertFalse($code->isUsableFor('form', $this->now));
@@ -42,12 +42,12 @@ final class DiscountCodeSeriesTest extends TestCase
 
     public function testValidityComesFromTheSeries(): void
     {
-        $series = $this->series()->setValidUntil(new \DateTimeImmutable('2026-05-31'));
+        $series = $this->series()->changeValidity(null, new \DateTimeImmutable('2026-05-31'));
         $code = $series->newCode('A');
 
         self::assertFalse($code->isUsableFor('form', $this->now));
 
-        $series->setValidUntil(null);
+        $series->changeValidity(null, null);
         self::assertTrue($code->isUsableFor('form', $this->now));
     }
 
@@ -56,7 +56,7 @@ final class DiscountCodeSeriesTest extends TestCase
         $series = $this->series();
         $code = $series->newCode('A');
 
-        $series->setActive(false);
+        $series->deactivate();
 
         self::assertFalse($code->isActive());
         self::assertFalse($code->isUsableFor('form', $this->now));
@@ -65,15 +65,23 @@ final class DiscountCodeSeriesTest extends TestCase
     public function testOneCodeCanBeSwitchedOffOnItsOwn(): void
     {
         $series = $this->series();
-        $off = $series->newCode('A')->setActive(false);
+        $off = $series->newCode('A')->deactivate();
         $on = $series->newCode('B');
 
         self::assertFalse($off->isUsableFor('form', $this->now));
         self::assertTrue($on->isUsableFor('form', $this->now));
     }
 
+    public function testACodeOfASeriesTakesItsTermsFromTheSeries(): void
+    {
+        $code = $this->series()->newCode('A');
+
+        $this->expectException(\DomainException::class);
+        $code->changeValue(50);
+    }
+
     private function series(): DiscountCodeSeries
     {
-        return new DiscountCodeSeries()->setName('Members')->setType(DiscountType::Fixed)->setValue(500)->setForms(['form']);
+        return new DiscountCodeSeries()->rename('Members')->changeType(DiscountType::Fixed)->changeValue(500)->restrictToForms(['form']);
     }
 }

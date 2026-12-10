@@ -91,7 +91,7 @@ final class DiscountCode
 
     public static function inSeries(DiscountCodeSeries $series, string $code): self
     {
-        $discountCode = new self()->setCode($code)->setMaxUses(1);
+        $discountCode = new self()->changeCode($code)->limitUses(1);
         $discountCode->series = $series;
 
         return $discountCode;
@@ -167,8 +167,9 @@ final class DiscountCode
         return $this->code;
     }
 
-    public function setCode(string $code): self
+    public function changeCode(string $code): self
     {
+        $this->assertOwnTerms();
         $this->code = self::normalize($code);
 
         return $this;
@@ -179,8 +180,9 @@ final class DiscountCode
         return $this->series?->getType() ?? $this->type;
     }
 
-    public function setType(DiscountType $type): self
+    public function changeType(DiscountType $type): self
     {
+        $this->assertOwnTerms();
         $this->type = $type;
 
         return $this;
@@ -191,8 +193,9 @@ final class DiscountCode
         return $this->series?->getValue() ?? $this->value;
     }
 
-    public function setValue(int $value): self
+    public function changeValue(int $value): self
     {
+        $this->assertOwnTerms();
         $this->value = max(0, $value);
 
         return $this;
@@ -203,9 +206,17 @@ final class DiscountCode
         return $this->series !== null ? $this->series->getValidFrom() : $this->validFrom;
     }
 
-    public function setValidFrom(?\DateTimeImmutable $validFrom): self
+    /**
+     * The period the discount can be used in; either end may be open.
+     */
+    public function changeValidity(?\DateTimeImmutable $from, ?\DateTimeImmutable $until): self
     {
-        $this->validFrom = $validFrom;
+        $this->assertOwnTerms();
+        if ($from !== null && $until !== null && $until < $from) {
+            throw new \InvalidArgumentException('A discount cannot end before it starts.');
+        }
+        $this->validFrom = $from;
+        $this->validUntil = $until;
 
         return $this;
     }
@@ -215,20 +226,14 @@ final class DiscountCode
         return $this->series !== null ? $this->series->getValidUntil() : $this->validUntil;
     }
 
-    public function setValidUntil(?\DateTimeImmutable $validUntil): self
-    {
-        $this->validUntil = $validUntil;
-
-        return $this;
-    }
-
     public function getMaxUses(): ?int
     {
         return $this->maxUses;
     }
 
-    public function setMaxUses(?int $maxUses): self
+    public function limitUses(?int $maxUses): self
     {
+        $this->assertOwnTerms();
         $this->maxUses = $maxUses !== null && $maxUses > 0 ? $maxUses : null;
 
         return $this;
@@ -250,8 +255,9 @@ final class DiscountCode
     /**
      * @param list<string> $forms
      */
-    public function setForms(array $forms): self
+    public function restrictToForms(array $forms): self
     {
+        $this->assertOwnTerms();
         $this->forms = array_values(array_unique($forms));
 
         return $this;
@@ -270,9 +276,16 @@ final class DiscountCode
         return $this->active;
     }
 
-    public function setActive(bool $active): self
+    public function activate(): self
     {
-        $this->active = $active;
+        $this->active = true;
+
+        return $this;
+    }
+
+    public function deactivate(): self
+    {
+        $this->active = false;
 
         return $this;
     }
@@ -280,5 +293,15 @@ final class DiscountCode
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    /**
+     * A code of a series takes its terms from the series; on its own it can only be switched off.
+     */
+    private function assertOwnTerms(): void
+    {
+        if ($this->series !== null) {
+            throw new \DomainException('A code of a series takes its terms from the series.');
+        }
     }
 }

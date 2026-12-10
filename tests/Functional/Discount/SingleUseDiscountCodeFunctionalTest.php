@@ -147,7 +147,7 @@ final class SingleUseDiscountCodeFunctionalTest extends FunctionalTestCase
             $this->em->persist($field);
         }
 
-        $series = new DiscountCodeSeries()->setName('Members')->setType(DiscountType::Fixed)->setValue(250);
+        $series = new DiscountCodeSeries()->rename('Members')->changeType(DiscountType::Fixed)->changeValue(250);
         $this->em->persist($series);
         $this->em->persist($series->newCode($code));
         $this->em->persist($wizard);

@@ -28,7 +28,7 @@ final readonly class DiscountCodeDataMapper
     {
         // A code of a series takes everything from its series; it can only be switched off on its own.
         if ($code->getSeries() !== null) {
-            $code->setActive(($data['active'] ?? true) !== false);
+            ($data['active'] ?? true) !== false ? $code->activate() : $code->deactivate();
 
             return;
         }
@@ -43,13 +43,13 @@ final readonly class DiscountCodeDataMapper
         }
 
         $terms = DiscountTerms::fromAdmin($data);
-        $code->setCode($value)
-            ->setType($terms->type)
-            ->setValue($terms->value)
-            ->setValidFrom($terms->validFrom)
-            ->setValidUntil($terms->validUntil)
-            ->setMaxUses(is_numeric($data['maxUses'] ?? null) ? (int) $data['maxUses'] : null)
-            ->setForms($terms->forms)
-            ->setActive($terms->active);
+        $code->changeCode($value)
+            ->changeType($terms->type)
+            ->changeValue($terms->value)
+            ->changeValidity($terms->validFrom, $terms->validUntil)
+            ->limitUses(is_numeric($data['maxUses'] ?? null) ? (int) $data['maxUses'] : null)
+            ->restrictToForms($terms->forms)
+        ;
+        $terms->active ? $code->activate() : $code->deactivate();
     }
 }

@@ -29,8 +29,8 @@ final class DiscountCodeHoldsTest extends TestCase
     protected function setUp(): void
     {
         $this->codes = new InMemoryDiscountCodes(
-            new DiscountCode()->setCode('ONCE')->setValue(10)->setMaxUses(1),
-            new DiscountCode()->setCode('SHARED')->setValue(10)->setMaxUses(50),
+            new DiscountCode()->changeCode('ONCE')->changeValue(10)->limitUses(1),
+            new DiscountCode()->changeCode('SHARED')->changeValue(10)->limitUses(50),
         );
         $this->holder = new FixedDiscountHolder();
         $this->clock = new MockClock('2026-06-01 12:00:00');

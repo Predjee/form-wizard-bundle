@@ -21,7 +21,7 @@ final class <?= $class_name ?> implements PaymentProviderInterface
 
     /**
      * Create the payment and return the checkout URL. Store the provider's payment id with
-     * $payment->setProviderReference(): the webhook looks the payment up by that reference.
+     * $payment->recordCheckout(): the webhook looks the payment up by that reference.
      * $payment->getSubmission() gives the submission, for a description or metadata.
      */
     public function startPayment(SubmissionPayment $payment): ?string

@@ -97,9 +97,13 @@ final class SubmissionPayment
         return $this->providerReference;
     }
 
-    public function setProviderReference(?string $providerReference): static
+    /**
+     * The provider started the payment under its own reference; the customer pays at the checkout URL, if any.
+     */
+    public function recordCheckout(string $providerReference, ?string $checkoutUrl = null): static
     {
         $this->providerReference = $providerReference;
+        $this->returnUrl = $checkoutUrl;
 
         return $this;
     }
@@ -135,13 +139,6 @@ final class SubmissionPayment
     public function getReturnUrl(): ?string
     {
         return $this->returnUrl;
-    }
-
-    public function setReturnUrl(?string $returnUrl): static
-    {
-        $this->returnUrl = $returnUrl;
-
-        return $this;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

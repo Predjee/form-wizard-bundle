@@ -28,8 +28,8 @@ final class DiscountCodeIssuerTest extends IntegrationTestCase
 
     public function testThousandCodesAreStoredDistinctInOneSave(): void
     {
-        $this->em->persist(new DiscountCode()->setCode('SPRING'));
-        $series = new DiscountCodeSeries()->setName('Members')->setCodeFormat('mem-', 10);
+        $this->em->persist(new DiscountCode()->changeCode('SPRING'));
+        $series = new DiscountCodeSeries()->rename('Members')->changeCodeFormat('mem-', 10);
         $this->em->persist($series);
 
         $issued = new DiscountCodeIssuer($this->codes)->issue($series, 1000);
@@ -48,7 +48,7 @@ final class DiscountCodeIssuerTest extends IntegrationTestCase
 
     public function testClashWithAnExistingCodeIsDrawnAgain(): void
     {
-        $this->em->persist(new DiscountCode()->setCode('TAKEN'));
+        $this->em->persist(new DiscountCode()->changeCode('TAKEN'));
         $this->em->flush();
         $series = new DiscountCodeSeries();
         $this->em->persist($series);

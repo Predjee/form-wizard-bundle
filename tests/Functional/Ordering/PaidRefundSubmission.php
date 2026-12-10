@@ -58,7 +58,7 @@ trait PaidRefundSubmission
         $submission->returnTo('https://shop.example/workshop');
         $submission->awaitPayment();
         // The links in the customer's mails point back to the site the form was filled in on.
-        $payment = new SubmissionPayment($submission, 2800, 'EUR', FakePaymentProvider::ALIAS)->setProviderReference(self::REFERENCE);
+        $payment = new SubmissionPayment($submission, 2800, 'EUR', FakePaymentProvider::ALIAS)->recordCheckout(self::REFERENCE);
         $this->em->persist($form);
         $this->em->persist($submission);
         $this->em->persist($payment);

@@ -20,21 +20,21 @@ final class DiscountCodeTest extends TestCase
 
     public function testCodeIsTrimmedAndUppercased(): void
     {
-        self::assertSame('SPRING-ÄB', new DiscountCode()->setCode('  spring-äb ')->getCode());
+        self::assertSame('SPRING-ÄB', new DiscountCode()->changeCode('  spring-äb ')->getCode());
     }
 
     public function testNonPositiveMaximumMeansUnlimited(): void
     {
         $code = new DiscountCode();
 
-        self::assertNull($code->setMaxUses(0)->getMaxUses());
-        self::assertNull($code->setMaxUses(-3)->getMaxUses());
-        self::assertSame(5, $code->setMaxUses(5)->getMaxUses());
+        self::assertNull($code->limitUses(0)->getMaxUses());
+        self::assertNull($code->limitUses(-3)->getMaxUses());
+        self::assertSame(5, $code->limitUses(5)->getMaxUses());
     }
 
     public function testNegativeValueBecomesZero(): void
     {
-        self::assertSame(0, new DiscountCode()->setValue(-10)->getValue());
+        self::assertSame(0, new DiscountCode()->changeValue(-10)->getValue());
     }
 
     public function testUsableWithoutRestrictions(): void
@@ -44,12 +44,12 @@ final class DiscountCodeTest extends TestCase
 
     public function testInactiveCodeIsNotUsable(): void
     {
-        self::assertFalse($this->code()->setActive(false)->isUsableFor('form', $this->now));
+        self::assertFalse($this->code()->deactivate()->isUsableFor('form', $this->now));
     }
 
     public function testValidityWindowIsInclusive(): void
     {
-        $code = $this->code()->setValidFrom($this->now)->setValidUntil($this->now);
+        $code = $this->code()->changeValidity($this->now, $this->now);
 
         self::assertTrue($code->isUsableFor('form', $this->now));
         self::assertFalse($code->isUsableFor('form', $this->now->modify('-1 second')));
@@ -58,7 +58,7 @@ final class DiscountCodeTest extends TestCase
 
     public function testUsedUpCodeIsNotUsable(): void
     {
-        $code = $this->code()->setMaxUses(2);
+        $code = $this->code()->limitUses(2);
         $this->setUses($code, 1);
         self::assertTrue($code->isUsableFor('form', $this->now));
 
@@ -68,7 +68,7 @@ final class DiscountCodeTest extends TestCase
 
     public function testCodeLimitedToForms(): void
     {
-        $code = $this->code()->setForms(['form-a', 'form-b', 'form-a']);
+        $code = $this->code()->restrictToForms(['form-a', 'form-b', 'form-a']);
 
         self::assertSame(['form-a', 'form-b'], $code->getForms());
         self::assertTrue($code->isUsableFor('form-b', $this->now));
@@ -79,13 +79,13 @@ final class DiscountCodeTest extends TestCase
     {
         self::assertEquals(
             new AppliedDiscount('SPRING', DiscountType::Fixed, 500),
-            $this->code()->setType(DiscountType::Fixed)->setValue(500)->toApplied(),
+            $this->code()->changeType(DiscountType::Fixed)->changeValue(500)->toApplied(),
         );
     }
 
     private function code(): DiscountCode
     {
-        return new DiscountCode()->setCode('spring')->setValue(10);
+        return new DiscountCode()->changeCode('spring')->changeValue(10);
     }
 
     // Uses only grow through the repository's atomic update, so the test sets them directly.

@@ -32,7 +32,7 @@ final class DiscountCodeCheckTest extends TestCase
     {
         $this->form = new Form('form');
         $resolver = new DiscountResolver(
-            new InMemoryDiscountCodes(new DiscountCode()->setCode('SPRING')->setValue(10)),
+            new InMemoryDiscountCodes(new DiscountCode()->changeCode('SPRING')->changeValue(10)),
             new MockClock('2026-06-01 12:00:00'),
             InMemoryFormPaymentSettings::with($this->form, new PaymentSettings(discountCodesEnabled: true)),
         );

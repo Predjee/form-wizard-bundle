@@ -53,7 +53,7 @@ final readonly class FakePaymentProvider implements PaymentProviderInterface, Re
         }
 
         $reference = 'fake_' . bin2hex(random_bytes(12));
-        $payment->setProviderReference($reference);
+        $payment->recordCheckout($reference);
 
         return $this->uriSigner->sign(
             $this->urlGenerator->generate('fw_fake_payment', [

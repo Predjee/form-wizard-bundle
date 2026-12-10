@@ -16,7 +16,7 @@ interface PaymentProviderInterface
 
     /**
      * Starts the attempt at the provider and returns the checkout URL. Implementations store the provider's
-     * transaction id with `$payment->setProviderReference()` and may store the redirect URL they used.
+     * transaction id with `$payment->recordCheckout()`, together with the checkout URL they send the customer to.
      */
     public function startPayment(SubmissionPayment $payment): ?string;
 

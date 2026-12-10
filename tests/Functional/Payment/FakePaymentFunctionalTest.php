@@ -87,7 +87,7 @@ final class FakePaymentFunctionalTest extends FunctionalTestCase
         $submission->price(1000, 'EUR');
         $submission->returnTo('http://localhost/test-wizard/fake-wizard');
         $submission->awaitPayment();
-        $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', $provider)->setProviderReference(self::REFERENCE));
+        $this->em->persist(new SubmissionPayment($submission, 1000, 'EUR', $provider)->recordCheckout(self::REFERENCE));
         $this->em->persist($wizard);
         $this->em->persist($submission);
         $this->em->flush();

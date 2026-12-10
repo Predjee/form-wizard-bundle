@@ -201,7 +201,7 @@ final class MollieProviderTest extends TestCase
 
     private function paidPayment(): SubmissionPayment
     {
-        return new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'paid'), 2800, 'EUR', 'mollie')->setProviderReference('tr_paid');
+        return new SubmissionPayment(new Submission(new \Yiggle\Hive\Form\Domain\Model\Form(), 'paid'), 2800, 'EUR', 'mollie')->recordCheckout('tr_paid');
     }
 
     private function provider(MollieApiClient $client): MollieProvider

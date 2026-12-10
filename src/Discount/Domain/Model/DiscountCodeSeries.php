@@ -93,7 +93,7 @@ final class DiscountCodeSeries
         return $this->name;
     }
 
-    public function setName(string $name): self
+    public function rename(string $name): self
     {
         $this->name = trim($name);
 
@@ -105,7 +105,7 @@ final class DiscountCodeSeries
         return $this->type;
     }
 
-    public function setType(DiscountType $type): self
+    public function changeType(DiscountType $type): self
     {
         $this->type = $type;
 
@@ -117,7 +117,7 @@ final class DiscountCodeSeries
         return $this->value;
     }
 
-    public function setValue(int $value): self
+    public function changeValue(int $value): self
     {
         $this->value = max(0, $value);
 
@@ -129,9 +129,16 @@ final class DiscountCodeSeries
         return $this->validFrom;
     }
 
-    public function setValidFrom(?\DateTimeImmutable $validFrom): self
+    /**
+     * The period the discount can be used in; either end may be open.
+     */
+    public function changeValidity(?\DateTimeImmutable $from, ?\DateTimeImmutable $until): self
     {
-        $this->validFrom = $validFrom;
+        if ($from !== null && $until !== null && $until < $from) {
+            throw new \InvalidArgumentException('A discount cannot end before it starts.');
+        }
+        $this->validFrom = $from;
+        $this->validUntil = $until;
 
         return $this;
     }
@@ -139,13 +146,6 @@ final class DiscountCodeSeries
     public function getValidUntil(): ?\DateTimeImmutable
     {
         return $this->validUntil;
-    }
-
-    public function setValidUntil(?\DateTimeImmutable $validUntil): self
-    {
-        $this->validUntil = $validUntil;
-
-        return $this;
     }
 
     /**
@@ -159,7 +159,7 @@ final class DiscountCodeSeries
     /**
      * @param list<string> $forms
      */
-    public function setForms(array $forms): self
+    public function restrictToForms(array $forms): self
     {
         $this->forms = array_values(array_unique($forms));
 
@@ -171,9 +171,16 @@ final class DiscountCodeSeries
         return $this->active;
     }
 
-    public function setActive(bool $active): self
+    public function activate(): self
     {
-        $this->active = $active;
+        $this->active = true;
+
+        return $this;
+    }
+
+    public function deactivate(): self
+    {
+        $this->active = false;
 
         return $this;
     }
@@ -196,7 +203,7 @@ final class DiscountCodeSeries
     /**
      * @throws \InvalidArgumentException for a prefix or length the generator refuses
      */
-    public function setCodeFormat(string $prefix, int $length): self
+    public function changeCodeFormat(string $prefix, int $length): self
     {
         if ($length < DiscountCodeGenerator::MIN_LENGTH || $length > DiscountCodeGenerator::MAX_LENGTH) {
             throw new \InvalidArgumentException(\sprintf('A code is %d to %d characters long.', DiscountCodeGenerator::MIN_LENGTH, DiscountCodeGenerator::MAX_LENGTH));

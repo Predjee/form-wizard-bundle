@@ -269,7 +269,7 @@ final class PaymentStatusProcessorTest extends TestCase
     {
         $submission = new Submission(new Form('wizard-123'), 'sub-123');
         $payment = new SubmissionPayment($submission, 1000, 'EUR', 'test');
-        $payment->setProviderReference('tr_123');
+        $payment->recordCheckout('tr_123');
         $this->payments->add($payment);
         if ($status === PaymentStatus::Refunded) {
             $payment->transitionTo(PaymentStatus::Completed);
