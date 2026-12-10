@@ -62,8 +62,26 @@ final class PersonalDataCommand extends Command
         }
 
         $found = $this->finder->withEmail($email);
+        $sections = array_values([...$this->sections]);
+        $this->show($io, $found, $sections);
 
-        $sections = [...$this->sections];
+        $export = $input->getOption('export');
+        if (\is_string($export) && $export !== '' && ! $this->export($io, $found, $sections, $export)) {
+            return Command::FAILURE;
+        }
+        if ($input->getOption('delete') === true && $found !== []) {
+            $this->erase($io, $found);
+        }
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param list<WizardSubmissionInterface> $found
+     * @param list<PersonalDataSectionInterface> $sections
+     */
+    private function show(SymfonyStyle $io, array $found, array $sections): void
+    {
         $io->table(
             ['Form', 'Submission', 'Date', 'Status', ...array_map(static fn (PersonalDataSectionInterface $section): string => $section->label(), $sections)],
             array_map(static fn (WizardSubmissionInterface $submission): array => [
@@ -74,40 +92,52 @@ final class PersonalDataCommand extends Command
                 ...array_map(static fn (PersonalDataSectionInterface $section): string => $section->summarize($submission), $sections),
             ], $found),
         );
+    }
 
-        $export = $input->getOption('export');
-        if (\is_string($export) && $export !== '') {
-            $json = json_encode(array_map(static fn (WizardSubmissionInterface $submission): array => [
-                'form' => $submission->getForm()->getTitle(),
-                'submission' => $submission->getUuid(),
-                'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
-                'status' => $submission->getStatus()->value,
-                ...array_combine(
-                    array_map(static fn (PersonalDataSectionInterface $section): string => $section->key(), $sections),
-                    array_map(static fn (PersonalDataSectionInterface $section): array => $section->export($submission), $sections),
-                ),
-                'total' => $submission->getTotalAmount(),
-                'answers' => $submission->getData(),
-            ], $found), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
-            file_put_contents($export, $json);
-            $io->success(\sprintf('Wrote %d submission(s) to %s.', \count($found), $export));
+    /**
+     * @param list<WizardSubmissionInterface> $found
+     * @param list<PersonalDataSectionInterface> $sections
+     */
+    private function export(SymfonyStyle $io, array $found, array $sections, string $path): bool
+    {
+        $json = json_encode(array_map(static fn (WizardSubmissionInterface $submission): array => [
+            'form' => $submission->getForm()->getTitle(),
+            'submission' => $submission->getUuid(),
+            'createdAt' => $submission->getCreatedAt()->format(\DATE_ATOM),
+            'status' => $submission->getStatus()->value,
+            ...array_combine(
+                array_map(static fn (PersonalDataSectionInterface $section): string => $section->key(), $sections),
+                array_map(static fn (PersonalDataSectionInterface $section): array => $section->export($submission), $sections),
+            ),
+            'total' => $submission->getTotalAmount(),
+            'answers' => $submission->getData(),
+        ], $found), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
+        if (@file_put_contents($path, $json) === false) {
+            $io->error(\sprintf('Could not write %s.', $path));
+
+            return false;
         }
+        $io->success(\sprintf('Wrote %d submission(s) to %s.', \count($found), $path));
 
-        if ($input->getOption('delete') === true && $found !== []) {
-            if (! $io->confirm(\sprintf('Delete %d submission(s) and their uploads permanently?', \count($found)), false)) {
-                return Command::SUCCESS;
-            }
-            $deleted = 0;
-            foreach ($found as $submission) {
-                $deleted += $this->purger->erase($submission) ? 1 : 0;
-            }
-            $this->em->flush();
-            $io->success(\sprintf('Deleted %d submission(s).', $deleted));
-            if ($deleted < \count($found)) {
-                $io->note(\sprintf('Kept %d submission(s) as a record without answers and uploads, as the law requires keeping their invoice.', \count($found) - $deleted));
-            }
+        return true;
+    }
+
+    /**
+     * @param non-empty-list<WizardSubmissionInterface> $found
+     */
+    private function erase(SymfonyStyle $io, array $found): void
+    {
+        if (! $io->confirm(\sprintf('Delete %d submission(s) and their uploads permanently?', \count($found)), false)) {
+            return;
         }
-
-        return Command::SUCCESS;
+        $deleted = 0;
+        foreach ($found as $submission) {
+            $deleted += $this->purger->erase($submission) ? 1 : 0;
+        }
+        $this->em->flush();
+        $io->success(\sprintf('Deleted %d submission(s).', $deleted));
+        if ($deleted < \count($found)) {
+            $io->note(\sprintf('Kept %d submission(s) as a record without answers and uploads, as the law requires keeping their invoice.', \count($found) - $deleted));
+        }
     }
 }

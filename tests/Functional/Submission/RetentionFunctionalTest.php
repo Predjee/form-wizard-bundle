@@ -326,6 +326,20 @@ final class RetentionFunctionalTest extends FunctionalTestCase
         self::assertSame(['match'], $this->remainingUuids());
     }
 
+    public function testPersonalDataFailsWhenTheExportCannotBeWritten(): void
+    {
+        $this->persistSubmission($this->persistForm('form', 0), 'match', '-1 day', data: [
+            'email' => 'ann@example.com',
+        ]);
+
+        $tester = $this->tester('yiggle:hive:personal-data');
+        self::assertSame(Command::FAILURE, $tester->execute([
+            'email' => 'ann@example.com',
+            '--export' => sys_get_temp_dir() . '/no-such-directory-' . bin2hex(random_bytes(4)) . '/ann.json',
+        ]));
+        self::assertStringContainsString('Could not write', $tester->getDisplay());
+    }
+
     public function testPersonalDataRejectsAnInvalidAddress(): void
     {
         $tester = $this->tester('yiggle:hive:personal-data');
