@@ -8,6 +8,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
+use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
@@ -161,32 +162,8 @@ final readonly class SubmissionCsvExporter
         }
 
         $receipt = $costsMoney ? $this->receipts->of($submission, $data, $storedReceipts) : null;
-        $row = [...$this->summaryCells($wizard, $submission, $receipt), ...$extraCells];
-        /** @var array<int, array<string, string|ExportAmount>> $groupRows */
-        $groupRows = [];
-
-        foreach ($wizard->getSteps() as $step) {
-            $stepData = $data[$step->getUuid()] ?? [];
-            foreach ($step->getStepFields() as $stepField) {
-                $field = $stepField->getField();
-                if (! ExportFieldCells::isExported($field)) {
-                    continue;
-                }
-                if (! $visibility->isVisible($step->getUuid(), $field->getName())) {
-                    $row = [...$row, ...$this->fieldCells->hidden($field, $costsMoney)];
-                    continue;
-                }
-
-                $value = \is_array($stepData) ? $stepData[$field->getName()] ?? null : null;
-                if (ExportFieldCells::isGroupAnswer($field, $value)) {
-                    /** @var array<mixed> $value */
-                    $rows = $this->fieldCells->groupRows($field, $value, $receipt === null ? null : self::group($receipt, $field->getName()));
-                    $groupRows = array_replace_recursive($groupRows, $rows);
-                } else {
-                    $row = [...$row, ...$this->fieldCells->answer($field, $value, $submission)];
-                }
-            }
-        }
+        [$answers, $groupRows] = $this->answerCells($wizard, $submission, $visibility, $data, $receipt, $costsMoney);
+        $row = [...$this->summaryCells($wizard, $submission, $receipt), ...$extraCells, ...$answers];
 
         if ($allowedRows !== null) {
             $groupRows = array_intersect_key($groupRows, array_flip($allowedRows));
@@ -198,6 +175,42 @@ final readonly class SubmissionCsvExporter
         return $groupRows === []
             ? [$row]
             : array_map(static fn (array $groupRow): array => array_merge($row, $groupRow), $groupRows);
+    }
+
+    /**
+     * The answer cells of one submission, and the cells of each repeated row apart.
+     *
+     * @param array<string, mixed> $data the visible answers by step
+     *
+     * @return array{array<string, string|\DateTimeImmutable|ExportAmount>, array<int, array<string, string|ExportAmount>>}
+     */
+    private function answerCells(WizardFormInterface $wizard, WizardSubmissionInterface $submission, VisibilityMap $visibility, array $data, ?WizardReceiptInterface $receipt, bool $costsMoney): array
+    {
+        $cells = [];
+        $groupRows = [];
+        foreach ($wizard->getSteps() as $step) {
+            $stepData = $data[$step->getUuid()] ?? [];
+            foreach ($step->getStepFields() as $stepField) {
+                $field = $stepField->getField();
+                if (! ExportFieldCells::isExported($field)) {
+                    continue;
+                }
+                if (! $visibility->isVisible($step->getUuid(), $field->getName())) {
+                    $cells = [...$cells, ...$this->fieldCells->hidden($field, $costsMoney)];
+                    continue;
+                }
+
+                $value = \is_array($stepData) ? $stepData[$field->getName()] ?? null : null;
+                if (ExportFieldCells::isGroupAnswer($field, $value)) {
+                    /** @var array<mixed> $value */
+                    $groupRows = array_replace_recursive($groupRows, $this->fieldCells->groupRows($field, $value, $receipt === null ? null : self::group($receipt, $field->getName())));
+                } else {
+                    $cells = [...$cells, ...$this->fieldCells->answer($field, $value, $submission)];
+                }
+            }
+        }
+
+        return [$cells, $groupRows];
     }
 
     /**
