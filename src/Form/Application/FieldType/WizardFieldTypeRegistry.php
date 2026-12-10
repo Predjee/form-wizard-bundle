@@ -7,6 +7,7 @@ namespace Yiggle\Hive\Form\Application\FieldType;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Contracts\Service\ServiceProviderInterface;
 use Yiggle\Hive\Form\Domain\FieldType\AsWizardFieldType;
+use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeHandlerInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 
@@ -36,6 +37,12 @@ final readonly class WizardFieldTypeRegistry implements WizardFieldTypeRegistryI
         }
 
         return $handlers;
+    }
+
+    #[\Override]
+    public function takesAnswers(string $key): bool
+    {
+        return ! ($this->has($key) && $this->get($key) instanceof DisplayOnlyFieldTypeInterface);
     }
 
     #[\Override]

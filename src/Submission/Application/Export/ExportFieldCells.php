@@ -21,8 +21,6 @@ use Yiggle\Hive\Upload\Domain\Model\FileReference;
  */
 final readonly class ExportFieldCells
 {
-    public const string CONTENT_BLOCK = 'content_block';
-
     private const string REPEATABLE_GROUP = 'wizard_repeatable_group';
 
     private const string FILE_UPLOAD = 'file_upload';
@@ -36,11 +34,6 @@ final readonly class ExportFieldCells
         private \Closure $trans,
         private ?FileDownloadUrlGeneratorInterface $downloads = null,
     ) {
-    }
-
-    public static function isExported(WizardField $field): bool
-    {
-        return $field->getType() !== self::CONTENT_BLOCK;
     }
 
     /**

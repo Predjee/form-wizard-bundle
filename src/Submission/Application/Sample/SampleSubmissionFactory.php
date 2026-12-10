@@ -7,7 +7,9 @@ namespace Yiggle\Hive\Submission\Application\Sample;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Application\Pricing\PriceCalculatorInterface;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Submission\Domain\Model\SubmissionStatus;
 use Yiggle\Hive\Submission\Domain\Model\WizardSubmissionFactoryInterface;
@@ -22,6 +24,8 @@ final readonly class SampleSubmissionFactory
         private WizardSubmissionFactoryInterface $factory,
         private PriceCalculatorInterface $priceCalculator,
         private TranslatorInterface $translator,
+        private WizardFieldTypeRegistryInterface $fieldTypes,
+        private CommerceFeature $commerce = new CommerceFeature(false),
         private ClockInterface $clock = new NativeClock(),
     ) {
     }
@@ -32,7 +36,7 @@ final readonly class SampleSubmissionFactory
         foreach ($form->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                if ($field->getType() === 'content_block') {
+                if (! $this->fieldTypes->takesAnswers($field->getType())) {
                     continue;
                 }
                 $data[$step->getUuid()][$field->getName()] = $this->sample($field->getType(), $field->getConfig(), $field->getLabel(), $email);
@@ -42,7 +46,7 @@ final readonly class SampleSubmissionFactory
         $submission = $this->factory->createNew();
         $submission->setForm($form);
         $submission->setData($data);
-        $submission->setCurrency('EUR');
+        $submission->setCurrency($this->commerce->currency($form));
         $submission->setTotalAmountCents($this->priceCalculator->getReceipt($form, $data)->getTotalCents());
         $submission->setStatus(SubmissionStatus::Completed);
         if ($origin !== null) {

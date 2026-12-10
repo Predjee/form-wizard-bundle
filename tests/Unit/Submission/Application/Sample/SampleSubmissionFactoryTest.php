@@ -78,6 +78,6 @@ final class SampleSubmissionFactoryTest extends TestCase
         $prices = $this->createStub(PriceCalculatorInterface::class);
         $prices->method('getReceipt')->willReturn(new WizardReceipt([], 1250));
 
-        return new SampleSubmissionFactory($submissions, $prices, new IdentityTranslator());
+        return new SampleSubmissionFactory($submissions, $prices, new IdentityTranslator(), new \Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
     }
 }

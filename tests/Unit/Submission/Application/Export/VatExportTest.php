@@ -106,6 +106,6 @@ final class VatExportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn (string $id): string => $id);
 
-        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $translator, new ConditionEvaluator(), commerce: new CommerceFeature(true, PaymentProfiles::of($this->paymentSettings)));
+        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($this->calculator()), new FieldValueMapper(), $translator, new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), commerce: new CommerceFeature(true, PaymentProfiles::of($this->paymentSettings)));
     }
 }

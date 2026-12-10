@@ -85,7 +85,7 @@ final class RepeatableGroupExportTest extends TestCase
         $translator = $this->createStub(TranslatorInterface::class);
         $translator->method('trans')->willReturnCallback(static fn (string $id): string => str_replace('yiggle_hive.submission.csv.', '', $id));
 
-        return new SubmissionCsvExporter(new SubmissionReceipts($prices), new FieldValueMapper(), $translator, new ConditionEvaluator(), commerce: new CommerceFeature(true, PaymentProfiles::of($settings)));
+        return new SubmissionCsvExporter(new SubmissionReceipts($prices), new FieldValueMapper(), $translator, new ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), commerce: new CommerceFeature(true, PaymentProfiles::of($settings)));
     }
 
     /**

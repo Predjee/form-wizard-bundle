@@ -165,7 +165,7 @@ final class SubmissionDetailBuilderTest extends TestCase
         ]);
 
         $fieldTypes = $this->createStub(WizardFieldTypeRegistryInterface::class);
-        $fieldTypes->method('has')->willReturn(false);
+        $fieldTypes->method('takesAnswers')->willReturn(true);
         $builder = new SubmissionDetailBuilder(new FieldValueMapper(), new ConditionEvaluator(), $fieldTypes, new IdentityTranslator(), $this->createStub(UrlGeneratorInterface::class));
 
         self::assertSame([
@@ -244,7 +244,7 @@ final class SubmissionDetailBuilderTest extends TestCase
             static fn (mixed $form, array $data): VisibilityMap => new VisibilityMap([], [], $data),
         );
         $fieldTypes = $this->createStub(WizardFieldTypeRegistryInterface::class);
-        $fieldTypes->method('has')->willReturn(false);
+        $fieldTypes->method('takesAnswers')->willReturn(true);
 
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturnCallback(

@@ -17,4 +17,9 @@ interface WizardFieldTypeRegistryInterface
      * @return array<string, WizardFieldTypeHandlerInterface>
      */
     public function all(): array;
+
+    /**
+     * False for a display-only type, which leaves nothing in submissions, mails, webhooks or exports.
+     */
+    public function takesAnswers(string $key): bool;
 }

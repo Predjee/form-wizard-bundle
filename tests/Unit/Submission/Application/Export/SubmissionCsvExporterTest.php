@@ -79,7 +79,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
         $fieldValueMapper = new FieldValueMapper();
 
-        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator());
+        $exporter = new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($priceCalculator), $fieldValueMapper, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])));
 
         $field = $this->createConfiguredStub(WizardField::class, [
             'getName' => 'first_name',
@@ -287,7 +287,7 @@ final class SubmissionCsvExporterTest extends TestCase
 
     private static function commerceExporter(PriceCalculatorInterface $prices, FieldValueMapper $values, TranslatorInterface $translator, CommerceFeature $commerce): SubmissionCsvExporter
     {
-        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($prices), $values, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), commerce: $commerce, columns: [
+        return new SubmissionCsvExporter(new \Yiggle\Hive\Submission\Application\Receipt\SubmissionReceipts($prices), $values, $translator, new \Yiggle\Hive\Form\Application\Condition\ConditionEvaluator(), new \Yiggle\Hive\Form\Application\FieldType\WizardFieldTypeRegistry(new \Symfony\Component\DependencyInjection\ServiceLocator([])), commerce: $commerce, columns: [
             new PaymentStatusExportColumns(new InMemorySubmissionPayments(), $commerce, $translator),
         ]);
     }

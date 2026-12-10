@@ -9,7 +9,6 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
-use Yiggle\Hive\Form\Domain\FieldType\DisplayOnlyFieldTypeInterface;
 use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardField;
 use Yiggle\Hive\Submission\Application\FieldValue\FieldValueMapper;
@@ -55,7 +54,7 @@ final readonly class SubmissionDetailBuilder
             $answers = [];
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                if ($this->fieldTypes->has($field->getType()) && $this->fieldTypes->get($field->getType()) instanceof DisplayOnlyFieldTypeInterface) {
+                if (! $this->fieldTypes->takesAnswers($field->getType())) {
                     continue;
                 }
                 $value = $this->values->map($field, $visible[$step->getUuid()][$field->getName()] ?? null);

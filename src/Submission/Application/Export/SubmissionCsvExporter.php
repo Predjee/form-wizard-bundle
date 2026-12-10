@@ -9,6 +9,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Yiggle\Hive\Form\Application\Commerce\CommerceFeature;
 use Yiggle\Hive\Form\Domain\Condition\ConditionEvaluatorInterface;
 use Yiggle\Hive\Form\Domain\Condition\VisibilityMap;
+use Yiggle\Hive\Form\Domain\FieldType\WizardFieldTypeRegistryInterface;
 use Yiggle\Hive\Form\Domain\Model\WizardFormInterface;
 use Yiggle\Hive\Form\Domain\Receipt\ReceiptGroup;
 use Yiggle\Hive\Form\Domain\Receipt\WizardReceiptInterface;
@@ -38,6 +39,7 @@ final readonly class SubmissionCsvExporter
         FieldValueMapper $fieldValueMapper,
         private TranslatorInterface $translator,
         private ConditionEvaluatorInterface $conditionEvaluator,
+        private WizardFieldTypeRegistryInterface $fieldTypes,
         private string $translationDomain = self::TRANSLATION_DOMAIN,
         ?FileDownloadUrlGeneratorInterface $downloads = null,
         private CommerceFeature $commerce = new CommerceFeature(true),
@@ -72,7 +74,7 @@ final readonly class SubmissionCsvExporter
         foreach ($wizard->getSteps() as $step) {
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                if (ExportFieldCells::isExported($field)) {
+                if ($this->fieldTypes->takesAnswers($field->getType())) {
                     array_push($headers, ...$this->fieldCells->columns($field, $this->commerce->costsMoney($wizard)));
                 }
             }
@@ -192,7 +194,7 @@ final readonly class SubmissionCsvExporter
             $stepData = $data[$step->getUuid()] ?? [];
             foreach ($step->getStepFields() as $stepField) {
                 $field = $stepField->getField();
-                if (! ExportFieldCells::isExported($field)) {
+                if (! $this->fieldTypes->takesAnswers($field->getType())) {
                     continue;
                 }
                 if (! $visibility->isVisible($step->getUuid(), $field->getName())) {
