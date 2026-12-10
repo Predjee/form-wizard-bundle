@@ -18,8 +18,10 @@ use Yiggle\Hive\Form\Domain\Model\StepField;
 
 /**
  * Finds configuration problems the public form silently tolerates: empty steps, fields without a label, rules
- * pointing to fields or options that no longer exist, required fields that can never be shown, mails without
- * receivers and prices that cannot be charged. The visual builder runs the same checks (`definitionProblems.js`).
+ * pointing to fields or options that no longer exist, required fields that can never be shown and mails without
+ * receivers. They are warnings, not refusals: the editor saves unfinished work, so the aggregate cannot forbid them.
+ * Other contexts add their own, such as prices, through FormDefinitionCheckInterface. The visual builder runs the
+ * same checks (`definitionProblems.js`).
  *
  * @internal
  */
@@ -133,16 +135,10 @@ final readonly class FormDefinitionValidator
             if (\is_array($option)) {
                 $optionLabel = \sprintf('option "%s" of %s', \is_scalar($option['label'] ?? null) ? $option['label'] : '?', $label);
                 $problems = [...$problems, ...$this->conditionProblems($this->conditions($option['conditions'] ?? null), $fields, $optionLabel)];
-                $problems = [...$problems, ...PriceValueProblems::of($option['price'] ?? null, $optionLabel)];
             }
         }
 
-        return [
-            ...$problems,
-            ...$this->rowProblems($field->getType(), $config, $fields, $label),
-            ...PriceValueProblems::of($config['price'] ?? null, $label),
-            ...PriceValueProblems::of($stepField->getBasePrice(), $label),
-        ];
+        return [...$problems, ...$this->rowProblems($field->getType(), $config, $fields, $label)];
     }
 
     /**
@@ -174,7 +170,6 @@ final readonly class FormDefinitionValidator
             $problems = [
                 ...$problems,
                 ...$this->visibilityProblems($this->conditions($row['conditions'] ?? null), ($row['required'] ?? false) === true, $fields, $rowLabel, array_keys($rowNames)),
-                ...PriceValueProblems::of($row['price'] ?? null, $rowLabel),
             ];
         }
 
@@ -192,7 +187,7 @@ final readonly class FormDefinitionValidator
     private function visibilityProblems(?ConditionSet $conditions, bool $required, array $fields, string $label, array $rowFields = []): array
     {
         $problems = $this->conditionProblems($conditions, $fields, $label, $rowFields);
-        if ($problems === [] && $required && ContradictoryConditions::contradict($conditions)) {
+        if ($problems === [] && $required && $conditions?->contradicts() === true) {
             $problems[] = \sprintf('%s is required, but its visibility rules contradict each other, so it is never shown.', ucfirst($label));
         }
 

@@ -105,7 +105,7 @@ function duplicateNames(fields) {
 
 /**
  * Whether "all" rules ask the impossible of one field, such as "is A" and "is B", so what they show stays hidden.
- * Mirrors ContradictoryConditions on the server.
+ * Mirrors `ConditionSet::contradicts()` on the server.
  */
 export function rulesContradict(conditions) {
   if ((conditions?.match ?? 'all') !== 'all') {

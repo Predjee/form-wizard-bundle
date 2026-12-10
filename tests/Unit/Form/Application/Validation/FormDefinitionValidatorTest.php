@@ -120,30 +120,6 @@ final class FormDefinitionValidatorTest extends TestCase
         self::assertSame([], $this->validator()->validate($form));
     }
 
-    public function testInvalidPricesAreReported(): void
-    {
-        $form = $this->validForm();
-        $this->addField($form, 'size', 'choice', [
-            'options' => [
-                [
-                    'label' => 'Small',
-                    'value' => 's',
-                    'price' => 'free',
-                ],
-                [
-                    'label' => 'Large',
-                    'value' => 'l',
-                    'price' => '-1',
-                ],
-            ],
-        ]);
-
-        self::assertSame([
-            'The price of option "Small" of field "size" in step "Details" is not a number.',
-            'The price of option "Large" of field "size" in step "Details" is negative.',
-        ], $this->validator()->validate($form));
-    }
-
     public function testRulesPointingToRemovedFieldsOptionsAndRowFieldsAreReported(): void
     {
         $form = $this->validForm();

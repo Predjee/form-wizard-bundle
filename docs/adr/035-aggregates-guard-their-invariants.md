@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-10). Carries out points 6 and 7 (first half) of [ADR 030](030-target-architecture-before-1-0.md)
+Accepted (2026-12-10); point 4 superseded by [ADR 037](037-definition-warnings-outside-the-aggregate.md). Carries out points 6 and 7 (first half) of [ADR 030](030-target-architecture-before-1-0.md)
 as its step 6.
 
 ## Context

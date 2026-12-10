@@ -121,4 +121,34 @@ final class ConditionSetTest extends TestCase
             ]],
         ]];
     }
+
+    /**
+     * @param list<array{string, ConditionOperator, mixed}> $rules field name, operator and value per rule
+     */
+    #[DataProvider('contradictions')]
+    public function testContradictingAllRulesAreRecognised(string $match, array $rules, bool $contradicts): void
+    {
+        $set = new ConditionSet($match, array_map(
+            static fn (array $rule): ConditionRule => new ConditionRule(new ConditionFieldReference('step', $rule[0]), $rule[1], $rule[2]),
+            $rules,
+        ));
+
+        self::assertSame($contradicts, $set->contradicts());
+    }
+
+    /**
+     * @return iterable<string, array{string, list<array{string, ConditionOperator, mixed}>, bool}>
+     */
+    public static function contradictions(): iterable
+    {
+        yield 'is A and is B' => ['all', [['size', ConditionOperator::Is, 'a'], ['size', ConditionOperator::Is, 'b']], true];
+        yield 'is A twice' => ['all', [['size', ConditionOperator::Is, 'a'], ['size', ConditionOperator::Is, 'a']], false];
+        yield 'is A and is not A' => ['all', [['size', ConditionOperator::Is, 'a'], ['size', ConditionOperator::IsNot, 'a']], true];
+        yield 'is not A and is A' => ['all', [['size', ConditionOperator::IsNot, 'a'], ['size', ConditionOperator::Is, 'a']], true];
+        yield 'is A and is not B' => ['all', [['size', ConditionOperator::Is, 'a'], ['size', ConditionOperator::IsNot, 'b']], false];
+        yield 'filled and empty' => ['all', [['name', ConditionOperator::IsFilled, null], ['name', ConditionOperator::IsEmpty, null]], true];
+        yield 'checked and not checked' => ['all', [['ok', ConditionOperator::IsNotChecked, null], ['ok', ConditionOperator::IsChecked, null]], true];
+        yield 'different fields' => ['all', [['size', ConditionOperator::Is, 'a'], ['colour', ConditionOperator::Is, 'b']], false];
+        yield 'any of them' => ['any', [['size', ConditionOperator::Is, 'a'], ['size', ConditionOperator::Is, 'b']], false];
+    }
 }

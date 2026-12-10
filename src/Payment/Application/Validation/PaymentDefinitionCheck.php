@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Yiggle\Hive\Payment\Application\Validation;
 
 use Yiggle\Hive\Form\Application\Validation\FormDefinitionCheckInterface;
-use Yiggle\Hive\Form\Application\Validation\PriceValueProblems;
 use Yiggle\Hive\Form\Domain\Model\FormInterface;
 use Yiggle\Hive\Payment\Application\FormCharges;
 use Yiggle\Hive\Payment\Application\PaymentProviderRegistryInterface;
 use Yiggle\Hive\Payment\Domain\Model\PaymentMode;
 use Yiggle\Hive\Payment\Domain\Repository\FormPaymentSettingsRepositoryInterface;
+use Yiggle\Hive\Shared\Application\Money\PriceValueProblems;
 
 /**
  * A fixed amount is a valid price, and a form paid online needs an installed, enabled provider.
