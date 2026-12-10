@@ -47,11 +47,17 @@ final readonly class DiscountTerms
             }
         }
 
+        $validFrom = self::date($data['validFrom'] ?? null);
+        $validUntil = self::date($data['validUntil'] ?? null);
+        if ($validFrom !== null && $validUntil !== null && $validUntil < $validFrom) {
+            throw InvalidDiscountCode::because('yiggle_hive.commerce.discount_codes.until_before_from');
+        }
+
         return new self(
             $type,
             $value,
-            self::date($data['validFrom'] ?? null),
-            self::date($data['validUntil'] ?? null),
+            $validFrom,
+            $validUntil,
             $forms,
             ($data['active'] ?? true) !== false,
         );

@@ -894,6 +894,7 @@ yiggle_hive:
       duplicate_code: 'This code already exists.'
       invalid_value: 'Enter a discount above zero; a percentage can be 100 at most.'
       invalid_date: 'One of the dates is not valid.'
+      until_before_from: 'The end date is before the start date.'
     discount_codes_enabled: 'Show a discount code field on the last step'
     discount_series:
       active_switch: 'Visitors can use the codes of this series'

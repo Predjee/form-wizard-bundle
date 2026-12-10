@@ -894,6 +894,7 @@ yiggle_hive:
       duplicate_code: 'Deze code bestaat al.'
       invalid_value: 'Vul een korting boven nul in; een percentage is maximaal 100.'
       invalid_date: 'Een van de datums is niet geldig.'
+      until_before_from: 'De einddatum ligt voor de begindatum.'
     discount_codes_enabled: 'Kortingscodeveld tonen op de laatste stap'
     discount_series:
       active_switch: 'Bezoekers kunnen de codes van deze reeks gebruiken'
